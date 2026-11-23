@@ -1,0 +1,8 @@
+# Install PyTorch first for your platform, e.g. CUDA 12.8:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+torch>=2.1
+numpy>=1.24
+soundfile>=0.12
+soxr>=0.3
+tqdm>=4.60
+scikit-learn>=1.3

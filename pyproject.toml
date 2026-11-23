@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rsed"
+version = "0.1.0"
+description = "EfficientAT / EfficientAT_HEAR embedding + AudioSet-tagging pipeline (PyTorch)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1",
+    "numpy>=1.24",
+    "soundfile>=0.12",
+    "soxr>=0.3",
+    "tqdm>=4.60",
+    "scikit-learn>=1.3",
+]
+
+[project.optional-dependencies]
+# Only needed for the reference-parity tests (torchaudio Kaldi mel banks, librosa loader).
+dev = ["pytest>=7", "torchaudio>=2.1", "librosa>=0.10"]
+# TFLite export (TensorFlow has no stable Python 3.14 wheel yet -> use a Python 3.12 env, see README)
+export = ["tensorflow>=2.16", "tflite-micro", "pytest>=7"]
+
+[project.scripts]
+rsed = "rsed.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rsed = ["metadata/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
