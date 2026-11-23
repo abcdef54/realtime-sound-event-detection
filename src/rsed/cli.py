@@ -183,6 +183,97 @@ def cmd_esc50_mapping(args) -> None:
                 print(f"{'':31}rejected '{n}': {why}")
 
 
+def cmd_aob_mapping(args) -> None:
+    from .datasets import aob
+    from .evaluation.aob_mapping import AOB_TO_AUDIOSET
+    from .evaluation.esc50_mapping import validate_mapping
+    validate_mapping(list(aob.CLASSES), AOB_TO_AUDIOSET)
+    for m in AOB_TO_AUDIOSET:
+        print(f"{m.esc50:<18} {m.tier:<9} " + (", ".join(f"{n} [{i}]" for i, n in m.audioset)))
+        if args.verbose:
+            if m.note:
+                print(f"{'':28}note: {m.note}")
+            for n, why in m.rejected:
+                print(f"{'':28}rejected '{n}': {why}")
+
+
+def cmd_aob_eval(args) -> None:
+    from .datasets import aob
+    from .embeddings import extract_cached
+    from .evaluation import evaluate, write_report
+    from .evaluation.aob_mapping import AOB_TO_AUDIOSET, HAZARD_CLASSES
+    from .memguard import start_memory_guard
+    start_memory_guard(args.max_rss_mb)
+    names = list(aob.CLASSES)
+    clips = aob.load_clips(args.root, args.split)
+    info = aob.clip_info(clips)
+    model = _load_model(args)
+    items = aob.to_items(clips)
+    if args.window_seconds:
+        # sliding windows inside the padded clip, max over windows (no cache: cheap to recompute)
+        from .embeddings import EmbeddingTable, extract_windowed_logits
+        logits = extract_windowed_logits(model, items, clip_seconds=args.clip_seconds,
+                                         window_seconds=args.window_seconds, batch_size=args.batch_size,
+                                         num_workers=args.workers, progress=not args.no_progress)
+        z = np.zeros((len(items), 0), np.float32)
+        table = EmbeddingTable(z, logits, z, np.array([c.key for c in clips]),
+                               np.array([it.label for it in items]), np.array([it.fold for it in items]), names,
+                               {"model": args.model, "window_seconds": args.window_seconds,
+                                "clip_seconds": args.clip_seconds, "aggregation": "max over windows"})
+    else:
+        cache = Path(args.cache or f"cache/aob_{args.model}_{args.split}_c{args.clip_seconds:g}s.npz")
+        table = extract_cached(model, items, cache, overwrite=args.overwrite, batch_size=args.batch_size,
+                               num_workers=args.workers, clip_seconds=args.clip_seconds, label_names=names,
+                               progress=not args.no_progress,
+                               extra_meta={"dataset": "Dataset-AOB", "split": args.split})
+    keys = [c.key for c in clips]
+    assert table.keys.tolist() == keys, "cache order does not match clip list"
+
+    def run(mask=None):
+        m = np.ones(len(clips), bool) if mask is None else mask
+        return evaluate(table.logits[m], table.labels[m], table.folds[m], names, mapping=AOB_TO_AUDIOSET)
+
+    res = run()
+    dur = np.array([i["duration"] for i in info])
+    sr = np.array([i["sample_rate"] for i in info])
+    subsets = {"orig_duration<1s": dur < 1.0, "orig_duration>=1s": dur >= 1.0,
+               "orig_sr<=16kHz": sr <= 16000, "orig_sr>16kHz": sr > 16000}
+    if args.split == "all":
+        subsets |= {f"split={s}": table.folds == i for s, i in aob.SPLIT_ID.items()}
+    breakdown = {}
+    for k, m in subsets.items():
+        if m.sum() == 0:
+            continue
+        a = run(m)["aggregate"]["all_supported"]
+        breakdown[k] = {"n_clips": int(m.sum()), "mAP": a["mAP"], "top1_acc": a["top1_acc"],
+                        "macro_f1": a["macro_f1"]}
+    res["breakdown"] = breakdown
+
+    fmt = lambda x: "  -  " if x is None else f"{x:.3f}"
+    win_txt = f", windows {args.window_seconds:g} s (~50% overlap, max over windows)" if args.window_seconds else ""
+    print(f"\nDataset-AOB split={args.split}  model={args.model}  clips={len(clips)}  "
+          f"input={args.clip_seconds:g} s (zero-pad / truncate){win_txt}")
+    print(f"{'class':<18}{'tier':<9}{'n':>5}{'AP':>8}{'P':>8}{'R':>8}{'F1':>8}")
+    for r in sorted(res["per_class"], key=lambda r: -(r["ap"] or 0)):
+        star = " *" if r["class"] in HAZARD_CLASSES else ""
+        print(f"{r['class']:<18}{r['tier']:<9}{r['n_clips']:>5}{fmt(r['ap']):>8}{fmt(r['precision']):>8}"
+              f"{fmt(r['recall']):>8}{fmt(r['f1']):>8}{star}")
+    a = res["aggregate"]["all_supported"]
+    print(f"mAP={fmt(a['mAP'])}  top-1 acc={fmt(a['top1_acc'])}  macro-F1={fmt(a['macro_f1'])}   (* = hazard class)")
+    cm = res["confusion"]
+    short = [n[:6] for n in cm["labels"]]
+    print("\nconfusion (rows = true, cols = predicted):\n" + " " * 18 + "".join(f"{s:>7}" for s in short))
+    for lab, row in zip(cm["labels"], cm["matrix"]):
+        print(f"{lab:<18}" + "".join(f"{v:>7}" for v in row))
+    print("\nbreakdown:")
+    for k, v in breakdown.items():
+        print(f"  {k:<20} n={v['n_clips']:>5}  mAP={fmt(v['mAP'])}  top-1={fmt(v['top1_acc'])}")
+    wtag = f"_w{args.window_seconds:g}s" if args.window_seconds else ""
+    out_dir = Path(args.out_dir or f"results/aob_{args.model}_{args.split}{wtag}")
+    js, cs = write_report(res, out_dir, extra={"cache_meta": table.meta}, name="aob_audioset_head")
+    print(f"\nwrote {js}\nwrote {cs}")
+
+
 # --------------------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="rsed", description="EfficientAT (HEAR) embeddings, AudioSet tagging, "
@@ -239,6 +330,22 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--out-dir", default=None, help="default: results/<cache name>")
             p.set_defaults(out=None)
         p.set_defaults(func=func)
+    aobp = sub.add_parser("aob", help="Dataset-AOB commands").add_subparsers(dest="aob_cmd", required=True)
+    p = aobp.add_parser("mapping", help="print the AudioSet -> AOB label mapping")
+    p.add_argument("-v", "--verbose", action="store_true")
+    p.set_defaults(func=cmd_aob_mapping)
+    p = aobp.add_parser("eval", help="zero-shot evaluation of the AudioSet head on Dataset-AOB")
+    p.add_argument("--root", default="data/aob")
+    p.add_argument("--split", default="dev", choices=["dev", "eval", "all"])
+    p.add_argument("--clip-seconds", type=float, default=4.0, help="pad/truncate every clip to this length")
+    p.add_argument("--window-seconds", type=float, default=None,
+                   help="sliding windows of this length inside the clip (~50%% overlap), max over windows")
+    p.add_argument("--cache", default=None)
+    p.add_argument("--out-dir", default=None)
+    p.add_argument("--max-rss-mb", type=float, default=2500)
+    _add_model_args(p)
+    _add_extract_args(p)
+    p.set_defaults(func=cmd_aob_eval)
     return ap
 
 

@@ -43,3 +43,16 @@ def test_evaluate_perfect_synthetic_logits():
     assert agg["n_classes"] == 46 and agg["mAP"] == 1.0 and agg["top1_acc"] == 1.0 and agg["macro_f1"] == 1.0
     assert res["n_clips_supported"] == 92
     assert sorted(res["unsupported_predictions"]) == sorted(res["unsupported_classes"])
+
+
+def test_aob_mapping_valid_and_unique():
+    from rsed.datasets.aob import CLASSES
+    from rsed.evaluation.aob_mapping import AOB_TO_AUDIOSET
+    validate_mapping(list(CLASSES), AOB_TO_AUDIOSET)
+    names = {c.name for c in audioset_classes()}
+    for m in AOB_TO_AUDIOSET:
+        for n, _ in m.rejected:
+            assert n in names, f"{m.esc50}: rejected candidate '{n}' is not an AudioSet label"
+    used = {i for m in AOB_TO_AUDIOSET for i, _ in m.audioset}
+    gun_confusers = {c.index for c in audioset_classes() if c.name in ("Explosion", "Fireworks", "Firecracker")}
+    assert not used & gun_confusers

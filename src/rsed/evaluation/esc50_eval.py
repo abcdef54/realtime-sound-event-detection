@@ -23,7 +23,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-from sklearn.metrics import average_precision_score, precision_recall_fscore_support
+from sklearn.metrics import average_precision_score, confusion_matrix, precision_recall_fscore_support
 
 from ..labels import audioset_names
 from .esc50_mapping import DIRECT, RELATED, UNSUPPORTED, esc50_scores, mapping_by_name
@@ -39,10 +39,11 @@ def _mean(xs) -> float | None:
 
 
 def evaluate(logits: np.ndarray, targets: np.ndarray, folds: np.ndarray, class_names: list[str],
-             top_k_unsupported: int = 3) -> dict:
+             top_k_unsupported: int = 3, mapping=None) -> dict:
+    """`mapping`: tuple of ClassMapping for the target dataset (default: ESC-50)."""
     probs = sigmoid(logits.astype(np.float64))
-    scores, supported = esc50_scores(probs, class_names)
-    mp = mapping_by_name()
+    scores, supported = esc50_scores(probs, class_names, mapping)
+    mp = mapping_by_name(mapping)
     sup_set = set(supported)
     n_classes = len(class_names)
 
@@ -63,6 +64,7 @@ def evaluate(logits: np.ndarray, targets: np.ndarray, folds: np.ndarray, class_n
     acc = float((y_pred == y_true).mean()) if len(y_true) else None
     acc5 = float((top5 == y_true[:, None]).any(axis=1).mean()) if len(y_true) else None
     p, r, f1, n = precision_recall_fscore_support(y_true, y_pred, labels=sup_cols, zero_division=0)
+    confusion = confusion_matrix(y_true, y_pred, labels=sup_cols)
     prf = {int(c): (float(p[i]), float(r[i]), float(f1[i]), int(n[i])) for i, c in enumerate(sup_cols)}
 
     # ---- unsupported classes: what does the AudioSet head predict instead?
@@ -133,16 +135,19 @@ def evaluate(logits: np.ndarray, targets: np.ndarray, folds: np.ndarray, class_n
         },
         "per_fold": per_fold,
         "per_class": per_class,
+        "confusion": {"labels": [class_names[c] for c in sup_cols], "matrix": confusion.tolist(),
+                      "rows": "true class", "cols": "predicted class"},
         "unsupported_predictions": unsupported_report,
     }
 
 
-def write_report(result: dict, out_dir: str | Path, extra: dict | None = None) -> tuple[Path, Path]:
+def write_report(result: dict, out_dir: str | Path, extra: dict | None = None,
+                 name: str = "esc50_audioset_head") -> tuple[Path, Path]:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    js = out_dir / "esc50_audioset_head.json"
+    js = out_dir / f"{name}.json"
     js.write_text(json.dumps({**result, **(extra or {})}, indent=2))
-    cs = out_dir / "esc50_audioset_head_per_class.csv"
+    cs = out_dir / f"{name}_per_class.csv"
     with open(cs, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(result["per_class"][0]))
         w.writeheader()

@@ -185,3 +185,35 @@ def extract_cached(model: EfficientATExtractor, items: list[AudioItem], cache_pa
         table.save(cache_path)
         print(f"Saved {len(table)} embeddings -> {cache_path}")
     return table
+
+
+def window_starts(total: int, win: int) -> list[int]:
+    """Start samples of ~50 %-overlapping windows that tile [0, total) (last window ends at `total`)."""
+    if win >= total:
+        return [0]
+    import math
+    n = math.ceil((total - win) / (win / 2)) + 1
+    return [int(round(x)) for x in np.linspace(0, total - win, n)]
+
+
+@torch.inference_mode()
+def extract_windowed_logits(model: EfficientATExtractor, items: list[AudioItem], *, clip_seconds: float,
+                            window_seconds: float, batch_size: int = 32, num_workers: int = 2,
+                            progress: bool = True) -> np.ndarray:
+    """Per-clip AudioSet logits from sliding windows: every clip is padded/truncated to
+    `clip_seconds`, cut into ~50 %-overlapping `window_seconds` windows, and the clip score is the
+    max over windows of each class probability (returned in logit space)."""
+    sr = model.sample_rate
+    total, win = int(round(clip_seconds * sr)), int(round(window_seconds * sr))
+    starts = window_starts(total, win)
+    loader = DataLoader(_AudioDataset(items, sr, total), batch_size=batch_size, shuffle=False,
+                        num_workers=num_workers, collate_fn=_collate)
+    out = np.zeros((len(items), model.net.num_classes), np.float32)
+    for idx, wav, _ in tqdm(loader, total=len(loader), desc=f"windows[{model.spec.name} {window_seconds:g}s]",
+                            disable=not progress, unit="batch"):
+        w = torch.stack([wav[:, s:s + win] for s in starts], dim=1)  # (B, k, win)
+        b, k, _ = w.shape
+        p = torch.sigmoid(model.forward(w.reshape(b * k, win))["logits"]).reshape(b, k, -1).amax(1)
+        p = p.clamp(1e-7, 1 - 1e-7)
+        out[idx] = torch.log(p / (1 - p)).cpu().numpy()
+    return out

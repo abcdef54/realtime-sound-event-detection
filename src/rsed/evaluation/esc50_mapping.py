@@ -148,11 +148,13 @@ ESC50_TO_AUDIOSET: tuple[ClassMapping, ...] = (
 )
 
 
-def validate_mapping(esc50_class_names: list[str] | None = None) -> None:
-    """Raise if the mapping violates any of the rules in the module docstring."""
+def validate_mapping(esc50_class_names: list[str] | None = None,
+                     mapping: tuple[ClassMapping, ...] | None = None) -> None:
+    """Raise if `mapping` (default: the ESC-50 table) violates any rule in the module docstring."""
+    mapping = ESC50_TO_AUDIOSET if mapping is None else mapping
     classes = audioset_classes()
     seen: dict[int, str] = {}
-    for m in ESC50_TO_AUDIOSET:
+    for m in mapping:
         assert m.tier in (DIRECT, RELATED, UNSUPPORTED), m
         assert (m.tier == UNSUPPORTED) == (len(m.audioset) == 0), f"{m.esc50}: tier/labels mismatch"
         for idx, name in m.audioset:
@@ -161,23 +163,27 @@ def validate_mapping(esc50_class_names: list[str] | None = None) -> None:
             if idx in seen:
                 raise ValueError(f"AudioSet '{name}' mapped to both '{seen[idx]}' and '{m.esc50}'")
             seen[idx] = m.esc50
-    names = [m.esc50 for m in ESC50_TO_AUDIOSET]
-    assert len(set(names)) == len(names) == 50, "mapping must cover the 50 ESC-50 classes exactly once"
+    names = [m.esc50 for m in mapping]
+    assert len(set(names)) == len(names), "each target class must appear exactly once"
+    if mapping is ESC50_TO_AUDIOSET:
+        assert len(names) == 50, "mapping must cover the 50 ESC-50 classes"
     if esc50_class_names is not None and set(esc50_class_names) != set(names):
         raise ValueError(f"mapping/ESC-50 class mismatch: {set(esc50_class_names) ^ set(names)}")
 
 
-def mapping_by_name() -> dict[str, ClassMapping]:
-    return {m.esc50: m for m in ESC50_TO_AUDIOSET}
+def mapping_by_name(mapping: tuple[ClassMapping, ...] | None = None) -> dict[str, ClassMapping]:
+    """Target class name -> ClassMapping (the `esc50` field holds the target class name)."""
+    return {m.esc50: m for m in (ESC50_TO_AUDIOSET if mapping is None else mapping)}
 
 
-def esc50_scores(probs: np.ndarray, esc50_class_names: list[str]) -> tuple[np.ndarray, list[int]]:
+def esc50_scores(probs: np.ndarray, esc50_class_names: list[str],
+                 mapping: tuple[ClassMapping, ...] | None = None) -> tuple[np.ndarray, list[int]]:
     """AudioSet probabilities (N, 527) -> ESC-50 scores (N, 50); unsupported columns are NaN.
 
     Returns the score matrix and the list of supported ESC-50 class indices.
     """
-    validate_mapping(esc50_class_names)
-    mp = mapping_by_name()
+    validate_mapping(esc50_class_names, mapping)
+    mp = mapping_by_name(mapping)
     scores = np.full((probs.shape[0], len(esc50_class_names)), np.nan, dtype=np.float32)
     supported = []
     for c, name in enumerate(esc50_class_names):
