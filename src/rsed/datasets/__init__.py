@@ -1,3 +1,3 @@
-from . import aob, esc50
+from . import aob, dcase2020t2, esc50
 
-__all__ = ["aob", "esc50"]
+__all__ = ["aob", "dcase2020t2", "esc50"]

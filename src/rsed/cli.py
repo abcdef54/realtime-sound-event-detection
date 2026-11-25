@@ -274,6 +274,168 @@ def cmd_aob_eval(args) -> None:
     print(f"\nwrote {js}\nwrote {cs}")
 
 
+def _dcase_windowed_table(args, machine_type, clips, secs):
+    """Device-style embeddings: 2 s (etc.) windows, mean over windows, fp32 torch or int8 LiteRT."""
+    from .datasets import dcase2020t2 as dc
+    from .embeddings import EmbeddingTable
+    bk = "int8" if args.backend == "litert" else "fp32"
+    cache = Path(args.cache_dir) / f"dcase_{args.model}_w{args.window_seconds:g}s_{bk}_{machine_type}.npz"
+    if cache.exists() and not getattr(args, "overwrite", False):
+        table = EmbeddingTable.load(cache)
+        if table.keys.tolist() != [c.key for c in clips]:
+            raise SystemExit(f"{cache} does not match the clip list; delete it to rebuild")
+        return table
+    from .anomaly.windowed import windowed_clip_embeddings
+    if getattr(args, "_model_obj", None) is None:
+        args._model_obj = _load_model(args)
+    runner = None
+    if args.backend == "litert":
+        from .runtime.litert import LiteRTRunner
+        path = args.tflite or f"exports/{args.model}_w{args.window_seconds:g}s_backbone_int8.tflite"
+        runner = LiteRTRunner(path, num_threads=args.threads)
+    table = windowed_clip_embeddings(args._model_obj, dc.to_items(clips), clip_seconds=secs,
+                                     window_seconds=args.window_seconds, backend=args.backend, runner=runner,
+                                     batch_size=args.batch_size, num_workers=args.workers,
+                                     progress=not args.no_progress, label_names=["normal", "anomaly"],
+                                     extra_meta={"dataset": "DCASE2020-T2-dev", "machine_type": machine_type})
+    table.save(cache)
+    print(f"saved {cache}" + (f"  (input clipped {table.meta['input_clipped_frac']:.4%}, outputs saturated "
+                              f"{table.meta['output_saturated_frac']:.4%})" if runner else ""))
+    return table
+
+
+def _dcase_table(args, machine_type):
+    from .datasets import dcase2020t2 as dc
+    from .embeddings import extract_cached
+    clips = dc.load_clips(args.root, machine_type)
+    secs = dc.native_seconds(clips)
+    if getattr(args, "window_seconds", None):
+        table = _dcase_windowed_table(args, machine_type, clips, secs)
+        if table.meta.get("load_errors"):
+            raise SystemExit(f"files failed to load for {machine_type}; refusing to build a bank from silence")
+        return clips, table
+    cache = Path(args.cache_dir) / f"dcase_{args.model}_{machine_type}.npz"
+    model = args._model_obj if getattr(args, "_model_obj", None) else None
+    if model is None and not cache.exists():
+        args._model_obj = model = _load_model(args)
+    if model is None:  # cache exists; validate against the clip list without loading the network
+        from .embeddings import EmbeddingTable
+        table = EmbeddingTable.load(cache)
+        if table.keys.tolist() != [c.key for c in clips] or table.meta.get("model") != args.model:
+            raise SystemExit(f"{cache} does not match the current clip list / model; delete it to rebuild")
+    else:
+        table = extract_cached(model, dc.to_items(clips), cache, overwrite=getattr(args, "overwrite", False),
+                               batch_size=args.batch_size, num_workers=args.workers, clip_seconds=secs,
+                               label_names=["normal", "anomaly"], progress=not args.no_progress,
+                               extra_meta={"dataset": "DCASE2020-T2-dev", "machine_type": machine_type})
+    if table.meta.get("load_errors"):
+        raise SystemExit(f"{len(table.meta['load_errors'])} files failed to load for {machine_type}; "
+                         "refusing to build a normal bank from silence")
+    return clips, table
+
+
+def cmd_dcase_extract(args) -> None:
+    from .datasets import dcase2020t2 as dc
+    from .memguard import start_memory_guard
+    start_memory_guard(args.max_rss_mb)
+    for t in args.types or dc.MACHINE_TYPES:
+        clips, table = _dcase_table(args, t)
+        print(f"{t}: {len(clips)} clips -> embeddings {table.embeddings.shape}, clf1 {table.clf1.shape}")
+
+
+DCASE_FEATURES = ("hear", "blocks", "mel", "clf1", "hear+clf1")
+
+
+def _dcase_features(table, name):
+    e = table.embeddings
+    return {"hear": e, "mel": e[:, :128], "blocks": e[:, 128:], "clf1": table.clf1,
+            "hear+clf1": np.concatenate([e, table.clf1], axis=1)}[name]
+
+
+def cmd_dcase_eval(args) -> None:
+    import itertools
+    import json
+    from .anomaly import NormalBank, detection_metrics
+    from .datasets import dcase2020t2 as dc
+    from .memguard import start_memory_guard
+    start_memory_guard(args.max_rss_mb)
+    types = args.types or list(dc.MACHINE_TYPES)
+    data = {t: _dcase_table(args, t) for t in types}
+    grid = list(itertools.product(args.features, args.norm, args.k, args.scope))
+    wtag = (f"_w{args.window_seconds:g}s_{'int8' if args.backend == 'litert' else 'fp32'}"
+            if getattr(args, "window_seconds", None) else "")
+    out_dir = Path(args.out_dir or f"results/dcase_knn_{args.model}{wtag}")
+    rows, summary = [], []
+    for ci, (feat, norm, k, scope) in enumerate(grid):
+        per_type = {}
+        global_bank = None
+        if scope == "all":  # one shared bank: train normals of every machine type and ID
+            xs = [_dcase_features(tb, feat)[np.array([c.split == "train" for c in cl])] for cl, tb in data.values()]
+            global_bank = NormalBank(k=k, normalization=norm,
+                                     threshold_percentile=args.threshold_percentile).fit(np.concatenate(xs))
+        for t, (clips, table) in data.items():
+            x = _dcase_features(table, feat)
+            split = np.array([c.split for c in clips])
+            ids = np.array([c.machine_id for c in clips])
+            y = table.labels
+            id_res = {}
+            type_bank = global_bank
+            if scope == "type":
+                type_bank = NormalBank(k=k, normalization=norm, threshold_percentile=args.threshold_percentile)
+                type_bank.fit(x[split == "train"])
+            for mid in sorted(set(ids)):
+                tr, te = (split == "train") & (ids == mid), (split == "test") & (ids == mid)
+                bank = type_bank or NormalBank(k=k, normalization=norm,
+                                               threshold_percentile=args.threshold_percentile).fit(x[tr])
+                m = detection_metrics(y[te], bank.score(x[te]), bank.threshold)
+                m |= {"bank_size": int(len(bank.bank)), "n_floored_dims": bank.normalizer.n_floored}
+                id_res[mid] = m
+                rows.append({"features": feat, "norm": norm, "k": k, "scope": scope, "machine_type": t,
+                             "machine_id": mid, **{kk: m[kk] for kk in ("auc", "pauc", "precision", "recall", "f1",
+                                                                       "false_alarm_rate", "n", "n_anomaly",
+                                                                       "bank_size")}})
+                if ci == 0 and args.save_banks:
+                    bank.meta |= {"model": args.model, "features": feat, "machine_type": t, "machine_id": mid,
+                                  "scope": scope}
+                    bank.save(out_dir / "normal_banks" / f"{t}_id{mid}.npz")
+            per_type[t] = {"auc": float(np.mean([r["auc"] for r in id_res.values()])),
+                           "pauc": float(np.mean([r["pauc"] for r in id_res.values()])),
+                           "f1": float(np.mean([r["f1"] for r in id_res.values()])), "ids": id_res}
+        avg = {kk: float(np.mean([v[kk] for v in per_type.values()])) for kk in ("auc", "pauc", "f1")}
+        summary.append({"features": feat, "norm": norm, "k": k, "scope": scope, "mean": avg,
+                        "per_type": {t: {kk: v[kk] for kk in ("auc", "pauc", "f1")} for t, v in per_type.items()}})
+        if ci == 0:
+            primary = per_type
+    # ---- print: primary config in detail, then the whole grid
+    f0, n0, k0, s0 = grid[0]
+    print(f"\nDCASE 2020 T2 dev | model={args.model}{wtag or ' (10 s clip, fp32)'} | features={f0} norm={n0} k={k0} bank={s0} | "
+          f"threshold = P{args.threshold_percentile:g} of leave-one-out bank scores")
+    print(f"{'machine':<12}{'id':>4}{'AUC':>8}{'pAUC':>8}{'prec':>7}{'rec':>7}{'F1':>7}{'FAR':>7}{'bank':>6}")
+    for t, v in primary.items():
+        for mid, m in v["ids"].items():
+            print(f"{t:<12}{mid:>4}{m['auc']:8.3f}{m['pauc']:8.3f}{m['precision']:7.2f}{m['recall']:7.2f}"
+                  f"{m['f1']:7.2f}{m['false_alarm_rate']:7.2f}{m['bank_size']:6d}")
+        print(f"{t + ' (mean)':<16}{v['auc']:8.3f}{v['pauc']:8.3f}{'':14}{v['f1']:7.2f}")
+    if len(grid) > 1:
+        print("\nconfig sweep (mean over machine types; AUC / pAUC):")
+        print(f"{'features':<10}{'norm':<11}{'k':>3} {'bank':<5}{'AUC':>7}{'pAUC':>7}  " +
+              " ".join(f"{t[:8]:>13}" for t in types))
+        for s in sorted(summary, key=lambda s: -s["mean"]["auc"]):
+            print(f"{s['features']:<10}{s['norm']:<11}{s['k']:>3} {s['scope']:<5}{s['mean']['auc']:7.3f}"
+                  f"{s['mean']['pauc']:7.3f}  " + " ".join(f"{v['auc']:.3f}/{v['pauc']:.3f}".rjust(13)
+                                                         for v in s["per_type"].values()))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "summary.json").write_text(json.dumps({"model": args.model, "grid_order": "first = primary",
+                                                      "configs": summary}, indent=2))
+    import csv as _csv
+    with open(out_dir / "per_id.csv", "w", newline="") as f:
+        w = _csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"\nwrote {out_dir / 'summary.json'}, {out_dir / 'per_id.csv'}"
+          + (f", normal banks in {out_dir / 'normal_banks'}" if args.save_banks else ""))
+
+
 # --------------------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="rsed", description="EfficientAT (HEAR) embeddings, AudioSet tagging, "
@@ -330,6 +492,34 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--out-dir", default=None, help="default: results/<cache name>")
             p.set_defaults(out=None)
         p.set_defaults(func=func)
+    dcp = sub.add_parser("dcase", help="DCASE 2020 Task 2 anomaly detection (kNN on embeddings)").add_subparsers(
+        dest="dcase_cmd", required=True)
+    for name, func, hlp in [("extract", cmd_dcase_extract, "extract + cache embeddings per machine type"),
+                            ("eval", cmd_dcase_eval, "kNN normal-bank anomaly detection, AUC/pAUC per machine ID")]:
+        p = dcp.add_parser(name, help=hlp)
+        p.add_argument("--root", default="data/dcase2020_task2")
+        p.add_argument("--types", nargs="+", default=None, help="machine types (default: all six)")
+        p.add_argument("--cache-dir", default="cache")
+        p.add_argument("--max-rss-mb", type=float, default=2500)
+        p.add_argument("--window-seconds", type=float, default=None,
+                       help="device-style embeddings: windows of this length (~50%% overlap), mean over windows")
+        p.add_argument("--backend", default="torch", choices=["torch", "litert"],
+                       help="with --window-seconds: torch = fp32 PyTorch, litert = exported int8 TFLite model")
+        p.add_argument("--tflite", default=None, help="int8 model (default exports/<model>_w<W>s_backbone_int8.tflite)")
+        p.add_argument("--threads", type=int, default=4, help="LiteRT threads")
+        _add_model_args(p)
+        _add_extract_args(p)
+        if name == "eval":
+            p.add_argument("--features", nargs="+", default=["hear"], choices=list(DCASE_FEATURES))
+            p.add_argument("--norm", nargs="+", default=["zscore_l2"], choices=["none", "zscore", "zscore_l2"])
+            p.add_argument("--k", nargs="+", type=int, default=[5])
+            p.add_argument("--scope", nargs="+", default=["id"], choices=["id", "type", "all"],
+                           help="one normal bank per machine ID (default), per machine type, or one shared bank")
+            p.add_argument("--threshold-percentile", type=float, default=90.0)
+            p.add_argument("--save-banks", action="store_true", help="save the first config's normal banks (.npz)")
+            p.add_argument("--out-dir", default=None)
+        p.set_defaults(func=func)
+
     aobp = sub.add_parser("aob", help="Dataset-AOB commands").add_subparsers(dest="aob_cmd", required=True)
     p = aobp.add_parser("mapping", help="print the AudioSet -> AOB label mapping")
     p.add_argument("-v", "--verbose", action="store_true")

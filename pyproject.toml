@@ -22,6 +22,8 @@ dependencies = [
 dev = ["pytest>=7", "torchaudio>=2.1", "librosa>=0.10"]
 # TFLite export (TensorFlow has no stable Python 3.14 wheel yet -> use a Python 3.12 env, see README)
 export = ["tensorflow>=2.16", "tflite-micro", "pytest>=7"]
+# Run exported int8 .tflite models on the PC (rsed dcase eval --backend litert); no TensorFlow needed
+litert = ["ai-edge-litert>=2.0"]
 
 [project.scripts]
 rsed = "rsed.cli:main"
