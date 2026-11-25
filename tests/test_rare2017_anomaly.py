@@ -31,6 +31,7 @@ def test_preexisting_alarm_does_not_get_credit_for_an_event():
     result = evaluate(clips, scores, starts, 1, threshold=0.5)
     assert result["detected_events"] == len(CLASSES)
     assert result["median_detection_delay_seconds"] == 1.5
+    assert result["event_recall_by_max_delay_seconds"] == {"1": 0.0, "2": 1.0, "5": 1.0}
 
 
 def test_calibration_uses_alert_runs_and_supports_zero_alarm_budget():

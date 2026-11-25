@@ -80,6 +80,9 @@ def evaluate(clips: list[Mixture], scores: np.ndarray, starts: np.ndarray, windo
         "events": int(positive.sum()),
         "background_alarms_per_hour": alarm_rate(scores[~positive], threshold),
         "median_detection_delay_seconds": float(np.median(latencies)) if len(latencies) else None,
+        "event_recall_by_max_delay_seconds": {
+            str(seconds): float((latencies <= seconds).sum() / positive.sum()) for seconds in (1, 2, 5)
+        },
         "clip_auroc": float(roc_auc_score(positive, maxima)),
         "clip_average_precision": float(average_precision_score(positive, maxima)),
         "by_class": by_class,
@@ -106,7 +109,7 @@ def fit_models(bank: np.ndarray, k: int, components: int, seed: int):
     neighbors = NearestNeighbors(n_neighbors=k, algorithm="brute").fit(normal)
     lof = LocalOutlierFactor(n_neighbors=k, algorithm="brute", novelty=True).fit(normal)
     gmm = GaussianMixture(n_components=components, covariance_type="diag",
-                          reg_covar=1e-5, n_init=2, random_state=seed).fit(normal)
+                          reg_covar=1e-5, n_init=2, max_iter=500, random_state=seed).fit(normal)
     if not gmm.converged_:
         raise RuntimeError("GMM did not converge")
     models = {

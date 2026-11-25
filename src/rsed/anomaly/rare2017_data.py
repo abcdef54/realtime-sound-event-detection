@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -88,6 +90,14 @@ def unique_backgrounds(clips: list[Mixture]) -> list[Mixture]:
     return list(by_file.values())
 
 
+def _load_fixed_clip(clip: Mixture, sample_rate: int) -> np.ndarray:
+    audio = load_audio(clip.path, sample_rate)
+    length = CLIP_SECONDS * sample_rate
+    if abs(len(audio) - length) > 1:
+        raise ValueError(f"Expected about {CLIP_SECONDS} s of audio in {clip.path}")
+    return pad_or_truncate(audio, length)
+
+
 def embeddings(clips: list[Mixture], starts: np.ndarray, *, model_name: str, device: str,
                checkpoint_dir: Path, cache_dir: Path, window: float, batch_size: int) -> np.ndarray:
     """Return (clip, window, embedding) in manifest order, backed by a reusable on-disk cache."""
@@ -113,15 +123,17 @@ def embeddings(clips: list[Mixture], starts: np.ndarray, *, model_name: str, dev
     try:
         output = np.lib.format.open_memmap(temporary, mode="w+", dtype=np.float32,
                                            shape=(len(clips), len(starts), model.embedding_dim))
-        for index, clip in enumerate(tqdm(clips, desc=f"Embed {model_name}", unit="clip")):
-            audio = load_audio(clip.path, sample_rate)
-            if abs(len(audio) - CLIP_SECONDS * sample_rate) > 1:
-                raise ValueError(f"Expected about {CLIP_SECONDS} s of audio in {clip.path}")
-            audio = pad_or_truncate(audio, CLIP_SECONDS * sample_rate)
-            windows = torch.from_numpy(audio).unfold(0, width, step)[:len(starts)]
-            for start in range(0, len(starts), batch_size):
-                batch = windows[start:start + batch_size].contiguous()
-                output[index, start:start + len(batch)] = model(batch)["embedding"].cpu().numpy()
+        load = partial(_load_fixed_clip, sample_rate=sample_rate)
+        # Bound outstanding audio buffers while overlapping reads/resampling with inference.
+        with ThreadPoolExecutor(max_workers=4) as pool, tqdm(total=len(clips), desc=f"Embed {model_name}",
+                                                           unit="clip", mininterval=1) as progress:
+            for first in range(0, len(clips), 16):
+                for index, audio in enumerate(pool.map(load, clips[first:first + 16]), start=first):
+                    windows = torch.from_numpy(audio).unfold(0, width, step)[:len(starts)]
+                    for start in range(0, len(starts), batch_size):
+                        batch = windows[start:start + batch_size].contiguous()
+                        output[index, start:start + len(batch)] = model(batch)["embedding"].cpu().numpy()
+                    progress.update()
         output.flush()
         del output
         temporary.replace(path)
