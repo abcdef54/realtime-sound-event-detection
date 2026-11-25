@@ -1,57 +1,380 @@
-# TUT Rare Sound Events 2017 anomaly benchmark
+# Phát hiện âm thanh bất thường trên TUT Rare Sound Events 2017
 
-Run from the benchmark worktree. Point `RSED_PROJECT` at the main checkout where the dataset and
-EfficientAT checkpoints are stored.
+Báo cáo ghi lại dữ liệu đã tải, cách dựng kho embedding nền, giao thức đánh giá và kết quả quét
+**MN01, MN02, MN04 × 5 độ dài cửa sổ × 2 bộ đặc trưng × 3 bộ chấm điểm**, tổng cộng **90 cấu hình**.
+Thí nghiệm chạy trên branch `feat/tut-rare-anomaly-benchmark`. Kết quả là số đo **PyTorch FP32** trên máy tính.
+
+**Hai kết quả chính.** Trong các cấu hình có tỷ lệ báo nhầm đo được trên `evaltest` không quá
+12 lần/giờ, **MN04 blocks + KNN, 4 s** có recall tổng cao nhất, **203/750 (27,1%)** với
+**11,68 báo nhầm/giờ**. **MN02 blocks + GMM, 1 s** có recall trong vòng 1 s cao nhất,
+**87/750 (11,6%)**, với **8,96 báo nhầm/giờ** và recall tổng **183/750 (24,4%)**. Cả hai
+vẫn bỏ sót phần lớn sự kiện được ghép.
+
+---
+
+## 1. Bài toán
+
+Mục tiêu là đo xem một hệ thống **chỉ học nền bình thường** có phát hiện được một âm thanh ngắn
+xuất hiện trên nền sinh hoạt hay không. Âm thanh bình thường trải qua 15 bối cảnh. Ví dụ, một cửa
+sổ im lặng trong thư viện và một cửa sổ có tiếng động cơ trong xe đều có thể thuộc phân phối nền,
+dù hai embedding ở xa nhau. Vì vậy, benchmark so sánh ba cách mô tả nền đa cụm. KNN đo khoảng
+cách tới các mẫu nền gần nhất, LOF đo độ lệch mật độ cục bộ, còn GMM học một hỗn hợp phân phối
+Gaussian trên embedding nền.
+
+Khoảng một nửa bản trộn của mỗi lớp có sự kiện mục tiêu. Nếu fit cả tập này, nhiều mẫu tiếng kính
+vỡ có thể trở thành hàng xóm của nhau hoặc tạo một thành phần riêng trong GMM. Giao thức ở đây là
+**novelty detection với kho tham chiếu cố định**. Chỉ clip có nền từ `devtrain` được đưa vào
+huấn luyện. Mỗi cửa sổ `devtest` hoặc `evaltest` được chấm độc lập so với kho nền. Nhãn và mốc
+của sự kiện dùng để tính metric.
+
+---
+
+## 2. Dữ liệu
+
+### 2.1 Bản phát hành và bản đã tải
+
+TUT Rare Sound Events 2017 là bộ dữ liệu của DCASE 2017 Task 2. Ban tổ chức trộn các mẫu sự
+kiện mục tiêu với bản ghi môi trường TUT Acoustic Scenes 2016. Mỗi clip trộn có nền, và có tối
+đa một sự kiện mục tiêu được ghép vào. Các bản ghi nền có thể chứa tiếng nói, tiếng xe hoặc
+những âm thanh thường ngày khác. [DCASE 2017 Task 2](https://dcase.community/challenge2017/task-rare-sound-event-detection) · [Development](https://zenodo.org/records/401395) · [Evaluation](https://zenodo.org/records/1160455)
+
+- Vị trí trong repo chính là `data/tut_rare2017/`. Workspace có cả ba tập đã trộn và metadata.
+- Kiểm kê theo danh sách nhãn được **4.487 WAV hợp lệ**, khoảng **37 giờ 24 phút**. Header của
+  toàn bộ tệp hợp lệ cho thấy audio **mono 44,1 kHz, PCM 24-bit**, dài khoảng **30 s** mỗi clip.
+- Có **13 tệp `old_dontuse`** của `babycry`, gồm 9 ở `devtrain` và 4 ở `devtest`.
+  Lượt chạy lấy danh sách chính thức trong CSV nên tự loại các tệp này.
+- Các gói audio nguồn để tự sinh bản trộn được phát hành riêng. Điều khoản giấy phép áp dụng
+  theo thành phần. Tệp sự kiện nguồn có giấy phép theo từng tệp và bản trộn có EULA riêng.
+  [Thông tin giấy phép của bản phát hành](https://zenodo.org/records/401395)
+
+### 2.2 Lớp sự kiện
+
+| Lớp | Âm thanh | Clip có sự kiện | Clip chỉ có nền trong nhóm | Thời lượng sự kiện nhỏ nhất / trung vị / lớn nhất |
+|---|---|---:|---:|---:|
+| `babycry` | Trẻ sơ sinh khóc | 740 | 747 | 0,48 / 1,84 / 5,10 s |
+| `glassbreak` | Kính vỡ | 750 | 750 | 0,24 / 0,79 / 4,54 s |
+| `gunshot` | Tiếng súng | 750 | 750 | 0,20 / 0,82 / 4,40 s |
+| **Tổng** | | **2.240** | **2.247** | |
+
+Tỷ lệ gần 50% được tạo theo thiết kế benchmark. Nó không cung cấp ước lượng tần suất xảy ra
+ngoài thực tế. Thời lượng trong bảng lấy từ `offset − onset` của nhãn.
+
+### 2.3 Các tập và bản ghi nền
+
+| Tập | Có sự kiện | Chỉ có nền | Tổng | Tệp nền khác nhau trong toàn tập | Vai trò |
+|---|---:|---:|---:|---:|---|
+| `devtrain` | 743 | 748 | 1.491 | 698 | Fit bằng tập con chỉ có nền |
+| `devtest` | 747 | 749 | 1.496 | 277 | Chọn ngưỡng từ clip chỉ có nền, báo cáo recall development |
+| `evaltest` | 750 | 750 | 1.500 | 378 | Đánh giá với mô hình và ngưỡng đã cố định |
+
+Từ 748 clip chỉ có nền của `devtrain`, lọc trùng theo tên tệp nền còn **486 clip**, thuộc
+**130 bản ghi gốc** và có đủ 15 loại nền. Trình chạy kiểm tra định danh bản ghi theo tập.
+Đối chiếu với metadata TUT ASC cho thấy 277 tệp nền của Rare `devtest` đều nằm ở phía test
+của **ASC fold 1**. Nếu dùng chính Rare `devtest` để kiểm chứng ma trận scene–event, dùng phía
+train của fold 1 để xây ma trận giúp giữ các bản ghi nền đánh giá ngoài tập xây ma trận.
+Ma trận scene–event và `dymn20_as` thuộc thí nghiệm ngữ cảnh riêng.
+
+### 2.4 Metadata
+
+```text
+data/tut_rare2017/
+├── TUT-rare-sound-events-2017-development/data/mixture_data/
+│   ├── devtrain/<hash>/{audio,meta}/
+│   └── devtest/<hash>/{audio,meta}/
+└── TUT-rare-sound-events-2017-evaluation/data/mixture_data/
+    └── evaltest/<hash>/{audio,meta}/
+```
+
+- `event_list_<split>_<class>.csv` phân cách bằng tab. Dòng dương tính có tên WAV, mốc bắt đầu,
+  mốc kết thúc và nhãn lớp. Dòng chỉ có nền có tên WAV.
+- `mixture_recipes_<split>_<class>.yaml` có `bg_path`, `bg_classname`, `event_present` và
+  EBR (*event-to-background ratio*) của sự kiện tại **−6, 0 hoặc +6 dB**.
+- Nhãn thật của 15 scene nền là `beach`, `bus`, `cafe/restaurant`, `car`, `city_center`,
+  `forest_path`, `grocery_store`, `home`, `library`, `metro_station`, `office`, `park`,
+  `residential_area`, `train` và `tram`. Scene dùng để báo cáo phân nhóm. Bộ chấm điểm dùng
+  một kho nền chung cho cả 15 scene.
+
+---
+
+## 3. Từ WAV đến điểm bất thường
+
+```text
+WAV mono 44,1 kHz (~30 s)
+    → resample bằng soxr HQ lên 32 kHz và đưa về đúng 30 s
+    → cắt cửa sổ 1–5 s với hop bằng nửa cửa sổ
+    → front-end log-mel FP32
+    → EfficientAT MobileNetV3 đóng băng
+    → mỗi cửa sổ có một vector [mel_avgs | b5 | b11 | b13 | b15]
+    → cache embedding thô theo mô hình, clip, cửa sổ
+    → lấy HEAR đầy đủ hoặc chỉ lấy b5/b11/b13/b15
+    → z-score và L2 bằng thống kê từ bank nền
+    → KNN / LOF / GMM chấm từng cửa sổ
+    → gộp các cửa sổ liên tiếp vượt ngưỡng thành một đợt báo
+```
+
+### 3.1 Front-end và đặc trưng
+
+Front-end EfficientAT dùng pre-emphasis 0,97, STFT với FFT 1.024 mẫu, cửa sổ Hann 800 mẫu
+và hop 320 mẫu. Phổ công suất đi qua 128 mel bank kiểu Kaldi, sau đó lấy
+`log(x + 1e-5)` và chuẩn hoá bằng `(x + 4,5) / 5`. Bốn đầu ra trung gian của
+backbone được avg-pool. `mel_avgs` là trung bình theo thời gian của từng bin log-mel.
+
+| Checkpoint AudioSet | HEAR đầy đủ | `blocks` |
+|---|---:|---:|
+| MN01 | 184 | 56 |
+| MN02 | 224 | 96 |
+| MN04 | 320 | 192 |
+
+Code giữ vector của **từng cửa sổ**. Trung bình toàn clip có thể làm suy giảm tín hiệu của
+sự kiện dài dưới 1 s. Điểm clip dùng cho AUROC/AP là **max điểm cửa sổ**. Nhánh chấm
+bất thường không sử dụng logits của đầu phân loại AudioSet hoặc vector cuối `clf1`.
+
+### 3.2 Cửa sổ, hop và số mẫu fit
+
+Ở `devtest` và `evaltest`, cửa sổ chồng 50%. Để fit, lấy một trong hai cửa sổ liên tiếp để
+các mẫu đầu vào không chồng nhau. Sau đó lấy mẫu đều không hoàn lại với seed 42 nếu vượt
+trần 8.192. Tất cả phương pháp dùng cùng các vị trí lấy mẫu cho mỗi cặp model–cửa sổ.
+
+| Cửa sổ | Hop | Cửa sổ chấm điểm/clip | Cửa sổ fit/clip | Kích thước bank |
+|---:|---:|---:|---:|---:|
+| 1 s | 0,5 s | 59 | 30 | 8.192 |
+| 2 s | 1,0 s | 29 | 15 | 7.290 |
+| 3 s | 1,5 s | 19 | 10 | 4.860 |
+| 4 s | 2,0 s | 14 | 7 | 3.402 |
+| 5 s | 2,5 s | 11 | 6 | 2.916 |
+
+### 3.3 Chuẩn hoá và các bộ chấm điểm
+
+1. Tính mean và std theo từng chiều từ bank nền đã lấy mẫu. Sàn std là 1% trung vị các std
+   dương. Nếu mọi chiều có std bằng 0, dùng 1 làm giá trị tham chiếu trước khi nhân 1%.
+2. Chuẩn hoá z-score rồi chuẩn hoá L2, dùng chính các thống kê đó khi suy luận.
+   Trên các vector có chuẩn 1, Euclid và cosine cho cùng thứ tự láng giềng.
+3. Fit từng phương pháp trên bank đã chuẩn hoá.
+
+| Phương pháp | Cách chấm | Thiết lập |
+|---|---|---|
+| KNN | Trung bình khoảng cách Euclid tới các láng giềng gần nhất | `k=20`, brute force |
+| LOF | Đảo dấu `score_samples` để điểm lớn ứng với mật độ tương đối thấp | `k=20`, Euclid, brute force, `novelty=True` |
+| GMM | Đảo dấu log-density `score_samples` dưới hỗn hợp đã fit | 12 thành phần, covariance đường chéo, `reg_covar=1e-5`, 2 khởi tạo, tối đa 500 vòng EM |
+
+Lượt thử đầu giới hạn GMM ở 100 vòng. MN04 `blocks` 1 s chạm giới hạn, nên lượt quét cuối
+dùng 500 vòng và chạy lại các cấu hình 1 s đã chấm trước đó. Bảng chính dùng lượt quét cuối.
+
+---
+
+## 4. Chọn ngưỡng và đo kết quả
+
+**Chọn ngưỡng theo báo nhầm trên nền.** Với từng cấu hình, quét các ngưỡng ứng viên từ
+quantile của điểm cửa sổ ở 749 clip nền `devtest`. Chọn ngưỡng thấp nhất trong lưới ứng viên
+có không quá **12 đợt báo/giờ**. Một đợt báo bắt đầu ở cửa sổ đầu tiên vượt ngưỡng và kết
+thúc khi chuỗi vượt ngưỡng bị ngắt. Chấm `evaltest` với cùng ngưỡng.
+
+**Phát hiện sự kiện.** Tính một sự kiện là phát hiện được nếu một đợt báo **bắt đầu** trên cửa
+sổ giao với khoảng nhãn. Đợt báo đã bắt đầu ở một cửa sổ trước, nằm ngoài mốc sự kiện, không
+được tính thêm điểm chỉ vì kéo dài đến lúc sự kiện xảy ra. Hệ thống chỉ có đầy đủ dữ liệu cửa
+sổ tại **cuối cửa sổ**, nên độ trễ đo từ onset đến thời điểm đó.
+
+| Metric | Cách đọc |
+|---|---|
+| Recall tổng | Số sự kiện được phát hiện chia tổng số sự kiện. `evaltest` có 750. |
+| Recall trong 1 / 2 / 5 s | Số sự kiện được báo trong thời hạn tính từ onset chia cho **toàn bộ** số sự kiện. |
+| Độ trễ trung vị | Tính trên các sự kiện đã phát hiện. Không bao gồm sự kiện bỏ sót. |
+| Báo nhầm/giờ | Số đợt báo trên clip chỉ có nền chia cho số giờ của các clip đó. `evaltest` có 6,25 giờ nền theo thời lượng danh nghĩa. |
+| Clip AUROC và AP | Rank clip theo giá trị max điểm qua các cửa sổ. Một clip có max cao vẫn có thể bị bỏ sót khi xét đúng vị trí sự kiện. |
+
+Báo nhầm/giờ tính trên các bản trộn chính thức, bao gồm nền được tái sử dụng. Trạng thái đợt báo
+được reset giữa các clip. Chỉ số này chưa bao gồm cảnh báo ngoài mốc sự kiện trên clip dương
+tính, và chưa phải số đo trên một luồng audio liên tục. Giao thức DCASE chính thức tính
+event-based error rate/F1 với dung sai onset 500 ms. Benchmark này dùng quy tắc giao cửa sổ
+nêu trên, nên hai bộ số liệu dùng các tiêu chí khớp khác nhau.
+[Quy tắc đánh giá chính thức](https://dcase.community/challenge2017/task-rare-sound-event-detection#evaluation)
+
+---
+
+## 5. Kết quả
+
+### 5.1 Cấu hình chọn theo development
+
+Mỗi hàng chọn phương pháp và bộ đặc trưng có recall cao nhất trên `devtest` cho đúng cặp
+model–cửa sổ. Cột `evaltest` phản ánh việc chuyển nguyên ngưỡng sang tập đánh giá.
+Số liệu của cả 90 cấu hình nằm trong [window_sweep.csv](window_sweep.csv).
+
+| Model | Cửa sổ (s) | Đặc trưng / phương pháp | Dev recall | Eval recall | Eval báo nhầm/giờ | Eval recall ≤1 s | Eval trễ trung vị (s) |
+|---|---:|---|---:|---:|---:|---:|---:|
+| MN01 | 1 | blocks / GMM | 11.4% | 9.9% | 10.56 | 5.7% | 0.88 |
+| MN02 | 1 | blocks / GMM | 25.2% | 24.4% | 8.96 | 11.6% | 1.00 |
+| MN04 | 1 | hear / KNN | 24.1% | 21.9% | 30.56 | 16.7% | 0.55 |
+| MN01 | 2 | hear / KNN | 16.5% | 13.2% | 20.16 | 6.8% | 0.97 |
+| MN02 | 2 | blocks / KNN | 25.2% | 21.1% | 14.72 | 9.1% | 1.12 |
+| MN04 | 2 | hear / KNN | 27.4% | 24.0% | 21.92 | 13.7% | 0.95 |
+| MN01 | 3 | hear / KNN | 18.9% | 16.1% | 25.28 | 7.5% | 1.11 |
+| MN02 | 3 | blocks / KNN | 30.0% | 24.1% | 14.24 | 8.7% | 1.33 |
+| MN04 | 3 | blocks / KNN | 31.5% | 27.9% | 16.48 | 9.9% | 1.32 |
+| MN01 | 4 | blocks / GMM | 20.2% | 15.5% | 15.84 | 2.8% | 1.90 |
+| MN02 | 4 | hear / KNN | 26.6% | 24.0% | 24.16 | 6.9% | 1.59 |
+| MN04 | 4 | blocks / KNN | 31.6% | 27.1% | 11.68 | 6.7% | 1.74 |
+| MN01 | 5 | blocks / KNN | 19.1% | 16.8% | 6.72 | 3.5% | 1.87 |
+| MN02 | 5 | blocks / KNN | 30.1% | 24.1% | 14.56 | 4.4% | 2.11 |
+| MN04 | 5 | blocks / KNN | 32.1% | 26.4% | 11.52 | 3.9% | 2.07 |
+
+### 5.2 So sánh trong nhóm giữ được ngân sách trên evaluation
+
+Các ô dưới đây ghi **recall và báo nhầm/giờ**, lấy cấu hình có recall cao nhất trong các lượt
+cùng model–cửa sổ có báo nhầm đo được trên `evaltest` ≤ 12/giờ. Đây là thống kê sau đánh giá.
+Trong tổng số 90 cấu hình, 31 cấu hình giữ được giới hạn này trên `evaltest`.
+
+| Cửa sổ | MN01 | MN02 | MN04 |
+|---:|---|---|---|
+| 1 s | 9,9% / 10,56 (`blocks` GMM) | **24,4% / 8,96** (`blocks` GMM) | 10,3% / 6,08 (`blocks` GMM) |
+| 2 s | 8,7% / 9,60 (`blocks` GMM) | 13,7% / 2,88 (`blocks` GMM) | 16,4% / 9,76 (`blocks` KNN) |
+| 3 s | 10,0% / 10,08 (`blocks` GMM) | 14,7% / 11,20 (`blocks` GMM) | 2,3% / 10,24 (HEAR LOF) |
+| 4 s | 13,1% / 7,84 (`blocks` KNN) | 19,7% / 10,24 (`blocks` KNN) | **27,1% / 11,68** (`blocks` KNN) |
+| 5 s | 16,8% / 6,72 (`blocks` KNN) | 7,3% / 7,04 (`blocks` GMM) | 26,4% / 11,52 (`blocks` KNN) |
+
+MN04 `blocks` KNN ở 3 s đạt **27,9%**, recall tổng cao nhất trong cả lượt quét. Mức **16,48 báo
+nhầm/giờ** đặt cấu hình đó ngoài bảng này. Ở cùng bộ đặc trưng và phương pháp, từ 4 lên 5 s,
+recall MN04 giảm nhẹ từ 27,1% xuống 26,4% và trễ trung vị tăng từ 1,74 s lên 2,07 s.
+
+### 5.3 Đối chiếu ba điểm vận hành
+
+| Cấu hình | Phát hiện tổng | Recall ≤1 s | Recall ≤2 s | Recall ≤5 s | Trễ trung vị | Báo nhầm/giờ | Clip AUROC / AP |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| MN02 `blocks` GMM, 1 s | 183/750 | **11,6%** | **22,0%** | 24,4% | **1,00 s** | **8,96** | 0,682 / 0,709 |
+| MN04 `blocks` KNN, 3 s | **209/750** | 9,9% | 19,9% | **27,7%** | 1,32 s | 16,48 | 0,680 / 0,688 |
+| MN04 `blocks` KNN, 4 s | 203/750 | 6,7% | 18,0% | 26,8% | 1,74 s | 11,68 | 0,676 / 0,704 |
+
+Trễ trung vị của MN02 1 s là khoảng 1,005 s trước khi làm tròn. Tỷ lệ 11,6% tính theo
+ngưỡng đúng 1 s. LOF tốt nhất về recall tổng là MN04 HEAR 5 s, đạt **97/750 (12,9%)** với
+**15,36 báo nhầm/giờ**. Trong lượt quét này, việc so mật độ cục bộ bằng LOF chưa cho kết quả
+cạnh tranh với hai cấu hình KNN và GMM trên.
+
+### 5.4 Theo lớp sự kiện và EBR
+
+| Lớp | MN02 GMM 1 s | MN04 KNN 3 s | MN04 KNN 4 s |
+|---|---:|---:|---:|
+| `babycry` | 117/250 (46,8%) | 97/250 (38,8%) | 98/250 (39,2%) |
+| `glassbreak` | 32/250 (12,8%) | 75/250 (30,0%) | 65/250 (26,0%) |
+| `gunshot` | 34/250 (13,6%) | 37/250 (14,8%) | 40/250 (16,0%) |
+
+| EBR | Số sự kiện | MN02 GMM 1 s | MN04 KNN 3 s | MN04 KNN 4 s |
+|---:|---:|---:|---:|---:|
+| −6 dB | 245 | 39 (15,9%) | 54 (22,0%) | 52 (21,2%) |
+| 0 dB | 246 | 58 (23,6%) | 60 (24,4%) | 58 (23,6%) |
+| +6 dB | 259 | 86 (33,2%) | 95 (36,7%) | 93 (35,9%) |
+
+Trong ba cấu hình này, recall tổng tăng khi EBR cao hơn. MN02 1 s có mức recall cao nhất
+trong nhóm `babycry`, còn MN04 3–4 s bắt được nhiều `glassbreak` hơn ở các điểm vận hành
+trong bảng. Các điểm vận hành có số báo nhầm khác nhau.
+
+### 5.5 Theo scene nền
+
+Bảng ghi **số phát hiện/tổng sự kiện và báo nhầm/giờ** cho hai cấu hình giữ được giới hạn
+chung 12 báo nhầm/giờ. Mỗi scene có tập nền ngắn hơn, vì vậy một vài đợt báo có thể làm
+tỷ lệ theo scene thay đổi rõ rệt.
+
+| Scene | MN02 `blocks` GMM 1 s | MN04 `blocks` KNN 4 s |
+|---|---:|---:|
+| `beach` | 19/60 · 2,14 | 10/60 · 0,00 |
+| `bus` | 28/55 · 4,80 | 21/55 · 0,00 |
+| `cafe/restaurant` | 4/45 · 0,00 | 0/45 · 0,00 |
+| `car` | 16/50 · 7,62 | 30/50 · 9,52 |
+| `city_center` | 19/49 · 2,18 | 12/49 · 0,00 |
+| `forest_path` | 3/47 · 35,00 | 12/47 · 32,50 |
+| `grocery_store` | 4/36 · 4,53 | 1/36 · 4,53 |
+| `home` | 6/50 · 45,33 | 14/50 · 29,33 |
+| `library` | 10/47 · 0,00 | 6/47 · 0,00 |
+| `metro_station` | 12/45 · 5,33 | 9/45 · 13,33 |
+| `office` | 5/61 · 0,00 | 5/61 · 0,00 |
+| `park` | 14/50 · 16,00 | 22/50 · 5,33 |
+| `residential_area` | 11/47 · 12,77 | 23/47 · 12,77 |
+| `train` | 12/57 · 4,44 | 23/57 · 64,44 |
+| `tram` | 20/51 · 0,00 | 15/51 · 3,00 |
+
+Hai ví dụ cho thấy giới hạn của ngưỡng dùng chung. MN02 GMM ở `home` có **45,33 báo
+nhầm/giờ** dù trung bình chung là 8,96. MN04 KNN 4 s có **64,44 báo nhầm/giờ** ở
+`train`. Các số này mô tả bản trộn và nền đã có trong `evaltest`. Thí nghiệm chưa
+đo hiệu quả của bank riêng theo từng scene.
+
+---
+
+## 6. Hạn chế và ý nghĩa đối với dự án
+
+1. **Đây là bài toán phát hiện sự kiện ghép có kiểm soát.** Recall và báo nhầm phản ánh khả năng
+   phát hiện `babycry`, `glassbreak`, `gunshot` trên nền TUT. Chúng chưa xác nhận hệ thống phân
+   biệt được một sự kiện hiếm với một sự kiện đáng cảnh báo trong ngữ cảnh thực tế.
+2. **Ba yếu tố thay đổi cùng lúc khi đổi cửa sổ.** Độ dài cửa sổ, hop và kích thước bank cùng thay
+   đổi. Ngoài ra, cửa sổ dài có nhiều thời gian để giao với nhãn và thường phải chờ lâu hơn để phát
+   điểm. Recall theo hạn 1, 2 và 5 s giúp đọc ảnh hưởng của độ trễ.
+3. **Ngưỡng có thể dịch khi đổi nền.** MN01 HEAR KNN 1 s cho 11,86 báo nhầm/giờ trên `devtest`
+   và 27,52 trên `evaltest`. Cấu hình giữ được trung bình chung vẫn có thể báo dày trong một scene.
+4. **Mốc triển khai hiện tại là FP32 trên máy tính.** MN01 1 s dùng cache CPU từ lượt đầu. Các
+   cặp model–cửa sổ còn lại trích embedding trên RTX 4050 bằng cùng extractor FP32. Chưa đo int8,
+   RAM đỉnh, thời gian inference hoặc độ trễ thực trên ESP32-S3. Độ trễ trong bảng chỉ tính từ vị
+   trí onset đến cuối cửa sổ và chưa cộng thời gian tính toán.
+5. **Chi phí bank cần được tính khi triển khai.** Riêng ma trận FP32 của KNN MN04 4 s có
+   (3.402 × 192 × 4) byte, khoảng **2,49 MiB**, chưa tính chỉ mục, runtime và bộ nhớ backbone.
+   GMM đường chéo MN02 1 s cần lưu 12 trọng số hỗn hợp, 12 vector mean và 12 vector phương sai
+   96 chiều. Dạng lưu FP32 của riêng các tham số này khoảng **9,05 KiB**. Đây là tính toán
+   kích thước lý thuyết, còn code hiện tại fit lại từ cache và không xuất mô hình cho thiết bị.
+
+---
+
+## 7. Chạy lại và đọc đầu ra
+
+Chạy từ worktree benchmark. Đặt `RSED_PROJECT` trỏ đến checkout chứa dữ liệu, checkpoint
+và môi trường Python. Lệnh dưới chạy cấu hình MN04 4 s và vẫn in kết quả cả KNN, LOF và GMM.
 
 ```bash
 RSED_PROJECT=/home/my_ubuntu/projects/realtime-sound-event-detection
-PYTHONPATH=src "$RSED_PROJECT/.venv/bin/python" -m rsed.anomaly.rare2017 \
+export PYTHONPATH=src
+"$RSED_PROJECT/.venv/bin/python" -m rsed.anomaly.rare2017 \
   --root "$RSED_PROJECT/data/tut_rare2017" \
-  --checkpoint-dir "$RSED_PROJECT/checkpoints" --model mn01 --device cpu
+  --checkpoint-dir "$RSED_PROJECT/checkpoints" --device cuda \
+  --model mn04 --window 4 --hop 2 --features blocks \
+  --out-dir results/tut_rare2017_sweep/mn04_w4_blocks
 ```
 
-The command caches window embeddings under `cache/tut_rare2017/` and writes metrics for both held-out
-splits to `results/tut_rare2017/summary.json`, with breakdowns by target event, event-to-background
-ratio and background scene. Append `--features blocks --out-dir results/tut_rare2017_blocks`
-to repeat using only the 56 pooled backbone features from the same cache.
+Quét đủ 30 lượt gọi CLI. Mỗi lượt gọi tự fit và chấm cả ba phương pháp.
+Dùng `--device cpu` nếu chạy trích đặc trưng trên CPU.
 
-## Protocol
+```bash
+for window in 1 2 3 4 5; do
+  hop="$((window / 2)).$((5 * (window % 2)))"
+  for model in mn01 mn02 mn04; do
+    for features in hear blocks; do
+      "$RSED_PROJECT/.venv/bin/python" -m rsed.anomaly.rare2017 \
+        --root "$RSED_PROJECT/data/tut_rare2017" \
+        --checkpoint-dir "$RSED_PROJECT/checkpoints" --device cuda \
+        --model "$model" --window "$window" --hop "$hop" --features "$features" \
+        --out-dir "results/tut_rare2017_sweep/${model}_w${window}_${features}"
+    done
+  done
+done
+```
 
-- Frozen EfficientAT MN01 with the 184-dimensional HEAR embedding, on 1 s windows with a 0.5 s hop.
-- Fit on background-only `devtrain` mixtures, deduplicated by source clip (486 unique clips).
-  All three models share the same 8,192 sampled nonoverlapping windows and training-only normalization.
-  KNN and LOF use 20 neighbors. GMM uses 12 diagonal-covariance components.
-- Calibrate an individual threshold from background-only `devtest` clips against a budget of 12
-  background alerts/hour. Consecutive windows above the threshold count as one alert. Rates count
-  the official mixtures, including repeated underlying backgrounds. They measure the benchmark
-  replay and depend on the test mix.
-- Score `evaltest` with the fixed models and thresholds. An event is detected when an alert begins
-  on a window that overlaps the annotated event. Delay is measured from the annotated onset to the
-  end of that window, which is when the prediction becomes available. This overlap rule differs
-  from the challenge's onset-only scoring collar. Clip AUROC and AP use maximum window scores.
+| Đường dẫn | Nội dung |
+|---|---|
+| `cache/tut_rare2017/<model>_<hash>.npy` | Mảng FP32 chưa chuẩn hoá dạng `(clip, cửa sổ, chiều HEAR)`, mở bằng memory map. Khóa cache gồm model, hash checkpoint, cửa sổ và dấu vết tệp WAV. |
+| `results/tut_rare2017_sweep/<model>_w<seconds>_<features>/summary.json` | Một lượt gọi CLI. Có cấu hình, ngưỡng từng phương pháp, số liệu hai tập, breakdown theo lớp, EBR và scene. |
+| [`window_sweep.csv`](window_sweep.csv) | 90 hàng, một hàng cho mỗi tổ hợp model, cửa sổ, đặc trưng và phương pháp. |
+| [`window_sweep.md`](window_sweep.md) | Bảng tra nhanh của lượt quét. |
 
-The task labels tell us when the deliberately inserted sounds occur. The benchmark measures
-departure from the training background distribution and the ability to detect the injected sounds.
+Cache được dùng chung cho HEAR và `blocks`. Lần chạy `blocks` đọc phần đặc trưng backbone
+của mảng đã có. Các thư mục `results/` và `cache/` của worktree chứa đầu ra cục bộ, còn báo
+cáo và CSV được theo dõi trong Git.
 
-## Results
+---
 
-All thresholds were set on `devtest`. Each method scored the same 750 background mixtures and
-750 positive mixtures in `evaltest`.
+## 8. Bản đồ code và kiểm tra
 
-| Features | Method | Dev recall | Dev alerts/h | Eval recall | Eval alerts/h | Eval clip AUROC |
-|---|---|---:|---:|---:|---:|---:|
-| HEAR | KNN | 10.2% | 11.86 | 8.8% | 27.52 | 0.613 |
-| HEAR | LOF | 0.3% | 11.86 | 0.3% | 8.16 | 0.538 |
-| HEAR | GMM | 3.7% | 11.54 | 3.9% | 16.00 | 0.615 |
-| Backbone blocks | KNN | 3.9% | 11.86 | 5.1% | 14.40 | 0.632 |
-| Backbone blocks | LOF | 0.4% | 11.86 | 0.5% | 10.72 | 0.516 |
-| Backbone blocks | GMM | 11.4% | 11.70 | 9.9% | 10.56 | 0.654 |
+| File | Vai trò |
+|---|---|
+| [`src/rsed/anomaly/rare2017_data.py`](../../../src/rsed/anomaly/rare2017_data.py) | Đọc CSV/YAML, lọc nền trùng, chuẩn bị và lưu cache embedding từng cửa sổ. |
+| [`src/rsed/anomaly/rare2017.py`](../../../src/rsed/anomaly/rare2017.py) | CLI benchmark, kiểm tra tách tập, fit KNN/LOF/GMM, hiệu chỉnh ngưỡng và tính metric. |
+| [`src/rsed/anomaly/knn.py`](../../../src/rsed/anomaly/knn.py) | Lớp `Normalizer` dùng chung với các benchmark khác. |
+| [`src/rsed/models/extractor.py`](../../../src/rsed/models/extractor.py) và [`src/rsed/models/frontend.py`](../../../src/rsed/models/frontend.py) | Trích HEAR bằng EfficientAT và front-end log-mel. |
+| [`tests/test_rare2017_anomaly.py`](../../../tests/test_rare2017_anomaly.py) | Kiểm tra bank chỉ có nền, ghép cảnh báo với sự kiện, giới hạn độ trễ và cách đếm đợt báo. |
 
-Backbone GMM detected 74 of 750 events at its fixed threshold, including 41 of 250 baby cries,
-18 of 250 glass breaks, and 15 of 250 gunshots. Its median delay among detections was 0.88 s.
-It detected 12/245 events at −6 dB, 28/246 at 0 dB, and 34/259 at +6 dB.
-
-The strongest configuration still missed about 90% of annotated events at the chosen operating
-point. HEAR KNN's background rate more than doubled from development to evaluation despite its fixed
-threshold. The ranking here is specific to MN01, the tested feature sets and model settings, and
-the official mixture splits.
+Kiểm kê kết quả xác nhận đủ **30 JSON**, mỗi JSON có đủ ba phương pháp và đủ số sự kiện của
+`devtest` và `evaltest`. Test suite ở lượt quét hoàn tất với **38 đạt, 2 bỏ qua**.
+Code benchmark đầu tiên nằm ở commit `bf98446`, lượt quét đầy đủ ở commit `64533fc`.
