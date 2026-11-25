@@ -14,6 +14,7 @@ from pathlib import Path
 
 from ..checkpoints import download_file
 from ..embeddings import AudioItem
+from .base import DATASETS, TaggingDataset
 
 ESC50_URL = "https://github.com/karolpiczak/ESC-50/archive/refs/heads/master.zip"
 ESC50_DIRNAME = "ESC-50-master"
@@ -111,3 +112,36 @@ def select(clips: list[ESC50Clip], folds: list[int] | None = None,
 def to_items(clips: list[ESC50Clip], root: str | Path = "data") -> list[AudioItem]:
     audio_dir = dataset_dir(root) / "audio"
     return [AudioItem(audio_dir / c.filename, label=c.target, fold=c.fold, key=c.filename) for c in clips]
+
+
+@DATASETS.register("esc50")
+class ESC50Dataset(TaggingDataset):
+    """ESC-50 (optionally a subset of folds / first N clips per class per fold)."""
+
+    name = "esc50"
+    title = "ESC-50"
+    clip_seconds = CLIP_SECONDS
+
+    def __init__(self, root: str | Path = "data", folds: list[int] | None = None, per_class: int | None = None):
+        self.root, self.folds, self.per_class = root, folds, per_class
+        self._meta: list[ESC50Clip] | None = None
+
+    def meta(self) -> list[ESC50Clip]:
+        if self._meta is None:
+            self._meta = load_meta(self.root)
+        return self._meta
+
+    @property
+    def label_names(self) -> list[str]:
+        return class_names(self.meta())
+
+    def clips(self) -> list[ESC50Clip]:
+        return select(self.meta(), folds=self.folds, per_class=self.per_class)
+
+    def items(self) -> list[AudioItem]:
+        return to_items(self.clips(), self.root)
+
+    def default_cache(self, model: str) -> Path:
+        folds = "".join(map(str, sorted(self.folds or FOLDS)))
+        pc = f"_pc{self.per_class}" if self.per_class else ""
+        return Path("cache") / f"esc50_{model}_f{folds}{pc}.npz"

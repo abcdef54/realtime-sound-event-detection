@@ -24,6 +24,8 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
+from .base import AnomalyScorer
+
 NORMALIZATIONS = ("none", "zscore", "zscore_l2")
 
 
@@ -57,7 +59,7 @@ class Normalizer:
 
 
 @dataclass
-class NormalBank:
+class NormalBank(AnomalyScorer):
     k: int = 5
     normalization: str = "zscore_l2"
     threshold_percentile: float = 90.0
@@ -101,6 +103,9 @@ class NormalBank:
 
     def loo_scores(self) -> np.ndarray:
         return self._knn_mean(self.bank, exclude_index=np.arange(len(self.bank)))
+
+    def diagnostics(self) -> dict:
+        return {"bank_size": int(len(self.bank)), "n_floored_dims": self.normalizer.n_floored}
 
     def predict(self, embeddings: np.ndarray) -> np.ndarray:
         return (self.score(embeddings) > self.threshold).astype(int)

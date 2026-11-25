@@ -406,13 +406,18 @@ Bản fp32 có cùng xu hướng. Ví dụ MN04 fp32, valve: 0,738 / 0,714 / 0,6
 
 | File | Vai trò |
 |---|---|
-| `src/rsed/datasets/dcase2020t2.py` | Đọc DCASE: loại máy, machine ID, train/test, nhãn normal/anomaly từ tên file |
+| `src/rsed/datasets/dcase2020t2.py` | Đọc DCASE (loại máy, machine ID, train/test, nhãn normal/anomaly từ tên file); lớp `DCASE2020T2Dataset` (một `AnomalyDataset`) |
+| `src/rsed/datasets/base.py` | Lớp cơ sở `AudioDataset` → `TaggingDataset` (ESC-50, AOB) / `AnomalyDataset` (DCASE), registry `DATASETS` |
 | `src/rsed/models/frontend.py` | Front-end log-mel (khớp EfficientAT, xuất được sang C) |
-| `src/rsed/anomaly/windowed.py` | `windowed_clip_embeddings()`: cắt cửa sổ, tính đặc trưng fp32 hoặc int8, lấy trung bình theo clip |
+| `src/rsed/backends.py` | Strategy `EmbeddingBackend`: `TorchBackend` (fp32) / `LiteRTBackend` (int8 `.tflite`), registry `BACKENDS` |
+| `src/rsed/sources.py` | `ClipEmbeddings` (clip 10 s) / `WindowedEmbeddings` (cửa sổ + backend): tạo bảng embedding cho một nhóm clip, quản lý cache `cache/dcase_*.npz`, nạp mô hình chỉ khi thiếu cache (`LazyModel`) |
+| `src/rsed/anomaly/windowed.py` | `windowed_clip_embeddings()`: cắt cửa sổ, tính đặc trưng qua backend, lấy trung bình theo clip |
 | `src/rsed/runtime/litert.py` | `LiteRTRunner`: chạy `.tflite` int8, lượng tử hoá/giải lượng tử hoá, đếm bão hoà |
-| `src/rsed/anomaly/knn.py` | `Normalizer`, `NormalBank` (fit, score, ngưỡng, save/load), `detection_metrics` (AUC/pAUC giống baseline DCASE) |
-| `src/rsed/cli.py` | `rsed dcase extract` / `rsed dcase eval`: vòng lặp loại máy → ID → bank → chấm điểm → tổng hợp, ghi `summary.json`, `per_id.csv`, `normal_banks/` |
+| `src/rsed/anomaly/base.py` | Giao diện `AnomalyScorer` (fit trên normal → score) cho các phương pháp chấm điểm |
+| `src/rsed/anomaly/knn.py` | `Normalizer`, `NormalBank` (một `AnomalyScorer`: fit, score, ngưỡng, save/load), `detection_metrics` (AUC/pAUC giống baseline DCASE) |
+| `src/rsed/anomaly/evaluator.py` | `AnomalyEvaluator`: vòng lặp cấu hình → loại máy → ID → bank → chấm điểm → tổng hợp; `AnomalyConfig`, registry `FEATURES` (hear/blocks/mel/clf1) và `SCORERS` ("knn"); `AnomalyResults.write()` ghi `summary.json`, `per_id.csv` |
+| `src/rsed/cli/dcase.py` | Lệnh `rsed dcase extract` / `rsed dcase eval`: đọc tham số, gọi các lớp trên, in bảng, lưu `normal_banks/` |
 | `src/rsed/export/` | Xuất PyTorch → TFLite int8 (cần môi trường TensorFlow riêng) |
-| `tests/test_anomaly_knn.py` | Test cho phần kNN |
+| `tests/test_anomaly_knn.py`, `tests/test_architecture.py` | Test cho kNN, evaluator (so với vòng lặp viết tay), backend, registry, cây lệnh CLI |
 
-Dự kiến refactor `cli.py` theo hướng OOP: lớp `Dataset`, strategy `EmbeddingBackend` (torch/LiteRT), `AnomalyEvaluator`. Sau refactor, kết quả phải khớp từng số với báo cáo này. Đường dẫn hàm trong `cli.py` có thể thay đổi.
+Ngày 25/11/2026, `cli.py` (một file 548 dòng) đã được refactor thành các lớp ở trên và gói `src/rsed/cli/` (mỗi lệnh là một lớp `Command` đăng ký trong registry). Lệnh, tham số, giá trị mặc định và đường dẫn cache/kết quả giữ nguyên. Để kiểm tra, các lệnh tạo kết quả cửa sổ 2 s (fp32 và int8, k = 1/3/5/10, kèm normal bank) và lệnh trích embedding đã được chạy bằng cả code cũ lẫn code mới, rồi so sánh tự động từng file: kết quả giống hệt nhau.

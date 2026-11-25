@@ -17,6 +17,7 @@ from pathlib import Path
 import soundfile as sf
 
 from ..embeddings import AudioItem
+from .base import DATASETS, AnomalyDataset
 
 ZENODO_URL = "https://zenodo.org/records/3678171"
 MACHINE_TYPES = ("ToyCar", "ToyConveyor", "fan", "pump", "slider", "valve")
@@ -66,3 +67,25 @@ def native_seconds(clips: list[DcaseClip]) -> float:
 def to_items(clips: list[DcaseClip]) -> list[AudioItem]:
     """label = 0 normal / 1 anomaly; fold = integer machine ID; split is encoded in the key."""
     return [AudioItem(c.path, label=c.anomaly, fold=int(c.machine_id), key=c.key) for c in clips]
+
+
+@DATASETS.register("dcase2020t2")
+class DCASE2020T2Dataset(AnomalyDataset):
+    """Development set; groups = machine types, unit id = machine ID (one normal bank each)."""
+
+    name = "dcase2020t2"
+    title = "DCASE2020-T2-dev"
+    group_label = "machine type"
+    groups = MACHINE_TYPES
+
+    def __init__(self, root: str | Path = "data/dcase2020_task2"):
+        self.root = root
+
+    def load_group(self, group: str) -> list[DcaseClip]:
+        return load_clips(self.root, group)
+
+    def to_items(self, clips: list[DcaseClip]) -> list[AudioItem]:
+        return to_items(clips)
+
+    def clip_seconds(self, clips: list[DcaseClip]) -> float:
+        return native_seconds(clips)

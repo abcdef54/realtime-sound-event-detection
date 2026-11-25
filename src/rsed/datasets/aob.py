@@ -17,9 +17,12 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import soundfile as sf
 
-from ..embeddings import AudioItem
+from ..embeddings import AudioItem, EmbeddingTable
+from ..evaluation.aob_mapping import AOB_TO_AUDIOSET, HAZARD_CLASSES
+from .base import DATASETS, TaggingDataset
 
 ZENODO_URL = "https://zenodo.org/records/4319802"
 CLASSES = ("alarm_siren", "children_playing", "dog_bark", "engine", "footsteps", "glass_breaking",
@@ -86,3 +89,40 @@ def clip_info(clips: list[AOBClip]) -> list[dict]:
 
 def to_items(clips: list[AOBClip]) -> list[AudioItem]:
     return [AudioItem(c.path, label=CLASSES.index(c.label), fold=SPLIT_ID[c.split], key=c.key) for c in clips]
+
+
+@DATASETS.register("aob")
+class AOBDataset(TaggingDataset):
+    """Dataset-AOB, one split; every clip padded / truncated to `clip_seconds`."""
+
+    name = "aob"
+    title = "Dataset-AOB"
+    mapping = AOB_TO_AUDIOSET
+    hazard_classes = HAZARD_CLASSES
+
+    def __init__(self, root: str | Path = "data/aob", split: str = "dev", clip_seconds: float = 4.0):
+        self.root, self.split, self.clip_seconds = root, split, clip_seconds
+        self._clips: list[AOBClip] | None = None
+
+    @property
+    def label_names(self) -> list[str]:
+        return list(CLASSES)
+
+    def clips(self) -> list[AOBClip]:
+        if self._clips is None:
+            self._clips = load_clips(self.root, self.split)
+        return self._clips
+
+    def items(self) -> list[AudioItem]:
+        return to_items(self.clips())
+
+    def subsets(self, table: EmbeddingTable) -> dict[str, np.ndarray]:
+        """Breakdown by original duration / sample rate (and split for split=all)."""
+        info = clip_info(self.clips())
+        dur = np.array([i["duration"] for i in info])
+        sr = np.array([i["sample_rate"] for i in info])
+        subsets = {"orig_duration<1s": dur < 1.0, "orig_duration>=1s": dur >= 1.0,
+                   "orig_sr<=16kHz": sr <= 16000, "orig_sr>16kHz": sr > 16000}
+        if self.split == "all":
+            subsets |= {f"split={s}": table.folds == i for s, i in SPLIT_ID.items()}
+        return subsets
