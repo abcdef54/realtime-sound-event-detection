@@ -5,6 +5,8 @@
     rsed context matrix  --from asc2016-dev
     rsed context asc-cv
     rsed context quality                   # held-out checks of P(e|c): false alarms, out-of-place, loglik
+    rsed context alerts --taggers mn02 mn04   # tagger-only alerts, anomaly-benchmark protocol (1 s, FA/h budgets)
+    rsed context vocab-normality --scene home # which FSD50K classes are ordinary in a scene
     rsed context rare-eval --eval-set rare-evaltest
 
 Defaults: teacher tagger dymn20, 10 s windows without overlap. For an on-device tagger use e.g.
@@ -148,10 +150,18 @@ class _ContextCommand(Command):
         mat = self.build_matrix(args, args.sources, self.background_exclusion(args, mixtures))
         res = rare_context_eval(mat, table, mixtures)
         res["matrix"] = mat.meta
+        tune = getattr(args, "tune_set", None)
+        if tune and tune != args.eval_set:
+            from ..context.evaluate import detection_eval
+            tmix, ttable = self.windows(args, tune)
+            tmat = self.build_matrix(args, args.sources, self.background_exclusion(args, tmix))
+            res["detection"] = detection_eval((tmat, ttable, tmix), (mat, table, mixtures))
+            res["detection"]["tune_set"] = tune
         out = self.out_dir(args)
         out.mkdir(parents=True, exist_ok=True)
         (out / f"{args.eval_set}.json").write_text(json.dumps(res, indent=2))
-        print(rare_section(res, RARE_SETS[args.eval_set]))
+        from ..labels import audioset_names
+        print(rare_section(res, RARE_SETS[args.eval_set], audioset_names()))
         return mat, res
 
     def background_exclusion(self, args, mixtures) -> set[str]:
@@ -244,6 +254,11 @@ class ContextAscCV(_ContextCommand):
         self.run_asc_cv(args)
 
 
+def _tune_args(p):
+    p.add_argument("--tune-set", default="rare-devtest", choices=[*RARE_SETS, ""],
+                   help="set on which detection thresholds are chosen (max F1) before scoring --eval-set; '' = skip")
+
+
 def _quality_args(p):
     p.add_argument("--quality-test", nargs="*", default=["asc2016-eval"], choices=["asc2016-eval"],
                    help="extra held-out sets for the quality check (matrix from all of asc2016-dev)")
@@ -270,6 +285,70 @@ class ContextQuality(_ContextCommand):
 
 
 @command
+class ContextAlerts(_ContextCommand):
+    path = ("context", "alerts")
+    help = "tagger-only alert detection on TUT Rare with the anomaly-benchmark protocol (FA/h budgets, P/R/F1)"
+
+    def add_arguments(self, p):
+        super().add_arguments(p)
+        p.set_defaults(window_seconds=1.0, hop_seconds=0.5)
+        p.add_argument("--taggers", nargs="+", default=["mn02", "mn04"])
+        p.add_argument("--tune-set", default="rare-devtest", choices=list(RARE_SETS))
+        p.add_argument("--eval-set", default="rare-evaltest", choices=list(RARE_SETS))
+        p.add_argument("--budgets", nargs="+", type=float, default=[3.0, 6.0, 12.0], help="false alarms per hour")
+
+    def run(self, args):
+        from ..context.alerts import alert_benchmark, alert_section
+        self.guard(args)
+        results = {}
+        for tagger in args.taggers:
+            args.tagger = tagger
+            tune = self.windows(args, args.tune_set)[::-1]
+            test = self.windows(args, args.eval_set)[::-1]
+            results[tagger] = alert_benchmark(tune, test, args.budgets)
+        out = Path(args.out_dir or f"results/context_alerts_w{args.window_seconds:g}s_h{self.hop(args):g}s")
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "alerts.json").write_text(json.dumps(results, indent=2))
+        text = alert_section(results, args.tune_set, args.eval_set)
+        (out / "report.md").write_text(f"Command: `rsed {' '.join(sys.argv[1:])}`\n\n" + text + "\n")
+        print(text)
+        print(f"\nwrote {out}/report.md, alerts.json")
+
+
+@command
+class ContextVocabNormality(_ContextCommand):
+    path = ("context", "vocab-normality")
+    help = "how normal each FSD50K class is in a scene (which classes may be labelled anomalous)"
+
+    def add_arguments(self, p):
+        super().add_arguments(p)
+        p.add_argument("--ground-truth", default="data/fsd50k/FSD50K.ground_truth",
+                       help="folder with vocabulary.csv (and dev.csv / eval.csv for clip counts)")
+        p.add_argument("--scene", default="home")
+        p.add_argument("--from", dest="sources", nargs="+", default=["asc2016-dev"], choices=list(ASC_SETS),
+                       help="asc2016-eval holds the TUT Rare evaltest backgrounds: leave it out when that set "
+                            "evaluates a head trained with these labels")
+        p.add_argument("--normal-share", type=float, default=0.01)
+
+    def run(self, args):
+        from ..context.vocab import (label_counts_and_ancestors, read_vocabulary, vocab_normality, vocab_section,
+                                     write_rows)
+        self.guard(args)
+        mat = self.build_matrix(args, args.sources)
+        root = Path(args.ground_truth)
+        counts, ancestors = label_counts_and_ancestors(root)
+        rows = vocab_normality(mat, args.scene, read_vocabulary(root / "vocabulary.csv"), counts, ancestors,
+                               args.normal_share)
+        out = Path(args.out_dir or f"results/fsd50k_{args.scene.replace('/', '_')}_normality_{args.tagger}")
+        out.mkdir(parents=True, exist_ok=True)
+        write_rows(rows, out / "classes.csv")
+        meta = mat.meta | {"threshold": mat.threshold}
+        (out / "report.md").write_text(vocab_section(rows, args.scene, meta, args.normal_share))
+        print(vocab_section(rows, args.scene, meta, args.normal_share))
+        print(f"wrote {out}/classes.csv, report.md")
+
+
+@command
 class ContextRareEval(_ContextCommand):
     path = ("context", "rare-eval")
     help = "AUC of contextual-rarity scores on TUT Rare 2017 (matrix built without the test backgrounds)"
@@ -278,6 +357,7 @@ class ContextRareEval(_ContextCommand):
         super().add_arguments(p)
         p.add_argument("--eval-set", default="rare-evaltest", choices=list(RARE_SETS))
         p.add_argument("--from", dest="sources", nargs="+", default=["asc2016-dev"], choices=list(ASC_SETS))
+        _tune_args(p)
 
     def run(self, args):
         self.guard(args)
@@ -293,6 +373,7 @@ class ContextAll(_ContextCommand):
         super().add_arguments(p)
         p.add_argument("--eval-set", default="rare-evaltest", choices=list(RARE_SETS))
         p.add_argument("--from", dest="sources", nargs="+", default=["asc2016-dev"], choices=list(ASC_SETS))
+        _tune_args(p)
         _quality_args(p)
 
     def run(self, args):
@@ -308,6 +389,6 @@ class ContextAll(_ContextCommand):
         if "asc2016-dev" in args.sources:
             sections += ["", asc_section(self.run_asc_cv(args))]
             sections += ["", *(quality_section(r, audioset_names(), t) + "\n" for t, r in self.run_quality(args))]
-        sections += ["", rare_section(res, RARE_SETS[args.eval_set])]
+        sections += ["", rare_section(res, RARE_SETS[args.eval_set], audioset_names())]
         (out / "report.md").write_text("\n".join(sections) + "\n")
         print(f"\nwrote {out}/report.md, matrix.npz, matrix_*.csv, asc_cv.json, quality.json, {args.eval_set}.json")

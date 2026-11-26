@@ -267,23 +267,53 @@ Matrix entries binned by predicted P(e|c) (`count 0` = never detected in that sc
 
 ## TUT Rare 2017 evaltest: AUC event-present vs background-only (oracle background scene)
 
-| class | n (event) | target | target_x_ctx | novelty_global | novelty_scene |
-|---|---|---|---|---|---|
-| babycry | 500 (250) | 0.978 | 0.979 | 0.724 | 0.737 |
-| glassbreak | 500 (250) | 0.923 | 0.923 | 0.753 | 0.751 |
-| gunshot | 500 (250) | 0.802 | 0.802 | 0.528 | 0.529 |
-| **mean** | | **0.901** | **0.901** | **0.668** | **0.672** |
+| class | n (event) | target | target_x_ctx | target_broad | target_broad_x_ctx | novelty_global | novelty_scene |
+|---|---|---|---|---|---|---|---|
+| babycry | 500 (250) | 0.978 | 0.979 | 0.962 | 0.960 | 0.724 | 0.737 |
+| glassbreak | 500 (250) | 0.923 | 0.923 | 0.947 | 0.959 | 0.753 | 0.751 |
+| gunshot | 500 (250) | 0.802 | 0.802 | 0.718 | 0.718 | 0.528 | 0.529 |
+| **mean** | | **0.901** | **0.901** | **0.876** | **0.879** | **0.668** | **0.672** |
 
 By event-to-background ratio:
 
-| class | EBR | target | target_x_ctx | novelty_global | novelty_scene |
-|---|---|---|---|---|---|
-| babycry | -6dB | 0.962 | 0.963 | 0.683 | 0.711 |
-| babycry | +0dB | 0.983 | 0.983 | 0.738 | 0.747 |
-| babycry | +6dB | 0.987 | 0.987 | 0.744 | 0.749 |
-| glassbreak | -6dB | 0.887 | 0.887 | 0.758 | 0.710 |
-| glassbreak | +0dB | 0.941 | 0.941 | 0.728 | 0.734 |
-| glassbreak | +6dB | 0.940 | 0.940 | 0.770 | 0.802 |
-| gunshot | -6dB | 0.681 | 0.681 | 0.533 | 0.521 |
-| gunshot | +0dB | 0.839 | 0.839 | 0.510 | 0.533 |
-| gunshot | +6dB | 0.899 | 0.899 | 0.543 | 0.534 |
+| class | EBR | target | target_x_ctx | target_broad | target_broad_x_ctx | novelty_global | novelty_scene |
+|---|---|---|---|---|---|---|---|
+| babycry | -6dB | 0.962 | 0.963 | 0.931 | 0.927 | 0.683 | 0.711 |
+| babycry | +0dB | 0.983 | 0.983 | 0.973 | 0.972 | 0.738 | 0.747 |
+| babycry | +6dB | 0.987 | 0.987 | 0.977 | 0.976 | 0.744 | 0.749 |
+| glassbreak | -6dB | 0.887 | 0.887 | 0.911 | 0.919 | 0.758 | 0.710 |
+| glassbreak | +0dB | 0.941 | 0.941 | 0.962 | 0.974 | 0.728 | 0.734 |
+| glassbreak | +6dB | 0.940 | 0.940 | 0.967 | 0.982 | 0.770 | 0.802 |
+| gunshot | -6dB | 0.681 | 0.681 | 0.594 | 0.594 | 0.533 | 0.521 |
+| gunshot | +0dB | 0.839 | 0.839 | 0.755 | 0.755 | 0.510 | 0.533 |
+| gunshot | +6dB | 0.899 | 0.899 | 0.818 | 0.818 | 0.543 | 0.534 |
+
+### Does the tagger tag the event? (10 s windows)
+
+hit@t: event mixtures whose mapped AudioSet p reaches t in a window overlapping the event. top1/top5: rank of that class among all 527 in that window. bg/h@t: background-only windows reaching t per hour of background audio.
+
+| class | mapping | median p | hit@0.1 | hit@0.2 | hit@0.5 | top1 | top5 | bg/h@0.1 | bg/h@0.2 | bg/h@0.5 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| babycry | strict | 0.028 | 30.8% | 21.2% | 2.8% | 14.4% | 38.4% | 0.0 | 0.0 | 0.0 |
+| babycry | broad | 0.031 | 31.2% | 21.2% | 2.8% | 15.2% | 40.8% | 0.0 | 0.0 | 0.0 |
+| glassbreak | strict | 0.002 | 5.2% | 2.4% | 0.8% | 0.4% | 12.0% | 0.0 | 0.0 | 0.0 |
+| glassbreak | broad | 0.227 | 75.6% | 55.6% | 13.6% | 48.0% | 85.6% | 12.0 | 4.8 | 0.5 |
+| gunshot | strict | 0.002 | 5.6% | 0.8% | 0.0% | 4.0% | 16.0% | 0.0 | 0.0 | 0.0 |
+| gunshot | broad | 0.003 | 6.4% | 0.8% | 0.0% | 4.0% | 17.6% | 0.0 | 0.0 | 0.0 |
+
+hit@0.2 by EBR:
+
+| class | mapping | -6dB | +0dB | +6dB |
+|---|---|---|---|---|
+| babycry | strict | 14.5% | 22.5% | 25.5% |
+| babycry | broad | 14.5% | 22.5% | 25.5% |
+| glassbreak | strict | 1.2% | 2.6% | 3.3% |
+| glassbreak | broad | 46.3% | 56.4% | 63.3% |
+| gunshot | strict | 0.0% | 2.3% | 0.0% |
+| gunshot | broad | 0.0% | 2.3% | 0.0% |
+
+Tags (p >= 0.2) that rise most with the event (event windows vs background windows):
+
+- babycry: Animal 34% vs 2%; Baby cry, infant cry 21% vs 0%; Cat 21% vs 0%; Domestic animals, pets 21% vs 0%; Meow 16% vs 0%; Crying, sobbing 7% vs 0%
+- glassbreak: Chink, clink 45% vs 1%; Glass 27% vs 0%; Breaking 18% vs 0%; Shatter 2% vs 0%; Coin (dropping) 2% vs 0%; Boat, Water vehicle 6% vs 4%
+- gunshot: Arrow 4% vs 0%; Whip 1% vs 0%; Gunshot, gunfire 1% vs 0%; Fire 1% vs 0%; Stream 0% vs 0%; Chatter 0% vs 0%
