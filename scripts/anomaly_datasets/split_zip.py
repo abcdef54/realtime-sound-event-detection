@@ -87,7 +87,7 @@ class SplitZip(ZipFile):
             signature, _, _, _, disk, directory_disk, _, count, directory_size, directory_offset = END64.unpack(fp.read(END64.size))
             if signature != ZIP_END64:
                 raise BadZipFile("Invalid split ZIP64 directory")
-        if disk + 1 != len(fp.handles) or count >= 65535 or directory_size >= 2**32:
+        if disk + 1 != len(fp.handles):
             raise BadZipFile("Unsupported split archive layout")
         self.start_dir = fp.offsets[directory_disk] + directory_offset
         fp.seek(self.start_dir)
@@ -95,7 +95,12 @@ class SplitZip(ZipFile):
 
         # The directory records keep their original per-volume offsets. Parse
         # those records using zipfile, then map them into the joined stream.
-        fake_footer = END.pack(ZIP_END, 0, 0, count, count, directory_size, 0, 0)
+        if count < 0xFFFF and directory_size < 0xFFFFFFFF:
+            fake_footer = END.pack(ZIP_END, 0, 0, count, count, directory_size, 0, 0)
+        else:  # more than 65534 entries (e.g. CochlScene): the footer must be ZIP64
+            fake_footer = (END64.pack(ZIP_END64, END64.size - 12, 45, 45, 0, 0, count, count, directory_size, 0)
+                           + LOCATOR64.pack(ZIP_LOCATOR64, 0, len(directory), 1)
+                           + END.pack(ZIP_END, 0, 0, 0xFFFF, 0xFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0))
         with ZipFile(io.BytesIO(directory + fake_footer)) as index:
             self.filelist = index.infolist()
         if len(self.filelist) != count:
