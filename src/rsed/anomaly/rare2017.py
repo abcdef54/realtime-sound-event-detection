@@ -13,7 +13,7 @@ from sklearn.neighbors import LocalOutlierFactor, NearestNeighbors
 from threadpoolctl import threadpool_limits
 
 from ..config import get_spec
-from .knn import Normalizer
+from .knn import NORMALIZATIONS, Normalizer
 from .rare2017_data import CLASSES, CLIP_SECONDS, SPLITS, Mixture, embeddings, load_split, unique_backgrounds
 
 
@@ -99,13 +99,12 @@ def normal_bank(train: np.ndarray, max_windows: int, seed: int) -> np.ndarray:
     return samples[indices]
 
 
-def fit_models(bank: np.ndarray, k: int, components: int, seed: int):
-    normalizer = Normalizer("zscore_l2").fit(bank)
+def fit_models(bank: np.ndarray, k: int, components: int, seed: int, *, norm: str = "zscore_l2"):
+    normalizer = Normalizer(norm).fit(bank)
     normal = normalizer.transform(bank)
     if k >= len(normal) or components > len(normal):
         raise ValueError("The training bank needs more samples than k and at least one per GMM component")
-    # On unit vectors Euclidean distance and cosine distance give the same neighbor order.
-    # KNN ranks with the mean Euclidean distance, and LOF uses that same distance for density.
+    # KNN and LOF measure Euclidean distances in the selected feature space.
     neighbors = NearestNeighbors(n_neighbors=k, algorithm="brute").fit(normal)
     lof = LocalOutlierFactor(n_neighbors=k, algorithm="brute", novelty=True).fit(normal)
     gmm = GaussianMixture(n_components=components, covariance_type="diag",
@@ -148,6 +147,8 @@ def main(argv=None):
     parser.add_argument("--model", default="mn01")
     parser.add_argument("--features", choices=("hear", "blocks"), default="hear",
                         help="full HEAR vector or only the pooled backbone blocks")
+    parser.add_argument("--norm", choices=NORMALIZATIONS, default="zscore_l2",
+                        help="feature normalization learned on the background bank")
     parser.add_argument("--device", default="auto")
     parser.add_argument("--window", type=float, default=1.0)
     parser.add_argument("--hop", type=float, default=0.5)
@@ -186,7 +187,7 @@ def main(argv=None):
     bank = normal_bank(features_train[:, ::stride, first_feature:], args.max_bank_windows, args.seed)
 
     with threadpool_limits(limits=args.threads):
-        normalizer, models = fit_models(bank, args.neighbors, args.gmm_components, args.seed)
+        normalizer, models = fit_models(bank, args.neighbors, args.gmm_components, args.seed, norm=args.norm)
         print(f"Fitted {len(models)} models on {len(bank)} windows", flush=True)
         results = {name: {} for name in models}
         for split in ("devtest", "evaltest"):

@@ -378,3 +378,9 @@ cáo và CSV được theo dõi trong Git.
 Kiểm kê kết quả xác nhận đủ **30 JSON**, mỗi JSON có đủ ba phương pháp và đủ số sự kiện của
 `devtest` và `evaltest`. Test suite ở lượt quét hoàn tất với **38 đạt, 2 bỏ qua**.
 Code benchmark đầu tiên nằm ở commit `bf98446`, lượt quét đầy đủ ở commit `64533fc`.
+
+### Phân tích tiếp theo
+
+[Điều tra 567 ca MN02 bỏ sót](mn02_failure_analysis.md) ghi lại phép đối chứng cùng nền,
+tác động của L2 và kết quả thử đầu AudioSet cùng đầu tuyến tính có nhãn. Benchmark quét
+90 cấu hình ở trên vẫn dùng chuẩn hoá `zscore_l2`.
