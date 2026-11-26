@@ -23,14 +23,14 @@ Train,Car,Car_user0713_14877753_005.wav,use_hospital_like,,2026-11-26
 Train,Car,Car_user0402_14862448_004.wav,unsure,tiếng ù lớn,2026-11-26
 Train,Car,Car_user0083_14852710_000.wav,use_other,"có tiếng nhạc lớn, có tiếng người nói",2026-11-26
 Train,Car,Car_user0026_14877262_003.wav,use_hospital_like,,2026-11-26
-Train,CrowdedIndoor,CrowdedIndoor_user0733_14897333_001.wav,use_hospital_like,,2026-11-26
-Train,CrowdedIndoor,CrowdedIndoor_user0508_14980538_004.wav,use_hospital_like,,2026-11-26
-Train,CrowdedIndoor,CrowdedIndoor_user0375_14985175_004.wav,use_hospital_like,,2026-11-26
-Train,CrowdedIndoor,CrowdedIndoor_user0488_14983297_003.wav,use_hospital_like,,2026-11-26
-Train,CrowdedIndoor,CrowdedIndoor_user0150_14885371_005.wav,use_hospital_like,,2026-11-26
-Train,CrowdedIndoor,CrowdedIndoor_user0310_14882499_000.wav,use_hospital_like,,2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0733_14897333_001.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN thật: đông người, nhiều người nói, bưng bê đồ đạc, tiếng nói trong hành lang]",2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0508_14980538_004.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN thật: đông người, nhiều người nói, bưng bê đồ đạc, tiếng nói trong hành lang]",2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0375_14985175_004.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN thật: đông người, nhiều người nói, bưng bê đồ đạc, tiếng nói trong hành lang]",2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0488_14983297_003.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN thật: đông người, nhiều người nói, bưng bê đồ đạc, tiếng nói trong hành lang]",2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0150_14885371_005.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN thật: đông người, nhiều người nói, bưng bê đồ đạc, tiếng nói trong hành lang]",2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0310_14882499_000.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN thật: đông người, nhiều người nói, bưng bê đồ đạc, tiếng nói trong hành lang]",2026-11-26
 Train,CrowdedIndoor,CrowdedIndoor_user0827_14981574_002.wav,use_other,"âm thanh nền hơi ồn, nghe giống như đang ngồi trong nhà hàng, có thể nghe tiếng xe chạy ngoài đường",2026-11-26
-Train,CrowdedIndoor,CrowdedIndoor_user0337_14981953_004.wav,use_hospital_like,,2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0337_14981953_004.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN thật: đông người, nhiều người nói, bưng bê đồ đạc, tiếng nói trong hành lang]",2026-11-26
 Train,Elevator,Elevator_user0512_14882924_004.wav,use_hospital_like,,2026-11-26
 Train,Elevator,Elevator_user0128_15518782_003.wav,use_hospital_like,,2026-11-26
 Train,Elevator,Elevator_user0312_14893678_005.wav,use_hospital_like,,2026-11-26
