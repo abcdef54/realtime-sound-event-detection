@@ -39,12 +39,13 @@ def test_registry_add_get_and_errors():
 
 def test_builtin_registrations():
     assert BACKENDS.names() == ["torch", "litert"]
-    assert set(DATASETS.names()) == {"esc50", "aob", "dcase2020t2"}
+    assert set(DATASETS.names()) == {"esc50", "aob", "dcase2020t2", "tut_asc2016", "tut_rare2017"}
 
 
 def test_cli_exposes_every_command():
     expected = {"models", "download-model", "infer", "embed", "esc50 download", "esc50 mapping", "esc50 embed",
-                "esc50 eval", "dcase extract", "dcase eval", "aob mapping", "aob eval"}
+                "esc50 eval", "dcase extract", "dcase eval", "aob mapping", "aob eval",
+                "context extract", "context matrix", "context asc-cv", "context quality", "context rare-eval", "context all"}
     assert set(COMMANDS.names()) == expected
     ap = build_parser()
     for path in expected:  # every path parses to its own command's run()

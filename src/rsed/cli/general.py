@@ -16,10 +16,13 @@ class Models(Command):
     help = "list supported pretrained models"
 
     def run(self, args):
-        from ..config import MODEL_SPECS
+        from ..config import DYMN_SPECS, MODEL_SPECS
         for s in MODEL_SPECS.values():
             print(f"{s.name:6s} width={s.width_mult:<4} AudioSet mAP={s.audioset_map:.3f} "
                   f"emb_dim={s.embedding_dim:<4} {s.checkpoint_file}  (HEAR config {s.hear_config_name})")
+        for s in DYMN_SPECS.values():
+            print(f"{s.name:6s} width={s.width_mult:<4} AudioSet mAP={s.audioset_map:.3f} "
+                  f"{'':13}{s.checkpoint_file}  (teacher tagger, PC only: `rsed context --tagger {s.name}`)")
 
 
 @command

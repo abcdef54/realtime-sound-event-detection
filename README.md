@@ -30,7 +30,7 @@ All of these are git-ignored. Run the commands from the repo root.
 ## CLI
 
 ```bash
-rsed models                                   # mn01 (default), mn02, mn04, mn05, mn10
+rsed models                                   # mn01 (default), mn02, mn04, mn05, mn10 (+ teacher tagger dymn20, see below)
 rsed download-model --model mn01
 
 # AudioSet tagging: files or directories, any length
@@ -225,6 +225,55 @@ For example, mn02 int8 at 2 s:
 | 2 | 0.80 | 7.4 |
 | 3 | 0.86 | 11.6 |
 | 5 | 0.93 | 20.9 |
+
+## Contextual anomaly: scene-event matrix P(event | scene)
+
+The AudioSet tagger labels the windows of scene-labelled audio (TUT Acoustic Scenes 2016, 15 scenes).
+Counting the events per scene gives a 15 × 527 matrix. Nothing is trained. `-log P(e | scene)` scores
+how unusual an event is *in this scene*.
+
+**Tagger.** The matrix is built offline on the PC, so it uses the strongest tagger that runs there:
+**dymn20** (Dynamic MobileNet `dymn20_as_mAP_493.pt`, 40 M params; port in `models/dymn.py`, logits equal
+to the official `get_model(pretrained_name="dymn20_as")` within 1e-5). It is a separate *teacher* (`config.DYMN_SPECS`),
+not one of the device models: `--model` of esc50/dcase/aob/export does not offer it. Everything that
+runs on the ESP32 (embeddings, kNN banks, ASC heads) must still come from the device model (mn02/mn04).
+
+**Data.** [TUT ASC 2016](https://zenodo.org/records/45739) ([eval](https://zenodo.org/records/165995)) in
+`data/tut_asc2016/`, [TUT Rare Sound Events 2017](https://zenodo.org/records/401395)
+([eval](https://zenodo.org/records/1160455)) in `data/tut_rare2017/`. Extract all zips into these folders.
+
+```bash
+rsed context all                      # = the steps below with their defaults, writes results/context_dymn20_w10s/
+rsed context extract --sets asc2016-dev rare-evaltest     # per-window logits, cached in cache/ctx_*.npz
+rsed context matrix  --from asc2016-dev                   # matrix.npz + matrix_{prob,occurrence,mean_prob}.csv
+rsed context asc-cv                                       # sanity check (below)
+rsed context rare-eval --eval-set rare-evaltest           # contextual-rarity AUC on TUT Rare (below)
+
+# matrix for an on-device tagger: same window length as on the device
+rsed context all --tagger mn04 --window-seconds 1
+```
+
+How it works:
+- **Windows.** Every 30 s clip is tiled with non-overlapping windows (`--window-seconds`, default 10).
+  The logits of every window are cached, without padding or averaging. P(e | c) is "e occurs in a
+  window of this length", so the window length is part of the cache key.
+- **Estimator.** `occurrence` (default) is the fraction of a scene's windows with p ≥ `--threshold`
+  (0.2). `mean` is the mean tagger probability, which carries the tagger's false-positive floor.
+  Both are shrunk towards the scene-agnostic rate with `--alpha` pseudo-windows, so every entry is in
+  (0, 1) and the surprisal is finite.
+- **Recording errors.** Windows that overlap the regions annotated in TUT ASC 2016 `error.txt` are dropped.
+- **Leakage.** TUT Rare backgrounds are cut from TUT ASC 2016 recordings. `rare-eval` builds its matrix
+  without every ASC recording used as a background in the evaluated set (matched by recording id),
+  and checks that each background's scene equals the scene of the ASC clip it came from.
+  The matrix from ASC dev is clean for `rare-evaltest`, whose backgrounds come from ASC eval.
+- **`asc-cv`.** Naive-Bayes scene classification from the matrix on the official 4 folds (chance 1/15).
+  This checks that the matrix carries scene information at all.
+- **`rare-eval`.** AUC of event-present vs background-only mixtures, per class and per EBR. The
+  background scene is the ground truth here (oracle context). Scores:
+  - `target`: p of the mapped AudioSet class(es), with no context.
+  - `target_x_ctx`: the same, × −log P(target | scene).
+  - `novelty_global`: max_j p_j × −log P(e_j), any event.
+  - `novelty_scene`: max_j p_j × −log P(e_j | scene), any event.
 
 ## Tests
 
