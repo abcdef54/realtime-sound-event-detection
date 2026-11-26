@@ -1,0 +1,105 @@
+split,scene,file,label,note,reviewed
+Train,Bus,Bus_user0757_14983724_003.wav,use_other,"có tiếng động cơ xe giống như động cơ máy công nghiệp, tiếng xe vấp ổ gà",2026-11-26
+Train,Bus,Bus_user0319_14868772_000.wav,unsure,giống audio 1 nhưng âm thanh động cơ còn lớn hơn nữa,2026-11-26
+Train,Bus,Bus_user0663_14869732_001.wav,unsure,có tiếng mở cữa xe bus khá giống alarm nhưng ngắn chắc model sẽ bỏ qua được,2026-11-26
+Train,Bus,Bus_user0790_14983367_005.wav,unsure,"có tiếng ù ù, có tiếng người nói, và tiếng động cơ nhỏ",2026-11-26
+Train,Bus,Bus_user0337_14981460_000.wav,not_use,tiếng động cơ khá lớn,2026-11-26
+Train,Bus,Bus_user0042_14869740_004.wav,not_use,"có tiếng ù ù, có tiếng người nói, và tiếng động cơ lớn",2026-11-26
+Train,Bus,Bus_user0191_14977260_001.wav,not_use,tiếng động cơ khá lớn,2026-11-26
+Train,Bus,Bus_user0414_14868674_000.wav,use_hospital_like,"khá yên tĩnh, không có tiếng động cơ, có tiếng bíp ngắn giống bệnh viện",2026-11-26
+Train,Cafe,Cafe_user0751_14985885_000.wav,use_other,"có tiếng nhạc, có tiếng người nói vọng như nói trong hành lang, có tiếng người bưng bê đồ đạc, nhưng khá ồn so với không gian trong nhà, bệnh viện",2026-11-26
+Train,Cafe,Cafe_user0237_14977884_004.wav,use_other,"có tiếng nhạc, có tiếng người nói vọng như nói trong hành lang, có tiếng người bưng bê đồ đạc, nhưng khá ồn so với không gian trong nhà, bệnh viện",2026-11-26
+Train,Cafe,Cafe_user0469_15311764_003.wav,use_hospital_like,"có tiếng ù ù giống như của động cơ quạt, có tiếng người nói, có tiếng đồ đạc",2026-11-26
+Train,Cafe,Cafe_user0147_14982736_004.wav,use_hospital_like,"có tiếng người nói như trong hành lang, tốt",2026-11-26
+Train,Cafe,Cafe_user0430_14986980_000.wav,use_hospital_like,"có tiếng ù ù giống như của động cơ quạt, có tiếng người từ xa",2026-11-26
+Train,Cafe,Cafe_user0793_15519275_005.wav,use_hospital_like,tiếng người nói giống như các bác sĩ đang trao đổi,2026-11-26
+Train,Cafe,Cafe_user0255_14987041_001.wav,use_other,"có tiếng người nói, âm thanh nền ồn, có tiếng máy pha cà phê.",2026-11-26
+Train,Cafe,Cafe_user0504_14984137_002.wav,use_hospital_like,,2026-11-26
+Train,Car,Car_user0708_14868722_005.wav,use_hospital_like,"có tiếng ù tai động cơ xe khi ngồi bên trong xe, có tiếng bíp giống alarm",2026-11-26
+Train,Car,Car_user0471_14869387_000.wav,use_hospital_like,,2026-11-26
+Train,Car,Car_user0329_14875984_004.wav,use_hospital_like,,2026-11-26
+Train,Car,Car_user0782_14868666_004.wav,not_use,tiếng ù rất lớn,2026-11-26
+Train,Car,Car_user0713_14877753_005.wav,use_hospital_like,,2026-11-26
+Train,Car,Car_user0402_14862448_004.wav,unsure,tiếng ù lớn,2026-11-26
+Train,Car,Car_user0083_14852710_000.wav,use_other,"có tiếng nhạc lớn, có tiếng người nói",2026-11-26
+Train,Car,Car_user0026_14877262_003.wav,use_hospital_like,,2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0733_14897333_001.wav,use_hospital_like,,2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0508_14980538_004.wav,use_hospital_like,,2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0375_14985175_004.wav,use_hospital_like,,2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0488_14983297_003.wav,use_hospital_like,,2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0150_14885371_005.wav,use_hospital_like,,2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0310_14882499_000.wav,use_hospital_like,,2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0827_14981574_002.wav,use_other,"âm thanh nền hơi ồn, nghe giống như đang ngồi trong nhà hàng, có thể nghe tiếng xe chạy ngoài đường",2026-11-26
+Train,CrowdedIndoor,CrowdedIndoor_user0337_14981953_004.wav,use_hospital_like,,2026-11-26
+Train,Elevator,Elevator_user0512_14882924_004.wav,use_hospital_like,,2026-11-26
+Train,Elevator,Elevator_user0128_15518782_003.wav,use_hospital_like,,2026-11-26
+Train,Elevator,Elevator_user0312_14893678_005.wav,use_hospital_like,,2026-11-26
+Train,Elevator,Elevator_user0576_15363143_005.wav,use_hospital_like,,2026-11-26
+Train,Elevator,Elevator_user0304_14987474_000.wav,use_hospital_like,,2026-11-26
+Train,Elevator,Elevator_user0717_14894008_001.wav,use_hospital_like,,2026-11-26
+Train,Elevator,Elevator_user0139_14983290_009.wav,use_hospital_like,có tiếng giống tiếng đẩy giường bệnh nhân trong bệnh viện,2026-11-26
+Train,Elevator,Elevator_user0574_15519502_005.wav,use_hospital_like,,2026-11-26
+Train,Kitchen,Kitchen_user0636_14846279_001.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
+Train,Kitchen,Kitchen_user0321_14825707_003.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
+Train,Kitchen,Kitchen_user0475_14835124_005.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
+Train,Kitchen,Kitchen_user0112_14826376_006.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
+Train,Kitchen,Kitchen_user0645_14843828_002.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
+Train,Kitchen,Kitchen_user0424_14826061_000.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
+Train,Kitchen,Kitchen_user0355_14861088_004.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
+Train,Kitchen,Kitchen_user0631_14846942_002.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
+Train,Park,Park_user0765_14894759_004.wav,use_other,có tiếng gió thỏi vào micro lớn,2026-11-26
+Train,Park,Park_user0130_15113537_002.wav,use_hospital_like,,2026-11-26
+Train,Park,Park_user0163_15519528_003.wav,use_hospital_like,,2026-11-26
+Train,Park,Park_user0268_15311758_003.wav,use_hospital_like,,2026-11-26
+Train,Park,Park_user0296_14895611_001.wav,use_other,có tiếng gió thỏi vào micro lớn,2026-11-26
+Train,Park,Park_user0088_14986135_001.wav,use_other,,2026-11-26
+Train,Park,Park_user0150_14897439_000.wav,use_other,,2026-11-26
+Train,Park,Park_user0671_15119096_005.wav,use_hospital_like,giống như ở khuông viên bệnh viện,2026-11-26
+Train,ResidentialArea,ResidentialArea_user0539_14894719_003.wav,use_other,,2026-11-26
+Train,ResidentialArea,ResidentialArea_user0578_14869116_000.wav,use_other,,2026-11-26
+Train,ResidentialArea,ResidentialArea_user0793_14875875_004.wav,not_use,"có tiếng va đập gì đó lặp lại liên tục, model sẽ bị nhầm lẫn với tiếng súng hoặc tiếng nổ",2026-11-26
+Train,ResidentialArea,ResidentialArea_user0454_14895572_004.wav,use_other,giống như ở khuông viên bệnh viện,2026-11-26
+Train,ResidentialArea,ResidentialArea_user0123_14868102_000.wav,use_hospital_like,,2026-11-26
+Train,ResidentialArea,ResidentialArea_user0428_14984155_001.wav,use_other,giống như ở khuông viên bệnh viện,2026-11-26
+Train,ResidentialArea,ResidentialArea_user0747_14879064_001.wav,unsure,giống như tiếng ngồi trong xe,2026-11-26
+Train,ResidentialArea,ResidentialArea_user0158_14872208_002.wav,unsure,"có tiếng gió thổi vào mic lớn, ngoài trời",2026-11-26
+Train,Restaurant,Restaurant_user0232_14895370_001.wav,use_hospital_like,,2026-11-26
+Train,Restaurant,Restaurant_user0367_15312085_001.wav,use_hospital_like,,2026-11-26
+Train,Restaurant,Restaurant_user0617_14895733_003.wav,use_hospital_like,,2026-11-26
+Train,Restaurant,Restaurant_user0295_15497809_005.wav,use_hospital_like,,2026-11-26
+Train,Restaurant,Restaurant_user0546_14891603_002.wav,use_hospital_like,,2026-11-26
+Train,Restaurant,Restaurant_user0689_15053635_002.wav,use_hospital_like,,2026-11-26
+Train,Restaurant,Restaurant_user0123_15359788_000.wav,use_hospital_like,,2026-11-26
+Train,Restaurant,Restaurant_user0193_14888683_002.wav,use_hospital_like,,2026-11-26
+Train,Restroom,Restroom_user0616_14819627_004.wav,use_other,"có tiếng người hắt xì, có tiếng nước xã liên tục",2026-11-26
+Train,Restroom,Restroom_user0696_14843672_003.wav,use_other,có tiếng nước xã liên tục,2026-11-26
+Train,Restroom,Restroom_user0097_14836175_000.wav,use_other,có tiếng nước xã liên tục,2026-11-26
+Train,Restroom,Restroom_user0042_14828458_000.wav,use_other,có tiếng nước xã liên tục,2026-11-26
+Train,Restroom,Restroom_user0143_14834321_005.wav,use_other,có tiếng nước xã liên tục,2026-11-26
+Train,Restroom,Restroom_user0648_14841110_001.wav,use_other,,2026-11-26
+Train,Restroom,Restroom_user0197_14833294_000.wav,use_other,,2026-11-26
+Train,Restroom,Restroom_user0631_14849657_001.wav,use_other,có tiếng nước xã liên tục,2026-11-26
+Train,Street,Street_user0029_14843744_002.wav,use_other,có tiếng xe chạy,2026-11-26
+Train,Street,Street_user0252_14831393_004.wav,use_other,có tiếng xe chạy,2026-11-26
+Train,Street,Street_user0227_14828584_003.wav,use_other,có tiếng xe chạy,2026-11-26
+Train,Street,Street_user0163_14822822_003.wav,unsure,có tiếng xe chạy lớn,2026-11-26
+Train,Street,Street_user0660_14838313_004.wav,unsure,"có tiếng xe chạy, có tiếng còi báo động của xe cứu thương",2026-11-26
+Train,Street,Street_user0284_14825183_003.wav,use_other,có tiếng xe chạy,2026-11-26
+Train,Street,Street_user0094_14849037_000.wav,use_other,có tiếng xe chạy,2026-11-26
+Train,Street,Street_user0738_14832474_003.wav,use_other,có tiếng xe chạy,2026-11-26
+Train,Subway,Subway_user0337_14981594_000.wav,unsure,tiếng ù tai của metro,2026-11-26
+Train,Subway,Subway_user0414_14891929_001.wav,unsure,tiếng xe metro tăng tốc khá giống tiếng còi báo động,2026-11-26
+Train,Subway,Subway_user0198_14869490_000.wav,unsure,tiếng bánh xe metro có thể bị nhầm lẫn là tiếng còi báo động,2026-11-26
+Train,Subway,Subway_user0085_14873469_004.wav,unsure,tiếng bánh xe metro có thể bị nhầm lẫn là tiếng còi báo động,2026-11-26
+Train,Subway,Subway_user0471_14882562_005.wav,not_use,rất ồn,2026-11-26
+Train,Subway,Subway_user0451_14867534_005.wav,not_use,"rất ồn, tiếng bánh xe metro có thể bị nhầm lẫn là tiếng còi báo động",2026-11-26
+Train,Subway,Subway_user0061_14869442_000.wav,use_hospital_like,"khi metro đang dừng lại, không có tiếng bánh xe, yên tĩnh, giống tiếng trong nhà",2026-11-26
+Train,Subway,Subway_user0545_14894255_000.wav,not_use,,2026-11-26
+Train,SubwayStation,SubwayStation_user0327_14984088_000.wav,not_use,,2026-11-26
+Train,SubwayStation,SubwayStation_user0361_15053464_002.wav,unsure,"tiếng người nói rất lớn, rất đông người",2026-11-26
+Train,SubwayStation,SubwayStation_user0101_15151478_004.wav,use_hospital_like,,2026-11-26
+Train,SubwayStation,SubwayStation_user0303_14983333_005.wav,use_other,,2026-11-26
+Train,SubwayStation,SubwayStation_user0310_14882520_005.wav,use_other,,2026-11-26
+Train,SubwayStation,SubwayStation_user0559_14983322_000.wav,use_other,,2026-11-26
+Train,SubwayStation,SubwayStation_user0824_15519318_000.wav,use_hospital_like,"có tiếng bíp giống trong bệnh viện, tiếng người nói, tiếng bước chân",2026-11-26
+Train,SubwayStation,SubwayStation_user0427_15441167_005.wav,unsure,ồn,2026-11-26
