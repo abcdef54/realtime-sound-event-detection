@@ -45,7 +45,7 @@ def test_builtin_registrations():
 def test_cli_exposes_every_command():
     expected = {"models", "download-model", "infer", "embed", "esc50 download", "esc50 mapping", "esc50 embed",
                 "esc50 eval", "dcase extract", "dcase eval", "aob mapping", "aob eval",
-                "context extract", "context matrix", "context asc-cv", "context quality", "context alerts", "context vocab-normality", "hazards list", "hazards select", "hazards exclude-list", "hazards extract", "hazards eval", "context rare-eval", "context all"}
+                "context extract", "context matrix", "context asc-cv", "context quality", "context alerts", "context vocab-normality", "hazards list", "hazards select", "hazards exclude-list", "hazards extract", "hazards eval", "hazards eval-windows", "context rare-eval", "context all"}
     assert set(COMMANDS.names()) == expected
     ap = build_parser()
     for path in expected:  # every path parses to its own command's run()

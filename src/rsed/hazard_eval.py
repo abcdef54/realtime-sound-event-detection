@@ -320,3 +320,30 @@ def report(results: dict, budgets=BUDGETS, focus: str = "6") -> str:
                          f"({v['fa_episodes']}) | {add} | {conf} |")
         lines.append("")
     return "\n".join(lines)
+
+
+def window_comparison(by_window: dict[float, dict], budgets=(1.0, 3.0, 6.0)) -> str:
+    """{window seconds: {(tagger, condition, shots): evaluate_condition(...)}} -> markdown table comparing window
+    lengths: system recall (own detector) / test false alarms per hour / median delay over detected events."""
+    def delay(r, b):
+        d = [v["median_delay_s"] for v in r["budgets"][f"{b:g}"]["per_hazard"].values() if v["median_delay_s"] == v["median_delay_s"]]
+        return float(np.median(d)) if d else float("nan")
+    keys = sorted({k for res in by_window.values() for k in res}, key=lambda k: (k[0], k[1], SHOTS.index(k[2])))
+    wins = sorted(by_window)
+    lines = ["# Window length compared (1 / 2 / 3 s, hop = half the window)", "",
+             "Each cell: system recall (own detector) / false alarms per hour on test / median of the per-hazard median "
+             "delays. Thresholds and N-shots rules are chosen on tune for each window length separately.", "",
+             "| model | condition | shots | budget (tune) | " + " | ".join(f"{w:g} s" for w in wins) + " |",
+             "|---|---|---|---|" + "---|" * len(wins)]
+    for k in keys:
+        for b in budgets:
+            cells = []
+            for w in wins:
+                r = by_window[w].get(k)
+                if r is None or f"{b:g}" not in r["budgets"]:
+                    cells.append("-")
+                    continue
+                s = r["budgets"][f"{b:g}"]["system"]
+                cells.append(f"{s['recall_micro']:.1%} / {s['fa_per_hour']:.1f} / {delay(r, b):.1f} s")
+            lines.append(f"| {k[0]} | {k[1]} | {k[2]} | {b:g}/h | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"

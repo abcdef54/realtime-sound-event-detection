@@ -92,22 +92,23 @@ class HazardsExtract(Command):
         p.add_argument("--cache-dir", default="cache")
         p.add_argument("--device", default="auto")
         p.add_argument("--checkpoint-dir", default=None)
-        p.add_argument("--batch-size", type=int, default=16)
+        p.add_argument("--batch-size", type=int, default=8)
         p.add_argument("--max-windows", type=int, default=256)
-        p.add_argument("--workers", type=int, default=6)
+        p.add_argument("--workers", type=int, default=8)
         p.add_argument("--max-rss-mb", type=float, default=3000)
         p.add_argument("--overwrite", action="store_true")
         p.add_argument("--no-progress", action="store_true")
-        p.add_argument("--int8", action="store_true",
-                       help="run the exported int8 AudioSet models (exports/<model>_w<W>s_audioset_int8.tflite) on CPU "
-                            "instead of the PyTorch fp32 models; cached as <model>-int8")
+        p.add_argument("--backends", nargs="+", default=["fp32", "int8"], choices=["fp32", "int8"],
+                       help="fp32 = PyTorch models on the GPU; int8 = exported LiteRT models "
+                            "(exports/<model>_w<W>s_audioset_int8.tflite) on CPU in the workers, cached as <model>-int8. "
+                            "Both run on the same rendering in one pass")
         p.add_argument("--export-dir", default="exports")
 
     def run(self, args):
         from ..config import MODEL_SPECS
         from ..hazard_data import read_events
         from ..hazard_mix import (CONDITIONS, asc_backgrounds, build_mixtures, build_streams, cache_matches,
-                                  extract, extract_int8, file_sha256, int8_model_path, sins_backgrounds)
+                                  extract, file_sha256, int8_model_path, sins_backgrounds)
         from ..memguard import start_memory_guard
         from ..taggers import load_tagger
         start_memory_guard(args.max_rss_mb)
@@ -117,7 +118,12 @@ class HazardsExtract(Command):
         for cond in args.conditions:
             source, bw = CONDITIONS[cond]
             by_source.setdefault(source, []).append((cond, bw))
+        tflite = {n: int8_model_path(n, args.window_seconds, args.export_dir) for n in args.taggers}
+        # (cache tag, model name, backend, checkpoint hash)
+        variants = [(n, n, "fp32", MODEL_SPECS[n].sha256) for n in args.taggers if "fp32" in args.backends]
+        variants += [(f"{n}-int8", n, "int8", file_sha256(tflite[n])) for n in args.taggers if "int8" in args.backends]
         taggers = {}
+        suffix = f"_n{args.limit}" if args.limit else ""
         for source, conds in by_source.items():
             for split in args.splits:
                 bgs = (asc_backgrounds(args.asc_root, split) if source == "asc"
@@ -125,44 +131,36 @@ class HazardsExtract(Command):
                 for kind in args.kinds:
                     rows = build_mixtures(events, bgs, split, source) if kind == "mix" else build_streams(bgs, split, source)
                     rows = rows[:args.limit] if args.limit else rows
-                    suffix = f"_n{args.limit}" if args.limit else ""
-                    tag = (lambda n: f"{n}-int8") if args.int8 else (lambda n: n)
-                    sha = {n: (file_sha256(int8_model_path(n, args.window_seconds, args.export_dir)) if args.int8
-                               else MODEL_SPECS[n].sha256) for n in args.taggers}
-                    paths = {(name, bw): Path(args.cache_dir) / (f"hazards_{tag(name)}_{cond}_{split}_{kind}_w{args.window_seconds:g}"
-                                                                f"_h{args.hop_seconds:g}{suffix}.npz")
-                             for name in args.taggers for cond, bw in conds}
-                    todo = [(name, bw) for (name, bw), path in paths.items() if args.overwrite or not cache_matches(
-                        path, tag(name), sha[name], rows, args.window_seconds, args.hop_seconds, bw)]
+                    paths = {(tag, bw): Path(args.cache_dir) / (f"hazards_{tag}_{cond}_{split}_{kind}_w{args.window_seconds:g}"
+                                                               f"_h{args.hop_seconds:g}{suffix}.npz")
+                             for tag, *_ in variants for cond, bw in conds}
+                    todo = [(tag, name, backend, bw) for tag, name, backend, sha in variants for cond, bw in conds
+                            if args.overwrite or not cache_matches(paths[(tag, bw)], tag, sha, rows, args.window_seconds,
+                                                                   args.hop_seconds, bw)]
                     if not todo:
                         print(f"cached: {source}/{split}/{kind}")
                         continue
-                    names = sorted({n for n, _ in todo})
-                    bws = [bw for _, bw in conds if any(b == bw for _, b in todo)]
-                    meta = {"source": source, "split": split, "kind": kind}
-                    if args.int8:
-                        hws = extract_int8({n: str(int8_model_path(n, args.window_seconds, args.export_dir)) for n in names},
-                                           rows, roots, bandwidths=bws, window_seconds=args.window_seconds,
-                                           hop_seconds=args.hop_seconds, num_workers=args.workers,
-                                           progress=not args.no_progress, extra_meta=meta)
-                        hws = {(n.removesuffix("-int8"), bw): hw for (n, bw), hw in hws.items()}
-                    else:
-                        for name in names:
-                            if name not in taggers:
-                                taggers[name] = load_tagger(name, args.device, args.checkpoint_dir, "fp32")
-                        hws = extract([taggers[n] for n in names], rows, roots, bandwidths=bws,
-                                      window_seconds=args.window_seconds, hop_seconds=args.hop_seconds,
-                                      batch_size=args.batch_size, max_windows=args.max_windows,
-                                      num_workers=args.workers, progress=not args.no_progress, extra_meta=meta)
-                    for (name, bw), hw in hws.items():
-                        cond = next(c for c, b in conds if b == bw)
-                        hw.meta["condition"] = cond
-                        hw.save(paths[(name, bw)])
-                        print(f"Saved {len(hw.row)} windows of {len(rows)} rows -> {paths[(name, bw)]} "
-                              f"({hw.meta['extract_seconds']} s)")
+                    bws = [bw for _, bw in conds if any(b == bw for *_, b in todo)]
+                    fp32_names = sorted({name for _, name, backend, _ in todo if backend == "fp32"})
+                    int8_names = sorted({name for _, name, backend, _ in todo if backend == "int8"})
+                    for name in fp32_names:
+                        if name not in taggers:
+                            taggers[name] = load_tagger(name, args.device, args.checkpoint_dir, "fp32")
+                    hws = extract([taggers[n] for n in fp32_names], rows, roots, bandwidths=bws,
+                                  int8_models={n: str(tflite[n]) for n in int8_names},
+                                  window_seconds=args.window_seconds, hop_seconds=args.hop_seconds,
+                                  batch_size=args.batch_size, max_windows=args.max_windows, num_workers=args.workers,
+                                  progress=not args.no_progress, extra_meta={"source": source, "split": split, "kind": kind})
+                    for (tag, bw), hw in hws.items():
+                        if (tag, bw) not in paths:
+                            continue
+                        hw.meta["condition"] = next(c for c, b in conds if b == bw)
+                        hw.save(paths[(tag, bw)])
+                        print(f"Saved {len(hw.row)} windows of {len(rows)} rows -> {paths[(tag, bw)]} "
+                              f"({hw.meta['extract_seconds']} s)", flush=True)
                     errs = next(iter(hws.values())).meta.get("errors")
                     if errs:
-                        print(f"WARNING: {len(errs)} rows failed to render: {list(errs.items())[:3]}")
+                        print(f"WARNING: {len(errs)} rows failed to render: {list(errs.items())[:3]}", flush=True)
 
 
 @command
@@ -181,6 +179,7 @@ class HazardsEval(Command):
         p.add_argument("--hop-seconds", type=float, default=None, help="default: half the window")
         p.add_argument("--cache-dir", default="cache")
         p.add_argument("--out", default="research/benchmark_results/labelled_hazards/report.md")
+        p.add_argument("--json", default="results/hazards/eval.json")
 
     def run(self, args):
         import json
@@ -202,6 +201,50 @@ class HazardsEval(Command):
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(report(results, args.budgets, "1" if 1.0 in args.budgets else f"{args.budgets[0]:g}") + "\n")
-        js = Path("results/hazards/eval.json")
+        js = Path(args.json)
+        js.parent.mkdir(parents=True, exist_ok=True)
         js.write_text(json.dumps({f"{t}/{c}/{s}": r for (t, c, s), r in results.items()}, indent=1, default=float))
         print(f"wrote {out} and {js}")
+
+
+@command
+class HazardsEvalWindows(Command):
+    path = ("hazards", "eval-windows")
+    help = "run `hazards eval` for several window lengths (hop = half the window) and compare them in one table"
+
+    def add_arguments(self, p):
+        p.add_argument("--windows", nargs="+", type=float, default=[1.0, 2.0, 3.0])
+        p.add_argument("--taggers", nargs="+", default=["mn02", "mn04", "mn02-int8", "mn04-int8"])
+        p.add_argument("--conditions", nargs="+", default=["asc_full", "sins_8k"])
+        p.add_argument("--budgets", nargs="+", type=float, default=[0.5, 1.0, 3.0, 6.0, 12.0])
+        p.add_argument("--shots", nargs="+", default=["one-shot", "n-shots", "fixed"])
+        p.add_argument("--cache-dir", default="cache")
+        p.add_argument("--out-dir", default="research/benchmark_results/labelled_hazards")
+
+    def run(self, args):
+        import json
+        from ..hazard_eval import evaluate_condition, load_condition, report, window_comparison
+        out = Path(args.out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        by_window = {}
+        for w in args.windows:
+            res = {}
+            for tg in args.taggers:
+                for cond in args.conditions:
+                    try:
+                        data = load_condition(args.cache_dir, tg, cond, w, w / 2)
+                    except FileNotFoundError as e:
+                        print(f"skip w{w:g} {tg}/{cond}: {e}")
+                        continue
+                    for shots in args.shots:
+                        res[(tg, cond, shots)] = evaluate_condition(*data, budgets=args.budgets, shots=shots)
+                        s = res[(tg, cond, shots)]["budgets"]["1" if 1.0 in args.budgets else f"{args.budgets[0]:g}"]["system"]
+                        print(f"w{w:g}s {tg:<10} {cond:<9} {shots:<8} recall {s['recall_micro']:.1%} FA/h {s['fa_per_hour']:.1f}",
+                              flush=True)
+            by_window[w] = res
+            (out / f"report_w{w:g}s.md").write_text(report(res, args.budgets, "1" if 1.0 in args.budgets else
+                                                           f"{args.budgets[0]:g}") + "\n")
+            Path(f"results/hazards/eval_w{w:g}s.json").write_text(
+                json.dumps({f"{t}/{c}/{s}": r for (t, c, s), r in res.items()}, indent=1, default=float))
+        (out / "window_comparison.md").write_text(window_comparison(by_window))
+        print(f"wrote {out}/report_w*.md and {out}/window_comparison.md")
