@@ -14,7 +14,8 @@ Protocol (same alert logic as the TUT Rare anomaly benchmark and `context.alerts
   * decision rules ("shots"): one-shot = a window above threshold alerts; N-shots k-of-n = at least k of the
     last n windows (of the same stream) are above threshold. Impulsive hazards may use one-shot or 2-of-2 (the
     two overlapping windows that contain a short event); continuous hazards choose among RULES["continuous"].
-    Each rule gets its own threshold under the same budget; the rule with the best TUNE recall is kept.
+    Each rule gets its own threshold under the same budget; the rule with the best TUNE recall is kept
+    ("n-shots"), or a fixed rule per kind is used without tuning ("fixed", see fixed_rule).
     With N-shots an event counts as detected when the confirming episode starts within (n-1) hops after the
     event; the delay is measured up to the confirming window.
   * clip-level accuracy / precision / recall / F1 on the 50/50 test mixtures: event mixture = TP if its own
@@ -34,9 +35,26 @@ from .hazard_mix import HazardWindows
 from .hazards import HAZARDS, Hazard, enabled_hazards
 
 BUDGETS = (3.0, 6.0, 12.0)
-RULES = {"impulsive": ((1, 1), (2, 2)), "continuous": ((1, 1), (2, 2), (2, 3), (3, 4), (4, 6))}
-DEFAULT_RULE = {"impulsive": (1, 1), "continuous": (3, 4)}  # hazards without tuning events
+BUDGETS_LOW = (0.5, 1.0)
 ONE_SHOT = (1, 1)
+_CANDIDATES = {"impulsive": ((1, 1), (2, 2), (2, 3)),
+               "continuous": ((1, 1), (2, 2), (2, 3), (3, 4), (4, 6), (6, 8), (8, 10))}
+MAX_CONFIRM_SECONDS = 4.5  # longest confirmation span (n - 1) * hop of a candidate rule
+SHOTS = ("one-shot", "n-shots", "fixed")
+
+
+def rules(kind: str, hop: float) -> tuple[tuple[int, int], ...]:
+    """Candidate k-of-n rules of a hazard kind whose confirmation span fits MAX_CONFIRM_SECONDS."""
+    return tuple(r for r in _CANDIDATES[kind] if (r[1] - 1) * hop <= MAX_CONFIRM_SECONDS + 1e-9)
+
+
+def fixed_rule(kind: str, hop: float) -> tuple[int, int]:
+    """Rule used without tuning: impulsive -> 2-of-2 (the two overlapping windows of a short event);
+    continuous -> about 2 s of confirmation, one window may miss (hop 0.5 s: 4-of-5, 1 s: 2-of-3, 1.5 s: 2-of-2)."""
+    if kind == "impulsive":
+        return (2, 2)
+    n = 1 + round(2.0 / hop)
+    return (max(2, n - 1), max(2, n))
 
 
 def poisson_upper(k: int, conf: float = 0.95) -> float:
@@ -159,17 +177,18 @@ def tune_detector(hz: Hazard, tune_mix: HazardWindows, tune_stream: HazardWindow
             classes, thr, rec = trial, t2, r2
             added.append(c)
     rule = ONE_SHOT
-    if shots == "n-shots":
-        s_tune = scores(tune_stream, classes)
-        if math.isnan(rec):
-            rule = DEFAULT_RULE[hz.kind]
-            thr = choose_threshold_rule(s_tune, tune_stream.row, hours, budget, rule)
-        else:
-            for r in RULES[hz.kind][1:]:
-                t2 = choose_threshold_rule(s_tune, tune_stream.row, hours, budget, r)
-                r2 = _recall(hz, classes, t2, tune_mix, r)
-                if r2 > rec + 0.005:
-                    rule, thr, rec = r, t2, r2
+    hop = float(tune_stream.meta["hop_seconds"])
+    s_tune = scores(tune_stream, classes)
+    if shots == "fixed" or (shots == "n-shots" and math.isnan(rec)):
+        rule = fixed_rule(hz.kind, hop)
+        thr = choose_threshold_rule(s_tune, tune_stream.row, hours, budget, rule)
+        rec = _recall(hz, classes, thr, tune_mix, rule)
+    elif shots == "n-shots":
+        for r in rules(hz.kind, hop)[1:]:
+            t2 = choose_threshold_rule(s_tune, tune_stream.row, hours, budget, r)
+            r2 = _recall(hz, classes, t2, tune_mix, r)
+            if r2 > rec + 0.005:
+                rule, thr, rec = r, t2, r2
     return {"classes": classes, "added_optional": added, "threshold": thr, "tune_recall": rec, "rule": list(rule)}
 
 
@@ -270,6 +289,21 @@ def report(results: dict, budgets=BUDGETS, focus: str = "6") -> str:
             lines.append(f"| {tg} | {cond} | {shots} | {b:g}/h | {s['recall_micro']:.1%} | {s['recall_any_micro']:.1%} | "
                          f"{s['fa_per_hour']:.1f} ({s['fa_episodes']}) | {s['worst_scene']} {s['worst_scene_fa_per_hour']:.1f} "
                          f"({s['worst_scene_upper95']:.1f}) | {c['accuracy']:.1%} | {c['precision']:.1%} | {c['f1']:.3f} |")
+    lines += ["", "## Decision rules compared (system recall own / FA per hour on test)", "",
+              "| model | condition | budget (tune) | one-shot | n-shots (rule tuned) | fixed rule per kind |",
+              "|---|---|---|---|---|---|"]
+    combos = sorted({(tg, cond) for tg, cond, _ in results}, key=lambda x: (x[0], x[1]))
+    for tg, cond in combos:
+        for b in budgets:
+            cells = []
+            for shots in ("one-shot", "n-shots", "fixed"):
+                r = results.get((tg, cond, shots))
+                if r is None:
+                    cells.append("-")
+                    continue
+                s = r["budgets"][f"{b:g}"]["system"]
+                cells.append(f"{s['recall_micro']:.1%} / {s['fa_per_hour']:.1f}")
+            lines.append(f"| {tg} | {cond} | {b:g}/h | " + " | ".join(cells) + " |")
     lines += ["", f"## Per hazard at a system budget of {focus}/h (test)", ""]
     for (tg, cond, shots), r in results.items():
         per = r["budgets"][focus]["per_hazard"]
