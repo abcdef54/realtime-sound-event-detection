@@ -29,7 +29,9 @@ NAMES = {  # display names (Vietnamese) for known option keys; unknown keys are 
     "other_alarm": "Báo động khác (không phải hazard)",
     "not_alarm": "Không phải báo động",
     "unsure": "Không chắc",
-    "use_hospital_like": "Dùng được — giống bệnh viện / trong nhà",
+    "use_hospital_like": "Dùng được — giống bệnh viện / trong nhà (đã dùng cho đợt duyệt CochlScene 26/11)",
+    "use_hospital": "Dùng được — giống bệnh viện",
+    "use_home": "Dùng được — giống trong nhà (căn nhà)",
     "use_other": "Dùng được — môi trường khác",
     "not_use": "Không nên dùng",
 }

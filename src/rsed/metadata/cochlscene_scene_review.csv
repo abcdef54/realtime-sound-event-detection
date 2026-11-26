@@ -39,14 +39,14 @@ Train,Elevator,Elevator_user0304_14987474_000.wav,use_hospital_like,,2026-11-26
 Train,Elevator,Elevator_user0717_14894008_001.wav,use_hospital_like,,2026-11-26
 Train,Elevator,Elevator_user0139_14983290_009.wav,use_hospital_like,có tiếng giống tiếng đẩy giường bệnh nhân trong bệnh viện,2026-11-26
 Train,Elevator,Elevator_user0574_15519502_005.wav,use_hospital_like,,2026-11-26
-Train,Kitchen,Kitchen_user0636_14846279_001.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
-Train,Kitchen,Kitchen_user0321_14825707_003.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
-Train,Kitchen,Kitchen_user0475_14835124_005.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
-Train,Kitchen,Kitchen_user0112_14826376_006.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
-Train,Kitchen,Kitchen_user0645_14843828_002.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
-Train,Kitchen,Kitchen_user0424_14826061_000.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
-Train,Kitchen,Kitchen_user0355_14861088_004.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
-Train,Kitchen,Kitchen_user0631_14846942_002.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước.",2026-11-26
+Train,Kitchen,Kitchen_user0636_14846279_001.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước. [26/11: chọn vì giống TRONG NHÀ (căn nhà), không phải bệnh viện; lựa chọn trong app gộp 'bệnh viện / trong nhà']",2026-11-26
+Train,Kitchen,Kitchen_user0321_14825707_003.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước. [26/11: chọn vì giống TRONG NHÀ (căn nhà), không phải bệnh viện; lựa chọn trong app gộp 'bệnh viện / trong nhà']",2026-11-26
+Train,Kitchen,Kitchen_user0475_14835124_005.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước. [26/11: chọn vì giống TRONG NHÀ (căn nhà), không phải bệnh viện; lựa chọn trong app gộp 'bệnh viện / trong nhà']",2026-11-26
+Train,Kitchen,Kitchen_user0112_14826376_006.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước. [26/11: chọn vì giống TRONG NHÀ (căn nhà), không phải bệnh viện; lựa chọn trong app gộp 'bệnh viện / trong nhà']",2026-11-26
+Train,Kitchen,Kitchen_user0645_14843828_002.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước. [26/11: chọn vì giống TRONG NHÀ (căn nhà), không phải bệnh viện; lựa chọn trong app gộp 'bệnh viện / trong nhà']",2026-11-26
+Train,Kitchen,Kitchen_user0424_14826061_000.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước. [26/11: chọn vì giống TRONG NHÀ (căn nhà), không phải bệnh viện; lựa chọn trong app gộp 'bệnh viện / trong nhà']",2026-11-26
+Train,Kitchen,Kitchen_user0355_14861088_004.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước. [26/11: chọn vì giống TRONG NHÀ (căn nhà), không phải bệnh viện; lựa chọn trong app gộp 'bệnh viện / trong nhà']",2026-11-26
+Train,Kitchen,Kitchen_user0631_14846942_002.wav,use_hospital_like,"có tiếng một người đang nấu nướng, dùng dao, xả nước. [26/11: chọn vì giống TRONG NHÀ (căn nhà), không phải bệnh viện; lựa chọn trong app gộp 'bệnh viện / trong nhà']",2026-11-26
 Train,Park,Park_user0765_14894759_004.wav,use_other,có tiếng gió thỏi vào micro lớn,2026-11-26
 Train,Park,Park_user0130_15113537_002.wav,use_hospital_like,,2026-11-26
 Train,Park,Park_user0163_15519528_003.wav,use_hospital_like,,2026-11-26
