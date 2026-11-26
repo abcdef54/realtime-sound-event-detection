@@ -1,0 +1,76 @@
+"""Mixture manifest / event preparation and the branch-A evaluation logic (synthetic data, no model)."""
+import math
+
+import numpy as np
+
+from rsed.hazard_data import HazardEvent
+from rsed.hazard_eval import choose_threshold, event_hits, poisson_upper, stream_hours
+from rsed.hazard_mix import SR, Background, HazardWindows, MixRow, band_limit, build_mixtures, build_streams, prepare_event
+
+
+def _events():
+    return [HazardEvent("gunshot", "fsd50k", "test", "eval/1", "x"), HazardEvent("scream", "fsd50k", "test", "eval/2", "y"),
+            HazardEvent("scream", "fsd50k", "tune", "dev/3", "z")]
+
+
+def test_manifest_is_deterministic_and_independent_of_other_hazards():
+    bgs = [Background(f"b{i}", f"/b{i}.wav", "home", 30.0) for i in range(5)]
+    rows = build_mixtures(_events(), bgs, "test", "asc")
+    assert len(rows) == 2 * 3 * 2  # 2 test events x 3 EBRs + as many background-only rows
+    assert rows == build_mixtures(_events(), bgs, "test", "asc")
+    only_scream = build_mixtures(_events()[1:], bgs, "test", "asc")
+    scream_rows = [r for r in rows if r.hazard == "scream"]
+    assert scream_rows == [r for r in only_scream if r.hazard == "scream"]  # gunshot does not reshuffle scream
+    assert all(0 <= r.bg_offset <= 20 for r in rows)
+    assert [r.bg_offset for r in build_streams(bgs, "test", "asc")] == [-1.0] * 5
+
+
+def test_prepare_event_trims_silence_and_crops_to_loudest_part():
+    y = np.zeros(SR * 10, np.float32)
+    y[SR * 2:SR * 3] = 0.1 * np.sin(np.arange(SR) / 5)  # 1 s tone in 10 s of silence
+    e = prepare_event(y)
+    assert 0.95 * SR < len(e) < 1.1 * SR
+    long = np.random.default_rng(0).normal(0, 0.01, SR * 8).astype(np.float32)
+    long[SR * 5:SR * 6] *= 20  # loud second
+    c = prepare_event(long, max_seconds=2.0)
+    assert len(c) == 2 * SR and np.abs(c).max() > 0.1
+    assert len(prepare_event(y, start=2.0, end=2.5)) <= int(0.5 * SR) + 1
+
+
+def test_band_limit_removes_content_above_8k():
+    t = np.arange(SR) / SR
+    y = (np.sin(2 * np.pi * 1000 * t) + np.sin(2 * np.pi * 12000 * t)).astype(np.float32)
+    Y = np.abs(np.fft.rfft(band_limit(y)))
+    f = np.fft.rfftfreq(SR, 1 / SR)
+    assert Y[np.argmin(abs(f - 12000))] < 1e-3 * Y[np.argmin(abs(f - 1000))]
+
+
+def _hw(rows, probs, onset, offset, win=1.0, hop=0.5):
+    k = len(probs[0])
+    p = np.clip(np.array(probs, np.float32).reshape(-1), 1e-4, 1 - 1e-4)
+    logits = np.zeros((len(p), 527), np.float16)
+    logits[:, 0] = np.log(p / (1 - p))
+    return HazardWindows(logits, np.repeat(np.arange(len(rows)), k).astype(np.int32),
+                         np.tile(np.arange(k) * hop, len(rows)).astype(np.float32), np.array(onset, np.float32),
+                         np.array(offset, np.float32), rows, {"window_seconds": win, "hop_seconds": hop})
+
+
+def test_event_hits_need_an_episode_starting_on_the_event():
+    rows = [MixRow(f"m{i}", "test", "asc", "", "b", "b", 0.0, "home", "gunshot") for i in range(3)]
+    probs = [[0, 0, 0.9, 0.9, 0], [0.9, 0.9, 0.9, 0.9, 0], [0, 0, 0, 0, 0]]  # windows start 0, .5, 1, 1.5, 2 s
+    hw = _hw(rows, probs, [1.2, 1.2, 1.2], [1.4, 1.4, 1.4])
+    det, delay = event_hits(hw.probs([0]), 0.5, hw)
+    # row 0: the episode starts at the window [1.0, 2.0], which overlaps the event -> detected, delay 2.0 - 1.2
+    # row 1: the episode already started at 0 s, before the event -> window [0, 1] does not overlap -> missed
+    assert det.tolist() == [True, False, False] and math.isclose(delay[0], 0.8, abs_tol=1e-5)
+
+
+def test_threshold_respects_the_budget_and_hours():
+    rows = [MixRow(f"s{i}", "tune", "asc", "", "b", "b", -1.0, "home") for i in range(2)]
+    probs = [[0.1, 0.8, 0.1, 0.6, 0.1], [0.1, 0.1, 0.7, 0.1, 0.1]]
+    hw = _hw(rows, probs, [np.nan] * 2, [np.nan] * 2)
+    hours = float(stream_hours(hw).sum())
+    assert math.isclose(hours, 2 * 3.0 / 3600)
+    thr = choose_threshold(hw.probs([0]), hw.row, hours, budget=1 / hours)  # one episode allowed
+    assert 0.7 < thr <= 0.801  # logits are stored as float16
+    assert math.isclose(poisson_upper(0), 2.9957, rel_tol=1e-3)
