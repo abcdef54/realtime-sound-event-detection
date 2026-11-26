@@ -338,5 +338,6 @@
     "dog_bark": 1.488781213760376
    }
   }
- }
+ },
+ "validation_note": "validation.asc_full uses exactly the thresholds in this file (tuned on TUT ASC 2016 dev, scored on ASC eval = unseen sites). validation.sins_8k comes from a separate tuning on the SINS tune days of the same home (site-calibrated, 8 kHz), NOT from these thresholds. The ASC/SINS validation sets were also used to choose the method (window, shots)."
 }
