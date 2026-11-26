@@ -512,3 +512,91 @@ Hiệu năng khi lượng tử hoá đầu dự đoán và độ trễ toàn pip
 Các đầu có nhãn đã thử học ba lớp TUT. Khả năng chấm **âm thanh lạ chưa định danh** được
 đo riêng bởi nhánh chỉ học nền. Những số F1 và PSDS từ các công bố trên dùng giao thức
 riêng và cần được đọc cùng tập dữ liệu, cách chấm và yêu cầu độ trễ tương ứng.
+
+---
+
+## 10. Chỉ huấn luyện và đánh giá trong môi trường `home`
+
+Phép thử này giữ một bối cảnh duy nhất là **nhà ở**. Các cửa sổ dùng để fit, hiệu chỉnh
+ngưỡng và chấm đều đến từ clip TUT Rare có `bg_classname=home`. EfficientAT lấy từ
+checkpoint AudioSet có sẵn và được đóng băng. Phần học trong thí nghiệm chỉ dùng dữ liệu
+`home`. Các sự kiện mục tiêu được ghép vào nền ghi âm nhà ở. Scene `home` gồm nhiều bản
+ghi, nên kết quả mô tả khả năng chuyển giữa các bản ghi thuộc cùng bối cảnh trong TUT.
+
+### 10.1 Dữ liệu và giao thức
+
+| Split | Chỉ có nền | Có sự kiện | Tệp nền âm tính riêng | Định danh bản ghi nền | Định danh nguồn sự kiện |
+|---|---:|---:|---:|---:|---:|
+| `devtrain` | 46 | 49 | 32 | 8 | 35 |
+| `devtest` | 47 | 70 | 19 | 3 | 29 |
+| `evaltest` | 45 | 50 | 23 | 25 | 29 |
+
+Kiểm tra metadata xác nhận các tập tách theo định danh bản ghi và theo đường dẫn nguồn
+sự kiện. Kho train có **960 cửa sổ nền không chồng lấp** từ 32 tệp nền riêng. Số cửa
+sổ dương tính giao chú thích ít nhất 0,15 s là **60 trẻ khóc, 52 kính vỡ và 99 tiếng
+súng**. Tập eval có **19, 11 và 20 sự kiện** theo cùng thứ tự.
+
+- Sử dụng `blocks` của MN02 (96 chiều) và MN04 (192 chiều). Cửa sổ 1 s, hop 0,5 s.
+- **Binary linear:** chuẩn hoá bằng `StandardScaler` fit từ train, logistic regression
+  với trọng số cân bằng lớp. **Binary MLP32:** cùng chuẩn hoá, `Linear(D,32) → ReLU →
+  Linear(32,1)`, BCE có trọng số dương tính, Adam 0,001, 30 epoch, seed 42.
+- **GMM chỉ học nền:** z-score, 12 thành phần đường chéo, dùng cùng 960 cửa sổ nền.
+- Đầu binary được fit một lần với cả ba loại, rồi fit lại ba lượt. Mỗi lượt loại toàn
+  bộ cửa sổ dương tính của một loại trước khi fit cả scaler lẫn bộ phân loại.
+- Chọn ngưỡng từ **19 clip nền devtest không trùng tệp nền**. Ngân sách 3/h chỉ cho
+  phép 0 đợt báo trên 9,5 phút này. Ngân sách 12/h cho phép tối đa 1 đợt báo.
+  Với nền eval đã loại trùng, **1 đợt báo trên 23 clip tương đương 5,22 báo nhầm/giờ**.
+  Báo cáo theo cả số đợt báo và rate để thể hiện độ phân giải phép đo.
+
+### 10.2 Khi binary đã học cả ba loại
+
+Mỗi ô ghi **sự kiện bắt được trên 50 sự kiện eval / số đợt báo trên 23 tệp nền eval**.
+
+| Backbone · bộ chấm | Ngân sách dev 3/h | Ngân sách dev 12/h |
+|---|---:|---:|
+| MN02 · GMM chỉ nền | 10/50 / 5 | 15/50 / 12 |
+| MN02 · Binary linear | 25/50 / 5 | 27/50 / 5 |
+| MN02 · Binary MLP32 | 27/50 / 6 | 30/50 / 6 |
+| MN04 · GMM chỉ nền | 13/50 / 8 | 13/50 / 7 |
+| MN04 · Binary linear | 21/50 / 1 | 23/50 / 1 |
+| **MN04 · Binary MLP32** | **25/50 / 1** | **26/50 / 1** |
+
+Ở mức dev 3/h, MN04 MLP32 phát hiện **15/19 trẻ khóc, 2/11 kính vỡ và 8/20 tiếng súng**,
+gồm 21/50 sự kiện phát hiện trong vòng 1 s. Nó báo nhầm một đợt trên 11,5 phút nền
+riêng (**5,22/giờ**). Nếu đếm toàn bộ 45 clip nền eval kể cả bản lặp, kết quả này vẫn có
+một đợt báo, tương đương **2,67/giờ** vì mẫu số dài hơn. Các bảng chính dùng tệp nền
+đã loại trùng.
+
+### 10.3 Khi giữ một loại sự kiện ngoài tập train
+
+Mỗi ô ghi **phát hiện trên lớp bị giữ lại / số đợt báo trên 23 clip nền eval**, ở ngân
+sách dev 3/h. Ba hàng là ba lần fit riêng với một lớp bị loại trong mỗi lần.
+
+| Lớp giữ lại | MN02 linear | MN02 MLP32 | MN04 linear | MN04 MLP32 |
+|---|---:|---:|---:|---:|
+| Trẻ khóc | 11/19 / 8 | 3/19 / 8 | 2/19 / 6 | 2/19 / 10 |
+| Kính vỡ | 0/11 / 2 | 0/11 / 3 | 0/11 / 0 | 0/11 / 1 |
+| Tiếng súng | 0/20 / 0 | 0/20 / 1 | 0/20 / 1 | 1/20 / 0 |
+
+Các binary bắt được một số mẫu trẻ khóc đã giữ lại, song ở cấu hình có recall cao
+nhất cho lớp đó, MN02 linear báo nhầm 8 đợt trên 23 clip nền. Kính vỡ giữ lại bị bỏ
+sót trong cả bốn binary ở ngân sách này. Với GMM không học sự kiện, MN04 bắt được
+11/19 trẻ khóc, 0/11 kính vỡ và 2/20 tiếng súng, với 8 đợt báo nhầm.
+
+Kết quả binary trên các lớp đã học cao hơn rõ rệt so với recall lớp giữ lại. Lớp giữ
+lại chỉ vắng mặt khi fit **đầu dự đoán và scaler**. Checkpoint EfficientAT đã được
+pretrain trên AudioSet, nên phép thử chưa xác định mức mới lạ so với dữ liệu pretrain.
+Quy mô nền nhỏ và nguồn sự kiện được tái sử dụng trong bản trộn. Chưa đo được tỷ lệ
+báo nhầm dài hạn trong một căn nhà cụ thể.
+
+### 10.4 Tái lập
+
+```bash
+RSED_PROJECT=/home/my_ubuntu/projects/realtime-sound-event-detection
+PYTHONPATH=src "$RSED_PROJECT/.venv/bin/python" -m rsed.anomaly.rare2017_home \
+  --root "$RSED_PROJECT/data/tut_rare2017" \
+  --checkpoint-dir "$RSED_PROJECT/checkpoints" --models mn02 mn04
+```
+
+Script lưu ngưỡng và số liệu theo lớp tại `results/tut_rare2017_home/{mn02,mn04}.json`.
+[Code benchmark home](../../../src/rsed/anomaly/rare2017_home.py)
