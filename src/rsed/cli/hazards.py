@@ -248,3 +248,29 @@ class HazardsEvalWindows(Command):
                 json.dumps({f"{t}/{c}/{s}": r for (t, c, s), r in res.items()}, indent=1, default=float))
         (out / "window_comparison.md").write_text(window_comparison(by_window))
         print(f"wrote {out}/report_w*.md and {out}/window_comparison.md")
+
+
+@command
+class HazardsFreeze(Command):
+    path = ("hazards", "freeze")
+    help = "freeze a branch-A detector (classes, thresholds, k-of-n rules chosen on tune) into a JSON file"
+
+    def add_arguments(self, p):
+        p.add_argument("--tagger", default="mn04-int8")
+        p.add_argument("--window-seconds", type=float, default=5.0)
+        p.add_argument("--condition", default="asc_full")
+        p.add_argument("--budget", type=float, default=3.0, help="system false-alarm budget per hour on tune")
+        p.add_argument("--shots", default="n-shots", choices=["one-shot", "n-shots", "fixed"])
+        p.add_argument("--cache-dir", default="cache")
+        p.add_argument("--out", default=None,
+                       help="default: src/rsed/metadata/hazard_baselines/<tagger>_w<W>s_<budget>perh_<shots>.json")
+
+    def run(self, args):
+        import json
+        from ..hazard_eval import freeze_baseline
+        args.out = args.out or (f"src/rsed/metadata/hazard_baselines/{args.tagger}_w{args.window_seconds:g}s_"
+                                f"{args.budget:g}perh_{args.shots}.json")
+        cfg = freeze_baseline(args.tagger, args.condition, args.window_seconds, args.budget, args.shots, args.cache_dir)
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(cfg, indent=1, ensure_ascii=False))
+        print(f"wrote {args.out}")

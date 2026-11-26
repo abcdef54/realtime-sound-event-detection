@@ -1,0 +1,342 @@
+{
+ "model": "mn04-int8",
+ "window_seconds": 3.0,
+ "hop_seconds": 1.5,
+ "condition": "asc_full",
+ "system_budget_per_hour": 3.0,
+ "per_hazard_budget_per_hour": 0.2727272727272727,
+ "shots": "n-shots",
+ "model_meta": {
+  "tagger": "mn04-int8",
+  "checkpoint_sha256": "551fc391359fb8a3f8087856e6a6521049a109f3599d28cf891f59b8f422441a",
+  "precision": "int8-litert",
+  "tflite": "exports/mn04_w3s_audioset_int8.tflite"
+ },
+ "tuned_on": {
+  "background_hours": 9.75000991821289,
+  "event_mixtures": 2552
+ },
+ "score": "max sigmoid of the listed AudioSet logits per window; alert when the k-of-n rule holds",
+ "hazards": {
+  "gunshot": {
+   "kind": "impulsive",
+   "tier": 1,
+   "audioset": [
+    {
+     "index": 427,
+     "name": "Gunshot, gunfire"
+    },
+    {
+     "index": 428,
+     "name": "Machine gun"
+    },
+    {
+     "index": 429,
+     "name": "Fusillade"
+    },
+    {
+     "index": 430,
+     "name": "Artillery fire"
+    }
+   ],
+   "threshold": 0.07850097864866257,
+   "rule_k_of_n": [
+    1,
+    1
+   ],
+   "tune_recall": 0.40106951871657753
+  },
+  "explosion": {
+   "kind": "impulsive",
+   "tier": 1,
+   "audioset": [
+    {
+     "index": 426,
+     "name": "Explosion"
+    },
+    {
+     "index": 436,
+     "name": "Boom"
+    }
+   ],
+   "threshold": 0.05582314357161522,
+   "rule_k_of_n": [
+    2,
+    2
+   ],
+   "tune_recall": 0.0945945945945946
+  },
+  "glass_break": {
+   "kind": "impulsive",
+   "tier": 1,
+   "audioset": [
+    {
+     "index": 443,
+     "name": "Shatter"
+    },
+    {
+     "index": 470,
+     "name": "Breaking"
+    },
+    {
+     "index": 469,
+     "name": "Smash, crash"
+    }
+   ],
+   "threshold": 0.019419347867369652,
+   "rule_k_of_n": [
+    1,
+    1
+   ],
+   "tune_recall": 0.603448275862069
+  },
+  "scream": {
+   "kind": "continuous",
+   "tier": 1,
+   "audioset": [
+    {
+     "index": 14,
+     "name": "Screaming"
+    }
+   ],
+   "threshold": 0.012383784167468548,
+   "rule_k_of_n": [
+    1,
+    1
+   ],
+   "tune_recall": 0.5287958115183246
+  },
+  "alarm": {
+   "kind": "continuous",
+   "tier": 1,
+   "audioset": [
+    {
+     "index": 399,
+     "name": "Smoke detector, smoke alarm"
+    },
+    {
+     "index": 400,
+     "name": "Fire alarm"
+    },
+    {
+     "index": 310,
+     "name": "Car alarm"
+    }
+   ],
+   "threshold": 0.025371311232447624,
+   "rule_k_of_n": [
+    3,
+    4
+   ],
+   "tune_recall": 0.2857142857142857
+  },
+  "baby_cry": {
+   "kind": "continuous",
+   "tier": 1,
+   "audioset": [
+    {
+     "index": 23,
+     "name": "Baby cry, infant cry"
+    }
+   ],
+   "threshold": 0.11838509887456894,
+   "rule_k_of_n": [
+    2,
+    2
+   ],
+   "tune_recall": null
+  },
+  "siren": {
+   "kind": "continuous",
+   "tier": 2,
+   "audioset": [
+    {
+     "index": 396,
+     "name": "Siren"
+    },
+    {
+     "index": 397,
+     "name": "Civil defense siren"
+    },
+    {
+     "index": 322,
+     "name": "Emergency vehicle"
+    },
+    {
+     "index": 323,
+     "name": "Police car (siren)"
+    },
+    {
+     "index": 324,
+     "name": "Ambulance (siren)"
+    },
+    {
+     "index": 325,
+     "name": "Fire engine, fire truck (siren)"
+    }
+   ],
+   "threshold": 0.10932482779026031,
+   "rule_k_of_n": [
+    3,
+    4
+   ],
+   "tune_recall": 0.47058823529411764
+  },
+  "shout_yell": {
+   "kind": "continuous",
+   "tier": 2,
+   "audioset": [
+    {
+     "index": 8,
+     "name": "Shout"
+    },
+    {
+     "index": 11,
+     "name": "Yell"
+    }
+   ],
+   "threshold": 0.007204769179224968,
+   "rule_k_of_n": [
+    1,
+    1
+   ],
+   "tune_recall": 0.0967741935483871
+  },
+  "fire": {
+   "kind": "continuous",
+   "tier": 2,
+   "audioset": [
+    {
+     "index": 298,
+     "name": "Fire"
+    },
+    {
+     "index": 299,
+     "name": "Crackle"
+    }
+   ],
+   "threshold": 0.15015341341495514,
+   "rule_k_of_n": [
+    1,
+    1
+   ],
+   "tune_recall": 0.02912621359223301
+  },
+  "fireworks": {
+   "kind": "impulsive",
+   "tier": 2,
+   "audioset": [
+    {
+     "index": 432,
+     "name": "Fireworks"
+    },
+    {
+     "index": 433,
+     "name": "Firecracker"
+    }
+   ],
+   "threshold": 0.009449081495404243,
+   "rule_k_of_n": [
+    2,
+    2
+   ],
+   "tune_recall": 0.45918367346938777
+  },
+  "dog_bark": {
+   "kind": "continuous",
+   "tier": 2,
+   "audioset": [
+    {
+     "index": 75,
+     "name": "Bark"
+    },
+    {
+     "index": 79,
+     "name": "Growling"
+    },
+    {
+     "index": 77,
+     "name": "Howl"
+    }
+   ],
+   "threshold": 0.10070160776376724,
+   "rule_k_of_n": [
+    1,
+    1
+   ],
+   "tune_recall": 0.6283783783783784
+  }
+ },
+ "validation": {
+  "asc_full": {
+   "recall_micro": 0.4547844374342797,
+   "recall_macro": 0.41428751891722976,
+   "fa_per_hour": 2.769227952226424,
+   "fa_episodes": 9,
+   "worst_scene": "bus",
+   "worst_scene_fa_per_hour": 13.846139761132115,
+   "clip_f1": 0.6238730616660657,
+   "per_hazard_recall": {
+    "gunshot": 0.43209876543209874,
+    "explosion": 0.1111111111111111,
+    "glass_break": 0.5913978494623656,
+    "scream": 0.42124542124542125,
+    "alarm": 0.39215686274509803,
+    "baby_cry": 0.625,
+    "siren": 0.7163120567375887,
+    "shout_yell": 0.057971014492753624,
+    "fire": 0.054901960784313725,
+    "fireworks": 0.5047619047619047,
+    "dog_bark": 0.6502057613168725
+   },
+   "per_hazard_median_delay_s": {
+    "gunshot": 1.4432811737060547,
+    "explosion": 2.7409374713897705,
+    "glass_break": 1.441093921661377,
+    "scream": 1.6284375190734863,
+    "alarm": 5.271296977996826,
+    "baby_cry": 3.8363125324249268,
+    "siren": 4.749750137329102,
+    "shout_yell": 3.304171919822693,
+    "fire": 3.2650312185287476,
+    "fireworks": 2.952578067779541,
+    "dog_bark": 1.840718686580658
+   }
+  },
+  "sins_8k": {
+   "recall_micro": 0.7960042060988434,
+   "recall_macro": 0.7935003704657333,
+   "fa_per_hour": 2.5034841094847433,
+   "fa_episodes": 34,
+   "worst_scene": "home",
+   "worst_scene_fa_per_hour": 2.5034841094847433,
+   "clip_f1": 0.884087591240876,
+   "per_hazard_recall": {
+    "gunshot": 0.5925925925925926,
+    "explosion": 1.0,
+    "glass_break": 0.8637992831541219,
+    "scream": 0.8424908424908425,
+    "alarm": 0.9215686274509803,
+    "baby_cry": 0.9,
+    "siren": 0.950354609929078,
+    "shout_yell": 0.15942028985507245,
+    "fire": 0.5372549019607843,
+    "fireworks": 0.9857142857142858,
+    "dog_bark": 0.9753086419753086
+   },
+   "per_hazard_median_delay_s": {
+    "gunshot": 2.644937515258789,
+    "explosion": 0.7575781345367432,
+    "glass_break": 1.4539687633514404,
+    "scream": 1.3869374990463257,
+    "alarm": 5.0660624504089355,
+    "baby_cry": 3.4723594188690186,
+    "siren": 4.693390607833862,
+    "shout_yell": 3.2374377250671387,
+    "fire": 3.7620625495910645,
+    "fireworks": 1.1729998588562012,
+    "dog_bark": 1.488781213760376
+   }
+  }
+ }
+}

@@ -347,3 +347,30 @@ def window_comparison(by_window: dict[float, dict], budgets=(1.0, 3.0, 6.0)) -> 
                 cells.append(f"{s['recall_micro']:.1%} / {s['fa_per_hour']:.1f} / {delay(r, b):.1f} s")
             lines.append(f"| {k[0]} | {k[1]} | {k[2]} | {b:g}/h | " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
+
+
+def freeze_baseline(tagger: str, condition: str, window: float, budget: float, shots: str, cache_dir="cache",
+                    validation: dict | None = None, hazards: tuple[Hazard, ...] | None = None) -> dict:
+    """Frozen branch-A detector: per hazard the AudioSet classes, threshold and k-of-n rule chosen on the TUNE
+    split (exactly as in `evaluate_condition`), plus the model/window it belongs to and, optionally, its
+    validation metrics. This is what a device (or a later experiment) must reproduce."""
+    from .labels import audioset_names
+    hazards = enabled_hazards(HAZARDS) if hazards is None else hazards
+    names = audioset_names()
+    tm, ts, _, _ = load_condition(cache_dir, tagger, condition, window, window / 2)
+    per = budget / len(hazards)
+    out = {"model": tagger, "window_seconds": window, "hop_seconds": window / 2, "condition": condition,
+           "system_budget_per_hour": budget, "per_hazard_budget_per_hour": per, "shots": shots,
+           "model_meta": {k: ts.meta.get(k) for k in ("tagger", "checkpoint_sha256", "precision", "tflite")},
+           "tuned_on": {"background_hours": float(stream_hours(ts).sum()), "event_mixtures": len(tm.rows)},
+           "score": "max sigmoid of the listed AudioSet logits per window; alert when the k-of-n rule holds",
+           "hazards": {}}
+    for h in hazards:
+        d = tune_detector(h, tm, ts, per, shots)
+        out["hazards"][h.key] = {"kind": h.kind, "tier": h.tier,
+                                 "audioset": [{"index": int(c), "name": names[c]} for c in d["classes"]],
+                                 "threshold": d["threshold"], "rule_k_of_n": d["rule"],
+                                 "tune_recall": None if math.isnan(d["tune_recall"]) else d["tune_recall"]}
+    if validation is not None:
+        out["validation"] = validation
+    return out
