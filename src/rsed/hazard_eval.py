@@ -11,6 +11,12 @@ Protocol (same alert logic as the TUT Rare anomaly benchmark and `context.alerts
     (`recall`); `recall_any` accepts any detector; delay = end of that window - event onset
   * false alarms per hour on the TEST background streams (whole ASC clips / SINS minutes), overall and per
     scene, with episode counts and a Poisson 95 % upper bound (few hours per scene)
+  * decision rules ("shots"): one-shot = a window above threshold alerts; N-shots k-of-n = at least k of the
+    last n windows (of the same stream) are above threshold. Impulsive hazards may use one-shot or 2-of-2 (the
+    two overlapping windows that contain a short event); continuous hazards choose among RULES["continuous"].
+    Each rule gets its own threshold under the same budget; the rule with the best TUNE recall is kept.
+    With N-shots an event counts as detected when the confirming episode starts within (n-1) hops after the
+    event; the delay is measured up to the confirming window.
   * clip-level accuracy / precision / recall / F1 on the 50/50 test mixtures: event mixture = TP if its own
     detector fires on the event; background-only mixture = FP if any detector fires. Precision depends on the
     50 % prevalence; the alert-level numbers are the ones that matter for deployment.
@@ -28,6 +34,9 @@ from .hazard_mix import HazardWindows
 from .hazards import HAZARDS, Hazard, enabled_hazards
 
 BUDGETS = (3.0, 6.0, 12.0)
+RULES = {"impulsive": ((1, 1), (2, 2)), "continuous": ((1, 1), (2, 2), (2, 3), (3, 4), (4, 6))}
+DEFAULT_RULE = {"impulsive": (1, 1), "continuous": (3, 4)}  # hazards without tuning events
+ONE_SHOT = (1, 1)
 
 
 def poisson_upper(k: int, conf: float = 0.95) -> float:
@@ -68,6 +77,37 @@ def episode_counts(s: np.ndarray, row: np.ndarray, thresholds: np.ndarray) -> np
     return (len(a) - np.searchsorted(a, thresholds, "left")) - (len(b) - np.searchsorted(b, thresholds, "left"))
 
 
+def kofn(above: np.ndarray, row: np.ndarray, rule: tuple[int, int]) -> np.ndarray:
+    """(W,) bool: at least k of the last n windows of the same row are above threshold."""
+    k, n = rule
+    if rule == ONE_SHOT:
+        return above
+    cs = np.r_[0, np.cumsum(above, dtype=np.int64)]
+    idx = np.arange(len(above))
+    first = np.r_[True, row[1:] != row[:-1]]
+    row_start = np.maximum.accumulate(np.where(first, idx, 0))
+    lo = np.maximum(idx - n + 1, row_start)
+    return (cs[idx + 1] - cs[lo]) >= k
+
+
+def choose_threshold_rule(s: np.ndarray, row: np.ndarray, hours: float, budget: float, rule) -> float:
+    """Threshold of a k-of-n rule under the budget: bisection over the distinct scores (episode counts are
+    nearly monotone), then the smallest feasible candidate around the bisection point."""
+    if tuple(rule) == ONE_SHOT:
+        return choose_threshold(s, row, hours, budget)
+    cand = np.r_[np.unique(s), np.nextafter(np.float32(s.max()), np.float32(np.inf))]
+    fits = lambda i: episode_starts(kofn(s >= cand[i], row, rule), row).sum() / hours <= budget  # noqa: E731
+    lo, hi = 0, len(cand) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        lo, hi = (lo, mid) if fits(mid) else (mid + 1, hi)
+    i = lo
+    for j in range(max(0, i - 50), i):  # non-monotone neighbourhood
+        if fits(j):
+            return float(cand[j])
+    return float(cand[i])
+
+
 def choose_threshold(s: np.ndarray, row: np.ndarray, hours: float, budget: float) -> float:
     """Lowest threshold with <= budget episodes per hour on background streams. Episode counts are not
     monotone in the threshold, so every distinct score is a candidate and the lowest one that fits is taken."""
@@ -76,12 +116,13 @@ def choose_threshold(s: np.ndarray, row: np.ndarray, hours: float, budget: float
     return float(cand[ok[0]])
 
 
-def event_hits(s: np.ndarray, thr: float, hw: HazardWindows) -> tuple[np.ndarray, np.ndarray]:
-    """Per row: (detected, delay s) - an episode starting in a window that overlaps the row's event."""
-    st = episode_starts(s >= thr, hw.row)
-    win = window_seconds(hw)
+def event_hits(s: np.ndarray, thr: float, hw: HazardWindows, rule=ONE_SHOT) -> tuple[np.ndarray, np.ndarray]:
+    """Per row: (detected, delay s) - an episode starting in a window that overlaps the row's event (with
+    N-shots: up to n-1 hops after the event, when the confirmation arrives)."""
+    st = episode_starts(kofn(s >= thr, hw.row, tuple(rule)), hw.row)
+    win, hop = window_seconds(hw), float(hw.meta["hop_seconds"])
     on, off = hw.onset[hw.row], hw.offset[hw.row]
-    hit_w = st & (hw.start_s < off) & (hw.start_s + win > on)
+    hit_w = st & (hw.start_s < off + (rule[1] - 1) * hop) & (hw.start_s + win > on)
     det = np.zeros(len(hw.rows), bool)
     delay = np.full(len(hw.rows), np.nan)
     idx = np.flatnonzero(hit_w)
@@ -91,16 +132,18 @@ def event_hits(s: np.ndarray, thr: float, hw: HazardWindows) -> tuple[np.ndarray
     return det, delay
 
 
-def _recall(hz: Hazard, classes, thr, mix: HazardWindows) -> float:
+def _recall(hz: Hazard, classes, thr, mix: HazardWindows, rule=ONE_SHOT) -> float:
     rows = np.array([r.hazard == hz.key for r in mix.rows])
     if not rows.any():
         return float("nan")
-    det, _ = event_hits(scores(mix, classes), thr, mix)
+    det, _ = event_hits(scores(mix, classes), thr, mix, rule)
     return float(det[rows].mean())
 
 
-def tune_detector(hz: Hazard, tune_mix: HazardWindows, tune_stream: HazardWindows, budget: float) -> dict:
-    """Threshold on tune streams; optional classes kept if they raise tune recall at the budget."""
+def tune_detector(hz: Hazard, tune_mix: HazardWindows, tune_stream: HazardWindows, budget: float,
+                  shots: str = "one-shot") -> dict:
+    """Threshold on tune streams; optional classes kept if they raise tune recall at the budget (one-shot);
+    with shots="n-shots" the decision rule of the hazard's kind with the best tune recall is then chosen."""
     hours = float(stream_hours(tune_stream).sum())
     classes = list(hz.indices)
     thr = choose_threshold(scores(tune_stream, classes), tune_stream.row, hours, budget)
@@ -115,11 +158,23 @@ def tune_detector(hz: Hazard, tune_mix: HazardWindows, tune_stream: HazardWindow
         if r2 > rec + 0.01:
             classes, thr, rec = trial, t2, r2
             added.append(c)
-    return {"classes": classes, "added_optional": added, "threshold": thr, "tune_recall": rec}
+    rule = ONE_SHOT
+    if shots == "n-shots":
+        s_tune = scores(tune_stream, classes)
+        if math.isnan(rec):
+            rule = DEFAULT_RULE[hz.kind]
+            thr = choose_threshold_rule(s_tune, tune_stream.row, hours, budget, rule)
+        else:
+            for r in RULES[hz.kind][1:]:
+                t2 = choose_threshold_rule(s_tune, tune_stream.row, hours, budget, r)
+                r2 = _recall(hz, classes, t2, tune_mix, r)
+                if r2 > rec + 0.005:
+                    rule, thr, rec = r, t2, r2
+    return {"classes": classes, "added_optional": added, "threshold": thr, "tune_recall": rec, "rule": list(rule)}
 
 
 def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUDGETS,
-                       hazards: tuple[Hazard, ...] | None = None) -> dict:
+                       hazards: tuple[Hazard, ...] | None = None, shots: str = "one-shot") -> dict:
     hazards = enabled_hazards(HAZARDS) if hazards is None else hazards
     test_hours = stream_hours(test_stream)
     scenes = np.array([r.scene for r in test_stream.rows])
@@ -127,7 +182,7 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
            "n_test_events": int(sum(bool(r.hazard) for r in test_mix.rows)), "budgets": {}}
     for b in budgets:
         per = b / len(hazards)
-        dets = {h.key: tune_detector(h, tune_mix, tune_stream, per) for h in hazards}
+        dets = {h.key: tune_detector(h, tune_mix, tune_stream, per, shots) for h in hazards}
         sys_alert_stream = np.zeros(len(test_stream.row), bool)
         sys_alert_mix = np.zeros(len(test_mix.row), bool)
         fired: dict[str, np.ndarray] = {}
@@ -135,10 +190,12 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
         for h in hazards:
             d = dets[h.key]
             s_st, s_mx = scores(test_stream, d["classes"]), scores(test_mix, d["classes"])
-            ep = episode_starts(s_st >= d["threshold"], test_stream.row)
-            sys_alert_stream |= s_st >= d["threshold"]
-            sys_alert_mix |= s_mx >= d["threshold"]
-            det, delay = event_hits(s_mx, d["threshold"], test_mix)
+            rule = tuple(d["rule"])
+            a_st = kofn(s_st >= d["threshold"], test_stream.row, rule)
+            ep = episode_starts(a_st, test_stream.row)
+            sys_alert_stream |= a_st
+            sys_alert_mix |= kofn(s_mx >= d["threshold"], test_mix.row, rule)
+            det, delay = event_hits(s_mx, d["threshold"], test_mix, rule)
             fired[h.key] = det
             rows = np.array([r.hazard == h.key for r in test_mix.rows])
             n = int(rows.sum())
@@ -199,62 +256,33 @@ def load_condition(cache_dir: str | Path, tagger: str, condition: str, window: f
 
 
 def report(results: dict, budgets=BUDGETS, focus: str = "6") -> str:
-    """results: {(tagger, condition): evaluate_condition(...)} -> markdown."""
+    """results: {(tagger, condition, shots): evaluate_condition(...)} -> markdown."""
     from .labels import audioset_names
     names = audioset_names()
-    lines = ["# Branch A: labelled hazards from the AudioSet head (milestone 1, no context)", "",
+    lines = ["# Branch A: labelled hazards from the AudioSet head (no context)", "",
              __doc__.split("\n\n", 1)[1].strip(), "",
              "## System: all enabled hazards together (test)", "",
-             "| model | condition | budget (tune) | recall own | recall any | FA/h test (episodes) | worst scene FA/h "
-             "(95 % upper) | clip acc | clip prec | clip F1 |", "|---|---|---|---|---|---|---|---|---|---|"]
-    for (tg, cond), r in results.items():
+             "| model | condition | shots | budget (tune) | recall own | recall any | FA/h test (episodes) | worst scene FA/h "
+             "(95 % upper) | clip acc | clip prec | clip F1 |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for (tg, cond, shots), r in results.items():
         for b in budgets:
             s, c = r["budgets"][f"{b:g}"]["system"], r["budgets"][f"{b:g}"]["clip"]
-            lines.append(f"| {tg} | {cond} | {b:g}/h | {s['recall_micro']:.1%} | {s['recall_any_micro']:.1%} | "
+            lines.append(f"| {tg} | {cond} | {shots} | {b:g}/h | {s['recall_micro']:.1%} | {s['recall_any_micro']:.1%} | "
                          f"{s['fa_per_hour']:.1f} ({s['fa_episodes']}) | {s['worst_scene']} {s['worst_scene_fa_per_hour']:.1f} "
                          f"({s['worst_scene_upper95']:.1f}) | {c['accuracy']:.1%} | {c['precision']:.1%} | {c['f1']:.3f} |")
     lines += ["", f"## Per hazard at a system budget of {focus}/h (test)", ""]
-    for (tg, cond), r in results.items():
+    for (tg, cond, shots), r in results.items():
         per = r["budgets"][focus]["per_hazard"]
-        lines += [f"### {tg}, {cond} ({r['test_hours']:.1f} h test streams, {r['n_test_events']} test events)", "",
-                  "| hazard | events | recall | recall any | ≤1 s | delay | FA/h (episodes) | optional classes added on tune | "
-                  "most confused with |", "|---|---|---|---|---|---|---|---|---|"]
+        lines += [f"### {tg}, {cond}, {shots} ({r['test_hours']:.1f} h test streams, {r['n_test_events']} test events)", "",
+                  "| hazard | rule k-of-n | events | recall | recall any | ≤1 s | delay | FA/h (episodes) | optional classes "
+                  "added on tune | most confused with |", "|---|---|---|---|---|---|---|---|---|---|"]
         for k, v in per.items():
             add = ", ".join(names[c] for c in v["added_optional"]) or "-"
             conf = ", ".join(f"{a} {x:.0%}" for a, x in v.get("confused_with", {}).items()) or "-"
             rec = "-" if math.isnan(v["recall"]) else f"{v['recall']:.1%}"
-            lines.append(f"| {k} | {v['n_events']} | {rec} | {v.get('recall_any', float('nan')):.1%} | "
+            rule = v.get("rule", [1, 1])
+            lines.append(f"| {k} | {rule[0]}-of-{rule[1]} | {v['n_events']} | {rec} | {v.get('recall_any', float('nan')):.1%} | "
                          f"{v['recall_within_1s']:.1%} | {v['median_delay_s']:.2f} s | {v['fa_per_hour']:.2f} "
                          f"({v['fa_episodes']}) | {add} | {conf} |")
         lines.append("")
     return "\n".join(lines)
-
-
-# ---------------------------------------------------------------------------- TUT Rare 2017 comparability
-RARE_TO_HAZARD = {"gunshot": "gunshot", "glassbreak": "glass_break", "babycry": "baby_cry"}
-
-
-def rare_comparison(detectors: dict[str, dict], table, mixtures) -> dict:
-    """Apply branch-A detectors (classes + thresholds from `tune_detector`) to TUT Rare windows
-    (`context.WindowTable`, all 527 logits) -> per class recall (own detector, episode starting on the event)
-    and false alarms per hour of the class's background-only mixtures, like the TUT Rare anomaly benchmark."""
-    if [m.key for m in mixtures] != table.keys.tolist():
-        raise ValueError("window table does not match the mixture list")
-    win = table.window_seconds
-    out = {}
-    for rare, hz in RARE_TO_HAZARD.items():
-        d = detectors[hz]
-        s = 1.0 / (1.0 + np.exp(-table.logits[:, list(d["classes"])].astype(np.float32).max(1)))
-        st = episode_starts(s >= d["threshold"], table.clip)
-        idx = [i for i, m in enumerate(mixtures) if m.target_class == rare]
-        ev = [i for i in idx if mixtures[i].event_present]
-        bg = [i for i in idx if not mixtures[i].event_present]
-        hit = 0
-        for i in ev:
-            w = table.clip == i
-            m = mixtures[i]
-            hit += bool((st[w] & (table.start_s[w] < m.offset) & (table.start_s[w] + win > m.onset)).any())
-        bg_eps = int(st[np.isin(table.clip, bg)].sum())
-        out[rare] = {"events": len(ev), "detected": hit, "recall": hit / len(ev),
-                     "fa_episodes": bg_eps, "fa_per_hour": bg_eps / (len(bg) * 30.0 / 3600)}
-    return out

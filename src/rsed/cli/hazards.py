@@ -175,6 +175,7 @@ class HazardsEval(Command):
         p.add_argument("--taggers", nargs="+", default=["mn02", "mn04", "mn02-int8", "mn04-int8"])
         p.add_argument("--conditions", nargs="+", default=list(CONDITIONS), choices=list(CONDITIONS))
         p.add_argument("--budgets", nargs="+", type=float, default=[3.0, 6.0, 12.0])
+        p.add_argument("--shots", nargs="+", default=["one-shot", "n-shots"], choices=["one-shot", "n-shots"])
         p.add_argument("--cache-dir", default="cache")
         p.add_argument("--out", default="research/benchmark_results/labelled_hazards/report.md")
 
@@ -189,12 +190,14 @@ class HazardsEval(Command):
                 except FileNotFoundError as e:
                     print(f"skip {tg}/{cond}: {e}")
                     continue
-                results[(tg, cond)] = evaluate_condition(*data, budgets=args.budgets)
-                s = results[(tg, cond)]["budgets"][f"{args.budgets[1]:g}"]["system"]
-                print(f"{tg:<10} {cond:<9} recall {s['recall_micro']:.1%}  FA/h {s['fa_per_hour']:.1f}")
+                for shots in args.shots:
+                    r = results[(tg, cond, shots)] = evaluate_condition(*data, budgets=args.budgets, shots=shots)
+                    s = r["budgets"][f"{args.budgets[1]:g}"]["system"]
+                    print(f"{tg:<10} {cond:<9} {shots:<8} recall {s['recall_micro']:.1%}  FA/h {s['fa_per_hour']:.1f}",
+                          flush=True)
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(report(results, args.budgets, f"{args.budgets[1]:g}") + "\n")
         js = Path("results/hazards/eval.json")
-        js.write_text(json.dumps({f"{t}/{c}": r for (t, c), r in results.items()}, indent=1, default=float))
+        js.write_text(json.dumps({f"{t}/{c}/{s}": r for (t, c, s), r in results.items()}, indent=1, default=float))
         print(f"wrote {out} and {js}")

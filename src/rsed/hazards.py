@@ -9,7 +9,7 @@ Each hazard lists
 
 Rules (enforced by `validate_hazards`): every AudioSet class is given by index AND exact display name;
 no AudioSet class belongs to two hazards; keys are unique. `enabled=False` switches a hazard off without
-touching code. Tier 1 = always a hazard; tier 2 = depends on where the device is (enabled for now, decided
+touching code. `kind` decides which N-shots rules may be used (see hazard_eval.RULES). Tier 1 = always a hazard; tier 2 = depends on where the device is (enabled for now, decided
 2026-11-26 to get more data while the system is developed; may be switched off later).
 """
 from __future__ import annotations
@@ -35,6 +35,7 @@ class Hazard:
     esc50: tuple[str, ...] = ()
     aob: tuple[str, ...] = ()  # Dataset-AOB eval classes (only those that are not mixed with other sounds)
     tut_rare: str | None = None  # TUT Rare Sound Events 2017 class (mixtures, evaluated separately)
+    kind: str = "continuous"  # "impulsive": happens once (one-shot or two overlapping windows); "continuous": N-shots
     enabled: bool = True
     note: str = ""
 
@@ -56,16 +57,16 @@ HAZARDS: tuple[Hazard, ...] = (
            ((427, "Gunshot, gunfire"), (428, "Machine gun"), (429, "Fusillade"), (430, "Artillery fire")),
            audioset_optional=((431, "Cap gun"), (434, "Burst, pop")),
            fsd50k=("Gunshot_and_gunfire",), fsd50k_exclude=("Fireworks",),
-           aob=("gun_shot",), tut_rare="gunshot",
+           aob=("gun_shot",), tut_rare="gunshot", kind="impulsive",
            note="the tagger barely tags TUT Rare gunshots; easily confused with fireworks and door slams"),
     Hazard("explosion", "Explosion", 1, ((426, "Explosion"), (436, "Boom")),
            audioset_optional=((466, "Bang"),),
-           fsd50k=("Boom",), fsd50k_exclude=("Gunshot_and_gunfire", "Fireworks", "Thunder", "Thunderstorm"),
+           fsd50k=("Boom",), fsd50k_exclude=("Gunshot_and_gunfire", "Fireworks", "Thunder", "Thunderstorm"), kind="impulsive",
            note="FSD50K 'Explosion' is a parent label (gunshot, fireworks...); only 'Boom' clips are used"),
     Hazard("glass_break", "Glass breaking", 1,
            ((443, "Shatter"), (470, "Breaking"), (469, "Smash, crash")),
            audioset_optional=((441, "Glass"), (442, "Chink, clink")), context_gated=(441, 442),
-           fsd50k=("Shatter",), esc50=("glass_breaking",), aob=("glass_breaking",), tut_rare="glassbreak",
+           fsd50k=("Shatter",), esc50=("glass_breaking",), aob=("glass_breaking",), tut_rare="glassbreak", kind="impulsive",
            note="Glass / Chink, clink are what the tagger uses most for breaking glass, but they are ordinary "
                 "in kitchens and cafes"),
     Hazard("scream", "Scream", 1, ((14, "Screaming"),), audioset_optional=((12, "Battle cry"),),
@@ -93,7 +94,7 @@ HAZARDS: tuple[Hazard, ...] = (
            fsd50k=("Fire",), esc50=("crackling_fire",),
            note="fireplaces and frying are ordinary; easily confused with rain"),
     Hazard("fireworks", "Fireworks", 2, ((432, "Fireworks"), (433, "Firecracker")),
-           fsd50k=("Fireworks",), fsd50k_exclude=("Gunshot_and_gunfire",), esc50=("fireworks",),
+           fsd50k=("Fireworks",), fsd50k_exclude=("Gunshot_and_gunfire",), esc50=("fireworks",), kind="impulsive",
            note="kept separate from gunshot so their confusion can be measured"),
     Hazard("dog_bark", "Dog barking", 2, ((75, "Bark"), (79, "Growling"), (77, "Howl")),
            audioset_optional=((74, "Dog"),), fsd50k=("Bark",), esc50=("dog",), aob=("dog_bark",)),
@@ -115,6 +116,8 @@ def validate_hazards(hazards: tuple[Hazard, ...] = HAZARDS) -> None:
             if idx in seen:
                 raise ValueError(f"AudioSet '{name}' is used by both '{seen[idx]}' and '{h.key}'")
             seen[idx] = h.key
+        if h.kind not in ("impulsive", "continuous"):
+            raise ValueError(f"{h.key}: kind must be 'impulsive' or 'continuous'")
         if not set(h.context_gated) <= set(h.indices + h.optional_indices):
             raise ValueError(f"{h.key}: context_gated classes must be among its audioset classes")
 
