@@ -63,14 +63,14 @@ Train,ResidentialArea,ResidentialArea_user0123_14868102_000.wav,use_hospital_lik
 Train,ResidentialArea,ResidentialArea_user0428_14984155_001.wav,use_other,giống như ở khuông viên bệnh viện,2026-11-26
 Train,ResidentialArea,ResidentialArea_user0747_14879064_001.wav,unsure,giống như tiếng ngồi trong xe,2026-11-26
 Train,ResidentialArea,ResidentialArea_user0158_14872208_002.wav,unsure,"có tiếng gió thổi vào mic lớn, ngoài trời",2026-11-26
-Train,Restaurant,Restaurant_user0232_14895370_001.wav,use_hospital_like,,2026-11-26
-Train,Restaurant,Restaurant_user0367_15312085_001.wav,use_hospital_like,,2026-11-26
-Train,Restaurant,Restaurant_user0617_14895733_003.wav,use_hospital_like,,2026-11-26
-Train,Restaurant,Restaurant_user0295_15497809_005.wav,use_hospital_like,,2026-11-26
-Train,Restaurant,Restaurant_user0546_14891603_002.wav,use_hospital_like,,2026-11-26
-Train,Restaurant,Restaurant_user0689_15053635_002.wav,use_hospital_like,,2026-11-26
-Train,Restaurant,Restaurant_user0123_15359788_000.wav,use_hospital_like,,2026-11-26
-Train,Restaurant,Restaurant_user0193_14888683_002.wav,use_hospital_like,,2026-11-26
+Train,Restaurant,Restaurant_user0232_14895370_001.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN: như căng tin bệnh viện, tương tự CrowdedIndoor]",2026-11-26
+Train,Restaurant,Restaurant_user0367_15312085_001.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN: như căng tin bệnh viện, tương tự CrowdedIndoor]",2026-11-26
+Train,Restaurant,Restaurant_user0617_14895733_003.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN: như căng tin bệnh viện, tương tự CrowdedIndoor]",2026-11-26
+Train,Restaurant,Restaurant_user0295_15497809_005.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN: như căng tin bệnh viện, tương tự CrowdedIndoor]",2026-11-26
+Train,Restaurant,Restaurant_user0546_14891603_002.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN: như căng tin bệnh viện, tương tự CrowdedIndoor]",2026-11-26
+Train,Restaurant,Restaurant_user0689_15053635_002.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN: như căng tin bệnh viện, tương tự CrowdedIndoor]",2026-11-26
+Train,Restaurant,Restaurant_user0123_15359788_000.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN: như căng tin bệnh viện, tương tự CrowdedIndoor]",2026-11-26
+Train,Restaurant,Restaurant_user0193_14888683_002.wav,use_hospital_like,"[26/11: giống BỆNH VIỆN: như căng tin bệnh viện, tương tự CrowdedIndoor]",2026-11-26
 Train,Restroom,Restroom_user0616_14819627_004.wav,use_other,"có tiếng người hắt xì, có tiếng nước xã liên tục",2026-11-26
 Train,Restroom,Restroom_user0696_14843672_003.wav,use_other,có tiếng nước xã liên tục,2026-11-26
 Train,Restroom,Restroom_user0097_14836175_000.wav,use_other,có tiếng nước xã liên tục,2026-11-26
