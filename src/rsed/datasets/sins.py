@@ -31,8 +31,10 @@ class SinsFile:
         return f"sins/{self.day}_{self.time}"
 
 
-def list_files(root: str | Path = "data/sins", split: str | None = None, stride: int = 1) -> list[SinsFile]:
-    """Minute files in time order, optionally only the days of `split` and every `stride`-th file."""
+def list_files(root: str | Path = "data/sins", split: str | None = None, stride: int = 1,
+               first_hours: float | None = None) -> list[SinsFile]:
+    """Minute files in time order, optionally only the days of `split`, the first `first_hours` hours of them
+    (contiguous, as after installing a device) and every `stride`-th file."""
     audio = Path(root) / "Node1" / "audio"
     if not audio.is_dir():
         raise FileNotFoundError(f"{audio} not found - run scripts/anomaly_datasets/download.py sins")
@@ -42,4 +44,6 @@ def list_files(root: str | Path = "data/sins", split: str | None = None, stride:
         m = _NAME.search(p.name)
         if m and (days is None or m.group(1) in days):
             files.append(SinsFile(p, m.group(1), m.group(2)))
+    if first_hours is not None:
+        files = files[:int(round(first_hours * 3600 / FILE_SECONDS))]
     return files[::stride]

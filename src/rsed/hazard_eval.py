@@ -374,3 +374,58 @@ def freeze_baseline(tagger: str, condition: str, window: float, budget: float, s
     if validation is not None:
         out["validation"] = validation
     return out
+
+
+# ---------------------------------------------------------------------------- site calibration
+def apply_detectors(dets: dict[str, dict], test_mix: HazardWindows, test_stream: HazardWindows,
+                    hazards: tuple[Hazard, ...]) -> dict:
+    """System metrics of fixed detectors ({hazard: classes/threshold/rule}) on a test split."""
+    hours = float(stream_hours(test_stream).sum())
+    sys_alert = np.zeros(len(test_stream.row), bool)
+    own = np.zeros(len(test_mix.rows), bool)
+    per = {}
+    for h in hazards:
+        d = dets[h.key]
+        rule = tuple(d["rule"])
+        a = kofn(scores(test_stream, d["classes"]) >= d["threshold"], test_stream.row, rule)
+        sys_alert |= a
+        det, _ = event_hits(scores(test_mix, d["classes"]), d["threshold"], test_mix, rule)
+        rows = np.array([r.hazard == h.key for r in test_mix.rows])
+        own |= rows & det
+        per[h.key] = {"recall": float(det[rows].mean()) if rows.any() else float("nan"),
+                      "fa_episodes": int(episode_starts(a, test_stream.row).sum())}
+    is_ev = np.array([bool(r.hazard) for r in test_mix.rows])
+    eps = int(episode_starts(sys_alert, test_stream.row).sum())
+    macro = [v["recall"] for v in per.values() if not math.isnan(v["recall"])]
+    return {"recall_micro": float(own[is_ev].mean()), "recall_macro": float(np.mean(macro)), "fa_episodes": eps,
+            "fa_per_hour": eps / hours, "test_hours": hours, "per_hazard": per}
+
+
+def site_calibration(global_tune_mix, global_tune_stream, site_stream, test_mix, test_stream,
+                     hours_list=(1, 3, 6, 12, 24), budgets=(3.0, 1.0, 0.5), shots: str = "n-shots",
+                     hazards: tuple[Hazard, ...] | None = None) -> dict:
+    """Thresholds from another place (global) vs from the first N hours at the site (site) vs the higher of
+    the two (max: never more sensitive than the global detector). Classes and k-of-n rules stay those chosen
+    globally; only the thresholds adapt. `site_stream` rows must be in time order."""
+    hazards = enabled_hazards(HAZARDS) if hazards is None else hazards
+    row_hours = stream_hours(site_stream)
+    cum = np.cumsum(row_hours)
+    out = {"site_hours_available": float(cum[-1]), "budgets": {}}
+    for b in budgets:
+        per_budget = b / len(hazards)
+        glob = {h.key: tune_detector(h, global_tune_mix, global_tune_stream, per_budget, shots) for h in hazards}
+        res = {"global": apply_detectors(glob, test_mix, test_stream, hazards)}
+        for n in hours_list:
+            keep = np.flatnonzero(cum <= n + 1e-6)
+            mask = np.isin(site_stream.row, keep)
+            hrs = float(row_hours[keep].sum())
+            site, both = {}, {}
+            for k, d in glob.items():
+                s = scores(site_stream, d["classes"])[mask]
+                t = choose_threshold_rule(s, site_stream.row[mask], hrs, per_budget, tuple(d["rule"]))
+                site[k] = {**d, "threshold": t}
+                both[k] = {**d, "threshold": max(t, d["threshold"])}
+            res[f"site {n:g}h"] = apply_detectors(site, test_mix, test_stream, hazards)
+            res[f"max {n:g}h"] = apply_detectors(both, test_mix, test_stream, hazards)
+        out["budgets"][f"{b:g}"] = res
+    return out

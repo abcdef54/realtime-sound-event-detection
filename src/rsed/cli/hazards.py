@@ -83,6 +83,9 @@ class HazardsExtract(Command):
         p.add_argument("--asc-root", default="data/tut_asc2016")
         p.add_argument("--sins-root", default="data/sins")
         p.add_argument("--sins-stride", type=int, default=6, help="every n-th SINS minute (6 -> ~11 h tune, ~14 h test)")
+        p.add_argument("--sins-first-hours", type=float, default=None,
+                       help="only the first N contiguous hours of the SINS split (site-calibration experiments)")
+        p.add_argument("--cache-suffix", default="", help="appended to cache names, e.g. _first24h")
         p.add_argument("--fsd50k-root", default="data/fsd50k")
         p.add_argument("--esc50-root", default="data/ESC-50-master")
         p.add_argument("--aob-root", default="data/aob")
@@ -123,11 +126,11 @@ class HazardsExtract(Command):
         variants = [(n, n, "fp32", MODEL_SPECS[n].sha256) for n in args.taggers if "fp32" in args.backends]
         variants += [(f"{n}-int8", n, "int8", file_sha256(tflite[n])) for n in args.taggers if "int8" in args.backends]
         taggers = {}
-        suffix = f"_n{args.limit}" if args.limit else ""
+        suffix = (f"_n{args.limit}" if args.limit else "") + args.cache_suffix
         for source, conds in by_source.items():
             for split in args.splits:
                 bgs = (asc_backgrounds(args.asc_root, split) if source == "asc"
-                       else sins_backgrounds(args.sins_root, split, args.sins_stride))
+                       else sins_backgrounds(args.sins_root, split, args.sins_stride, args.sins_first_hours))
                 for kind in args.kinds:
                     rows = build_mixtures(events, bgs, split, source) if kind == "mix" else build_streams(bgs, split, source)
                     rows = rows[:args.limit] if args.limit else rows

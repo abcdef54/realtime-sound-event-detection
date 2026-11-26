@@ -93,9 +93,9 @@ def asc_backgrounds(root: str | Path, split: str) -> list[Background]:
     return [Background(c.key, str(c.path), c.scene, CLIP_SECONDS, tuple(c.errors)) for c in clips]
 
 
-def sins_backgrounds(root: str | Path, split: str, stride: int) -> list[Background]:
+def sins_backgrounds(root: str | Path, split: str, stride: int, first_hours: float | None = None) -> list[Background]:
     from .datasets.sins import FILE_SECONDS, list_files
-    return [Background(f.key, str(f.path), "home", FILE_SECONDS) for f in list_files(root, split, stride)]
+    return [Background(f.key, str(f.path), "home", FILE_SECONDS) for f in list_files(root, split, stride, first_hours)]
 
 
 def _offset(bg: Background, rng: np.random.Generator) -> float:
