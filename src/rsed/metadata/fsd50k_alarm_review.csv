@@ -1,0 +1,75 @@
+split,fname,label,start,end,duration,note,title,license,reviewed
+dev,25031,smoke_fire_alarm,,,7.71,"báo động chung, vừa có thể dùng cho báo động báo khói, báo cháy, báo chống trộm",alarm_fatal.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,25032,smoke_fire_alarm,,,7.71,"báo động chung, vừa có thể dùng cho báo động báo khói, báo cháy, báo chống trộm",extreme_alarm.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,55031,smoke_fire_alarm,,,12.94,,Alarm.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,82797,smoke_fire_alarm,18.47,26.59,28.70,20 giây đầu là giọng nói thông báo có emergency trong tòa nhà,fire alarm.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,124734,car_alarm,,,8.06,,Veloce Alarm.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,165542,smoke_fire_alarm,,,10.90,"báo động chung, vừa có thể dùng cho báo động báo khói, báo cháy, báo chống trộm",Firealarm (Feueralarm),http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,277508,siren,,,10.96,,UK ambulance siren pass by.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,316843,smoke_fire_alarm,,,1.72,báo cháy hoặc là chống trộm,Alarm-03-Short.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,336896,unsure,,,1.72,clock alarm,alarm-fire-hurt-clean.ogg,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,345497,smoke_fire_alarm,,,13.28,,smoke_alarm.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,369847,smoke_fire_alarm,,,16.06,,"Smoke detector alarm, distant neighboring room perspective.wav",http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,372087,smoke_fire_alarm,,,2.00,,fire alarm beeping in the morning,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,382614,smoke_fire_alarm,,,9.99,"báo động chung, vừa có thể dùng cho báo động báo khói, báo cháy, báo chống trộm",Fire alarm,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,388709,smoke_fire_alarm,,,20.02,,Fire Alarm 01.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,393524,smoke_fire_alarm,,4.67,14.59,có giọng nói thông báo cháy trong tòa nhà,firealarm.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,404161,smoke_fire_alarm,,,12.32,,Fire alarm 15.09.2017 Summertown House - 2.wav,http://creativecommons.org/licenses/by-nc/3.0/,2026-11-26
+eval,22457,smoke_fire_alarm,,,5.23,"báo động chung, vừa có thể dùng cho báo động báo khói, báo cháy, báo chống trộm",fire_alarm_testing.flac,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+eval,53448,smoke_fire_alarm,,,24.00,"intense alarm, it is fire alarm but can also sound like war / air raid siren. With about 1 second of silence between each alarm",fire.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,182401,smoke_fire_alarm,,,15.00,,Fire Alarm,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,210513,car_alarm,,,9.59,"sound more like a car alarm, but i also use as smoke or intruder alarm i guess",Fire Alarm.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,219246,smoke_fire_alarm,,,9.75,,Alarm of an egg boiler,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,323238,smoke_fire_alarm,,,11.30,"báo động chung, vừa có thể dùng cho báo động báo khói, báo cháy, báo chống trộm",Bell better mic off axis2.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,326645,other_alarm,,,24.34,clock alarm,Alarm Clock,http://creativecommons.org/licenses/by-nc/3.0/,2026-11-26
+eval,405585,smoke_fire_alarm,,,24.00,"báo động chung, vừa có thể dùng cho báo động báo khói, báo cháy, báo chống trộm",Siren ( Carpeted Hallway Ambient ).wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,405590,smoke_fire_alarm,,,28.00,similar to audio 24: Siren ( Concrete Stairwell Direct ).wav,Siren ( Concrete Stairwell Direct ).wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,405592,smoke_fire_alarm,,,14.00,,Siren ( Carpeted Hallway Direct ).wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,38244,not_alarm,,,8.00,it's the sound of thunder,thunder1.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,51747,car_alarm,,,2.62,,Car Alarm in Parking Structure.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,98973,car_alarm,,,11.15,,Outdoor Car Alarm.aif,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,150981,car_alarm,,,12.16,,caralarm.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,170243,not_alarm,,,0.41,"car horn, very short sound -> noise",Car Horn.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,185474,car_alarm,,,9.30,,Car Alarm.flac,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,185479,not_alarm,,,0.54,"car horn, very short sound -> noise",Honk.flac,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,198496,not_alarm,,,25.83,it's the sound of thunder with distance car alarms follow after,thunder.flac,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,203287,car_alarm,,,23.95,"car alarm, recorded in rainy weather, far away",car_alarm.wav,http://creativecommons.org/licenses/by-nc/3.0/,2026-11-26
+dev,217989,not_alarm,,,0.94,"i don't even know what this sound is, it is not hazard",CarAlarmArmedExternal02.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,325894,car_alarm,,,2.56,,alarma_spark.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,336894,not_alarm,,,1.73,"it is ambulance siren, very small and short",siren-02-ambulance.ogg,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,368471,car_alarm,,,4.27,,CarAlarm_mixdown.mp3,http://creativecommons.org/licenses/by-nc/3.0/,2026-11-26
+dev,396137,not_alarm,,,9.17,"it is a car horn, and most of the audio doesn't have any sound",Miscjdr_ Car Alarm remote clicks locks and beep medium distance.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,402958,car_alarm,,,25.26,,"Car Alarm Horn, Walking Past, A.wav",http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,403430,car_alarm,,,4.29,,Carr_alarm.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,417768,not_alarm,,,25.59,very loud cathedral bell with car alarm -> noisy,Fugue for Cathedral Bell and Car Alarm.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,422051,car_alarm,,,28.86,,"Car Alarm, Distant, A.wav",http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,428484,car_alarm,,,5.62,"car alarm, but could be use as other alarm type too",95-alarma.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+eval,54086,not_alarm,,,4.60,car horn,horn.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,104803,not_alarm,,,3.88,like the name of the audio,switching the car alarm on and off.aif,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+eval,137134,security_alarm,,,7.20,could be any alarm,15 Beeps - High Pitched Alarm,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,156100,car_alarm,,,2.32,,Car Alarm.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,190647,car_alarm,,,18.61,,car alarm 130603.flac,http://creativecommons.org/licenses/by-nc/3.0/,2026-11-26
+eval,242101,siren,,,9.75,ambulance siren,SIRENE,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+eval,260627,other_alarm,,,11.76,firework,boom-fireworks-car-alarm.mp3,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+eval,329978,other_alarm,,,21.97,thunder with distance car alarm,Very loud thunder clap.flac,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+eval,340898,car_alarm,,,5.20,,CarAlarm_stereo_bip.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+eval,392881,unsure,,,20.17,ambulance / police siren,sirena.mp3,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,125102,smoke_fire_alarm,,,0.91,"could be any alarm, very short sound",SFX HIGH PITCH ALARM 1SHOT 01.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,137916,security_alarm,,,1.91,Robot voice - intruder alert,Robot voice - intruder alert.wav,http://creativecommons.org/licenses/by-nc/3.0/,2026-11-26
+dev,171493,security_alarm,,,2.27,"could be any alarm, very short sound",alarm,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,171496,security_alarm,,,2.26,"could be any alarm, very short sound",alarm,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,199657,security_alarm,1.21,2.35,19.49,"it's the sound of someone opening a door and then an alarm ring for 1 second from 00:01 - 00:03, then silence",R05_0648.mp3,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,207751,security_alarm,,,17.40,,HOUSE ALARM SLOWED.mp3,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,223320,not_alarm,,,9.80,it's the sound of pressing password on a touch screen smart lock door. but i see how it could be confusing,alarm,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+dev,244927,security_alarm,,,7.36,"i could vaguely hear an alarm, but the video is very noisy like standing next to a very loud refridgerator",Asda security alarm.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,245028,unsure,,,4.23,"it's the sound of pressing password on a touch screen smart lock door and at the end there was alarm, it could be from entering wrong password",setting security alarm.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,246328,security_alarm,,,1.02,,alarm_system_door_chime.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,250261,security_alarm,,,3.83,"similar to audio 63 Asda security alarm.wav but the alarm sound is louder, maybe recorded from somewhere nearer",Asda security alarm short.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,347752,not_alarm,,,24.00,,Mysterious_hammering.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+dev,428526,security_alarm,,,5.31,,Alarm_Warning.ogg,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,127857,smoke_fire_alarm,,,10.63,"có thể dùng chung, báo động cháy, khói, xe hoặc chống trộm",JM_AMB_INT_Alarm 01 - Office.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,172081,not_alarm,,,3.70,"noise, do not use this","Oh great, Let's move.mp3",http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,238561,security_alarm,,,25.49,,"Arming intruder alarm, with zome alert",http://creativecommons.org/licenses/by/3.0/,2026-11-26
+eval,238562,security_alarm,,,23.70,,arming burglar alarm 2.wav,http://creativecommons.org/licenses/by/3.0/,2026-11-26
+eval,386733,security_alarm,5.42,8.69,9.77,"entering password on door, then a defening sound at the end",Alarm_On.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26
+eval,386734,unsure,,,5.91,similar to audio 73 73. Alarm_On.wav but this time no alarm at the end,Alarm_Off.wav,http://creativecommons.org/publicdomain/zero/1.0/,2026-11-26

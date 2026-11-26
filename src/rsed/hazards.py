@@ -1,0 +1,130 @@
+"""Labelled hazards detected by branch A (AudioSet tagging head + per-class thresholds).
+
+Each hazard lists
+  audioset           AudioSet classes always used for its score (max probability over them)
+  audioset_optional  candidates kept only if they help on the tuning split (chosen there, never on test)
+  context_gated      classes that are ordinary in some scenes (e.g. "Chink, clink" in a kitchen); they
+                     should only count together with a scene prior (scene-event matrix)
+  fsd50k / ...       where isolated examples of the hazard come from (see `hazard_data`)
+
+Rules (enforced by `validate_hazards`): every AudioSet class is given by index AND exact display name;
+no AudioSet class belongs to two hazards; keys are unique. `enabled=False` switches a hazard off without
+touching code. Tier 1 = always a hazard; tier 2 = depends on where the device is (enabled for now, decided
+2026-11-26 to get more data while the system is developed; may be switched off later).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .labels import audioset_classes
+
+AS = tuple[tuple[int, str], ...]
+
+
+@dataclass(frozen=True)
+class Hazard:
+    key: str
+    name: str
+    tier: int
+    audioset: AS
+    audioset_optional: AS = ()
+    context_gated: tuple[int, ...] = ()
+    fsd50k: tuple[str, ...] = ()  # FSD50K labels: clips where the label is rated present-and-predominant
+    fsd50k_exclude: tuple[str, ...] = ()  # drop clips that also carry one of these labels
+    fsd50k_review: tuple[str, ...] = ()  # labels of the manual review (metadata/fsd50k_alarm_review.csv)
+    esc50: tuple[str, ...] = ()
+    aob: tuple[str, ...] = ()  # Dataset-AOB eval classes (only those that are not mixed with other sounds)
+    tut_rare: str | None = None  # TUT Rare Sound Events 2017 class (mixtures, evaluated separately)
+    enabled: bool = True
+    note: str = ""
+
+    @property
+    def indices(self) -> tuple[int, ...]:
+        return tuple(i for i, _ in self.audioset)
+
+    @property
+    def optional_indices(self) -> tuple[int, ...]:
+        return tuple(i for i, _ in self.audioset_optional)
+
+
+# labels that make an FSD50K example unusable for every hazard (the sound sits inside music)
+FSD50K_EXCLUDE_ALWAYS = ("Music", "Musical_instrument")
+
+HAZARDS: tuple[Hazard, ...] = (
+    # ------------------------------------------------------------------ tier 1
+    Hazard("gunshot", "Gunshot", 1,
+           ((427, "Gunshot, gunfire"), (428, "Machine gun"), (429, "Fusillade"), (430, "Artillery fire")),
+           audioset_optional=((431, "Cap gun"), (434, "Burst, pop")),
+           fsd50k=("Gunshot_and_gunfire",), fsd50k_exclude=("Fireworks",),
+           aob=("gun_shot",), tut_rare="gunshot",
+           note="the tagger barely tags TUT Rare gunshots; easily confused with fireworks and door slams"),
+    Hazard("explosion", "Explosion", 1, ((426, "Explosion"), (436, "Boom")),
+           audioset_optional=((466, "Bang"),),
+           fsd50k=("Boom",), fsd50k_exclude=("Gunshot_and_gunfire", "Fireworks", "Thunder", "Thunderstorm"),
+           note="FSD50K 'Explosion' is a parent label (gunshot, fireworks...); only 'Boom' clips are used"),
+    Hazard("glass_break", "Glass breaking", 1,
+           ((443, "Shatter"), (470, "Breaking"), (469, "Smash, crash")),
+           audioset_optional=((441, "Glass"), (442, "Chink, clink")), context_gated=(441, 442),
+           fsd50k=("Shatter",), esc50=("glass_breaking",), aob=("glass_breaking",), tut_rare="glassbreak",
+           note="Glass / Chink, clink are what the tagger uses most for breaking glass, but they are ordinary "
+                "in kitchens and cafes"),
+    Hazard("scream", "Scream", 1, ((14, "Screaming"),), audioset_optional=((12, "Battle cry"),),
+           fsd50k=("Screaming",), fsd50k_exclude=("Singing",), aob=("screams",)),
+    Hazard("alarm", "Alarm (smoke / fire / security / car)", 1,
+           ((399, "Smoke detector, smoke alarm"), (400, "Fire alarm"), (310, "Car alarm")),
+           audioset_optional=((388, "Alarm"), (398, "Buzzer"), (481, "Beep, bleep")),
+           fsd50k_review=("smoke_fire_alarm", "security_alarm", "car_alarm"),
+           note="smoke, fire and security alarms are often indistinguishable by ear (manual review 2026-11-26), "
+                "so they form one hazard; FSD50K only has the mixed parent label 'Alarm'"),
+    Hazard("baby_cry", "Baby crying", 1, ((23, "Baby cry, infant cry"),),
+           audioset_optional=((22, "Crying, sobbing"), (24, "Whimper")),
+           esc50=("crying_baby",), tut_rare="babycry",
+           note="the tagger often calls it Cat / Meow; FSD50K has no baby-cry label"),
+    # ------------------------------------------------------------------ tier 2
+    Hazard("siren", "Siren", 2,
+           ((396, "Siren"), (397, "Civil defense siren"), (322, "Emergency vehicle"), (323, "Police car (siren)"),
+            (324, "Ambulance (siren)"), (325, "Fire engine, fire truck (siren)")),
+           fsd50k=("Siren",), fsd50k_review=("siren",), esc50=("siren",),
+           note="AOB 'alarm_siren' mixes sirens with car horns, so it is not used"),
+    Hazard("shout_yell", "Shout / yell", 2, ((8, "Shout"), (11, "Yell")),
+           audioset_optional=((13, "Children shouting"),),
+           fsd50k=("Shout", "Yell"), fsd50k_exclude=("Singing",)),
+    Hazard("fire", "Fire", 2, ((298, "Fire"), (299, "Crackle")),
+           fsd50k=("Fire",), esc50=("crackling_fire",),
+           note="fireplaces and frying are ordinary; easily confused with rain"),
+    Hazard("fireworks", "Fireworks", 2, ((432, "Fireworks"), (433, "Firecracker")),
+           fsd50k=("Fireworks",), fsd50k_exclude=("Gunshot_and_gunfire",), esc50=("fireworks",),
+           note="kept separate from gunshot so their confusion can be measured"),
+    Hazard("dog_bark", "Dog barking", 2, ((75, "Bark"), (79, "Growling"), (77, "Howl")),
+           audioset_optional=((74, "Dog"),), fsd50k=("Bark",), esc50=("dog",), aob=("dog_bark",)),
+)
+
+
+def validate_hazards(hazards: tuple[Hazard, ...] = HAZARDS) -> None:
+    classes = audioset_classes()
+    seen: dict[int, str] = {}
+    keys = [h.key for h in hazards]
+    if len(set(keys)) != len(keys):
+        raise ValueError("hazard keys must be unique")
+    for h in hazards:
+        if h.tier not in (1, 2) or not h.audioset:
+            raise ValueError(f"{h.key}: tier must be 1 or 2 and audioset must not be empty")
+        for idx, name in h.audioset + h.audioset_optional:
+            if classes[idx].name != name:
+                raise ValueError(f"{h.key}: AudioSet index {idx} is '{classes[idx].name}', not '{name}'")
+            if idx in seen:
+                raise ValueError(f"AudioSet '{name}' is used by both '{seen[idx]}' and '{h.key}'")
+            seen[idx] = h.key
+        if not set(h.context_gated) <= set(h.indices + h.optional_indices):
+            raise ValueError(f"{h.key}: context_gated classes must be among its audioset classes")
+
+
+def enabled_hazards(hazards: tuple[Hazard, ...] = HAZARDS) -> tuple[Hazard, ...]:
+    return tuple(h for h in hazards if h.enabled)
+
+
+def by_key(hazards: tuple[Hazard, ...] = HAZARDS) -> dict[str, Hazard]:
+    return {h.key: h for h in hazards}
+
+
+validate_hazards()
