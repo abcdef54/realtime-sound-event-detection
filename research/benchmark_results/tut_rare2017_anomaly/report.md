@@ -379,8 +379,136 @@ Kiểm kê kết quả xác nhận đủ **30 JSON**, mỗi JSON có đủ ba ph
 `devtest` và `evaltest`. Test suite ở lượt quét hoàn tất với **38 đạt, 2 bỏ qua**.
 Code benchmark đầu tiên nằm ở commit `bf98446`, lượt quét đầy đủ ở commit `64533fc`.
 
-### Phân tích tiếp theo
+---
 
-[Điều tra 567 ca MN02 bỏ sót](mn02_failure_analysis.md) ghi lại phép đối chứng cùng nền,
-tác động của L2 và kết quả thử đầu AudioSet cùng đầu tuyến tính có nhãn. Benchmark quét
-90 cấu hình ở trên vẫn dùng chuẩn hoá `zscore_l2`.
+## 9. Bổ sung ngày 26/11/2026. Đầu có giám sát và đối chứng đã công bố
+
+Lượt quét ở mục 5 đo độ lạ so với nền và dùng `zscore_l2`. Phần bên dưới bổ sung hai kết quả.
+**Với phương pháp chỉ học nền**, bỏ L2 đưa MN02 GMM từ 183/750 lên 256/750 sự kiện ở cùng cửa
+sổ 1 s. **Với ba lớp có nhãn**, dùng MN04 `blocks` và MLP 128 đưa recall từ 64,5% lên 75,1%
+so với đầu tuyến tính trên cùng backbone, với khoảng 5,3 báo nhầm/giờ.
+[Phân tích chi tiết và bảng đủ 40 cấu hình](mn02_failure_analysis.md)
+
+### 9.1 Vì sao MN02 + GMM chỉ đạt 24,4%?
+
+Ở ngưỡng của benchmark gốc, 539 trong 567 ca bỏ sót có điểm dưới ngưỡng suốt clip, còn 28 ca
+chỉ vượt ngưỡng ngoài khoảng sự kiện. Trong 490 ca bỏ sót có bản đối chứng cùng nền, phép
+ghép sự kiện làm điểm tăng tại vùng nhãn ở 428 ca. GMM thấy thay đổi, nhưng mức tăng chưa
+đủ để tạo cảnh báo trong các ca đó.
+
+| MN02 `blocks`, 1 s, GMM 12 thành phần | Recall `evaltest` | Báo nhầm/giờ |
+|---|---:|---:|
+| Z-score + L2 | 24,4% | 8,96 |
+| Z-score | 34,1% | 9,60 |
+| Embedding thô | 34,3% | 10,08 |
+
+L2 bỏ độ lớn của vector sau z-score. Kết quả đối chứng cho thấy đại lượng này mang thông
+tin có ích trên TUT. Có thể chạy lại bằng `--model mn02 --window 1 --hop 0.5 --features blocks
+--norm zscore` với CLI ở mục 7. [Chi tiết các ca bỏ sót và lệnh tái lập](mn02_failure_analysis.md)
+
+### 9.2 Kiến trúc upstream và đầu tuyến tính đã thử
+
+| Đầu dự đoán | Kiến trúc |
+|---|---|
+| **EfficientAT AudioSet** | Global average pooling → `Linear → Hardswish → Dropout(0.2) → Linear`. MN02 có kích thước `192 → 256 → 527`, MN04 là `384 → 512 → 527`. [Mã EfficientAT](https://github.com/fschmid56/EfficientAT/blob/main/models/mn/model.py#L172-L180) |
+| **EfficientAT_HEAR** | Đóng băng embedding rồi train đầu MLP theo từng bài toán qua HEAR Eval Kit. Lưới mặc định có 1 hoặc 2 tầng ẩn, rộng 1.024 chiều, với `Linear → BatchNorm → Dropout(0.1) → ReLU`. Embedding tổng quát ghép `mel_avgs` với `B5/B11/B13/B15`. [EfficientAT_HEAR](https://github.com/fschmid56/EfficientAT_HEAR) · [HEAR Eval Kit](https://github.com/hearbenchmark/hear-eval-kit/blob/main/heareval/predictions/task_predictions.py#L54-L89) |
+| **Đầu tuyến tính trên TUT** | `StandardScaler → Linear(D, 4)`, với tiếng nền, trẻ khóc, kính vỡ và tiếng súng. `blocks` của MN02 có 96 chiều và đầu 388 tham số. MN04 có 192 chiều và đầu 772 tham số. |
+
+Mỗi đầu TUT dùng 8.192 cửa sổ nền và 3.659 cửa sổ dương tính từ `devtrain`. Cửa sổ dài
+1 s, hop 0,5 s. Một cửa sổ được gán nhãn sự kiện khi giao với vùng chú thích ít nhất 0,15 s.
+Logistic regression dùng trọng số cân bằng lớp. Điểm cảnh báo là log-odds của ba lớp sự
+kiện gộp so với nền. Ngưỡng lấy từ các clip nền `devtest` rồi giữ nguyên trên `evaltest`.
+
+| Ngân sách hiệu chỉnh trên `devtest` | MN02 linear, recall / báo nhầm mỗi giờ | MN04 linear, recall / báo nhầm mỗi giờ |
+|---:|---:|---:|
+| 3/h | 63,5% / 8,48 | 64,5% / 5,44 |
+| 6/h | 70,4% / 16,00 | 71,6% / 11,20 |
+| 12/h | 74,3% / 27,36 | 76,0% / 20,32 |
+
+Mức 3/h cho 476/750 sự kiện ở MN02 và 484/750 ở MN04. MN04 bắt thêm 16 ca trẻ khóc,
+bỏ sót thêm 8 ca kính vỡ và ngang MN02 ở tiếng súng. Mức báo nhầm trên eval cao hơn
+ngân sách hiệu chỉnh ở cả hai backbone.
+
+### 9.3 Quét vị trí lấy embedding và độ rộng MLP
+
+Quét 40 cấu hình trên MN02 và MN04. Các nhóm đầu vào gồm từng block, hợp bốn block,
+`mel_avgs`, HEAR đầy đủ, `clf1` và đầu ra phép chiếu pretrained của AudioSet. Với
+`blocks` và HEAR, thử linear và các MLP 32, 128, 1.024 hoặc hai tầng 1.024. Các lượt
+dùng FP32, cùng split và cửa sổ như mục 9.2, với ngân sách hiệu chỉnh 3 báo nhầm/giờ.
+Mỗi MLP dùng một seed, với checkpoint được chọn theo recall `devtest`.
+
+Mỗi ô ghi **recall / báo nhầm mỗi giờ trên evaltest · số tham số của đầu**.
+
+| Đặc trưng → đầu | MN02 | MN04 |
+|---|---:|---:|
+| `blocks` → Linear | 63,5% / 8,48 · 388 | 64,5% / 5,44 · 772 |
+| `blocks` → MLP 32 | 71,2% / 15,36 · 3.300 | 76,5% / 8,80 · 6.372 |
+| `blocks` → MLP 128 | 70,1% / 17,60 · 13.188 | 75,1% / 5,28 · 25.476 |
+| `blocks` → MLP 1.024 | 67,5% / 11,20 · 105.476 | 77,1% / 9,92 · 203.780 |
+| `blocks` → MLP 1.024 × 2 | 72,5% / 13,60 · 1.157.124 | 76,0% / 6,88 · 1.255.428 |
+| HEAR → Linear | 44,4% / 2,56 · 900 | 67,3% / 7,36 · 1.284 |
+| HEAR → MLP 128 | 66,7% / 10,88 · 29.572 | 77,9% / 9,44 · 41.860 |
+| `clf1` → MLP 128 | 57,7% / 6,08 · 25.476 | 69,2% / 8,48 · 50.052 |
+
+- **MN02.** Trong các cấu hình đã đo có không quá 12 báo nhầm/giờ trên `evaltest`,
+  `blocks` + MLP 1.024 đạt recall cao nhất, 67,5%. So với linear, cấu hình này phát
+  hiện thêm 30/750 sự kiện, báo nhầm tăng từ 8,48 lên 11,20/giờ và đầu lớn hơn khoảng
+  272 lần. MLP 32 gọn hơn nhưng có 15,36 báo nhầm/giờ.
+- **MN04.** MLP 128 trên `blocks` đạt 563/750, hơn linear 79 ca, với báo nhầm giảm
+  nhẹ từ 5,44 xuống 5,28/giờ. Recall cao nhất là 77,9% với HEAR + MLP 128, tại 9,44
+  báo nhầm/giờ. MLP 1.024 × 2 có chi phí tham số cao hơn đáng kể.
+- **Ảnh hưởng của đặc trưng.** Thêm `mel_avgs` vào linear làm recall giảm từ 63,5% xuống
+  44,4% trên MN02, và tăng từ 64,5% lên 67,3% trên MN04. Mức báo nhầm cũng thay đổi
+  theo cấu hình. `B13` và `B15` riêng đều đạt 57,6% với linear trên MN04. Bảng đầy đủ
+  chứa kết quả từng block, `clf1`, phép chiếu pretrained và đầu Hardswish.
+  [Đủ 40 cấu hình và thiết lập huấn luyện](mn02_failure_analysis.md)
+
+### 9.4 1D-CRNN và AdaMD-Balanced trên TUT Rare 2017
+
+DCASE chấm **F1 theo sự kiện** với dung sai onset **±500 ms**. Trên tập evaluation chính
+thức 1.500 clip, hai công bố báo cáo kết quả dưới đây. Metric F1 bao gồm cả precision
+và recall. Benchmark nội bộ báo cáo recall và báo nhầm/giờ ở ngưỡng đã chọn, với tiêu
+chí giao cửa sổ ở mục 4. [Giao thức DCASE](https://dcase.community/challenge2017/task-rare-sound-event-detection#evaluation)
+
+| Tập và lớp | 1D-CRNN của Lim | AdaMD-Balanced |
+|---|---:|---:|
+| Evaluation, trẻ khóc | 92,2% | 94,0% |
+| Evaluation, kính vỡ | 97,6% | 96,1% |
+| Evaluation, tiếng súng | 89,6% | 94,2% |
+| **Evaluation, F1 tổng** | **93,1%** | **94,7%** |
+| Evaluation, error rate | 0,13 | 0,08 |
+| Devtest, F1 tổng | 96,3% | 97,6% |
+
+- **1D-CRNN của Lim.** Conv1D theo trục tần số → hai LSTM 128 đơn vị chạy ngược →
+  dense → sigmoid. Kiến trúc cho ước tính khoảng **285 nghìn tham số mỗi mạng**.
+  Submission 93,1% dùng 4 mạng trẻ khóc, 2 mạng kính vỡ và 5 mạng tiếng súng,
+  tổng khoảng **3,13 triệu tham số** nếu đếm cả 11 mạng. Tác giả tạo bốn bộ trộn,
+  mỗi bộ 15.000 clip. Hệ thống gộp dự đoán từ cửa sổ trượt với hop khoảng 23 ms.
+  [Báo cáo gốc, mục 2–3 và bảng 1](https://dcase.community/documents/challenge2017/technical_reports/DCASE2017_Lim_204.pdf)
+- **AdaMD-Balanced.** Mỗi lớp dùng một CNN hourglass với bốn nhánh BiGRU. Mỗi nhánh
+  có ba tầng. Theo kích thước công bố và cách đếm GRU hai chiều thông dụng, riêng
+  các nhánh BiGRU khoảng **520 nghìn tham số mỗi lớp**, **1,56 triệu cho ba lớp**.
+  Tổng toàn hệ thống chưa xác minh vì phần CNN và các đầu ra chưa được tính. Tác giả
+  tạo 5.000 clip train mỗi lớp, chạy BiGRU trên cả clip khi test và hiệu chỉnh ngưỡng
+  riêng theo lớp. Trong cùng bài, đổi ngưỡng chung 0,5 sang ngưỡng riêng nâng F1 eval
+  từ 93,7% lên 94,7%. Phần cải thiện lớn nhất so với 1D-CRNN là tiếng súng, +4,6 điểm.
+  [AdaMD, mục V–VII và bảng III](https://arxiv.org/html/1911.06878)
+
+### 9.5 Hàm ý cho hệ thống âm thanh sinh hoạt và ESP32-S3
+
+| Bài toán | Đối chứng phù hợp |
+|---|---|
+| Nhiều sự kiện chồng lấp trong nhà | ATST-F trên RealDESED đạt 0,731 macro-PSDS1 trên 15 lớp âm thanh sinh hoạt. [RealDESED](https://arxiv.org/html/2607.16736v1) |
+| Sự kiện thuộc lớp chưa học | WOOT có khoảng 37,4 triệu tham số. Unknown recall trên hai giai đoạn DESED là 18,3% và 14,0% theo giao thức open-world của bài báo. [WOOT](https://arxiv.org/html/2605.03934v1) |
+| Phát hiện theo khung với mô hình gọn hơn | EfficientSED fmn04 dùng MobileNetV3 theo khung và có checkpoint mở. Bản HYBRID dùng ngữ cảnh hai chiều khi suy luận offline. [EfficientSED](https://arxiv.org/html/2503.11373v2) |
+
+Với phần cứng hiện tại, **MN02 `blocks` + linear** là mốc nhỏ gọn, còn **MN04 `blocks` +
+MLP 128** cho recall cao hơn ở mức báo nhầm thấp trong các điểm vận hành đã thử.
+Backbone INT8 1 s sẵn có lần lượt khoảng **265 KB** và **722 KB**, với tensor arena
+TFLite Micro đo trên máy tính khoảng **157 KB** và **236 KB**. Các bảng recall dùng FP32.
+Hiệu năng khi lượng tử hoá đầu dự đoán và độ trễ toàn pipeline trên ESP32-S3 chưa đo.
+[Thông số export của repo](../../../README.md#tflite--tflite-micro-export-esp32-s3)
+
+Các đầu có nhãn đã thử học ba lớp TUT. Khả năng chấm **âm thanh lạ chưa định danh** được
+đo riêng bởi nhánh chỉ học nền. Những số F1 và PSDS từ các công bố trên dùng giao thức
+riêng và cần được đọc cùng tập dữ liệu, cách chấm và yêu cầu độ trễ tương ứng.
