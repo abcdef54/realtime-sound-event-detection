@@ -202,3 +202,73 @@ def test_quality_flags_unseen_event_and_holdout():
     test_clips = [AscClip(Path(f"{i}.wav"), "eval", c.scene, -1) for i, c in enumerate(test_clips)]
     h = quality_holdout(table, clips, test_table, test_clips, scenes, threshold=0.5)
     assert h["n_test_windows"] == 18 and h["out_of_place"]["macro_auc"] == 1.0
+
+
+def test_tag_hits_uses_event_windows_and_mappings():
+    from rsed.context.evaluate import tag_hits
+    probs = np.full((4, 3, 527), 1e-3)
+    probs[0, 1, 442] = 0.6  # glassbreak tagged as "Chink, clink" in the event window (10-20 s)
+    probs[1, 0, 442] = 0.6  # ... but outside the event window of mixture 1: no hit
+    probs[3, 2, 441] = 0.3  # background-only mixture tagged "Glass"
+    mixtures = [Mixture(Path(f"m{i}.wav"), "evaltest", "glassbreak", i < 3, 12.0 if i < 3 else math.nan,
+                        13.0 if i < 3 else math.nan, 0.0 if i < 3 else -math.inf, "home", f"audio/{i}.wav")
+                for i in range(4)]
+    th = tag_hits(_table(probs), mixtures)["classes"]["glassbreak"]
+    strict, broad = th["mappings"]["strict"], th["mappings"]["broad"]
+    assert th["n_event"] == 3 and th["n_background"] == 1
+    assert strict["hit"]["0.2"] == 0.0 and broad["hit"]["0.2"] == pytest.approx(1 / 3)
+    assert broad["bg_clip"]["0.2"] == 1.0 and broad["bg_per_hour"]["0.5"] == 0.0
+    assert broad["bg_per_hour"]["0.2"] == pytest.approx(1 / (3 * 10 / 3600))
+    assert th["rising_tags"][0]["index"] == 442
+
+
+def test_detection_metrics_counts_event_window_hits_only():
+    from rsed.context.evaluate import detection_metrics
+    y = np.array([True, True, False, False])
+    clip = np.array([0.9, 0.9, 0.6, 0.1])
+    event = np.array([0.9, 0.1, -np.inf, -np.inf])  # mixture 1 only fires outside its event
+    m = detection_metrics(clip, event, y, np.array([0.6, 0.1, 0.1]), 0.5, bg_hours=0.5)
+    assert (m["tp"], m["fn"], m["fp"], m["tn"]) == (1, 1, 1, 1)
+    assert m["precision"] == 0.5 and m["recall"] == 0.5 and m["f1"] == 0.5 and m["accuracy"] == 0.5
+    assert m["false_alarms_per_hour"] == 2.0
+
+
+def test_alert_protocol_episodes_thresholds_and_detection():
+    from rsed.context.alerts import choose_thresholds, episode_starts, evaluate_alerts
+    np.testing.assert_array_equal(episode_starts(np.array([1, 1, 0, 1, 1, 1], bool), np.array([0, 0, 0, 0, 1, 1])),
+                                  [True, False, False, True, True, False])
+    # 4 mixtures x 3 windows of 10 s: two with an event in the middle window, two background-only
+    scores = {c: np.zeros(12) for c in ("babycry", "glassbreak", "gunshot")}
+    scores["babycry"][[1, 3, 9]] = [0.9, 0.9, 0.5]  # mix 0: hit; mix 1: alert before its event; mix 3: bg alert
+    mixtures = [Mixture(Path(f"m{i}.wav"), "evaltest", "babycry", i < 2, 12.0 if i < 2 else math.nan,
+                        14.0 if i < 2 else math.nan, 0.0 if i < 2 else -math.inf, "home", f"audio/{i}.wav")
+                for i in range(4)]
+    table = _table(np.full((4, 3, 527), 1e-3))
+    table.keys = np.array([m.key for m in mixtures])
+    table.meta["clip_seconds"] = 30.0
+    thr = choose_thresholds(scores, table, mixtures, budget=3 * 60.0)  # 60/h per class over 1 min of background
+    assert thr["babycry"] <= 0.5  # one bg episode in 1 min = 60/h fits
+    r = evaluate_alerts(scores, {"babycry": 0.5, "glassbreak": 1.0, "gunshot": 1.0}, table, mixtures)
+    assert r["detected"] == 1 and r["per_class"]["babycry"] == {"detected": 1, "events": 2}
+    assert r["false_alarms_per_hour"] == pytest.approx(60.0) and r["median_delay_s"] == pytest.approx(8.0)
+    assert (r["clip"]["tp"], r["clip"]["fp"], r["clip"]["fn"], r["clip"]["tn"]) == (1, 1, 1, 1)
+
+
+def test_vocab_normality_categories(tmp_path):
+    from rsed.context.vocab import label_counts_and_ancestors, read_vocabulary, vocab_normality
+    from rsed.labels import audioset_classes
+    cls = audioset_classes()
+    # scene "home" detects class 0 in every window and class 1 once; scene "bus" detects class 2
+    probs = np.zeros((200, 527))
+    probs[:100, 0] = 0.9
+    probs[0, 1] = 0.9
+    probs[100:, 2] = 0.9
+    mat = SceneEventMatrix.build(probs, np.array([0] * 100 + [1] * 100), ["home", "bus"], threshold=0.5)
+    (tmp_path / "vocabulary.csv").write_text("".join(f"{i},L{i},{cls[i].mid}\n" for i in range(4)) + "4,X,/m/none\n")
+    (tmp_path / "dev.csv").write_text('fname,labels,mids,split\n1,"L0,L3",a,train\n2,L3,a,train\n')
+    counts, anc = label_counts_and_ancestors(tmp_path)
+    assert anc == {"L3"} and counts["L3"]["dev"] == 2  # every L0 clip is also L3
+    rows = {r["label"]: r for r in vocab_normality(mat, "home", read_vocabulary(tmp_path / "vocabulary.csv"),
+                                                   counts, anc, normal_share=0.05)}
+    assert [rows[f"L{i}"]["category"] for i in range(4)] == ["normal", "occasional", "unseen_here", "never_seen"]
+    assert rows["X"]["category"] == "not_in_tagger" and rows["L2"]["top_other_scene"] == "bus"

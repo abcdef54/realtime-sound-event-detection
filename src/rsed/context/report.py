@@ -28,7 +28,34 @@ def asc_section(cv: dict) -> str:
     return "\n".join(lines)
 
 
-def rare_section(res: dict, split: str) -> str:
+def tag_section(th: dict, label_names: list[str]) -> str:
+    """Does the tagger tag the TUT Rare events (`context.evaluate.tag_hits`)?"""
+    ts = [f"{t:g}" for t in th["thresholds"]]
+    t_mid = ts[min(1, len(ts) - 1)]
+    lines = [f"### Does the tagger tag the event? ({th['window_seconds']:g} s windows)", "",
+             "hit@t: event mixtures whose mapped AudioSet p reaches t in a window overlapping the event. "
+             "top1/top5: rank of that class among all 527 in that window. bg/h@t: background-only windows "
+             "reaching t per hour of background audio.", "",
+             "| class | mapping | median p | " + " | ".join(f"hit@{t}" for t in ts) + " | top1 | top5 | "
+             + " | ".join(f"bg/h@{t}" for t in ts) + " |", "|---|---|---|" + "---|" * (2 * len(ts) + 2)]
+    for c, e in th["classes"].items():
+        for name, m in e["mappings"].items():
+            lines.append(f"| {c} | {name} | {m['median_p']:.3f} | " + " | ".join(f"{m['hit'][t]:.1%}" for t in ts)
+                         + f" | {m['top1']:.1%} | {m['top5']:.1%} | "
+                         + " | ".join(f"{m['bg_per_hour'][t]:.1f}" for t in ts) + " |")
+    lines += ["", f"hit@{t_mid} by EBR:", "", "| class | mapping | " + " | ".join(
+        next(iter(th["classes"].values()))["mappings"]["strict"]["hit_by_ebr"]) + " |", "|---|---|---|---|---|"]
+    for c, e in th["classes"].items():
+        for name, m in e["mappings"].items():
+            lines.append(f"| {c} | {name} | " + " | ".join(f"{v:.1%}" for v in m["hit_by_ebr"].values()) + " |")
+    lines += ["", f"Tags (p >= {t_mid}) that rise most with the event (event windows vs background windows):", ""]
+    for c, e in th["classes"].items():
+        lines.append(f"- {c}: " + "; ".join(f"{label_names[r['index']]} {r['event']:.0%} vs {r['background']:.0%}"
+                                             for r in e["rising_tags"]))
+    return "\n".join(lines)
+
+
+def rare_section(res: dict, split: str, label_names: list[str] | None = None) -> str:
     head = "| class | n (event) | " + " | ".join(RARE_SCORES) + " |"
     lines = [f"## TUT Rare 2017 {split}: AUC event-present vs background-only (oracle background scene)", "",
              head, "|---|---|" + "---|" * len(RARE_SCORES)]
@@ -41,6 +68,10 @@ def rare_section(res: dict, split: str) -> str:
     for c, e in res["classes"].items():
         for ebr, v in e["auc_by_ebr"].items():
             lines.append(f"| {c} | {ebr} | " + " | ".join(f"{v[s]:.3f}" for s in RARE_SCORES) + " |")
+    if "detection" in res:
+        lines += ["", detection_section(res["detection"], res["detection"].get("tune_set", "tune set"), split)]
+    if label_names is not None and "tag_hits" in res:
+        lines += ["", tag_section(res["tag_hits"], label_names)]
     return "\n".join(lines)
 
 
@@ -96,4 +127,25 @@ def quality_section(res: dict, label_names: list[str], title: str) -> str:
             lines.append(f"| {r} | {v['n_train_windows']:.0f} | {v['false_alarms']['unseen']['rate']:.1%} | "
                          f"{v['false_alarms']['scene_p<0.01']['rate']:.1%} | {v['out_of_place']['macro_auc']:.3f} | "
                          f"{v['loglik'][a]['gain']:+.2f} |")
+    return "\n".join(lines)
+
+
+def detection_section(det: dict, tune: str, test: str) -> str:
+    """Accuracy / precision / recall / F1 (`context.evaluate.detection_eval`)."""
+    lines = [f"### Detection metrics on {test} ({det['window_seconds']:g} s windows, thresholds chosen on {tune})", "",
+             "Per class, 50% of the mixtures contain the event. TP = an event mixture with a window overlapping the "
+             "event at or above the threshold; FP = a background-only mixture with any window above it. "
+             "FA/h = background windows above the threshold per hour of background audio. `dev F1` = threshold "
+             f"that maximises F1 on {tune}; `p>=t` = fixed threshold on the tagger probability. "
+             "Mapping: " + "; ".join(f"{c} {v}" for c, v in det["mapping"].items()) + ".", "",
+             "| class | score | threshold rule | threshold | accuracy | precision | recall | F1 | FA/h |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for c, e in list(det["classes"].items()) + [("**macro**", None)]:
+        for name in e or det["macro"]:
+            rules = e[name] if e else det["macro"][name]
+            for rule, m in rules.items():
+                thr = f"{m['threshold']:.3g}" if "threshold" in m else ""
+                lines.append(f"| {c} | {name} | {'dev F1' if rule == 'dev_tuned' else rule} | {thr} | "
+                             f"{m['accuracy']:.1%} | {m['precision']:.1%} | {m['recall']:.1%} | {m['f1']:.3f} | "
+                             f"{m['false_alarms_per_hour']:.1f} |")
     return "\n".join(lines)
