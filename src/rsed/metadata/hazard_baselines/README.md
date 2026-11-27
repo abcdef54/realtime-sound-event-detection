@@ -1,0 +1,18 @@
+# Branch-A hazard baselines
+
+**Current baseline: `baseline_v1.1_mn04_int8_w5s.json`** (fallback: `alternative_v1.1_mn04_int8_w3s.json`).
+
+| file | int8 model | thresholds tuned on | status |
+|---|---|---|---|
+| `baseline_v1.1_mn04_int8_w5s.json` | `exports/calib_neutral/mn04_w5s_audioset_int8.tflite`, neutral calibration (CochlScene Train + FSD50K dev) | TUT ASC 2016 dev, full band, 9.75 h | **current** |
+| `alternative_v1.1_mn04_int8_w3s.json` | same, 3 s | same | current fallback (smaller arena: 540 KB vs 845 KB) |
+| `baseline_v1_mn04_int8_w5s.json` | `exports/mn04_w5s_audioset_int8.tflite`, calibrated on ESC-50 | same | superseded: ESC-50 clips are also hazard test events (data leak) |
+| `alternative_v1_mn04_int8_w3s.json` | same, 3 s | same | superseded (same reason) |
+
+All of them are **generic** detectors: one threshold set, chosen on TUT ASC (other places), no site calibration.
+In each file, `validation.asc_full` uses those thresholds; `validation.sins_8k` is a separate tuning on the SINS
+tune days (every 6th minute), not those thresholds.
+
+Site calibration (thresholds re-chosen on the first 24 h at the install site) is a procedure, not a frozen file.
+Results: `research/benchmark_results/labelled_hazards/site_calibration_24h_int8_recalibrated.md`
+(new model, 5 s, 1/h budget: 64.6 % recall, 0.88 FA/h on the SINS test days).
