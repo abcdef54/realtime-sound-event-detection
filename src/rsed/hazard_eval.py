@@ -195,6 +195,8 @@ def tune_detector(hz: Hazard, tune_mix: HazardWindows, tune_stream: HazardWindow
 def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUDGETS,
                        hazards: tuple[Hazard, ...] | None = None, shots: str = "one-shot") -> dict:
     hazards = enabled_hazards(HAZARDS) if hazards is None else hazards
+    keys = [h.key for h in hazards]
+    tune_mix, test_mix = keep_hazards(tune_mix, keys), keep_hazards(test_mix, keys)
     test_hours = stream_hours(test_stream)
     scenes = np.array([r.scene for r in test_stream.rows])
     out = {"tune_hours": float(stream_hours(tune_stream).sum()), "test_hours": float(test_hours.sum()),
@@ -269,6 +271,22 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
             "clip": {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "accuracy": (tp + tn) / len(is_ev), "precision": prec,
                      "recall": rec, "f1": 2 * prec * rec / (prec + rec) if prec + rec else 0.0}}
     return out
+
+
+def keep_hazards(hw, keys) -> "HazardWindows":
+    """Drop the event rows (and their windows) of hazards not in `keys`, e.g. a disabled hazard such as gunshot:
+    they must count neither as missed events nor as background. Background-only rows are kept."""
+    import dataclasses
+    keys = set(keys)
+    keep = np.array([not r.hazard or canonical_key(r.hazard) in keys for r in hw.rows])
+    if keep.all():
+        return hw
+    new = -np.ones(len(keep), dtype=np.int64)
+    new[keep] = np.arange(int(keep.sum()))
+    w = keep[hw.row]
+    return dataclasses.replace(hw, logits=hw.logits[w], row=new[hw.row[w]], start_s=hw.start_s[w],
+                               onset=hw.onset[keep], offset=hw.offset[keep],
+                               rows=[r for r, k in zip(hw.rows, keep) if k])
 
 
 def _near(test_mix) -> np.ndarray:
@@ -395,6 +413,7 @@ def freeze_baseline(tagger: str, condition: str, window: float, budget: float, s
 def apply_detectors(dets: dict[str, dict], test_mix: HazardWindows, test_stream: HazardWindows,
                     hazards: tuple[Hazard, ...]) -> dict:
     """System metrics of fixed detectors ({hazard: classes/threshold/rule}) on a test split."""
+    test_mix = keep_hazards(test_mix, [h.key for h in hazards])
     hours = float(stream_hours(test_stream).sum())
     sys_alert = np.zeros(len(test_stream.row), bool)
     own = np.zeros(len(test_mix.rows), bool)
@@ -425,6 +444,7 @@ def site_calibration(global_tune_mix, global_tune_stream, site_stream, test_mix,
     the two (max: never more sensitive than the global detector). Classes and k-of-n rules stay those chosen
     globally; only the thresholds adapt. `site_stream` rows must be in time order."""
     hazards = enabled_hazards(HAZARDS) if hazards is None else hazards
+    global_tune_mix = keep_hazards(global_tune_mix, [h.key for h in hazards])
     row_hours = stream_hours(site_stream)
     cum = np.cumsum(row_hours)
     out = {"site_hours_available": float(cum[-1]), "budgets": {}}

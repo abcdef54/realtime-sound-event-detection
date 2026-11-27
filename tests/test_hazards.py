@@ -5,23 +5,23 @@ import json
 import pytest
 
 from rsed.hazard_data import HazardEvent, aob_freesound_id, deduplicate, select_events
-from rsed.hazards import HAZARDS, Hazard, canonical_key, validate_hazards
+from rsed.hazards import HAZARDS, Hazard, canonical_key, enabled_hazards, validate_hazards
 
 
 def test_config_is_valid_and_covers_agreed_hazards():
     validate_hazards()
     keys = {h.key for h in HAZARDS}
-    assert {"explosion", "glass_break", "scream", "alarm", "baby_cry"} <= keys
-    assert "gunshot" not in keys  # merged into explosion (2026-11-27)
+    assert {"gunshot", "explosion", "glass_break", "scream", "alarm", "baby_cry"} <= keys
+    assert "gunshot" not in {h.key for h in enabled_hazards()}  # disabled for Viet Nam (2026-11-27)
 
 
-def test_gunshot_events_count_as_explosion():
-    assert canonical_key("gunshot") == "explosion"
-    assert canonical_key("siren") == "siren" and canonical_key("") == ""
+def test_absorbed_keys_map_to_the_new_hazard():
+    hz = (Hazard("a", "a", 1, ((426, "Explosion"),), absorbs=("old",)), Hazard("b", "b", 1, ((436, "Boom"),)))
+    assert canonical_key("old", hz) == "a" and canonical_key("b", hz) == "b" and canonical_key("", hz) == ""
+    assert canonical_key("gunshot") == "gunshot"  # no merge in the current list
     with pytest.raises(ValueError, match="absorbed"):
         validate_hazards((Hazard("a", "a", 1, ((426, "Explosion"),), absorbs=("b",)),
                           Hazard("b", "b", 1, ((436, "Boom"),))))
-    assert {h.key for h in HAZARDS if h.tier == 2} == {"siren", "shout_yell", "fire", "fireworks", "dog_bark"}
 
 
 def test_validation_rejects_wrong_names_and_shared_classes():
@@ -68,7 +68,7 @@ def test_fsd50k_selection_needs_predominant_label_and_no_excluded_label(tmp_path
     review = tmp_path / "review.csv"
     review.write_text("split,fname,label,start,end,duration,note,title,license,reviewed\n"
                       "eval,99,smoke_fire_alarm,1.5,3,9,,t,l,d\neval,98,not_alarm,,,2,,t,l,d\n")
-    hz = tuple(h for h in HAZARDS if h.key in ("explosion", "alarm"))
+    hz = tuple(h for h in HAZARDS if h.key in ("gunshot", "alarm"))  # selection works for disabled hazards too
     events, _ = select_events(tmp_path, None, None, hazards=hz, review_file=review)
     got = {(e.hazard, e.clip_id, e.split, e.start, e.end) for e in events}
-    assert got == {("explosion", "dev/10", "tune", None, None), ("alarm", "eval/99", "test", 1.5, 3.0)}
+    assert got == {("gunshot", "dev/10", "tune", None, None), ("alarm", "eval/99", "test", 1.5, 3.0)}

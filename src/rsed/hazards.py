@@ -61,16 +61,20 @@ FSD50K_EXCLUDE_ALWAYS = ("Music", "Musical_instrument")
 
 HAZARDS: tuple[Hazard, ...] = (
     # ------------------------------------------------------------------ tier 1
-    Hazard("explosion", "Explosion / gunshot", 1,
+    Hazard("gunshot", "Gunshot", 1,
            ((427, "Gunshot, gunfire"), (428, "Machine gun"), (429, "Fusillade"), (430, "Artillery fire")),
-           audioset_optional=((426, "Explosion"), (436, "Boom"), (466, "Bang"), (431, "Cap gun"), (434, "Burst, pop")),
-           fsd50k=("Boom", "Gunshot_and_gunfire"), fsd50k_exclude=("Fireworks", "Thunder", "Thunderstorm"),
-           aob=("gun_shot",), tut_rare="gunshot", kind="impulsive", absorbs=("gunshot",),
-           note="gunshot merged into explosion on 2026-11-27: the system targets Viet Nam, where gunshots are rare, "
-                "and both are loud impulses the tagger confuses; FSD50K 'Explosion' is a parent label (gunshot, "
-                "fireworks...), so only 'Boom' and 'Gunshot_and_gunfire' clips are used. The gunshot classes are the fixed "
-                "ones: AudioSet 'Explosion' is the noisiest class of the group on ordinary backgrounds and, as a fixed "
-                "class, pushed the shared threshold up (tune recall 33 % -> 16 %); Explosion / Boom are optional"),
+           audioset_optional=((431, "Cap gun"), (434, "Burst, pop")),
+           fsd50k=("Gunshot_and_gunfire",), fsd50k_exclude=("Fireworks",),
+           aob=("gun_shot",), tut_rare="gunshot", kind="impulsive", enabled=False,
+           note="disabled on 2026-11-27: the system targets Viet Nam, where gunshots are rare, and in a home the "
+                "gunshot classes fire on kitchen impacts (dishes, pots), so its 24 h site threshold ends far above "
+                "real gunshots. Merging it into explosion made explosion use the gunshot classes too (explosion at "
+                "home 53 % -> 4 %), so it stays a separate hazard that can be switched back on"),
+    Hazard("explosion", "Explosion", 1, ((426, "Explosion"), (436, "Boom")),
+           audioset_optional=((466, "Bang"),),
+           fsd50k=("Boom",), fsd50k_exclude=("Gunshot_and_gunfire", "Fireworks", "Thunder", "Thunderstorm"), kind="impulsive",
+           note="FSD50K 'Explosion' is a parent label (gunshot, fireworks...); only 'Boom' clips are used. Some of them "
+                "sound like thunder (review 2026-11-27)"),
     Hazard("glass_break", "Glass breaking", 1,
            ((443, "Shatter"), (470, "Breaking"), (469, "Smash, crash")),
            audioset_optional=((441, "Glass"), (442, "Chink, clink")), context_gated=(441, 442),

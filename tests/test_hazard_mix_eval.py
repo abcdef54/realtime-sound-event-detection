@@ -16,7 +16,7 @@ def _events():
 def test_manifest_is_deterministic_and_independent_of_other_hazards():
     bgs = [Background(f"b{i}", f"/b{i}.wav", "home", 30.0) for i in range(5)]
     rows = build_mixtures(_events(), bgs, "test", "asc")
-    # each hazard's own levels: gunshot (merged into explosion) 5, scream 4; plus as many background-only rows
+    # each hazard's own levels: gunshot 5 (default), scream 4; plus as many background-only rows
     assert len(rows) == (5 + 4) * 2
     assert sorted(r.ebr for r in rows if r.hazard == "scream") == [6.0, 12.0, 20.0, 30.0]
     assert sorted(r.ebr for r in rows if r.hazard == "gunshot") == [-6.0, 0.0, 6.0, 20.0, 30.0]
@@ -81,7 +81,7 @@ def test_threshold_respects_the_budget_and_hours():
 
 
 def test_render_accepts_events_labelled_with_a_merged_hazard_key(tmp_path):
-    """events.csv still labels gunshot events 'gunshot' (merged into 'explosion' on 2026-11-27)."""
+    """Rows whose hazard is disabled (gunshot) still render, e.g. for listening sets."""
     import numpy as np
     import soundfile as sf
     from rsed.hazard_mix import SR, MixRow, render
@@ -128,3 +128,17 @@ def test_recall_is_split_into_far_and_near_levels():
     det = np.array([False, True, True, True, False])
     is_ev = np.array([True] * 4 + [False])
     assert _band(det, is_ev, near) == {"recall_far": 0.5, "n_far": 2, "recall_near": 1.0, "n_near": 2}
+
+
+def test_disabled_hazard_events_are_left_out_of_the_evaluation():
+    from rsed.hazard_eval import keep_hazards
+    rows = [MixRow("g", "test", "asc", "", "b", "b", 0.0, "home", "gunshot", ebr=0.0),
+            MixRow("s", "test", "asc", "", "b", "b", 0.0, "home", "scream", ebr=6.0),
+            MixRow("bg", "test", "asc", "", "b", "b", 0.0, "home")]
+    hw = HazardWindows(np.arange(6 * 527, dtype=np.float16).reshape(6, 527), np.array([0, 0, 1, 1, 2, 2]),
+                       np.zeros(6, np.float32), np.zeros(3), np.zeros(3), rows, {})
+    out = keep_hazards(hw, ["scream"])
+    assert [r.mix_id for r in out.rows] == ["s", "bg"]
+    assert out.row.tolist() == [0, 0, 1, 1] and out.logits.shape == (4, 527)
+    assert np.array_equal(out.logits, hw.logits[2:])
+    assert keep_hazards(hw, ["scream", "gunshot"]) is hw

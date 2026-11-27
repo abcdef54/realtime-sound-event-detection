@@ -19,10 +19,11 @@ its result for the SINS home as an example, and those thresholds do not transfer
 Results: `research/benchmark_results/labelled_hazards/site_calibration_24h_int8_recalibrated.md`
 (new model, 5 s, 1/h budget: 64.6 % recall, 0.88 FA/h on the SINS test days).
 
-**Hazard list changed after v1.1 (2026-11-27):** gunshot was merged into explosion ("Explosion / gunshot", 10
-hazards; the system targets Viet Nam, where gunshots are rare). All files above were frozen with the 11-hazard list
-and keep their own classes and thresholds. Event labels `gunshot` in results/hazards/events.csv count for
-`explosion` (`hazards.canonical_key`).
+**Hazard list changed after v1.1 (2026-11-27):** gunshot is disabled (the system targets Viet Nam, and in a home
+the gunshot classes fire on kitchen impacts); explosion keeps its own classes. Merging gunshot into explosion was
+tried the same day and dropped: it made explosion use the gunshot classes. The files above were frozen with
+gunshot enabled (11 hazards) and keep their own classes and thresholds. Current results:
+`research/benchmark_results/labelled_hazards/v3_levels_report.md`.
 
 **Invalid SINS recall in these files (found 2026-11-27, fixed in commit f87bea7):** SINS audio carries a +0.52 DC
 offset that the mixer counted as background level, so every SINS mixture had its event 37-50 dB above the real
