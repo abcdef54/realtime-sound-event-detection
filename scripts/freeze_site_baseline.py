@@ -20,7 +20,8 @@ from pathlib import Path
 
 import numpy as np
 
-from rsed.hazard_eval import apply_detectors, choose_threshold_rule, keep_hazards, scores, stream_hours, tune_detector
+from rsed.hazard_eval import (apply_detectors, choose_threshold_rule, evaluate_condition, keep_hazards, load_condition,
+                              scores, stream_hours, tune_detector)
 from rsed.hazard_mix import RENDER_VERSION, HazardWindows
 from rsed.hazards import enabled_hazards
 from rsed.labels import audioset_names
@@ -83,6 +84,10 @@ def main():
     main_res = apply_detectors(at_site, xm, xs, hazards)
     generic_res = apply_detectors(generic, xm, xs, hazards)
     bonus = [k for k, h in hz.items() if not h.recall_scored]
+    # unseen site, no calibration, full-band microphone: thresholds tuned on ASC dev (full band), scored on ASC eval
+    tm, ts, um, us = load_condition(cd, tg, "asc_full", w, w / 2)
+    ub = evaluate_condition(tm, ts, um, us, budgets=[args.budget], shots="n-shots")["budgets"][f"{args.budget:g}"]
+    unseen_res = {**ub["system"], "per_hazard": ub["per_hazard"], "test_hours": float(stream_hours(us).sum())}
     all_scored = tuple(dataclasses.replace(h, recall_scored=True) for h in hazards)
     bonus_res = apply_detectors(at_site, xm, xs, all_scored)["per_hazard"]
     cfg = {
@@ -108,20 +113,28 @@ def main():
                         "site_threshold_sins_example": at_site[k]["threshold"]} for k in hz},
         "tuned_on": {"generic": f"ASC dev 8 kHz, {float(stream_hours(gs).sum()):.2f} h of background",
                      "site": f"SINS Node1, first {hrs:.1f} contiguous hours (from 2017-01-30 04:38)"},
-        "validation_sins_test_days": {"site_thresholds": summary(main_res, hz),
-                                      "generic_thresholds": summary(generic_res, hz),
-                                      "bonus": {k: {"recall_required": nan_none(bonus_res[k]["recall_required"]),
+        "validation": {"home_sins_site_calibrated": summary(main_res, hz),
+                                      "home_sins_generic_thresholds": summary(generic_res, hz),
+                                      "unseen_site_asc_full_band": {
+                                          **summary(unseen_res, hz),
+                                          "note": "no site calibration; classes, rules and thresholds tuned on ASC dev "
+                                                  "(full band), scored on ASC eval (other locations); only 3.25 h of "
+                                                  "test background, so one false alarm = 0.31/h"},
+                                      "home_sins_bonus": {k: {"recall_required": nan_none(bonus_res[k]["recall_required"]),
                                                     "recall_near": nan_none(band({k: bonus_res[k]}, BANDS["near"], hz))}
                                                 for k in bonus}},
-        "validation_note": "one home (SINS), 13.6 h of test audio; the method (window, rule, levels) was chosen on "
+        "validation_note": "home: one home (SINS), 13.6 h of test audio; unseen: ASC eval, 3.25 h. The method (window, rule, levels) was chosen on "
                            "these results, so they are validation, not a final test (CochlScene Test is held out).",
         "reproduce": "scripts/freeze_site_baseline.py on caches from `rsed hazards extract --taggers mn04 --backends "
                      "fp32 --cache-dir cache/v5` (asc_8k tune, sins_8k test, sins_8k first 24 h stream)",
     }
     Path(args.out).write_text(json.dumps(cfg, indent=1, ensure_ascii=False, default=float))
-    s = cfg["validation_sins_test_days"]["site_thresholds"]
+    s = cfg["validation"]["home_sins_site_calibrated"]
     print(f"wrote {args.out}: near {s['recall_near']:.1%}, mid {s['recall_mid']:.1%}, very far {s['recall_very_far']:.1%}, "
           f"{s['fa_per_hour']:.2f} FA/h ({s['fa_episodes']})")
+    u = cfg["validation"]["unseen_site_asc_full_band"]
+    print(f"  unseen site (ASC full band): near {u['recall_near']:.1%}, mid {u['recall_mid']:.1%}, very far "
+          f"{u['recall_very_far']:.1%}, {u['fa_per_hour']:.2f} FA/h ({u['fa_episodes']})")
 
 
 if __name__ == "__main__":
