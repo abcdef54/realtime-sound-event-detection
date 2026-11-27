@@ -10,10 +10,11 @@
 | `baseline_v1_mn04_int8_w5s.json` | `exports/mn04_w5s_audioset_int8.tflite`, calibrated on ESC-50 | same | superseded: ESC-50 clips are also hazard test events (data leak) |
 | `alternative_v1_mn04_int8_w3s.json` | same, 3 s | same | superseded (same reason) |
 
-All of them are **generic** detectors: one threshold set, chosen on TUT ASC (other places), no site calibration.
+All files except `site24h_*` are **generic** detectors: one threshold set, chosen on TUT ASC (other places), no site calibration.
 In each file, `validation.asc_full` uses those thresholds; `validation.sins_8k` is a separate tuning on the SINS
 tune days (every 6th minute), not those thresholds.
 
-Site calibration (thresholds re-chosen on the first 24 h at the install site) is a procedure, not a frozen file.
+Site calibration (thresholds re-chosen on the first 24 h at the install site) is a procedure; `site24h_*` freezes
+its result for the SINS home as an example, and those thresholds do not transfer to another site.
 Results: `research/benchmark_results/labelled_hazards/site_calibration_24h_int8_recalibrated.md`
 (new model, 5 s, 1/h budget: 64.6 % recall, 0.88 FA/h on the SINS test days).
