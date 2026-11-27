@@ -2,6 +2,8 @@
 
 Phép thử đo recall tại các ngưỡng đã chọn bằng nền SINS, dùng GMM chỉ học nền và backbone EfficientAT đóng băng. Đây là bài kiểm tra sự kiện ghép vào bản ghi sinh hoạt của một căn nhà, dải tần gốc 8 kHz.
 
+Phép thử tiếp theo dùng lại các cặp đã ghép để [so sánh cửa sổ 1–5 giây và quy tắc xác nhận N-shots](window_sweep.md).
+
 ## Dữ liệu và cách chấm
 
 - Đọc `results/hazards/events.csv` và lấy riêng các dòng FSD50K `test`. Có 320 dòng, tương ứng 317 Freesound ID và 10 nhóm. Ba bản ghi cùng nhãn `alarm` và `siren` được chèn một lần mỗi mức SNR và được tính ở cả hai hàng khi báo theo nhóm.

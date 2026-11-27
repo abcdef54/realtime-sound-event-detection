@@ -7,6 +7,7 @@ import pytest
 
 from rsed.anomaly.sins_data import US, DayWindows, Interval
 from rsed.anomaly.sins_normal import activity_coverage, alarm_mask, calibrate, merged_intervals
+from rsed.hazard_eval import kofn
 
 
 def test_calibration_stops_before_a_low_threshold_can_merge_alerts():
@@ -48,3 +49,15 @@ def test_ac_snr_keeps_sins_background_unchanged(monkeypatch):
     assert achieved < 50
     assert np.abs(bounded).max() <= 1
     np.testing.assert_array_equal(bounded[:start], near_ceiling[:start])
+
+
+def test_confirmation_scores_match_shared_k_of_n_and_reset_at_breaks(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts" / "anomaly_datasets"))
+    confirmation_scores = importlib.import_module("benchmark_sins_window_sweep").confirmation_scores
+    raw = np.array([3, 4, 0, 2, 8, 7, 0, 8, 0, 9], dtype=np.float32)
+    connections = np.array([False, True, False, True, True, True, True, False, True, True])
+    stream = (~connections).cumsum()
+    for rule in ((1, 1), (2, 2), (2, 3), (3, 4)):
+        transformed = confirmation_scores(raw, connections, rule)
+        for threshold in (0, 2, 4, 7, 8):
+            np.testing.assert_array_equal(transformed > threshold, kofn(raw > threshold, stream, rule))
