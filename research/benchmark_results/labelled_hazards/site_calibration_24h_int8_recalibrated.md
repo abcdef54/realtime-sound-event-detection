@@ -34,3 +34,16 @@ The old-model rows reproduce site_calibration_24h_windows.md exactly (same cache
   better without calibration (3/h: 39 -> 23 false alarms).
 - Practical reading: for a fixed install (home, hospital ward) with 24 h of listening, either export works; the
   thresholds of a generic, uncalibrated detector depend on the export, mostly for the voice hazards.
+
+## Why gunshot recall collapses with site calibration (5 s, new int8, 1/h budget)
+- Gunshot classes: Gunshot/gunfire, Machine gun, Fusillade, Artillery fire; one-shot. The per-hazard budget is 1/11 per
+  hour, i.e. about 2 episodes allowed in the 24 h at the site, so the site threshold sits just under the 3rd loudest
+  gunshot-like episode of that day.
+- In the first 24 h the highest gunshot scores (0.35-0.62) are **all kitchen sounds**: dishwashing and cooking
+  (SINS labels; the top 50 windows: 18 dishwashing, 16 cooking, 10 working). Pots and dishes clanking score higher
+  than most real gunshots: the 243 gunshot test events have a median max score of 0.13 (75th percentile 0.26).
+- The site threshold therefore rises from 0.169 (ASC 8 kHz) to **0.560**, and recall falls from 39 % to 11 %.
+  With the generic threshold the same 24 h would have given 27 gunshot false-alarm episodes (about 1.1 per hour).
+- So the home does produce gunshot-like impulses every day; neither threshold is good. The levers are hazard-specific:
+  a supervised head with kitchen impacts as hard negatives (SINS cooking/dishwashing, CochlScene Kitchen), context
+  (kitchen activity), or merging gunshot/explosion/fireworks.
