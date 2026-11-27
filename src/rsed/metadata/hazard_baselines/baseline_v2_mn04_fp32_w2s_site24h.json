@@ -310,8 +310,8 @@
   "generic": "ASC dev 8 kHz, 9.75 h of background",
   "site": "SINS Node1, first 24.0 contiguous hours (from 2017-01-30 04:38)"
  },
- "validation_sins_test_days": {
-  "site_thresholds": {
+ "validation": {
+  "home_sins_site_calibrated": {
    "recall_required": 0.40406199893105293,
    "recall_near": 0.5882352941176471,
    "recall_mid": 0.25076452599388377,
@@ -423,7 +423,7 @@
     }
    }
   },
-  "generic_thresholds": {
+  "home_sins_generic_thresholds": {
    "recall_required": 0.43345804382683056,
    "recall_near": 0.6529411764705882,
    "recall_mid": 0.2579001019367992,
@@ -535,13 +535,126 @@
     }
    }
   },
-  "bonus": {
+  "unseen_site_asc_full_band": {
+   "recall_required": 0.5809727418492785,
+   "recall_near": 0.7505882352941177,
+   "recall_mid": 0.44648318042813456,
+   "recall_very_far": 0.288135593220339,
+   "fa_per_hour": 0.3076919946918249,
+   "fa_episodes": 1,
+   "test_hours": 3.2500033060709628,
+   "per_hazard": {
+    "explosion": {
+     "recall_required": 0.25,
+     "recall_near": 0.4166666666666667,
+     "recall_by_ebr": {
+      "+0": 0.0,
+      "+6": 0.0,
+      "+10": 0.16666666666666666,
+      "+20": 0.3333333333333333,
+      "+30": 0.5
+     },
+     "fa_episodes": 0
+    },
+    "glass_break": {
+     "recall_required": 0.6317204301075269,
+     "recall_near": 0.8172043010752689,
+     "recall_by_ebr": {
+      "+0": 0.24731182795698925,
+      "+6": 0.3655913978494624,
+      "+10": 0.5268817204301075,
+      "+20": 0.8064516129032258,
+      "+30": 0.8279569892473119
+     },
+     "fa_episodes": 0
+    },
+    "scream": {
+     "recall_required": 0.3868131868131868,
+     "recall_near": 0.5494505494505495,
+     "recall_by_ebr": {
+      "+6": 0.13186813186813187,
+      "+10": 0.3076923076923077,
+      "+12": 0.3956043956043956,
+      "+20": 0.5054945054945055,
+      "+30": 0.5934065934065934
+     },
+     "fa_episodes": 0
+    },
+    "alarm": {
+     "recall_required": 0.36764705882352944,
+     "recall_near": 0.47058823529411764,
+     "recall_by_ebr": {
+      "+0": 0.17647058823529413,
+      "+6": 0.23529411764705882,
+      "+10": 0.29411764705882354,
+      "+20": 0.35294117647058826,
+      "+30": 0.5882352941176471
+     },
+     "fa_episodes": 0
+    },
+    "baby_cry": {
+     "recall_required": 0.5875,
+     "recall_near": 0.775,
+     "recall_by_ebr": {
+      "+0": 0.275,
+      "+6": 0.625,
+      "+10": 0.675,
+      "+20": 0.775
+     },
+     "fa_episodes": 0
+    },
+    "siren": {
+     "recall_required": 0.8138297872340425,
+     "recall_near": 0.8723404255319149,
+     "recall_by_ebr": {
+      "+0": 0.6382978723404256,
+      "+6": 0.7021276595744681,
+      "+10": 0.8085106382978723,
+      "+20": 0.8936170212765957,
+      "+30": 0.851063829787234
+     },
+     "fa_episodes": 0
+    },
+    "fire": {
+     "recall_required": null,
+     "recall_near": null,
+     "recall_by_ebr": {},
+     "fa_episodes": 0
+    },
+    "fireworks": {
+     "recall_required": 0.6571428571428571,
+     "recall_near": 0.8571428571428571,
+     "recall_by_ebr": {
+      "+0": 0.2857142857142857,
+      "+6": 0.4142857142857143,
+      "+10": 0.5,
+      "+20": 0.7571428571428571,
+      "+30": 0.9571428571428572
+     },
+     "fa_episodes": 1
+    },
+    "dog_bark": {
+     "recall_required": 0.6604938271604939,
+     "recall_near": 0.8148148148148148,
+     "recall_by_ebr": {
+      "+0": 0.18518518518518517,
+      "+6": 0.38271604938271603,
+      "+10": 0.6296296296296297,
+      "+20": 0.7777777777777778,
+      "+30": 0.8518518518518519
+     },
+     "fa_episodes": 0
+    }
+   },
+   "note": "no site calibration; classes, rules and thresholds tuned on ASC dev (full band), scored on ASC eval (other locations); only 3.25 h of test background, so one false alarm = 0.31/h"
+  },
+  "home_sins_bonus": {
    "fire": {
     "recall_required": 0.11470588235294117,
     "recall_near": 0.18235294117647058
    }
   }
  },
- "validation_note": "one home (SINS), 13.6 h of test audio; the method (window, rule, levels) was chosen on these results, so they are validation, not a final test (CochlScene Test is held out).",
+ "validation_note": "home: one home (SINS), 13.6 h of test audio; unseen: ASC eval, 3.25 h. The method (window, rule, levels) was chosen on these results, so they are validation, not a final test (CochlScene Test is held out).",
  "reproduce": "scripts/freeze_site_baseline.py on caches from `rsed hazards extract --taggers mn04 --backends fp32 --cache-dir cache/v5` (asc_8k tune, sins_8k test, sins_8k first 24 h stream)"
 }

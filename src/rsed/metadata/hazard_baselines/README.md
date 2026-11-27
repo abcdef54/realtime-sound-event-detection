@@ -1,5 +1,8 @@
 # Branch-A hazard baselines
 
+**Newer detector (not a baseline): `../hazard_models/detector_v3_hybrid_linear3_w2s_site24h.json`** — baseline v2
+plus a linear head for glass break, scream and fire.
+
 **Current baseline: `baseline_v2_mn04_fp32_w2s_site24h.json`** (2026-11-27): MN04 fp32, 2 s windows, N-shots,
 thresholds re-chosen after 24 h at the site, 0.5 false alarms/h budget. 8 hazards scored (explosion, glass break,
 scream, alarm, baby cry, siren, fireworks, dog bark), fire as a bonus, gunshot and shout/yell disabled. On the SINS

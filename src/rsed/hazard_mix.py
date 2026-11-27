@@ -53,7 +53,9 @@ RENDER_VERSION = 4  # bump when the rendering changes: caches built by another v
 # 4 (2026-11-27): event-to-background ratio in perceived loudness (BS.1770 K-weighting): loudest 0.4 s of the
 #   event against the gated loudness of the background segment, instead of plain RMS over the event span
 EBRS = (-6.0, 0.0, 6.0)  # the DCASE / TUT Rare levels; mixtures now use each hazard's own levels (Hazard.ebrs)
-CONDITIONS = {"asc_full": ("asc", "full"), "asc_8k": ("asc", "8k"), "sins_8k": ("sins", "8k")}
+CONDITIONS = {"asc_full": ("asc", "full"), "asc_8k": ("asc", "8k"), "sins_8k": ("sins", "8k"),
+              "cochl_full": ("cochl", "full"), "cochl_8k": ("cochl", "8k")}
+COCHL_PREFIX = "cochlscene:"  # background path "cochlscene:<root of the split ZIP volumes>::<member>"
 TRIM_DB = 35.0  # frames more than this below the loudest frame count as silence when trimming
 
 
@@ -100,6 +102,37 @@ def asc_backgrounds(root: str | Path, split: str) -> list[Background]:
 def sins_backgrounds(root: str | Path, split: str, stride: int, first_hours: float | None = None) -> list[Background]:
     from .datasets.sins import FILE_SECONDS, list_files
     return [Background(f.key, str(f.path), "home", FILE_SECONDS) for f in list_files(root, split, stride, first_hours)]
+
+
+def cochl_backgrounds(root: str | Path, split: str, group: str = "all") -> list[Background]:
+    """CochlScene clips (10 s) read from the split ZIPs: tune -> Train, val -> Val, test -> Test (final test set).
+    group: "all" (13 scenes) or a scene group of datasets.cochlscene.GROUPS, e.g. "hospital_approx"."""
+    from .datasets import cochlscene
+    scenes = cochlscene.SCENES if group == "all" else cochlscene.GROUPS[group]
+    sp = {"tune": "Train", "val": "Val", "test": "Test"}[split]
+    clips = cochlscene.list_clips(root, splits=(sp,), scenes=scenes)
+    return [Background(f"cochl/{sp}/{Path(c.member).stem}", f"{COCHL_PREFIX}{root}::{c.member}", c.scene, 10.0)
+            for c in clips]
+
+
+_COCHL_READERS: dict[str, object] = {}
+
+
+def _read_background(path: str, offset: float = 0.0, seconds: float | None = None) -> np.ndarray:
+    """Background audio at SR: a whole file (seconds=None) or [offset, offset + seconds]."""
+    if path.startswith(COCHL_PREFIX):
+        from types import SimpleNamespace
+        from .datasets.cochlscene import CochlAudio
+        root, member = path[len(COCHL_PREFIX):].split("::", 1)
+        reader = _COCHL_READERS.setdefault(root, CochlAudio(root))  # one ZIP handle per process
+        y = reader.read(SimpleNamespace(member=member), SR)
+        if seconds is None:
+            return y
+        a = int(round(max(offset, 0.0) * SR))
+        return y[a:a + int(round(seconds * SR))]
+    if seconds is None:
+        return load_audio(path, SR)
+    return load_segment(path, offset, seconds)
 
 
 def _offset(bg: Background, rng: np.random.Generator) -> float:
@@ -250,11 +283,11 @@ def render(row: MixRow, events: EventAudio) -> tuple[np.ndarray, float, float]:
     from .hazards import by_key, canonical_key
     onset = offset = float("nan")
     if row.bg_offset < 0:  # stream: the whole file
-        bg = load_audio(row.bg_path, SR)
+        bg = _read_background(row.bg_path)
         bg = bg - bg.mean()  # SINS files carry a +0.52 DC offset; a microphone front-end removes DC
     else:
         n = int(MIX_SECONDS * SR)
-        bg = load_segment(row.bg_path, row.bg_offset, MIX_SECONDS)[:n]
+        bg = _read_background(row.bg_path, row.bg_offset, MIX_SECONDS)[:n]
         bg = bg - bg.mean()  # before padding and before the level of the background is measured
         bg = np.pad(bg, (0, n - len(bg))) if len(bg) < n else bg
         if row.hazard:
@@ -457,5 +490,6 @@ def cache_matches(path: str | Path, tagger_name: str, checkpoint_sha256: str, ro
 
 
 __all__ = ["CONDITIONS", "RENDER_VERSION", "Background", "EventAudio", "HazardWindows", "MixRow", "asc_backgrounds",
+           "cochl_backgrounds",
            "band_limit", "build_mixtures", "build_streams", "cache_matches", "extract", "file_sha256",
            "int8_model_path", "load_segment", "prepare_event", "render", "sins_backgrounds"]

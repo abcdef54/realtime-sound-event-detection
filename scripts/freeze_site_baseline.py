@@ -20,7 +20,9 @@ from pathlib import Path
 
 import numpy as np
 
-from rsed.hazard_eval import apply_detectors, choose_threshold_rule, keep_hazards, scores, stream_hours, tune_detector
+from rsed.hazard_eval import (apply_detectors, choose_threshold_rule, evaluate_condition, keep_hazards, load_condition,
+                              scores, stream_hours, tune_detector)
+from rsed.hazard_head import LinearHead, apply_hybrid, hybrid_hazards
 from rsed.hazard_mix import RENDER_VERSION, HazardWindows
 from rsed.hazards import enabled_hazards
 from rsed.labels import audioset_names
@@ -60,11 +62,19 @@ def main():
     ap.add_argument("--tagger", default="mn04")
     ap.add_argument("--cache-dir", default="cache/v5")
     ap.add_argument("--site-hours", type=float, default=24.0)
+    ap.add_argument("--head", default=None, help="LinearHead .npz on the AudioSet logits (hybrid detector)")
+    ap.add_argument("--head-for", nargs="*", default=[], help="hazards scored by the head; the others keep AudioSet classes")
+    ap.add_argument("--name", default=None)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     w, cd, tg = args.window, args.cache_dir, args.tagger
-    L = lambda c, s, k, suf="": HazardWindows.load(f"{cd}/hazards_{tg}_{c}_{s}_{k}_w{w:g}_h{w / 2:g}{suf}.npz")  # noqa: E731
+    head = LinearHead.load(args.head) if args.head else None
+    tf = (lambda hw: apply_hybrid(hw, head)) if head else (lambda hw: hw)  # noqa: E731
+    L = lambda c, s, k, suf="": tf(HazardWindows.load(f"{cd}/hazards_{tg}_{c}_{s}_{k}_w{w:g}_h{w / 2:g}{suf}.npz"))  # noqa: E731
     hazards = enabled_hazards()
+    if head:
+        sources = {k: {"source": "head" if k in args.head_for else "audioset"} for k in head.keys}
+        hazards = hybrid_hazards(hazards, head, sources)
     hz = {h.key: h for h in hazards}
     per = args.budget / len(hazards)
     gm, gs = keep_hazards(L("asc_8k", "tune", "mix"), list(hz)), L("asc_8k", "tune", "stream")
@@ -83,10 +93,19 @@ def main():
     main_res = apply_detectors(at_site, xm, xs, hazards)
     generic_res = apply_detectors(generic, xm, xs, hazards)
     bonus = [k for k, h in hz.items() if not h.recall_scored]
+    # unseen site, no calibration, full-band microphone: thresholds tuned on ASC dev (full band), scored on ASC eval
+    tm, ts, um, us = (tf(x) for x in load_condition(cd, tg, "asc_full", w, w / 2))
+    ub = evaluate_condition(tm, ts, um, us, budgets=[args.budget], shots="n-shots",
+                            hazards=hazards)["budgets"][f"{args.budget:g}"]
+    unseen_res = {**ub["system"], "per_hazard": ub["per_hazard"], "test_hours": float(stream_hours(us).sum())}
     all_scored = tuple(dataclasses.replace(h, recall_scored=True) for h in hazards)
+    cls_name = lambda c: {"index": int(c), "name": names[c]} if c < 527 else {"head_output": head.keys[c - 527]}  # noqa: E731
     bonus_res = apply_detectors(at_site, xm, xs, all_scored)["per_hazard"]
     cfg = {
-        "name": f"baseline_v2_{tg}_w{w:g}s_site{args.site_hours:g}h",
+        "name": args.name or f"baseline_v2_{tg}_w{w:g}s_site{args.site_hours:g}h",
+        "head": None if not head else {"file": args.head, "used_for": args.head_for, "inputs": "527 AudioSet logits",
+                                       "outputs": head.keys, "trained_on": "CochlScene Train only (scripts/"
+                                       "logit_head_experiment.py)", "training_report": head.meta},
         "model": tg, "precision": "fp32 (PyTorch)" if not tg.endswith("-int8") else "int8 (LiteRT)",
         "model_note": "fp32: no 2 s int8 export exists yet; earlier int8 exports cost about 2-3 recall points",
         "window_seconds": w, "hop_seconds": w / 2, "decision": "n-shots (k-of-n rule chosen per hazard on tune)",
@@ -103,25 +122,34 @@ def main():
         "hazards_scored": [k for k, h in hz.items() if h.recall_scored],
         "hazards_bonus": bonus,
         "hazards_disabled": ["gunshot (Viet Nam; kitchen impacts)", "shout_yell (mostly mislabelled speech)"],
-        "hazards": {k: {"audioset": [{"index": int(c), "name": names[c]} for c in generic[k]["classes"]],
+        "hazards": {k: {"score": ("linear head output" if head and k in args.head_for else "max of AudioSet classes"),
+                        "audioset": [cls_name(c) for c in generic[k]["classes"]],
                         "rule_k_of_n": list(generic[k]["rule"]), "generic_threshold": generic[k]["threshold"],
                         "site_threshold_sins_example": at_site[k]["threshold"]} for k in hz},
         "tuned_on": {"generic": f"ASC dev 8 kHz, {float(stream_hours(gs).sum()):.2f} h of background",
                      "site": f"SINS Node1, first {hrs:.1f} contiguous hours (from 2017-01-30 04:38)"},
-        "validation_sins_test_days": {"site_thresholds": summary(main_res, hz),
-                                      "generic_thresholds": summary(generic_res, hz),
-                                      "bonus": {k: {"recall_required": nan_none(bonus_res[k]["recall_required"]),
+        "validation": {"home_sins_site_calibrated": summary(main_res, hz),
+                                      "home_sins_generic_thresholds": summary(generic_res, hz),
+                                      "unseen_site_asc_full_band": {
+                                          **summary(unseen_res, hz),
+                                          "note": "no site calibration; classes, rules and thresholds tuned on ASC dev "
+                                                  "(full band), scored on ASC eval (other locations); only 3.25 h of "
+                                                  "test background, so one false alarm = 0.31/h"},
+                                      "home_sins_bonus": {k: {"recall_required": nan_none(bonus_res[k]["recall_required"]),
                                                     "recall_near": nan_none(band({k: bonus_res[k]}, BANDS["near"], hz))}
                                                 for k in bonus}},
-        "validation_note": "one home (SINS), 13.6 h of test audio; the method (window, rule, levels) was chosen on "
+        "validation_note": "home: one home (SINS), 13.6 h of test audio; unseen: ASC eval, 3.25 h. The method (window, rule, levels) was chosen on "
                            "these results, so they are validation, not a final test (CochlScene Test is held out).",
         "reproduce": "scripts/freeze_site_baseline.py on caches from `rsed hazards extract --taggers mn04 --backends "
                      "fp32 --cache-dir cache/v5` (asc_8k tune, sins_8k test, sins_8k first 24 h stream)",
     }
     Path(args.out).write_text(json.dumps(cfg, indent=1, ensure_ascii=False, default=float))
-    s = cfg["validation_sins_test_days"]["site_thresholds"]
+    s = cfg["validation"]["home_sins_site_calibrated"]
     print(f"wrote {args.out}: near {s['recall_near']:.1%}, mid {s['recall_mid']:.1%}, very far {s['recall_very_far']:.1%}, "
           f"{s['fa_per_hour']:.2f} FA/h ({s['fa_episodes']})")
+    u = cfg["validation"]["unseen_site_asc_full_band"]
+    print(f"  unseen site (ASC full band): near {u['recall_near']:.1%}, mid {u['recall_mid']:.1%}, very far "
+          f"{u['recall_very_far']:.1%}, {u['fa_per_hour']:.2f} FA/h ({u['fa_episodes']})")
 
 
 if __name__ == "__main__":
