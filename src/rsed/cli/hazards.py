@@ -86,6 +86,8 @@ class HazardsExtract(Command):
         p.add_argument("--sins-first-hours", type=float, default=None,
                        help="only the first N contiguous hours of the SINS split (site-calibration experiments)")
         p.add_argument("--cache-suffix", default="", help="appended to cache names, e.g. _first24h")
+        p.add_argument("--cochl-root", default="/mnt/e/datasets/cochlscene")
+        p.add_argument("--cochl-group", default="all", help="CochlScene scenes: all, or a group such as hospital_approx")
         p.add_argument("--fsd50k-root", default="data/fsd50k")
         p.add_argument("--esc50-root", default="data/ESC-50-master")
         p.add_argument("--aob-root", default="data/aob")
@@ -110,7 +112,7 @@ class HazardsExtract(Command):
     def run(self, args):
         from ..config import MODEL_SPECS
         from ..hazard_data import read_events
-        from ..hazard_mix import (CONDITIONS, asc_backgrounds, build_mixtures, build_streams, cache_matches,
+        from ..hazard_mix import (CONDITIONS, asc_backgrounds, build_mixtures, build_streams, cache_matches, cochl_backgrounds,
                                   extract, file_sha256, int8_model_path, sins_backgrounds)
         from ..memguard import start_memory_guard
         from ..taggers import load_tagger
@@ -130,6 +132,7 @@ class HazardsExtract(Command):
         for source, conds in by_source.items():
             for split in args.splits:
                 bgs = (asc_backgrounds(args.asc_root, split) if source == "asc"
+                       else cochl_backgrounds(args.cochl_root, split, args.cochl_group) if source == "cochl"
                        else sins_backgrounds(args.sins_root, split, args.sins_stride, args.sins_first_hours))
                 for kind in args.kinds:
                     rows = build_mixtures(events, bgs, split, source) if kind == "mix" else build_streams(bgs, split, source)
