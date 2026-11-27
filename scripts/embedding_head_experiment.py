@@ -60,7 +60,16 @@ def main():
     ap.add_argument("--out", default="research/benchmark_results/labelled_hazards/embedding_heads_v6_fp32.md")
     ap.add_argument("--json", default="results/hazards/embedding_heads_v6_fp32.json")
     ap.add_argument("--head-dir", default="results/heads")
+    ap.add_argument("--max-rss-mb", type=float, default=7000)
+    ap.add_argument("--from-json", action="store_true", help="only rewrite the report from --json")
     args = ap.parse_args()
+    if args.from_json:
+        d = json.loads(Path(args.json).read_text())
+        write_report(d["results"], d["heads"], args)
+        print(f"wrote {args.out}")
+        return
+    from rsed.memguard import start_memory_guard
+    start_memory_guard(args.max_rss_mb)
     cd, tg, b = args.cache_dir, args.tagger, args.budget
     L = lambda n: HazardWindows.load(f"{cd}/hazards_{tg}_{n}.npz")  # noqa: E731
     hazards = enabled_hazards()
@@ -118,12 +127,19 @@ def main():
         print(f"{name}: validation mean AP {info[name]['val_mean_ap']:.3f}, {rep['n_params']} parameters", flush=True)
         for mode, chosen in (("3 weak hazards", WEAK), ("all but baby cry", [k for k in keys if k != "baby_cry"])):
             src = {k: {"source": "head" if k in chosen else "audioset"} for k in keys}
-            res[f"{name} | {mode}"] = evaluate(lambda hw, h=head: apply_hybrid(hw, h), hybrid_hazards(all_scored, head, src))
-            r = res[f"{name} | {mode}"]
+            res[f"{name} — {mode}"] = evaluate(lambda hw, h=head: apply_hybrid(hw, h), hybrid_hazards(all_scored, head, src))
+            r = res[f"{name} — {mode}"]
             print(f"  {mode:<16} " + "  ".join(
                 f"{s}: {pct(band({k: v for k, v in r[s]['per_hazard'].items() if k != 'fire'}, BANDS['near (+20/+30 dB)']))}"
                 f"/{r[s]['fa_episodes']}" for s in ("home", "unseen", "cochl_all", "cochl_hospital")), flush=True)
 
+    write_report(res, info, args)
+    Path(args.json).write_text(json.dumps({"heads": info, "results": res}, indent=1, default=float))
+    print(f"wrote {args.out}")
+
+
+def write_report(res, info, args):
+    b, keys = args.budget, [h.key for h in enabled_hazards()]
     def sys_cell(r):  # main recall excludes the bonus hazard (fire)
         ph = {k: v for k, v in r["per_hazard"].items() if k != "fire"}
         return (f"**{pct(band(ph, BANDS['near (+20/+30 dB)']))}** / {pct(band(ph, BANDS['mid (+6/+10 dB)']))} / "
@@ -138,9 +154,8 @@ def main():
          "| detector | validation mean AP | parameters | " + " | ".join(settings.values()) + " |",
          "|---|---|---|" + "---|" * len(settings)]
     for name, r in res.items():
-        hn = name.split(" | ")[0]
-        meta = info.get(hn, {})
-        T.append(f"| {name} | {meta.get('val_mean_ap', float('nan')):.3f} | {meta.get('n_params', 0)} | "
+        meta = info.get(name.split(" — ")[0], {})
+        T.append((f"| {name} | {meta['val_mean_ap']:.3f} | {meta['n_params']} | " if meta else f"| {name} | — | — | ")
                  + " | ".join(sys_cell(r[s]) for s in settings) + " |")
     for s, lab in settings.items():
         T += ["", f"## Per hazard, near recall (false alarms): {lab}", "",
@@ -150,8 +165,7 @@ def main():
                 f"{pct(band({k: r[s]['per_hazard'][k]}, BANDS['near (+20/+30 dB)']))} ({r[s]['per_hazard'][k]['fa_episodes']})"
                 for r in res.values()) + " |")
     Path(args.out).write_text("\n".join(T) + "\n")
-    Path(args.json).write_text(json.dumps({"heads": info, "results": res}, indent=1, default=float))
-    print(f"wrote {args.out}")
+
 
 
 if __name__ == "__main__":
