@@ -43,6 +43,9 @@ NAMES = {  # display names (Vietnamese) for known option keys; unknown keys are 
     "faint": "Nghe thấy nhưng nhỏ / lẫn vào nền",
     "inaudible": "Không nghe thấy tiếng súng",
     "broken": "Mẫu trộn lỗi (méo, rè, chạm trần, sai)",
+    "too_quiet": "Quá nhỏ so với thực tế",
+    "realistic": "Mức to hợp lý",
+    "too_loud": "Quá to so với thực tế",
 }
 
 PAGE = r"""<!doctype html>
