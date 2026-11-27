@@ -8,7 +8,7 @@ the name in their `codename` field.
 | **Strix** (current) | `strix_mn04_fp32_w2s_site24h.json` + `strix_head_blocks_logits_w2s.npz` | Scops + a linear head on the backbone `blocks` embedding (192-d) and the 527 AudioSet logits, used for glass break, scream and fire; 6,480 parameters | **74.8 %** / 38.1 % / 2 | 84.5 % |
 | Tyto | `detector_v3_hybrid_linear3_w2s_site24h.json` + `linear_head_audioset_logits_w2s.npz` | Scops + a linear head on the AudioSet logits for the same three hazards; 4,752 parameters | 69.3 % / 31.2 % / 2 | 82.6 % |
 | Scops | `../hazard_baselines/baseline_v2_mn04_fp32_w2s_site24h.json` | the baseline: max of each hazard's AudioSet classes | 58.8 % / 25.1 % / 1 | 75.1 % |
-| Bubo | — | reserved for a larger model | | |
+| Bubo | — | reserved for the final model chosen for deployment on the ESP32 (int8, edge-sized) | | |
 
 Common to all: MN04 fp32 (no 2 s int8 export yet), 2 s windows, N-shots, thresholds re-chosen after the first 24 h
 at the site, 0.5 false alarms per hour system budget; hazards scored: explosion, glass break, scream, alarm, baby
