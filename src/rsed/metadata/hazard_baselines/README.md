@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `baseline_v1.1_mn04_int8_w5s.json` | `exports/calib_neutral/mn04_w5s_audioset_int8.tflite`, neutral calibration (CochlScene Train + FSD50K dev) | TUT ASC 2016 dev, full band, 9.75 h | **current** |
 | `alternative_v1.1_mn04_int8_w3s.json` | same, 3 s | same | current fallback (smaller arena: 540 KB vs 845 KB) |
+| `site24h_v1.1_mn04_int8_w3s_0.5perh.json` | same model as the 3 s v1.1 | classes/rules: ASC dev 8 kHz; thresholds: first 24 h at the SINS home, budget 0.5/h | site-calibrated example: 59.4 % recall, 0.37 FA/h (5 in 13.6 h) on the SINS test days; thresholds valid for that home only |
 | `baseline_v1_mn04_int8_w5s.json` | `exports/mn04_w5s_audioset_int8.tflite`, calibrated on ESC-50 | same | superseded: ESC-50 clips are also hazard test events (data leak) |
 | `alternative_v1_mn04_int8_w3s.json` | same, 3 s | same | superseded (same reason) |
 
