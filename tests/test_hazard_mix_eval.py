@@ -16,10 +16,10 @@ def _events():
 def test_manifest_is_deterministic_and_independent_of_other_hazards():
     bgs = [Background(f"b{i}", f"/b{i}.wav", "home", 30.0) for i in range(5)]
     rows = build_mixtures(_events(), bgs, "test", "asc")
-    # each hazard's own levels: gunshot 5 (default), scream 4; plus as many background-only rows
-    assert len(rows) == (5 + 4) * 2
-    assert sorted(r.ebr for r in rows if r.hazard == "scream") == [6.0, 12.0, 20.0, 30.0]
-    assert sorted(r.ebr for r in rows if r.hazard == "gunshot") == [-6.0, 0.0, 6.0, 20.0, 30.0]
+    # each hazard's own levels: gunshot 5 (default), scream 5; plus as many background-only rows
+    assert len(rows) == (5 + 5) * 2
+    assert sorted(r.ebr for r in rows if r.hazard == "scream") == [6.0, 10.0, 12.0, 20.0, 30.0]
+    assert sorted(r.ebr for r in rows if r.hazard == "gunshot") == [0.0, 6.0, 10.0, 20.0, 30.0]
     assert len(build_mixtures(_events(), bgs, "test", "asc", ebrs=(-6.0, 0.0, 6.0))) == 2 * 3 * 2  # explicit levels
     assert rows == build_mixtures(_events(), bgs, "test", "asc")
     only_scream = build_mixtures(_events()[1:], bgs, "test", "asc")
@@ -118,16 +118,20 @@ def test_event_to_background_ratio_ignores_dc_offset(tmp_path):
     assert 6.0 <= ratio <= 7.5  # event + background over the background: a bit above the requested +6 dB
 
 
-def test_recall_is_split_into_far_and_near_levels():
+def test_recall_where_an_alert_is_required_and_per_level():
     from types import SimpleNamespace
-    from rsed.hazard_eval import _band, _near
-    rows = [MixRow(f"m{i}", "test", "asc", "", "b", "b", 0.0, "home", "scream", ebr=e) for i, e in enumerate((-6.0, 6.0, 20.0, 30.0))]
-    rows.append(MixRow("bg", "test", "asc", "", "b", "b", 0.0, "home"))
-    near = _near(SimpleNamespace(rows=rows))
-    assert near.tolist() == [False, False, True, True, False]
-    det = np.array([False, True, True, True, False])
+    from rsed.hazard_eval import _levels, _required
+    rows = [MixRow(f"s{e}", "test", "asc", "", "b", "b", 0.0, "home", "scream", ebr=e) for e in (0.0, 6.0, 20.0)]
+    rows += [MixRow("c0", "test", "asc", "", "b", "b", 0.0, "home", "baby_cry", ebr=0.0),
+             MixRow("bg", "test", "asc", "", "b", "b", 0.0, "home")]
+    tm = SimpleNamespace(rows=rows)
+    req = _required(tm)
+    assert req.tolist() == [False, True, True, True, False]  # scream from +6 dB, baby cry from 0 dB
+    det = np.array([False, True, False, True, False])
     is_ev = np.array([True] * 4 + [False])
-    assert _band(det, is_ev, near) == {"recall_far": 0.5, "n_far": 2, "recall_near": 1.0, "n_near": 2}
+    out = _levels(det, is_ev, req, tm)
+    assert out["recall_required"] == 2 / 3 and out["n_required"] == 3
+    assert out["recall_by_ebr"] == {"+0": 0.5, "+6": 1.0, "+20": 0.0}
 
 
 def test_disabled_hazard_events_are_left_out_of_the_evaluation():
