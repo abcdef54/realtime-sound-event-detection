@@ -7,16 +7,6 @@ required (from +6 dB, baby cry from 0 dB). Model MN04 fp32, cache/v5 (render v4)
 
 Cells: **recall where an alert is required / false alarms per hour (count in 13.6 h)**. N-shots: each hazard's k-of-n rule is chosen on tune (one-shot stays when a longer rule does not help).
 
-## Summary (2026-11-27)
-9 hazards: shout/yell disabled (reviewed clips were mostly ordinary speech), fire detector on but its recall not
-scored (reviewed fire clips were mostly ambiguous; its false alarms still count). Gunshot disabled earlier.
-- **Best trade-off: 2 s windows, N-shots, budget 0.5/h**: near 59 %, mid 25 %, very far 14 %, with **1 false alarm
-  in 13.6 h** (0.07/h). At 1/h: near 61 %, 6 false alarms (0.44/h).
-- 3 s N-shots at 1/h reaches near 63 % with 9 false alarms; 5 s is similar in recall with more false alarms.
-- 2 s, near, per hazard (1/h): siren 96 %, explosion 92 % (few clips), baby cry 85 %, dog bark 73 %, fireworks 72 %,
-  alarm 53 %, scream 45 %, glass break 33 %.
-- One home, 13.6 h of test audio; to be confirmed on other sites.
-
 ## 0. By loudness band (site thresholds, 24 h)
 
 | window | rule | budget | near (+20/+30 dB) | mid (+6/+10 dB) | very far (0 dB) | FA per hour (count) |
@@ -75,3 +65,18 @@ Recall over the near levels (+20/+30 dB); fire: detector on, recall not scored (
 | fire | — / 2 | — / 1 | — / 2 | — / 2 |
 | fireworks | 64% / 0 | 72% / 0 | 59% / 0 | 64% / 0 |
 | dog_bark | 77% / 0 | 73% / 1 | 83% / 1 | 85% / 1 |
+
+## 4. Bonus (not in the main recall): fire
+
+Detectors that run on the device (their false alarms are already counted above) but whose test clips are not trustworthy enough for the main number (fire: most clips ambiguous by ear). N-shots, site thresholds (24 h).
+
+| hazard | window | budget | recall from +6 dB | near (+20/+30 dB) | mid (+6/+10 dB) | false alarms |
+|---|---|---|---|---|---|---|
+| fire | 1 s | 1/h | 24% | 32% | 15% | 2 |
+| fire | 1 s | 0.5/h | 23% | 31% | 15% | 2 |
+| fire | 2 s | 1/h | 18% | 25% | 10% | 1 |
+| fire | 2 s | 0.5/h | 11% | 18% | 5% | 1 |
+| fire | 3 s | 1/h | 18% | 26% | 10% | 2 |
+| fire | 3 s | 0.5/h | 9% | 14% | 5% | 0 |
+| fire | 5 s | 1/h | 19% | 25% | 12% | 2 |
+| fire | 5 s | 0.5/h | 15% | 19% | 11% | 2 |

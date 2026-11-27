@@ -17,6 +17,13 @@ from rsed.hazard_eval import site_calibration
 from rsed.hazard_mix import HazardWindows
 from rsed.hazards import enabled_hazards
 
+
+def bonus_hazards():
+    """Hazards that run but are not in the main recall (fire): scored on their own, reported as a bonus."""
+    import dataclasses
+    return [h.key for h in enabled_hazards() if not h.recall_scored], tuple(
+        dataclasses.replace(h, recall_scored=True) for h in enabled_hazards())
+
 LEVELS = ("+0", "+6", "+10", "+20", "+30")
 BANDS = {"near (+20/+30 dB)": ("+20", "+30"), "mid (+6/+10 dB)": ("+6", "+10", "+12"), "very far (0 dB)": ("+0",)}
 
@@ -55,6 +62,10 @@ def main():
         for shots in ("one-shot", "n-shots"):
             r = site_calibration(*data, hours_list=(24,), budgets=(3.0, 1.0, 0.5), shots=shots)
             res[f"w{w:g}/{shots}"] = r
+        bonus_keys, all_scored = bonus_hazards()
+        if bonus_keys:  # same detectors and thresholds; only the scoring includes the bonus hazards' events
+            res[f"w{w:g}/bonus"] = site_calibration(*data, hours_list=(24,), budgets=(1.0, 0.5), shots="n-shots",
+                                                    hazards=all_scored)
             s = r["budgets"]["1"]["site 24h"]
             print(f"w{w:g} {shots:<8} 1/h: {s['recall_required']:.1%} / {s['fa_per_hour']:.2f} ({s['fa_episodes']})", flush=True)
 
@@ -93,6 +104,21 @@ def main():
             p = res[f"w{w:g}/n-shots"]["budgets"]["1"]["site 24h"]["per_hazard"][hz.key]
             cells.append(f"{pct(band({hz.key: p}, BANDS['near (+20/+30 dB)']))} / {p['fa_episodes']}")
         T.append(f"| {hz.key} | " + " | ".join(cells) + " |")
+    bonus_keys, _ = bonus_hazards()
+    if bonus_keys:
+        T += ["", "## 4. Bonus (not in the main recall): " + ", ".join(bonus_keys), "",
+              "Detectors that run on the device (their false alarms are already counted above) but whose test clips "
+              "are not trustworthy enough for the main number (fire: most clips ambiguous by ear). N-shots, site "
+              "thresholds (24 h).", "",
+              "| hazard | window | budget | recall from +6 dB | near (+20/+30 dB) | mid (+6/+10 dB) | false alarms |",
+              "|---|---|---|---|---|---|---|"]
+        for k in bonus_keys:
+            for w in args.windows:
+                for b in ("1", "0.5"):
+                    p = res[f"w{w:g}/bonus"]["budgets"][b]["site 24h"]["per_hazard"][k]
+                    T.append(f"| {k} | {w:g} s | {b}/h | {pct(p['recall_required'])} | "
+                             f"{pct(band({k: p}, BANDS['near (+20/+30 dB)']))} | {pct(band({k: p}, BANDS['mid (+6/+10 dB)']))}"
+                             f" | {p['fa_episodes']} |")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(T) + "\n")
