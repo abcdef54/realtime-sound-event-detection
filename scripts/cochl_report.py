@@ -30,12 +30,7 @@ from rsed.hazards import enabled_hazards  # noqa: E402
 def keep_scenes(hw, scenes):
     if scenes is None:
         return hw
-    keep = np.array([r.scene in scenes for r in hw.rows])
-    new = -np.ones(len(keep), dtype=np.int64)
-    new[keep] = np.arange(int(keep.sum()))
-    w = keep[hw.row]
-    return dataclasses.replace(hw, logits=hw.logits[w], row=new[hw.row[w]], start_s=hw.start_s[w],
-                               onset=hw.onset[keep], offset=hw.offset[keep], rows=[r for r, k in zip(hw.rows, keep) if k])
+    return hw.select_rows(np.array([r.scene in scenes for r in hw.rows]))
 
 
 def main():

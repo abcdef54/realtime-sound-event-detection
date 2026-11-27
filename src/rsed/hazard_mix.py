@@ -29,7 +29,7 @@ import hashlib
 import io
 import json
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -373,6 +373,21 @@ class HazardWindows:
     offset: np.ndarray  # (N,)
     rows: list[MixRow]
     meta: dict
+    extra: dict = field(default_factory=dict)  # optional (W, D) float16 per-window features, e.g. blocks, clf1
+
+    def select_rows(self, keep: np.ndarray) -> "HazardWindows":
+        """Only the rows where `keep` is True (with their windows, extra features included), reindexed."""
+        import dataclasses
+        keep = np.asarray(keep, bool)
+        if keep.all():
+            return self
+        new = -np.ones(len(keep), dtype=np.int64)
+        new[keep] = np.arange(int(keep.sum()))
+        w = keep[self.row]
+        return dataclasses.replace(self, logits=self.logits[w], row=new[self.row[w]], start_s=self.start_s[w],
+                                   onset=self.onset[keep], offset=self.offset[keep],
+                                   rows=[r for r, k in zip(self.rows, keep) if k],
+                                   extra={k: v[w] for k, v in self.extra.items()})
 
     def save(self, path: str | Path) -> Path:
         """Uncompressed .npz: compressing ~100 MB of float16 logits single-threaded cost minutes per run."""
@@ -381,7 +396,7 @@ class HazardWindows:
         tmp = path.with_name(path.stem + ".tmp.npz")
         np.savez(tmp, logits=self.logits, row=self.row, start_s=self.start_s, onset=self.onset,
                  offset=self.offset, rows_json=np.array(json.dumps([asdict(r) for r in self.rows])),
-                 meta_json=np.array(json.dumps(self.meta)))
+                 meta_json=np.array(json.dumps(self.meta)), **{f"x_{k}": v for k, v in self.extra.items()})
         tmp.replace(path)
         return path
 
@@ -389,7 +404,9 @@ class HazardWindows:
     def load(cls, path: str | Path) -> "HazardWindows":
         with np.load(path, allow_pickle=False) as z:
             rows = [MixRow(**r) for r in json.loads(str(z["rows_json"]))]
-            return cls(z["logits"], z["row"], z["start_s"], z["onset"], z["offset"], rows, json.loads(str(z["meta_json"])))
+            extra = {k[2:]: z[k] for k in z.files if k.startswith("x_")}
+            return cls(z["logits"], z["row"], z["start_s"], z["onset"], z["offset"], rows, json.loads(str(z["meta_json"])),
+                       extra)
 
     def probs(self, classes) -> np.ndarray:
         """(W,) max sigmoid over AudioSet `classes`."""
@@ -412,16 +429,18 @@ def file_sha256(path: str | Path) -> str:
 def extract(taggers: list, rows: list[MixRow], roots: dict[str, str], *, bandwidths=("full",),
             int8_models: dict[str, str] | None = None, window_seconds: float = 1.0, hop_seconds: float = 0.5,
             batch_size: int = 8, max_windows: int = 256, num_workers: int = 8, progress: bool = True,
-            extra_meta: dict | None = None) -> dict[tuple[str, str], HazardWindows]:
+            extra_meta: dict | None = None, embeddings: bool = False) -> dict[tuple[str, str], HazardWindows]:
     """Render every row once, derive each bandwidth from it and run the fp32 `taggers` (main process, GPU)
     and the int8 `int8_models` ({name: .tflite}, worker processes, CPU) on every window
-    -> {(tagger name, bandwidth): HazardWindows}; int8 results are keyed f"{name}-int8"."""
+    -> {(tagger name, bandwidth): HazardWindows}; int8 results are keyed f"{name}-int8". With `embeddings` the fp32
+    taggers' backbone embeddings (blocks, clf1) are stored too (HazardWindows.extra, float16)."""
     int8_models = int8_models or {}
     win, hop = int(window_seconds * SR), int(hop_seconds * SR)
     ds = _RowDataset(rows, roots, bandwidths, int8_models, window_seconds, hop_seconds, return_audio=bool(taggers))
     loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, collate_fn=_collate)
     logits = {(t.name, bw): [] for t in taggers for bw in bandwidths}
     logits |= {(f"{n}-int8", bw): [] for n in int8_models for bw in bandwidths}
+    emb = {(t.name, bw): {"blocks": [], "clf1": []} for t in taggers for bw in bandwidths} if embeddings else {}
     row_idx, starts = [], []
     onset = np.full(len(rows), np.nan, np.float32)
     offset = np.full(len(rows), np.nan, np.float32)
@@ -454,7 +473,14 @@ def extract(taggers: list, rows: list[MixRow], roots: dict[str, str], *, bandwid
             for bw in bandwidths:
                 x = torch.cat(wins[bw])
                 for t in taggers:
-                    out = torch.cat([t.logits(x[k:k + max_windows]) for k in range(0, len(x), max_windows)])
+                    if embeddings:
+                        parts = [t.features(x[k:k + max_windows]) for k in range(0, len(x), max_windows)]
+                        out = torch.cat([p["logits"] for p in parts])
+                        for k in ("blocks", "clf1"):
+                            emb[(t.name, bw)][k].append(torch.cat([p[k] for p in parts]).float().cpu().numpy()
+                                                        .astype(np.float16))
+                    else:
+                        out = torch.cat([t.logits(x[k:k + max_windows]) for k in range(0, len(x), max_windows)])
                     logits[(t.name, bw)].append(out.float().cpu().numpy().astype(np.float16))
     seconds = round(time.time() - t0, 1)
     common = {"window_seconds": window_seconds, "hop_seconds": hop_seconds, "manifest_sha256": manifest_hash(rows),
@@ -466,9 +492,11 @@ def extract(taggers: list, rows: list[MixRow], roots: dict[str, str], *, bandwid
                                "tflite": str(p)} for n, p in int8_models.items()}
     out = {}
     for (name, bw), parts in logits.items():
+        extra = {k: np.concatenate(v) for k, v in emb.get((name, bw), {}).items()}
         out[(name, bw)] = HazardWindows(np.concatenate(parts), np.asarray(row_idx, np.int32),
                                         np.asarray(starts, np.float32), onset, offset, rows,
-                                        {**tag_meta[name], "bandwidth": bw, **common})
+                                        {**tag_meta[name], "bandwidth": bw, "embeddings": sorted(extra), **common},
+                                        extra)
     return out
 
 

@@ -61,6 +61,11 @@ class EfficientATTagger(AudioSetTagger):
     def logits(self, waveform: Tensor) -> Tensor:
         return self.extractor.forward(waveform)["logits"]
 
+    def features(self, waveform: Tensor) -> dict[str, Tensor]:
+        """logits plus the backbone embeddings: blocks (pooled block outputs, concatenated) and clf1."""
+        out = self.extractor.forward(waveform)
+        return {k: out[k] for k in ("logits", "blocks", "clf1")}
+
 
 class DyMNTagger(nn.Module, AudioSetTagger):
     def __init__(self, spec: DyMNSpec, precision: str = "fp32"):

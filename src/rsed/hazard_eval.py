@@ -277,17 +277,8 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
 def keep_hazards(hw, keys) -> "HazardWindows":
     """Drop the event rows (and their windows) of hazards not in `keys`, e.g. a disabled hazard such as gunshot:
     they must count neither as missed events nor as background. Background-only rows are kept."""
-    import dataclasses
     keys = set(keys)
-    keep = np.array([not r.hazard or canonical_key(r.hazard) in keys for r in hw.rows])
-    if keep.all():
-        return hw
-    new = -np.ones(len(keep), dtype=np.int64)
-    new[keep] = np.arange(int(keep.sum()))
-    w = keep[hw.row]
-    return dataclasses.replace(hw, logits=hw.logits[w], row=new[hw.row[w]], start_s=hw.start_s[w],
-                               onset=hw.onset[keep], offset=hw.offset[keep],
-                               rows=[r for r, k in zip(hw.rows, keep) if k])
+    return hw.select_rows(np.array([not r.hazard or canonical_key(r.hazard) in keys for r in hw.rows]))
 
 
 def _required(test_mix) -> np.ndarray:
