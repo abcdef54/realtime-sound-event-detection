@@ -32,7 +32,7 @@ import numpy as np
 
 from .context.alerts import episode_starts
 from .hazard_mix import HazardWindows
-from .hazards import HAZARDS, Hazard, canonical_key, enabled_hazards
+from .hazards import HAZARDS, NEAR_EBR_DB, Hazard, canonical_key, enabled_hazards
 
 BUDGETS = (3.0, 6.0, 12.0)
 BUDGETS_LOW = (0.5, 1.0)
@@ -206,6 +206,7 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
         sys_alert_mix = np.zeros(len(test_mix.row), bool)
         fired: dict[str, np.ndarray] = {}
         res_h = {}
+        near = _near(test_mix)
         for h in hazards:
             d = dets[h.key]
             s_st, s_mx = scores(test_stream, d["classes"]), scores(test_mix, d["classes"])
@@ -223,7 +224,8 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
                             "recall": float(det[rows].mean()) if n else float("nan"),
                             "recall_within_1s": float((det[rows] & (delay[rows] <= 1.0)).mean()) if n else float("nan"),
                             "median_delay_s": float(np.nanmedian(delay[rows & det])) if (rows & det).any() else float("nan"),
-                            "fa_episodes": int(ep.sum()), "fa_per_hour": float(ep.sum() / test_hours.sum())}
+                            "fa_episodes": int(ep.sum()), "fa_per_hour": float(ep.sum() / test_hours.sum()),
+                            **_band(det, rows, near)}
         # any detector on each event, and confusions
         any_det = np.zeros(len(test_mix.rows), bool)
         for v in fired.values():
@@ -259,6 +261,7 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
         out["budgets"][f"{b:g}"] = {
             "per_hazard": res_h,
             "system": {"recall_micro": float(own[is_ev].mean()), "recall_macro": float(np.mean(macro)),
+                       **_band(own, is_ev, near),
                        "recall_any_micro": float(any_det[is_ev].mean()),
                        "fa_episodes": int(sys_ep.sum()), "fa_per_hour": float(sys_ep.sum() / test_hours.sum()),
                        "worst_scene": worst[0], "worst_scene_fa_per_hour": worst[1]["fa_per_hour"],
@@ -266,6 +269,18 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
             "clip": {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "accuracy": (tp + tn) / len(is_ev), "precision": prec,
                      "recall": rec, "f1": 2 * prec * rec / (prec + rec) if prec + rec else 0.0}}
     return out
+
+
+def _near(test_mix) -> np.ndarray:
+    """Event rows mixed at a "near" level (EBR >= NEAR_EBR_DB); background-only rows are False."""
+    return np.array([bool(r.hazard) and r.ebr is not None and r.ebr >= NEAR_EBR_DB for r in test_mix.rows])
+
+
+def _band(det: np.ndarray, rows: np.ndarray, near: np.ndarray) -> dict:
+    far = rows & ~near
+    nr = rows & near
+    return {"recall_far": float(det[far].mean()) if far.any() else float("nan"), "n_far": int(far.sum()),
+            "recall_near": float(det[nr].mean()) if nr.any() else float("nan"), "n_near": int(nr.sum())}
 
 
 def load_condition(cache_dir: str | Path, tagger: str, condition: str, window: float = 1.0, hop: float = 0.5):
@@ -384,6 +399,7 @@ def apply_detectors(dets: dict[str, dict], test_mix: HazardWindows, test_stream:
     sys_alert = np.zeros(len(test_stream.row), bool)
     own = np.zeros(len(test_mix.rows), bool)
     per = {}
+    near = _near(test_mix)
     for h in hazards:
         d = dets[h.key]
         rule = tuple(d["rule"])
@@ -393,11 +409,12 @@ def apply_detectors(dets: dict[str, dict], test_mix: HazardWindows, test_stream:
         rows = np.array([canonical_key(r.hazard) == h.key for r in test_mix.rows])
         own |= rows & det
         per[h.key] = {"recall": float(det[rows].mean()) if rows.any() else float("nan"),
-                      "fa_episodes": int(episode_starts(a, test_stream.row).sum())}
+                      "fa_episodes": int(episode_starts(a, test_stream.row).sum()), **_band(det, rows, near)}
     is_ev = np.array([bool(r.hazard) for r in test_mix.rows])
     eps = int(episode_starts(sys_alert, test_stream.row).sum())
     macro = [v["recall"] for v in per.values() if not math.isnan(v["recall"])]
-    return {"recall_micro": float(own[is_ev].mean()), "recall_macro": float(np.mean(macro)), "fa_episodes": eps,
+    return {"recall_micro": float(own[is_ev].mean()), "recall_macro": float(np.mean(macro)), **_band(own, is_ev, near),
+            "fa_episodes": eps,
             "fa_per_hour": eps / hours, "test_hours": hours, "per_hazard": per}
 
 

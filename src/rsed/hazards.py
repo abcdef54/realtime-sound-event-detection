@@ -38,6 +38,8 @@ class Hazard:
     kind: str = "continuous"  # "impulsive": happens once (one-shot or two overlapping windows); "continuous": N-shots
     enabled: bool = True
     absorbs: tuple[str, ...] = ()  # former hazard keys merged into this one (events labelled with them count here)
+    # event-to-background ratios (dB) at which its examples are mixed: "far" (< NEAR_EBR_DB) and "near" levels
+    ebrs: tuple[float, ...] = (-6.0, 0.0, 6.0, 20.0, 30.0)
     note: str = ""
 
     @property
@@ -48,6 +50,11 @@ class Hazard:
     def optional_indices(self) -> tuple[int, ...]:
         return tuple(i for i, _ in self.audioset_optional)
 
+
+# Mixing levels, decided by ear on 2026-11-27 (metadata/hazard_loudness_review.csv): -6/0/+6 dB (the DCASE /
+# TUT Rare convention) sound like a distant source; in quiet rooms that is barely audible, so "near" levels are
+# added. Recall is reported per band.
+NEAR_EBR_DB = 15.0
 
 # labels that make an FSD50K example unusable for every hazard (the sound sits inside music)
 FSD50K_EXCLUDE_ALWAYS = ("Music", "Musical_instrument")
@@ -71,7 +78,8 @@ HAZARDS: tuple[Hazard, ...] = (
            note="Glass / Chink, clink are what the tagger uses most for breaking glass, but they are ordinary "
                 "in kitchens and cafes"),
     Hazard("scream", "Scream", 1, ((14, "Screaming"),), audioset_optional=((12, "Battle cry"),),
-           fsd50k=("Screaming",), fsd50k_exclude=("Singing",), aob=("screams",)),
+           fsd50k=("Screaming",), fsd50k_exclude=("Singing",), aob=("screams",), ebrs=(6.0, 12.0, 20.0, 30.0),
+           note="mixed at +6 dB and above: at -6 / 0 dB most screams sounded too quiet (review 2026-11-27)"),
     Hazard("alarm", "Alarm (smoke / fire / security / car)", 1,
            ((399, "Smoke detector, smoke alarm"), (400, "Fire alarm"), (310, "Car alarm")),
            audioset_optional=((388, "Alarm"), (398, "Buzzer"), (481, "Beep, bleep")),
@@ -80,7 +88,7 @@ HAZARDS: tuple[Hazard, ...] = (
                 "so they form one hazard; FSD50K only has the mixed parent label 'Alarm'"),
     Hazard("baby_cry", "Baby crying", 1, ((23, "Baby cry, infant cry"),),
            audioset_optional=((22, "Crying, sobbing"), (24, "Whimper")),
-           esc50=("crying_baby",), tut_rare="babycry",
+           esc50=("crying_baby",), tut_rare="babycry", ebrs=(-6.0, 0.0, 6.0, 20.0),
            note="the tagger often calls it Cat / Meow; FSD50K has no baby-cry label"),
     # ------------------------------------------------------------------ tier 2
     Hazard("siren", "Siren", 2,
@@ -120,6 +128,8 @@ def validate_hazards(hazards: tuple[Hazard, ...] = HAZARDS) -> None:
             if idx in seen:
                 raise ValueError(f"AudioSet '{name}' is used by both '{seen[idx]}' and '{h.key}'")
             seen[idx] = h.key
+        if not h.ebrs:
+            raise ValueError(f"{h.key}: ebrs must not be empty")
         if h.kind not in ("impulsive", "continuous"):
             raise ValueError(f"{h.key}: kind must be 'impulsive' or 'continuous'")
         if not set(h.context_gated) <= set(h.indices + h.optional_indices):

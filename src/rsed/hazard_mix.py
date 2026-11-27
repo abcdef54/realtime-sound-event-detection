@@ -50,7 +50,7 @@ MAX_EVENT_SECONDS_CONTINUOUS = 8.0  # continuous hazards (alarms, sirens... last
 RENDER_VERSION = 3  # bump when the rendering changes: caches built by another version are refused
 # 3 (2026-11-27): DC offset removed from backgrounds and events (SINS files sit at +0.52 DC, which made the
 #   event-to-background ratio and every SINS mixture wrong: events ended 25-50 dB above the real background)
-EBRS = (-6.0, 0.0, 6.0)
+EBRS = (-6.0, 0.0, 6.0)  # the DCASE / TUT Rare levels; mixtures now use each hazard's own levels (Hazard.ebrs)
 CONDITIONS = {"asc_full": ("asc", "full"), "asc_8k": ("asc", "8k"), "sins_8k": ("sins", "8k")}
 TRIM_DB = 35.0  # frames more than this below the loudest frame count as silence when trimming
 
@@ -110,14 +110,17 @@ def _offset(bg: Background, rng: np.random.Generator) -> float:
 
 
 def build_mixtures(events: list[HazardEvent], backgrounds: list[Background], split: str, source: str,
-                   ebrs=EBRS, repeats_tune: int = 1) -> list[MixRow]:
+                   ebrs=None, repeats_tune: int = 1) -> list[MixRow]:
     """Test: every event at every EBR. Tune: every event `repeats_tune` times at an EBR drawn from `ebrs`.
-    Plus the same number of background-only rows."""
+    Plus the same number of background-only rows. `ebrs=None`: each hazard's own levels (Hazard.ebrs)."""
+    from .hazards import by_key, canonical_key
     condition, bandwidth = source, ""  # rows are shared by every bandwidth of a source
     rows = []
+    hz = by_key()
     for e in (e for e in events if e.split == split):
-        reps = [(k, ebr) for k, ebr in enumerate(ebrs)] if split == "test" else [
-            (k, float(_rng(condition, split, e.hazard, e.source, e.clip_id, k, "ebr").choice(ebrs)))
+        levels = ebrs if ebrs is not None else hz[canonical_key(e.hazard)].ebrs
+        reps = [(k, float(ebr)) for k, ebr in enumerate(levels)] if split == "test" else [
+            (k, float(_rng(condition, split, e.hazard, e.source, e.clip_id, k, "ebr").choice(levels)))
             for k in range(repeats_tune)]
         for k, ebr in reps:
             rng = _rng(condition, split, e.hazard, e.source, e.clip_id, k)

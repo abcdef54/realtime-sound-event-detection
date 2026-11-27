@@ -16,7 +16,11 @@ def _events():
 def test_manifest_is_deterministic_and_independent_of_other_hazards():
     bgs = [Background(f"b{i}", f"/b{i}.wav", "home", 30.0) for i in range(5)]
     rows = build_mixtures(_events(), bgs, "test", "asc")
-    assert len(rows) == 2 * 3 * 2  # 2 test events x 3 EBRs + as many background-only rows
+    # each hazard's own levels: gunshot (merged into explosion) 5, scream 4; plus as many background-only rows
+    assert len(rows) == (5 + 4) * 2
+    assert sorted(r.ebr for r in rows if r.hazard == "scream") == [6.0, 12.0, 20.0, 30.0]
+    assert sorted(r.ebr for r in rows if r.hazard == "gunshot") == [-6.0, 0.0, 6.0, 20.0, 30.0]
+    assert len(build_mixtures(_events(), bgs, "test", "asc", ebrs=(-6.0, 0.0, 6.0))) == 2 * 3 * 2  # explicit levels
     assert rows == build_mixtures(_events(), bgs, "test", "asc")
     only_scream = build_mixtures(_events()[1:], bgs, "test", "asc")
     scream_rows = [r for r in rows if r.hazard == "scream"]
@@ -112,3 +116,15 @@ def test_event_to_background_ratio_ignores_dc_offset(tmp_path):
     ratio = 20 * np.log10(np.sqrt(np.mean(y[a:b] ** 2)) / np.sqrt(np.mean(bg_part ** 2)))
     assert abs(float(y.mean())) < 1e-3
     assert 6.0 <= ratio <= 7.5  # event + background over the background: a bit above the requested +6 dB
+
+
+def test_recall_is_split_into_far_and_near_levels():
+    from types import SimpleNamespace
+    from rsed.hazard_eval import _band, _near
+    rows = [MixRow(f"m{i}", "test", "asc", "", "b", "b", 0.0, "home", "scream", ebr=e) for i, e in enumerate((-6.0, 6.0, 20.0, 30.0))]
+    rows.append(MixRow("bg", "test", "asc", "", "b", "b", 0.0, "home"))
+    near = _near(SimpleNamespace(rows=rows))
+    assert near.tolist() == [False, False, True, True, False]
+    det = np.array([False, True, True, True, False])
+    is_ev = np.array([True] * 4 + [False])
+    assert _band(det, is_ev, near) == {"recall_far": 0.5, "n_far": 2, "recall_near": 1.0, "n_near": 2}

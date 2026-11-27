@@ -23,3 +23,9 @@ Results: `research/benchmark_results/labelled_hazards/site_calibration_24h_int8_
 hazards; the system targets Viet Nam, where gunshots are rare). All files above were frozen with the 11-hazard list
 and keep their own classes and thresholds. Event labels `gunshot` in results/hazards/events.csv count for
 `explosion` (`hazards.canonical_key`).
+
+**Invalid SINS recall in these files (found 2026-11-27, fixed in commit f87bea7):** SINS audio carries a +0.52 DC
+offset that the mixer counted as background level, so every SINS mixture had its event 37-50 dB above the real
+background. All SINS **recall** numbers in these files (`validation.sins_8k`, `site_calibration_24h`, and the whole
+validation of `site24h_v1.1_mn04_int8_w3s_0.5perh.json`) describe "very loud events in a quiet home", not the
+stated -6/0/+6 dB. SINS false-alarm numbers (background only) and all ASC numbers are unaffected.
