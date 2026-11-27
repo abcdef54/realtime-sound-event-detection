@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from rsed.hazard_eval import (choose_threshold_rule, keep_hazards, load_condition, scores, stream_hours,  # noqa: E402
                               tune_detector)
 from rsed.hazard_mix import SR, EventAudio, HazardWindows, band_limit, render  # noqa: E402
-from rsed.hazards import NEAR_EBR_DB, by_key, enabled_hazards  # noqa: E402
+from rsed.hazards import by_key, enabled_hazards  # noqa: E402
 
 OPTIONS = ["should_alert", "miss_ok", "inaudible", "broken", "unsure"]
 CACHE, TAG, WIN, HOP = ROOT / "cache/v3", "mn04-int8", 5.0, 2.5
@@ -100,7 +100,7 @@ def main():
                 if src == "sins":
                     y = band_limit(y)
                 sc, alert = scorer(y, on, off, det)
-                band = "GẦN" if ebr >= NEAR_EBR_DB else "XA"
+                band = "cần báo" if ebr >= by_key()[hz].alert_min_ebr else "rất xa (tham khảo)"
                 name = f"{hz}_{src}_{ebr:+.0f}dB.wav".replace("+", "p").replace("-", "m")
                 sf.write(out / "audio" / name, y, SR)
                 where = f"ASC · {base.scene} (nơi lạ)" if src == "asc" else "nhà SINS (8 kHz)"
@@ -113,7 +113,7 @@ def main():
                     "license": "", "uploader": ""})
                 print(f"{hz:<11} {src:<4} {ebr:+5.0f} dB score {sc:.3f} thr {det['threshold']:.3f} -> {'ALERT' if alert else '-'}",
                       flush=True)
-    (out / "items.json").write_text(json.dumps({"title": "Xa / gần: mức nào thì hệ thống nên báo động?",
+    (out / "items.json").write_text(json.dumps({"title": "Mức to (đo theo cảm nhận của tai): mức nào thì hệ thống nên báo động?",
                                                 "options": OPTIONS, "items": items}, indent=1, ensure_ascii=False))
     print(f"{len(items)} clips -> {out}")
 

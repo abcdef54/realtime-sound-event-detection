@@ -47,9 +47,11 @@ SR = 32000
 MIX_SECONDS = 10.0
 MAX_EVENT_SECONDS = 4.0  # impulsive hazards
 MAX_EVENT_SECONDS_CONTINUOUS = 8.0  # continuous hazards (alarms, sirens... last long; N-shots rules need it)
-RENDER_VERSION = 3  # bump when the rendering changes: caches built by another version are refused
+RENDER_VERSION = 4  # bump when the rendering changes: caches built by another version are refused
 # 3 (2026-11-27): DC offset removed from backgrounds and events (SINS files sit at +0.52 DC, which made the
 #   event-to-background ratio and every SINS mixture wrong: events ended 25-50 dB above the real background)
+# 4 (2026-11-27): event-to-background ratio in perceived loudness (BS.1770 K-weighting): loudest 0.4 s of the
+#   event against the gated loudness of the background segment, instead of plain RMS over the event span
 EBRS = (-6.0, 0.0, 6.0)  # the DCASE / TUT Rare levels; mixtures now use each hazard's own levels (Hazard.ebrs)
 CONDITIONS = {"asc_full": ("asc", "full"), "asc_8k": ("asc", "8k"), "sins_8k": ("sins", "8k")}
 TRIM_DB = 35.0  # frames more than this below the loudest frame count as silence when trimming
@@ -200,6 +202,40 @@ def _rms(x: np.ndarray) -> float:
     return float(np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-9)
 
 
+_METERS: dict[int, object] = {}
+LOUDNESS_FLOOR = -70.0  # LUFS; BS.1770 absolute gate (digital silence would be -inf)
+
+
+def _k_weighted(y: np.ndarray, sr: int = SR) -> np.ndarray:
+    import pyloudnorm as pyln
+    m = _METERS.setdefault(sr, pyln.Meter(sr))
+    z = y.astype(np.float64)
+    for f in m._filters.values():  # BS.1770 pre-filter (high shelf) and RLB high pass: the "K" weighting
+        z = f.apply_filter(z)
+    return z
+
+
+def event_loudness(y: np.ndarray, block: float = 0.4, hop: float = 0.1) -> float:
+    """Loudness of the loudest 0.4 s of an event (BS.1770 momentary loudness, LUFS). A 0.2 s crash and a 4 s
+    siren are compared at their peak, not on an average that a short sound's silence or tail pulls down."""
+    z = _k_weighted(y)
+    b, h = int(block * SR), int(hop * SR)
+    if len(z) < b:
+        z = np.pad(z, (0, b - len(z)))
+    c = np.concatenate([[0.0], np.cumsum(z ** 2)])
+    ms = (c[b::h] - c[:-b:h][:len(c[b::h])]) / b
+    return max(LOUDNESS_FLOOR, -0.691 + 10 * np.log10(float(ms.max()) + 1e-20))
+
+
+def background_loudness(y: np.ndarray) -> float:
+    """Gated integrated loudness of a background (BS.1770, LUFS): how loud the place sounds to a listener;
+    low-frequency hum and fan rumble count far less than in a plain RMS."""
+    import pyloudnorm as pyln
+    m = _METERS.setdefault(SR, pyln.Meter(SR))
+    v = m.integrated_loudness(y.astype(np.float64)) if len(y) >= int(0.4 * SR) else -np.inf
+    return max(LOUDNESS_FLOOR, float(v))
+
+
 def load_segment(path: str, offset: float, seconds: float) -> np.ndarray:
     """Decode and resample only [offset, offset + seconds] of a file (mono, SR)."""
     sr = sf.info(path).samplerate
@@ -228,8 +264,8 @@ def render(row: MixRow, events: EventAudio) -> tuple[np.ndarray, float, float]:
             ev = ev - ev.mean()
             room = n - len(ev) - SR  # 0.5 s margin each side
             o = int(0.5 * SR + row.onset_u * max(room, 0))
-            span = bg[o:o + len(ev)]
-            gain = 10 ** (row.ebr / 20) * _rms(span) / _rms(ev)
+            # loudness as heard (K-weighted): the event's loudest 0.4 s against the whole background segment
+            gain = 10 ** ((row.ebr - (event_loudness(ev) - background_loudness(bg))) / 20)
             bg = bg.copy()
             bg[o:o + len(ev)] += gain * ev
             onset, offset = o / SR, (o + len(ev)) / SR

@@ -111,11 +111,14 @@ def test_event_to_background_ratio_ignores_dc_offset(tmp_path):
 
     row = MixRow("m", "test", "sins", "", "b", str(bg), 0.0, "home", "scream", "fsd50k", "c", "r", None, None, 0.5, 6.0)
     y, on, off = render(row, Ev())
+    from rsed.hazard_mix import background_loudness, event_loudness
     a, b = int(on * SR), int(off * SR)
-    bg_part = np.concatenate([y[:a], y[b:]])
-    ratio = 20 * np.log10(np.sqrt(np.mean(y[a:b] ** 2)) / np.sqrt(np.mean(bg_part ** 2)))
+    bg_seg = sf.read(bg, dtype="float32")[0][:len(y)]
+    bg_seg = bg_seg - bg_seg.mean()  # what the mixer used as background (offset 0, DC removed)
     assert abs(float(y.mean())) < 1e-3
-    assert 6.0 <= ratio <= 7.5  # event + background over the background: a bit above the requested +6 dB
+    assert np.allclose(np.concatenate([y[:a], y[b:]]), np.concatenate([bg_seg[:a], bg_seg[b:]]), atol=1e-5)
+    # requested +6 dB in perceived loudness: loudest 0.4 s of the event alone vs the whole background
+    assert abs(event_loudness(y[a:b] - bg_seg[a:b]) - background_loudness(bg_seg) - 6.0) < 0.05
 
 
 def test_recall_where_an_alert_is_required_and_per_level():
@@ -146,3 +149,17 @@ def test_disabled_hazard_events_are_left_out_of_the_evaluation():
     assert out.row.tolist() == [0, 0, 1, 1] and out.logits.shape == (4, 527)
     assert np.array_equal(out.logits, hw.logits[2:])
     assert keep_hazards(hw, ["scream", "gunshot"]) is hw
+
+
+def test_loudness_of_a_steady_tone_matches_bs1770():
+    import pyloudnorm as pyln
+    from rsed.hazard_mix import background_loudness, event_loudness
+    t = np.arange(3 * SR) / SR
+    y = (0.1 * np.sin(2 * np.pi * 1000 * t)).astype(np.float32)
+    ref = pyln.Meter(SR).integrated_loudness(y.astype(np.float64))
+    assert abs(event_loudness(y) - ref) < 0.1 and abs(background_loudness(y) - ref) < 0.1
+    # a short burst is measured at its peak: 0.2 s of the tone in 3 s of silence is as loud as the tone
+    burst = np.zeros_like(y)
+    burst[SR:SR + SR // 5] = y[:SR // 5]
+    assert abs(event_loudness(burst) - ref) < 4.5  # 0.2 s inside a 0.4 s block: about -3 dB
+    assert background_loudness(np.zeros(SR, np.float32)) == -70.0
