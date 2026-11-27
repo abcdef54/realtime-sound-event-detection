@@ -206,7 +206,7 @@ def load_segment(path: str, offset: float, seconds: float) -> np.ndarray:
 def render(row: MixRow, events: EventAudio) -> tuple[np.ndarray, float, float]:
     """Full-band rendering -> (waveform at SR, event onset s, event offset s); onset/offset are NaN without
     an event. Band limiting is applied afterwards (`band_limit`), so every bandwidth shares this rendering."""
-    from .hazards import by_key
+    from .hazards import by_key, canonical_key
     onset = offset = float("nan")
     if row.bg_offset < 0:  # stream: the whole file
         bg = load_audio(row.bg_path, SR)
@@ -215,7 +215,7 @@ def render(row: MixRow, events: EventAudio) -> tuple[np.ndarray, float, float]:
         bg = load_segment(row.bg_path, row.bg_offset, MIX_SECONDS)[:n]
         bg = np.pad(bg, (0, n - len(bg))) if len(bg) < n else bg
         if row.hazard:
-            cap = MAX_EVENT_SECONDS_CONTINUOUS if by_key()[row.hazard].kind == "continuous" else MAX_EVENT_SECONDS
+            cap = MAX_EVENT_SECONDS_CONTINUOUS if by_key()[canonical_key(row.hazard)].kind == "continuous" else MAX_EVENT_SECONDS
             ev = prepare_event(events.load(row.event_source, row.event_ref), row.event_start, row.event_end, cap)
             ev = ev[:n - SR]
             room = n - len(ev) - SR  # 0.5 s margin each side

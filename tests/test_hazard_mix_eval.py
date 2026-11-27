@@ -74,3 +74,20 @@ def test_threshold_respects_the_budget_and_hours():
     thr = choose_threshold(hw.probs([0]), hw.row, hours, budget=1 / hours)  # one episode allowed
     assert 0.7 < thr <= 0.801  # logits are stored as float16
     assert math.isclose(poisson_upper(0), 2.9957, rel_tol=1e-3)
+
+
+def test_render_accepts_events_labelled_with_a_merged_hazard_key(tmp_path):
+    """events.csv still labels gunshot events 'gunshot' (merged into 'explosion' on 2026-11-27)."""
+    import numpy as np
+    import soundfile as sf
+    from rsed.hazard_mix import SR, MixRow, render
+    bg = tmp_path / "bg.wav"
+    sf.write(bg, np.random.default_rng(0).normal(0, 0.01, 12 * SR).astype(np.float32), SR)
+
+    class Ev:
+        def load(self, source, ref):
+            return np.random.default_rng(1).normal(0, 0.5, SR // 2).astype(np.float32)
+
+    row = MixRow("m", "test", "asc", "", "b", str(bg), 0.0, "home", "gunshot", "fsd50k", "c", "r", None, None, 0.5, 0.0)
+    y, on, off = render(row, Ev())
+    assert len(y) > 0 and off > on

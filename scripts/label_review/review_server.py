@@ -34,6 +34,11 @@ NAMES = {  # display names (Vietnamese) for known option keys; unknown keys are 
     "use_home": "Dùng được — giống trong nhà (căn nhà)",
     "use_other": "Dùng được — môi trường khác",
     "not_use": "Không nên dùng",
+    "gunshot": "Tiếng súng",
+    "explosion": "Tiếng nổ (bom, mìn, nổ lớn)",
+    "fireworks": "Pháo hoa / pháo nổ",
+    "other_impact": "Va đập khác (đóng cửa, rơi đồ, xoong nồi…)",
+    "not_blast": "Không phải tiếng nổ / súng (sai nhãn)",
 }
 
 PAGE = r"""<!doctype html>
