@@ -48,6 +48,9 @@ NAMES = {  # display names (Vietnamese) for known option keys; unknown keys are 
     "too_loud": "Quá to so với thực tế",
     "should_alert": "Nghe rõ: hệ thống NÊN báo động",
     "miss_ok": "Quá nhỏ / mơ hồ: bỏ sót cũng chấp nhận được",
+    "correct_label": "Đúng loại (đúng là tiếng lửa / tiếng la hét)",
+    "wrong_label": "Sai nhãn (không phải loại này)",
+    "ambiguous": "Có nhưng lẫn / không rõ ràng",
 }
 
 PAGE = r"""<!doctype html>
