@@ -32,6 +32,21 @@ rises from 0.912 to 0.958.
 - The old baseline v1 numbers (MN04 int8 5 s, n-shots, 3/h: 47.1 % / 1.54 FA/h on ASC) are reproduced exactly
   from the old cache, so all variants are evaluated on identical audio.
 
+### Why the new model has more false alarms on SINS at 5 s (MN04, n-shots, 3/h)
+- Both models use the tune budget alike (31 vs 32 per-hazard episodes on the 11.2 h of SINS tune days).
+- The increase on the test days is almost all **siren (6 -> 14)**, plus explosion (4 -> 8) and alarm (0 -> 3).
+  The siren threshold is practically unchanged (0.0117 vs 0.0114).
+- **Every siren false alarm of both models happens while the TV is on** (SINS label `watching tv`); the explosion
+  ones happen mostly while cooking. On the test days the new model scores the TV audio slightly higher in the far tail:
+  99.9th percentile of the siren score 0.0071 -> 0.0097, so 16 instead of 7 of the 18,768 test windows cross the
+  threshold.
+- The 8 kHz SINS home is quiet, so the per-hazard budget (3/h / 11 hazards = 0.27/h, about 3 episodes on tune) puts
+  the thresholds at the extreme tail (around 0.01). A threshold set by about 3 windows is very sensitive to small
+  score shifts, and 6 vs 14 is itself not significant (exact binomial test, p = 0.12). At 3 s the new model has
+  fewer SINS false alarms one-shot (37 -> 32).
+- What this shows: in a home, **TV audio is the main false-alarm source for siren/alarm** (and cooking for
+  explosion), whichever int8 export is used. Context (TV on / scene) or site calibration is the lever.
+
 **Conclusion:** the neutral calibration is at least as faithful to fp32 and removes the test-data leak; it neither
 helps nor hurts the hazard benchmark measurably. Use the `calib_neutral` exports from now on.
 
