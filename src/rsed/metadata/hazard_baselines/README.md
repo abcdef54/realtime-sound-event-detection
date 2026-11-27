@@ -1,11 +1,18 @@
 # Branch-A hazard baselines
 
-**Current baseline: `baseline_v1.1_mn04_int8_w5s.json`** (fallback: `alternative_v1.1_mn04_int8_w3s.json`).
+**Current baseline: `baseline_v2_mn04_fp32_w2s_site24h.json`** (2026-11-27): MN04 fp32, 2 s windows, N-shots,
+thresholds re-chosen after 24 h at the site, 0.5 false alarms/h budget. 8 hazards scored (explosion, glass break,
+scream, alarm, baby cry, siren, fireworks, dog bark), fire as a bonus, gunshot and shout/yell disabled. On the SINS
+home: 58.8 % of near events (+20/+30 dB), 25.1 % mid (+6/+10 dB), 13.6 % very far (0 dB), **1 false alarm in
+13.6 h**. Mixing: render version 4 (DC removed, BS.1770 loudness). No int8 export for 2 s yet.
+Made by `scripts/freeze_site_baseline.py`.
+
+Earlier files (all superseded; their SINS recall numbers predate the DC fix and the loudness-based mixing):
 
 | file | int8 model | thresholds tuned on | status |
 |---|---|---|---|
-| `baseline_v1.1_mn04_int8_w5s.json` | `exports/calib_neutral/mn04_w5s_audioset_int8.tflite`, neutral calibration (CochlScene Train + FSD50K dev) | TUT ASC 2016 dev, full band, 9.75 h | **current** |
-| `alternative_v1.1_mn04_int8_w3s.json` | same, 3 s | same | current fallback (smaller arena: 540 KB vs 845 KB) |
+| `baseline_v1.1_mn04_int8_w5s.json` | `exports/calib_neutral/mn04_w5s_audioset_int8.tflite`, neutral calibration (CochlScene Train + FSD50K dev) | TUT ASC 2016 dev, full band, 9.75 h | superseded by v2 |
+| `alternative_v1.1_mn04_int8_w3s.json` | same, 3 s | same | superseded by v2 |
 | `site24h_v1.1_mn04_int8_w3s_0.5perh.json` | same model as the 3 s v1.1 | classes/rules: ASC dev 8 kHz; thresholds: first 24 h at the SINS home, budget 0.5/h | site-calibrated example: 59.4 % recall, 0.37 FA/h (5 in 13.6 h) on the SINS test days; thresholds valid for that home only |
 | `baseline_v1_mn04_int8_w5s.json` | `exports/mn04_w5s_audioset_int8.tflite`, calibrated on ESC-50 | same | superseded: ESC-50 clips are also hazard test events (data leak) |
 | `alternative_v1_mn04_int8_w3s.json` | same, 3 s | same | superseded (same reason) |
