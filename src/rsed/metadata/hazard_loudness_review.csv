@@ -1,0 +1,29 @@
+id,clip,measured_levels,label,note,reviewed
+glass_break_asc_69,"[glass_break · ASC · car] EBR -6 dB (model đã nghe, đủ dải) · điểm model 0.50",sự kiện/nền đo được +1 dB · nền -32 dBFS · đỉnh sự kiện -18 dBFS,realistic,,2026-11-27 11:06:47
+glass_break_asc_1633,"[glass_break · ASC · tram] EBR +0 dB (model đã nghe, đủ dải) · điểm model 0.38",sự kiện/nền đo được +3 dB · nền -25 dBFS · đỉnh sự kiện -2 dBFS,realistic,,2026-11-27 11:07:06
+glass_break_asc_44,"[glass_break · ASC · metro_station] EBR +6 dB (model đã nghe, đủ dải) · điểm model 0.10",sự kiện/nền đo được +7 dB · nền -52 dBFS · đỉnh sự kiện -28 dBFS,too_quiet,,2026-11-27 11:07:34
+glass_break_sins_1075_v2,[glass_break · SINS · nhà] EBR yêu cầu +0 dB · BẢN MODEL ĐÃ NGHE (lỗi DC) · điểm model 0.00,sự kiện/nền đo được +47 dB · nền -65 dBFS · đỉnh sự kiện -0 dBFS,unsure,"giống tiếng va đập, không phải tiếng kính vỡ",2026-11-27 11:08:08
+glass_break_sins_1075_v3,[glass_break · SINS · nhà] EBR +0 dB · BẢN ĐÃ SỬA (đúng tỉ lệ),sự kiện/nền đo được -1 dB · nền -54 dBFS · đỉnh sự kiện -39 dBFS,too_quiet,không nghe thấy gì cả,2026-11-27 11:08:27
+glass_break_sins_78_v2,[glass_break · SINS · nhà] EBR yêu cầu -6 dB · BẢN MODEL ĐÃ NGHE (lỗi DC) · điểm model 0.74,sự kiện/nền đo được +20 dB · nền -56 dBFS · đỉnh sự kiện 0 dBFS,realistic,,2026-11-27 11:08:36
+glass_break_sins_78_v3,[glass_break · SINS · nhà] EBR -6 dB · BẢN ĐÃ SỬA (đúng tỉ lệ),sự kiện/nền đo được -2 dB · nền -34 dBFS · đỉnh sự kiện -8 dBFS,realistic,,2026-11-27 11:09:01
+dog_bark_asc_1788,"[dog_bark · ASC · library] EBR -6 dB (model đã nghe, đủ dải) · điểm model 0.01",sự kiện/nền đo được +2 dB · nền -29 dBFS · đỉnh sự kiện -10 dBFS,realistic,,2026-11-27 11:09:12
+dog_bark_asc_1621,"[dog_bark · ASC · forest_path] EBR +0 dB (model đã nghe, đủ dải) · điểm model 0.01",sự kiện/nền đo được +4 dB · nền -47 dBFS · đỉnh sự kiện -31 dBFS,realistic,"tiếng chó sủa từ xa, tạm được",2026-11-27 11:09:57
+dog_bark_asc_1826,"[dog_bark · ASC · office] EBR +6 dB (model đã nghe, đủ dải) · điểm model 0.54",sự kiện/nền đo được +7 dB · nền -62 dBFS · đỉnh sự kiện -35 dBFS,realistic,,2026-11-27 11:10:08
+dog_bark_sins_1594_v2,[dog_bark · SINS · nhà] EBR yêu cầu +0 dB · BẢN MODEL ĐÃ NGHE (lỗi DC) · điểm model 0.87,sự kiện/nền đo được +51 dB · nền -63 dBFS · đỉnh sự kiện -2 dBFS,realistic,,2026-11-27 11:10:15
+dog_bark_sins_1594_v3,[dog_bark · SINS · nhà] EBR +0 dB · BẢN ĐÃ SỬA (đúng tỉ lệ),sự kiện/nền đo được +2 dB · nền -57 dBFS · đỉnh sự kiện -42 dBFS,too_quiet,,2026-11-27 11:10:32
+dog_bark_sins_1105_v2,[dog_bark · SINS · nhà] EBR yêu cầu +0 dB · BẢN MODEL ĐÃ NGHE (lỗi DC) · điểm model 0.71,sự kiện/nền đo được +38 dB · nền -57 dBFS · đỉnh sự kiện -1 dBFS,realistic,,2026-11-27 11:10:43
+dog_bark_sins_1105_v3,[dog_bark · SINS · nhà] EBR +0 dB · BẢN ĐÃ SỬA (đúng tỉ lệ),sự kiện/nền đo được +4 dB · nền -42 dBFS · đỉnh sự kiện -22 dBFS,too_quiet,,2026-11-27 11:11:21
+baby_cry_asc_1194,"[baby_cry · ASC · office] EBR -6 dB (model đã nghe, đủ dải) · điểm model 0.01",sự kiện/nền đo được -7 dB · nền -55 dBFS · đỉnh sự kiện -46 dBFS,realistic,,2026-11-27 11:11:44
+baby_cry_asc_1045,"[baby_cry · ASC · home] EBR +0 dB (model đã nghe, đủ dải) · điểm model 0.10",sự kiện/nền đo được +12 dB · nền -55 dBFS · đỉnh sự kiện -21 dBFS,realistic,,2026-11-27 11:11:54
+baby_cry_asc_1568,"[baby_cry · ASC · car] EBR +6 dB (model đã nghe, đủ dải) · điểm model 0.46",sự kiện/nền đo được +0 dB · nền -24 dBFS · đỉnh sự kiện -7 dBFS,realistic,,2026-11-27 11:12:04
+baby_cry_sins_996_v2,[baby_cry · SINS · nhà] EBR yêu cầu -6 dB · BẢN MODEL ĐÃ NGHE (lỗi DC) · điểm model 0.15,sự kiện/nền đo được +44 dB · nền -63 dBFS · đỉnh sự kiện -1 dBFS,realistic,,2026-11-27 11:12:13
+baby_cry_sins_996_v3,[baby_cry · SINS · nhà] EBR -6 dB · BẢN ĐÃ SỬA (đúng tỉ lệ),sự kiện/nền đo được +1 dB · nền -56 dBFS · đỉnh sự kiện -39 dBFS,too_quiet,,2026-11-27 11:12:26
+baby_cry_sins_1581_v2,[baby_cry · SINS · nhà] EBR yêu cầu -6 dB · BẢN MODEL ĐÃ NGHE (lỗi DC) · điểm model 0.05,sự kiện/nền đo được +36 dB · nền -55 dBFS · đỉnh sự kiện -2 dBFS,realistic,,2026-11-27 11:12:36
+baby_cry_sins_1581_v3,[baby_cry · SINS · nhà] EBR -6 dB · BẢN ĐÃ SỬA (đúng tỉ lệ),sự kiện/nền đo được +3 dB · nền -47 dBFS · đỉnh sự kiện -18 dBFS,unsure,tiếng khóc chấp nhận được nhưng tiếng nền đang quá lớn lấn án hết tiếng khóc,2026-11-27 11:13:18
+scream_asc_600,"[scream · ASC · cafe/restaurant] EBR -6 dB (model đã nghe, đủ dải) · điểm model 0.01",sự kiện/nền đo được +6 dB · nền -38 dBFS · đỉnh sự kiện -17 dBFS,too_quiet,,2026-11-27 11:13:35
+scream_asc_622,"[scream · ASC · residential_area] EBR +0 dB (model đã nghe, đủ dải) · điểm model 0.02",sự kiện/nền đo được +4 dB · nền -49 dBFS · đỉnh sự kiện -32 dBFS,too_quiet,,2026-11-27 11:13:47
+scream_asc_14,"[scream · ASC · bus] EBR +6 dB (model đã nghe, đủ dải) · điểm model 0.01",sự kiện/nền đo được +8 dB · nền -23 dBFS · đỉnh sự kiện -0 dBFS,realistic,,2026-11-27 11:13:57
+scream_sins_1857_v2,[scream · SINS · nhà] EBR yêu cầu -6 dB · BẢN MODEL ĐÃ NGHE (lỗi DC) · điểm model 0.19,sự kiện/nền đo được +46 dB · nền -64 dBFS · đỉnh sự kiện -2 dBFS,realistic,hợp lý nhưng âm thanh quá ngắn,2026-11-27 11:14:18
+scream_sins_1857_v3,[scream · SINS · nhà] EBR -6 dB · BẢN ĐÃ SỬA (đúng tỉ lệ),sự kiện/nền đo được +1 dB · nền -59 dBFS · đỉnh sự kiện -45 dBFS,too_quiet,,2026-11-27 11:14:27
+scream_sins_589_v2,[scream · SINS · nhà] EBR yêu cầu +0 dB · BẢN MODEL ĐÃ NGHE (lỗi DC) · điểm model 0.74,sự kiện/nền đo được +38 dB · nền -48 dBFS · đỉnh sự kiện -3 dBFS,realistic,,2026-11-27 11:14:45
+scream_sins_589_v3,[scream · SINS · nhà] EBR +0 dB · BẢN ĐÃ SỬA (đúng tỉ lệ),sự kiện/nền đo được -3 dB · nền -44 dBFS · đỉnh sự kiện -34 dBFS,too_quiet,,2026-11-27 11:14:52
