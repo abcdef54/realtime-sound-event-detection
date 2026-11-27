@@ -32,7 +32,7 @@ import numpy as np
 
 from .context.alerts import episode_starts
 from .hazard_mix import HazardWindows
-from .hazards import HAZARDS, Hazard, enabled_hazards
+from .hazards import HAZARDS, Hazard, canonical_key, enabled_hazards
 
 BUDGETS = (3.0, 6.0, 12.0)
 BUDGETS_LOW = (0.5, 1.0)
@@ -151,7 +151,7 @@ def event_hits(s: np.ndarray, thr: float, hw: HazardWindows, rule=ONE_SHOT) -> t
 
 
 def _recall(hz: Hazard, classes, thr, mix: HazardWindows, rule=ONE_SHOT) -> float:
-    rows = np.array([r.hazard == hz.key for r in mix.rows])
+    rows = np.array([canonical_key(r.hazard) == hz.key for r in mix.rows])
     if not rows.any():
         return float("nan")
     det, _ = event_hits(scores(mix, classes), thr, mix, rule)
@@ -195,6 +195,9 @@ def tune_detector(hz: Hazard, tune_mix: HazardWindows, tune_stream: HazardWindow
 def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUDGETS,
                        hazards: tuple[Hazard, ...] | None = None, shots: str = "one-shot") -> dict:
     hazards = enabled_hazards(HAZARDS) if hazards is None else hazards
+    keys = [h.key for h in hazards]
+    tune_mix = keep_hazards(tune_mix, keys)
+    test_mix = keep_hazards(test_mix, [h.key for h in hazards if h.recall_scored])  # unscored: false alarms only
     test_hours = stream_hours(test_stream)
     scenes = np.array([r.scene for r in test_stream.rows])
     out = {"tune_hours": float(stream_hours(tune_stream).sum()), "test_hours": float(test_hours.sum()),
@@ -206,6 +209,7 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
         sys_alert_mix = np.zeros(len(test_mix.row), bool)
         fired: dict[str, np.ndarray] = {}
         res_h = {}
+        required = _required(test_mix)
         for h in hazards:
             d = dets[h.key]
             s_st, s_mx = scores(test_stream, d["classes"]), scores(test_mix, d["classes"])
@@ -216,20 +220,21 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
             sys_alert_mix |= kofn(s_mx >= d["threshold"], test_mix.row, rule)
             det, delay = event_hits(s_mx, d["threshold"], test_mix, rule)
             fired[h.key] = det
-            rows = np.array([r.hazard == h.key for r in test_mix.rows])
+            rows = np.array([canonical_key(r.hazard) == h.key for r in test_mix.rows])
             n = int(rows.sum())
             res_h[h.key] = {**d, "classes": [int(c) for c in d["classes"]], "added_optional": [int(c) for c in d["added_optional"]],
                             "n_events": n, "detected": int(det[rows].sum()),
                             "recall": float(det[rows].mean()) if n else float("nan"),
                             "recall_within_1s": float((det[rows] & (delay[rows] <= 1.0)).mean()) if n else float("nan"),
                             "median_delay_s": float(np.nanmedian(delay[rows & det])) if (rows & det).any() else float("nan"),
-                            "fa_episodes": int(ep.sum()), "fa_per_hour": float(ep.sum() / test_hours.sum())}
+                            "fa_episodes": int(ep.sum()), "fa_per_hour": float(ep.sum() / test_hours.sum()),
+                            **_levels(det, rows, required, test_mix)}
         # any detector on each event, and confusions
         any_det = np.zeros(len(test_mix.rows), bool)
         for v in fired.values():
             any_det |= v
         for h in hazards:
-            rows = np.array([r.hazard == h.key for r in test_mix.rows])
+            rows = np.array([canonical_key(r.hazard) == h.key for r in test_mix.rows])
             if rows.any():
                 res_h[h.key]["recall_any"] = float(any_det[rows].mean())
                 conf = {k: float(v[rows].mean()) for k, v in fired.items() if k != h.key and v[rows].any()}
@@ -247,7 +252,7 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
         is_ev = np.array([bool(r.hazard) for r in test_mix.rows])
         own = np.zeros(len(test_mix.rows), bool)
         for h in hazards:
-            rows = np.array([r.hazard == h.key for r in test_mix.rows])
+            rows = np.array([canonical_key(r.hazard) == h.key for r in test_mix.rows])
             own |= rows & fired[h.key]
         bg_fire = np.zeros(len(test_mix.rows), bool)
         np.logical_or.at(bg_fire, test_mix.row, sys_alert_mix)
@@ -259,6 +264,7 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
         out["budgets"][f"{b:g}"] = {
             "per_hazard": res_h,
             "system": {"recall_micro": float(own[is_ev].mean()), "recall_macro": float(np.mean(macro)),
+                       **_levels(own, is_ev, required, test_mix),
                        "recall_any_micro": float(any_det[is_ev].mean()),
                        "fa_episodes": int(sys_ep.sum()), "fa_per_hour": float(sys_ep.sum() / test_hours.sum()),
                        "worst_scene": worst[0], "worst_scene_fa_per_hour": worst[1]["fa_per_hour"],
@@ -266,6 +272,39 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
             "clip": {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "accuracy": (tp + tn) / len(is_ev), "precision": prec,
                      "recall": rec, "f1": 2 * prec * rec / (prec + rec) if prec + rec else 0.0}}
     return out
+
+
+def keep_hazards(hw, keys) -> "HazardWindows":
+    """Drop the event rows (and their windows) of hazards not in `keys`, e.g. a disabled hazard such as gunshot:
+    they must count neither as missed events nor as background. Background-only rows are kept."""
+    import dataclasses
+    keys = set(keys)
+    keep = np.array([not r.hazard or canonical_key(r.hazard) in keys for r in hw.rows])
+    if keep.all():
+        return hw
+    new = -np.ones(len(keep), dtype=np.int64)
+    new[keep] = np.arange(int(keep.sum()))
+    w = keep[hw.row]
+    return dataclasses.replace(hw, logits=hw.logits[w], row=new[hw.row[w]], start_s=hw.start_s[w],
+                               onset=hw.onset[keep], offset=hw.offset[keep],
+                               rows=[r for r, k in zip(hw.rows, keep) if k])
+
+
+def _required(test_mix) -> np.ndarray:
+    """Event rows mixed at a level where an alert is required (EBR >= the hazard's alert_min_ebr)."""
+    from .hazards import by_key
+    hz = by_key()
+    return np.array([bool(r.hazard) and r.ebr is not None and r.ebr >= hz[canonical_key(r.hazard)].alert_min_ebr
+                     for r in test_mix.rows])
+
+
+def _levels(det: np.ndarray, rows: np.ndarray, required: np.ndarray, test_mix) -> dict:
+    """Recall where an alert is required (the main number) and recall at each mixing level."""
+    ebr = np.array([np.nan if r.ebr is None else r.ebr for r in test_mix.rows])
+    req = rows & required
+    by = {f"{e:+g}": float(det[rows & (ebr == e)].mean()) for e in sorted(set(ebr[rows].tolist()))}
+    return {"recall_required": float(det[req].mean()) if req.any() else float("nan"), "n_required": int(req.sum()),
+            "recall_by_ebr": by}
 
 
 def load_condition(cache_dir: str | Path, tagger: str, condition: str, window: float = 1.0, hop: float = 0.5):
@@ -380,24 +419,27 @@ def freeze_baseline(tagger: str, condition: str, window: float, budget: float, s
 def apply_detectors(dets: dict[str, dict], test_mix: HazardWindows, test_stream: HazardWindows,
                     hazards: tuple[Hazard, ...]) -> dict:
     """System metrics of fixed detectors ({hazard: classes/threshold/rule}) on a test split."""
+    test_mix = keep_hazards(test_mix, [h.key for h in hazards if h.recall_scored])  # unscored: false alarms only
     hours = float(stream_hours(test_stream).sum())
     sys_alert = np.zeros(len(test_stream.row), bool)
     own = np.zeros(len(test_mix.rows), bool)
     per = {}
+    required = _required(test_mix)
     for h in hazards:
         d = dets[h.key]
         rule = tuple(d["rule"])
         a = kofn(scores(test_stream, d["classes"]) >= d["threshold"], test_stream.row, rule)
         sys_alert |= a
         det, _ = event_hits(scores(test_mix, d["classes"]), d["threshold"], test_mix, rule)
-        rows = np.array([r.hazard == h.key for r in test_mix.rows])
+        rows = np.array([canonical_key(r.hazard) == h.key for r in test_mix.rows])
         own |= rows & det
         per[h.key] = {"recall": float(det[rows].mean()) if rows.any() else float("nan"),
-                      "fa_episodes": int(episode_starts(a, test_stream.row).sum())}
+                      "fa_episodes": int(episode_starts(a, test_stream.row).sum()), **_levels(det, rows, required, test_mix)}
     is_ev = np.array([bool(r.hazard) for r in test_mix.rows])
     eps = int(episode_starts(sys_alert, test_stream.row).sum())
     macro = [v["recall"] for v in per.values() if not math.isnan(v["recall"])]
-    return {"recall_micro": float(own[is_ev].mean()), "recall_macro": float(np.mean(macro)), "fa_episodes": eps,
+    return {"recall_micro": float(own[is_ev].mean()), "recall_macro": float(np.mean(macro)), **_levels(own, is_ev, required, test_mix),
+            "fa_episodes": eps,
             "fa_per_hour": eps / hours, "test_hours": hours, "per_hazard": per}
 
 
@@ -408,6 +450,7 @@ def site_calibration(global_tune_mix, global_tune_stream, site_stream, test_mix,
     the two (max: never more sensitive than the global detector). Classes and k-of-n rules stay those chosen
     globally; only the thresholds adapt. `site_stream` rows must be in time order."""
     hazards = enabled_hazards(HAZARDS) if hazards is None else hazards
+    global_tune_mix = keep_hazards(global_tune_mix, [h.key for h in hazards])
     row_hours = stream_hours(site_stream)
     cum = np.cumsum(row_hours)
     out = {"site_hours_available": float(cum[-1]), "budgets": {}}

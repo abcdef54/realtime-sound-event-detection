@@ -1,0 +1,37 @@
+id,clip,event,model_alert,label,note,reviewed
+glass_break_asc_m6dB,[glass_break · ASC · residential_area (nơi lạ)] XA -6 dB · âm thanh ở 1.8–2.0 s,FSD50K.eval_audio/427788.wav,False,miss_ok,không nghe thấy bất cứ tiếng kính nào,2026-11-27 12:34:23
+glass_break_asc_p0dB,[glass_break · ASC · residential_area (nơi lạ)] XA +0 dB · âm thanh ở 1.8–2.0 s,FSD50K.eval_audio/427788.wav,False,miss_ok,không nghe thấy bất cứ tiếng kính nào,2026-11-27 12:34:35
+glass_break_asc_p6dB,[glass_break · ASC · residential_area (nơi lạ)] XA +6 dB · âm thanh ở 1.8–2.0 s,FSD50K.eval_audio/427788.wav,False,miss_ok,không nghe thấy bất cứ tiếng kính nào,2026-11-27 12:34:48
+glass_break_asc_p20dB,[glass_break · ASC · residential_area (nơi lạ)] GẦN +20 dB · âm thanh ở 1.8–2.0 s,FSD50K.eval_audio/427788.wav,False,miss_ok,không phải tiếng kính,2026-11-27 12:35:09
+glass_break_asc_p30dB,[glass_break · ASC · residential_area (nơi lạ)] GẦN +30 dB · âm thanh ở 1.8–2.0 s,FSD50K.eval_audio/427788.wav,False,miss_ok,giống tiếng súng hoặc tiếng va đập gì đó,2026-11-27 12:35:32
+glass_break_sins_m6dB,[glass_break · nhà SINS (8 kHz)] XA -6 dB · âm thanh ở 4.3–5.0 s,audio/5-260434-A-39.wav,False,miss_ok,,2026-11-27 12:35:49
+glass_break_sins_p0dB,[glass_break · nhà SINS (8 kHz)] XA +0 dB · âm thanh ở 4.3–5.0 s,audio/5-260434-A-39.wav,False,miss_ok,,2026-11-27 12:35:59
+glass_break_sins_p6dB,[glass_break · nhà SINS (8 kHz)] XA +6 dB · âm thanh ở 4.3–5.0 s,audio/5-260434-A-39.wav,False,should_alert,,2026-11-27 12:36:14
+glass_break_sins_p20dB,[glass_break · nhà SINS (8 kHz)] GẦN +20 dB · âm thanh ở 4.3–5.0 s,audio/5-260434-A-39.wav,False,should_alert,,2026-11-27 12:36:24
+glass_break_sins_p30dB,[glass_break · nhà SINS (8 kHz)] GẦN +30 dB · âm thanh ở 4.3–5.0 s,audio/5-260434-A-39.wav,False,should_alert,,2026-11-27 12:36:32
+dog_bark_asc_m6dB,[dog_bark · ASC · library (nơi lạ)] XA -6 dB · âm thanh ở 1.2–3.2 s,extracted/EVALUATION_dataset_AOB/dog_NIGENS_eval/DogSmall+JBA03_97_1_2.wav,False,miss_ok,,2026-11-27 12:37:09
+dog_bark_asc_p0dB,[dog_bark · ASC · library (nơi lạ)] XA +0 dB · âm thanh ở 1.2–3.2 s,extracted/EVALUATION_dataset_AOB/dog_NIGENS_eval/DogSmall+JBA03_97_1_2.wav,True,should_alert,,2026-11-27 12:37:00
+dog_bark_asc_p6dB,[dog_bark · ASC · library (nơi lạ)] XA +6 dB · âm thanh ở 1.2–3.2 s,extracted/EVALUATION_dataset_AOB/dog_NIGENS_eval/DogSmall+JBA03_97_1_2.wav,True,should_alert,,2026-11-27 12:37:07
+dog_bark_asc_p20dB,[dog_bark · ASC · library (nơi lạ)] GẦN +20 dB · âm thanh ở 1.2–3.2 s,extracted/EVALUATION_dataset_AOB/dog_NIGENS_eval/DogSmall+JBA03_97_1_2.wav,True,should_alert,,2026-11-27 12:37:16
+dog_bark_asc_p30dB,[dog_bark · ASC · library (nơi lạ)] GẦN +30 dB · âm thanh ở 1.2–3.2 s,extracted/EVALUATION_dataset_AOB/dog_NIGENS_eval/DogSmall+JBA03_97_1_2.wav,True,should_alert,,2026-11-27 12:37:22
+dog_bark_sins_m6dB,[dog_bark · nhà SINS (8 kHz)] XA -6 dB · âm thanh ở 0.8–8.8 s,FSD50K.eval_audio/344955.wav,False,miss_ok,tiếng chó sủa nhỏ như nó cách nơi bạn ở nhiều căn nhà,2026-11-27 12:40:27
+dog_bark_sins_p0dB,[dog_bark · nhà SINS (8 kHz)] XA +0 dB · âm thanh ở 0.8–8.8 s,FSD50K.eval_audio/344955.wav,False,miss_ok,"giống như đang ở trong nhà bạn mà nghe tiếng cho trong nhà hàng xóm sủa, nếu những tiếng như vậy cũng cảnh báo thì không tốt",2026-11-27 12:38:22
+dog_bark_sins_p6dB,[dog_bark · nhà SINS (8 kHz)] XA +6 dB · âm thanh ở 0.8–8.8 s,FSD50K.eval_audio/344955.wav,False,should_alert,giống như bạn đang ngồi xem TV trong phòng khách và chó sủa ở ngoài sân sau,2026-11-27 12:39:11
+dog_bark_sins_p20dB,[dog_bark · nhà SINS (8 kHz)] GẦN +20 dB · âm thanh ở 0.8–8.8 s,FSD50K.eval_audio/344955.wav,True,should_alert,giống như bạn đang ngồi trên chiếc bàn ngoài sân và chó sủa ở gần bên bạn,2026-11-27 12:39:49
+dog_bark_sins_p30dB,[dog_bark · nhà SINS (8 kHz)] GẦN +30 dB · âm thanh ở 0.8–8.8 s,FSD50K.eval_audio/344955.wav,True,should_alert,như chó sủa cách bạn 4-5m,2026-11-27 12:48:08
+baby_cry_asc_m6dB,[baby_cry · ASC · beach (nơi lạ)] XA -6 dB · âm thanh ở 3.4–8.4 s,audio/3-152007-E-20.wav,True,should_alert,nghe rõ như thể bạn đang ẵm em bé trên tay,2026-11-27 12:41:38
+baby_cry_asc_p0dB,[baby_cry · ASC · beach (nơi lạ)] XA +0 dB · âm thanh ở 3.4–8.4 s,audio/3-152007-E-20.wav,True,should_alert,nghe rõ như thể bạn đang ẵm em bé trên tay,2026-11-27 12:41:49
+baby_cry_asc_p6dB,[baby_cry · ASC · beach (nơi lạ)] XA +6 dB · âm thanh ở 3.4–8.4 s,audio/3-152007-E-20.wav,True,should_alert,nghe rõ như thể bạn đang ẵm em bé trên tay,2026-11-27 12:41:58
+baby_cry_asc_p20dB,[baby_cry · ASC · beach (nơi lạ)] GẦN +20 dB · âm thanh ở 3.4–8.4 s,audio/3-152007-E-20.wav,True,should_alert,"nghe rõ như thể bạn đang ẵm em bé trên tay, khóc kế bên lỗ tai bạn",2026-11-27 12:42:15
+baby_cry_sins_m6dB,[baby_cry · nhà SINS (8 kHz)] XA -6 dB · âm thanh ở 4.7–9.0 s,audio/5-198411-F-20.wav,False,unsure,"âm thanh giống như 1 người đang mở khóa cửa trước nhà, trong lúc đó em bé đang khóc lớn trong phòng trên lầu",2026-11-27 12:43:24
+baby_cry_sins_p0dB,[baby_cry · nhà SINS (8 kHz)] XA +0 dB · âm thanh ở 4.7–9.0 s,audio/5-198411-F-20.wav,False,should_alert,,2026-11-27 12:43:34
+baby_cry_sins_p6dB,[baby_cry · nhà SINS (8 kHz)] XA +6 dB · âm thanh ở 4.7–9.0 s,audio/5-198411-F-20.wav,False,should_alert,,2026-11-27 12:43:44
+baby_cry_sins_p20dB,[baby_cry · nhà SINS (8 kHz)] GẦN +20 dB · âm thanh ở 4.7–9.0 s,audio/5-198411-F-20.wav,False,should_alert,,2026-11-27 12:43:55
+scream_asc_p6dB,[scream · ASC · grocery_store (nơi lạ)] XA +6 dB · âm thanh ở 6.8–8.6 s,FSD50K.eval_audio/243380.wav,False,miss_ok,,2026-11-27 12:45:25
+scream_asc_p12dB,[scream · ASC · grocery_store (nơi lạ)] XA +12 dB · âm thanh ở 6.8–8.6 s,FSD50K.eval_audio/243380.wav,True,should_alert,,2026-11-27 12:45:37
+scream_asc_p20dB,[scream · ASC · grocery_store (nơi lạ)] GẦN +20 dB · âm thanh ở 6.8–8.6 s,FSD50K.eval_audio/243380.wav,True,should_alert,,2026-11-27 12:45:51
+scream_asc_p30dB,[scream · ASC · grocery_store (nơi lạ)] GẦN +30 dB · âm thanh ở 6.8–8.6 s,FSD50K.eval_audio/243380.wav,True,should_alert,,2026-11-27 12:45:56
+scream_sins_p6dB,[scream · nhà SINS (8 kHz)] XA +6 dB · âm thanh ở 2.4–3.2 s,extracted/EVALUATION_dataset_AOB/screams_MIVIA_eval/0003.wav,False,miss_ok,"tiếng rõ nhưng đây không phải tiếng hét, scream, giống như tiếng người nói chuyện, gọi ai đó",2026-11-27 12:47:13
+scream_sins_p12dB,[scream · nhà SINS (8 kHz)] XA +12 dB · âm thanh ở 2.4–3.2 s,extracted/EVALUATION_dataset_AOB/screams_MIVIA_eval/0003.wav,False,miss_ok,"tiếng rõ nhưng đây không phải tiếng hét, scream, giống như tiếng người nói chuyện, gọi ai đó",2026-11-27 12:47:18
+scream_sins_p20dB,[scream · nhà SINS (8 kHz)] GẦN +20 dB · âm thanh ở 2.4–3.2 s,extracted/EVALUATION_dataset_AOB/screams_MIVIA_eval/0003.wav,False,miss_ok,"tiếng rõ nhưng đây không phải tiếng hét, scream, giống như tiếng người nói chuyện, gọi ai đó",2026-11-27 12:47:22
+scream_sins_p30dB,[scream · nhà SINS (8 kHz)] GẦN +30 dB · âm thanh ở 2.4–3.2 s,extracted/EVALUATION_dataset_AOB/screams_MIVIA_eval/0003.wav,False,miss_ok,"tiếng rõ nhưng đây không phải tiếng hét, scream, giống như tiếng người nói chuyện, gọi ai đó",2026-11-27 12:47:27

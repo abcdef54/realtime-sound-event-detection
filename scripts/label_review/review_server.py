@@ -34,6 +34,23 @@ NAMES = {  # display names (Vietnamese) for known option keys; unknown keys are 
     "use_home": "Dùng được — giống trong nhà (căn nhà)",
     "use_other": "Dùng được — môi trường khác",
     "not_use": "Không nên dùng",
+    "gunshot": "Tiếng súng",
+    "explosion": "Tiếng nổ (bom, mìn, nổ lớn)",
+    "fireworks": "Pháo hoa / pháo nổ",
+    "other_impact": "Va đập khác (đóng cửa, rơi đồ, xoong nồi…)",
+    "not_blast": "Không phải tiếng nổ / súng (sai nhãn)",
+    "clear": "Nghe rõ tiếng súng",
+    "faint": "Nghe thấy nhưng nhỏ / lẫn vào nền",
+    "inaudible": "Không nghe thấy tiếng súng",
+    "broken": "Mẫu trộn lỗi (méo, rè, chạm trần, sai)",
+    "too_quiet": "Quá nhỏ so với thực tế",
+    "realistic": "Mức to hợp lý",
+    "too_loud": "Quá to so với thực tế",
+    "should_alert": "Nghe rõ: hệ thống NÊN báo động",
+    "miss_ok": "Quá nhỏ / mơ hồ: bỏ sót cũng chấp nhận được",
+    "correct_label": "Đúng loại (đúng là tiếng lửa / tiếng la hét)",
+    "wrong_label": "Sai nhãn (không phải loại này)",
+    "ambiguous": "Có nhưng lẫn / không rõ ràng",
 }
 
 PAGE = r"""<!doctype html>

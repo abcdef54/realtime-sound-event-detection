@@ -47,8 +47,12 @@ SR = 32000
 MIX_SECONDS = 10.0
 MAX_EVENT_SECONDS = 4.0  # impulsive hazards
 MAX_EVENT_SECONDS_CONTINUOUS = 8.0  # continuous hazards (alarms, sirens... last long; N-shots rules need it)
-RENDER_VERSION = 2  # bump when the rendering changes: caches built by another version are refused
-EBRS = (-6.0, 0.0, 6.0)
+RENDER_VERSION = 4  # bump when the rendering changes: caches built by another version are refused
+# 3 (2026-11-27): DC offset removed from backgrounds and events (SINS files sit at +0.52 DC, which made the
+#   event-to-background ratio and every SINS mixture wrong: events ended 25-50 dB above the real background)
+# 4 (2026-11-27): event-to-background ratio in perceived loudness (BS.1770 K-weighting): loudest 0.4 s of the
+#   event against the gated loudness of the background segment, instead of plain RMS over the event span
+EBRS = (-6.0, 0.0, 6.0)  # the DCASE / TUT Rare levels; mixtures now use each hazard's own levels (Hazard.ebrs)
 CONDITIONS = {"asc_full": ("asc", "full"), "asc_8k": ("asc", "8k"), "sins_8k": ("sins", "8k")}
 TRIM_DB = 35.0  # frames more than this below the loudest frame count as silence when trimming
 
@@ -108,14 +112,17 @@ def _offset(bg: Background, rng: np.random.Generator) -> float:
 
 
 def build_mixtures(events: list[HazardEvent], backgrounds: list[Background], split: str, source: str,
-                   ebrs=EBRS, repeats_tune: int = 1) -> list[MixRow]:
+                   ebrs=None, repeats_tune: int = 1) -> list[MixRow]:
     """Test: every event at every EBR. Tune: every event `repeats_tune` times at an EBR drawn from `ebrs`.
-    Plus the same number of background-only rows."""
+    Plus the same number of background-only rows. `ebrs=None`: each hazard's own levels (Hazard.ebrs)."""
+    from .hazards import by_key, canonical_key
     condition, bandwidth = source, ""  # rows are shared by every bandwidth of a source
     rows = []
+    hz = by_key()
     for e in (e for e in events if e.split == split):
-        reps = [(k, ebr) for k, ebr in enumerate(ebrs)] if split == "test" else [
-            (k, float(_rng(condition, split, e.hazard, e.source, e.clip_id, k, "ebr").choice(ebrs)))
+        levels = ebrs if ebrs is not None else hz[canonical_key(e.hazard)].ebrs
+        reps = [(k, float(ebr)) for k, ebr in enumerate(levels)] if split == "test" else [
+            (k, float(_rng(condition, split, e.hazard, e.source, e.clip_id, k, "ebr").choice(levels)))
             for k in range(repeats_tune)]
         for k, ebr in reps:
             rng = _rng(condition, split, e.hazard, e.source, e.clip_id, k)
@@ -195,6 +202,40 @@ def _rms(x: np.ndarray) -> float:
     return float(np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-9)
 
 
+_METERS: dict[int, object] = {}
+LOUDNESS_FLOOR = -70.0  # LUFS; BS.1770 absolute gate (digital silence would be -inf)
+
+
+def _k_weighted(y: np.ndarray, sr: int = SR) -> np.ndarray:
+    import pyloudnorm as pyln
+    m = _METERS.setdefault(sr, pyln.Meter(sr))
+    z = y.astype(np.float64)
+    for f in m._filters.values():  # BS.1770 pre-filter (high shelf) and RLB high pass: the "K" weighting
+        z = f.apply_filter(z)
+    return z
+
+
+def event_loudness(y: np.ndarray, block: float = 0.4, hop: float = 0.1) -> float:
+    """Loudness of the loudest 0.4 s of an event (BS.1770 momentary loudness, LUFS). A 0.2 s crash and a 4 s
+    siren are compared at their peak, not on an average that a short sound's silence or tail pulls down."""
+    z = _k_weighted(y)
+    b, h = int(block * SR), int(hop * SR)
+    if len(z) < b:
+        z = np.pad(z, (0, b - len(z)))
+    c = np.concatenate([[0.0], np.cumsum(z ** 2)])
+    ms = (c[b::h] - c[:-b:h][:len(c[b::h])]) / b
+    return max(LOUDNESS_FLOOR, -0.691 + 10 * np.log10(float(ms.max()) + 1e-20))
+
+
+def background_loudness(y: np.ndarray) -> float:
+    """Gated integrated loudness of a background (BS.1770, LUFS): how loud the place sounds to a listener;
+    low-frequency hum and fan rumble count far less than in a plain RMS."""
+    import pyloudnorm as pyln
+    m = _METERS.setdefault(SR, pyln.Meter(SR))
+    v = m.integrated_loudness(y.astype(np.float64)) if len(y) >= int(0.4 * SR) else -np.inf
+    return max(LOUDNESS_FLOOR, float(v))
+
+
 def load_segment(path: str, offset: float, seconds: float) -> np.ndarray:
     """Decode and resample only [offset, offset + seconds] of a file (mono, SR)."""
     sr = sf.info(path).samplerate
@@ -206,22 +247,25 @@ def load_segment(path: str, offset: float, seconds: float) -> np.ndarray:
 def render(row: MixRow, events: EventAudio) -> tuple[np.ndarray, float, float]:
     """Full-band rendering -> (waveform at SR, event onset s, event offset s); onset/offset are NaN without
     an event. Band limiting is applied afterwards (`band_limit`), so every bandwidth shares this rendering."""
-    from .hazards import by_key
+    from .hazards import by_key, canonical_key
     onset = offset = float("nan")
     if row.bg_offset < 0:  # stream: the whole file
         bg = load_audio(row.bg_path, SR)
+        bg = bg - bg.mean()  # SINS files carry a +0.52 DC offset; a microphone front-end removes DC
     else:
         n = int(MIX_SECONDS * SR)
         bg = load_segment(row.bg_path, row.bg_offset, MIX_SECONDS)[:n]
+        bg = bg - bg.mean()  # before padding and before the level of the background is measured
         bg = np.pad(bg, (0, n - len(bg))) if len(bg) < n else bg
         if row.hazard:
-            cap = MAX_EVENT_SECONDS_CONTINUOUS if by_key()[row.hazard].kind == "continuous" else MAX_EVENT_SECONDS
+            cap = MAX_EVENT_SECONDS_CONTINUOUS if by_key()[canonical_key(row.hazard)].kind == "continuous" else MAX_EVENT_SECONDS
             ev = prepare_event(events.load(row.event_source, row.event_ref), row.event_start, row.event_end, cap)
             ev = ev[:n - SR]
+            ev = ev - ev.mean()
             room = n - len(ev) - SR  # 0.5 s margin each side
             o = int(0.5 * SR + row.onset_u * max(room, 0))
-            span = bg[o:o + len(ev)]
-            gain = 10 ** (row.ebr / 20) * _rms(span) / _rms(ev)
+            # loudness as heard (K-weighted): the event's loudest 0.4 s against the whole background segment
+            gain = 10 ** ((row.ebr - (event_loudness(ev) - background_loudness(bg))) / 20)
             bg = bg.copy()
             bg[o:o + len(ev)] += gain * ev
             onset, offset = o / SR, (o + len(ev)) / SR

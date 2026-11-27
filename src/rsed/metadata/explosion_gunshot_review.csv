@@ -1,0 +1,63 @@
+id,group,dataset_label,label,note,start,end,title,reviewed
+fsd_dev_102734,explosion · fsd50k · tune,explosion,explosion,sound like thunder,,,explosion4.wav,2026-11-27 10:18:00
+fsd_dev_264031,explosion · fsd50k · tune,explosion,explosion,,,,low mid afar explosion 1.wav,2026-11-27 10:18:12
+fsd_dev_322505,explosion · fsd50k · tune,explosion,explosion,,,1.29,Explosion 6,2026-11-27 10:18:56
+fsd_dev_93844,explosion · fsd50k · tune,explosion,explosion,it's thunder,,4.37,Huge Explosion4.flac,2026-11-27 10:19:14
+fsd_dev_322489,explosion · fsd50k · tune,explosion,other_impact,,,,Explosion 7c,2026-11-27 10:19:36
+fsd_dev_114047,explosion · fsd50k · tune,explosion,explosion,,,,kl_ex3.wav,2026-11-27 10:19:45
+fsd_dev_156500,explosion · fsd50k · tune,explosion,explosion,,,2.97,Big Far Explosion,2026-11-27 10:20:12
+fsd_dev_323316,explosion · fsd50k · tune,explosion,explosion,thunder,,3.11,Explosión 1.wav,2026-11-27 10:20:32
+fsd_dev_114050,explosion · fsd50k · tune,explosion,explosion,,,5.00,kl_ex6.wav,2026-11-27 10:20:42
+fsd_dev_56603,explosion · fsd50k · tune,explosion,fireworks,,,,fireworks_mortar3_reverb.wav,2026-11-27 10:20:47
+fsd_dev_147583,explosion · fsd50k · tune,explosion,explosion,,,0.76,Far_Off_Boom_Without_Amplify.wav,2026-11-27 10:21:04
+fsd_dev_350604,explosion · fsd50k · tune,explosion,explosion,,,1.97,2Ship_Hit_Shields.wav,2026-11-27 10:21:13
+fsd_dev_161343,explosion · fsd50k · tune,explosion,explosion,,,,Howitzer Artillery Gun Shot Sound Effect 01,2026-11-27 10:21:43
+fsd_dev_401628,explosion · fsd50k · tune,explosion,explosion,,,,Explosion (Pas).wav,2026-11-27 10:21:49
+fsd_dev_235968,explosion · fsd50k · tune,explosion,explosion,,,4.22,Explosion_01.wav,2026-11-27 10:22:00
+fsd_dev_268828,explosion · fsd50k · tune,explosion,explosion,,,1.80,Reverberating Explosion.wav,2026-11-27 10:22:10
+fsd_dev_93845,explosion · fsd50k · tune,explosion,explosion,,,4.14,Huge Explosion5.flac,2026-11-27 10:22:24
+fsd_dev_424317,explosion · fsd50k · tune,explosion,explosion,,,1.43,Explosion In The Air,2026-11-27 10:22:33
+fsd_dev_435414,explosion · fsd50k · tune,explosion,explosion,,,,explosion11.wav,2026-11-27 10:22:47
+fsd_dev_349131,explosion · fsd50k · tune,explosion,explosion,,,0.60,Impact_2_full.wav,2026-11-27 10:22:56
+fsd_dev_89597,explosion · fsd50k · tune,explosion,explosion,,,4.33,Mudstick Explosion2.mp3,2026-11-27 10:23:06
+fsd_dev_396795,explosion · fsd50k · tune,explosion,explosion,Distant Huge Explosion,,3.56,Distant Huge Explosion.wav,2026-11-27 10:23:38
+fsd_dev_333692,explosion · fsd50k · tune,explosion,explosion,,,2.09,explosion.wav,2026-11-27 10:23:50
+fsd_dev_128520,explosion · fsd50k · tune,explosion,not_blast,,,,Heavy drop long.wav,2026-11-27 10:24:10
+fsd_dev_392229,gunshot · fsd50k · tune,gunshot,gunshot,,,0.82,Single Pistol Gunshot 3.3.wav,2026-11-27 10:24:20
+fsd_dev_346537,gunshot · fsd50k · tune,gunshot,gunshot,,,1.19,Perdition 1911 Pistol,2026-11-27 10:24:29
+fsd_dev_257963,gunshot · fsd50k · tune,gunshot,gunshot,,,1.14,Shotgun 001 - Single shot,2026-11-27 10:24:54
+fsd_dev_432366,gunshot · fsd50k · tune,gunshot,gunshot,,,0.89,Ar15-Real Recording.wav,2026-11-27 10:25:07
+fsd_eval_342952,gunshot · fsd50k · test,gunshot,gunshot,,,,4 Shot Burst - SIG 552 Airsoft,2026-11-27 10:25:11
+fsd_eval_196400,gunshot · fsd50k · test,gunshot,gunshot,,,1.89,G36-E Fire,2026-11-27 10:25:21
+fsd_dev_67563,gunshot · fsd50k · tune,gunshot,gunshot,,,,m230_chain_gun_burst_4.flac,2026-11-27 10:25:25
+fsd_dev_414827,gunshot · fsd50k · tune,gunshot,gunshot,,,1.44,Gun Version 2 with forward bolt,2026-11-27 10:25:41
+fsd_dev_132551,gunshot · fsd50k · tune,gunshot,gunshot,,,,Pistol_Gun_Shot_Designed.wav,2026-11-27 10:25:45
+fsd_dev_161475,gunshot · fsd50k · tune,gunshot,gunshot,,,,loud gunshot.wav (read description),2026-11-27 10:25:48
+fsd_eval_318973,gunshot · fsd50k · test,gunshot,not_blast,,,,Shotgun - Fire.wav,2026-11-27 10:25:59
+fsd_dev_46263,gunshot · fsd50k · tune,gunshot,gunshot,,,,Coachgun_Fire2.wav,2026-11-27 10:26:05
+fsd_dev_148837,gunshot · fsd50k · tune,gunshot,gunshot,,,,.45 targetside metal.mp3,2026-11-27 10:26:11
+fsd_dev_89147,gunshot · fsd50k · tune,gunshot,gunshot,,,,Desert Eagle Fire.mp3,2026-11-27 10:26:15
+fsd_dev_257876,gunshot · fsd50k · tune,gunshot,other_impact,,,,LHS Gunshots.wav,2026-11-27 10:26:27
+fsd_dev_128981,gunshot · fsd50k · tune,gunshot,explosion,it sound more like explosions,,,aaronsiler_Musket-Battle.wav,2026-11-27 10:27:06
+fsd_dev_238247,gunshot · fsd50k · tune,gunshot,gunshot,,,,Assualt Rifle Shooting7.wav,2026-11-27 10:27:09
+fsd_dev_165540,gunshot · fsd50k · tune,gunshot,gunshot,,,1.46,M1Garand_CloseShot01,2026-11-27 10:27:25
+fsd_dev_253438,gunshot · fsd50k · tune,gunshot,other_impact,,,,Gunshot #1.wav,2026-11-27 10:27:40
+fsd_dev_161195,gunshot · fsd50k · tune,gunshot,gunshot,,,,Glock Shot Sound Effect,2026-11-27 10:27:45
+fsd_dev_151072,gunshot · fsd50k · tune,gunshot,gunshot,,,,FN Five-seveN shot,2026-11-27 10:27:49
+fsd_dev_371575,gunshot · fsd50k · tune,gunshot,gunshot,,,,RIFLE_GUN_TIKKA_T3_TACTICAL_SHOT_05.wav,2026-11-27 10:28:04
+fsd_dev_368805,gunshot · fsd50k · tune,gunshot,gunshot,,,,Gunshot open area .wav,2026-11-27 10:28:14
+fsd_eval_386758,gunshot · fsd50k · test,gunshot,not_blast,this audio has no noticable sound,,,Shotgun_Shot.wav,2026-11-27 10:28:31
+aob_M_21P,gunshot · aob · test,gunshot,gunshot,,,,M_21P.wav,2026-11-27 10:28:50
+aob_D_24P,gunshot · aob · test,gunshot,gunshot,,,,D_24P.wav,2026-11-27 10:29:13
+aob_C_31P,gunshot · aob · test,gunshot,gunshot,,,,C_31P.wav,2026-11-27 10:29:17
+aob_C_27P,gunshot · aob · test,gunshot,gunshot,,,,C_27P.wav,2026-11-27 10:29:20
+aob_K_17P,gunshot · aob · test,gunshot,gunshot,,,,K_17P.wav,2026-11-27 10:29:25
+aob_G_35P,gunshot · aob · test,gunshot,gunshot,,,,G_35P.wav,2026-11-27 10:29:29
+aob_G_31P,gunshot · aob · test,gunshot,gunshot,,,,G_31P.wav,2026-11-27 10:29:32
+aob_O_17P,gunshot · aob · test,gunshot,gunshot,,,,O_17P.wav,2026-11-27 10:34:09
+sins_0130_164556,kitchen,,other_impact,tiếng rửa chén,,,"30/01 16:45:56: điểm gunshot 0.62 (model MN04 int8, 5 s)",2026-11-27 10:34:05
+sins_0130_160119,kitchen,,other_impact,tiếng gỗ cracked khi lửa cháy.,,,"30/01 16:01:19: điểm gunshot 0.56 (model MN04 int8, 5 s)",2026-11-27 10:34:04
+sins_0130_160246,kitchen,,other_impact,"tiếng 1 người đang rửa chén, dao, đũa, bát, v.v",,,"30/01 16:02:46: điểm gunshot 0.52 (model MN04 int8, 5 s)",2026-11-27 10:34:03
+sins_0130_092651,kitchen,,other_impact,"tiếng chén bát va vào nhau, tiếng đóng mở cửa máy rửa chén, microwave",,,"30/01 09:26:51: điểm gunshot 0.50 (model MN04 int8, 5 s)",2026-11-27 10:34:03
+sins_0130_161432,kitchen,,other_impact,,,,"30/01 16:14:32: điểm gunshot 0.50 (model MN04 int8, 5 s)",2026-11-27 10:34:01
+sins_0130_145229,kitchen,,other_impact,tiếng chén bát va vào nhau,,,"30/01 14:52:29: điểm gunshot 0.44 (model MN04 int8, 5 s)",2026-11-27 10:34:31

@@ -11,7 +11,11 @@ and a report (JSON + Markdown) to --report-dir comparing PyTorch fp32 vs TFLite 
   * ESC-50 zero-shot task metrics with streaming windows (max over windows per clip), fp32 vs int8;
   * TFLite Micro check: model loads/runs in the TFLM runtime, minimum tensor-arena size, and
     agreement with the TFLite int8 interpreter.
-Calibration uses windows from ESC-50 folds != --eval-fold, so calibration and test clips never overlap.
+Calibration (--calib-source):
+  esc50    windows from ESC-50 folds != --eval-fold (the original exports). ESC-50 clips are also hazard
+           test events, so these models' quantisation ranges have seen test audio.
+  neutral  CochlScene Train backgrounds + FSD50K dev events mixed in (see export/calibration.py); none of it
+           is in any evaluation set. Needs the CochlScene volumes (--cochlscene-root, e.g. the USB drive).
 """
 from __future__ import annotations
 
@@ -171,6 +175,12 @@ def main(argv=None):
     ap.add_argument("--data-root", default="data")
     ap.add_argument("--eval-fold", type=int, default=1)
     ap.add_argument("--calib-windows", type=int, default=400)
+    ap.add_argument("--calib-source", choices=["esc50", "neutral"], default="esc50")
+    ap.add_argument("--calib-event-fraction", type=float, default=0.33,
+                    help="neutral: share of calibration windows with an FSD50K dev event mixed in")
+    ap.add_argument("--cochlscene-root", default="/mnt/e/datasets/cochlscene")
+    ap.add_argument("--events-csv", default="results/hazards/events.csv",
+                    help="neutral: hazard test events whose Freesound IDs are excluded from calibration")
     ap.add_argument("--out-dir", default="exports")
     ap.add_argument("--report-dir", default=None)
     ap.add_argument("--threads", type=int, default=4)
@@ -195,18 +205,26 @@ def main(argv=None):
     audio_dir = esc50.dataset_dir(args.data_root) / "audio"
     load = lambda c: pad_or_truncate(load_audio(audio_dir / c.filename, sr), 5 * sr)
     eval_clips = [c for c in clips if c.fold == args.eval_fold]
-    calib_pool = [c for c in clips if c.fold != args.eval_fold]
-    calib_clips = [calib_pool[i] for i in rng.choice(len(calib_pool), args.calib_windows, replace=False)]
-    print(f"loading audio: {len(eval_clips)} eval clips (fold {args.eval_fold}), "
-          f"{len(calib_clips)} calibration clips (other folds)")
+    if args.calib_source == "esc50":
+        calib_pool = [c for c in clips if c.fold != args.eval_fold]
+        calib_clips = [calib_pool[i] for i in rng.choice(len(calib_pool), args.calib_windows, replace=False)]
+        calib_wav = np.stack([load(c) for c in calib_clips])
+        calib_desc = (f"{args.calib_windows} random {args.window_seconds:g}s windows from ESC-50 folds "
+                      f"!= {args.eval_fold}")
+    else:
+        from .calibration import neutral_calibration_audio
+        calib_wav, info = neutral_calibration_audio(
+            args.calib_windows, args.window_seconds, args.cochlscene_root, Path(args.data_root) / "fsd50k",
+            args.events_csv, event_fraction=args.calib_event_fraction)
+        calib_desc = (f"{info['n_windows']} {args.window_seconds:g}s windows: {info['background']}; "
+                      f"{info['event_windows']} with {info['events']}")
+    print(f"loading audio: {len(eval_clips)} eval clips (fold {args.eval_fold}); calibration: {calib_desc}")
     eval_wav = np.stack([load(c) for c in eval_clips])
-    calib_wav = np.stack([load(c) for c in calib_clips])
     targets = np.array([c.target for c in eval_clips])
     folds = np.array([c.fold for c in eval_clips])
 
     report = {"window_seconds": args.window_seconds, "hop_seconds": args.hop_seconds, "eval_fold": args.eval_fold,
-              "calibration": f"{args.calib_windows} random {args.window_seconds:g}s windows from ESC-50 folds "
-                             f"!= {args.eval_fold}", "tensorflow": tf.__version__, "torch": torch.__version__,
+              "calibration": calib_desc, "calib_source": args.calib_source, "tensorflow": tf.__version__, "torch": torch.__version__,
               "models": {}}
     # The mel front-end config is identical for all models -> compute windows once, then drop the audio.
     fe_model = EfficientATExtractor.from_pretrained(args.models[0], device="cpu")
