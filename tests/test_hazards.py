@@ -5,13 +5,22 @@ import json
 import pytest
 
 from rsed.hazard_data import HazardEvent, aob_freesound_id, deduplicate, select_events
-from rsed.hazards import HAZARDS, Hazard, validate_hazards
+from rsed.hazards import HAZARDS, Hazard, canonical_key, validate_hazards
 
 
 def test_config_is_valid_and_covers_agreed_hazards():
     validate_hazards()
     keys = {h.key for h in HAZARDS}
-    assert {"gunshot", "explosion", "glass_break", "scream", "alarm", "baby_cry"} <= keys
+    assert {"explosion", "glass_break", "scream", "alarm", "baby_cry"} <= keys
+    assert "gunshot" not in keys  # merged into explosion (2026-11-27)
+
+
+def test_gunshot_events_count_as_explosion():
+    assert canonical_key("gunshot") == "explosion"
+    assert canonical_key("siren") == "siren" and canonical_key("") == ""
+    with pytest.raises(ValueError, match="absorbed"):
+        validate_hazards((Hazard("a", "a", 1, ((426, "Explosion"),), absorbs=("b",)),
+                          Hazard("b", "b", 1, ((436, "Boom"),))))
     assert {h.key for h in HAZARDS if h.tier == 2} == {"siren", "shout_yell", "fire", "fireworks", "dog_bark"}
 
 
@@ -47,7 +56,8 @@ def test_deduplicate_across_sources_only():
 def test_fsd50k_selection_needs_predominant_label_and_no_excluded_label(tmp_path):
     gt, meta = tmp_path / "FSD50K.ground_truth", tmp_path / "FSD50K.metadata"
     gt.mkdir(); meta.mkdir()
-    (gt / "vocabulary.csv").write_text("0,Gunshot_and_gunfire,/m/g\n1,Fireworks,/m/f\n2,Music,/m/mu\n3,Boom,/m/b\n")
+    (gt / "vocabulary.csv").write_text("0,Gunshot_and_gunfire,/m/g\n1,Fireworks,/m/f\n2,Music,/m/mu\n3,Boom,/m/b\n"
+                                          "4,Thunder,/m/t\n5,Thunderstorm,/m/ts\n")
     rows = [("10", "Gunshot_and_gunfire"), ("11", "Gunshot_and_gunfire"), ("12", "Gunshot_and_gunfire,Fireworks"),
             ("13", "Gunshot_and_gunfire,Music")]
     with open(gt / "dev.csv", "w", newline="") as f:
@@ -58,7 +68,7 @@ def test_fsd50k_selection_needs_predominant_label_and_no_excluded_label(tmp_path
     review = tmp_path / "review.csv"
     review.write_text("split,fname,label,start,end,duration,note,title,license,reviewed\n"
                       "eval,99,smoke_fire_alarm,1.5,3,9,,t,l,d\neval,98,not_alarm,,,2,,t,l,d\n")
-    hz = tuple(h for h in HAZARDS if h.key in ("gunshot", "alarm"))
+    hz = tuple(h for h in HAZARDS if h.key in ("explosion", "alarm"))
     events, _ = select_events(tmp_path, None, None, hazards=hz, review_file=review)
     got = {(e.hazard, e.clip_id, e.split, e.start, e.end) for e in events}
-    assert got == {("gunshot", "dev/10", "tune", None, None), ("alarm", "eval/99", "test", 1.5, 3.0)}
+    assert got == {("explosion", "dev/10", "tune", None, None), ("alarm", "eval/99", "test", 1.5, 3.0)}

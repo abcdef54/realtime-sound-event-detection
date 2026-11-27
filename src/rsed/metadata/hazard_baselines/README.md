@@ -18,3 +18,8 @@ Site calibration (thresholds re-chosen on the first 24 h at the install site) is
 its result for the SINS home as an example, and those thresholds do not transfer to another site.
 Results: `research/benchmark_results/labelled_hazards/site_calibration_24h_int8_recalibrated.md`
 (new model, 5 s, 1/h budget: 64.6 % recall, 0.88 FA/h on the SINS test days).
+
+**Hazard list changed after v1.1 (2026-11-27):** gunshot was merged into explosion ("Explosion / gunshot", 10
+hazards; the system targets Viet Nam, where gunshots are rare). All files above were frozen with the 11-hazard list
+and keep their own classes and thresholds. Event labels `gunshot` in results/hazards/events.csv count for
+`explosion` (`hazards.canonical_key`).

@@ -32,7 +32,7 @@ import numpy as np
 
 from .context.alerts import episode_starts
 from .hazard_mix import HazardWindows
-from .hazards import HAZARDS, Hazard, enabled_hazards
+from .hazards import HAZARDS, Hazard, canonical_key, enabled_hazards
 
 BUDGETS = (3.0, 6.0, 12.0)
 BUDGETS_LOW = (0.5, 1.0)
@@ -151,7 +151,7 @@ def event_hits(s: np.ndarray, thr: float, hw: HazardWindows, rule=ONE_SHOT) -> t
 
 
 def _recall(hz: Hazard, classes, thr, mix: HazardWindows, rule=ONE_SHOT) -> float:
-    rows = np.array([r.hazard == hz.key for r in mix.rows])
+    rows = np.array([canonical_key(r.hazard) == hz.key for r in mix.rows])
     if not rows.any():
         return float("nan")
     det, _ = event_hits(scores(mix, classes), thr, mix, rule)
@@ -216,7 +216,7 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
             sys_alert_mix |= kofn(s_mx >= d["threshold"], test_mix.row, rule)
             det, delay = event_hits(s_mx, d["threshold"], test_mix, rule)
             fired[h.key] = det
-            rows = np.array([r.hazard == h.key for r in test_mix.rows])
+            rows = np.array([canonical_key(r.hazard) == h.key for r in test_mix.rows])
             n = int(rows.sum())
             res_h[h.key] = {**d, "classes": [int(c) for c in d["classes"]], "added_optional": [int(c) for c in d["added_optional"]],
                             "n_events": n, "detected": int(det[rows].sum()),
@@ -229,7 +229,7 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
         for v in fired.values():
             any_det |= v
         for h in hazards:
-            rows = np.array([r.hazard == h.key for r in test_mix.rows])
+            rows = np.array([canonical_key(r.hazard) == h.key for r in test_mix.rows])
             if rows.any():
                 res_h[h.key]["recall_any"] = float(any_det[rows].mean())
                 conf = {k: float(v[rows].mean()) for k, v in fired.items() if k != h.key and v[rows].any()}
@@ -247,7 +247,7 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
         is_ev = np.array([bool(r.hazard) for r in test_mix.rows])
         own = np.zeros(len(test_mix.rows), bool)
         for h in hazards:
-            rows = np.array([r.hazard == h.key for r in test_mix.rows])
+            rows = np.array([canonical_key(r.hazard) == h.key for r in test_mix.rows])
             own |= rows & fired[h.key]
         bg_fire = np.zeros(len(test_mix.rows), bool)
         np.logical_or.at(bg_fire, test_mix.row, sys_alert_mix)
@@ -390,7 +390,7 @@ def apply_detectors(dets: dict[str, dict], test_mix: HazardWindows, test_stream:
         a = kofn(scores(test_stream, d["classes"]) >= d["threshold"], test_stream.row, rule)
         sys_alert |= a
         det, _ = event_hits(scores(test_mix, d["classes"]), d["threshold"], test_mix, rule)
-        rows = np.array([r.hazard == h.key for r in test_mix.rows])
+        rows = np.array([canonical_key(r.hazard) == h.key for r in test_mix.rows])
         own |= rows & det
         per[h.key] = {"recall": float(det[rows].mean()) if rows.any() else float("nan"),
                       "fa_episodes": int(episode_starts(a, test_stream.row).sum())}

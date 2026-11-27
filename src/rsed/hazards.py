@@ -37,6 +37,7 @@ class Hazard:
     tut_rare: str | None = None  # TUT Rare Sound Events 2017 class (mixtures, evaluated separately)
     kind: str = "continuous"  # "impulsive": happens once (one-shot or two overlapping windows); "continuous": N-shots
     enabled: bool = True
+    absorbs: tuple[str, ...] = ()  # former hazard keys merged into this one (events labelled with them count here)
     note: str = ""
 
     @property
@@ -53,16 +54,16 @@ FSD50K_EXCLUDE_ALWAYS = ("Music", "Musical_instrument")
 
 HAZARDS: tuple[Hazard, ...] = (
     # ------------------------------------------------------------------ tier 1
-    Hazard("gunshot", "Gunshot", 1,
+    Hazard("explosion", "Explosion / gunshot", 1,
            ((427, "Gunshot, gunfire"), (428, "Machine gun"), (429, "Fusillade"), (430, "Artillery fire")),
-           audioset_optional=((431, "Cap gun"), (434, "Burst, pop")),
-           fsd50k=("Gunshot_and_gunfire",), fsd50k_exclude=("Fireworks",),
-           aob=("gun_shot",), tut_rare="gunshot", kind="impulsive",
-           note="the tagger barely tags TUT Rare gunshots; easily confused with fireworks and door slams"),
-    Hazard("explosion", "Explosion", 1, ((426, "Explosion"), (436, "Boom")),
-           audioset_optional=((466, "Bang"),),
-           fsd50k=("Boom",), fsd50k_exclude=("Gunshot_and_gunfire", "Fireworks", "Thunder", "Thunderstorm"), kind="impulsive",
-           note="FSD50K 'Explosion' is a parent label (gunshot, fireworks...); only 'Boom' clips are used"),
+           audioset_optional=((426, "Explosion"), (436, "Boom"), (466, "Bang"), (431, "Cap gun"), (434, "Burst, pop")),
+           fsd50k=("Boom", "Gunshot_and_gunfire"), fsd50k_exclude=("Fireworks", "Thunder", "Thunderstorm"),
+           aob=("gun_shot",), tut_rare="gunshot", kind="impulsive", absorbs=("gunshot",),
+           note="gunshot merged into explosion on 2026-11-27: the system targets Viet Nam, where gunshots are rare, "
+                "and both are loud impulses the tagger confuses; FSD50K 'Explosion' is a parent label (gunshot, "
+                "fireworks...), so only 'Boom' and 'Gunshot_and_gunfire' clips are used. The gunshot classes are the fixed "
+                "ones: AudioSet 'Explosion' is the noisiest class of the group on ordinary backgrounds and, as a fixed "
+                "class, pushed the shared threshold up (tune recall 33 % -> 16 %); Explosion / Boom are optional"),
     Hazard("glass_break", "Glass breaking", 1,
            ((443, "Shatter"), (470, "Breaking"), (469, "Smash, crash")),
            audioset_optional=((441, "Glass"), (442, "Chink, clink")), context_gated=(441, 442),
@@ -95,7 +96,7 @@ HAZARDS: tuple[Hazard, ...] = (
            note="fireplaces and frying are ordinary; easily confused with rain"),
     Hazard("fireworks", "Fireworks", 2, ((432, "Fireworks"), (433, "Firecracker")),
            fsd50k=("Fireworks",), fsd50k_exclude=("Gunshot_and_gunfire",), esc50=("fireworks",), kind="impulsive",
-           note="kept separate from gunshot so their confusion can be measured"),
+           note="kept separate from explosion/gunshot: fireworks are common in Viet Nam (Tet, festivals)"),
     Hazard("dog_bark", "Dog barking", 2, ((75, "Bark"), (79, "Growling"), (77, "Howl")),
            audioset_optional=((74, "Dog"),), fsd50k=("Bark",), esc50=("dog",), aob=("dog_bark",)),
 )
@@ -107,6 +108,9 @@ def validate_hazards(hazards: tuple[Hazard, ...] = HAZARDS) -> None:
     keys = [h.key for h in hazards]
     if len(set(keys)) != len(keys):
         raise ValueError("hazard keys must be unique")
+    absorbed = [k for h in hazards for k in h.absorbs]
+    if len(set(absorbed)) != len(absorbed) or set(absorbed) & set(keys):
+        raise ValueError("an absorbed hazard key must be absorbed once and must not be a current key")
     for h in hazards:
         if h.tier not in (1, 2) or not h.audioset:
             raise ValueError(f"{h.key}: tier must be 1 or 2 and audioset must not be empty")
@@ -128,6 +132,14 @@ def enabled_hazards(hazards: tuple[Hazard, ...] = HAZARDS) -> tuple[Hazard, ...]
 
 def by_key(hazards: tuple[Hazard, ...] = HAZARDS) -> dict[str, Hazard]:
     return {h.key: h for h in hazards}
+
+
+def canonical_key(key: str, hazards: tuple[Hazard, ...] = HAZARDS) -> str:
+    """Hazard key an event label belongs to now ('gunshot' -> 'explosion'); unknown / empty keys unchanged."""
+    for h in hazards:
+        if key in h.absorbs:
+            return h.key
+    return key
 
 
 validate_hazards()
