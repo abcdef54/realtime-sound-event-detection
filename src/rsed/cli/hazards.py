@@ -77,7 +77,8 @@ class HazardsExtract(Command):
         from ..taggers import tagger_names
         p.add_argument("--taggers", nargs="+", default=["mn02", "mn04"], choices=tagger_names())
         p.add_argument("--conditions", nargs="+", default=list(CONDITIONS), choices=list(CONDITIONS))
-        p.add_argument("--splits", nargs="+", default=["tune", "test"], choices=["tune", "test"])
+        p.add_argument("--splits", nargs="+", default=["tune", "test"], choices=["tune", "test", "val"],
+                       help="val: CochlScene Val only")
         p.add_argument("--kinds", nargs="+", default=["mix", "stream"], choices=["mix", "stream"])
         p.add_argument("--events", default="results/hazards/events.csv", help="from `rsed hazards select`")
         p.add_argument("--asc-root", default="data/tut_asc2016")
@@ -86,6 +87,8 @@ class HazardsExtract(Command):
         p.add_argument("--sins-first-hours", type=float, default=None,
                        help="only the first N contiguous hours of the SINS split (site-calibration experiments)")
         p.add_argument("--cache-suffix", default="", help="appended to cache names, e.g. _first24h")
+        p.add_argument("--repeats-tune", type=int, default=1,
+                       help="mixtures per tune/val event (each at a random level and background), e.g. for training a head")
         p.add_argument("--cochl-root", default="/mnt/e/datasets/cochlscene")
         p.add_argument("--cochl-group", default="all", help="CochlScene scenes: all, or a group such as hospital_approx")
         p.add_argument("--fsd50k-root", default="data/fsd50k")
@@ -131,11 +134,14 @@ class HazardsExtract(Command):
         suffix = (f"_n{args.limit}" if args.limit else "") + args.cache_suffix
         for source, conds in by_source.items():
             for split in args.splits:
+                if split == "val" and source != "cochl":
+                    raise SystemExit("--splits val exists for CochlScene conditions only")
                 bgs = (asc_backgrounds(args.asc_root, split) if source == "asc"
                        else cochl_backgrounds(args.cochl_root, split, args.cochl_group) if source == "cochl"
                        else sins_backgrounds(args.sins_root, split, args.sins_stride, args.sins_first_hours))
                 for kind in args.kinds:
-                    rows = build_mixtures(events, bgs, split, source) if kind == "mix" else build_streams(bgs, split, source)
+                    rows = (build_mixtures(events, bgs, split, source, repeats_tune=args.repeats_tune) if kind == "mix"
+                            else build_streams(bgs, split, source))
                     rows = rows[:args.limit] if args.limit else rows
                     paths = {(tag, bw): Path(args.cache_dir) / (f"hazards_{tag}_{cond}_{split}_{kind}_w{args.window_seconds:g}"
                                                                f"_h{args.hop_seconds:g}{suffix}.npz")

@@ -105,11 +105,11 @@ def sins_backgrounds(root: str | Path, split: str, stride: int, first_hours: flo
 
 
 def cochl_backgrounds(root: str | Path, split: str, group: str = "all") -> list[Background]:
-    """CochlScene clips (10 s) read from the split ZIPs: tune -> Train, test -> Test (the project's final test set).
+    """CochlScene clips (10 s) read from the split ZIPs: tune -> Train, val -> Val, test -> Test (final test set).
     group: "all" (13 scenes) or a scene group of datasets.cochlscene.GROUPS, e.g. "hospital_approx"."""
     from .datasets import cochlscene
     scenes = cochlscene.SCENES if group == "all" else cochlscene.GROUPS[group]
-    sp = {"tune": "Train", "test": "Test"}[split]
+    sp = {"tune": "Train", "val": "Val", "test": "Test"}[split]
     clips = cochlscene.list_clips(root, splits=(sp,), scenes=scenes)
     return [Background(f"cochl/{sp}/{Path(c.member).stem}", f"{COCHL_PREFIX}{root}::{c.member}", c.scene, 10.0)
             for c in clips]
