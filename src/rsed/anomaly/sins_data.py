@@ -7,7 +7,7 @@ import hashlib
 import json
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from functools import partial
 from pathlib import Path
@@ -50,15 +50,18 @@ class DayWindows:
     day: date
     clips: list[ClipWindows]
     starts: np.ndarray
+    window_us: int = WINDOW_US
+    hop_us: int = HOP_US
 
     @property
     def stops(self) -> np.ndarray:
-        return self.starts + WINDOW_US
+        return self.starts + self.window_us
 
     @property
     def connections(self) -> np.ndarray:
         """Whether a window can continue an alert from its predecessor."""
-        return np.r_[False, self.starts[1:] - self.stops[:-1] <= MAX_SEAM_GAP_US]
+        gap = self.hop_us + MAX_SEAM_GAP_US - HOP_US
+        return np.r_[False, self.starts[1:] - self.stops[:-1] <= gap]
 
     @property
     def coverage(self) -> tuple[np.ndarray, np.ndarray]:
@@ -87,7 +90,10 @@ def read_labels(root: Path) -> list[Interval]:
     return labels
 
 
-def plan_days(root: Path, labels: list[Interval]) -> dict[date, DayWindows]:
+def plan_days(root: Path, labels: list[Interval], window_us: int = WINDOW_US,
+              hop_us: int = HOP_US) -> dict[date, DayWindows]:
+    if not 0 < hop_us <= window_us or window_us * 16000 % US or hop_us * 16000 % US:
+        raise ValueError("Window and hop must be positive whole samples at 16 kHz, with hop <= window")
     audio = []
     for part in sorted(root.glob("part_*.json")):
         for row in json.loads(part.read_text())["clips"]:
@@ -105,8 +111,8 @@ def plan_days(root: Path, labels: list[Interval]) -> dict[date, DayWindows]:
         if rate != 16000 or not path.is_file():
             raise ValueError(f"Missing or unexpected 16 kHz clip: {path}")
         stop = start + frames * US // rate
-        offsets = np.arange(0, stop - start - WINDOW_US + 1, HOP_US, dtype=np.int64)
-        begins, ends = start + offsets, start + offsets + WINDOW_US
+        offsets = np.arange(0, stop - start - window_us + 1, hop_us, dtype=np.int64)
+        begins, ends = start + offsets, start + offsets + window_us
         # Score complete windows within one date and assign duplicated time to
         # the earlier file. Remove every window touching a dont-use interval.
         eligible = (begins >= prior_stop) & (begins // DAY_US == (ends - 1) // DAY_US)
@@ -118,12 +124,15 @@ def plan_days(root: Path, labels: list[Interval]) -> dict[date, DayWindows]:
             day_clips[day].append(ClipWindows(path, frames, offsets[indices]))
             day_starts[day].append(begins[indices])
         prior_stop = max(prior_stop, stop)
-    return {day: DayWindows(day, day_clips[day], np.concatenate(chunks)) for day, chunks in day_starts.items()}
+    return {day: DayWindows(day, day_clips[day], np.concatenate(chunks), window_us, hop_us)
+            for day, chunks in day_starts.items()}
 
 
 def cache_path(cache_dir: Path, model: str, day: DayWindows) -> Path:
     fingerprint = hashlib.sha256(CACHE_VERSION)
     fingerprint.update(get_spec(model).sha256.encode())
+    if (day.window_us, day.hop_us) != (WINDOW_US, HOP_US):
+        fingerprint.update(f"window={day.window_us},hop={day.hop_us}\n".encode())
     fingerprint.update(day.starts.tobytes())
     for clip in day.clips:
         status = clip.path.stat()
@@ -131,9 +140,9 @@ def cache_path(cache_dir: Path, model: str, day: DayWindows) -> Path:
     return cache_dir / f"{model}_{day.day}_{fingerprint.hexdigest()[:16]}.npy"
 
 
-def _clip_windows(clip: ClipWindows, rate: int) -> torch.Tensor:
+def _clip_windows(clip: ClipWindows, rate: int, window_us: int, hop_us: int) -> torch.Tensor:
     audio = torch.from_numpy(load_audio(clip.path, sample_rate=rate))
-    return audio.unfold(0, rate * WINDOW_US // US, rate * HOP_US // US)[torch.from_numpy(clip.offsets // HOP_US)]
+    return audio.unfold(0, rate * window_us // US, rate * hop_us // US)[torch.from_numpy(clip.offsets // hop_us)]
 
 
 def extract_days(days: dict[date, DayWindows], names: list[str], cache_dir: Path,
@@ -159,7 +168,7 @@ def extract_days(days: dict[date, DayWindows], names: list[str], cache_dir: Path
                 output[name] = np.lib.format.open_memmap(temporary[name], mode="w+", dtype=np.float32,
                                                         shape=(len(day.starts), dims))
 
-            read = partial(_clip_windows, rate=rate)
+            read = partial(_clip_windows, rate=rate, window_us=day.window_us, hop_us=day.hop_us)
             offset = 0
             with ThreadPoolExecutor(max_workers=readers) as pool, tqdm(
                 total=len(day.starts), desc=f"{day.day} {','.join(missing)}", unit="win", mininterval=10,
@@ -189,16 +198,27 @@ def main() -> None:
         parser.add_argument(f"--{name}", required=True, type=Path)
     parser.add_argument("--models", nargs="+", choices=("mn02", "mn04"), default=["mn02", "mn04"])
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--windows", nargs="+", type=int, choices=range(1, 6), default=[1])
     parser.add_argument("--batch-size", type=int, default=96)
     parser.add_argument("--readers", type=int, default=1)
     parser.add_argument("--max-rss-mb", type=int, default=2200)
+    parser.add_argument("--limit-clips-per-day", type=int)
     args = parser.parse_args()
     if min(args.batch_size, args.readers, args.max_rss_mb) < 1:
         parser.error("batch size, readers and RSS limit must be positive")
+    if args.limit_clips_per_day is not None and args.limit_clips_per_day < 1:
+        parser.error("clip limit must be positive")
     start_memory_guard(args.max_rss_mb)
     torch.set_num_threads(2)
-    days = plan_days(args.root, read_labels(args.root))
-    extract_days(days, args.models, args.cache_dir, args.checkpoint_dir, args.device, args.batch_size, args.readers)
+    labels = read_labels(args.root)
+    for window in args.windows:
+        days = plan_days(args.root, labels, window * US, window * US // 2)
+        if args.limit_clips_per_day is not None:
+            for date, day in days.items():
+                clips = day.clips[:args.limit_clips_per_day]
+                days[date] = replace(day, clips=clips, starts=day.starts[:sum(len(clip.offsets) for clip in clips)])
+        print(f"Embedding {window} s windows at {window / 2:g} s hop", flush=True)
+        extract_days(days, args.models, args.cache_dir, args.checkpoint_dir, args.device, args.batch_size, args.readers)
 
 
 if __name__ == "__main__":

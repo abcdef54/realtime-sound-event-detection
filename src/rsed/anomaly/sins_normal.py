@@ -112,7 +112,7 @@ def measure(days: list[DayWindows], scores: dict[date, np.ndarray], activities: 
 def fit_gmm(days: dict[date, DayWindows], cache_dir: Path, model: str, max_bank: int,
             components: int, seed: int) -> tuple[Normalizer, GaussianMixture, int]:
     train = SPLITS["train"]
-    eligible = [np.flatnonzero(np.concatenate([clip.offsets % WINDOW_US == 0 for clip in days[day].clips]))
+    eligible = [np.flatnonzero(np.concatenate([clip.offsets % days[day].window_us == 0 for clip in days[day].clips]))
                 for day in train]
     offsets = np.r_[0, np.cumsum([len(indices) for indices in eligible])]
     selected = np.sort(np.random.default_rng(seed).choice(offsets[-1], min(max_bank, offsets[-1]), replace=False))
