@@ -39,6 +39,10 @@ NAMES = {  # display names (Vietnamese) for known option keys; unknown keys are 
     "fireworks": "Pháo hoa / pháo nổ",
     "other_impact": "Va đập khác (đóng cửa, rơi đồ, xoong nồi…)",
     "not_blast": "Không phải tiếng nổ / súng (sai nhãn)",
+    "clear": "Nghe rõ tiếng súng",
+    "faint": "Nghe thấy nhưng nhỏ / lẫn vào nền",
+    "inaudible": "Không nghe thấy tiếng súng",
+    "broken": "Mẫu trộn lỗi (méo, rè, chạm trần, sai)",
 }
 
 PAGE = r"""<!doctype html>

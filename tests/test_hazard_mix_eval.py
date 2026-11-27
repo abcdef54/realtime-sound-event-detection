@@ -91,3 +91,24 @@ def test_render_accepts_events_labelled_with_a_merged_hazard_key(tmp_path):
     row = MixRow("m", "test", "asc", "", "b", str(bg), 0.0, "home", "gunshot", "fsd50k", "c", "r", None, None, 0.5, 0.0)
     y, on, off = render(row, Ev())
     assert len(y) > 0 and off > on
+
+
+def test_event_to_background_ratio_ignores_dc_offset(tmp_path):
+    """SINS files sit at +0.52 DC: the level of the background must be measured without it."""
+    import numpy as np
+    import soundfile as sf
+    from rsed.hazard_mix import SR, MixRow, render
+    bg = tmp_path / "bg.wav"
+    sf.write(bg, (0.52 + np.random.default_rng(0).normal(0, 0.003, 12 * SR)).astype(np.float32), SR)
+
+    class Ev:
+        def load(self, source, ref):
+            return np.random.default_rng(1).normal(0, 0.5, SR).astype(np.float32)
+
+    row = MixRow("m", "test", "sins", "", "b", str(bg), 0.0, "home", "scream", "fsd50k", "c", "r", None, None, 0.5, 6.0)
+    y, on, off = render(row, Ev())
+    a, b = int(on * SR), int(off * SR)
+    bg_part = np.concatenate([y[:a], y[b:]])
+    ratio = 20 * np.log10(np.sqrt(np.mean(y[a:b] ** 2)) / np.sqrt(np.mean(bg_part ** 2)))
+    assert abs(float(y.mean())) < 1e-3
+    assert 6.0 <= ratio <= 7.5  # event + background over the background: a bit above the requested +6 dB

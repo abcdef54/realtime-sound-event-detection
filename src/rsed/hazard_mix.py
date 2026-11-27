@@ -47,7 +47,9 @@ SR = 32000
 MIX_SECONDS = 10.0
 MAX_EVENT_SECONDS = 4.0  # impulsive hazards
 MAX_EVENT_SECONDS_CONTINUOUS = 8.0  # continuous hazards (alarms, sirens... last long; N-shots rules need it)
-RENDER_VERSION = 2  # bump when the rendering changes: caches built by another version are refused
+RENDER_VERSION = 3  # bump when the rendering changes: caches built by another version are refused
+# 3 (2026-11-27): DC offset removed from backgrounds and events (SINS files sit at +0.52 DC, which made the
+#   event-to-background ratio and every SINS mixture wrong: events ended 25-50 dB above the real background)
 EBRS = (-6.0, 0.0, 6.0)
 CONDITIONS = {"asc_full": ("asc", "full"), "asc_8k": ("asc", "8k"), "sins_8k": ("sins", "8k")}
 TRIM_DB = 35.0  # frames more than this below the loudest frame count as silence when trimming
@@ -210,14 +212,17 @@ def render(row: MixRow, events: EventAudio) -> tuple[np.ndarray, float, float]:
     onset = offset = float("nan")
     if row.bg_offset < 0:  # stream: the whole file
         bg = load_audio(row.bg_path, SR)
+        bg = bg - bg.mean()  # SINS files carry a +0.52 DC offset; a microphone front-end removes DC
     else:
         n = int(MIX_SECONDS * SR)
         bg = load_segment(row.bg_path, row.bg_offset, MIX_SECONDS)[:n]
+        bg = bg - bg.mean()  # before padding and before the level of the background is measured
         bg = np.pad(bg, (0, n - len(bg))) if len(bg) < n else bg
         if row.hazard:
             cap = MAX_EVENT_SECONDS_CONTINUOUS if by_key()[canonical_key(row.hazard)].kind == "continuous" else MAX_EVENT_SECONDS
             ev = prepare_event(events.load(row.event_source, row.event_ref), row.event_start, row.event_end, cap)
             ev = ev[:n - SR]
+            ev = ev - ev.mean()
             room = n - len(ev) - SR  # 0.5 s margin each side
             o = int(0.5 * SR + row.onset_u * max(room, 0))
             span = bg[o:o + len(ev)]
