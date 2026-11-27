@@ -97,6 +97,9 @@ def main():
     ap.add_argument("--neg-windows", type=int, default=150000)
     ap.add_argument("--budgets", nargs="+", type=float, default=[1.0, 0.5])
     ap.add_argument("--head-out", default="results/heads/logit_head_w2.npz")
+    ap.add_argument("--head-for", nargs="*", default=None,
+                    help="use the head only for these hazards (the others keep their AudioSet classes), "
+                         "e.g. the hazards the AudioSet head is known to be weak on")
     ap.add_argument("--out", default="research/benchmark_results/labelled_hazards/logit_head_v5_fp32.md")
     ap.add_argument("--json", default="results/hazards/logit_head_v5_fp32.json")
     args = ap.parse_args()
@@ -120,6 +123,10 @@ def main():
                 "hybrid (source per hazard chosen on validation)": (
                     lambda hw: apply_hybrid(hw, head), hybrid_hazards(hazards, head, sources),
                     hybrid_hazards(all_scored, head, sources))}
+    if args.head_for:
+        fixed = {k: {"source": "head" if k in args.head_for else "audioset"} for k in head.keys}
+        variants["head only for " + ", ".join(args.head_for)] = (
+            lambda hw: apply_hybrid(hw, head), hybrid_hazards(hazards, head, fixed), hybrid_hazards(all_scored, head, fixed))
     res = {}
     for name, (tf, hz, hz_all) in variants.items():
         res[name] = evaluate_all(cd, tg, w, tf, hz, args.budgets)
