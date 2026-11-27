@@ -1,0 +1,41 @@
+id,clip,event,label,note,reviewed
+fire_fsd50k_tune_267319,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Vehicle 0.17, Rumble 0.12, Hum 0.07",Fire,ambiguous,,2026-11-27 14:17:01
+fire_fsd50k_tune_182119,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Vehicle 0.43, Spray 0.27, White noise 0.18",Fire,ambiguous,,2026-11-27 14:17:12
+fire_fsd50k_tune_334934,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Vehicle 0.20, Aircraft 0.17, Fixed-wing aircraft, airplane 0.17",Fire,ambiguous,,2026-11-27 14:17:21
+fire_fsd50k_tune_376840,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Hum 0.19, Music 0.14, Mains hum 0.13",Fire,ambiguous,,2026-11-27 14:17:30
+fire_fsd50k_tune_422742,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Crunch 0.16, Chewing, mastication 0.15, Tearing 0.12",Fire,correct_label,,2026-11-27 14:17:44
+fire_fsd50k_tune_27853,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Rumble 0.34, Vehicle 0.31, Boat, Water vehicle 0.16",Fire,ambiguous,,2026-11-27 14:17:54
+fire_fsd50k_tune_386221,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Gurgling 0.13, Boiling 0.12, Water 0.12",Fire,ambiguous,,2026-11-27 14:18:00
+fire_fsd50k_tune_185417,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Snake 0.23, Animal 0.15, Hum 0.14",Fire,ambiguous,,2026-11-27 14:18:03
+fire_fsd50k_tune_411532,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Vehicle 0.21, Tick-tock 0.10, Boat, Water vehicle 0.09",Fire,ambiguous,,2026-11-27 14:18:10
+fire_fsd50k_tune_193468,"[fire · clip gốc · fsd50k · tune] model nghe thấy: Fire 0.73, Eruption 0.35, Boiling 0.25",Fire,correct_label,,2026-11-27 14:18:16
+fire_esc50_test_2-65747-A-12,"[fire · clip gốc · esc50 · test] model nghe thấy: Purr 0.32, Animal 0.27, Fire 0.13",crackling_fire,ambiguous,,2026-11-27 14:18:23
+fire_fsd50k_test_363137,"[fire · clip gốc · fsd50k · test] model nghe thấy: Tearing 0.12, Inside, small room 0.12, Chewing, mastication 0.11",Fire,ambiguous,,2026-11-27 14:18:31
+fire_esc50_test_4-181563-A-12,"[fire · clip gốc · esc50 · test] model nghe thấy: Rain 0.07, Vehicle 0.07, Raindrop 0.07",crackling_fire,ambiguous,,2026-11-27 14:18:35
+fire_fsd50k_test_325179,"[fire · clip gốc · fsd50k · test] model nghe thấy: Vehicle 0.37, Rumble 0.31, Car 0.16",Fire,ambiguous,,2026-11-27 14:18:40
+fire_esc50_test_3-145774-A-12,"[fire · clip gốc · esc50 · test] model nghe thấy: Chewing, mastication 0.38, Biting 0.15, Inside, small room 0.12",crackling_fire,ambiguous,,2026-11-27 14:18:45
+fire_fsd50k_test_415155,"[fire · clip gốc · fsd50k · test] model nghe thấy: Gunshot, gunfire 0.16, Silence 0.12, Arrow 0.11",Fire,ambiguous,,2026-11-27 14:18:52
+fire_sins_mix_1458,"[fire · nhà SINS · +20 dB (gần)] âm thanh ở 0.5–8.5 s · model: không báo (điểm 0.059, ngưỡng 0.157)",FSD50K.eval_audio/134907.wav,ambiguous,,2026-11-27 14:19:04
+fire_sins_mix_723,"[fire · nhà SINS · +20 dB (gần)] âm thanh ở 0.9–8.9 s · model: không báo (điểm 0.008, ngưỡng 0.157)",FSD50K.eval_audio/415155.wav,ambiguous,,2026-11-27 14:19:16
+fire_sins_mix_698,"[fire · nhà SINS · +20 dB (gần)] âm thanh ở 1.3–9.3 s · model: không báo (điểm 0.123, ngưỡng 0.157)",FSD50K.eval_audio/429967.wav,correct_label,,2026-11-27 14:19:25
+fire_sins_mix_2565,"[fire · nhà SINS · +20 dB (gần)] âm thanh ở 2.0–6.5 s · model: không báo (điểm 0.012, ngưỡng 0.157)",audio/5-189237-A-12.wav,ambiguous,,2026-11-27 14:19:35
+shout_yell_fsd50k_tune_250550,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Baby cry, infant cry 0.62, Whimper 0.44, Speech 0.34",Yell,correct_label,,2026-11-27 14:20:06
+shout_yell_fsd50k_tune_254334,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Speech 0.73, Whoop 0.13, Yell 0.09",Yell,ambiguous,"just a guy saying ""hey""",2026-11-27 14:20:43
+shout_yell_fsd50k_tune_421873,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Speech 0.26, Yell 0.20, Whoop 0.14",Shout,ambiguous,,2026-11-27 14:20:25
+shout_yell_fsd50k_tune_187359,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Speech 0.80, Speech synthesizer 0.09, Narration, monologue 0.07",Yell,wrong_label,,2026-11-27 14:21:19
+shout_yell_fsd50k_tune_33689,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Speech 0.81, Narration, monologue 0.26, Female speech, woman speaking 0.22",Yell,wrong_label,"it is a normal speech, not yelling",2026-11-27 14:21:43
+shout_yell_fsd50k_tune_344028,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Baby cry, infant cry 0.10, Screaming 0.08, Speech 0.07",Yell,correct_label,,2026-11-27 14:21:22
+shout_yell_fsd50k_tune_33649,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Speech 0.78, Narration, monologue 0.21, Female speech, woman speaking 0.09",Yell,wrong_label,"it is a normal speech, not yelling",2026-11-27 14:21:49
+shout_yell_fsd50k_tune_234041,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Speech 0.87, Domestic animals, pets 0.22, Meow 0.21",Yell,wrong_label,"it is a normal speech, not yelling",2026-11-27 14:21:58
+shout_yell_fsd50k_tune_76662,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Speech 0.45, Music 0.15, Narration, monologue 0.10",Shout,ambiguous,"it is shouting , but not a hazard",2026-11-27 14:22:18
+shout_yell_fsd50k_tune_195089,"[shout_yell · clip gốc · fsd50k · tune] model nghe thấy: Speech 0.93, Silence 0.52, Caw 0.21",Yell,wrong_label,speech,2026-11-27 14:22:29
+shout_yell_fsd50k_test_221670,"[shout_yell · clip gốc · fsd50k · test] model nghe thấy: Speech 0.87, Whoop 0.07, Speech synthesizer 0.06",Yell,ambiguous,"it is shouting , but not a hazard",2026-11-27 14:22:45
+shout_yell_fsd50k_test_45603,"[shout_yell · clip gốc · fsd50k · test] model nghe thấy: Sneeze 0.37, Yell 0.27, Whoop 0.25",Yell,unsure,,2026-11-27 14:22:54
+shout_yell_fsd50k_test_123747,"[shout_yell · clip gốc · fsd50k · test] model nghe thấy: Speech 0.82, Speech synthesizer 0.34, Narration, monologue 0.21",Yell,wrong_label,speech,2026-11-27 14:23:06
+shout_yell_fsd50k_test_222672,"[shout_yell · clip gốc · fsd50k · test] model nghe thấy: Yodeling 0.34, Whimper 0.20, Female singing 0.12",Yell,wrong_label,Yodeling,2026-11-27 14:23:19
+shout_yell_fsd50k_test_395828,"[shout_yell · clip gốc · fsd50k · test] model nghe thấy: Speech 0.81, Speech synthesizer 0.24, Narration, monologue 0.06",Yell,wrong_label,Speech,2026-11-27 14:23:24
+shout_yell_fsd50k_test_45605,"[shout_yell · clip gốc · fsd50k · test] model nghe thấy: Speech 0.22, Sneeze 0.14, Whoop 0.09",Yell,wrong_label,Sneeze,2026-11-27 14:23:30
+shout_yell_sins_mix_1338,"[shout_yell · nhà SINS · +20 dB (gần)] âm thanh ở 5.5–6.3 s · model: không báo (điểm 0.002, ngưỡng 0.011)",FSD50K.eval_audio/428668.wav,wrong_label,speech,2026-11-27 14:23:45
+shout_yell_sins_mix_1343,"[shout_yell · nhà SINS · +20 dB (gần)] âm thanh ở 2.0–3.7 s · model: không báo (điểm 0.001, ngưỡng 0.011)",FSD50K.eval_audio/353104.wav,correct_label,"someone shouting ""oh my god"", but they doesn't sound to be in distress",2026-11-27 14:24:13
+shout_yell_sins_mix_1273,"[shout_yell · nhà SINS · +20 dB (gần)] âm thanh ở 0.7–6.2 s · model: không báo (điểm 0.000, ngưỡng 0.011)",FSD50K.eval_audio/353138.wav,wrong_label,speech,2026-11-27 14:24:26
+shout_yell_sins_mix_1328,"[shout_yell · nhà SINS · +20 dB (gần)] âm thanh ở 1.8–2.3 s · model: không báo (điểm 0.000, ngưỡng 0.011)",FSD50K.eval_audio/45603.wav,ambiguous,,2026-11-27 14:24:37
