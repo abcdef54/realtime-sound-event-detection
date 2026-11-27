@@ -1,7 +1,9 @@
 # Branch-A hazard detectors
 
-Every model has a name, after owl genera (owls hunt by ear). Older numbered files keep their file names and carry
-the name in their `codename` field.
+Every model has a name. **Branch A (labelled hazards, this folder): owl genera** (owls hunt by ear). **Branch B
+(unlabelled anomaly heads): bat genera** (bats sense what they cannot see), e.g. Plecotus, Myotis, Nyctalus,
+Pipistrellus, Rhinolophus, Kerivoula; the fused system will get its own name. Older numbered files keep their file
+names and carry the name in their `codename` field.
 
 | name | file | what it is | SINS home, 24 h calibration: near / mid / false alarms in 13.6 h | unseen ASC: near |
 |---|---|---|---|---|
