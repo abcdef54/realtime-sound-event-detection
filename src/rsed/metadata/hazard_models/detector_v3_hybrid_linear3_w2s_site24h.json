@@ -1,4 +1,5 @@
 {
+ "codename": "Tyto",
  "name": "detector_v3_hybrid_linear3",
  "head": {
   "file": "src/rsed/metadata/hazard_models/linear_head_audioset_logits_w2s.npz",

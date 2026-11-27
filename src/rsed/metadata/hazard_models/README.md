@@ -1,22 +1,25 @@
-# Branch-A hazard detectors (beyond the AudioSet-only baselines)
+# Branch-A hazard detectors
 
-**Current detector: `detector_v3_hybrid_linear3_w2s_site24h.json`** (2026-11-27). Same as baseline v2
-(`../hazard_baselines/baseline_v2_mn04_fp32_w2s_site24h.json`: MN04 fp32, 2 s windows, N-shots, thresholds re-chosen
-after 24 h at the site, 0.5 false alarms/h budget) except that **glass break, scream and fire** are scored by a
-supervised linear head on the 527 AudioSet logits (`linear_head_audioset_logits_w2s.npz`, 9 outputs, about 4.7k
-parameters, trained on CochlScene Train only). The other hazards keep the max of their AudioSet classes, where the
-AudioSet head was already good. The three hazards were picked because baseline v2 was known to be weak on them
-(SINS / ASC validation), before the head existed.
+Every model has a name, after owl genera (owls hunt by ear). Older numbered files keep their file names and carry
+the name in their `codename` field.
 
-| | near (+20/+30 dB) | mid (+6/+10 dB) | very far (0 dB) | false alarms |
+| name | file | what it is | SINS home, 24 h calibration: near / mid / false alarms in 13.6 h | unseen ASC: near |
 |---|---|---|---|---|
-| SINS home, 24 h site calibration | 69.3 % (v2: 58.8 %) | 31.2 % (25.1 %) | 14.4 % (13.6 %) | 2 in 13.6 h (v2: 1) |
-| unseen site (ASC, full band) | 82.6 % (v2: 75.1 %) | 57.3 % (44.6 %) | 37.6 % (28.8 %) | 2 in 3.25 h (v2: 1) |
+| **Strix** (current) | `strix_mn04_fp32_w2s_site24h.json` + `strix_head_blocks_logits_w2s.npz` | Scops + a linear head on the backbone `blocks` embedding (192-d) and the 527 AudioSet logits, used for glass break, scream and fire; 6,480 parameters | **74.8 %** / 38.1 % / 2 | 84.5 % |
+| Tyto | `detector_v3_hybrid_linear3_w2s_site24h.json` + `linear_head_audioset_logits_w2s.npz` | Scops + a linear head on the AudioSet logits for the same three hazards; 4,752 parameters | 69.3 % / 31.2 % / 2 | 82.6 % |
+| Scops | `../hazard_baselines/baseline_v2_mn04_fp32_w2s_site24h.json` | the baseline: max of each hazard's AudioSet classes | 58.8 % / 25.1 % / 1 | 75.1 % |
+| Bubo | — | reserved for a larger model | | |
 
-CochlScene (thresholds calibrated on Val, tested on Test): research/benchmark_results/labelled_hazards/
-logit_head_v5_fp32.md. CochlScene Test has been looked at several times during the 2026-11-27 work, so it is no
-longer an untouched final test; a fresh dataset is needed for that.
+Common to all: MN04 fp32 (no 2 s int8 export yet), 2 s windows, N-shots, thresholds re-chosen after the first 24 h
+at the site, 0.5 false alarms per hour system budget; hazards scored: explosion, glass break, scream, alarm, baby
+cry, siren, fireworks, dog bark; fire is a bonus; gunshot and shout/yell are disabled. Near = +20/+30 dB, mid =
++6/+10 dB (perceived loudness over the background).
 
-Reproduce: `scripts/logit_head_experiment.py` (trains the head; it is deterministic up to GPU nondeterminism) then
-`scripts/freeze_site_baseline.py --head ... --head-for glass_break scream fire --name detector_v3_hybrid_linear3`.
-fp32 only: no 2 s int8 export exists yet.
+Heads are trained on CochlScene Train only (`scripts/embedding_head_experiment.py` for Strix,
+`scripts/logit_head_experiment.py` for Tyto). Strix was the best of ten head variants compared on the same
+validation sets (research/benchmark_results/labelled_hazards/embedding_heads_v6_fp32.md), so its numbers are
+optimistic; CochlScene Test has been looked at several times. A fresh dataset is needed to confirm it.
+
+Reproduce Strix: `scripts/freeze_site_baseline.py --cache-dir cache/v6 --head strix_head_blocks_logits_w2s.npz
+--head-for glass_break scream fire --codename Strix --name strix_mn04_fp32_w2s_site24h` on caches extracted with
+`rsed hazards extract --embeddings`.

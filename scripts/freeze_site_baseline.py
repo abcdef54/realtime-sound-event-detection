@@ -65,6 +65,7 @@ def main():
     ap.add_argument("--head", default=None, help="LinearHead .npz on the AudioSet logits (hybrid detector)")
     ap.add_argument("--head-for", nargs="*", default=[], help="hazards scored by the head; the others keep AudioSet classes")
     ap.add_argument("--name", default=None)
+    ap.add_argument("--codename", default=None, help="the model's name (owl genera: Scops, Tyto, Strix, Bubo...)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     w, cd, tg = args.window, args.cache_dir, args.tagger
@@ -102,10 +103,12 @@ def main():
     cls_name = lambda c: {"index": int(c), "name": names[c]} if c < 527 else {"head_output": head.keys[c - 527]}  # noqa: E731
     bonus_res = apply_detectors(at_site, xm, xs, all_scored)["per_hazard"]
     cfg = {
+        "codename": args.codename,
         "name": args.name or f"baseline_v2_{tg}_w{w:g}s_site{args.site_hours:g}h",
-        "head": None if not head else {"file": args.head, "used_for": args.head_for, "inputs": "527 AudioSet logits",
-                                       "outputs": head.keys, "trained_on": "CochlScene Train only (scripts/"
-                                       "logit_head_experiment.py)", "training_report": head.meta},
+        "head": None if not head else {"file": args.head, "used_for": args.head_for, "inputs": head.feature,
+                                       "parameters": head.n_params,
+                                       "outputs": head.keys, "trained_on": "CochlScene Train only (scripts/logit_head_experiment.py or "
+                                       "scripts/embedding_head_experiment.py)", "training_report": head.meta},
         "model": tg, "precision": "fp32 (PyTorch)" if not tg.endswith("-int8") else "int8 (LiteRT)",
         "model_note": "fp32: no 2 s int8 export exists yet; earlier int8 exports cost about 2-3 recall points",
         "window_seconds": w, "hop_seconds": w / 2, "decision": "n-shots (k-of-n rule chosen per hazard on tune)",
@@ -141,7 +144,8 @@ def main():
         "validation_note": "home: one home (SINS), 13.6 h of test audio; unseen: ASC eval, 3.25 h. The method (window, rule, levels) was chosen on "
                            "these results, so they are validation, not a final test (CochlScene Test is held out).",
         "reproduce": "scripts/freeze_site_baseline.py on caches from `rsed hazards extract --taggers mn04 --backends "
-                     "fp32 --cache-dir cache/v5` (asc_8k tune, sins_8k test, sins_8k first 24 h stream)",
+                     f"fp32 --cache-dir {cd}` (asc_8k tune, sins_8k test, sins_8k first 24 h stream; add --embeddings "
+                     "for heads on blocks / clf1)",
     }
     Path(args.out).write_text(json.dumps(cfg, indent=1, ensure_ascii=False, default=float))
     s = cfg["validation"]["home_sins_site_calibrated"]
