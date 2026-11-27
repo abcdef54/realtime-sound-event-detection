@@ -46,6 +46,8 @@ NAMES = {  # display names (Vietnamese) for known option keys; unknown keys are 
     "too_quiet": "Quá nhỏ so với thực tế",
     "realistic": "Mức to hợp lý",
     "too_loud": "Quá to so với thực tế",
+    "should_alert": "Nghe rõ: hệ thống NÊN báo động",
+    "miss_ok": "Quá nhỏ / mơ hồ: bỏ sót cũng chấp nhận được",
 }
 
 PAGE = r"""<!doctype html>
