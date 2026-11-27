@@ -163,3 +163,23 @@ def test_loudness_of_a_steady_tone_matches_bs1770():
     burst[SR:SR + SR // 5] = y[:SR // 5]
     assert abs(event_loudness(burst) - ref) < 4.5  # 0.2 s inside a 0.4 s block: about -3 dB
     assert background_loudness(np.zeros(SR, np.float32)) == -70.0
+
+
+def test_unscored_hazard_counts_false_alarms_but_not_recall():
+    from rsed.hazard_eval import apply_detectors
+    from rsed.hazards import by_key
+    fire, scream = by_key()["fire"], by_key()["scream"]
+    assert not fire.recall_scored
+    lg = np.full((6, 527), -10.0, np.float16)
+    lg[0, 14] = lg[4, 298] = 5.0  # scream event detected; fire fires on the stream
+    mix_rows = [MixRow("s", "test", "asc", "", "b", "b", 0.0, "home", "scream", ebr=6.0),
+                MixRow("f", "test", "asc", "", "b", "b", 0.0, "home", "fire", ebr=6.0)]
+    mix = HazardWindows(lg[:4], np.array([0, 0, 1, 1]), np.array([0.0, 1.0, 0.0, 1.0], np.float32),
+                        np.array([0.0, 0.0]), np.array([2.0, 2.0]), mix_rows, {"window_seconds": 1.0, "hop_seconds": 1.0})
+    st = HazardWindows(lg[4:], np.array([0, 0]), np.array([0.0, 1.0], np.float32), np.array([np.nan]), np.array([np.nan]),
+                       [MixRow("bg", "test", "asc", "", "b", "b", -1.0, "home")], {"window_seconds": 1.0, "hop_seconds": 1.0})
+    dets = {h.key: {"classes": list(h.indices), "threshold": 0.5, "rule": [1, 1]} for h in (fire, scream)}
+    r = apply_detectors(dets, mix, st, (fire, scream))
+    assert r["recall_micro"] == 1.0  # only the scream event is scored
+    assert r["per_hazard"]["fire"]["fa_episodes"] == 1 and r["fa_episodes"] == 1
+    assert r["per_hazard"]["fire"]["recall"] != r["per_hazard"]["fire"]["recall"]  # NaN: not scored

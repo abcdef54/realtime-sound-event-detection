@@ -196,7 +196,8 @@ def evaluate_condition(tune_mix, tune_stream, test_mix, test_stream, budgets=BUD
                        hazards: tuple[Hazard, ...] | None = None, shots: str = "one-shot") -> dict:
     hazards = enabled_hazards(HAZARDS) if hazards is None else hazards
     keys = [h.key for h in hazards]
-    tune_mix, test_mix = keep_hazards(tune_mix, keys), keep_hazards(test_mix, keys)
+    tune_mix = keep_hazards(tune_mix, keys)
+    test_mix = keep_hazards(test_mix, [h.key for h in hazards if h.recall_scored])  # unscored: false alarms only
     test_hours = stream_hours(test_stream)
     scenes = np.array([r.scene for r in test_stream.rows])
     out = {"tune_hours": float(stream_hours(tune_stream).sum()), "test_hours": float(test_hours.sum()),
@@ -418,7 +419,7 @@ def freeze_baseline(tagger: str, condition: str, window: float, budget: float, s
 def apply_detectors(dets: dict[str, dict], test_mix: HazardWindows, test_stream: HazardWindows,
                     hazards: tuple[Hazard, ...]) -> dict:
     """System metrics of fixed detectors ({hazard: classes/threshold/rule}) on a test split."""
-    test_mix = keep_hazards(test_mix, [h.key for h in hazards])
+    test_mix = keep_hazards(test_mix, [h.key for h in hazards if h.recall_scored])  # unscored: false alarms only
     hours = float(stream_hours(test_stream).sum())
     sys_alert = np.zeros(len(test_stream.row), bool)
     own = np.zeros(len(test_mix.rows), bool)

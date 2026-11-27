@@ -42,6 +42,9 @@ class Hazard:
     # required: lower levels are reported for reference only ("very far": missing them is acceptable)
     ebrs: tuple[float, ...] = (0.0, 6.0, 10.0, 20.0, 30.0)
     alert_min_ebr: float = 6.0
+    # False: the detector runs (its false alarms count) but its recall is not scored, because the test examples
+    # are not trustworthy (e.g. fire: most clips are ambiguous by ear)
+    recall_scored: bool = True
     note: str = ""
 
     @property
@@ -103,10 +106,17 @@ HAZARDS: tuple[Hazard, ...] = (
            note="AOB 'alarm_siren' mixes sirens with car horns, so it is not used"),
     Hazard("shout_yell", "Shout / yell", 2, ((8, "Shout"), (11, "Yell")),
            audioset_optional=((13, "Children shouting"),),
-           fsd50k=("Shout", "Yell"), fsd50k_exclude=("Singing",)),
+           fsd50k=("Shout", "Yell"), fsd50k_exclude=("Singing",), enabled=False,
+           note="disabled on 2026-11-27: 12 of 20 reviewed clips were ordinary speech, yodeling or a sneeze (the "
+                "AudioSet head correctly hears Speech), and real shouting was 'not a hazard'; calls for help are "
+                "covered by scream (metadata/fire_shout_review.csv)"),
     Hazard("fire", "Fire", 2, ((298, "Fire"), (299, "Crackle")),
            fsd50k=("Fire",), esc50=("crackling_fire",),
-           note="fireplaces and frying are ordinary; easily confused with rain"),
+           recall_scored=False,
+           note="fireplaces and frying are ordinary; easily confused with rain. Recall not scored (2026-11-27): 17 of "
+                "20 reviewed fire clips were ambiguous by ear and the AudioSet head heard vehicle / rumble in them; "
+                "the one clearly real room fire scored Fire 0.73. The detector stays on (its false alarms count) "
+                "until real fire recordings are available"),
     Hazard("fireworks", "Fireworks", 2, ((432, "Fireworks"), (433, "Firecracker")),
            fsd50k=("Fireworks",), fsd50k_exclude=("Gunshot_and_gunfire",), esc50=("fireworks",), kind="impulsive",
            note="kept separate from explosion/gunshot: fireworks are common in Viet Nam (Tet, festivals)"),

@@ -18,6 +18,20 @@ from rsed.hazard_mix import HazardWindows
 from rsed.hazards import enabled_hazards
 
 LEVELS = ("+0", "+6", "+10", "+20", "+30")
+BANDS = {"near (+20/+30 dB)": ("+20", "+30"), "mid (+6/+10 dB)": ("+6", "+10", "+12"), "very far (0 dB)": ("+0",)}
+
+
+def band(per_hazard: dict, levels) -> float:
+    """Recall over the given levels, every scored event weighted once per level."""
+    from rsed.hazards import by_key
+    num = den = 0.0
+    for k, v in per_hazard.items():
+        req = [e for e in v["recall_by_ebr"] if float(e) >= by_key()[k].alert_min_ebr]
+        n = v["n_required"] / len(req) if req else 0.0
+        for e in levels:
+            if e in v["recall_by_ebr"] and n:
+                num, den = num + v["recall_by_ebr"][e] * n, den + n
+    return num / den if den else float("nan")
 
 
 def pct(x):
@@ -47,11 +61,19 @@ def main():
     T = ["# Window length and one-shot / N-shots for a site-calibrated install (MN04 fp32)", "",
          __doc__.split("\n\n", 2)[2].strip(), "",
          "Cells: **recall where an alert is required / false alarms per hour (count in 13.6 h)**. "
-         "N-shots: each hazard's k-of-n rule is chosen on tune (one-shot stays when a longer rule does not help).", "",
-         "## 1. Site thresholds (24 h), per budget", "",
-         "| window | rule | budget 3/h | budget 1/h | budget 0.5/h | higher of generic and site, 1/h |",
-         "|---|---|---|---|---|---|"]
+         "N-shots: each hazard's k-of-n rule is chosen on tune (one-shot stays when a longer rule does not help).", ""]
     cell = lambda s: f"**{s['recall_required']:.1%}** / {s['fa_per_hour']:.2f} ({s['fa_episodes']})"  # noqa: E731
+    T += ["## 0. By loudness band (site thresholds, 24 h)", "",
+          "| window | rule | budget | " + " | ".join(BANDS) + " | FA per hour (count) |", "|---|---|---|" + "---|" * (len(BANDS) + 1)]
+    for w in args.windows:
+        for shots in ("one-shot", "n-shots"):
+            for b in ("1", "0.5"):
+                s = res[f"w{w:g}/{shots}"]["budgets"][b]["site 24h"]
+                T.append(f"| {w:g} s | {shots} | {b}/h | " + " | ".join(pct(band(s["per_hazard"], lv)) for lv in BANDS.values())
+                         + f" | {s['fa_per_hour']:.2f} ({s['fa_episodes']}) |")
+    T += ["", "## 1. Site thresholds (24 h), per budget: recall where an alert is required", "",
+          "| window | rule | budget 3/h | budget 1/h | budget 0.5/h | higher of generic and site, 1/h |",
+          "|---|---|---|---|---|---|"]
     for w in args.windows:
         for shots in ("one-shot", "n-shots"):
             b = res[f"w{w:g}/{shots}"]["budgets"]
@@ -62,13 +84,14 @@ def main():
     for w in args.windows:
         s = res[f"w{w:g}/n-shots"]["budgets"]["1"]["site 24h"]
         T.append(f"| {w:g} s | " + " | ".join(pct(s["recall_by_ebr"].get(e, float("nan"))) for e in LEVELS) + " |")
-    T += ["", "## 3. Per hazard, site thresholds at 1/h, N-shots: recall / false alarms", "",
+    T += ["", "## 3. Per hazard, site thresholds at 1/h, N-shots: near recall / false alarms", "",
+          "Recall over the near levels (+20/+30 dB); fire: detector on, recall not scored (ambiguous test clips).", "",
           "| hazard | " + " | ".join(f"{w:g} s" for w in args.windows) + " |", "|---|" + "---|" * len(args.windows)]
     for hz in enabled_hazards():
         cells = []
         for w in args.windows:
             p = res[f"w{w:g}/n-shots"]["budgets"]["1"]["site 24h"]["per_hazard"][hz.key]
-            cells.append(f"{pct(p['recall_required'])} / {p['fa_episodes']}")
+            cells.append(f"{pct(band({hz.key: p}, BANDS['near (+20/+30 dB)']))} / {p['fa_episodes']}")
         T.append(f"| {hz.key} | " + " | ".join(cells) + " |")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

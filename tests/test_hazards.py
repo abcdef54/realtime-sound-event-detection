@@ -13,6 +13,8 @@ def test_config_is_valid_and_covers_agreed_hazards():
     keys = {h.key for h in HAZARDS}
     assert {"gunshot", "explosion", "glass_break", "scream", "alarm", "baby_cry"} <= keys
     assert "gunshot" not in {h.key for h in enabled_hazards()}  # disabled for Viet Nam (2026-11-27)
+    assert "shout_yell" not in {h.key for h in enabled_hazards()}  # mostly mislabelled speech (2026-11-27)
+    assert [h.key for h in enabled_hazards() if not h.recall_scored] == ["fire"]  # detector on, recall unscored
 
 
 def test_absorbed_keys_map_to_the_new_hazard():

@@ -22,8 +22,10 @@ Results: `research/benchmark_results/labelled_hazards/site_calibration_24h_int8_
 **Hazard list changed after v1.1 (2026-11-27):** gunshot is disabled (the system targets Viet Nam, and in a home
 the gunshot classes fire on kitchen impacts); explosion keeps its own classes. Merging gunshot into explosion was
 tried the same day and dropped: it made explosion use the gunshot classes. The files above were frozen with
-gunshot enabled (11 hazards) and keep their own classes and thresholds. Current results:
-`research/benchmark_results/labelled_hazards/v3_levels_report.md`.
+gunshot enabled (11 hazards) and keep their own classes and thresholds. Later the same day shout/yell was disabled
+(mostly mislabelled speech) and fire kept on with its recall unscored (ambiguous test clips). Current results:
+`research/benchmark_results/labelled_hazards/site_windows_v5_fp32_9hz.md` (site-calibrated, by window) and
+`report_v5_fp32.md`.
 
 **Invalid SINS recall in these files (found 2026-11-27, fixed in commit f87bea7):** SINS audio carries a +0.52 DC
 offset that the mixer counted as background level, so every SINS mixture had its event 37-50 dB above the real
