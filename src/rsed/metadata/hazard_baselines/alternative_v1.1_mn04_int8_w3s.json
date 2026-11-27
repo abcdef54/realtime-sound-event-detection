@@ -344,5 +344,180 @@
  "replaces": "alternative_v1_mn04_int8_w3s.json",
  "calibration": "int8 calibrated on 400 neutral windows (CochlScene Train + FSD50K dev events; no evaluation data): python -m rsed.export --calib-source neutral --calib-windows 400 --out-dir exports/calib_neutral",
  "reproduce": "rsed hazards freeze --tagger mn04-int8 --window-seconds 3 --budget 3 --shots n-shots --cache-dir cache/calib_neutral (after rsed hazards extract --backends int8 --export-dir exports/calib_neutral --cache-dir cache/calib_neutral)",
- "validation_note": "validation.asc_full uses exactly the thresholds in this file (tuned on TUT ASC 2016 dev, scored on ASC eval = unseen sites). validation.sins_8k comes from a separate tuning on the SINS tune days of the same home (site-calibrated, 8 kHz), NOT from these thresholds. The ASC/SINS validation sets were also used to choose the method (window, shots). Old vs new int8: research/benchmark_results/labelled_hazards/int8_recalibration.md"
+ "validation_note": "validation.asc_full uses exactly the thresholds in this file (tuned on TUT ASC 2016 dev, scored on ASC eval = unseen sites). validation.sins_8k comes from a separate tuning on the SINS tune days of the same home (site-calibrated, 8 kHz), NOT from these thresholds. The ASC/SINS validation sets were also used to choose the method (window, shots). Old vs new int8: research/benchmark_results/labelled_hazards/int8_recalibration.md",
+ "site_calibration_24h": {
+  "what": "same classes and k-of-n rules; thresholds re-chosen on the first 24 contiguous hours at the install site (SINS home, 8 kHz), scored on the SINS test days (13.6 h). global = thresholds from ASC dev 8 kHz; max = higher of global and site.",
+  "report": "research/benchmark_results/labelled_hazards/site_calibration_24h_int8_recalibrated.md",
+  "reproduce": "python scripts/site_calibration_24h.py",
+  "results": {
+   "3/h": {
+    "global": {
+     "recall_micro": 0.694006309148265,
+     "fa_per_hour": 1.6935333681808558,
+     "fa_episodes": 23,
+     "per_hazard_recall": {
+      "gunshot": 0.5637860082304527,
+      "explosion": 0.5555555555555556,
+      "glass_break": 0.8494623655913979,
+      "scream": 0.9377289377289377,
+      "alarm": 0.47058823529411764,
+      "baby_cry": 0.7666666666666667,
+      "siren": 0.8581560283687943,
+      "shout_yell": 0.2608695652173913,
+      "fire": 0.023529411764705882,
+      "fireworks": 0.8761904761904762,
+      "dog_bark": 0.9670781893004116
+     }
+    },
+    "site 24h": {
+     "recall_micro": 0.7392218717139852,
+     "fa_per_hour": 2.7243797662039855,
+     "fa_episodes": 37,
+     "per_hazard_recall": {
+      "gunshot": 0.345679012345679,
+      "explosion": 1.0,
+      "glass_break": 0.8279569892473119,
+      "scream": 0.8424908424908425,
+      "alarm": 0.9607843137254902,
+      "baby_cry": 0.9166666666666666,
+      "siren": 0.9716312056737588,
+      "shout_yell": 0.15942028985507245,
+      "fire": 0.39215686274509803,
+      "fireworks": 0.9571428571428572,
+      "dog_bark": 0.9670781893004116
+     }
+    },
+    "max 24h": {
+     "recall_micro": 0.6456361724500526,
+     "fa_per_hour": 0.7363188557308069,
+     "fa_episodes": 10,
+     "per_hazard_recall": {
+      "gunshot": 0.345679012345679,
+      "explosion": 0.5555555555555556,
+      "glass_break": 0.8279569892473119,
+      "scream": 0.8424908424908425,
+      "alarm": 0.47058823529411764,
+      "baby_cry": 0.7666666666666667,
+      "siren": 0.8581560283687943,
+      "shout_yell": 0.15942028985507245,
+      "fire": 0.023529411764705882,
+      "fireworks": 0.8761904761904762,
+      "dog_bark": 0.9670781893004116
+     }
+    }
+   },
+   "1/h": {
+    "global": {
+     "recall_micro": 0.5899053627760252,
+     "fa_per_hour": 1.178110169169291,
+     "fa_episodes": 16,
+     "per_hazard_recall": {
+      "gunshot": 0.46502057613168724,
+      "explosion": 0.4444444444444444,
+      "glass_break": 0.8351254480286738,
+      "scream": 0.7802197802197802,
+      "alarm": 0.39215686274509803,
+      "baby_cry": 0.3,
+      "siren": 0.851063829787234,
+      "shout_yell": 0.2318840579710145,
+      "fire": 0.023529411764705882,
+      "fireworks": 0.819047619047619,
+      "dog_bark": 0.7613168724279835
+     }
+    },
+    "site 24h": {
+     "recall_micro": 0.6377497371188223,
+     "fa_per_hour": 0.957214512450049,
+     "fa_episodes": 13,
+     "per_hazard_recall": {
+      "gunshot": 0.20987654320987653,
+      "explosion": 1.0,
+      "glass_break": 0.6379928315412187,
+      "scream": 0.7032967032967034,
+      "alarm": 0.8627450980392157,
+      "baby_cry": 0.8916666666666667,
+      "siren": 0.950354609929078,
+      "shout_yell": 0.13043478260869565,
+      "fire": 0.3254901960784314,
+      "fireworks": 0.9095238095238095,
+      "dog_bark": 0.8477366255144033
+     }
+    },
+    "max 24h": {
+     "recall_micro": 0.5136698212407992,
+     "fa_per_hour": 0.29452754229232275,
+     "fa_episodes": 4,
+     "per_hazard_recall": {
+      "gunshot": 0.20987654320987653,
+      "explosion": 0.4444444444444444,
+      "glass_break": 0.6379928315412187,
+      "scream": 0.7032967032967034,
+      "alarm": 0.39215686274509803,
+      "baby_cry": 0.3,
+      "siren": 0.851063829787234,
+      "shout_yell": 0.13043478260869565,
+      "fire": 0.023529411764705882,
+      "fireworks": 0.819047619047619,
+      "dog_bark": 0.7613168724279835
+     }
+    }
+   },
+   "0.5/h": {
+    "global": {
+     "recall_micro": 0.5899053627760252,
+     "fa_per_hour": 1.178110169169291,
+     "fa_episodes": 16,
+     "per_hazard_recall": {
+      "gunshot": 0.46502057613168724,
+      "explosion": 0.4444444444444444,
+      "glass_break": 0.8351254480286738,
+      "scream": 0.7802197802197802,
+      "alarm": 0.39215686274509803,
+      "baby_cry": 0.3,
+      "siren": 0.851063829787234,
+      "shout_yell": 0.2318840579710145,
+      "fire": 0.023529411764705882,
+      "fireworks": 0.819047619047619,
+      "dog_bark": 0.7613168724279835
+     }
+    },
+    "site 24h": {
+     "recall_micro": 0.594111461619348,
+     "fa_per_hour": 0.36815942786540345,
+     "fa_episodes": 5,
+     "per_hazard_recall": {
+      "gunshot": 0.0823045267489712,
+      "explosion": 1.0,
+      "glass_break": 0.5949820788530465,
+      "scream": 0.6813186813186813,
+      "alarm": 0.6862745098039216,
+      "baby_cry": 0.8916666666666667,
+      "siren": 0.7872340425531915,
+      "shout_yell": 0.13043478260869565,
+      "fire": 0.3254901960784314,
+      "fireworks": 0.9,
+      "dog_bark": 0.8477366255144033
+     }
+    },
+    "max 24h": {
+     "recall_micro": 0.4831756046267087,
+     "fa_per_hour": 0.29452754229232275,
+     "fa_episodes": 4,
+     "per_hazard_recall": {
+      "gunshot": 0.0823045267489712,
+      "explosion": 0.4444444444444444,
+      "glass_break": 0.5949820788530465,
+      "scream": 0.6813186813186813,
+      "alarm": 0.39215686274509803,
+      "baby_cry": 0.3,
+      "siren": 0.7872340425531915,
+      "shout_yell": 0.13043478260869565,
+      "fire": 0.023529411764705882,
+      "fireworks": 0.819047619047619,
+      "dog_bark": 0.7613168724279835
+     }
+    }
+   }
+  }
+ }
 }
