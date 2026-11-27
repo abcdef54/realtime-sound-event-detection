@@ -1,6 +1,6 @@
-"""Branch-A results report (MN04 int8, neutral calibration), written to be read without the code.
+"""Branch-A results report, written to be read without the code.
 
-    .venv/bin/python scripts/hazard_report.py --windows 5 3 --cache-dir cache/v4
+    .venv/bin/python scripts/hazard_report.py --windows 5 3 --cache-dir cache/v5 --tagger mn04
 
 Main number = recall at the levels where an alert is required (Hazard.alert_min_ebr: from +6 dB, baby cry from
 0 dB; decided by ear, metadata/far_near_ladder_review.csv). Lower levels are reported per level for reference.
@@ -15,8 +15,8 @@ from rsed.hazard_eval import evaluate_condition, load_condition, site_calibratio
 from rsed.hazard_mix import HazardWindows
 from rsed.hazards import enabled_hazards
 
-TAG = "mn04-int8"
 LEVELS = ("+0", "+6", "+10", "+12", "+20", "+30")
+LEVEL_HEAD = {"+12": "+12 dB (scream only)"}
 INTRO = """\
 ## How to read this report
 **Where the device is installed** (two situations):
@@ -41,11 +41,12 @@ def pct(x):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--windows", nargs="+", type=float, default=[5.0, 3.0])
-    ap.add_argument("--cache-dir", default="cache/v4")
+    ap.add_argument("--cache-dir", default="cache/v5")
+    ap.add_argument("--tagger", default="mn04", help="mn04 = PyTorch fp32 (GPU); mn04-int8 = the exported int8 model")
     ap.add_argument("--out", default="research/benchmark_results/labelled_hazards/report_v4.md")
     ap.add_argument("--json", default="results/hazards/report_v4.json")
     args = ap.parse_args()
-    cd = args.cache_dir
+    cd, TAG = args.cache_dir, args.tagger
     res: dict = {}
     for w in args.windows:
         res[f"w{w:g}/unseen"] = evaluate_condition(*load_condition(cd, TAG, "asc_full", w, w / 2),
@@ -67,7 +68,8 @@ def main():
                 ("home, higher of generic and site thresholds, 1/h", H["1"]["max 24h"]),
                 ("home, no calibration (generic 8 kHz thresholds), 1/h", H["1"]["global"])]
 
-    T = ["# Branch A: labelled hazards from the AudioSet head (MN04 int8)", "", INTRO]
+    model = "MN04 int8 (neutral calibration)" if TAG.endswith("-int8") else "MN04 fp32 (PyTorch)"
+    T = ["# Branch A: labelled hazards from the AudioSet head (" + model + ")", "", INTRO]
     T += ["## 1. Main results", "", "| situation | " + " | ".join(f"{w:g} s: recall / FA per hour (count)"
                                                                      for w in args.windows) + " |",
           "|---|" + "---|" * len(args.windows)]
@@ -77,18 +79,21 @@ def main():
                                            for s in cells) + " |")
     for w in args.windows:
         T += ["", f"## 2. Recall per level, {w:g} s windows", "",
-              "| situation | " + " | ".join(f"{e} dB" for e in LEVELS) + " |", "|---|" + "---|" * len(LEVELS)]
+              "| situation | " + " | ".join(LEVEL_HEAD.get(e, f"{e} dB") for e in LEVELS) + " |",
+              "|---|" + "---|" * len(LEVELS)]
         for lab, s in points(w)[:4]:
             T.append(f"| {lab} | " + " | ".join(pct(s["recall_by_ebr"].get(e, float("nan"))) for e in LEVELS) + " |")
     for w in args.windows:
         g = res[f"w{w:g}/unseen"]["budgets"]["3"]["per_hazard"]
         hh = res[f"w{w:g}/home"]["budgets"]["1"]["site 24h"]["per_hazard"]
         T += ["", f"## 3. Per hazard, {w:g} s windows (unseen site at 3/h, home with 24 h calibration at 1/h)", "",
-              "| hazard | alert from | unseen: recall | unseen: delay | unseen: FA | home: recall | home: FA |"
-              " home per level (" + ", ".join(LEVELS) + " dB) |", "|---|---|---|---|---|---|---|---|"]
+              "Main recall over the levels from 'alert from'; then home recall per level (— = level not used for "
+              "that hazard).", "",
+              "| hazard | alert from | unseen: recall | unseen: delay | unseen: FA | home: recall | home: FA | "
+              + " | ".join(f"home {e} dB" for e in LEVELS) + " |", "|---|---|---|---|---|---|---|" + "---|" * len(LEVELS)]
         for hz in enabled_hazards():
             a, b = g[hz.key], hh[hz.key]
-            lv = " / ".join(pct(b["recall_by_ebr"].get(e, float("nan"))) for e in LEVELS if e in b["recall_by_ebr"])
+            lv = " | ".join(pct(b["recall_by_ebr"].get(e, float("nan"))) for e in LEVELS)
             T.append(f"| {hz.key} | {hz.alert_min_ebr:+g} dB | {pct(a['recall_required'])} | {a['median_delay_s']:.1f} s"
                      f" | {a['fa_episodes']} | {pct(b['recall_required'])} | {b['fa_episodes']} | {lv} |")
     out = Path(args.out)
