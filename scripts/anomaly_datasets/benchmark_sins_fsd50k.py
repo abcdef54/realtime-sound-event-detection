@@ -160,9 +160,10 @@ def metrics(rows: list[Outcome]) -> dict:
             "recall_within_1s": sum(delay <= 1 for delay in delays) / len(rows)}
 
 
-def infer_scores(wave: np.ndarray, model, normalizer, detector, batch_size: int) -> np.ndarray:
+def infer_scores(wave: np.ndarray, model, normalizer, detector, batch_size: int,
+                 window_us: int = WINDOW_US, hop_us: int = HOP_US) -> np.ndarray:
     audio = torch.from_numpy(soxr.resample(wave, NATIVE_RATE, MODEL_RATE, quality="HQ"))
-    windows = audio.unfold(0, MODEL_RATE * WINDOW_US // US, MODEL_RATE * HOP_US // US)
+    windows = audio.unfold(0, MODEL_RATE * window_us // US, MODEL_RATE * hop_us // US)
     features = [model(batch)["embedding"][:, model.spec.frontend.n_mels:].cpu().numpy()
                 for batch in windows.split(batch_size)]
     return score_windows(np.concatenate(features), normalizer, detector)
