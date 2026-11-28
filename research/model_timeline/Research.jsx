@@ -5,14 +5,19 @@ import { reportHref, reports, searchText, sourceHref } from "./library";
 
 import { CategoryManager, ReportCategoryPicker } from "./ReportCategories";
 import { reportCategories } from "./report-organization";
+import { useReaderFullscreen } from "./reader-fullscreen";
 const stripTitle = /^#\s+[^\n]+\r?\n(?:\r?\n)*/;
 
 function ReportReader({ report, isSaved, toggleSaved, categoryPicker }) {
   const from = "research/benchmark_results/" + report.id;
+  const { readerRef, expanded, toggleFullscreen } = useReaderFullscreen();
   return (
-    <article className="reader" id="report-reader" aria-labelledby="report-title">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <a className="text-sm lg:hidden" href="#research">Về thư viện</a>
+    <article ref={readerRef} className={expanded ? "reader reader-expanded" : "reader"} id="report-reader" aria-labelledby="report-title">
+      <div className="reader-toolbar">
+        {!expanded && <a className="text-sm lg:hidden" href="#research">Về thư viện</a>}
+        <button type="button" className="save-button" onClick={toggleFullscreen}>
+          {expanded ? "Thoát toàn màn hình" : "Toàn màn hình"}
+        </button>
         <button className="save-button" aria-pressed={isSaved} onClick={toggleSaved}>
           {isSaved ? "Đã lưu báo cáo" : "Lưu báo cáo"}
         </button>

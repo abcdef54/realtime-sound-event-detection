@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { listDocuments, saveDocuments } from "./document-store";
+import { useReaderFullscreen } from "./reader-fullscreen";
 
 const repoFiles = import.meta.glob("../reports/**/*.{pdf,doc,docx}", {
   eager: true, query: "?url&no-inline", import: "default",
@@ -16,6 +17,7 @@ function DocumentReader({ entry }) {
   const extension = name.split(".").at(-1).toLowerCase();
   const [url, setUrl] = useState(repoUrl ?? "");
   const [preview, setPreview] = useState({ loading: true });
+  const { readerRef, expanded, toggleFullscreen } = useReaderFullscreen();
 
   useEffect(() => {
     if (!file) return;
@@ -46,8 +48,11 @@ function DocumentReader({ entry }) {
   }, [file, extension, repoUrl]);
 
   return (
-    <article className="reader min-w-0">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+    <article ref={readerRef} className={expanded ? "reader reader-expanded" : "reader"}>
+      <div className="reader-toolbar">
+        {extension !== "doc" && <button type="button" className="save-button" onClick={toggleFullscreen}>
+          {expanded ? "Thoát toàn màn hình" : "Toàn màn hình"}
+        </button>}
         {url && <a href={url} download={name}>Tải tệp gốc</a>}
         {extension === "pdf" && url && <a href={url} target="_blank" rel="noopener noreferrer">Mở PDF trong tab mới</a>}
       </div>
