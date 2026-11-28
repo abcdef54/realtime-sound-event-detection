@@ -139,6 +139,8 @@ The heads train on cached `.npz` embeddings, so audio is processed only once.
 
 ## Labelled hazard model names
 
+The selected generation 1 models are **Micrathene 1 Refit** (MN01), **Tyto 1 Refit** (MN02) and **Strix 1 Folded** (MN04). [Selection record and benchmark results](research/benchmark_results/labelled_hazards/selected_models_2026-11-28.md)
+
 The family name identifies the backbone size. Generation 1 uses evidence accumulation after a missed primary alert.
 For example, **Tyto 1 Folded** uses MN02 with folded output weights, and **Tyto 1 Refit** uses MN02 with the reduced, retrained linear head (experiment 1B).
 
