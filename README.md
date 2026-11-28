@@ -139,9 +139,9 @@ The heads train on cached `.npz` embeddings, so audio is processed only once.
 
 ## Labelled hazard model names
 
-The Vietnamese research app includes the model timeline and a searchable library of the benchmark reports in `research/benchmark_results`. [Open Research Journal](https://research-journal.tap-doan-int-3205.chatgpt.site/).
+The Vietnamese research app includes the model timeline and a searchable library of the benchmark reports in `research/benchmark_results`. [Open Research Journal on GitHub Pages](https://abcdef54.github.io/realtime-sound-event-detection/).
 
-The hosted site uses the Sites project `appgprj_6b0ada39e04c8191b770568802a32829`. The deployment source contains `research/model_timeline`, `research/benchmark_results`, and the reports selected for publication from `research/reports`. Build from that source with `npm --prefix research/model_timeline ci` followed by `npm --prefix research/model_timeline run build -- --outDir ../../dist`. Files uploaded through the browser are local to that browser. To publish a new shared report, include it in the deployment source and redeploy.
+GitHub Pages serves the root of the `gh-pages` branch. Build with `npm --prefix research/model_timeline run build`, then publish the contents of `research/model_timeline/dist` from a separate checkout of `gh-pages`, with `.nojekyll` at its root. Include reports approved for publication from `research/reports` at build time. Files uploaded in the browser stay local to that browser. The earlier deployment is also available on [ChatGPT Sites](https://research-journal.tap-doan-int-3205.chatgpt.site/).
 
 Run the app locally with Node.js 20.19+ or 22.12+.
 
