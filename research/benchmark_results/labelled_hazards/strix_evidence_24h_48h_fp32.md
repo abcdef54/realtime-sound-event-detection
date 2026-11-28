@@ -60,3 +60,17 @@ Use the v6 fp32 caches and each backbone’s trained Strix head from the backbon
 .venv/bin/rsed hazards extract --taggers mn02 mn04 --backends fp32 --device cuda --checkpoint-dir checkpoints --cache-dir cache/v6 --window-seconds 2 --hop-seconds 1 --embeddings --workers 8 --batch-size 4 --max-rss-mb 6000 --conditions sins_8k --splits tune --kinds stream --sins-stride 1 --sins-first-hours 48 --cache-suffix _first48h
 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_site_experiment.py
 ```
+
+## Supplementary check of independent triggers (MN04, 24 h)
+
+The original experiment replaced the three sustained-hazard rules. This diagnostic keeps the frozen N-shots thresholds and independently detects episode starts on each branch before taking the union of matched event rows. The accumulated branch uses the same event-credit interval as the original rule. Background episodes follow the standard system metric (union of active windows, then count episode starts). Branch thresholds were held fixed without jointly optimizing the union.
+
+| Mid-level hazard | N-shots only | Both | Accumulation only | Independent triggers combined |
+|---|---:|---:|---:|---:|
+| Alarm | 10 | 2 | 0 | 12/34 |
+| Baby cry | 15 | 25 | 2 | 42/80 |
+| Siren | 0 | 73 | 7 | 80/94 |
+
+For alarm the original rule needs 3 of 4 scores at or above 0.06755. Accumulation requires one weighted sum at or above 0.65451. Reusing 0.06755 as a threshold on the accumulated scale would trigger 29 alarm episodes in the calibration background. On SINS mixture `sins/test/alarm/fsd50k/eval/182401/1`, the first three raw scores were 0.105, 0.139 and 0.265. The accumulated score peaked at 0.558 across the entire mixture. Only N-shots detected the event.
+
+On the 23.97-hour calibration background, N-shots, replacement and combined yielded 9, 9 and 10 system episodes respectively. On the 13.58-hour test background the counts were 2, 3 and 3 (0.15, 0.22 and 0.22 per hour). This is a retrospective check on one home.
