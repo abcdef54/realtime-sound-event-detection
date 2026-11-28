@@ -277,7 +277,7 @@ def load_segment(path: str, offset: float, seconds: float) -> np.ndarray:
     return (soxr.resample(y, sr, SR, quality="HQ") if sr != SR else y).astype(np.float32)
 
 
-def render(row: MixRow, events: EventAudio) -> tuple[np.ndarray, float, float]:
+def render(row: MixRow, events: EventAudio, *, limit_peak: bool = True) -> tuple[np.ndarray, float, float]:
     """Full-band rendering -> (waveform at SR, event onset s, event offset s); onset/offset are NaN without
     an event. Band limiting is applied afterwards (`band_limit`), so every bandwidth shares this rendering."""
     from .hazards import by_key, canonical_key
@@ -303,7 +303,7 @@ def render(row: MixRow, events: EventAudio) -> tuple[np.ndarray, float, float]:
             bg[o:o + len(ev)] += gain * ev
             onset, offset = o / SR, (o + len(ev)) / SR
             peak = float(np.abs(bg).max())
-            if peak > 0.99:
+            if limit_peak and peak > 0.99:
                 bg = bg * (0.99 / peak)
     return np.ascontiguousarray(bg, dtype=np.float32), onset, offset
 
@@ -317,7 +317,8 @@ class _RowDataset(Dataset):
 
     def __init__(self, rows: list[MixRow], roots: dict[str, str], bandwidths=("full",),
                  int8_models: dict[str, str] | None = None, window_seconds: float = 1.0, hop_seconds: float = 0.5,
-                 return_audio: bool = True):
+                 return_audio: bool = True, limit_peak: bool = True):
+        self.limit_peak = limit_peak
         self.rows, self.roots, self.events, self.bandwidths = rows, roots, None, tuple(bandwidths)
         self.int8_models, self.return_audio = int8_models or {}, return_audio
         self.win, self.hop = int(window_seconds * SR), int(hop_seconds * SR)
@@ -341,7 +342,7 @@ class _RowDataset(Dataset):
             self._setup()
         err = ""
         try:
-            y, on, off = render(self.rows[i], self.events)
+            y, on, off = render(self.rows[i], self.events, limit_peak=self.limit_peak)
         except Exception as e:  # noqa: BLE001  reported, not fatal
             y, on, off, err = np.zeros(int(MIX_SECONDS * SR), np.float32), float("nan"), float("nan"), repr(e)
         ys = {bw: (band_limit(y) if bw == "8k" else y) for bw in self.bandwidths}
@@ -429,14 +430,14 @@ def file_sha256(path: str | Path) -> str:
 def extract(taggers: list, rows: list[MixRow], roots: dict[str, str], *, bandwidths=("full",),
             int8_models: dict[str, str] | None = None, window_seconds: float = 1.0, hop_seconds: float = 0.5,
             batch_size: int = 8, max_windows: int = 256, num_workers: int = 8, progress: bool = True,
-            extra_meta: dict | None = None, embeddings: bool = False) -> dict[tuple[str, str], HazardWindows]:
+            extra_meta: dict | None = None, embeddings: bool = False, limit_peak: bool = True) -> dict[tuple[str, str], HazardWindows]:
     """Render every row once, derive each bandwidth from it and run the fp32 `taggers` (main process, GPU)
     and the int8 `int8_models` ({name: .tflite}, worker processes, CPU) on every window
     -> {(tagger name, bandwidth): HazardWindows}; int8 results are keyed f"{name}-int8". With `embeddings` the fp32
     taggers' backbone embeddings (blocks, clf1) are stored too (HazardWindows.extra, float16)."""
     int8_models = int8_models or {}
     win, hop = int(window_seconds * SR), int(hop_seconds * SR)
-    ds = _RowDataset(rows, roots, bandwidths, int8_models, window_seconds, hop_seconds, return_audio=bool(taggers))
+    ds = _RowDataset(rows, roots, bandwidths, int8_models, window_seconds, hop_seconds, return_audio=bool(taggers), limit_peak=limit_peak)
     loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, collate_fn=_collate)
     logits = {(t.name, bw): [] for t in taggers for bw in bandwidths}
     logits |= {(f"{n}-int8", bw): [] for n in int8_models for bw in bandwidths}
@@ -485,7 +486,7 @@ def extract(taggers: list, rows: list[MixRow], roots: dict[str, str], *, bandwid
     seconds = round(time.time() - t0, 1)
     common = {"window_seconds": window_seconds, "hop_seconds": hop_seconds, "manifest_sha256": manifest_hash(rows),
               "render_version": RENDER_VERSION, "n_rows": len(rows), "errors": errors, "extract_seconds": seconds,
-              "rendered_with": f"{names} {'/'.join(bandwidths)}", **(extra_meta or {})}
+              "limit_peak": limit_peak, "rendered_with": f"{names} {'/'.join(bandwidths)}", **(extra_meta or {})}
     tag_meta = {t.name: {"tagger": t.name, "checkpoint_sha256": t.checkpoint_sha256, "precision": t.precision_tag}
                 for t in taggers}
     tag_meta |= {f"{n}-int8": {"tagger": f"{n}-int8", "checkpoint_sha256": file_sha256(p), "precision": "int8-litert",
@@ -511,6 +512,9 @@ def cache_matches(path: str | Path, tagger_name: str, checkpoint_sha256: str, ro
     want = {"tagger": tagger_name, "checkpoint_sha256": checkpoint_sha256, "manifest_sha256": manifest_hash(rows),
             "window_seconds": window_seconds, "hop_seconds": hop_seconds, "bandwidth": bandwidth,
             "render_version": RENDER_VERSION}
+    # Older production caches predate the optional experimental peak policy.
+    meta.setdefault("limit_peak", True)
+    want["limit_peak"] = True
     diff = {k: (meta.get(k), v) for k, v in want.items() if meta.get(k) != v}
     if diff:
         raise SystemExit(f"{path} was built from different settings {diff}; use --overwrite")
