@@ -40,7 +40,14 @@ def evaluate(model):
     np.testing.assert_allclose(stream_hours(train) * 3600, 10, atol=0.001)
     scene = np.array([r.scene for r in train.rows])
     train_scores = {k: scores(train, d["classes"]) for k, d in generic.items()}
-    runs = []
+    def score(dets, hours, seed):
+        result = apply_detectors(dets, mix, bg, hazards)
+        ph = {h.key: result["per_hazard"][h.key] for h in hazards if h.recall_scored}
+        return dict(seed=seed, hours=hours, fa=result["fa_episodes"], fa_h=result["fa_per_hour"],
+                         test_hours=result["test_hours"], bands=[band(ph, levels) for levels in BANDS.values()],
+                         per_hazard=result["per_hazard"])
+
+    runs = [score(generic, 0, None)]
     for seed in SEEDS:
         rng = np.random.default_rng(seed)
         order = [rng.permutation(np.flatnonzero(scene == s)) for s in SCENES]
@@ -51,11 +58,7 @@ def evaluate(model):
             dets = {k: dict(d, threshold=choose_threshold_rule(train_scores[k][mask], train.row[mask],
                                                                hours, per, tuple(d["rule"])))
                     for k, d in generic.items()}
-            result = apply_detectors(dets, mix, bg, hazards)
-            ph = {h.key: result["per_hazard"][h.key] for h in hazards if h.recall_scored}
-            runs.append(dict(seed=seed, hours=hours, fa=result["fa_episodes"], fa_h=result["fa_per_hour"],
-                             test_hours=result["test_hours"], bands=[band(ph, levels) for levels in BANDS.values()],
-                             per_hazard=result["per_hazard"]))
+            runs.append(score(dets, hours, seed))
     return runs, [r.bg_key for r in train.rows + bg.rows + mix.rows]
 
 

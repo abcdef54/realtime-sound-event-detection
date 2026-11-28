@@ -6,6 +6,15 @@ Each draw sampled 10-second clips without replacement from Cafe, CrowdedIndoor, 
 
 These are pooled crowdsourced scenes. They approximate the amount of calibration audio available, with no chronological day/night or single-ward interpretation. Strix previously trained on CochlScene Train and the test set has been used in earlier comparisons. The five draws share test audio and overlap heavily on calibration audio (48 hours out of 52.21 available). Differences across draws describe sensitivity to calibration selection.
 
+## Generic thresholds before site calibration
+
+The frozen Strix heads and full-band ASC dev thresholds run directly on the same 6.61 hours of hospital-like test background and the same test mixtures. Each backbone has one deterministic zero-hour result.
+
+| Backbone | Near | Mid | 0 dB | False alarms | FA/hour |
+|---|---:|---:|---:|---:|---:|
+| MN02 | 82.9% | 46.7% | 14.1% | 59 | 8.93 |
+| MN04 | 82.4% | 60.8% | 20.6% | 35 | 5.30 |
+
 ## Median across five draws
 
 | Backbone | Hours | Near | Mid | 0 dB | FA count (range) | FA/hour |
