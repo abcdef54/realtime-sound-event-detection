@@ -146,7 +146,7 @@ npm --prefix research/model_timeline ci
 npm --prefix research/model_timeline run dev
 ```
 
-Open [the Vite app](http://127.0.0.1:5173/). Add or update Markdown in `research/benchmark_results` to update the library. Use `npm --prefix research/model_timeline run build` to produce the static site in `research/model_timeline/dist`. Bookmarks, category assignments, and category order are stored in the current browser. The Báo cáo tab lists PDF and Word files from `research/reports` and stores additional uploads in the browser’s IndexedDB. It previews PDFs and the text of .docx files and lets you download the original files.
+Open [the Vite app](http://127.0.0.1:5173/). Add or update Markdown in `research/benchmark_results` to update the library. Use `npm --prefix research/model_timeline run build` to produce the static site in `research/model_timeline/dist`. Bookmarks, category assignments, and category order are stored in the current browser. The Báo Cáo Tổng Quát tab lists PDF and Word files from `research/reports` and stores additional uploads in the browser’s IndexedDB. It previews PDFs and the text of .docx files and lets you download the original files.
 
 The selected generation 1 models are **Micrathene 1 Refit** (MN01), **Tyto 1 Refit** (MN02) and **Strix 1 Folded** (MN04). [Selection record and benchmark results](research/benchmark_results/labelled_hazards/selected_models_2026-11-28.md)
 

@@ -89,7 +89,7 @@ function App() {
           <nav className="app-nav" aria-label="Điều hướng chính">
             <a href="#timeline" aria-current={route.tab === "timeline" ? "page" : undefined}>Timeline</a>
             <a href="#research" aria-current={route.tab === "research" ? "page" : undefined}>Nghiên cứu</a>
-            <a href="#reports" aria-current={route.tab === "reports" ? "page" : undefined}>Báo cáo</a>
+            <a href="#reports" aria-current={route.tab === "reports" ? "page" : undefined}>Báo Cáo Tổng Quát</a>
           </nav>
         </div>
       </header>

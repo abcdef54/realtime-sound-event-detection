@@ -115,11 +115,10 @@ export default function MentorReports() {
   return (
     <>
       <section className="intro">
-        <h1>Báo cáo gửi mentor</h1>
-        <p>Lưu và đọc báo cáo tổng quan, báo cáo cuối cùng và bản viết gửi mentor. Tệp tải lên được lưu trong trình duyệt trên thiết bị này.</p>
+        <h1>Báo Cáo Tổng Quát</h1>
       </section>
       <div className="research-layout">
-        <aside className="report-index" aria-label="Tài liệu gửi mentor">
+        <aside className="report-index" aria-label="Danh sách báo cáo tổng quát">
           <label className="field">Tải báo cáo lên
             <input type="file" accept=".pdf,.docx,.doc" multiple disabled={loading || uploading} onChange={upload} />
           </label>
