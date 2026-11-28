@@ -4,7 +4,7 @@ Both backbones ran in fp32 on 2-second windows with a 1-second hop. Each backbon
 
 Calibration targeted 0.5 false alarms per hour across the system. SINS thresholds used the first 24 hours of the home recording. Unseen ASC used ASC tune thresholds. CochlScene used validation backgrounds from the corresponding scene group. Both backbones used identical mixtures, event onset and offset times, and background windows, verified against the feature caches.
 
-Near events were mixed at +20 or +30 dB relative to background loudness, mid at +6 or +10 dB. The 0 dB column is exploratory recall over hazards tested at that level. Only baby cry requires an alert at 0 dB.
+Near events were mixed at +20 or +30 dB relative to background loudness, mid at +6 or +10 dB (also +12 dB for scream, as in the original Strix benchmark). The 0 dB column is exploratory recall over hazards tested at that level. Only baby cry requires an alert at 0 dB.
 
 ## SINS home (13.58 background hours)
 
