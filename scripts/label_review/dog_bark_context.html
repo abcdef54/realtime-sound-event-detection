@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nghe lại tiếng chó sủa</title>
+<title>Đánh giá âm thanh trong nhà</title>
 <style>
 *{box-sizing:border-box}body{max-width:680px;margin:32px auto;padding:0 18px;color:#203437;background:#f5f7f4;font:16px/1.5 system-ui}h1{line-height:1.2}form{background:white;border:1px solid #cbd6cf;border-radius:12px;margin:16px 0;padding:18px}h2{margin:0 0 8px}audio,textarea,select{width:100%}textarea,select,button{font:inherit;padding:8px;border:1px solid #a4b4ad;border-radius:6px}label{display:block;margin:12px 0}button{color:white;background:#21564c;cursor:pointer}output{margin-left:10px}
 </style>
-<h1>Nghe lại tiếng chó sủa</h1>
-<p>Cùng một tiếng chó sủa và tiếng nền trong nhà. Giữ nguyên âm lượng của thiết bị khi nghe cả ba đoạn.</p>
+<h1>Đánh giá âm thanh trong nhà</h1>
+<p>Mỗi loại âm thanh có ba mức trên cùng một tiếng nền. Giữ nguyên âm lượng thiết bị khi so sánh.</p>
 <main></main>
 <template><form><h2></h2><audio controls preload="metadata"></audio>
 <label>Bạn nghe thấy gì? Âm thanh rõ đến đâu, gợi tình huống hoặc khoảng cách nào?
@@ -21,7 +21,7 @@ async function load(){
  for(const item of data.items){
   const form=document.querySelector('template').content.firstElementChild.cloneNode(true);
   const audio=form.querySelector('audio'), status=form.querySelector('output');
-  form.querySelector('h2').textContent='+'+item.level+' dB';
+  form.querySelector('h2').textContent=item.sound+' · +'+item.level+' dB';
   audio.src='/audio/'+encodeURIComponent(item.audio);
   audio.onplay=()=>document.querySelectorAll('audio').forEach(other=>{if(other!==audio) other.pause()});
   const saved=data.labels[item.id];
