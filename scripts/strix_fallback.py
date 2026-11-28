@@ -81,7 +81,7 @@ def evaluate(model, shared_budget):
     assert np.all(delays[1,np.isfinite(delays[0])] <= delays[0,np.isfinite(delays[0])])
     scored = np.isin(keys,[h.key for h in hz if h.recall_scored])
     summary = []
-    for label,dt,active in zip(("primary","with fallback"),delays,flags):
+    for label,dt,active in zip(("Strix base", "Strix 1"),delays,flags):
         recalls = [np.isfinite(dt[scored & np.isin(levels,g)]).mean() for g in ([20,30],[6,10,12],[0])]
         n = int(episode_starts(active,bg.row).sum())
         summary.append(f"| {model.upper()} | {label} | "+' | '.join(f'{v:.1%}' for v in recalls)+f" | {n} | {n/stream_hours(bg).sum():.2f} |")
@@ -94,10 +94,10 @@ def evaluate(model, shared_budget):
 if __name__ == "__main__":
     start_memory_guard(6000)
     output = [evaluate(model, True) for model in HEADS]
-    lines = ["# Strix with evidence accumulation as a fallback", "",
-             "Frozen fp32 heads, SINS first 24 hours for calibration, identical held-out mixtures and 13.58 background hours. Each original primary threshold and k-of-n rule stays active at every hop. A primary hit clears auxiliary history. After two consecutive primary misses in a clip, the auxiliary can alert using the last three missed windows with weights 1, 0.7 and 0.49. This is causal, including for 1-of-1 classes. No event label is available to the decision rule.", "",
+    lines = ["# Strix base and Strix 1", "",
+             "Strix base uses the original alert rules. Strix 1 adds evidence accumulation as a fallback. The experiment uses frozen fp32 heads and the SINS first 24 hours for calibration, identical held-out mixtures and 13.58 background hours. Each original primary threshold and k-of-n rule stays active at every hop. A primary hit clears auxiliary history. After two consecutive primary misses in a clip, the auxiliary can alert using the last three missed windows with weights 1, 0.7 and 0.49. This is causal, including for 1-of-1 classes. No event label is available to the decision rule.", "",
              "Each auxiliary threshold is the lowest candidate that keeps the combined active-window episodes on calibration within the original per-hazard budget (0.5/h divided by nine). Both branches emit independent onset triggers. Event credit uses the earliest valid trigger from either branch with identical timing tolerance. Background episode counts follow the existing system metric, merging contiguous active windows across branches and classes. No refractory period suppresses a later primary trigger.", "",
-             "| Backbone | Rule | Loud | Mid | 0 dB | False alarms | FA/h |","|---|---|---:|---:|---:|---:|"]
+             "| Backbone | Version | Loud | Mid | 0 dB | False alarms | FA/h |","|---|---|---:|---:|---:|---:|"]
     for summary,_,_ in output:
         lines.extend(summary)
     lines += ["","## Additional detected mixtures by hazard","",
@@ -107,7 +107,7 @@ if __name__ == "__main__":
         lines.extend(detail)
     lines += ["", "## Sensitivity to auxiliary calibration", "",
               "Same primary-first logic and reset conditions. Here the auxiliary alone may use the full per-hazard allowance, in addition to the frozen primary. The combined calibration rate is unconstrained. These are exploratory operating points.", "",
-              "| Backbone | Rule | Loud | Mid | 0 dB | False alarms | FA/h |","|---|---|---:|---:|---:|---:|"]
+              "| Backbone | Version | Loud | Mid | 0 dB | False alarms | FA/h |","|---|---|---:|---:|---:|---:|"]
     extra = [evaluate(model, False) for model in HEADS]
     for summary, _, _ in extra:
         lines.append(summary[1])

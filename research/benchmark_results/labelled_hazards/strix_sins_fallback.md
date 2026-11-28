@@ -1,15 +1,15 @@
-# Strix with evidence accumulation as a fallback
+# Strix base and Strix 1
 
-Frozen fp32 heads, SINS first 24 hours for calibration, identical held-out mixtures and 13.58 background hours. Each original primary threshold and k-of-n rule stays active at every hop. A primary hit clears auxiliary history. After two consecutive primary misses in a clip, the auxiliary can alert using the last three missed windows with weights 1, 0.7 and 0.49. This is causal, including for 1-of-1 classes. No event label is available to the decision rule.
+Strix base uses the original alert rules. Strix 1 adds evidence accumulation as a fallback. The experiment uses frozen fp32 heads and the SINS first 24 hours for calibration, identical held-out mixtures and 13.58 background hours. Each original primary threshold and k-of-n rule stays active at every hop. A primary hit clears auxiliary history. After two consecutive primary misses in a clip, the auxiliary can alert using the last three missed windows with weights 1, 0.7 and 0.49. This is causal, including for 1-of-1 classes. No event label is available to the decision rule.
 
 Each auxiliary threshold is the lowest candidate that keeps the combined active-window episodes on calibration within the original per-hazard budget (0.5/h divided by nine). Both branches emit independent onset triggers. Event credit uses the earliest valid trigger from either branch with identical timing tolerance. Background episode counts follow the existing system metric, merging contiguous active windows across branches and classes. No refractory period suppresses a later primary trigger.
 
-| Backbone | Rule | Loud | Mid | 0 dB | False alarms | FA/h |
+| Backbone | Version | Loud | Mid | 0 dB | False alarms | FA/h |
 |---|---|---:|---:|---:|---:|
-| MN02 | primary | 49.2% | 10.2% | 1.7% | 1 | 0.07 |
-| MN02 | with fallback | 49.6% | 11.0% | 2.5% | 2 | 0.15 |
-| MN04 | primary | 74.8% | 38.1% | 14.4% | 2 | 0.15 |
-| MN04 | with fallback | 74.8% | 38.1% | 14.4% | 2 | 0.15 |
+| MN02 | Strix base | 49.2% | 10.2% | 1.7% | 1 | 0.07 |
+| MN02 | Strix 1 | 49.6% | 11.0% | 2.5% | 2 | 0.15 |
+| MN04 | Strix base | 74.8% | 38.1% | 14.4% | 2 | 0.15 |
+| MN04 | Strix 1 | 74.8% | 38.1% | 14.4% | 2 | 0.15 |
 
 ## Additional detected mixtures by hazard
 
@@ -40,10 +40,10 @@ Mid includes +12 dB for scream. Delay is measured from annotated onset to the en
 
 Same primary-first logic and reset conditions. Here the auxiliary alone may use the full per-hazard allowance, in addition to the frozen primary. The combined calibration rate is unconstrained. These are exploratory operating points.
 
-| Backbone | Rule | Loud | Mid | 0 dB | False alarms | FA/h |
+| Backbone | Version | Loud | Mid | 0 dB | False alarms | FA/h |
 |---|---|---:|---:|---:|---:|
-| MN02 | with fallback | 60.2% | 20.3% | 5.9% | 3 | 0.22 |
-| MN04 | with fallback | 77.5% | 41.2% | 17.5% | 6 | 0.44 |
+| MN02 | Strix 1 | 60.2% | 20.3% | 5.9% | 3 | 0.22 |
+| MN04 | Strix 1 | 77.5% | 41.2% | 17.5% | 6 | 0.44 |
 
 Combined calibration FA/h (shared / independent): MN02 0.38 / 0.67, MN04 0.38 / 0.75
 
