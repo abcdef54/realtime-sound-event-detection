@@ -1,0 +1,263 @@
+{
+  "name": "Strix 1",
+  "precision": "fp32",
+  "window_seconds": 2,
+  "hop_seconds": 1,
+  "calibration": "SINS Node1 first 24 hours",
+  "models": {
+    "mn02": {
+      "head_file": "strix_mn02_head_blocks_logits_w2s.npz",
+      "head_sha256": "887e82d402bab5a415cd95c9c107e773ab4987704e2c985a618abc5476f31a84",
+      "backbone_checkpoint_sha256": "fffd3b222d8140a4f8d408b23625d2c414b130e075f1480e3da89c8de7bd5c0b",
+      "score_columns": "AudioSet logits followed by linear-head outputs in NPZ keys order; max sigmoid of selected columns",
+      "hazards": {
+        "explosion": {
+          "classes": [
+            426,
+            436
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.15140381455421448,
+          "fallback_threshold": 0.05265442281961441
+        },
+        "glass_break": {
+          "classes": [
+            528
+          ],
+          "rule": [
+            2,
+            2
+          ],
+          "primary_threshold": 0.9994407296180725,
+          "fallback_threshold": 2.183896541595459
+        },
+        "scream": {
+          "classes": [
+            529
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.9997325539588928,
+          "fallback_threshold": 2.1352124214172363
+        },
+        "alarm": {
+          "classes": [
+            399,
+            400,
+            310,
+            398
+          ],
+          "rule": [
+            3,
+            4
+          ],
+          "primary_threshold": 0.09999630600214005,
+          "fallback_threshold": 0.26015591621398926
+        },
+        "baby_cry": {
+          "classes": [
+            23
+          ],
+          "rule": [
+            2,
+            3
+          ],
+          "primary_threshold": 0.10194652527570724,
+          "fallback_threshold": 0.22511181235313416
+        },
+        "siren": {
+          "classes": [
+            396,
+            397,
+            322,
+            323,
+            324,
+            325
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.6060905456542969,
+          "fallback_threshold": 0.6587720513343811
+        },
+        "fire": {
+          "classes": [
+            533
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.9998352527618408,
+          "fallback_threshold": 2.177150011062622
+        },
+        "fireworks": {
+          "classes": [
+            432,
+            433
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.17398883402347565,
+          "fallback_threshold": 0.11870544403791428
+        },
+        "dog_bark": {
+          "classes": [
+            75,
+            79,
+            77
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.366249680519104,
+          "fallback_threshold": 0.37908297777175903
+        }
+      }
+    },
+    "mn04": {
+      "head_file": "strix_head_blocks_logits_w2s.npz",
+      "head_sha256": "0b9656c0287a460a520361d0329c9c62163172acd3739ab837b3d6f4ef541699",
+      "backbone_checkpoint_sha256": "899a8c6217063f6941793102a2780b3dd788ab11fce468d9cf5f0577c453321c",
+      "score_columns": "AudioSet logits followed by linear-head outputs in NPZ keys order; max sigmoid of selected columns",
+      "hazards": {
+        "explosion": {
+          "classes": [
+            426,
+            436
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.05813159793615341,
+          "fallback_threshold": 0.03924570977687836
+        },
+        "glass_break": {
+          "classes": [
+            528
+          ],
+          "rule": [
+            2,
+            3
+          ],
+          "primary_threshold": 0.9994557499885559,
+          "fallback_threshold": 2.1874871253967285
+        },
+        "scream": {
+          "classes": [
+            529
+          ],
+          "rule": [
+            2,
+            3
+          ],
+          "primary_threshold": 0.9995434880256653,
+          "fallback_threshold": 2.183004140853882
+        },
+        "alarm": {
+          "classes": [
+            399,
+            400,
+            310,
+            481
+          ],
+          "rule": [
+            3,
+            4
+          ],
+          "primary_threshold": 0.06754669547080994,
+          "fallback_threshold": 0.6240784525871277
+        },
+        "baby_cry": {
+          "classes": [
+            23
+          ],
+          "rule": [
+            2,
+            3
+          ],
+          "primary_threshold": 0.06198946014046669,
+          "fallback_threshold": 0.41208574175834656
+        },
+        "siren": {
+          "classes": [
+            396,
+            397,
+            322,
+            323,
+            324,
+            325
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.5132948756217957,
+          "fallback_threshold": 0.37897029519081116
+        },
+        "fire": {
+          "classes": [
+            533
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 1.0,
+          "fallback_threshold": 2.1899991035461426
+        },
+        "fireworks": {
+          "classes": [
+            432,
+            433
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.13083970546722412,
+          "fallback_threshold": 0.11413474380970001
+        },
+        "dog_bark": {
+          "classes": [
+            75,
+            79,
+            77,
+            74
+          ],
+          "rule": [
+            3,
+            4
+          ],
+          "primary_threshold": 0.27933675050735474,
+          "fallback_threshold": 1.3213117122650146
+        }
+      }
+    }
+  },
+  "fallback": {
+    "weights_newest_first": [
+      1,
+      0.7,
+      0.49
+    ],
+    "minimum_consecutive_primary_misses": 2,
+    "reset_on": [
+      "primary hit",
+      "clip boundary"
+    ],
+    "calibration_budget": "independent",
+    "per_branch_fa_budget_per_hour": 0.5,
+    "decision": "independent onset triggers"
+  }
+}

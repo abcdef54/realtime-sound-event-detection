@@ -137,6 +137,25 @@ These numbers are **zero-shot** and use only 46 classes, so they are **not compa
 
 The heads train on cached `.npz` embeddings, so audio is processed only once.
 
+## Labelled hazard model names
+
+[Explore the interactive model development timeline (Vietnamese)](research/model_timeline/index.html)
+
+The selected generation 1 models are **Micrathene 1 Refit** (MN01), **Tyto 1 Refit** (MN02) and **Strix 1 Folded** (MN04). [Selection record and benchmark results](research/benchmark_results/labelled_hazards/selected_models_2026-11-28.md)
+
+The family name identifies the backbone size. Generation 1 uses evidence accumulation after a missed primary alert.
+For example, **Tyto 1 Folded** uses MN02 with folded output weights, and **Tyto 1 Refit** uses MN02 with the reduced, retrained linear head (experiment 1B).
+
+| Family | Backbone | Generation 1, original | Folded | Refit |
+|---|---|---:|---:|---:|
+| Micrathene | MN01 | 129,039 parameters | 58,677 | 58,347 |
+| Tyto | MN02 | 330,311 parameters | 194,941 | 194,227 |
+| Strix | MN04 | 990,079 parameters | 725,110 | 723,631 |
+
+Micrathene takes its name from the genus of the elf owl, the world's smallest owl. [Audubon field guide](https://www.audubon.org/field-guide/bird/elf-owl)
+
+Historical reports and checkpoint filenames use earlier names. In those reports Tyto identifies the logits-only head, while Strix identifies the head using pooled features and logits. Read the recorded backbone to map a result to its current family. [Generation 1 benchmark by backbone](research/benchmark_results/labelled_hazards/strix_compact_24h_with_mn01.md)
+
 ## TFLite / TFLite Micro export (ESP32-S3)
 
 TensorFlow has no stable wheel for Python 3.14, so export runs in its own Python 3.12 env:

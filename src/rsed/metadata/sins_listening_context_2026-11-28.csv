@@ -1,0 +1,28 @@
+id,label,note,start,end,updated
+glass_break_sins_p6dB,alert,10-15+m,,,2026-11-28 09:43:13
+glass_break_sins_p10dB,alert,10-15m+,,,2026-11-28 09:43:13
+glass_break_sins_p20dB,alert,5-10m,,,2026-11-28 09:43:29
+baby_cry_sins_p6dB,alert,20+m,,,2026-11-28 09:43:55
+baby_cry_sins_p10dB,alert,15-20m,,,2026-11-28 09:44:10
+baby_cry_sins_p20dB,alert,5-10m,,,2026-11-28 09:44:25
+scream_sins_p6dB,alert,15-20+m,,,2026-11-28 09:44:55
+scream_sins_p10dB,alert,15-20m,,,2026-11-28 09:45:06
+scream_sins_p20dB,alert,10-15m,,,2026-11-28 09:45:21
+alarm_sins_p6dB,alert,15-20+m,,,2026-11-28 09:45:42
+alarm_sins_p10dB,alert,15-20m,,,2026-11-28 09:45:57
+alarm_sins_p20dB,alert,10-15m,,,2026-11-28 09:46:22
+siren_sins_p6dB,alert,30+m,,,2026-11-28 09:46:47
+siren_sins_p10dB,alert,30+m,,,2026-11-28 09:47:02
+siren_sins_p20dB,alert,20+m,,,2026-11-28 09:47:33
+explosion_sins_p6dB,alert,30+m,,,2026-11-28 09:48:11
+explosion_sins_p10dB,alert,~30m+,,,2026-11-28 09:48:28
+explosion_sins_p20dB,alert,10-15m,,,2026-11-28 09:48:45
+fireworks_sins_p6dB,borderline,50+m,,,2026-11-28 09:49:13
+fireworks_sins_p10dB,borderline,50+m,,,2026-11-28 09:49:22
+fireworks_sins_p20dB,borderline,the background noise of this audio is suddenly smaller than +6 and +10 and the volume of the fireworks sound stay the same as +10 and +6 too,,,2026-11-28 09:50:22
+fire_sins_p6dB,no_alert,"very subtle noise, it could be the noise of anything",,,2026-11-28 09:50:50
+fire_sins_p10dB,no_alert,"very subtle noise, it could be the noise of anything",,,2026-11-28 09:50:59
+fire_sins_p20dB,no_alert,"very subtle noise, it could be the noise of anything",,,2026-11-28 09:51:11
+dog_bark_sins_p6dB,no_alert,30-40m+,,,2026-11-28 09:51:40
+dog_bark_sins_p10dB,no_alert,20-25+m,,,2026-11-28 09:52:08
+dog_bark_sins_p20dB,alert,10-15m,,,2026-11-28 09:52:20

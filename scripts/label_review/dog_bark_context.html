@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đánh giá âm thanh trong nhà</title>
+<style>
+*{box-sizing:border-box}body{max-width:680px;margin:32px auto;padding:0 18px;color:#203437;background:#f5f7f4;font:16px/1.5 system-ui}h1{line-height:1.2}form{background:white;border:1px solid #cbd6cf;border-radius:12px;margin:16px 0;padding:18px}h2{margin:0 0 8px}audio,textarea,select{width:100%}textarea,select,button{font:inherit;padding:8px;border:1px solid #a4b4ad;border-radius:6px}label{display:block;margin:12px 0}button{color:white;background:#21564c;cursor:pointer}output{margin-left:10px}
+</style>
+<h1>Đánh giá âm thanh trong nhà</h1>
+<p>Mỗi loại âm thanh có ba mức trên cùng một tiếng nền. Giữ nguyên âm lượng thiết bị khi so sánh.</p>
+<main></main>
+<template><form><h2></h2><audio controls preload="metadata"></audio>
+<label>Bạn nghe thấy gì? Âm thanh rõ đến đâu, gợi tình huống hoặc khoảng cách nào?
+<textarea rows="2" name="note"></textarea></label>
+<label>Bạn có muốn hệ thống báo lúc này?
+<select required name="label"><option value="">Chọn đánh giá</option><option value="no_alert">Không cần báo</option><option value="borderline">Phân vân</option><option value="alert">Nên báo</option></select></label>
+<button>Lưu đánh giá</button><output aria-live="polite"></output></form></template>
+<script>
+async function load(){
+ const response=await fetch('/api/items');
+ if(!response.ok) throw Error();
+ const data=await response.json();
+ for(const item of data.items){
+  const form=document.querySelector('template').content.firstElementChild.cloneNode(true);
+  const audio=form.querySelector('audio'), status=form.querySelector('output');
+  form.querySelector('h2').textContent=item.sound+' · +'+item.level+' dB';
+  audio.src='/audio/'+encodeURIComponent(item.audio);
+  audio.onplay=()=>document.querySelectorAll('audio').forEach(other=>{if(other!==audio) other.pause()});
+  const saved=data.labels[item.id];
+  if(saved){form.elements.note.value=saved.note;form.elements.label.value=saved.label;status.value='Đã lưu'}
+  form.oninput=()=>{status.value='Chưa lưu'};
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   const button=form.querySelector('button');
+   const body={id:item.id,label:form.elements.label.value,note:form.elements.note.value};
+   button.disabled=true;
+   try{
+    const r=await fetch('/api/label',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok) throw Error();
+    status.value=body.label===form.elements.label.value && body.note===form.elements.note.value?'Đã lưu':'Chưa lưu';
+   }catch{status.value='Lưu thất bại. Vui lòng thử lại.'}finally{button.disabled=false}
+  };
+  document.querySelector('main').append(form);
+ }
+}
+load().catch(()=>document.querySelector('main').textContent='Không tải được các đoạn âm thanh. Hãy tải lại trang.');
+</script></html>
