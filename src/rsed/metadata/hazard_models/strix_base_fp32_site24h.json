@@ -1,0 +1,230 @@
+{
+  "name": "Strix base",
+  "precision": "fp32",
+  "window_seconds": 2,
+  "hop_seconds": 1,
+  "calibration": "SINS Node1 first 24 hours",
+  "models": {
+    "mn02": {
+      "head_file": "strix_mn02_head_blocks_logits_w2s.npz",
+      "head_sha256": "887e82d402bab5a415cd95c9c107e773ab4987704e2c985a618abc5476f31a84",
+      "backbone_checkpoint_sha256": "fffd3b222d8140a4f8d408b23625d2c414b130e075f1480e3da89c8de7bd5c0b",
+      "score_columns": "AudioSet logits followed by linear-head outputs in NPZ keys order; max sigmoid of selected columns",
+      "hazards": {
+        "explosion": {
+          "classes": [
+            426,
+            436
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.15140381455421448
+        },
+        "glass_break": {
+          "classes": [
+            528
+          ],
+          "rule": [
+            2,
+            2
+          ],
+          "primary_threshold": 0.9994407296180725
+        },
+        "scream": {
+          "classes": [
+            529
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.9997325539588928
+        },
+        "alarm": {
+          "classes": [
+            399,
+            400,
+            310,
+            398
+          ],
+          "rule": [
+            3,
+            4
+          ],
+          "primary_threshold": 0.09999630600214005
+        },
+        "baby_cry": {
+          "classes": [
+            23
+          ],
+          "rule": [
+            2,
+            3
+          ],
+          "primary_threshold": 0.10194652527570724
+        },
+        "siren": {
+          "classes": [
+            396,
+            397,
+            322,
+            323,
+            324,
+            325
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.6060905456542969
+        },
+        "fire": {
+          "classes": [
+            533
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.9998352527618408
+        },
+        "fireworks": {
+          "classes": [
+            432,
+            433
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.17398883402347565
+        },
+        "dog_bark": {
+          "classes": [
+            75,
+            79,
+            77
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.366249680519104
+        }
+      }
+    },
+    "mn04": {
+      "head_file": "strix_head_blocks_logits_w2s.npz",
+      "head_sha256": "0b9656c0287a460a520361d0329c9c62163172acd3739ab837b3d6f4ef541699",
+      "backbone_checkpoint_sha256": "899a8c6217063f6941793102a2780b3dd788ab11fce468d9cf5f0577c453321c",
+      "score_columns": "AudioSet logits followed by linear-head outputs in NPZ keys order; max sigmoid of selected columns",
+      "hazards": {
+        "explosion": {
+          "classes": [
+            426,
+            436
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.05813159793615341
+        },
+        "glass_break": {
+          "classes": [
+            528
+          ],
+          "rule": [
+            2,
+            3
+          ],
+          "primary_threshold": 0.9994557499885559
+        },
+        "scream": {
+          "classes": [
+            529
+          ],
+          "rule": [
+            2,
+            3
+          ],
+          "primary_threshold": 0.9995434880256653
+        },
+        "alarm": {
+          "classes": [
+            399,
+            400,
+            310,
+            481
+          ],
+          "rule": [
+            3,
+            4
+          ],
+          "primary_threshold": 0.06754669547080994
+        },
+        "baby_cry": {
+          "classes": [
+            23
+          ],
+          "rule": [
+            2,
+            3
+          ],
+          "primary_threshold": 0.06198946014046669
+        },
+        "siren": {
+          "classes": [
+            396,
+            397,
+            322,
+            323,
+            324,
+            325
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.5132948756217957
+        },
+        "fire": {
+          "classes": [
+            533
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 1.0
+        },
+        "fireworks": {
+          "classes": [
+            432,
+            433
+          ],
+          "rule": [
+            1,
+            1
+          ],
+          "primary_threshold": 0.13083970546722412
+        },
+        "dog_bark": {
+          "classes": [
+            75,
+            79,
+            77,
+            74
+          ],
+          "rule": [
+            3,
+            4
+          ],
+          "primary_threshold": 0.27933675050735474
+        }
+      }
+    }
+  }
+}

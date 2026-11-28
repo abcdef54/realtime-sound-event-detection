@@ -14,7 +14,7 @@ from rsed.memguard import start_memory_guard
 
 CONTINUOUS = ("alarm", "baby_cry", "siren")
 HEADS = {
-    "mn02": "results/heads/mn02/head_blocks_audioset_logits_h0_w2.npz",
+    "mn02": "src/rsed/metadata/hazard_models/strix_mn02_head_blocks_logits_w2s.npz",
     "mn04": "src/rsed/metadata/hazard_models/strix_head_blocks_logits_w2s.npz",
 }
 

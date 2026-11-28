@@ -9,6 +9,8 @@ Use **backbone + head family** as the display name. MN02 and MN04 identify the s
 Use **Strix base** for the original detector and **Strix 1** for the variant that adds evidence accumulation as a fallback after the primary rule misses. Both versions use the same trained weights for a given backbone. Use the backbone prefix when reporting a result, for example **MN02 Strix 1** or **MN04 Strix base**.
 
 The Strix 1 benchmark reports two calibration settings. The improved MN02 result of **60.2% near recall, 20.3% mid recall and 3 false alarms in 13.58 hours** uses a separate allowance for the fallback. The joint calibration rate in that setting was 0.67 false alarms/hour. [Strix base and Strix 1 results](../../../../research/benchmark_results/labelled_hazards/strix_sins_fallback.md).
+The [Strix base snapshot](strix_base_fp32_site24h.json) and [Strix 1 snapshot](strix_1_fp32_site24h.json) contain both backbone configurations and their SINS example thresholds. The head files are stored alongside them.
+
 The table lists frozen configurations. Both sizes of Tyto and Strix are covered in the [backbone comparison](../../../../research/benchmark_results/labelled_hazards/tyto_strix_mn02_vs_mn04_fp32.md).
 
 | name | file | what it is | SINS home, 24 h calibration: near / mid / false alarms in 13.6 h | unseen ASC: near |
