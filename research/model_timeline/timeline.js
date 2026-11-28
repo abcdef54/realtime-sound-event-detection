@@ -10,22 +10,34 @@ const stages = [
     source: "../../src/rsed/config.py", label: "Thông số checkpoint"
   },
   {
-    id: "baseline", short: "Baseline AudioSet", title: "Từ điểm từng nhãn đến cảnh báo",
-    description: "Baseline Scops gom các nhãn AudioSet thành chín nhóm nguy hiểm. Mỗi giây, hệ thống đọc cửa sổ 2 giây và phát cảnh báo khi đủ số lần vượt ngưỡng. Ngưỡng được hiệu chuẩn bằng 24 giờ âm thanh tại căn nhà.",
-    columns: scores, rows: [[2,"Baseline","39,9%","8,3%",1],[4,"Baseline","58,8%","25,1%",1]],
-    file: "site_windows_v5_fp32_9hz.md", label: "Thử nghiệm cửa sổ và luật N-shots"
+    id: "baseline", short: "Baseline · 0h", title: "Baseline ban đầu: chưa hiệu chuẩn tại nhà",
+    description: "Scops gom điểm AudioSet thành chín nhóm nguy hiểm. Cứ mỗi giây, hệ thống xét một cửa sổ 2 giây và báo ngay nếu điểm vượt ngưỡng (one-shot). Ngưỡng được chọn trên ASC; đây là lần đầu áp dụng vào căn nhà SINS.",
+    columns: scores, rows: [[1, "Baseline · one-shot · 0h", "35,2%", "8,0%", 49],
+      [2, "Baseline · one-shot · 0h", "58,2%", "20,4%", 17],
+      [4, "Baseline · one-shot · 0h", "58,2%", "20,7%", 14]],
+    file: "baseline_0h_to_24h.md", label: "Benchmark baseline trước và sau hiệu chuẩn"
   },
   {
-    id: "shots", short: "One-shot và N-shots", title: "Từ một lần vượt ngưỡng đến xác nhận qua nhiều cửa sổ",
-    description: "One-shot báo ngay khi một cửa sổ vượt ngưỡng. N-shots chọn luật theo từng lớp, chẳng hạn cần 2 trong 3 cửa sổ gần nhất vượt ngưỡng; lớp phù hợp vẫn dùng one-shot. Với cùng MN04, cửa sổ 2 giây, hiệu chuẩn 24h và ngân sách 0,5 báo giả/giờ, recall lớn tăng 18,8 điểm phần trăm. Tần suất báo giả giữ ở 0,07/giờ.",
-    columns: scores, rows: [[4,"Baseline · one-shot","40,0%","13,9%",1],[4,"Baseline · N-shots","58,8%","25,1%",1]],
-    file: "site_windows_v5_fp32_9hz.md", label: "So sánh theo luật, độ dài cửa sổ và ngân sách"
+    id: "shots", short: "N-shots · 0h", title: "Thêm xác nhận qua nhiều cửa sổ",
+    description: "Vẫn dùng ngưỡng được chọn trên ASC cho từng luật, chưa dùng âm thanh căn nhà. N-shots chọn số lần vượt ngưỡng cần thiết cho từng lớp. Ở Strix, recall lớn tăng từ 58,2% lên 65,3% và báo giả giảm từ 1,03 xuống 0,74 lần/giờ.",
+    columns: scores, rows: [[1, "Baseline · one-shot · 0h", "35,2%", "8,0%", 49],
+      [1, "Baseline · n-shots · 0h", "38,4%", "8,6%", 40],
+      [2, "Baseline · one-shot · 0h", "58,2%", "20,4%", 17],
+      [2, "Baseline · n-shots · 0h", "58,1%", "21,1%", 19],
+      [4, "Baseline · one-shot · 0h", "58,2%", "20,7%", 14],
+      [4, "Baseline · n-shots · 0h", "65,3%", "25,8%", 10]],
+    file: "baseline_0h_to_24h.md", label: "Benchmark baseline trước và sau hiệu chuẩn"
   },
   {
-    id: "site24", short: "Ngưỡng gốc và 24h", title: "Hiệu chuẩn 24h giảm báo giả khoảng 90%",
-    description: "Ở mốc 0h, baseline dùng ngưỡng đã chọn trên ASC. Sau khi nghe 24 giờ nền SINS, hệ thống đặt lại ngưỡng cho từng lớp, giữ nguyên trọng số, nhóm nhãn và luật N-shots. Trên cùng tập test của căn nhà, tần suất báo giả giảm từ 0,74 xuống 0,07 lần/giờ, còn recall lớn giảm từ 65,3% xuống 58,8%.",
-    columns: scores, rows: [[4,"Baseline · 0h","65,3%","25,8%",10],[4,"Baseline · 24h","58,8%","25,1%",1]],
-    source: "../../src/rsed/metadata/hazard_baselines/baseline_v2_mn04_fp32_w2s_site24h.json", label: "Kết quả baseline với ngưỡng ASC và ngưỡng SINS"
+    id: "site24", short: "N-shots · 0h và 24h", title: "Hiệu chuẩn 24h tại nhà giảm báo giả",
+    description: "Giữ nguyên backbone, nhóm nhãn và luật N-shots. Chỉ các ngưỡng cảnh báo được đặt lại bằng 24 giờ âm thanh nền tại nhà. Với Strix, báo giả giảm từ 0,74 xuống 0,07 lần/giờ, còn recall lớn chuyển từ 65,3% xuống 58,8%. Mốc 24h này là điểm xuất phát cho các thử nghiệm linear head.",
+    columns: scores, rows: [[1, "Baseline · n-shots · 0h", "38,4%", "8,6%", 40],
+      [1, "Baseline · n-shots · 24h", "33,8%", "8,6%", 12],
+      [2, "Baseline · n-shots · 0h", "58,1%", "21,1%", 19],
+      [2, "Baseline · n-shots · 24h", "39,9%", "8,3%", 1],
+      [4, "Baseline · n-shots · 0h", "65,3%", "25,8%", 10],
+      [4, "Baseline · n-shots · 24h", "58,8%", "25,1%", 1]],
+    file: "baseline_0h_to_24h.md", label: "Benchmark baseline trước và sau hiệu chuẩn"
   },
   {
     id: "logits", short: "Linear head", title: "Học lại ba lớp khó từ 527 điểm đầu ra",
@@ -127,7 +139,7 @@ function resultTable(stage, rows) {
 function render(family) {
   list.replaceChildren();
   for (const stage of orderedStages) {
-    if (stage.id === "site24") list.append(element("h2", "Đối chứng và các phương án đã thử"));
+    if (stage.id === "base-calibration") list.append(element("h2", "Đối chứng và các phương án đã thử"));
     const article = document.createElement("article");
     article.className = "stage";
     article.id = stage.id;
@@ -150,7 +162,7 @@ function render(family) {
   for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.family === family));
 }
 
-const comparisons = ["site24", "base-calibration", "accumulation", "calibration"];
+const comparisons = ["base-calibration", "accumulation", "calibration"];
 const orderedStages = [
   ...stages.filter(stage => !comparisons.includes(stage.id)),
   ...comparisons.map(id => stages.find(stage => stage.id === id))
