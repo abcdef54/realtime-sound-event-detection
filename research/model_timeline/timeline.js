@@ -1,6 +1,6 @@
 const families = {1: "Micrathene", 2: "Tyto", 4: "Strix"};
 const reports = "../benchmark_results/labelled_hazards/";
-const scores = ["Mô hình", "Recall lớn", "Recall vừa", "Báo giả"];
+const scores = ["Mô hình", "Recall lớn", "Recall vừa", "Báo giả/giờ"];
 const stages = [
   {
     id: "backbone", short: "Backbone gốc", title: "EfficientAT học nhận diện âm thanh",
@@ -17,13 +17,13 @@ const stages = [
   },
   {
     id: "shots", short: "One-shot và N-shots", title: "Từ một lần vượt ngưỡng đến xác nhận qua nhiều cửa sổ",
-    description: "One-shot báo ngay khi một cửa sổ vượt ngưỡng. N-shots chọn luật theo từng lớp, chẳng hạn cần 2 trong 3 cửa sổ gần nhất vượt ngưỡng; lớp phù hợp vẫn dùng one-shot. Với cùng MN04, cửa sổ 2 giây, hiệu chuẩn 24h và ngân sách 0,5 báo giả/giờ, recall mức lớn tăng từ 40% lên 59%. Cả hai cấu hình đều có một báo giả trên tập test.",
-    columns: scores, rows: [[4,"Baseline · one-shot","40%","14%",1],[4,"Baseline · N-shots","59%","25%",1]],
+    description: "One-shot báo ngay khi một cửa sổ vượt ngưỡng. N-shots chọn luật theo từng lớp, chẳng hạn cần 2 trong 3 cửa sổ gần nhất vượt ngưỡng; lớp phù hợp vẫn dùng one-shot. Với cùng MN04, cửa sổ 2 giây, hiệu chuẩn 24h và ngân sách 0,5 báo giả/giờ, recall lớn tăng 18,8 điểm phần trăm. Tần suất báo giả giữ ở 0,07/giờ.",
+    columns: scores, rows: [[4,"Baseline · one-shot","40,0%","13,9%",1],[4,"Baseline · N-shots","58,8%","25,1%",1]],
     file: "site_windows_v5_fp32_9hz.md", label: "So sánh theo luật, độ dài cửa sổ và ngân sách"
   },
   {
-    id: "site24", short: "Ngưỡng gốc và 24h", title: "Hiệu chuẩn ngưỡng bằng âm thanh của căn nhà",
-    description: "Ở mốc 0h, baseline dùng ngưỡng đã chọn trên ASC. Sau khi nghe 24 giờ nền SINS, hệ thống đặt lại ngưỡng cho từng lớp, giữ nguyên trọng số, nhóm nhãn và luật N-shots. Trên cùng tập test của căn nhà, số báo giả giảm từ 10 xuống 1, còn recall lớn giảm từ 65,3% xuống 58,8%.",
+    id: "site24", short: "Ngưỡng gốc và 24h", title: "Hiệu chuẩn 24h giảm báo giả khoảng 90%",
+    description: "Ở mốc 0h, baseline dùng ngưỡng đã chọn trên ASC. Sau khi nghe 24 giờ nền SINS, hệ thống đặt lại ngưỡng cho từng lớp, giữ nguyên trọng số, nhóm nhãn và luật N-shots. Trên cùng tập test của căn nhà, tần suất báo giả giảm từ 0,74 xuống 0,07 lần/giờ, còn recall lớn giảm từ 65,3% xuống 58,8%.",
     columns: scores, rows: [[4,"Baseline · 0h","65,3%","25,8%",10],[4,"Baseline · 24h","58,8%","25,1%",1]],
     source: "../../src/rsed/metadata/hazard_baselines/baseline_v2_mn04_fp32_w2s_site24h.json", label: "Kết quả baseline với ngưỡng ASC và ngưỡng SINS"
   },
@@ -41,7 +41,7 @@ const stages = [
   },
   {
     id: "base-calibration", short: "Base · 0h, 24h, 48h", title: "Đo tác động của thời gian hiệu chuẩn trên bản Base",
-    description: "Giữ nguyên linear head và luật chính, chỉ đổi thời lượng nền dùng để chọn ngưỡng. Với Strix, 24h cho recall mức vừa cao nhất trong ba cấu hình và giảm một báo giả so với 0h. Với Tyto, thêm ngày thứ hai tăng recall mức vừa từ 10,2% lên 13,3%, nhưng số báo giả tăng từ 1 lên 7.",
+    description: "Giữ nguyên linear head và luật chính, chỉ đổi thời lượng nền dùng để chọn ngưỡng. Với Strix, 24h cho recall mức vừa cao nhất trong ba cấu hình và giảm báo giả từ 0,22 xuống 0,15 lần/giờ so với 0h. Với Tyto, thêm ngày thứ hai tăng recall mức vừa từ 10,2% lên 13,3%, nhưng báo giả tăng từ 0,07 lên 0,52 lần/giờ.",
     columns: scores, rows: [[2,"Base · 24h","49,2%","10,2%",1],[2,"Base · 48h","52,0%","13,3%",7],
       [4,"Base · 0h","75,2%","36,4%",3],[4,"Base · 24h","74,8%","38,1%",2],[4,"Base · 48h","72,9%","34,6%",2]],
     file: "strix_evidence_24h_48h_fp32.md", label: "Base · kết quả 24h và 48h",
@@ -61,7 +61,7 @@ const stages = [
   },
   {
     id: "calibration", short: "Hiệu chuẩn 48h", title: "Kiểm tra thêm một ngày hiệu chuẩn",
-    description: "Giữ trọng số đời 1 và hiệu chuẩn lại hai nhánh với 48 giờ nền. So với 24 giờ, MN02 tăng recall lớn nhưng báo giả tăng từ 3 lên 10. MN04 giảm recall lớn và vẫn có 6 báo giả.",
+    description: "Giữ trọng số đời 1 và hiệu chuẩn lại hai nhánh với 48 giờ nền. So với 24 giờ, MN02 tăng recall lớn nhưng báo giả tăng từ 0,22 lên 0,74 lần/giờ. MN04 giảm recall lớn và báo giả giữ ở 0,44 lần/giờ.",
     columns: scores, rows: [[2,"1 gốc · 24h","60,2%","20,3%",3],[2,"1 gốc · 48h","62,9%","20,9%",10],
       [4,"1 gốc · 24h","77,5%","41,2%",6],[4,"1 gốc · 48h","75,2%","37,3%",6]],
     file: "strix_sins_fallback_48h.md", label: "So sánh ngân sách chung và riêng"
@@ -69,7 +69,7 @@ const stages = [
   {
     id: "compact", short: "Rút gọn tham số", title: "Ba cách thu nhỏ đầu ra",
     description: "Sliced giữ phần trọng số cũ sau khi cắt. Refit train lại head trên các đầu vào còn lại. Folded gộp đóng góp của 527 logits vào ba đầu ra có giám sát. Cả ba cách chỉ cần xuất trực tiếp 18 nhãn AudioSet ở MN01/MN02 hoặc 19 ở MN04.",
-    columns: ["Mô hình","Tham số","Recall lớn","Báo giả"],
+    columns: ["Mô hình","Tham số","Recall lớn","Báo giả/giờ"],
     rows: [[1,"Sliced","58.347","37,2%",16],[1,"Refit","58.347","48,5%",19],[1,"Folded","58.677","46,0%",17],
       [2,"Sliced","194.227","48,9%",14],[2,"Refit","194.227","62,9%",5],[2,"Folded","194.941","60,1%",3],
       [4,"Sliced","723.631","61,2%",5],[4,"Refit","723.631","75,9%",7],[4,"Folded","725.110","77,5%",6]],
@@ -78,7 +78,7 @@ const stages = [
   {
     id: "selected", short: "Mô hình đã chọn", title: "Ba mô hình được chọn",
     description: "Ngày 28/11/2026, dự án chọn Refit cho hai backbone nhỏ để ưu tiên recall mức lớn. Strix dùng Folded vì giữ được từng quyết định của MN04 gốc trên tập test với ít hơn 264.969 tham số. Thời gian CPU là trung vị trên một luồng i7-12700H.",
-    columns: ["Mô hình","Tham số","Recall lớn","Recall vừa","0 dB","Báo giả","CPU"],
+    columns: ["Mô hình","Tham số","Recall lớn","Recall vừa","0 dB","Báo giả/giờ","CPU"],
     rows: [[1,"1 Refit","58.347","48,5%","16,6%","4,8%",19,"3,972 ms"],[2,"1 Refit","194.227","62,9%","21,8%","5,9%",5,"4,420 ms"],[4,"1 Folded","725.110","77,5%","41,2%","17,5%",6,"5,340 ms"]],
     file: "selected_models_2026-11-28.md", label: "Bản ghi lựa chọn và trọng số"
   }
@@ -112,7 +112,13 @@ function resultTable(stage, rows) {
     const row = body.insertRow();
     const label = element("td", families[family] + " " + variant);
     row.append(label);
-    for (const value of values) row.append(element("td", value));
+    values.forEach((value, index) => {
+      // The stored episode counts all refer to the same held-out SINS stream.
+      const display = stage.columns[index + 1] === "Báo giả/giờ"
+        ? (value / 13.581072822146947).toLocaleString("vi-VN", {minimumFractionDigits: 2, maximumFractionDigits: 2})
+        : value;
+      row.append(element("td", display));
+    });
   }
   container.append(table);
   return container;
@@ -120,7 +126,8 @@ function resultTable(stage, rows) {
 
 function render(family) {
   list.replaceChildren();
-  for (const stage of stages) {
+  for (const stage of orderedStages) {
+    if (stage.id === "site24") list.append(element("h2", "Đối chứng và các phương án đã thử"));
     const article = document.createElement("article");
     article.className = "stage";
     article.id = stage.id;
@@ -143,7 +150,12 @@ function render(family) {
   for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.family === family));
 }
 
-for (const stage of stages) {
+const comparisons = ["site24", "base-calibration", "accumulation", "calibration"];
+const orderedStages = [
+  ...stages.filter(stage => !comparisons.includes(stage.id)),
+  ...comparisons.map(id => stages.find(stage => stage.id === id))
+];
+for (const stage of orderedStages) {
   const link = element("a", stage.short);
   link.href = "#" + stage.id;
   const item = document.createElement("li");

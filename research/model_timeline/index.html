@@ -12,10 +12,10 @@
 <header><div class="wrap top"><b>EfficientAT <span>/</span> Nhật ký nghiên cứu</b><a href="#selected">Mô hình đã chọn</a></div></header>
 <main class="wrap">
 <section class="intro"><h1>Tiến trình phát triển mô hình</h1>
-<p>Từ 527 nhãn âm thanh của EfficientAT đến ba mô hình cảnh báo theo kích thước backbone. Theo dõi từng thay đổi và kết quả đo trên cùng căn nhà SINS.</p></section>
+<p>Từ 527 nhãn âm thanh của EfficientAT đến ba mô hình cảnh báo theo kích thước backbone. Trên cùng căn nhà SINS, recall lớn của Strix sau hiệu chuẩn 24h tăng từ 40,0% (one-shot) lên 58,8% (N-shots), 69,3% (linear head), 74,8% (thêm embedding) và 77,5% (tích lũy khi bỏ lỡ). Bản gộp giữ mức 77,5% với ít hơn 264.969 tham số.</p></section>
 <div class="layout">
 <aside><nav aria-label="Các mốc phát triển"><h2>Các mốc phát triển</h2><ol id="contents"></ol></nav>
-<details class="methods"><summary>Cách đọc kết quả</summary><p>FP32, cửa sổ 2 giây, bước trượt 1 giây. Recall lớn gồm +20/+30 dB. Recall vừa gồm +6/+10 dB và +12 dB cho tiếng hét. Lửa chỉ góp vào số báo giả trong kết quả tổng.</p><p>Số báo giả tính trên 13,58 giờ nền SINS. Các mốc dùng hiệu chuẩn tại nhà 24 giờ trừ những dòng ghi 48 giờ. mAP của backbone đo trên AudioSet.</p></details></aside>
+<details class="methods"><summary>Cách đọc kết quả</summary><p>FP32, cửa sổ 2 giây, bước trượt 1 giây. Recall lớn gồm +20/+30 dB. Recall vừa gồm +6/+10 dB và +12 dB cho tiếng hét. Lửa chỉ góp vào số báo giả trong kết quả tổng.</p><p>Báo giả/giờ là số đợt cảnh báo nhầm chia cho 13,58 giờ nền SINS. Các mốc phát triển chính dùng hiệu chuẩn 24h; phần đối chứng so sánh cả 0h và 48h. mAP của backbone đo trên AudioSet.</p></details></aside>
 <section id="timeline" aria-label="Timeline">
 <div class="filters" role="group" aria-label="Lọc theo họ mô hình"><button data-family="all" aria-pressed="true">Tất cả</button><button data-family="1" aria-pressed="false">Micrathene</button><button data-family="2" aria-pressed="false">Tyto</button><button data-family="4" aria-pressed="false">Strix</button></div>
 <div id="stages"></div><noscript>Hãy bật JavaScript để xem các mốc và lọc theo mô hình.</noscript></section>
