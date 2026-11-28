@@ -304,11 +304,14 @@ def load_condition(cache_dir: str | Path, tagger: str, condition: str, window: f
                                                           ("test", "stream")))
 
 
-def report(results: dict, budgets=BUDGETS, focus: str = "6") -> str:
+def report(results: dict, budgets=BUDGETS, focus: str = "6", *, window_seconds: float | None = None) -> str:
     """results: {(tagger, condition, shots): evaluate_condition(...)} -> markdown."""
     from .labels import audioset_names
     names = audioset_names()
-    lines = ["# Branch A: labelled hazards from the AudioSet head (no context)", "",
+    title = "# Branch A: labelled hazards from the AudioSet head (no context)"
+    if window_seconds is not None:
+        title += f" — {window_seconds:g} s window"
+    lines = [title, "",
              __doc__.split("\n\n", 1)[1].strip(), "",
              "## System: all enabled hazards together (test)", "",
              "| model | condition | shots | budget (tune) | recall own | recall any | FA/h test (episodes) | worst scene FA/h "
@@ -360,7 +363,7 @@ def window_comparison(by_window: dict[float, dict], budgets=(1.0, 3.0, 6.0)) -> 
         return float(np.median(d)) if d else float("nan")
     keys = sorted({k for res in by_window.values() for k in res}, key=lambda k: (k[0], k[1], SHOTS.index(k[2])))
     wins = sorted(by_window)
-    lines = ["# Window length compared (1 / 2 / 3 s, hop = half the window)", "",
+    lines = ["# AudioSet baseline: comparing window lengths (hop = half the window)", "",
              "Each cell: system recall (own detector) / false alarms per hour on test / median of the per-hazard median "
              "delays. Thresholds and N-shots rules are chosen on tune for each window length separately.", "",
              "| model | condition | shots | budget (tune) | " + " | ".join(f"{w:g} s" for w in wins) + " |",
