@@ -87,6 +87,8 @@ class HazardsExtract(Command):
         p.add_argument("--sins-first-hours", type=float, default=None,
                        help="only the first N contiguous hours of the SINS split (site-calibration experiments)")
         p.add_argument("--cache-suffix", default="", help="appended to cache names, e.g. _first24h")
+        p.add_argument("--embeddings", action="store_true",
+                       help="also store the fp32 backbone embeddings (blocks, clf1) of every window")
         p.add_argument("--repeats-tune", type=int, default=1,
                        help="mixtures per tune/val event (each at a random level and background), e.g. for training a head")
         p.add_argument("--cochl-root", default="/mnt/e/datasets/cochlscene")
@@ -162,7 +164,8 @@ class HazardsExtract(Command):
                                   int8_models={n: str(tflite[n]) for n in int8_names},
                                   window_seconds=args.window_seconds, hop_seconds=args.hop_seconds,
                                   batch_size=args.batch_size, max_windows=args.max_windows, num_workers=args.workers,
-                                  progress=not args.no_progress, extra_meta={"source": source, "split": split, "kind": kind})
+                                  progress=not args.no_progress, extra_meta={"source": source, "split": split, "kind": kind},
+                                  embeddings=args.embeddings)
                     for (tag, bw), hw in hws.items():
                         if (tag, bw) not in paths:
                             continue

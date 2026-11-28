@@ -1,4 +1,5 @@
 {
+ "codename": "Scops",
  "name": "baseline_v2_mn04_w2s_site24h",
  "model": "mn04",
  "precision": "fp32 (PyTorch)",

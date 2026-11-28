@@ -104,7 +104,7 @@ class EfficientATExtractor(nn.Module):
     # ------------------------------------------------------------------ core forward
     @torch.inference_mode()
     def forward(self, waveform: Tensor) -> dict[str, Tensor]:
-        """(B, n_samples) mono 32 kHz waveform -> dict(embedding, logits, clf1), float32 on device."""
+        """(B, n_samples) mono 32 kHz waveform -> dict(embedding, logits, clf1, blocks), float32 on device."""
         waveform = waveform.to(self.device, non_blocking=True)
         specs = self.frontend(waveform)  # (B, n_mels, T), fp32
         mel_avgs = specs.mean(dim=2)
@@ -124,6 +124,7 @@ class EfficientATExtractor(nn.Module):
             "embedding": torch.cat(parts, dim=1).float(),
             "logits": logits.float(),
             "clf1": feats["classifier_features"][0].float(),
+            "blocks": torch.cat([f.float() for f in feats["block_features"]], dim=1),
         }
 
     def _windowed(self, audio: Tensor, window: int, hop: int, pad: int,
