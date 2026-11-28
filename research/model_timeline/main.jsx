@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { reportsById } from "./library";
 import Research from "./Research";
+import MentorReports from "./MentorReports";
+import { organizationKey, readOrganization } from "./report-organization";
 import Timeline from "./Timeline";
 import "./style.css";
 
@@ -20,6 +22,7 @@ function readRoute(hash) {
   if (page === "research" || page.startsWith("research/")) {
     return { tab: "research", reportId: decodeHash(page.slice("research/".length)), section };
   }
+  if (page === "reports") return { tab: "reports" };
   return { tab: "timeline", section: page };
 }
 
@@ -35,6 +38,7 @@ function readSaved() {
 function App() {
   const [hash, setHash] = useState(window.location.hash);
   const [saved, setSaved] = useState(readSaved);
+  const [organization, setOrganization] = useState(readOrganization);
   const [family, setFamily] = useState("all");
   const [filters, setFilters] = useState({ query: "", folder: "", savedOnly: false });
   const route = readRoute(hash);
@@ -63,10 +67,11 @@ function App() {
   useEffect(() => {
     try {
       localStorage.setItem(savedKey, JSON.stringify(saved));
+      localStorage.setItem(organizationKey, JSON.stringify(organization));
     } catch {
       // Keep the current session usable when browser storage is unavailable.
     }
-  }, [saved]);
+  }, [saved, organization]);
 
   function toggleSaved(id) {
     setSaved(previous => previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]);
@@ -84,13 +89,16 @@ function App() {
           <nav className="app-nav" aria-label="Điều hướng chính">
             <a href="#timeline" aria-current={route.tab === "timeline" ? "page" : undefined}>Timeline</a>
             <a href="#research" aria-current={route.tab === "research" ? "page" : undefined}>Nghiên cứu</a>
+            <a href="#reports" aria-current={route.tab === "reports" ? "page" : undefined}>Báo cáo</a>
           </nav>
         </div>
       </header>
       <main className="wrap" id="main-content" tabIndex={-1}>
         {route.tab === "research"
-          ? <Research {...{ route, report, saved, toggleSaved, filters, setFilters }} />
-          : <Timeline {...{ family, setFamily }} />}
+          ? <Research {...{ route, report, saved, toggleSaved, filters, setFilters, organization, setOrganization }} />
+          : route.tab === "reports"
+            ? <MentorReports />
+            : <Timeline {...{ family, setFamily }} />}
       </main>
     </>
   );
