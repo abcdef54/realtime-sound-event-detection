@@ -16,6 +16,18 @@ const stages = [
     file: "site_windows_v5_fp32_9hz.md", label: "Thử nghiệm cửa sổ và luật N-shots"
   },
   {
+    id: "shots", short: "One-shot và N-shots", title: "Từ một lần vượt ngưỡng đến xác nhận qua nhiều cửa sổ",
+    description: "One-shot báo ngay khi một cửa sổ vượt ngưỡng. N-shots chọn luật theo từng lớp, chẳng hạn cần 2 trong 3 cửa sổ gần nhất vượt ngưỡng; lớp phù hợp vẫn dùng one-shot. Với cùng MN04, cửa sổ 2 giây, hiệu chuẩn 24h và ngân sách 0,5 báo giả/giờ, recall mức lớn tăng từ 40% lên 59%. Cả hai cấu hình đều có một báo giả trên tập test.",
+    columns: scores, rows: [[4,"Baseline · one-shot","40%","14%",1],[4,"Baseline · N-shots","59%","25%",1]],
+    file: "site_windows_v5_fp32_9hz.md", label: "So sánh theo luật, độ dài cửa sổ và ngân sách"
+  },
+  {
+    id: "site24", short: "Ngưỡng gốc và 24h", title: "Hiệu chuẩn ngưỡng bằng âm thanh của căn nhà",
+    description: "Ở mốc 0h, baseline dùng ngưỡng đã chọn trên ASC. Sau khi nghe 24 giờ nền SINS, hệ thống đặt lại ngưỡng cho từng lớp, giữ nguyên trọng số, nhóm nhãn và luật N-shots. Trên cùng tập test của căn nhà, số báo giả giảm từ 10 xuống 1, còn recall lớn giảm từ 65,3% xuống 58,8%.",
+    columns: scores, rows: [[4,"Baseline · 0h","65,3%","25,8%",10],[4,"Baseline · 24h","58,8%","25,1%",1]],
+    source: "../../src/rsed/metadata/hazard_baselines/baseline_v2_mn04_fp32_w2s_site24h.json", label: "Kết quả baseline với ngưỡng ASC và ngưỡng SINS"
+  },
+  {
     id: "logits", short: "Linear head", title: "Học lại ba lớp khó từ 527 điểm đầu ra",
     description: "Một linear head được train trên CochlScene Train để chấm kính vỡ, tiếng hét và lửa. Sáu nhóm còn lại tiếp tục đọc trực tiếp điểm AudioSet. Recall lớn của MN04 tăng từ 58,8% lên 69,3%.",
     columns: scores, rows: [[2,"Logits","46,6%","9,0%",1],[4,"Logits","69,3%","31,2%",2]],
@@ -26,6 +38,14 @@ const stages = [
     description: "Bản Base đưa cả điểm AudioSet lẫn embedding lấy từ các khối convolution vào linear head. Cùng luật cảnh báo, recall lớn tăng lên 49,2% ở MN02 và 74,8% ở MN04. Các thử nghiệm cùng giai đoạn còn có head chỉ dùng embedding và MLP-128.",
     columns: scores, rows: [[2,"Base","49,2%","10,2%",1],[4,"Base","74,8%","38,1%",2]],
     file: "embedding_heads_v6_fp32.md", label: "Các kiến trúc head đã thử"
+  },
+  {
+    id: "base-calibration", short: "Base · 0h, 24h, 48h", title: "Đo tác động của thời gian hiệu chuẩn trên bản Base",
+    description: "Giữ nguyên linear head và luật chính, chỉ đổi thời lượng nền dùng để chọn ngưỡng. Với Strix, 24h cho recall mức vừa cao nhất trong ba cấu hình và giảm một báo giả so với 0h. Với Tyto, thêm ngày thứ hai tăng recall mức vừa từ 10,2% lên 13,3%, nhưng số báo giả tăng từ 1 lên 7.",
+    columns: scores, rows: [[2,"Base · 24h","49,2%","10,2%",1],[2,"Base · 48h","52,0%","13,3%",7],
+      [4,"Base · 0h","75,2%","36,4%",3],[4,"Base · 24h","74,8%","38,1%",2],[4,"Base · 48h","72,9%","34,6%",2]],
+    file: "strix_evidence_24h_48h_fp32.md", label: "Base · kết quả 24h và 48h",
+    extraSource: "../../src/rsed/metadata/hazard_models/strix_mn04_fp32_w2s_site24h.json", extraLabel: "Strix Base · đối chứng 0h"
   },
   {
     id: "accumulation", short: "Tích lũy thử nghiệm", title: "Cộng bằng chứng qua ba cửa sổ",
@@ -42,7 +62,8 @@ const stages = [
   {
     id: "calibration", short: "Hiệu chuẩn 48h", title: "Kiểm tra thêm một ngày hiệu chuẩn",
     description: "Giữ trọng số đời 1 và hiệu chuẩn lại hai nhánh với 48 giờ nền. So với 24 giờ, MN02 tăng recall lớn nhưng báo giả tăng từ 3 lên 10. MN04 giảm recall lớn và vẫn có 6 báo giả.",
-    columns: scores, rows: [[2,"1 gốc · 48h","62,9%","20,9%",10],[4,"1 gốc · 48h","75,2%","37,3%",6]],
+    columns: scores, rows: [[2,"1 gốc · 24h","60,2%","20,3%",3],[2,"1 gốc · 48h","62,9%","20,9%",10],
+      [4,"1 gốc · 24h","77,5%","41,2%",6],[4,"1 gốc · 48h","75,2%","37,3%",6]],
     file: "strix_sins_fallback_48h.md", label: "So sánh ngân sách chung và riêng"
   },
   {
@@ -111,6 +132,12 @@ function render(family) {
     source.className = "source";
     source.href = stage.source || reports + stage.file;
     article.append(source);
+    if (stage.extraSource) {
+      const extra = element("a", stage.extraLabel);
+      extra.href = stage.extraSource;
+      extra.className = "source";
+      article.append(" · ", extra);
+    }
     list.append(article);
   }
   for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.family === family));
