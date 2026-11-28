@@ -10,7 +10,15 @@ from rsed.hazard_mix import HazardWindows
 from rsed.hazards import enabled_hazards
 
 CONFIG = Path("src/rsed/metadata/hazard_models/strix_1_fp32_site24h.json")
+MN01_CONFIG = CONFIG.with_name("strix_1_mn01_fp32_site24h.json")
 OUT = Path("research/benchmark_results/labelled_hazards/strix_compact_heads")
+
+
+def model_specs(include_mn01=False):
+    existing = json.loads(CONFIG.read_text())["models"]
+    if include_mn01:
+        return {"mn01": json.loads(MN01_CONFIG.read_text()), **existing}
+    return existing
 
 
 def direct_columns(rules):

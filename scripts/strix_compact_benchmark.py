@@ -1,6 +1,6 @@
 """Score compact FP32 projections against the frozen 24h Strix 1 independent-budget detectors."""
 from dataclasses import replace
-import json
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +11,7 @@ from rsed.hazard_eval import choose_threshold_rule, event_hits, kofn, stream_hou
 from rsed.hazard_head import LinearHead
 from rsed.hazards import canonical_key, enabled_hazards
 from rsed.models.extractor import EfficientATExtractor
-from strix_compact_train import CONFIG, OUT, direct_columns, load
+from strix_compact_train import CONFIG, OUT, model_specs, direct_columns, load
 from strix_fallback import calibrate, fallback_score
 
 PARTS = ["sins_8k_tune_stream_w2_h1_first24h", "sins_8k_test_stream_w2_h1", "sins_8k_test_mix_w2_h1"]
@@ -92,7 +92,7 @@ def evaluate(windows, rules, columns, refit_thresholds):
     return recalls, n, n / stream_hours(bg).sum(), detected, flags, thresholds
 
 
-def main():
+def main(include_mn01=False):
     lines = ["# Compact Strix 1 on SINS, 24h independent fallback budget", "",
              "All variants use the frozen per-hazard k-of-n rules, SINS Node1 first-day calibration, "
              "and the same held-out mixtures and 13.58 h of background. 1A and 1B recalibrate only the "
@@ -100,9 +100,10 @@ def main():
              "Fire contributes to false alarms only. Mid includes +12 dB for scream.", "",
              "| Backbone | Variant | Parameters | Loud | Mid | 0 dB | False alarms | FA/h |",
              "|---|---|---:|---:|---:|---:|---:|---:|"]
+    split_ids = {}
     checks = []
     detail = []
-    for model, spec in json.loads(CONFIG.read_text())["models"].items():
+    for model, spec in model_specs(include_mn01).items():
         rules = spec["hazards"]
         tags = direct_columns(rules)
         weak = [k for k, d in rules.items() if d["classes"][0] >= 527]
@@ -116,6 +117,9 @@ def main():
         max_error = 0.
         for part in PARTS:
             hw = load(model, part)
+            if include_mn01:
+                identity = hw.meta["manifest_sha256"], len(hw.row)
+                assert identity == split_ids.setdefault(part, identity), (model, part)
             outputs, error = project(hw, net, full, trained, tags, weak)
             max_error = max(max_error, error)
             for data, logits in zip(windows, outputs, strict=True):
@@ -144,7 +148,8 @@ def main():
                 alarms = episode_starts(result[4][list(rules).index(key)], bg.row).sum()
                 detail.append(" | ".join(["| "+model.upper(), key, name, *counts, f"{alarms} |"]))
         expected = {"mn02": (["60.2%", "20.3%", "5.9%"], 3), "mn04": (["77.5%", "41.2%", "17.5%"], 6)}
-        assert results[0][:2] == expected[model]
+        if model in expected:
+            assert results[0][:2] == expected[model]
         for i, label in ((0, "published-cache reference"), (4, "matched full projection")):
             event_delta = np.count_nonzero(results[i][3] != results[3][3])
             flag_delta = np.count_nonzero(results[i][4] != results[3][4])
@@ -166,8 +171,16 @@ def main():
               "150,000 background windows, and final refit. Only the three deployed supervised outputs count "
               "toward compact inference parameters. This is a cached-feature benchmark on one home.", "",
               "Run `scripts/strix_compact_benchmark.py` with the project Python and committed refitted weights. To repeat training, run `scripts/strix_compact_train.py` first."]
-    Path("research/benchmark_results/labelled_hazards/strix_compact_24h.md").write_text("\n".join(lines)+"\n")
+    path = Path("research/benchmark_results/labelled_hazards/strix_compact_24h.md")
+    if include_mn01:
+        path = path.with_stem("strix_compact_24h_with_mn01")
+        lines[2:2] = ["MN03 is unmeasured. No pretrained AudioSet checkpoint was available. "
+                      "All measured backbones use identical SINS manifests and window counts.", ""]
+        lines[-1] += " For MN01, run `scripts/strix_mn01_train.py` and benchmark with `--include-mn01`."
+    path.write_text("\n".join(lines)+"\n")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--include-mn01", action="store_true")
+    main(parser.parse_args().include_mn01)

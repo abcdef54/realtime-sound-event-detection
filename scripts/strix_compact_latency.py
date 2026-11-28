@@ -1,5 +1,5 @@
 """Batch-one CPU FP32 latency of the selected compact Strix 1 models."""
-import json
+import argparse
 import os
 from pathlib import Path
 from time import perf_counter_ns
@@ -10,10 +10,10 @@ from torch.nn import functional as F
 
 from rsed.hazard_head import LinearHead
 from rsed.models.extractor import EfficientATExtractor
-from strix_compact_train import CONFIG, OUT, direct_columns
+from strix_compact_train import CONFIG, OUT, model_specs, direct_columns
 
 
-def projections(net, name, spec):
+def projections(net, name, spec, include_refit):
     rules = spec["hazards"]
     tags = direct_columns(rules)
     full = LinearHead.load(CONFIG.parent / spec["head_file"])
@@ -52,7 +52,7 @@ def projections(net, name, spec):
         return out
 
     methods = {"Original": original, "Folded": folded}
-    if name == "mn02":
+    if include_refit:
         trained = LinearHead.load(OUT / f"{name}.npz")
         assert trained.meta["audioset_columns"] == tags and trained.keys == full.keys
         coeff, bias = affine(trained, weak)
@@ -96,7 +96,7 @@ def compare(funcs, audio, repeats):
 
 
 @torch.inference_mode()
-def main():
+def main(include_mn01=False):
     core = min(os.sched_getaffinity(0))
     os.sched_setaffinity(0, {core})
     torch.set_num_threads(1)
@@ -116,9 +116,9 @@ def main():
              "| Backbone | Variant | Waveform p50 ms | p95 ms | Head p50 µs | Head p95 µs | Faster than original, paired windows |",
              "|---|---|---:|---:|---:|---:|---:|"]
     arithmetic = []
-    for name, spec in json.loads(CONFIG.read_text())["models"].items():
+    for name, spec in model_specs(include_mn01).items():
         model = EfficientATExtractor.from_pretrained(name, device="cpu")
-        funcs = projections(model.net, name, spec)
+        funcs = projections(model.net, name, spec, include_mn01 or name == "mn02")
         conv_macs = []
         def count_conv(layer, inputs, output):
             conv_macs.append(output.numel() * layer.weight[0].numel())
@@ -166,9 +166,14 @@ def main():
               "Host latencies apply to this eager PyTorch CPU implementation. The ESP32-S3 deployment uses a "
               "different architecture, memory system and runtime."]
     path = Path("research/benchmark_results/labelled_hazards/strix_compact_latency.md")
+    if include_mn01:
+        path = path.with_stem("strix_compact_latency_with_mn01")
+        lines[-1] = lines[-1].replace("latency.py`", "latency.py --include-mn01`")
     path.write_text("\n".join(lines) + "\n")
     print(path.read_text())
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--include-mn01", action="store_true")
+    main(parser.parse_args().include_mn01)
