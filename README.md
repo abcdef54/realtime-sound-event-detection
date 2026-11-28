@@ -139,7 +139,14 @@ The heads train on cached `.npz` embeddings, so audio is processed only once.
 
 ## Labelled hazard model names
 
-[Explore the interactive model development timeline (Vietnamese)](research/model_timeline/index.html)
+The Vietnamese research app includes the model timeline and a searchable library of the benchmark reports in `research/benchmark_results`. Run it with Node.js 20.19+ or 22.12+.
+
+```bash
+npm --prefix research/model_timeline ci
+npm --prefix research/model_timeline run dev
+```
+
+Open [the Vite app](http://127.0.0.1:5173/). Add or update Markdown in `research/benchmark_results` to update the library. Use `npm --prefix research/model_timeline run build` to produce the static site in `research/model_timeline/dist`. Saved reports are stored in the current browser.
 
 The selected generation 1 models are **Micrathene 1 Refit** (MN01), **Tyto 1 Refit** (MN02) and **Strix 1 Folded** (MN04). [Selection record and benchmark results](research/benchmark_results/labelled_hazards/selected_models_2026-11-28.md)
 
