@@ -5,11 +5,15 @@ Every model has a name. **Branch A (labelled hazards, this folder): owl genera**
 Pipistrellus, Rhinolophus, Kerivoula; the fused system will get its own name. Older numbered files keep their file
 names and carry the name in their `codename` field.
 
+Use **backbone + head family** as the display name. MN02 and MN04 identify the smaller and larger backbones.
+For example, **MN02 Strix** and **MN04 Strix** share a head design and each has weights trained for its backbone.
+The table lists frozen configurations. Both sizes of Tyto and Strix are covered in the [backbone comparison](../../../../research/benchmark_results/labelled_hazards/tyto_strix_mn02_vs_mn04_fp32.md).
+
 | name | file | what it is | SINS home, 24 h calibration: near / mid / false alarms in 13.6 h | unseen ASC: near |
 |---|---|---|---|---|
-| **Strix** (current) | `strix_mn04_fp32_w2s_site24h.json` + `strix_head_blocks_logits_w2s.npz` | Scops + a linear head on the backbone `blocks` embedding (192-d) and the 527 AudioSet logits, used for glass break, scream and fire; 6,480 parameters | **74.8 %** / 38.1 % / 2 | 84.5 % |
-| Tyto | `detector_v3_hybrid_linear3_w2s_site24h.json` + `linear_head_audioset_logits_w2s.npz` | Scops + a linear head on the AudioSet logits for the same three hazards; 4,752 parameters | 69.3 % / 31.2 % / 2 | 82.6 % |
-| Scops | `../hazard_baselines/baseline_v2_mn04_fp32_w2s_site24h.json` | the baseline: max of each hazard's AudioSet classes | 58.8 % / 25.1 % / 1 | 75.1 % |
+| **MN04 Strix** (current) | `strix_mn04_fp32_w2s_site24h.json` + `strix_head_blocks_logits_w2s.npz` | Scops + a linear head on the backbone `blocks` embedding (192-d) and the 527 AudioSet logits, used for glass break, scream and fire; 6,480 parameters | **74.8 %** / 38.1 % / 2 | 84.5 % |
+| MN04 Tyto | `detector_v3_hybrid_linear3_w2s_site24h.json` + `linear_head_audioset_logits_w2s.npz` | Scops + a linear head on the AudioSet logits for the same three hazards; 4,752 parameters | 69.3 % / 31.2 % / 2 | 82.6 % |
+| MN04 Scops | `../hazard_baselines/baseline_v2_mn04_fp32_w2s_site24h.json` | the baseline: max of each hazard's AudioSet classes | 58.8 % / 25.1 % / 1 | 75.1 % |
 | Bubo | — | reserved for the final model chosen for deployment on the ESP32 (int8, edge-sized) | | |
 
 Common to all: MN04 fp32 (no 2 s int8 export yet), 2 s windows, N-shots, thresholds re-chosen after the first 24 h
