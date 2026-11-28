@@ -1,8 +1,7 @@
-const families = {1: "Micrathene", 2: "Tyto", 4: "Strix"};
-const reports = "../benchmark_results/labelled_hazards/";
+export const families = {1: "Micrathene", 2: "Tyto", 4: "Strix"};
 const scores = ["Mô hình", "Recall lớn", "Recall vừa", "Báo giả/giờ"];
 const selectedVariants = {1: "Refit", 2: "Refit", 4: "Folded"};
-const stages = [
+export const stages = [
   {
     id: "backbone", short: "Backbone gốc", title: "EfficientAT học nhận diện âm thanh",
     continued: () => true,
@@ -107,91 +106,3 @@ const stages = [
     file: "selected_models_2026-11-28.md", label: "Bản ghi lựa chọn và trọng số"
   }
 ];
-
-const list = document.querySelector("#stages");
-const contents = document.querySelector("#contents");
-const buttons = document.querySelectorAll("[data-family]");
-
-function element(tag, text) {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  return node;
-}
-
-function resultTable(stage, rows) {
-  const container = document.createElement("div");
-  container.className = "scroll";
-  container.tabIndex = 0;
-  container.setAttribute("role", "region");
-  container.setAttribute("aria-label", "Kết quả · " + stage.short);
-  const table = document.createElement("table");
-  const header = table.createTHead().insertRow();
-  for (const text of stage.columns) {
-    const cell = element("th", text);
-    cell.scope = "col";
-    header.append(cell);
-  }
-  const body = table.createTBody();
-  for (const [family, variant, ...values] of rows) {
-    const row = body.insertRow();
-    const label = element("td", families[family] + " " + variant);
-    if (stage.continued?.(family, variant)) {
-      row.className = "continued";
-      const finalChoice = stage.id === "compact" || stage.id === "selected";
-      const status = element("span", finalChoice ? "Bản đã chọn" : "Phát triển tiếp");
-      status.className = "selection-status";
-      label.append(status);
-    }
-    row.append(label);
-    values.forEach((value, index) => {
-      // The stored episode counts all refer to the same held-out SINS stream.
-      const display = stage.columns[index + 1] === "Báo giả/giờ"
-        ? (value / 13.581072822146947).toLocaleString("vi-VN", {minimumFractionDigits: 2, maximumFractionDigits: 2})
-        : value;
-      row.append(element("td", display));
-    });
-  }
-  container.append(table);
-  return container;
-}
-
-function render(family) {
-  list.replaceChildren();
-  for (const stage of orderedStages) {
-    if (stage.id === "base-calibration") list.append(element("h2", "Đối chứng và các phương án đã thử"));
-    const article = document.createElement("article");
-    article.className = "stage";
-    article.id = stage.id;
-    article.append(element("h3", stage.title), element("p", stage.description));
-    const rows = stage.rows.filter(([id]) => family === "all" || String(id) === family);
-    if (rows.length) article.append(resultTable(stage, rows));
-    else article.append(element("p", families[family] + " chưa có kết quả được ghi nhận ở mốc này."));
-    const source = element("a", stage.label);
-    source.className = "source";
-    source.href = stage.source || reports + stage.file;
-    article.append(source);
-    if (stage.extraSource) {
-      const extra = element("a", stage.extraLabel);
-      extra.href = stage.extraSource;
-      extra.className = "source";
-      article.append(" · ", extra);
-    }
-    list.append(article);
-  }
-  for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.family === family));
-}
-
-const comparisons = ["base-calibration", "accumulation", "calibration"];
-const orderedStages = [
-  ...stages.filter(stage => !comparisons.includes(stage.id)),
-  ...comparisons.map(id => stages.find(stage => stage.id === id))
-];
-for (const stage of orderedStages) {
-  const link = element("a", stage.short);
-  link.href = "#" + stage.id;
-  const item = document.createElement("li");
-  item.append(link);
-  contents.append(item);
-}
-for (const button of buttons) button.addEventListener("click", () => render(button.dataset.family));
-render("all");
