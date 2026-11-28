@@ -139,7 +139,11 @@ The heads train on cached `.npz` embeddings, so audio is processed only once.
 
 ## Labelled hazard model names
 
-The Vietnamese research app includes the model timeline and a searchable library of the benchmark reports in `research/benchmark_results`. Run it with Node.js 20.19+ or 22.12+.
+The Vietnamese research app includes the model timeline and a searchable library of the benchmark reports in `research/benchmark_results`. [Open Research Journal](https://research-journal.tap-doan-int-3205.chatgpt.site/).
+
+The hosted site uses the Sites project `appgprj_6b0ada39e04c8191b770568802a32829`. The deployment source contains `research/model_timeline`, `research/benchmark_results`, and the reports selected for publication from `research/reports`. Build from that source with `npm --prefix research/model_timeline ci` followed by `npm --prefix research/model_timeline run build -- --outDir ../../dist`. Files uploaded through the browser are local to that browser. To publish a new shared report, include it in the deployment source and redeploy.
+
+Run the app locally with Node.js 20.19+ or 22.12+.
 
 ```bash
 npm --prefix research/model_timeline ci

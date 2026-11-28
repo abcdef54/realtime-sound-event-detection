@@ -85,7 +85,7 @@ function App() {
       }}>Đến nội dung chính</a>
       <header className="site-header">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <a className="wordmark" href="#timeline">EfficientAT <span>/</span> Nhật ký nghiên cứu</a>
+          <a className="wordmark" href="#timeline">Research Journal</a>
           <nav className="app-nav" aria-label="Điều hướng chính">
             <a href="#timeline" aria-current={route.tab === "timeline" ? "page" : undefined}>Timeline</a>
             <a href="#research" aria-current={route.tab === "research" ? "page" : undefined}>Nghiên cứu</a>
