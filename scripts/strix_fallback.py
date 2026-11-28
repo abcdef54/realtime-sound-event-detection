@@ -2,6 +2,8 @@
 from dataclasses import replace
 from pathlib import Path
 
+import argparse
+
 import numpy as np
 
 from strix_site_experiment import HEADS, accumulated
@@ -29,7 +31,7 @@ def calibrate(primary, fallback, row, hours, budget):
     return candidates[np.flatnonzero(counts <= hours * budget)[0]]
 
 
-def evaluate(model, shared_budget):
+def evaluate(model, shared_budget, calibration_hours=24):
     head = LinearHead.load(HEADS[model])
     hz = hybrid_hazards(enabled_hazards(), head, {k: {"source":"head"} for k in ("glass_break","scream","fire")})
     def load(part):
@@ -42,9 +44,20 @@ def evaluate(model, shared_budget):
     ts = load("asc_8k_tune_stream_w2_h1")
     generic = {h.key:tune_detector(h, tm, ts, budget, "n-shots") for h in hz}
     del tm, ts
-    cal = load("sins_8k_tune_stream_w2_h1_first24h")
+    cal = load(f"sins_8k_tune_stream_w2_h1_first{calibration_hours}h")
+    if calibration_hours == 48:
+        day1 = load("sins_8k_tune_stream_w2_h1_first24h")
+        assert len(day1.rows) == 1440 and len(cal.rows) == 2880
+        assert day1.rows == cal.rows[:len(day1.rows)]
+        count = len(day1.row)
+        np.testing.assert_array_equal(cal.row[:count], day1.row)
+        np.testing.assert_array_equal(cal.start_s[:count], day1.start_s)
+        # Use the original first-day logits in both calibration sets.
+        cal.logits[:count] = day1.logits
+        del day1
     bg = load("sins_8k_test_stream_w2_h1")
     mix = load("sins_8k_test_mix_w2_h1")
+    assert max(r.bg_key for r in cal.rows) < min(r.bg_key for r in bg.rows + mix.rows)
     keys = np.array([canonical_key(r.hazard) for r in mix.rows])
     levels = np.array([r.ebr for r in mix.rows])
     hours = stream_hours(cal).sum()
@@ -92,10 +105,14 @@ def evaluate(model, shared_budget):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hours", type=int, choices=(24, 48), default=24)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
     start_memory_guard(6000)
-    output = [evaluate(model, True) for model in HEADS]
+    output = [evaluate(model, True, args.hours) for model in HEADS]
     lines = ["# Strix base and Strix 1", "",
-             "Strix base uses the original alert rules. Strix 1 adds evidence accumulation as a fallback. The experiment uses frozen fp32 heads and the SINS first 24 hours for calibration, identical held-out mixtures and 13.58 background hours. Each original primary threshold and k-of-n rule stays active at every hop. A primary hit clears auxiliary history. After two consecutive primary misses in a clip, the auxiliary can alert using the last three missed windows with weights 1, 0.7 and 0.49. This is causal, including for 1-of-1 classes. No event label is available to the decision rule.", "",
+             f"Strix base uses the original alert rules. Strix 1 adds evidence accumulation as a fallback. The experiment uses frozen fp32 heads and the first {args.hours} hours of SINS for calibration, identical held-out mixtures and 13.58 background hours. Each original primary threshold and k-of-n rule stays active at every hop. A primary hit clears auxiliary history. After two consecutive primary misses in a clip, the auxiliary can alert using the last three missed windows with weights 1, 0.7 and 0.49. This is causal, including for 1-of-1 classes. No event label is available to the decision rule.", "",
              "Each auxiliary threshold is the lowest candidate that keeps the combined active-window episodes on calibration within the original per-hazard budget (0.5/h divided by nine). Both branches emit independent onset triggers. Event credit uses the earliest valid trigger from either branch with identical timing tolerance. Background episode counts follow the existing system metric, merging contiguous active windows across branches and classes. No refractory period suppresses a later primary trigger.", "",
              "| Backbone | Version | Loud | Mid | 0 dB | False alarms | FA/h |","|---|---|---:|---:|---:|---:|"]
     for summary,_,_ in output:
@@ -108,7 +125,7 @@ if __name__ == "__main__":
     lines += ["", "## Sensitivity to auxiliary calibration", "",
               "Same primary-first logic and reset conditions. Here the auxiliary alone may use the full per-hazard allowance, in addition to the frozen primary. The combined calibration rate is unconstrained. These are exploratory operating points.", "",
               "| Backbone | Version | Loud | Mid | 0 dB | False alarms | FA/h |","|---|---|---:|---:|---:|---:|"]
-    extra = [evaluate(model, False) for model in HEADS]
+    extra = [evaluate(model, False, args.hours) for model in HEADS]
     for summary, _, _ in extra:
         lines.append(summary[1])
     lines += ["", "Combined calibration FA/h (shared / independent): " + ", ".join(
@@ -117,4 +134,14 @@ if __name__ == "__main__":
     for _, details, _ in extra:
         lines.extend(details)
     lines+=["","One home and a previously used evaluation split. Reproduce with `OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_fallback.py`."]
-    Path("research/benchmark_results/labelled_hazards/strix_sins_fallback.md").write_text('\n'.join(lines)+'\n')
+    if args.hours == 48:
+        lines[0] = "# Strix 1 with 48 hours of SINS calibration"
+        lines[2:2] = [
+            "The 48-hour calibration contains the original 24-hour score stream followed by the second day. "
+            "Both thresholds are recalibrated with the frozen weights and decision rules. The test split matches "
+            "the [24-hour benchmark](strix_sins_fallback.md) and occurs after both calibration days.", "",
+        ]
+        lines[-1] = lines[-1].replace("scripts/strix_fallback.py", "scripts/strix_fallback.py --hours 48")
+    suffix = "_48h" if args.hours == 48 else ""
+    out = args.out or Path(f"research/benchmark_results/labelled_hazards/strix_sins_fallback{suffix}.md")
+    out.write_text('\n'.join(lines)+'\n')
