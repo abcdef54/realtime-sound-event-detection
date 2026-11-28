@@ -211,7 +211,7 @@ class Review:
         os.replace(tmp, self.labels_file)
 
 
-def handler(review: Review):
+def handler(review: Review, page: str = PAGE):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):  # quiet
             pass
@@ -228,7 +228,7 @@ def handler(review: Review):
         def do_GET(self):
             path = self.path.split("?")[0]
             if path in ("/", "/index.html"):
-                return self.send(200, PAGE.encode(), "text/html; charset=utf-8")
+                return self.send(200, page.encode(), "text/html; charset=utf-8")
             if path == "/api/items":
                 body = {"title": review.title, "options": review.options, "items": review.items,
                         "labels": review.labels, "names": NAMES}
