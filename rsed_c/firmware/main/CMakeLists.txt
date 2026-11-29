@@ -1,13 +1,18 @@
-# Two apps share this component; pick one with  idf.py -D RSED_APP=serve ...  (default: bench).
-#   bench  times every staged model and checks it against its golden output (step 1)
-#   serve  receives audio over USB, runs the C mel front end and the staged models, returns the results (step 2)
+# Three apps share this component; pick one with  idf.py -D RSED_APP=serve ...  (default: bench).
+#   bench   times every staged model and checks it against its golden output (step 1)
+#   serve   receives audio over USB, runs the C mel front end and the staged models, returns the results (step 2)
+#   detect  the complete detector on a continuous audio stream (step 3); the detector configuration is
+#           rsed_c/core/models/<RSED_DETECTOR>.h (default strix_2), the staged model must be its feature model
 # Models and golden files are staged into ../models by rsed_c/host/stage_models.py.
-set(RSED_APP "bench" CACHE STRING "Firmware app: bench or serve")
+set(RSED_APP "bench" CACHE STRING "Firmware app: bench, serve or detect")
+set(RSED_DETECTOR "strix_2" CACHE STRING "Detector configuration for the detect app (rsed_c/core/models/<name>.h)")
 file(GLOB RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/*.tflite"
                            "${CMAKE_CURRENT_LIST_DIR}/../models/*.bin")
 set(RSED_CORE "${CMAKE_CURRENT_LIST_DIR}/../../core")
 if(RSED_APP STREQUAL "serve")
     set(RSED_SRCS "serve.cc" "${RSED_CORE}/rsed_mel.c")
+elseif(RSED_APP STREQUAL "detect")
+    set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c")
 else()
     set(RSED_SRCS "bench.cc")
 endif()
@@ -18,3 +23,9 @@ idf_component_register(SRCS ${RSED_SRCS}
                        EMBED_FILES ${RSED_MODEL_FILES})
 # The C mel front end uses esp-dsp's optimised FFT on the board (portable FFT elsewhere).
 target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_MEL_ESP_DSP=1)
+if(RSED_APP STREQUAL "detect")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE "RSED_DETECTOR_HEADER=\"models/${RSED_DETECTOR}.h\""
+                                                        RSED_DETECTOR_CFG=rsed_cfg_${RSED_DETECTOR})
+    # the detector's sums must round like Python (no fused multiply-add)
+    set_source_files_properties("${RSED_CORE}/rsed_detector.c" PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+endif()
