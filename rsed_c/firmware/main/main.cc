@@ -1,8 +1,17 @@
-// rsed firmware, step 1: run each embedded TFLite model on the ESP32-S3 with TFLite Micro
-// (ESP-NN kernels), check its outputs against the PC's TFLite Micro reference outputs for the
-// same golden input, and time Invoke() with the tensor arena in internal RAM and in PSRAM.
+// rsed firmware, step 1 speed benchmark: run each embedded TFLite model on the ESP32-S3 with
+// TFLite Micro (ESP-NN kernels for int8), check its outputs against the PC's TFLite Micro
+// reference outputs for the same golden input, and time Invoke():
+//   * tensor arena in PSRAM, then in internal RAM when it fits;
+//   * int8 models also with ESP-NN's dual-core kernel splitting;
+//   * one profiled run per model: time per op type and the slowest layers.
+// The whole benchmark repeats forever so the host can always capture one complete block
+// (rsed_c/host/collect_bench.py). Models are staged by rsed_c/host/stage_models.py.
 //
-// Models and golden files are staged by rsed_c/host/stage_models.py (see rsed_c/README.md).
+// Output lines (space separated, parsed by the host):
+//   RESULT <model> <arena:psram|internal> <cores> <arena_kb> <first_ms> <median_ms> <min_ms> <max_ms> <runs> <check>
+//   SKIP   <model> <arena> <cores> <reason...>
+//   OPTYPE <model> <op> <count> <total_ms>
+//   LAYER  <model> <index> <op> <ms>
 
 #include <inttypes.h>
 #include <stdio.h>
@@ -17,17 +26,16 @@
 #include "esp_flash.h"
 #include "esp_heap_caps.h"
 #include "esp_idf_version.h"
+#include "esp_nn_multicore.h"
 #include "esp_psram.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "sdkconfig.h"
 #include "tensorflow/lite/micro/micro_interpreter.h"
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
+#include "tensorflow/lite/micro/micro_profiler_interface.h"
 #include "tensorflow/lite/micro/schema/schema_generated.h"
-
-#ifndef RSED_TIMED_RUNS
-#define RSED_TIMED_RUNS 10  // timed Invoke() calls per model and arena placement (after 1 warm-up)
-#endif
 
 struct ModelEntry {
     const char* name;
@@ -40,8 +48,40 @@ struct ModelEntry {
 
 #include "model_table.inc"
 
-static constexpr size_t kPsramArena = 4 * 1024 * 1024;
-static constexpr size_t kInternalReserve = 24 * 1024;  // leave this much internal RAM for the system
+static constexpr int kRunsInt8 = 10;
+static constexpr int kRunsFloat = 3;
+static constexpr size_t kPsramArena = 6 * 1024 * 1024;
+static constexpr size_t kArenaMargin = 2 * 1024;
+
+// ---------------------------------------------------------------------------------------------
+// Profiler: records the cycle count of every op of one Invoke() while enabled.
+class OpProfiler : public tflite::MicroProfilerInterface {
+public:
+    static constexpr int kMax = 600;
+    bool enabled = false;
+    int n = 0;
+    const char* tag[kMax];
+    uint32_t start[kMax];
+    uint32_t cycles[kMax];
+
+    uint32_t BeginEvent(const char* t) override
+    {
+        if (!enabled || n >= kMax) {
+            return kMax;
+        }
+        tag[n] = t;
+        start[n] = esp_cpu_get_cycle_count();
+        return n++;
+    }
+    void EndEvent(uint32_t h) override
+    {
+        if (h < (uint32_t)kMax) {
+            cycles[h] = esp_cpu_get_cycle_count() - start[h];
+        }
+    }
+};
+
+static OpProfiler g_profiler;
 
 using Resolver = tflite::MicroMutableOpResolver<20>;
 
@@ -74,23 +114,28 @@ static Resolver& resolver()
     return r;
 }
 
+static double cycles_to_ms(uint64_t c)
+{
+    return c / (CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ * 1000.0);
+}
+
 static void print_board(void)
 {
     esp_chip_info_t chip;
     esp_chip_info(&chip);
     uint32_t flash_bytes = 0;
     esp_flash_get_size(NULL, &flash_bytes);
-    printf("\n=== rsed board ===\n");
-    printf("ESP-IDF %s | ESP32-S3 rev v%d.%d, %d cores | flash %" PRIu32 " MB | psram %u MB\n",
+    printf("BOARD idf=%s chip=ESP32-S3 rev=v%d.%d cores=%d cpu_mhz=%d flash_mb=%" PRIu32
+           " psram_mb=%u dcache_kb=%d internal_free_kb=%u internal_largest_kb=%u\n",
            esp_get_idf_version(), chip.revision / 100, chip.revision % 100, chip.cores,
-           flash_bytes / (1024 * 1024), (unsigned)(esp_psram_get_size() / (1024 * 1024)));
-    printf("internal heap %u KB free, largest block %u KB\n",
+           CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ, flash_bytes / (1024 * 1024),
+           (unsigned)(esp_psram_get_size() / (1024 * 1024)), CONFIG_ESP32S3_DATA_CACHE_SIZE / 1024,
            (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
            (unsigned)(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024));
 }
 
-// Compare every output tensor with the golden bytes. Returns false on a size mismatch.
-static bool check_outputs(tflite::MicroInterpreter& it, const ModelEntry& m, char* summary, size_t n)
+// Compare every output tensor with the golden bytes.
+static bool check_outputs(tflite::MicroInterpreter& it, const ModelEntry& m, char* out, size_t n)
 {
     size_t off = 0;
     int worst_lsb = 0;
@@ -99,14 +144,13 @@ static bool check_outputs(tflite::MicroInterpreter& it, const ModelEntry& m, cha
     for (size_t k = 0; k < it.outputs_size(); k++) {
         TfLiteTensor* t = it.output(k);
         if (off + t->bytes > m.golden_out_len) {
-            snprintf(summary, n, "golden output too short");
+            snprintf(out, n, "golden_too_short");
             return false;
         }
         const uint8_t* g = m.golden_out + off;
         if (t->type == kTfLiteInt8) {
             for (size_t i = 0; i < t->bytes; i++) {
-                int d = abs((int)t->data.int8[i] - (int)((const int8_t*)g)[i]);
-                worst_lsb = std::max(worst_lsb, d);
+                worst_lsb = std::max(worst_lsb, abs((int)t->data.int8[i] - (int)((const int8_t*)g)[i]));
             }
         } else if (t->type == kTfLiteFloat32) {
             is_float = true;
@@ -118,86 +162,170 @@ static bool check_outputs(tflite::MicroInterpreter& it, const ModelEntry& m, cha
         off += t->bytes;
     }
     if (off != m.golden_out_len) {
-        snprintf(summary, n, "golden size %u != outputs %u", (unsigned)m.golden_out_len, (unsigned)off);
+        snprintf(out, n, "golden_size_mismatch");
         return false;
     }
     if (is_float) {
-        snprintf(summary, n, "max |diff| %.2e vs PC", (double)worst_abs);
+        snprintf(out, n, "maxabs=%.2e", (double)worst_abs);
     } else {
-        snprintf(summary, n, "max diff %d LSB vs PC", worst_lsb);
+        snprintf(out, n, "maxlsb=%d", worst_lsb);
     }
     return true;
 }
 
-static void bench(const ModelEntry& m, bool internal)
+static void print_profile(const char* name)
 {
-    const char* where = internal ? "internal" : "psram";
-    const tflite::Model* model = tflite::GetModel(m.model);
-    if (model->version() != TFLITE_SCHEMA_VERSION) {
-        printf("%-28s %-8s | bad schema version\n", m.name, where);
-        return;
-    }
-    size_t size = internal ? heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)
-                           : kPsramArena;
-    if (internal) {
-        size = size > kInternalReserve ? (size - kInternalReserve) & ~(size_t)15 : 0;
-    }
-    uint32_t caps = (internal ? MALLOC_CAP_INTERNAL : MALLOC_CAP_SPIRAM) | MALLOC_CAP_8BIT;
-    uint8_t* arena = size ? (uint8_t*)heap_caps_aligned_alloc(16, size, caps) : nullptr;
-    if (!arena) {
-        printf("%-28s %-8s | cannot allocate %u KB arena\n", m.name, where, (unsigned)(size / 1024));
-        return;
-    }
-    {
-        tflite::MicroInterpreter it(model, resolver(), arena, size);
-        if (it.AllocateTensors() != kTfLiteOk) {
-            printf("%-28s %-8s | does not fit in %u KB\n", m.name, where, (unsigned)(size / 1024));
-        } else if (it.input(0)->bytes != m.golden_in_len) {
-            printf("%-28s %-8s | input %u bytes != golden %u\n", m.name, where, (unsigned)it.input(0)->bytes,
-                   (unsigned)m.golden_in_len);
-        } else {
-            memcpy(it.input(0)->data.raw, m.golden_in, m.golden_in_len);
-            int64_t t0 = esp_timer_get_time();
-            TfLiteStatus st = it.Invoke();  // first run also warms the caches
-            int64_t first_us = esp_timer_get_time() - t0;
-            char check[64];
-            if (st != kTfLiteOk) {
-                printf("%-28s %-8s | Invoke failed\n", m.name, where);
-            } else if (check_outputs(it, m, check, sizeof check)) {
-                static int64_t us[64];
-                int n = std::min(RSED_TIMED_RUNS, 64);
-                for (int r = 0; r < n; r++) {
-                    memcpy(it.input(0)->data.raw, m.golden_in, m.golden_in_len);
-                    int64_t s = esp_timer_get_time();
-                    it.Invoke();
-                    us[r] = esp_timer_get_time() - s;
-                }
-                std::sort(us, us + n);
-                double med = n ? (n % 2 ? us[n / 2] : 0.5 * (us[n / 2 - 1] + us[n / 2])) : (double)first_us;
-                printf("%-28s %-8s | arena %4u KB | first %8.1f ms | median %8.1f ms (n=%d, min %.1f, max %.1f) | %s\n",
-                       m.name, where, (unsigned)(it.arena_used_bytes() / 1024), first_us / 1000.0, med / 1000.0, n,
-                       n ? us[0] / 1000.0 : 0.0, n ? us[n - 1] / 1000.0 : 0.0, check);
-            } else {
-                printf("%-28s %-8s | output check error: %s\n", m.name, where, check);
-            }
+    struct Agg {
+        const char* op;
+        int count;
+        uint64_t cycles;
+    };
+    Agg agg[24];
+    int n_agg = 0;
+    for (int i = 0; i < g_profiler.n; i++) {
+        int a = 0;
+        while (a < n_agg && strcmp(agg[a].op, g_profiler.tag[i]) != 0) {
+            a++;
         }
+        if (a == n_agg) {
+            if (n_agg == 24) {
+                continue;
+            }
+            agg[n_agg++] = {g_profiler.tag[i], 0, 0};
+        }
+        agg[a].count++;
+        agg[a].cycles += g_profiler.cycles[i];
     }
-    heap_caps_free(arena);
+    std::sort(agg, agg + n_agg, [](const Agg& x, const Agg& y) { return x.cycles > y.cycles; });
+    for (int a = 0; a < n_agg; a++) {
+        printf("OPTYPE %s %s %d %.2f\n", name, agg[a].op, agg[a].count, cycles_to_ms(agg[a].cycles));
+    }
+    int idx[OpProfiler::kMax];
+    for (int i = 0; i < g_profiler.n; i++) {
+        idx[i] = i;
+    }
+    std::sort(idx, idx + g_profiler.n, [](int x, int y) { return g_profiler.cycles[x] > g_profiler.cycles[y]; });
+    for (int k = 0; k < std::min(g_profiler.n, 8); k++) {
+        int i = idx[k];
+        printf("LAYER %s %d %s %.2f\n", name, i, g_profiler.tag[i], cycles_to_ms(g_profiler.cycles[i]));
+    }
+}
+
+// One configuration: build the interpreter in `arena`, check outputs, time `runs` Invoke() calls.
+// Returns arena_used_bytes (0 on failure).
+static size_t run_config(const ModelEntry& m, uint8_t* arena, size_t size, const char* where, int cores,
+                         bool profile)
+{
+    const tflite::Model* model = tflite::GetModel(m.model);
+    tflite::MicroInterpreter it(model, resolver(), arena, size, nullptr, &g_profiler);
+    if (it.AllocateTensors() != kTfLiteOk) {
+        printf("SKIP %s %s %d does_not_fit_%uKB\n", m.name, where, cores, (unsigned)(size / 1024));
+        return 0;
+    }
+    if (it.input(0)->bytes != m.golden_in_len) {
+        printf("SKIP %s %s %d input_size_mismatch\n", m.name, where, cores);
+        return 0;
+    }
+    const bool is_float = it.input(0)->type == kTfLiteFloat32;
+    const int runs = is_float ? kRunsFloat : kRunsInt8;
+
+    memcpy(it.input(0)->data.raw, m.golden_in, m.golden_in_len);
+    int64_t t0 = esp_timer_get_time();
+    if (it.Invoke() != kTfLiteOk) {
+        printf("SKIP %s %s %d invoke_failed\n", m.name, where, cores);
+        return 0;
+    }
+    int64_t first_us = esp_timer_get_time() - t0;
+    char check[48];
+    if (!check_outputs(it, m, check, sizeof check)) {
+        printf("SKIP %s %s %d check_error_%s\n", m.name, where, cores, check);
+        return 0;
+    }
+    int64_t us[16];
+    for (int r = 0; r < runs; r++) {
+        memcpy(it.input(0)->data.raw, m.golden_in, m.golden_in_len);
+        int64_t s = esp_timer_get_time();
+        it.Invoke();
+        us[r] = esp_timer_get_time() - s;
+    }
+    std::sort(us, us + runs);
+    double med = runs % 2 ? us[runs / 2] : 0.5 * (us[runs / 2 - 1] + us[runs / 2]);
+    size_t used = it.arena_used_bytes();
+    printf("RESULT %s %s %d %u %.1f %.1f %.1f %.1f %d %s\n", m.name, where, cores, (unsigned)(used / 1024),
+           first_us / 1000.0, med / 1000.0, us[0] / 1000.0, us[runs - 1] / 1000.0, runs, check);
+    if (profile) {
+        memcpy(it.input(0)->data.raw, m.golden_in, m.golden_in_len);
+        g_profiler.n = 0;
+        g_profiler.enabled = true;
+        it.Invoke();
+        g_profiler.enabled = false;
+        print_profile(m.name);
+    }
+    return used;
+}
+
+static void bench_model(const ModelEntry& m)
+{
+    const uint32_t psram_caps = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
+    const uint32_t int_caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+    const bool is_float = tflite::GetModel(m.model)->subgraphs()->Get(0)->tensors()->Get(
+                              tflite::GetModel(m.model)->subgraphs()->Get(0)->inputs()->Get(0))->type() ==
+                          tflite::TensorType_FLOAT32;
+
+    // 1) PSRAM, single core: always fits, tells us the arena size.
+    uint8_t* big = (uint8_t*)heap_caps_aligned_alloc(16, kPsramArena, psram_caps);
+    size_t used = big ? run_config(m, big, kPsramArena, "psram", 1, false) : 0;
+    heap_caps_free(big);
+    if (!used) {
+        return;
+    }
+    size_t need = (used + kArenaMargin + 15) & ~(size_t)15;
+
+    // 2) Internal RAM, single core, when the arena fits in one block.
+    bool internal_ok = false;
+    size_t largest = heap_caps_get_largest_free_block(int_caps);
+    if (need <= largest) {
+        uint8_t* a = (uint8_t*)heap_caps_aligned_alloc(16, need, int_caps);
+        internal_ok = a && run_config(m, a, need, "internal", 1, false);
+        heap_caps_free(a);
+    } else {
+        printf("SKIP %s internal 1 needs_%uKB_largest_internal_block_%uKB\n", m.name, (unsigned)(need / 1024),
+               (unsigned)(largest / 1024));
+    }
+    const char* best = internal_ok ? "internal" : "psram";
+    const uint32_t best_caps = internal_ok ? int_caps : psram_caps;
+
+    // 3) Profile once in the best placement, single core.
+    uint8_t* a = (uint8_t*)heap_caps_aligned_alloc(16, need, best_caps);
+    if (a) {
+        printf("PROFILE %s %s\n", m.name, best);
+        // The profiled configuration is reported again as a RESULT line; the host keeps the first.
+        run_config(m, a, need, best, 1, true);
+    }
+
+    // 4) Dual core (ESP-NN splits int8 kernels across both cores), best placement.
+    if (!is_float && a) {
+        esp_nn_dual_core_enable();
+        if (esp_nn_dual_core_active()) {
+            run_config(m, a, need, best, 2, false);
+        } else {
+            printf("SKIP %s %s 2 dual_core_unavailable\n", m.name, best);
+        }
+        esp_nn_dual_core_disable();
+    }
+    heap_caps_free(a);
 }
 
 extern "C" void app_main(void)
 {
-    vTaskDelay(pdMS_TO_TICKS(1500));  // let the USB console reconnect before printing
-    print_board();
     const size_t n_models = sizeof kModels / sizeof kModels[0];
-    printf("=== rsed bench: %u model(s), %d timed runs each ===\n", (unsigned)n_models, RSED_TIMED_RUNS);
-    for (size_t i = 0; i < n_models; i++) {
-        bench(kModels[i], true);
-        bench(kModels[i], false);
-    }
-    printf("=== rsed bench done ===\n");
-    for (int n = 1;; n++) {
-        vTaskDelay(pdMS_TO_TICKS(5000));
-        printf("alive %d\n", n);
+    for (int pass = 1;; pass++) {
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        printf("=== rsed bench start pass=%d models=%u ===\n", pass, (unsigned)n_models);
+        print_board();
+        for (size_t i = 0; i < n_models; i++) {
+            bench_model(kModels[i]);
+        }
+        printf("=== rsed bench done pass=%d ===\n", pass);
     }
 }

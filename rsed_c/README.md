@@ -5,8 +5,26 @@ Separate from the Python pipeline in `src/rsed/`. Target board: ESP32-S3 N16R8
 
 ```
 rsed_c/
-└── firmware/   ESP-IDF project (currently: step 0 board check)
+├── firmware/   ESP-IDF project: runs the staged models, checks them against the PC, times them
+│   ├── models/     staged .tflite + golden files (gitignored, made by host/stage_models.py)
+│   └── variants/   extra sdkconfig defaults (e.g. a 32 KB data cache)
+└── host/       PC-side tools
+    ├── stage_models.py   copy models into the firmware, make golden input/output pairs
+    └── collect_bench.py  capture one benchmark pass from the serial port
 ```
+
+## Speed benchmark (step 1)
+
+```bash
+E=exports/calib_neutral
+PYTHONPATH=src .venv-export/bin/python rsed_c/host/stage_models.py \
+    $E/mn02_w2s_backbone_int8.tflite $E/mn04_w2s_backbone_int8.tflite   # any .tflite files
+. ~/esp/esp-idf/export.sh
+(cd rsed_c/firmware && idf.py build && idf.py -p /dev/ttyACM0 flash)
+python rsed_c/host/collect_bench.py --label mylabel --out research/benchmark_results/esp32s3_latency
+```
+
+Results: [research/benchmark_results/esp32s3_latency](../research/benchmark_results/esp32s3_latency/README.md).
 
 ## Build and flash (WSL)
 
