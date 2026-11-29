@@ -6,7 +6,8 @@ Separate from the Python pipeline in `src/rsed/`. Target board: ESP32-S3 N16R8
 ```
 rsed_c/
 ├── core/       portable C (no ESP32 code): rsed_mel.c, the log-mel front end
-│               (rsed_mel_tables.h is generated from the Python front end)
+│               (rsed_mel_tables.h is generated from the Python front end); rsed_detector.c, heads,
+│               scores, k-of-n, fallback, alerts; models/<name>.h, frozen detectors (host/gen_detector.py)
 ├── deployed/   metadata of the deployed int8 detectors (columns, hazards, thresholds, quantisation)
 ├── firmware/   ESP-IDF project, two apps (idf.py -D RSED_APP=bench|serve):
 │   │             bench  times staged models, checks them against golden outputs (step 1)
@@ -42,6 +43,19 @@ Results: [research/benchmark_results/esp32s3_latency](../research/benchmark_resu
 See [research/benchmark_results/esp32s3_parity](../research/benchmark_results/esp32s3_parity/README.md)
 for the commands and results. The serve app is built in its own build folder:
 `idf.py -B build_serve -D SDKCONFIG=build_serve/sdkconfig -D RSED_APP=serve build`.
+
+## Complete detector (step 3)
+
+```bash
+PYTHONPATH=src .venv/bin/python rsed_c/host/gen_detector.py "Strix 2"      # -> core/models/strix_2.h
+PYTHONPATH=src .venv/bin/python rsed_c/tests/check_detector.py             # C vs Python on the laptop
+PYTHONPATH=src .venv-export/bin/python rsed_c/host/stage_models.py exports/features/strix_w2s_int8.tflite
+(cd rsed_c/firmware && idf.py -B build_detect -D SDKCONFIG=build_detect/sdkconfig \
+    -D RSED_APP=detect -D RSED_DETECTOR=strix_2 -p /dev/ttyACM0 flash)
+PYTHONPATH=src:<pyserial+pyloudnorm> .venv-export/bin/python rsed_c/host/replay.py
+```
+
+Results: [research/benchmark_results/esp32s3_detector](../research/benchmark_results/esp32s3_detector/README.md).
 
 ## Build and flash (WSL)
 
