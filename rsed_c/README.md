@@ -24,13 +24,9 @@ idf.py build
 idf.py -p /dev/ttyACM0 flash monitor     # Ctrl+] leaves the monitor
 ```
 
-After flashing over the built-in USB port, `idf.py`'s RTS reset leaves this board in
-download mode (`boot:0x0 (DOWNLOAD(USB/UART0))`, `waiting for download`). Start the app
-with a watchdog reset instead, or press the board's RST button:
-
-```bash
-esptool --chip esp32s3 -p /dev/ttyACM0 --after watchdog-reset read-mac
-```
+If the board was powered up with BOOT held (download mode), `idf.py`'s reset after
+flashing stays in download mode (`waiting for download`). Unplug and replug it
+without holding BOOT; after a normal power-up the reset after flashing starts the app.
 
 ## Board check (step 0, 2026-11-29)
 
