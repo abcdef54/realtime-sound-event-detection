@@ -5,12 +5,23 @@ Separate from the Python pipeline in `src/rsed/`. Target board: ESP32-S3 N16R8
 
 ```
 rsed_c/
-├── firmware/   ESP-IDF project: runs the staged models, checks them against the PC, times them
+├── core/       portable C (no ESP32 code): rsed_mel.c, the log-mel front end
+│               (rsed_mel_tables.h is generated from the Python front end)
+├── deployed/   metadata of the deployed int8 detectors (columns, hazards, thresholds, quantisation)
+├── firmware/   ESP-IDF project, two apps (idf.py -D RSED_APP=bench|serve):
+│   │             bench  times staged models, checks them against golden outputs (step 1)
+│   │             serve  audio over USB -> C mel -> models -> results back (step 2)
 │   ├── models/     staged .tflite + golden files (gitignored, made by host/stage_models.py)
 │   └── variants/   extra sdkconfig defaults (e.g. a 32 KB data cache)
-└── host/       PC-side tools
-    ├── stage_models.py   copy models into the firmware, make golden input/output pairs
-    └── collect_bench.py  capture one benchmark pass from the serial port
+├── host/       PC-side tools
+│   ├── stage_models.py     copy models into the firmware, make golden input/output pairs
+│   ├── collect_bench.py    capture one bench pass from the serial port
+│   ├── deployed_heads.py   Tyto 1 Refit / Strix 1 Folded heads as one linear form
+│   ├── export_deployed.py  export the deployed detectors to float32 / int8 TFLite
+│   ├── gen_mel_tables.py   generate core/rsed_mel_tables.h
+│   ├── make_testset.py     re-render 296 SINS test windows as int16 + FP32 references
+│   └── parity.py           stream the test set through the serve app and compare
+└── tests/      laptop tests: check_mel.py builds core/ with gcc and compares with Python
 ```
 
 ## Speed benchmark (step 1)
@@ -25,6 +36,12 @@ python rsed_c/host/collect_bench.py --label mylabel --out research/benchmark_res
 ```
 
 Results: [research/benchmark_results/esp32s3_latency](../research/benchmark_results/esp32s3_latency/README.md).
+
+## Same-answers check (step 2)
+
+See [research/benchmark_results/esp32s3_parity](../research/benchmark_results/esp32s3_parity/README.md)
+for the commands and results. The serve app is built in its own build folder:
+`idf.py -B build_serve -D SDKCONFIG=build_serve/sdkconfig -D RSED_APP=serve build`.
 
 ## Build and flash (WSL)
 

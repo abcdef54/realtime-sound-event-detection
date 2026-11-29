@@ -1,4 +1,4 @@
-// rsed firmware, step 1 speed benchmark: run each embedded TFLite model on the ESP32-S3 with
+// rsed firmware, bench app (RSED_APP=bench, default): step 1 speed benchmark: run each embedded TFLite model on the ESP32-S3 with
 // TFLite Micro (ESP-NN kernels for int8), check its outputs against the PC's TFLite Micro
 // reference outputs for the same golden input, and time Invoke():
 //   * tensor arena in PSRAM, then in internal RAM when it fits;
