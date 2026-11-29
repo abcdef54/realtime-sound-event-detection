@@ -1,4 +1,4 @@
-# Branch A: labelled hazards from the AudioSet head (no context)
+# Branch A: labelled hazards from the AudioSet head (no context) — 3 s window
 
 Protocol (same alert logic as the TUT Rare anomaly benchmark and `context.alerts`):
   * one detector per enabled hazard; score of a window = max sigmoid over the hazard's AudioSet classes

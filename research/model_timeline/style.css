@@ -94,3 +94,38 @@
   .report-table th, .report-table td { @apply min-w-24 border-b border-line px-3 py-2 text-left align-top; }
   .report-table th:first-child, .report-table td:first-child { @apply min-w-28; }
 }
+
+@layer components {
+  .categories { @apply mt-4 border-t border-line pt-3 text-sm; }
+  .category-form { @apply mt-3; }
+  .category-order { @apply mt-3 grid max-h-48 gap-1 overflow-y-auto; }
+  .category-order li { @apply flex items-center gap-2 py-0.5; }
+  .category-order button {
+    @apply size-7 rounded border border-line text-accent hover:border-accent disabled:cursor-default disabled:opacity-40;
+  }
+  .report-group-title {
+    @apply bg-paper px-2 py-1.5 font-sans text-sm font-semibold text-muted wrap-break-word;
+  }
+  .report-list small:empty { display: none; }
+}
+
+@layer components {
+  .mentor-list button {
+    @apply block w-full border-b border-line px-2 py-2.5 text-left text-sm wrap-break-word hover:bg-tint;
+  }
+  .mentor-list button[aria-pressed="true"] { @apply bg-tint font-semibold; }
+  .pdf-preview { @apply block h-[70vh] w-full rounded border border-line; }
+  .word-preview { @apply text-sm whitespace-pre-wrap wrap-break-word; }
+}
+
+@layer components {
+  .reader-toolbar { @apply flex flex-wrap items-center gap-x-4 gap-y-2 text-sm; }
+  .reader-expanded {
+    @apply fixed inset-0 z-50 flex h-full w-full flex-col overflow-auto rounded-none border-0 bg-white;
+  }
+  .reader-expanded .reader-toolbar {
+    @apply sticky top-0 z-10 shrink-0 border-b border-line bg-white py-2;
+  }
+  .reader-expanded .pdf-preview { @apply h-auto min-h-0 flex-1; }
+  body:has(.reader-expanded) { @apply overflow-hidden; }
+}

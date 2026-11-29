@@ -139,14 +139,18 @@ The heads train on cached `.npz` embeddings, so audio is processed only once.
 
 ## Labelled hazard model names
 
-The Vietnamese research app includes the model timeline and a searchable library of the benchmark reports in `research/benchmark_results`. Run it with Node.js 20.19+ or 22.12+.
+The Vietnamese research app includes the model timeline and a searchable library of the benchmark reports in `research/benchmark_results`. [Open Research Journal on GitHub Pages](https://abcdef54.github.io/realtime-sound-event-detection/).
+
+GitHub Pages serves the root of the `gh-pages` branch. Build with `npm --prefix research/model_timeline run build`, then publish the contents of `research/model_timeline/dist` from a separate checkout of `gh-pages`, with `.nojekyll` at its root. Include reports approved for publication from `research/reports` at build time. Files uploaded in the browser stay local to that browser. The earlier deployment is also available on [ChatGPT Sites](https://research-journal.tap-doan-int-3205.chatgpt.site/).
+
+Run the app locally with Node.js 20.19+ or 22.12+.
 
 ```bash
 npm --prefix research/model_timeline ci
 npm --prefix research/model_timeline run dev
 ```
 
-Open [the Vite app](http://127.0.0.1:5173/). Add or update Markdown in `research/benchmark_results` to update the library. Use `npm --prefix research/model_timeline run build` to produce the static site in `research/model_timeline/dist`. Saved reports are stored in the current browser.
+Open [the Vite app](http://127.0.0.1:5173/). Add or update Markdown in `research/benchmark_results` to update the library. Use `npm --prefix research/model_timeline run build` to produce the static site in `research/model_timeline/dist`. Bookmarks, category assignments, and category order are stored in the current browser. The Báo Cáo Tổng Quát tab lists PDF and Word files from `research/reports` and stores additional uploads in the browser’s IndexedDB. It previews PDFs and the text of .docx files and lets you download the original files.
 
 The selected generation 1 models are **Micrathene 1 Refit** (MN01), **Tyto 1 Refit** (MN02) and **Strix 1 Folded** (MN04). [Selection record and benchmark results](research/benchmark_results/labelled_hazards/selected_models_2026-11-28.md)
 

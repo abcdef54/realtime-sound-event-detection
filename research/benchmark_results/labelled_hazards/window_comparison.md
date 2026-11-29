@@ -1,4 +1,4 @@
-# Window length compared (1 / 2 / 3 s, hop = half the window)
+# AudioSet baseline: comparing window lengths (hop = half the window)
 
 Each cell: system recall (own detector) / false alarms per hour on test / median of the per-hazard median delays. Thresholds and N-shots rules are chosen on tune for each window length separately.
 

@@ -215,7 +215,8 @@ class HazardsEval(Command):
                           flush=True)
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(report(results, args.budgets, "1" if 1.0 in args.budgets else f"{args.budgets[0]:g}") + "\n")
+        focus = "1" if 1.0 in args.budgets else f"{args.budgets[0]:g}"
+        out.write_text(report(results, args.budgets, focus, window_seconds=args.window_seconds) + "\n")
         js = Path(args.json)
         js.parent.mkdir(parents=True, exist_ok=True)
         js.write_text(json.dumps({f"{t}/{c}/{s}": r for (t, c, s), r in results.items()}, indent=1, default=float))
@@ -257,8 +258,8 @@ class HazardsEvalWindows(Command):
                         print(f"w{w:g}s {tg:<10} {cond:<9} {shots:<8} recall {s['recall_micro']:.1%} FA/h {s['fa_per_hour']:.1f}",
                               flush=True)
             by_window[w] = res
-            (out / f"report_w{w:g}s.md").write_text(report(res, args.budgets, "1" if 1.0 in args.budgets else
-                                                           f"{args.budgets[0]:g}") + "\n")
+            focus = "1" if 1.0 in args.budgets else f"{args.budgets[0]:g}"
+            (out / f"report_w{w:g}s.md").write_text(report(res, args.budgets, focus, window_seconds=w) + "\n")
             Path(f"results/hazards/eval_w{w:g}s.json").write_text(
                 json.dumps({f"{t}/{c}/{s}": r for (t, c, s), r in res.items()}, indent=1, default=float))
         (out / "window_comparison.md").write_text(window_comparison(by_window))
