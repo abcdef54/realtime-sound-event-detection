@@ -54,4 +54,10 @@ Loud events per hazard: explosion 12, glass break 186, scream 182, alarm 34, bab
   - The two runs also differ in the fire budget and where the heads run, so this comparison is indicative. Choosing the calibration set is itself a lever, and could be selected on CochlScene Val.
 - **Baby cry (no head, 40 events) is the largest single int8 loss for Strix:** 85.0% in FP32 against 57.5% in int8 with this calibration.
 
+## Choosing heads per hazard on validation
+
+The Generation 1 rule keeps a hazard's head when its average precision on the CochlScene user hold-out beats the hazard's AudioSet columns (`select` stage, heads refit on the training users only; `gen2_heads/validation_selection.json`). **On that hold-out the head wins for every hazard,** in FP32 and in int8, for both models. For Strix int8 the AP of head vs AudioSet is: explosion 0.320 vs 0.277, alarm 0.558 vs 0.202, siren 0.507 vs 0.201, fireworks 0.571 vs 0.482, dog bark 0.743 vs 0.574. So the rule selects "heads: all 7", which is worse on the SINS home test than heads for glass break and scream only.
+
+The heads are trained and validated on the same kind of data (FSD50K dev events mixed into CochlScene scenes), so the hold-out cannot show where they fail on a home recording. Adding only the heads that look better on SINS (alarm, dog bark) would be a choice made on the test set. A fair per-hazard choice needs validation data that resembles the deployment site, for example training events mixed into the site's own first 24 h.
+
 Produced by `scripts/hazard_heads_int8_experiment.py`; numbers in `gen2_heads_int8.json`, heads in `gen2_heads/`.

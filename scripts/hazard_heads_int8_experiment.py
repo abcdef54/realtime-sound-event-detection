@@ -12,6 +12,8 @@ Stages (run in this order):
            (CochlScene Train mixtures + 150,000 background windows, user hold-out for weight decay),
            once on FP32 features (cache/v6) and once on int8 features -> research/.../gen2_heads/
            PYTHONPATH=src .venv/bin/python scripts/hazard_heads_int8_experiment.py train
+  select   per hazard, head or AudioSet output, chosen on the CochlScene user hold-out (Generation 1 rule)
+           PYTHONPATH=src .venv/bin/python scripts/hazard_heads_int8_experiment.py select
   score    every variant on SINS: 24 h calibration of all thresholds on the variant's own scores,
            13.58 h home test, mixtures; k-of-n rules and fallback of Strix 1 / Tyto 1
            PYTHONPATH=src .venv/bin/python scripts/hazard_heads_int8_experiment.py score
@@ -174,31 +176,39 @@ def trainable_keys() -> list[str]:
     return [h.key for h in enabled_hazards() if h.key != "baby_cry"]
 
 
-def train() -> None:
+def training_set(name: str, model: str) -> dict:
+    """FP32 and int8 features, labels and the user hold-out mask of the head-training windows."""
     from embedding_head_experiment import held, user_of
-    from rsed.hazard_head import train_linear_head, window_labels
+    from rsed.hazard_head import window_labels
     from rsed.hazard_mix import HazardWindows
-    HEADS.mkdir(parents=True, exist_ok=True)
     keys = trainable_keys()
+    tags = meta(name)["direct_audioset_classes"]
+    mix = HazardWindows.load(ROOT / f"cache/v6/hazards_{model}_{TRAIN[0]}.npz")
+    stream = HazardWindows.load(ROOT / f"cache/v6/hazards_{model}_{TRAIN[1]}.npz")
+    y, use = window_labels(mix, keys)
+    pick = np.sort(np.random.default_rng(0).choice(len(stream.row), N_BACKGROUND, replace=False))
+    val = np.r_[[held(user_of(mix.rows[i])) or (bool(mix.rows[i].hazard) and held(mix.rows[i].event_clip))
+                 for i in mix.row[use]],
+                [held(user_of(stream.rows[i])) for i in stream.row[pick]]].astype(bool)
+    labels = np.concatenate([y[use], np.zeros((len(pick), len(keys)), np.uint8)])
+    fp32 = np.concatenate([np.column_stack([mix.extra["blocks"][use], mix.logits[np.ix_(use, tags)]]),
+                           np.column_stack([stream.extra["blocks"][pick], stream.logits[np.ix_(pick, tags)]])])
+    w_mix, b_mix, d_mix = int8_features(name, TRAIN[0])
+    w_st, b_st, d_st = int8_features(name, TRAIN[1])
+    assert np.array_equal(w_mix, np.arange(len(mix.row))) and np.array_equal(w_st, pick)
+    int8 = np.concatenate([np.column_stack([b_mix[use], d_mix[use]]), np.column_stack([b_st, d_st])])
+    return {"fp32": fp32, "int8": int8, "labels": labels, "val": val, "keys": keys, "tags": tags}
+
+
+def train() -> None:
+    from rsed.hazard_head import train_linear_head
+    HEADS.mkdir(parents=True, exist_ok=True)
     report = {}
     for name, model in MODELS.items():
-        tags = meta(name)["direct_audioset_classes"]
-        mix = HazardWindows.load(ROOT / f"cache/v6/hazards_{model}_{TRAIN[0]}.npz")
-        stream = HazardWindows.load(ROOT / f"cache/v6/hazards_{model}_{TRAIN[1]}.npz")
-        y, use = window_labels(mix, keys)
-        pick = np.sort(np.random.default_rng(0).choice(len(stream.row), N_BACKGROUND, replace=False))
-        val = np.r_[[held(user_of(mix.rows[i])) or (bool(mix.rows[i].hazard) and held(mix.rows[i].event_clip))
-                     for i in mix.row[use]],
-                    [held(user_of(stream.rows[i])) for i in stream.row[pick]]].astype(bool)
-        labels = np.concatenate([y[use], np.zeros((len(pick), len(keys)), np.uint8)])
-        fp32 = np.concatenate([np.column_stack([mix.extra["blocks"][use], mix.logits[np.ix_(use, tags)]]),
-                               np.column_stack([stream.extra["blocks"][pick], stream.logits[np.ix_(pick, tags)]])])
-        w_mix, b_mix, d_mix = int8_features(name, TRAIN[0])
-        w_st, b_st, d_st = int8_features(name, TRAIN[1])
-        assert np.array_equal(w_mix, np.arange(len(mix.row))) and np.array_equal(w_st, pick)
-        int8 = np.concatenate([np.column_stack([b_mix[use], d_mix[use]]), np.column_stack([b_st, d_st])])
-        del mix, stream
-        for kind, x in (("fp32", fp32), ("int8", int8)):
+        d = training_set(name, model)
+        val, labels, keys, tags = d["val"], d["labels"], d["keys"], d["tags"]
+        for kind in ("fp32", "int8"):
+            x = d[kind]
             t0 = time.time()
             head, rep = train_linear_head(x[~val], labels[~val], keys, x[val], labels[val], feature="blocks+selected_logits")
             head.meta["audioset_columns"] = tags
@@ -207,6 +217,48 @@ def train() -> None:
             report[f"{name}_{kind}"] = rep
             print(f"{name} {kind}: {x.shape} trained in {time.time() - t0:.0f} s; {rep}", flush=True)
     (HEADS / "training_report.json").write_text(json.dumps(report, indent=2, default=float) + "\n")
+
+
+def select() -> dict:
+    """Generation 1 rule (hazard_head.choose_sources) on the CochlScene user hold-out: per hazard, the head if its
+    validation average precision beats the hazard's AudioSet columns. The head is refit on the training users only
+    (weight decay from training_report.json), so the hold-out is unseen. Glass break and scream have no AudioSet
+    columns in these models and keep their heads."""
+    from sklearn.metrics import average_precision_score
+    from rsed.hazard_head import train_linear_head
+    cfg = json.loads((ROOT / "src/rsed/metadata/hazard_models/strix_1_fp32_site24h.json").read_text())["models"]
+    rep = json.loads((HEADS / "training_report.json").read_text())
+    out = {}
+    for name, model in MODELS.items():
+        d = training_set(name, model)
+        val, labels, keys, tags = d["val"], d["labels"], d["keys"], d["tags"]
+        bg = labels[val].sum(1) == 0
+        for kind in ("fp32", "int8"):
+            x = d[kind]
+            head, _ = train_linear_head(x[~val], labels[~val], keys, weight_decays=(rep[f"{name}_{kind}"]["weight_decay"],),
+                                        feature="blocks+selected_logits")
+            z = head.logits(x[val])
+            direct = x[val][:, -len(tags):]
+            table = {}
+            for j, k in enumerate(keys):
+                y = labels[val][:, j]
+                cls = [c for c in cfg[model]["hazards"][k]["classes"] if c < 527]
+                row = {"val_positives": int(y.sum()), "ap_head": float(average_precision_score(y, z[:, j]))}
+                if cls:
+                    a = direct[:, [tags.index(c) for c in cls]].max(1)
+                    row["ap_audioset"] = float(average_precision_score(y, a))
+                    row["source"] = "head" if row["ap_head"] > row["ap_audioset"] else "audioset"
+                else:
+                    row["ap_audioset"], row["source"] = None, "head"
+                table[k] = row
+            out[f"{name}_{kind}"] = table
+            chosen = [k for k, r in table.items() if r["source"] == "head"]
+            print(f"{name} {kind}: heads chosen on validation: {chosen}", flush=True)
+            for k, r in table.items():
+                a = "   –  " if r["ap_audioset"] is None else f"{r['ap_audioset']:.3f}"
+                print(f"    {k:12s} val positives {r['val_positives']:4d}  AP head {r['ap_head']:.3f}  AP AudioSet {a}  -> {r['source']}")
+    (HEADS / "validation_selection.json").write_text(json.dumps(out, indent=2) + "\n")
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ score
@@ -235,8 +287,15 @@ def score() -> None:
             fp32.append((hw, hw.extra["blocks"].astype(np.float32), hw.logits[:, tags].astype(np.float32)))
             int8.append((hw, b8, d8))
         runs = [("FP32", fp32, "fp32"), ("int8", int8, "fp32"), ("int8", int8, "int8")]
+        sel_path = HEADS / "validation_selection.json"
+        selection = json.loads(sel_path.read_text()) if sel_path.exists() else {}
         for prec, data, trained in runs:
-            for vname, which in VARIANTS.items():
+            variants = dict(VARIANTS)
+            key = f"{name}_{trained}"
+            if key in selection and not (prec == "int8" and trained == "fp32"):
+                chosen = tuple(k for k, r in selection[key].items() if r["source"] == "head")
+                variants["heads chosen on validation: " + ", ".join(k.replace("_", " ") for k in chosen)] = chosen
+            for vname, which in variants.items():
                 use = keys_all if which == "all" else list(which)
                 windows = []
                 for hw, blocks, direct in data:
@@ -290,12 +349,12 @@ def write_report(results: dict, lines: list) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["extract", "train", "score"])
+    ap.add_argument("stage", choices=["extract", "train", "select", "score"])
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
     import os
     os.chdir(ROOT)
-    {"extract": lambda: extract(args.workers), "train": train, "score": score}[args.stage]()
+    {"extract": lambda: extract(args.workers), "train": train, "select": select, "score": score}[args.stage]()
 
 
 if __name__ == "__main__":
