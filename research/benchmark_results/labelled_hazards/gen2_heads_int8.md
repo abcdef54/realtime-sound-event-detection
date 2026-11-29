@@ -60,4 +60,19 @@ The Generation 1 rule keeps a hazard's head when its average precision on the Co
 
 The heads are trained and validated on the same kind of data (FSD50K dev events mixed into CochlScene scenes), so the hold-out cannot show where they fail on a home recording. Adding only the heads that look better on SINS (alarm, dog bark) would be a choice made on the test set. A fair per-hazard choice needs validation data that resembles the deployment site, for example training events mixed into the site's own first 24 h.
 
+## Heads for glass break, scream, alarm and dog bark (chosen with knowledge of the SINS test)
+
+At the user's request, heads for alarm and dog bark were added to glass break and scream; the other four hazards use their AudioSet outputs. Heads were trained on the matching features (FP32 or int8), with the same protocol as above (`scripts/hazard_heads_alarm_dogbark.py`).
+
+| Model | Variant | Loud | Mid | 0 dB | False alarms | FA/h |
+|---|---|---:|---:|---:|---:|---:|
+| Tyto | FP32, heads: glass break, scream, alarm, dog bark | 65.1% | 25.8% | 7.6% | 4 | 0.29 |
+| Tyto | int8, heads: glass break, scream, alarm, dog bark (trained on int8) | 66.9% | 27.1% | 10.7% | 8 | 0.59 |
+| Strix | FP32, heads: glass break, scream, alarm, dog bark | 77.8% | 40.0% | 16.1% | 6 | 0.44 |
+| Strix | int8, heads: glass break, scream, alarm, dog bark (trained on int8) | 78.1% | 40.2% | 15.3% | 8 | 0.59 |
+
+Strix int8 loud recall per hazard: alarm 73.5%, dog bark 82.7%, siren 95.7%, baby cry 57.5%.
+
+**These numbers are optimistic.** Alarm and dog bark were chosen because their heads looked better on this SINS test. The CochlScene hold-out would have chosen heads for all 7 hazards, which is worse on SINS. The choice should be confirmed on separate data, for example training events mixed into a site's own first 24 h, before it is reported as a result.
+
 Produced by `scripts/hazard_heads_int8_experiment.py`; numbers in `gen2_heads_int8.json`, heads in `gen2_heads/`.
