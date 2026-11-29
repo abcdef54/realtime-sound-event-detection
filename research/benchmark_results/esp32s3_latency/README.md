@@ -15,7 +15,7 @@ These are the median times of 10 runs for int8 and 3 runs for FP32, with the 64 
 | MN04 (Strix) | 315.8 ms | 299.7 ms | 283.6 ms | 3944 ms | 534–543 KB | PSRAM | ~32% |
 
 - **The deployed model falls between the two int8 columns.** The selected models use 18 or 19 of the 527 AudioSet outputs plus three supervised outputs. So the head costs a little less than the full AudioSet head.
-- **Every int8 output was identical to the PC's TFLite Micro output** for the same input (0 LSB difference on all outputs). FP32 outputs differed by at most 2.6e-6.
+- **On one test window, every int8 output was identical to the PC's TFLite Micro output** (0 LSB difference on all outputs). The window is 2 s of an ESC-50 glass-break clip. FP32 outputs differed by at most 2.6e-6. Checking many windows is part of step 2.
 - **All three int8 models run comfortably in real time on one core.** Strix, the largest, uses about a third of one core's time.
 - **FP32 is not viable.** It is 10–13× slower than int8. MN02 and MN04 take longer than the 1 s hop, and MN01 takes about the whole 1 s.
 - **MN01 int8 is fast but not accurate.** With post-training int8, its embedding cosine to FP32 is only 0.53 ([export report](../../../results/tflite_w2s_neutral/report.md), local only). Its speed is shown for completeness; it would need quantization-aware training to be usable.
@@ -32,7 +32,7 @@ These are the median times of 10 runs for int8 and 3 runs for FP32, with the 64 
 
 - **Internal RAM is about 12% faster than PSRAM** for the working memory (MN01: 114.3 → 100.6 ms).
 - **The smaller cache does not help.** It freed 31 KB of internal RAM, but the largest single free block stayed at 256 KB, so MN02 still did not fit. Everything in PSRAM ran 3–10% slower. The 64 KB cache stays.
-- **MN02 misses internal RAM by 2 KB.** It needs 258 KB, and the largest block from the heap is 256 KB. A statically allocated arena, or splitting the arena so its persistent part sits in PSRAM, may get it in. This is untested.
+- **MN02 only just misses internal RAM.** Its arena uses 256.x KB (reported as 256 KB). The benchmark asks for that plus a 2 KB margin, and the largest heap block is 256 KB, so the real shortfall is under about 2 KB. Untested ways to get it in: move the benchmark's profiler buffers to PSRAM, shrink the 16 KB main-task stack, allocate the arena statically, or split the arena so its persistent part sits in PSRAM.
 - **The board needs more working memory than the PC measured.** On the PC, TFLite Micro needed 192 / 258 / 388 KB; on the board it needs 237 / 256 / 534 KB. The difference is ESP-NN's scratch buffers.
 
 ## Where the time goes (int8 backbone, one profiled run)
@@ -43,9 +43,10 @@ These are the median times of 10 runs for int8 and 3 runs for FP32, with the 64 
 | MN02 | 91.9 ms (55%) | 46.4 ms (28%) | 13.1 ms (8%) | 6.0 ms | 9.4 ms | **31.4 ms (19%)** |
 | MN04 | 152.6 ms (51%) | 99.2 ms (33%) | 18.2 ms (6%) | 10.8 ms | 18.7 ms | **31.4 ms (11%)** |
 
-- **The first convolution is the clearest thing to speed up.** It takes the same 31 ms in every model, even though it does under 1 M multiply-adds; that is roughly 30 M per second, far below the rest of the network. It is the only layer whose input has a single channel, the mel image, and it appears not to hit ESP-NN's fast path. A dedicated kernel for this one layer could save most of those 31 ms.
-- **Using two cores only gains 5–6%.** The esp-nn source shows that convolutions are split across both cores only when there are at least 32 output channels. The expensive early layers have fewer channels than that.
+- **The first convolution is the clearest thing to speed up.** It is identical in all three models: 1 input channel → 8 output channels, 3×3 kernel, stride 2, output 64 × 100 × 8. That is 460,800 multiply-adds, and it takes 31.4 ms, about 15 M per second. The whole MN04 backbone averages roughly 85 M per second. It is the only layer whose input has a single channel, the mel image, and it apparently does not hit ESP-NN's fast path. A dedicated kernel for this one layer could save most of those 31 ms.
+- **Using two cores only gains 5–6%.** A likely reason, not yet confirmed with a two-core profile: in one of esp-nn's convolution paths, work is split across both cores only when there are at least 32 output channels. The expensive early layers have fewer channels than that.
 - Layer types that run without ESP-NN optimization (MEAN, MUL, LOGISTIC, RESHAPE) cost little: under 4% together.
+- **These are best-case times.** They come from a tight loop with a warm cache, with no mel front end and no audio task competing for the cache. The live pipeline will be somewhat slower.
 
 ## Files
 
