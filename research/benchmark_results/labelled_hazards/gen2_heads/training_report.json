@@ -1,0 +1,180 @@
+{
+  "tyto_fp32": {
+    "n_train": 163261,
+    "positives_train": {
+      "explosion": 588,
+      "glass_break": 1409,
+      "scream": 1331,
+      "alarm": 435,
+      "siren": 298,
+      "fireworks": 1498,
+      "dog_bark": 1044
+    },
+    "feature": "blocks+selected_logits",
+    "hidden": 0,
+    "val_mean_ap": {
+      "0.0": 0.511772090737874,
+      "0.0001": 0.5118218645081771,
+      "0.001": 0.5119733414591303,
+      "0.01": 0.5126613665816137
+    },
+    "weight_decay": 0.01,
+    "n_val": 49218,
+    "n_params": 805,
+    "audioset_columns": [
+      23,
+      75,
+      77,
+      79,
+      310,
+      322,
+      323,
+      324,
+      325,
+      396,
+      397,
+      398,
+      399,
+      400,
+      426,
+      432,
+      433,
+      436
+    ],
+    "trained_on": "fp32"
+  },
+  "tyto_int8": {
+    "n_train": 163261,
+    "positives_train": {
+      "explosion": 588,
+      "glass_break": 1409,
+      "scream": 1331,
+      "alarm": 435,
+      "siren": 298,
+      "fireworks": 1498,
+      "dog_bark": 1044
+    },
+    "feature": "blocks+selected_logits",
+    "hidden": 0,
+    "val_mean_ap": {
+      "0.0": 0.49221512766977904,
+      "0.0001": 0.49220075285581594,
+      "0.001": 0.4924244270430969,
+      "0.01": 0.4922120146130712
+    },
+    "weight_decay": 0.001,
+    "n_val": 49218,
+    "n_params": 805,
+    "audioset_columns": [
+      23,
+      75,
+      77,
+      79,
+      310,
+      322,
+      323,
+      324,
+      325,
+      396,
+      397,
+      398,
+      399,
+      400,
+      426,
+      432,
+      433,
+      436
+    ],
+    "trained_on": "int8"
+  },
+  "strix_fp32": {
+    "n_train": 163261,
+    "positives_train": {
+      "explosion": 588,
+      "glass_break": 1409,
+      "scream": 1331,
+      "alarm": 435,
+      "siren": 298,
+      "fireworks": 1498,
+      "dog_bark": 1044
+    },
+    "feature": "blocks+selected_logits",
+    "hidden": 0,
+    "val_mean_ap": {
+      "0.0": 0.600354041308693,
+      "0.0001": 0.6003867403602435,
+      "0.001": 0.6006022708174479,
+      "0.01": 0.602051308307658
+    },
+    "weight_decay": 0.01,
+    "n_val": 49218,
+    "n_params": 1484,
+    "audioset_columns": [
+      23,
+      74,
+      75,
+      77,
+      79,
+      310,
+      322,
+      323,
+      324,
+      325,
+      396,
+      397,
+      399,
+      400,
+      426,
+      432,
+      433,
+      436,
+      481
+    ],
+    "trained_on": "fp32"
+  },
+  "strix_int8": {
+    "n_train": 163261,
+    "positives_train": {
+      "explosion": 588,
+      "glass_break": 1409,
+      "scream": 1331,
+      "alarm": 435,
+      "siren": 298,
+      "fireworks": 1498,
+      "dog_bark": 1044
+    },
+    "feature": "blocks+selected_logits",
+    "hidden": 0,
+    "val_mean_ap": {
+      "0.0": 0.5906387274786018,
+      "0.0001": 0.5906808055991785,
+      "0.001": 0.5908477048898015,
+      "0.01": 0.5918850288047767
+    },
+    "weight_decay": 0.01,
+    "n_val": 49218,
+    "n_params": 1484,
+    "audioset_columns": [
+      23,
+      74,
+      75,
+      77,
+      79,
+      310,
+      322,
+      323,
+      324,
+      325,
+      396,
+      397,
+      399,
+      400,
+      426,
+      432,
+      433,
+      436,
+      481
+    ],
+    "trained_on": "int8"
+  }
+}
