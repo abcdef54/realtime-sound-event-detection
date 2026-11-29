@@ -1,0 +1,5 @@
+# Variant: 32 KB data cache instead of 64 KB, which frees internal SRAM for the tensor arena.
+# Build with:
+#   idf.py -B build_dcache32 -D SDKCONFIG=build_dcache32/sdkconfig \
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;variants/dcache32.defaults" build
+CONFIG_ESP32S3_DATA_CACHE_32KB=y

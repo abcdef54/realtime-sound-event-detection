@@ -1,0 +1,198 @@
+=== rsed bench start pass=1 models=9 ===
+BOARD idf=v6.1.1 chip=ESP32-S3 rev=v0.2 cores=2 cpu_mhz=240 flash_mb=16 psram_mb=8 dcache_kb=32 internal_free_kb=347 internal_largest_kb=256
+RESULT mn01_w2s_audioset_int8 psram 1 243 121.3 120.6 120.6 120.7 10 maxlsb=0
+RESULT mn01_w2s_audioset_int8 internal 1 243 104.2 103.5 103.5 103.6 10 maxlsb=0
+PROFILE mn01_w2s_audioset_int8 internal
+RESULT mn01_w2s_audioset_int8 internal 1 243 104.2 103.5 103.5 103.6 10 maxlsb=0
+OPTYPE mn01_w2s_audioset_int8 CONV_2D 46 57.35
+OPTYPE mn01_w2s_audioset_int8 DEPTHWISE_CONV_2D 15 28.54
+OPTYPE mn01_w2s_audioset_int8 ADD 10 11.43
+OPTYPE mn01_w2s_audioset_int8 HARD_SWISH 21 3.26
+OPTYPE mn01_w2s_audioset_int8 MEAN 13 1.73
+OPTYPE mn01_w2s_audioset_int8 MUL 8 0.76
+OPTYPE mn01_w2s_audioset_int8 PAD 5 0.54
+OPTYPE mn01_w2s_audioset_int8 LOGISTIC 8 0.06
+OPTYPE mn01_w2s_audioset_int8 RESHAPE 6 0.05
+LAYER mn01_w2s_audioset_int8 1 CONV_2D 31.26
+LAYER mn01_w2s_audioset_int8 3 DEPTHWISE_CONV_2D 11.31
+LAYER mn01_w2s_audioset_int8 5 ADD 7.71
+LAYER mn01_w2s_audioset_int8 4 CONV_2D 7.23
+LAYER mn01_w2s_audioset_int8 7 DEPTHWISE_CONV_2D 2.88
+LAYER mn01_w2s_audioset_int8 9 DEPTHWISE_CONV_2D 2.82
+LAYER mn01_w2s_audioset_int8 123 CONV_2D 2.32
+LAYER mn01_w2s_audioset_int8 11 ADD 1.93
+RESULT mn01_w2s_audioset_int8 internal 2 243 99.5 98.2 98.1 98.3 10 maxlsb=0
+RESULT mn01_w2s_backbone_int8 psram 1 237 118.3 117.6 117.6 117.7 10 maxlsb=0
+RESULT mn01_w2s_backbone_int8 internal 1 237 101.3 100.7 100.7 100.7 10 maxlsb=0
+PROFILE mn01_w2s_backbone_int8 internal
+RESULT mn01_w2s_backbone_int8 internal 1 237 101.3 100.7 100.7 100.7 10 maxlsb=0
+OPTYPE mn01_w2s_backbone_int8 CONV_2D 44 54.57
+OPTYPE mn01_w2s_backbone_int8 DEPTHWISE_CONV_2D 15 28.51
+OPTYPE mn01_w2s_backbone_int8 ADD 10 11.44
+OPTYPE mn01_w2s_backbone_int8 HARD_SWISH 20 3.25
+OPTYPE mn01_w2s_backbone_int8 MEAN 13 1.71
+OPTYPE mn01_w2s_backbone_int8 MUL 8 0.76
+OPTYPE mn01_w2s_backbone_int8 PAD 5 0.54
+OPTYPE mn01_w2s_backbone_int8 LOGISTIC 8 0.07
+OPTYPE mn01_w2s_backbone_int8 RESHAPE 5 0.03
+LAYER mn01_w2s_backbone_int8 1 CONV_2D 31.26
+LAYER mn01_w2s_backbone_int8 3 DEPTHWISE_CONV_2D 11.31
+LAYER mn01_w2s_backbone_int8 5 ADD 7.71
+LAYER mn01_w2s_backbone_int8 4 CONV_2D 7.22
+LAYER mn01_w2s_backbone_int8 7 DEPTHWISE_CONV_2D 2.88
+LAYER mn01_w2s_backbone_int8 9 DEPTHWISE_CONV_2D 2.82
+LAYER mn01_w2s_backbone_int8 11 ADD 1.93
+LAYER mn01_w2s_backbone_int8 21 DEPTHWISE_CONV_2D 1.91
+RESULT mn01_w2s_backbone_int8 internal 2 237 96.6 95.4 95.3 95.7 10 maxlsb=0
+RESULT mn01_w2s_backbone_float32 psram 1 647 1044.0 1043.6 1043.6 1043.6 3 maxabs=2.62e-06
+SKIP mn01_w2s_backbone_float32 internal 1 needs_649KB_largest_internal_block_256KB
+PROFILE mn01_w2s_backbone_float32 psram
+RESULT mn01_w2s_backbone_float32 psram 1 647 1044.1 1043.7 1043.7 1043.7 3 maxabs=2.62e-06
+OPTYPE mn01_w2s_backbone_float32 CONV_2D 44 595.82
+OPTYPE mn01_w2s_backbone_float32 DEPTHWISE_CONV_2D 15 364.04
+OPTYPE mn01_w2s_backbone_float32 HARD_SWISH 20 40.37
+OPTYPE mn01_w2s_backbone_float32 PAD 5 21.73
+OPTYPE mn01_w2s_backbone_float32 ADD 10 14.04
+OPTYPE mn01_w2s_backbone_float32 MUL 8 3.94
+OPTYPE mn01_w2s_backbone_float32 MEAN 13 2.95
+OPTYPE mn01_w2s_backbone_float32 LOGISTIC 8 0.58
+OPTYPE mn01_w2s_backbone_float32 RESHAPE 5 0.02
+LAYER mn01_w2s_backbone_float32 1 CONV_2D 263.49
+LAYER mn01_w2s_backbone_float32 3 DEPTHWISE_CONV_2D 127.84
+LAYER mn01_w2s_backbone_float32 4 CONV_2D 96.89
+LAYER mn01_w2s_backbone_float32 7 DEPTHWISE_CONV_2D 33.44
+LAYER mn01_w2s_backbone_float32 21 DEPTHWISE_CONV_2D 33.03
+LAYER mn01_w2s_backbone_float32 30 DEPTHWISE_CONV_2D 32.94
+LAYER mn01_w2s_backbone_float32 9 DEPTHWISE_CONV_2D 31.84
+LAYER mn01_w2s_backbone_float32 8 CONV_2D 24.27
+RESULT mn02_w2s_audioset_int8 psram 1 263 182.6 182.0 182.0 182.0 10 maxlsb=0
+SKIP mn02_w2s_audioset_int8 internal 1 needs_265KB_largest_internal_block_256KB
+PROFILE mn02_w2s_audioset_int8 psram
+RESULT mn02_w2s_audioset_int8 psram 1 263 182.8 182.1 182.1 182.2 10 maxlsb=0
+OPTYPE mn02_w2s_audioset_int8 CONV_2D 49 99.85
+OPTYPE mn02_w2s_audioset_int8 DEPTHWISE_CONV_2D 15 51.39
+OPTYPE mn02_w2s_audioset_int8 ADD 10 13.31
+OPTYPE mn02_w2s_audioset_int8 HARD_SWISH 21 6.45
+OPTYPE mn02_w2s_audioset_int8 PAD 5 6.15
+OPTYPE mn02_w2s_audioset_int8 MEAN 13 3.13
+OPTYPE mn02_w2s_audioset_int8 MUL 8 1.67
+OPTYPE mn02_w2s_audioset_int8 LOGISTIC 8 0.13
+OPTYPE mn02_w2s_audioset_int8 RESHAPE 6 0.07
+LAYER mn02_w2s_audioset_int8 1 CONV_2D 31.75
+LAYER mn02_w2s_audioset_int8 6 CONV_2D 15.48
+LAYER mn02_w2s_audioset_int8 3 DEPTHWISE_CONV_2D 14.87
+LAYER mn02_w2s_audioset_int8 5 ADD 8.57
+LAYER mn02_w2s_audioset_int8 4 CONV_2D 8.01
+LAYER mn02_w2s_audioset_int8 8 DEPTHWISE_CONV_2D 5.19
+LAYER mn02_w2s_audioset_int8 11 DEPTHWISE_CONV_2D 4.96
+LAYER mn02_w2s_audioset_int8 126 CONV_2D 4.54
+RESULT mn02_w2s_audioset_int8 psram 2 263 173.5 172.7 172.6 172.8 10 maxlsb=0
+RESULT mn02_w2s_backbone_int8 psram 1 256 176.2 175.5 175.5 175.6 10 maxlsb=0
+SKIP mn02_w2s_backbone_int8 internal 1 needs_258KB_largest_internal_block_256KB
+PROFILE mn02_w2s_backbone_int8 psram
+RESULT mn02_w2s_backbone_int8 psram 1 256 176.4 175.7 175.7 175.7 10 maxlsb=0
+OPTYPE mn02_w2s_backbone_int8 CONV_2D 47 93.59
+OPTYPE mn02_w2s_backbone_int8 DEPTHWISE_CONV_2D 15 51.35
+OPTYPE mn02_w2s_backbone_int8 ADD 10 13.29
+OPTYPE mn02_w2s_backbone_int8 HARD_SWISH 20 6.40
+OPTYPE mn02_w2s_backbone_int8 PAD 5 6.16
+OPTYPE mn02_w2s_backbone_int8 MEAN 13 3.12
+OPTYPE mn02_w2s_backbone_int8 MUL 8 1.65
+OPTYPE mn02_w2s_backbone_int8 LOGISTIC 8 0.13
+OPTYPE mn02_w2s_backbone_int8 RESHAPE 5 0.04
+LAYER mn02_w2s_backbone_int8 1 CONV_2D 31.75
+LAYER mn02_w2s_backbone_int8 6 CONV_2D 15.49
+LAYER mn02_w2s_backbone_int8 3 DEPTHWISE_CONV_2D 14.88
+LAYER mn02_w2s_backbone_int8 5 ADD 8.57
+LAYER mn02_w2s_backbone_int8 4 CONV_2D 8.03
+LAYER mn02_w2s_backbone_int8 8 DEPTHWISE_CONV_2D 5.19
+LAYER mn02_w2s_backbone_int8 11 DEPTHWISE_CONV_2D 4.97
+LAYER mn02_w2s_backbone_int8 10 CONV_2D 3.92
+RESULT mn02_w2s_backbone_int8 psram 2 256 167.3 166.6 166.5 166.7 10 maxlsb=0
+RESULT mn02_w2s_backbone_float32 psram 1 871 1872.7 1872.2 1872.2 1872.3 3 maxabs=1.79e-06
+SKIP mn02_w2s_backbone_float32 internal 1 needs_873KB_largest_internal_block_256KB
+PROFILE mn02_w2s_backbone_float32 psram
+RESULT mn02_w2s_backbone_float32 psram 1 871 1872.6 1872.3 1872.3 1872.3 3 maxabs=1.79e-06
+OPTYPE mn02_w2s_backbone_float32 CONV_2D 47 1168.85
+OPTYPE mn02_w2s_backbone_float32 DEPTHWISE_CONV_2D 15 570.49
+OPTYPE mn02_w2s_backbone_float32 HARD_SWISH 20 64.09
+OPTYPE mn02_w2s_backbone_float32 PAD 5 37.36
+OPTYPE mn02_w2s_backbone_float32 ADD 10 15.17
+OPTYPE mn02_w2s_backbone_float32 MUL 8 7.93
+OPTYPE mn02_w2s_backbone_float32 MEAN 13 7.00
+OPTYPE mn02_w2s_backbone_float32 LOGISTIC 8 1.11
+OPTYPE mn02_w2s_backbone_float32 RESHAPE 5 0.03
+LAYER mn02_w2s_backbone_float32 1 CONV_2D 263.48
+LAYER mn02_w2s_backbone_float32 6 CONV_2D 191.73
+LAYER mn02_w2s_backbone_float32 3 DEPTHWISE_CONV_2D 127.87
+LAYER mn02_w2s_backbone_float32 4 CONV_2D 96.84
+LAYER mn02_w2s_backbone_float32 8 DEPTHWISE_CONV_2D 66.55
+LAYER mn02_w2s_backbone_float32 11 DEPTHWISE_CONV_2D 63.48
+LAYER mn02_w2s_backbone_float32 24 DEPTHWISE_CONV_2D 49.52
+LAYER mn02_w2s_backbone_float32 33 DEPTHWISE_CONV_2D 49.48
+RESULT mn04_w2s_audioset_int8 psram 1 543 347.3 346.7 346.6 346.7 10 maxlsb=0
+SKIP mn04_w2s_audioset_int8 internal 1 needs_545KB_largest_internal_block_256KB
+PROFILE mn04_w2s_audioset_int8 psram
+RESULT mn04_w2s_audioset_int8 psram 1 543 346.9 346.2 346.2 346.3 10 maxlsb=0
+OPTYPE mn04_w2s_audioset_int8 CONV_2D 49 176.60
+OPTYPE mn04_w2s_audioset_int8 DEPTHWISE_CONV_2D 15 116.96
+OPTYPE mn04_w2s_audioset_int8 ADD 10 18.61
+OPTYPE mn04_w2s_audioset_int8 HARD_SWISH 21 13.05
+OPTYPE mn04_w2s_audioset_int8 PAD 5 10.71
+OPTYPE mn04_w2s_audioset_int8 MEAN 13 6.39
+OPTYPE mn04_w2s_audioset_int8 MUL 8 3.65
+OPTYPE mn04_w2s_audioset_int8 LOGISTIC 8 0.17
+OPTYPE mn04_w2s_audioset_int8 RESHAPE 6 0.07
+LAYER mn04_w2s_audioset_int8 1 CONV_2D 31.76
+LAYER mn04_w2s_audioset_int8 8 DEPTHWISE_CONV_2D 25.35
+LAYER mn04_w2s_audioset_int8 6 CONV_2D 23.15
+LAYER mn04_w2s_audioset_int8 3 DEPTHWISE_CONV_2D 14.83
+LAYER mn04_w2s_audioset_int8 91 DEPTHWISE_CONV_2D 12.63
+LAYER mn04_w2s_audioset_int8 11 DEPTHWISE_CONV_2D 11.72
+LAYER mn04_w2s_audioset_int8 5 ADD 8.99
+LAYER mn04_w2s_audioset_int8 126 CONV_2D 8.94
+RESULT mn04_w2s_audioset_int8 psram 2 543 329.7 329.0 329.0 329.2 10 maxlsb=0
+RESULT mn04_w2s_backbone_int8 psram 1 534 331.6 330.9 330.9 330.9 10 maxlsb=0
+SKIP mn04_w2s_backbone_int8 internal 1 needs_536KB_largest_internal_block_256KB
+PROFILE mn04_w2s_backbone_int8 psram
+RESULT mn04_w2s_backbone_int8 psram 1 534 331.8 331.0 331.0 331.1 10 maxlsb=0
+OPTYPE mn04_w2s_backbone_int8 CONV_2D 47 161.58
+OPTYPE mn04_w2s_backbone_int8 DEPTHWISE_CONV_2D 15 116.86
+OPTYPE mn04_w2s_backbone_int8 ADD 10 18.63
+OPTYPE mn04_w2s_backbone_int8 HARD_SWISH 20 13.06
+OPTYPE mn04_w2s_backbone_int8 PAD 5 10.68
+OPTYPE mn04_w2s_backbone_int8 MEAN 13 6.41
+OPTYPE mn04_w2s_backbone_int8 MUL 8 3.61
+OPTYPE mn04_w2s_backbone_int8 LOGISTIC 8 0.17
+OPTYPE mn04_w2s_backbone_int8 RESHAPE 5 0.05
+LAYER mn04_w2s_backbone_int8 1 CONV_2D 31.76
+LAYER mn04_w2s_backbone_int8 8 DEPTHWISE_CONV_2D 25.35
+LAYER mn04_w2s_backbone_int8 6 CONV_2D 23.13
+LAYER mn04_w2s_backbone_int8 3 DEPTHWISE_CONV_2D 14.84
+LAYER mn04_w2s_backbone_int8 91 DEPTHWISE_CONV_2D 12.94
+LAYER mn04_w2s_backbone_int8 11 DEPTHWISE_CONV_2D 11.73
+LAYER mn04_w2s_backbone_int8 5 ADD 8.99
+LAYER mn04_w2s_backbone_int8 10 CONV_2D 8.25
+RESULT mn04_w2s_backbone_int8 psram 2 534 315.2 314.5 314.4 314.5 10 maxlsb=0
+RESULT mn04_w2s_backbone_float32 psram 1 1308 4228.3 4227.8 4227.8 4227.9 3 maxabs=1.01e-06
+SKIP mn04_w2s_backbone_float32 internal 1 needs_1311KB_largest_internal_block_256KB
+PROFILE mn04_w2s_backbone_float32 psram
+RESULT mn04_w2s_backbone_float32 psram 1 1308 4228.2 4227.8 4227.8 4227.8 3 maxabs=1.01e-06
+OPTYPE mn04_w2s_backbone_float32 CONV_2D 47 2963.01
+OPTYPE mn04_w2s_backbone_float32 DEPTHWISE_CONV_2D 15 1035.80
+OPTYPE mn04_w2s_backbone_float32 HARD_SWISH 20 110.33
+OPTYPE mn04_w2s_backbone_float32 PAD 5 56.88
+OPTYPE mn04_w2s_backbone_float32 MEAN 13 22.42
+OPTYPE mn04_w2s_backbone_float32 ADD 10 20.44
+OPTYPE mn04_w2s_backbone_float32 MUL 8 16.51
+OPTYPE mn04_w2s_backbone_float32 LOGISTIC 8 2.11
+OPTYPE mn04_w2s_backbone_float32 RESHAPE 5 0.05
+LAYER mn04_w2s_backbone_float32 6 CONV_2D 286.57
+LAYER mn04_w2s_backbone_float32 1 CONV_2D 263.48
+LAYER mn04_w2s_backbone_float32 88 CONV_2D 208.57
+LAYER mn04_w2s_backbone_float32 77 CONV_2D 208.47
+LAYER mn04_w2s_backbone_float32 86 CONV_2D 183.71
+LAYER mn04_w2s_backbone_float32 10 CONV_2D 129.99
+LAYER mn04_w2s_backbone_float32 14 CONV_2D 129.97
+LAYER mn04_w2s_backbone_float32 3 DEPTHWISE_CONV_2D 127.85
+=== rsed bench done pass=1 ===

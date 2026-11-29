@@ -11,6 +11,21 @@ Use **Strix base** for the original detector and **Strix 1** for the variant tha
 The Strix 1 benchmark reports two calibration settings. The improved MN02 result of **60.2% near recall, 20.3% mid recall and 3 false alarms in 13.58 hours** uses a separate allowance for the fallback. The joint calibration rate in that setting was 0.67 false alarms/hour. [Strix base and Strix 1 results](../../../../research/benchmark_results/labelled_hazards/strix_sins_fallback.md).
 The [Strix base snapshot](strix_base_fp32_site24h.json) and [Strix 1 snapshot](strix_1_fp32_site24h.json) contain both backbone configurations and their SINS example thresholds. The head files are stored alongside them.
 
+## Generation 2 (int8, ESP32-S3), frozen 2026-11-29
+
+[`gen2_int8_site24h.json`](gen2_int8_site24h.json) holds four int8 detectors for the ESP32-S3. The board runs the int8 feature model (`exports/features/<tyto|strix>_w2s_int8.tflite`: pooled block features + the detectors' AudioSet logits). Linear heads, trained on those int8 features (`gen2_<tyto|strix>_heads_int8.npz`), run in float on the device. Fire is disabled, leaving 8 hazards. Baby cry has no training events, so it always uses its AudioSet output. Rules and fallback are those of Strix 1 / Tyto 1. Thresholds are recalibrated on the first 24 h at the site; the stored thresholds are the SINS home example.
+
+| name | heads for | SINS home, 24 h: loud / mid / 0 dB / false alarms in 13.6 h |
+|---|---|---|
+| **Strix 2** (MN04, main) | glass break, scream, alarm, siren, dog bark | 76.2 % / 36.7 % / 9.3 % / 5 |
+| Strix 2 All (MN04) | all 7 except baby cry | 72.8 % / 35.6 % / 8.8 % / 5 |
+| **Tyto 2** (MN02, main) | glass break, scream, alarm, siren, dog bark | 63.9 % / 22.7 % / 6.8 % / 8 |
+| Tyto 2 All (MN02) | all 7 except baby cry | 61.6 % / 22.1 % / 6.5 % / 7 |
+
+The main set of heads was chosen by the user from a head-vs-AudioSet comparison on hospital-like CochlScene Train users held out of training. The deployment target is hospital-like, and SINS home is only an approximation. On SINS, the siren head lowers siren recall, so Strix 2 is lower there than a variant without it. Confirmation on hospital-like CochlScene Val is pending. CochlScene Test is reserved for the final results. Reproduce: `scripts/hazard_heads_int8_experiment.py` (extract, train), then `scripts/freeze_gen2.py`. Report: [gen2_heads_int8.md](../../../../research/benchmark_results/labelled_hazards/gen2_heads_int8.md).
+
+## Generation 1
+
 The table lists frozen configurations. Both sizes of Tyto and Strix are covered in the [backbone comparison](../../../../research/benchmark_results/labelled_hazards/tyto_strix_mn02_vs_mn04_fp32.md).
 
 | name | file | what it is | SINS home, 24 h calibration: near / mid / false alarms in 13.6 h | unseen ASC: near |

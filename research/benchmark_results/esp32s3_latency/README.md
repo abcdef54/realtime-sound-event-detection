@@ -1,0 +1,56 @@
+# ESP32-S3 inference speed · 2026-11-29
+
+How fast the three Generation 1 backbones run on the project's ESP32-S3 N16R8 board, measured with the board itself. The board runs at 240 MHz with 16 MB flash and 8 MB PSRAM, using ESP-IDF v6.1.1, esp-tflite-micro 1.4.3 and esp-nn 1.5.0 with the optimized kernels.
+
+Each model handles one 2 s window, which is 128 mel bins × 200 frames. The pipeline starts a new window every 1 s, so a model must finish in well under **1000 ms**. The times below cover the neural network only. The mel front end, the hazard thresholds and the alert rules are not included yet.
+
+## Main result
+
+These are the median times of 10 runs for int8 and 3 runs for FP32, with the 64 KB data-cache build, in the fastest memory placement that fits:
+
+| Backbone (model family) | int8 with full AudioSet head | int8 backbone only | int8 backbone on 2 cores | FP32 backbone | int8 working memory | Placement | Share of 1 s used |
+|---|---:|---:|---:|---:|---:|---|---:|
+| MN01 (Micrathene) | 103.5 ms | 100.6 ms | 95.5 ms | 1036 ms | 237–243 KB | internal RAM | ~10% |
+| MN02 (Tyto) | 173.2 ms | 166.7 ms | 157.0 ms | 1855 ms | 256–263 KB | PSRAM | ~17% |
+| MN04 (Strix) | 315.8 ms | 299.7 ms | 283.6 ms | 3944 ms | 534–543 KB | PSRAM | ~32% |
+
+- **The deployed model falls between the two int8 columns.** The selected models use 18 or 19 of the 527 AudioSet outputs plus three supervised outputs. So the head costs a little less than the full AudioSet head.
+- **On one test window, every int8 output was identical to the PC's TFLite Micro output** (0 LSB difference on all outputs). The window is 2 s of an ESC-50 glass-break clip. FP32 outputs differed by at most 2.6e-6. Checking many windows is part of step 2.
+- **All three int8 models run comfortably in real time on one core.** Strix, the largest, uses about a third of one core's time.
+- **FP32 is not viable.** It is 10–13× slower than int8. MN02 and MN04 take longer than the 1 s hop, and MN01 takes about the whole 1 s.
+- **MN01 int8 is fast but not accurate.** With post-training int8, its embedding cosine to FP32 is only 0.53 ([export report](../../../results/tflite_w2s_neutral/report.md), local only). Its speed is shown for completeness; it would need quantization-aware training to be usable.
+
+## Memory placement and cache size
+
+| Run | 64 KB data cache | 32 KB data cache |
+|---|---:|---:|
+| MN01 int8 backbone, PSRAM | 114.3 ms | 117.6 ms |
+| MN01 int8 backbone, internal RAM | 100.6 ms | 100.7 ms |
+| MN02 int8 backbone, PSRAM | 166.7 ms | 175.5 ms |
+| MN04 int8 backbone, PSRAM | 299.7 ms | 330.9 ms |
+| Largest free internal RAM block | 256 KB | 256 KB |
+
+- **Internal RAM is about 12% faster than PSRAM** for the working memory (MN01: 114.3 → 100.6 ms).
+- **The smaller cache does not help.** It freed 31 KB of internal RAM, but the largest single free block stayed at 256 KB, so MN02 still did not fit. Everything in PSRAM ran 3–10% slower. The 64 KB cache stays.
+- **MN02 only just misses internal RAM.** Its arena uses 256.x KB (reported as 256 KB). The benchmark asks for that plus a 2 KB margin, and the largest heap block is 256 KB, so the real shortfall is under about 2 KB. Untested ways to get it in: move the benchmark's profiler buffers to PSRAM, shrink the 16 KB main-task stack, allocate the arena statically, or split the arena so its persistent part sits in PSRAM.
+- **The board needs more working memory than the PC measured.** On the PC, TFLite Micro needed 192 / 258 / 388 KB; on the board it needs 237 / 256 / 534 KB. The difference is ESP-NN's scratch buffers.
+
+## Where the time goes (int8 backbone, one profiled run)
+
+| Backbone | CONV_2D | DEPTHWISE_CONV_2D | ADD | HARD_SWISH | Other | First convolution alone |
+|---|---:|---:|---:|---:|---:|---:|
+| MN01 | 54.5 ms (54%) | 28.5 ms (28%) | 11.4 ms (11%) | 3.2 ms | 3.2 ms | **31.3 ms (31%)** |
+| MN02 | 91.9 ms (55%) | 46.4 ms (28%) | 13.1 ms (8%) | 6.0 ms | 9.4 ms | **31.4 ms (19%)** |
+| MN04 | 152.6 ms (51%) | 99.2 ms (33%) | 18.2 ms (6%) | 10.8 ms | 18.7 ms | **31.4 ms (11%)** |
+
+- **The first convolution is the clearest thing to speed up.** It is identical in all three models: 1 input channel → 8 output channels, 3×3 kernel, stride 2, output 64 × 100 × 8. That is 460,800 multiply-adds, and it takes 31.4 ms, about 15 M per second. The whole MN04 backbone averages roughly 85 M per second. It is the only layer whose input has a single channel, the mel image, and it apparently does not hit ESP-NN's fast path. A dedicated kernel for this one layer could save most of those 31 ms.
+- **Using two cores only gains 5–6%.** A likely reason, not yet confirmed with a two-core profile: in one of esp-nn's convolution paths, work is split across both cores only when there are at least 32 output channels. The expensive early layers have fewer channels than that.
+- Layer types that run without ESP-NN optimization (MEAN, MUL, LOGISTIC, RESHAPE) cost little: under 4% together.
+- **These are best-case times.** They come from a tight loop with a warm cache, with no mel front end and no audio task competing for the cache. The live pipeline will be somewhat slower.
+
+## Files
+
+- `dcache64.log`, `dcache64.json`: the raw board output and the parsed results for the 64 KB data-cache build, including the per-layer profile.
+- `dcache32.log`, `dcache32.json`: the same for the 32 KB data-cache build (`rsed_c/firmware/variants/dcache32.defaults`).
+
+To reproduce: export with `PYTHONPATH=src .venv-export/bin/python -m rsed.export --models mn01 mn02 mn04 --window-seconds 2 --hop-seconds 1 --calib-source neutral --quant int8 --out-dir exports/calib_neutral --report-dir results/tflite_w2s_neutral`. Then stage the nine models with `rsed_c/host/stage_models.py`, build and flash `rsed_c/firmware`, and capture the results with `rsed_c/host/collect_bench.py` (see `rsed_c/README.md`).

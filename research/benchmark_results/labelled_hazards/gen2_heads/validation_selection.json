@@ -1,0 +1,178 @@
+{
+  "tyto_fp32": {
+    "explosion": {
+      "val_positives": 355,
+      "ap_head": 0.2565259818390201,
+      "ap_audioset": 0.2202158713283688,
+      "source": "head"
+    },
+    "glass_break": {
+      "val_positives": 736,
+      "ap_head": 0.6438433369377412,
+      "ap_audioset": null,
+      "source": "head"
+    },
+    "scream": {
+      "val_positives": 779,
+      "ap_head": 0.7134648427291221,
+      "ap_audioset": null,
+      "source": "head"
+    },
+    "alarm": {
+      "val_positives": 280,
+      "ap_head": 0.38799246168894014,
+      "ap_audioset": 0.25072316322020727,
+      "source": "head"
+    },
+    "siren": {
+      "val_positives": 77,
+      "ap_head": 0.37726809239952913,
+      "ap_audioset": 0.17412926527524444,
+      "source": "head"
+    },
+    "fireworks": {
+      "val_positives": 773,
+      "ap_head": 0.5279952385037568,
+      "ap_audioset": 0.4960409239574791,
+      "source": "head"
+    },
+    "dog_bark": {
+      "val_positives": 617,
+      "ap_head": 0.6815396119731855,
+      "ap_audioset": 0.5928857673215547,
+      "source": "head"
+    }
+  },
+  "tyto_int8": {
+    "explosion": {
+      "val_positives": 355,
+      "ap_head": 0.267685593934158,
+      "ap_audioset": 0.22649539791370382,
+      "source": "head"
+    },
+    "glass_break": {
+      "val_positives": 736,
+      "ap_head": 0.6235198215825205,
+      "ap_audioset": null,
+      "source": "head"
+    },
+    "scream": {
+      "val_positives": 779,
+      "ap_head": 0.6929370144747014,
+      "ap_audioset": null,
+      "source": "head"
+    },
+    "alarm": {
+      "val_positives": 280,
+      "ap_head": 0.388788442175184,
+      "ap_audioset": 0.24139348561725416,
+      "source": "head"
+    },
+    "siren": {
+      "val_positives": 77,
+      "ap_head": 0.3204536018235721,
+      "ap_audioset": 0.1388385302371872,
+      "source": "head"
+    },
+    "fireworks": {
+      "val_positives": 773,
+      "ap_head": 0.5199299565658724,
+      "ap_audioset": 0.48082773172426685,
+      "source": "head"
+    },
+    "dog_bark": {
+      "val_positives": 617,
+      "ap_head": 0.6336565587456703,
+      "ap_audioset": 0.5421705243500579,
+      "source": "head"
+    }
+  },
+  "strix_fp32": {
+    "explosion": {
+      "val_positives": 355,
+      "ap_head": 0.3326819611067283,
+      "ap_audioset": 0.3017713296914781,
+      "source": "head"
+    },
+    "glass_break": {
+      "val_positives": 736,
+      "ap_head": 0.701628562297067,
+      "ap_audioset": null,
+      "source": "head"
+    },
+    "scream": {
+      "val_positives": 779,
+      "ap_head": 0.7686750218247332,
+      "ap_audioset": null,
+      "source": "head"
+    },
+    "alarm": {
+      "val_positives": 280,
+      "ap_head": 0.5530997696488665,
+      "ap_audioset": 0.20532264716098908,
+      "source": "head"
+    },
+    "siren": {
+      "val_positives": 77,
+      "ap_head": 0.5188904106207881,
+      "ap_audioset": 0.23187181985268615,
+      "source": "head"
+    },
+    "fireworks": {
+      "val_positives": 773,
+      "ap_head": 0.5729134817442388,
+      "ap_audioset": 0.4992014823678544,
+      "source": "head"
+    },
+    "dog_bark": {
+      "val_positives": 617,
+      "ap_head": 0.7664699509111834,
+      "ap_audioset": 0.5886114699411992,
+      "source": "head"
+    }
+  },
+  "strix_int8": {
+    "explosion": {
+      "val_positives": 355,
+      "ap_head": 0.31991147911710865,
+      "ap_audioset": 0.27728001374036526,
+      "source": "head"
+    },
+    "glass_break": {
+      "val_positives": 736,
+      "ap_head": 0.6894068353713496,
+      "ap_audioset": null,
+      "source": "head"
+    },
+    "scream": {
+      "val_positives": 779,
+      "ap_head": 0.7552888104200093,
+      "ap_audioset": null,
+      "source": "head"
+    },
+    "alarm": {
+      "val_positives": 280,
+      "ap_head": 0.5576431480803447,
+      "ap_audioset": 0.20176740354275763,
+      "source": "head"
+    },
+    "siren": {
+      "val_positives": 77,
+      "ap_head": 0.50680734800541,
+      "ap_audioset": 0.20147727171807928,
+      "source": "head"
+    },
+    "fireworks": {
+      "val_positives": 773,
+      "ap_head": 0.5710792545372887,
+      "ap_audioset": 0.48247789781576134,
+      "source": "head"
+    },
+    "dog_bark": {
+      "val_positives": 617,
+      "ap_head": 0.7430583261019253,
+      "ap_audioset": 0.5737393907868291,
+      "source": "head"
+    }
+  }
+}

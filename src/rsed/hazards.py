@@ -112,11 +112,11 @@ HAZARDS: tuple[Hazard, ...] = (
                 "covered by scream (metadata/fire_shout_review.csv)"),
     Hazard("fire", "Fire", 2, ((298, "Fire"), (299, "Crackle")),
            fsd50k=("Fire",), esc50=("crackling_fire",),
-           recall_scored=False,
+           recall_scored=False, enabled=False,
            note="fireplaces and frying are ordinary; easily confused with rain. Recall not scored (2026-11-27): 17 of "
                 "20 reviewed fire clips were ambiguous by ear and the AudioSet head heard vehicle / rumble in them; "
-                "the one clearly real room fire scored Fire 0.73. The detector stays on (its false alarms count) "
-                "until real fire recordings are available"),
+                "the one clearly real room fire scored Fire 0.73. Disabled 2026-11-29 (user decision): it detected "
+                "0-4% of loud fire events in FP32 and int8 and only added to the false-alarm count"),
     Hazard("fireworks", "Fireworks", 2, ((432, "Fireworks"), (433, "Firecracker")),
            fsd50k=("Fireworks",), fsd50k_exclude=("Gunshot_and_gunfire",), esc50=("fireworks",), kind="impulsive",
            note="kept separate from explosion/gunshot: fireworks are common in Viet Nam (Tet, festivals)"),

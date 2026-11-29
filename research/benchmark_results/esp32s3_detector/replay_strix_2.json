@@ -1,0 +1,31 @@
+{
+  "detector": "Strix 2",
+  "clips": 220,
+  "windows": 2980,
+  "audio_minutes": 49.666666666666664,
+  "features_windows_not_bit_exact": 685,
+  "features_max_lsb": 32,
+  "windows_with_different_decision": 5,
+  "onsets_board": 35,
+  "onsets_pc": 38,
+  "onsets_differ": 3,
+  "score_max_abs_diff": 0.41727447509765625,
+  "timing_ms": {
+    "mel_us": {
+      "median": 41.358,
+      "max": 80.527
+    },
+    "invoke_us": {
+      "median": 320.725,
+      "max": 321.051
+    },
+    "detector_us": {
+      "median": 0.338,
+      "max": 0.376
+    }
+  },
+  "per_window_total_ms": {
+    "median": 362.42400000000004,
+    "max": 401.95399999999995
+  }
+}
