@@ -293,3 +293,51 @@ function wrap(text, n) {
   }
   return lines.slice(0, 3);
 }
+
+// Step-by-step trace of the decision rules on one real example (board scores), window by window.
+export function RuleTrace({ ex, hazard, names, thr, rule, weights = [1, 0.7, 0.49], focus }) {
+  const h = ex.hazards.indexOf(hazard);
+  const [t, u] = thr;
+  const [k, n] = rule;
+  const rows = [];
+  let v1 = 0, v2 = 0, prevP = false, have = false;
+  const above = [];
+  ex.board.forEach((w, j) => {
+    const s = w.scores[h];
+    above.push(s >= t);
+    const count = above.slice(-n).filter(Boolean).length;
+    const primary = count >= k;
+    const acc = weights[0] * s + weights[1] * v1 + weights[2] * v2;
+    const eligible = !primary && have && !prevP;
+    const fallback = eligible && acc >= u;
+    rows.push({ j, t: w.t, s, above: s >= t, count, primary, acc, eligible, fallback });
+    if (primary) { v1 = 0; v2 = 0; } else { v2 = v1; v1 = s; }
+    prevP = primary; have = true;
+  });
+  const fmt = x => x.toLocaleString("vi-VN", { maximumFractionDigits: 3, minimumFractionDigits: 3 });
+  return (
+    <div className="scroll wr-trace" tabIndex={0}>
+      <table>
+        <thead><tr><th scope="row">Cửa sổ (giây)</th>{rows.map(r => <th key={r.j}>{Math.max(0, r.t)}–{r.t + 2}</th>)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Điểm {names[hazard]}</th>{rows.map(r => (
+            <td key={r.j}><span className="wr-trace-bar"><i style={{ width: `${Math.max(2, r.s * 100)}%` }} /></span>{fmt(r.s)}</td>))}</tr>
+          <tr><th scope="row">Vượt ngưỡng {fmt(t)}?</th>{rows.map(r => <td key={r.j} className={r.above ? "wr-yes" : "wr-no"}>{r.above ? "có" : "không"}</td>)}</tr>
+          {focus === "kofn" && <tr><th scope="row">Số lần vượt trong {n} cửa sổ gần nhất (cần {k})</th>{rows.map(r =>
+            <td key={r.j} className={r.primary ? "wr-yes" : undefined}>{r.count}/{n}</td>)}</tr>}
+          {focus === "accum" && <tr><th scope="row">Tổng tích lũy (ngưỡng {fmt(u)})</th>{rows.map(r =>
+            <td key={r.j} className={r.fallback ? "wr-yes" : undefined}>{r.eligible ? fmt(r.acc) : "–"}</td>)}</tr>}
+          <tr><th scope="row">Quyết định</th>{rows.map((r, i) => {
+            const fired = r.primary || r.fallback;
+            const before = i > 0 && (rows[i - 1].primary || rows[i - 1].fallback);
+            return (
+              <td key={r.j} className={fired ? (before ? "wr-on-cell" : "wr-alert-cell") : undefined}>
+                {fired ? (before ? "đang báo" : "⚠ cảnh báo") : "–"}
+                {r.fallback && <small className="wr-trace-why">nhờ tích lũy</small>}
+              </td>);
+          })}</tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}

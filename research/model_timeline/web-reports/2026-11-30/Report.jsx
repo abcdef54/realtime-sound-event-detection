@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import data from "./data.json";
 import { stages } from "../../timeline-data";
-import { C, ExamplePlayer, Figure, HBars, Columns, Segments, StatTiles, Table, num, pct } from "./charts";
+import { C, ExamplePlayer, Figure, HBars, Columns, RuleTrace, Segments, StatTiles, Table, num, pct } from "./charts";
 import "./report.css";
 
 const exampleDoc = Object.values(import.meta.glob("./examples.json", { eager: true, import: "default" }))[0];
@@ -109,6 +109,21 @@ function Examples({ group }) {
   });
 }
 
+function RuleExample({ n, id, hazard, focus, title, caption }) {
+  const ex = exampleDoc?.examples.find(e => e.id === id);
+  if (!ex?.board) return null;
+  const rule = D.frozen["Strix 2"].rules[hazard];
+  const number = exampleDoc.examples.filter(e => e.group === ex.group).indexOf(ex) + 1;
+  return (
+    <Figure n={n} title={title}
+      caption={<>{caption(`${rule[0]} trong ${rule[1]}`)} Số liệu là điểm do ESP32 tính trên <a href={`#reports/2026-11-30#${id}`}
+        onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }}>ví dụ nghe thử số {number}</a> (mục 9).</>}>
+      <RuleTrace ex={{ ...ex, hazards: exampleDoc.hazards }} hazard={hazard} names={NAMES} focus={focus}
+        thr={exampleDoc.thresholds[ex.group][hazard]} rule={rule} />
+    </Figure>
+  );
+}
+
 export default function Report() {
   useEffect(() => {  // deep links (#reports/2026-11-30#section): scroll once the lazily loaded report exists
     const section = window.location.hash.split("#")[2];
@@ -209,6 +224,12 @@ export default function Report() {
         <p><strong>Luật tích lũy</strong> bắt các trường hợp điểm cao nhưng chưa đủ số cửa sổ: khi luật chính bỏ lỡ hai cửa sổ liên
           tiếp, hệ thống cộng điểm của ba cửa sổ gần nhất với trọng số 1; 0,7; 0,49 (cửa sổ mới nhất nặng nhất) và báo động nếu
           tổng vượt một ngưỡng riêng. Mọi ngưỡng đều được chọn khi hiệu chuẩn tại nơi lắp đặt (mục 7).</p>
+        <RuleExample n={3} id="03-home-hit-alarm" hazard="alarm" focus="kofn"
+          title="Ví dụ luật k trong N · chuông báo động (luật 3 trong 4)"
+          caption={k => `Điểm chuông báo động đã vượt ngưỡng ngay từ cửa sổ đầu, nhưng hệ thống chưa báo: luật ${k} yêu cầu âm thanh kéo dài. Chỉ khi đủ 3 trong 4 cửa sổ gần nhất vượt ngưỡng, cảnh báo mới được phát. Tiếng động ngắn bất chợt sẽ không đủ số cửa sổ nên không gây báo giả.`} />
+        <RuleExample n={4} id="04-home-hit-baby_cry" hazard="baby_cry" focus="accum"
+          title="Ví dụ luật tích lũy · trẻ khóc (luật chính 2 trong 3)"
+          caption={() => "Tiếng trẻ khóc chỉ vượt ngưỡng ở một cửa sổ, chưa đủ 2 trong 3 nên luật chính bỏ lỡ. Luật tích lũy cộng điểm của ba cửa sổ gần nhất (trọng số 1; 0,7; 0,49); tổng vượt ngưỡng tích lũy nên hệ thống vẫn báo động đúng."} />
         <Table text head={["Loại nguy hiểm", "Strix 2 tính điểm bằng", "Luật xác nhận"]}
           rows={ORDER.map(k => [NAMES[k], heads2.includes(k) ? "head tuyến tính" : "điểm AudioSet", `${rules[k][0]} trong ${rules[k][1]} cửa sổ`])} />
 
@@ -239,7 +260,7 @@ export default function Report() {
           không trùng nhau.</p>
         <p><strong>Hiệu chuẩn tại chỗ.</strong> Khi lắp đặt, thiết bị nghe 24 giờ âm nền của nơi đó để đặt ngưỡng sao cho số báo giả
           nằm trong giới hạn cho phép, rồi mới bắt đầu cảnh báo. Không dùng âm thanh nguy hiểm khi hiệu chuẩn.</p>
-        <Figure n={3} caption="Cách hiệu chuẩn và kiểm tra ở hai môi trường. Phần hiệu chuẩn chỉ có âm nền.">
+        <Figure n={5} caption="Cách hiệu chuẩn và kiểm tra ở hai môi trường. Phần hiệu chuẩn chỉ có âm nền.">
           <div className="wr-protocol">
             <div className="wr-proto-row"><span className="wr-proto-name">Yên tĩnh (SINS)</span>
               <span className="wr-proto-cal" style={{ flex: 24 }}>24 giờ đầu · hiệu chuẩn ngưỡng</span>
@@ -272,15 +293,15 @@ export default function Report() {
       </Section>
 
       <Section n={4} id="phat-trien" title="Quá trình phát triển mô hình">
-        <p>Trang Research Journal ghi lại từng bước. Hình 4 và 5 tóm tắt nhánh MN04 (họ Strix) trên SINS (môi trường yên tĩnh), sau
+        <p>Trang Research Journal ghi lại từng bước. Hình 6 và 7 tóm tắt nhánh MN04 (họ Strix) trên SINS (môi trường yên tĩnh), sau
           24 giờ hiệu chuẩn (riêng hai cột đầu chưa hiệu chuẩn).</p>
-        <Figure n={4} title="Tỉ lệ phát hiện mức Lớn qua từng bước · MN04, SINS"
+        <Figure n={6} title="Tỉ lệ phát hiện mức Lớn qua từng bước · MN04, SINS"
           caption="Cột xanh đậm: mô hình hiện tại. Các bước trước dùng FP32 với 9 loại nguy hiểm (còn lửa); đời 2 là INT8 với 8 loại, nên so sánh chỉ mang tính tham khảo."
           table={{ head: ["Bước", "Lớn", "Vừa", "Báo giả / 13,6 giờ"], rows: evolution.map(e => [e.label, pct(e.loud), pct(e.mid), e.fa]) }}>
           <Columns items={evolution.map(e => ({ label: e.label, value: e.loud }))} max={1} format={x => pct(x, 0)}
             highlight={(_, i) => i === evolution.length - 1} />
         </Figure>
-        <Figure n={5} title="Báo giả mỗi giờ qua từng bước · MN04, SINS"
+        <Figure n={7} title="Báo giả mỗi giờ qua từng bước · MN04, SINS"
           caption="Hiệu chuẩn 24 giờ tại chỗ là bước giảm báo giả mạnh nhất; các bước sau tăng tỉ lệ phát hiện mà vẫn giữ báo giả dưới 0,5 lần/giờ."
           table={{ head: ["Bước", "Báo giả/giờ"], rows: evolution.map(e => [e.label, num(e.fa / SINS_TEST_HOURS, 2)]) }}>
           <Columns items={evolution.map(e => ({ label: e.label, value: e.fa / SINS_TEST_HOURS }))} max={1.2}
@@ -295,7 +316,7 @@ export default function Report() {
         <div className="wr-device">
           <figure className="wr-figure wr-photo">
             <img src={images["./images/esp32-s3-board.jpg"]} alt="Bo mạch ESP32-S3 với module ESP32-S3-WROOM-1 N16R8 và hai cổng USB-C" />
-            <figcaption><strong>Hình 6.</strong> Bo mạch phát triển ESP32-S3 cùng loại với bo mạch dự án dùng: module
+            <figcaption><strong>Hình 8.</strong> Bo mạch phát triển ESP32-S3 cùng loại với bo mạch dự án dùng: module
               ESP32-S3-WROOM-1 <strong>N16R8</strong>, hai cổng USB-C, nút RST/BOOT. Ảnh: VectorVoyager, Wikimedia Commons, CC BY-SA 4.0.</figcaption>
           </figure>
           <div>
@@ -308,7 +329,7 @@ export default function Report() {
             ]} />
           </div>
         </div>
-        <Figure n={7} title="Thời gian chạy một cửa sổ 2 giây: INT8 và FP32"
+        <Figure n={9} title="Thời gian chạy một cửa sổ 2 giây: INT8 và FP32"
           caption="Mỗi giây phải xử lý một cửa sổ, nên thời gian phải dưới 1 giây. FP32 không kịp với MN02 và MN04; INT8 nhanh hơn 10–13 lần. MN01 nhanh nhất nhưng mất gần hết độ chính xác khi lượng tử hóa INT8, nên không được dùng."
           table={{ head: ["Backbone", "INT8", "FP32"], rows: models.map(r => [famName[r.m], `${num(r.i8.median_ms, 0)} ms`, `${num(r.f32.median_ms, 0)} ms`]) }}>
           <HBars rows={models.map(r => ({ label: famName[r.m], values: [r.i8.median_ms, r.f32.median_ms] }))}
@@ -344,7 +365,7 @@ export default function Report() {
           đông người không dùng khi huấn luyện. Head tốt hơn rõ rệt ở chuông báo động, còi hú và chó sủa; kính vỡ và tiếng hét luôn
           dùng head. Strix 2 dùng 5 head này. Bản <em>Strix 2 All</em> dùng head cho cả 7 loại có dữ liệu huấn luyện; trẻ khóc chưa
           có dữ liệu huấn luyện nên luôn dùng điểm AudioSet.</p>
-        <Figure n={8} title="Head so với điểm AudioSet · môi trường đông người, dữ liệu chưa dùng khi huấn luyện"
+        <Figure n={10} title="Head so với điểm AudioSet · môi trường đông người, dữ liệu chưa dùng khi huấn luyện"
           caption="Average precision (AP): càng cao càng phân biệt tốt giữa âm nguy hiểm và âm nền."
           table={{ head: ["Loại", "AP head", "AP AudioSet", "Số cửa sổ dương"], rows: Object.entries(hold).map(([k, r]) => [NAMES[k], num(r.ap_head, 3), r.ap_audioset == null ? "–" : num(r.ap_audioset, 3), r.val_positives]) }}>
           <HBars rows={Object.entries(hold).map(([k, r]) => ({ label: NAMES[k], values: [r.ap_head, r.ap_audioset] }))}
@@ -370,7 +391,7 @@ export default function Report() {
 
         <h3>7.2. Hiệu chuẩn ở nơi này rồi dùng ở nơi khác được không? (so sánh chéo)</h3>
         <p>Cùng một mô hình (MN04, đời 1), ngưỡng được hiệu chuẩn ở một môi trường rồi đem dùng ở cả hai môi trường.</p>
-        <Figure n={9} title="Báo giả mỗi giờ khi hiệu chuẩn ở một nơi và dùng ở nơi khác · MN04 đời 1"
+        <Figure n={11} title="Báo giả mỗi giờ khi hiệu chuẩn ở một nơi và dùng ở nơi khác · MN04 đời 1"
           caption="Hiệu chuẩn ở môi trường yên tĩnh rồi dùng ở môi trường đông người: báo giả tăng khoảng 40 lần. Hiệu chuẩn ở môi trường đông người rồi dùng ở nơi yên tĩnh: báo giả thấp nhưng tỉ lệ phát hiện giảm mạnh (bảng dưới). Kết luận: luôn hiệu chuẩn tại đúng môi trường sẽ lắp đặt."
           table={{ head: ["Hiệu chuẩn tại", "Dùng tại", "Lớn", "Vừa", "0 dB", "Báo giả", "Báo giả/giờ"],
             rows: transfer.map(r => [ENV[r.calibration], ENV[r.test], vi(r.loud), vi(r.mid), vi(r.zero_db), r.false_alarms, vi(r.fa_per_hour)]) }}>
@@ -380,8 +401,8 @@ export default function Report() {
         <Table text head={["Hiệu chuẩn tại", "Dùng tại", "Lớn", "Vừa", "Báo giả/giờ"]}
           rows={transfer.map(r => [ENV[r.calibration], ENV[r.test], vi(r.loud), vi(r.mid), vi(r.fa_per_hour)])}
           highlight={r => r[0] === r[1]} />
-        <p>Mô hình hiện tại (Strix 2 INT8) cho cùng kết luận (Hình 10).</p>
-        <Figure n={10} title="Strix 2 INT8 ở môi trường đông người: dùng ngưỡng của SINS hay hiệu chuẩn tại chỗ"
+        <p>Mô hình hiện tại (Strix 2 INT8) cho cùng kết luận (Hình 12).</p>
+        <Figure n={12} title="Strix 2 INT8 ở môi trường đông người: dùng ngưỡng của SINS hay hiệu chuẩn tại chỗ"
           caption={`Báo giả mỗi giờ ở môi trường đông người: dùng ngưỡng hiệu chuẩn ở SINS so với ngưỡng hiệu chuẩn bằng 24 giờ âm nền đông người. Một trong năm lần hiệu chuẩn cho ${h2.fa_max} báo giả, cho thấy việc chọn âm nền hiệu chuẩn rất quan trọng.`}
           table={{ head: ["Mô hình", "Ngưỡng của SINS", "Ngưỡng hiệu chuẩn tại chỗ (trung vị, khoảng)"], rows: ["Strix 2", "Tyto 2"].map(m => [m, num(ham[`${m} int8, SINS home thresholds`].fa_per_hour, 2), `${num(ham[`${m} int8`].fa_per_hour, 2)} (${ham[`${m} int8`].fa_min}–${ham[`${m} int8`].fa_max} lần)`]) }}>
           <HBars rows={["Strix 2", "Tyto 2"].map(m => ({ label: m, values: [ham[`${m} int8, SINS home thresholds`].fa_per_hour, ham[`${m} int8`].fa_per_hour] }))}

@@ -78,3 +78,16 @@
 .wr-text-table th, .wr-text-table td { white-space: normal !important; text-align: left !important; vertical-align: top; }
 .wr-badge-undecided { background: #fff3cc; color: #7a5a00; }
 .wr-badge-undecided::before { content: "? "; }
+.wr-trace table { font-size: .8rem; }
+.wr-trace th[scope="row"] { text-align: left !important; white-space: normal !important; min-width: 9rem; background: #edf5ee; }
+.wr-trace td { text-align: center !important; padding: .35rem .4rem !important; }
+.wr-trace .wr-yes { background: #e3f4e6; font-weight: 600; }
+.wr-trace .wr-no { color: #8a938c; }
+.wr-trace .wr-alert-cell { background: #fde3e3; color: #a3282a; font-weight: 700; }
+.wr-trace-bar { display: block; height: 6px; background: #edf0ed; border-radius: 3px; margin-bottom: .2rem; }
+.wr-trace-bar i { display: block; height: 6px; background: #257de0; border-radius: 3px; }
+.wr-trace table { table-layout: fixed; width: 100%; }
+.wr-trace th, .wr-trace td { white-space: normal !important; }
+.wr-trace th[scope="row"] { width: 10rem; }
+.wr-trace .wr-on-cell { background: #fbeeee; color: #a3282a; }
+.wr-trace-why { display: block; font-size: .7rem; font-weight: 600; }
