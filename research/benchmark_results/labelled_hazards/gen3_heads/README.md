@@ -17,6 +17,7 @@ The same rule inside each direction picks: D0 → D0-2s, D1 → D1-3s_long, D2 �
 | D3-3s_all | 71.8% / 31.5% | 1 → 3 | 78.0% / 46.1% | 7 → 7 | 5 | 85%, 41% / 75%, 46% | 61%, 19% / 31%, 8% | 8% / 0% | 3/7 |
 | baseline-Strix 2.1 | 76.6% / 37.5% | 3 → 5 | 80.7% / 49.0% | 9 → 9 | 8 | 57%, 31% / 92%, 43% | 61%, 25% / 44%, 14% | 55% / 67% | 5/7 |
 | baseline-Strix 2.1 + baby head | 78.2% / 40.8% | 4 → 6 | 80.3% / 51.0% | 7 → 7 | 8 | 92%, 71% / 83%, 64% | 61%, 25% / 44%, 14% | 55% / 67% | 5/7 |
+| baseline-Strix 2.1 + baby head + 4-logit crying head | 78.2% / 40.8% | 4 → 6 | 80.3% / 51.0% | 7 → 7 | 8 | 92%, 71% / 83%, 64% | 64%, 31% / 53%, 19% | 55% / 67% | 5/7 |
 
 Notes:
 
@@ -48,6 +49,7 @@ Notes:
 | D3-3s_long-no4 | 73.2% / 34.3% | 4 → 7 | 81.4% / 50.3% | 4 → 4 | 5 | 80%, 35% / 75%, 50% | 58%, 22% / 28%, 8% | 10% / 8% | 5/7 |
 | baseline-Strix 2.1 | 76.6% / 37.5% | 3 → 5 | 80.7% / 49.0% | 9 → 9 | 8 | 57%, 31% / 92%, 43% | 61%, 25% / 44%, 14% | 55% / 67% | 5/7 |
 | baseline-Strix 2.1 + baby head | 78.2% / 40.8% | 4 → 6 | 80.3% / 51.0% | 7 → 7 | 8 | 92%, 71% / 83%, 64% | 61%, 25% / 44%, 14% | 55% / 67% | 5/7 |
+| baseline-Strix 2.1 + baby head + 4-logit crying head | 78.2% / 40.8% | 4 → 6 | 80.3% / 51.0% | 7 → 7 | 8 | 92%, 71% / 83%, 64% | 64%, 31% / 53%, 19% | 55% / 67% | 5/7 |
 
 ## Diagnostic: the same heads with the frozen Strix 2.1 rules and sources (explosion, fireworks = AudioSet), thresholds recalibrated; baselines repeated for comparison
 
@@ -70,6 +72,7 @@ Notes:
 | D3-3s_long-no4 | 74.9% / 34.9% | 4 → 6 | 76.9% / 47.4% | 4 → 4 | 5 | 90%, 42% / 67%, 43% | 56%, 25% / 25%, 8% | 10% / 8% | 2/7 |
 | baseline-Strix 2.1 | 76.6% / 37.5% | 3 → 5 | 80.7% / 49.0% | 9 → 9 | 8 | 57%, 31% / 92%, 43% | 61%, 25% / 44%, 14% | 55% / 67% | 5/7 |
 | baseline-Strix 2.1 + baby head | 78.2% / 40.8% | 4 → 6 | 80.3% / 51.0% | 7 → 7 | 8 | 92%, 71% / 83%, 64% | 61%, 25% / 44%, 14% | 55% / 67% | 5/7 |
+| baseline-Strix 2.1 + baby head + 4-logit crying head | 78.2% / 40.8% | 4 → 6 | 80.3% / 51.0% | 7 → 7 | 8 | 92%, 71% / 83%, 64% | 64%, 31% / 53%, 19% | 55% / 67% | 5/7 |
 
 ## Per-hazard loud recall (home / hospital), own rules
 
@@ -92,6 +95,7 @@ Notes:
 | D3-3s_long-no4 | 100% / 100% | 54% / 80% | 78% / 75% | 62% / 100% | 80% / 75% | 86% / 78% | 61% / 78% | 91% / 95% |
 | baseline-Strix 2.1 | 100% / 100% | 61% / 83% | 88% / 76% | 74% / 100% | 57% / 92% | 83% / 93% | 72% / 67% | 85% / 84% |
 | baseline-Strix 2.1 + baby head | 100% / 100% | 61% / 83% | 88% / 76% | 74% / 100% | 92% / 83% | 83% / 93% | 72% / 67% | 85% / 84% |
+| baseline-Strix 2.1 + baby head + 4-logit crying head | 100% / 100% | 61% / 83% | 88% / 76% | 74% / 100% | 92% / 83% | 83% / 93% | 72% / 67% | 85% / 84% |
 
 ## Selection numbers (no test data)
 
@@ -116,5 +120,6 @@ Hold-out average precision of the head outputs (CochlScene user / event-clip hol
 | D3-3s_long-no4 | 0.474 | 0.660 | 0.286 | 0.499 | 0.476 | 0.467 | 0.475 | 5 / 5 |
 | baseline-Strix 2.1 |  |  |  |  |  |  |  | 8 |
 | baseline-Strix 2.1 + baby head |  |  |  |  |  |  |  | 8 |
+| baseline-Strix 2.1 + baby head + 4-logit crying head |  |  |  |  |  |  |  | 8 |
 
 Weight decay grid [0.0, 0.0001, 0.001, 0.01, 0.03, 0.1]; per output choices, positives and pos_weight (clamped at 200) are in results.json and heads/<variant>.npz (meta).

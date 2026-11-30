@@ -9,6 +9,13 @@ Test hospital-like, the VTV clip.
 
     PYTHONPATH=src:<pyloudnorm> .venv-export/bin/python scripts/adult_cry_audioset_inputs.py fp32
     PYTHONPATH=src .venv/bin/python scripts/adult_cry_audioset_inputs.py compare
+    PYTHONPATH=src .venv/bin/python scripts/adult_cry_audioset_inputs.py compare_int8
+
+compare_int8 repeats the comparison with the real int8 outputs of the re-exported feature model
+(exports/features/strix_w2s_int8_cry4.tflite, extracted by scripts/gen3_features.py into results/gen3) instead of
+the FP32 stand-in. Adoption rule (fixed before running): the int8 variant replaces the Strix 2.1 crying head only if
+its hold-out AP and its held-out recall (rule choice on the held-out crying mixtures) are both higher; test numbers
+are reported, not used to choose.
 """
 from __future__ import annotations
 
@@ -87,7 +94,21 @@ def cache_logits(part: str, windows: np.ndarray | None = None) -> np.ndarray:
         return lg[:, CLASSES].astype(np.float32)
 
 
-def compare() -> None:
+def int8_cry4(part: str, windows: np.ndarray | None = None) -> np.ndarray:
+    """Dequantised int8 crying / whimper / wail / groan outputs (cry4 export) of `part`, for the given manifest windows."""
+    import gen3_heads as G
+    with np.load(G.FEAT / f"feat_{part.replace('/', '__')}.npz") as z:
+        c, w3 = z["cry4"], z["windows"]
+    x = G.D4(c)
+    if windows is None:
+        assert np.array_equal(w3, np.arange(len(w3))), part
+        return x
+    pos = np.searchsorted(w3, windows)
+    assert np.array_equal(w3[np.minimum(pos, len(w3) - 1)], windows), part
+    return x[pos]
+
+
+def compare(source: str = "fp32") -> None:
     import hazard_heads_int8_experiment as E
     from sklearn.metrics import average_precision_score as ap
     from embedding_head_experiment import held, user_of
@@ -99,8 +120,14 @@ def compare() -> None:
     parts = C.data("strix")  # crying, laughter, other hazards, hospital-like background
     with np.load(E.FEAT / "feat_cochl_full_tune_stream_w2_h1_hospital.npz") as z:
         bwin = z["windows"]
-    extras = [np.load(OUT / "fp32cry_train.npy"), np.load(OUT / "fp32cry_laughter_train.npy"),
-              cache_logits(E.TRAIN[0], E.int8_features("strix", E.TRAIN[0])[0]), cache_logits(E.TRAIN[1], bwin)]
+    if source == "int8":
+        cache_logits_ = int8_cry4
+        extras = [int8_cry4("train"), int8_cry4("laughter_train"),
+                  int8_cry4(E.TRAIN[0], E.int8_features("strix", E.TRAIN[0])[0]), int8_cry4(E.TRAIN[1], bwin)]
+    else:
+        cache_logits_ = cache_logits
+        extras = [np.load(OUT / "fp32cry_train.npy"), np.load(OUT / "fp32cry_laughter_train.npy"),
+                  cache_logits(E.TRAIN[0], E.int8_features("strix", E.TRAIN[0])[0]), cache_logits(E.TRAIN[1], bwin)]
     deq = A.E_meta("strix")
     hospital_part, home_part = "cochl_full_tune_stream_w2_h1", "sins_8k_tune_stream_w2_h1_first24h"
 
@@ -121,16 +148,23 @@ def compare() -> None:
 
     hm = E.manifest(hospital_part)
     keep_h = np.array([r.scene in A.SCENES for r in hm.rows])
-    ext_bg = {hospital_part: cache_logits(hospital_part, np.flatnonzero(keep_h[hm.row])),
-              home_part: cache_logits(home_part),
-              "sins_8k_test_stream_w2_h1": cache_logits("sins_8k_test_stream_w2_h1")}
+    ext_bg = {hospital_part: cache_logits_(hospital_part, np.flatnonzero(keep_h[hm.row])),
+              home_part: cache_logits_(home_part),
+              "sins_8k_test_stream_w2_h1": cache_logits_("sins_8k_test_stream_w2_h1")}
     tm = E.manifest("cochl_full_test_stream_w2_h1")
     keep_t = np.array([r.scene in A.SCENES for r in tm.rows])
-    ext_bg["cochl_full_test_stream_w2_h1"] = cache_logits("cochl_full_test_stream_w2_h1", np.flatnonzero(keep_t[tm.row]))
-    vtv_p = np.load(ROOT / f"results/real_life/{A.VTV}/audioset_fp32_mn04.npy")[:, CLASSES].astype(np.float64)
-    vtv_ext = np.log(np.clip(vtv_p, 1e-7, 1 - 1e-7) / np.clip(1 - vtv_p, 1e-7, 1)).astype(np.float32)
+    ext_bg["cochl_full_test_stream_w2_h1"] = cache_logits_("cochl_full_test_stream_w2_h1", np.flatnonzero(keep_t[tm.row]))
+    if source == "int8":
+        vtv_ext = int8_cry4(f"real_life/{A.VTV}")
+        test_extra = {m: int8_cry4(m) for m in ("sins_test", "cochl_test")}
+        second = "+ int8 outputs of crying, whimper, wail, groan (cry4 export)"
+    else:
+        vtv_p = np.load(ROOT / f"results/real_life/{A.VTV}/audioset_fp32_mn04.npy")[:, CLASSES].astype(np.float64)
+        vtv_ext = np.log(np.clip(vtv_p, 1e-7, 1 - 1e-7) / np.clip(1 - vtv_p, 1e-7, 1)).astype(np.float32)
+        test_extra = {m: np.load(OUT / f"fp32cry_{m}.npy") for m in ("sins_test", "cochl_test")}
+        second = "+ FP32 logits of crying, whimper, wail, groan"
     out = {}
-    for variant in ("int8 features (Strix 2.1 crying head)", "+ FP32 logits of crying, whimper, wail, groan"):
+    for variant in ("int8 features (Strix 2.1 crying head)", second):
         use_extra = variant.startswith("+")
         xs, ys, vs = [], [], []
         for (name, x, y, val, row, use), ex in zip(parts, extras):
@@ -156,12 +190,13 @@ def compare() -> None:
             if best is None or rec > best[1] + 0.005:
                 best = (r, rec)
         rule = list(best[0])
+        res["held_recall"] = best[1]
         home_t = A.calibrate_one(bg(ph, home_part, None, ex(home_part)), rule)
         draws = [A.calibrate_one(h, rule) for h in A.hospital_draws(bg(ph, hospital_part, A.SCENES, ex(hospital_part)))]
         res.update({"rule": rule, "home": home_t, "hospital_draws": draws})
         for env, mpart, bpart, scenes, thr in (("quiet", "sins_test", "sins_8k_test_stream_w2_h1", None, [home_t]),
                                                ("crowded", "cochl_test", "cochl_full_test_stream_w2_h1", A.SCENES, draws)):
-            m = mixw(ph, mpart, np.load(OUT / f"fp32cry_{mpart}.npy") if use_extra else None)
+            m = mixw(ph, mpart, test_extra[mpart] if use_extra else None)
             b = bg(ph, bpart, scenes, ex(bpart))
             ebr = np.array([q.ebr for q in m.rows])
             runs = []
@@ -189,17 +224,19 @@ def compare() -> None:
               f"FA {res['crowded']['false_alarms']:.0f} | VTV hospital {res['vtv_hospital']['segments']}/7 "
               f"+{len(res['vtv_hospital']['alerts_elsewhere'])}, home {res['vtv_home']['segments']}/7 "
               f"+{len(res['vtv_home']['alerts_elsewhere'])}", flush=True)
-    (A.HEADS / "audioset_inputs.json").write_text(json.dumps(out, indent=1) + "\n")
+        if source == "int8":
+            head.save(A.HEADS / ("crying_head_cry4_int8.npz" if use_extra else "crying_head_check_int8.npz"))
+    (A.HEADS / ("audioset_inputs_int8.json" if source == "int8" else "audioset_inputs.json")).write_text(json.dumps(out, indent=1) + "\n")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["fp32", "compare"])
+    ap.add_argument("stage", choices=["fp32", "compare", "compare_int8"])
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     import os
     os.chdir(ROOT)
-    fp32(a.workers) if a.stage == "fp32" else compare()
+    fp32(a.workers) if a.stage == "fp32" else compare("int8" if a.stage == "compare_int8" else "fp32")
 
 
 if __name__ == "__main__":

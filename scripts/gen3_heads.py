@@ -388,7 +388,8 @@ def main() -> None:
     for s in real:
         data[f"real_life/{s}"] = load(f"real_life/{s}")
     variants = [(d, c, True) for d in DIRECTIONS for c in CONTEXTS] + [("D3", c, False) for c in CONTEXTS]
-    variants += [("baseline", "Strix 2.1", None), ("baseline", "Strix 2.1 + baby head", None)]
+    variants += [("baseline", "Strix 2.1", None), ("baseline", "Strix 2.1 + baby head", None),
+                 ("baseline", "Strix 2.1 + baby head + 4-logit crying head", None)]
     name_of = lambda v: f"{v[0]}-{v[1]}{'' if v[2] in (True, None) else '-no4'}"  # noqa: E731
     order = [name_of(v) for v in variants]
     variants = [v for v in variants if not a.variants or name_of(v) in a.variants]
@@ -428,6 +429,10 @@ def baseline_components():
     comp = {k: (lambda p, j=k7.index(k): h21.logits(p.x211)[:, j]) for k in k7}
     comp["adult_cry"] = lambda p: cry.scores(p.x211, p.hw.row)
     comp["baby_cry_head"] = lambda p: baby.logits(p.x211)[:, 0]
+    cry4 = A.HEADS / "crying_head_cry4_int8.npz"  # Strix 2.1 crying head + the 4 int8 AudioSet outputs (adult_cry_audioset_inputs)
+    if cry4.exists():
+        c4 = C.PooledHead(LinearHead.load(cry4), 2)
+        comp["adult_cry_cry4"] = lambda p: c4.scores(np.hstack([p.x211, p.x4]), p.hw.row)
     return comp
 
 
@@ -445,8 +450,10 @@ def evaluate_variant(v, data, real, save_to: Path | None = None) -> dict:
     if v[0] == "baseline":
         bundle = None
         extra = {k: comp[k] for k in K7 + ["adult_cry"]}
-        if v[1].endswith("baby head"):
+        if "baby head" in v[1]:
             extra["baby_cry"] = comp["baby_cry_head"]
+        if v[1].endswith("4-logit crying head"):
+            extra["adult_cry"] = comp["adult_cry_cry4"]
         sources = {**STRIX2_SOURCES}
         extra = {k: f for k, f in extra.items() if sources.get(k, "head") == "head" or k in ("adult_cry", "baby_cry")}
         held_extra = extra
@@ -473,7 +480,7 @@ def evaluate_variant(v, data, real, save_to: Path | None = None) -> dict:
             res.setdefault("source_ap", {})[k] = {"head": ah, "audioset": aa, "source": bundle.sources[k]}
         extra = {k: comp[k] for k in ("adult_cry",) if k not in bundle.keys}
         held_extra = extra
-    res["sources"] = bundle.sources if bundle is not None else {**STRIX2_SOURCES, "baby_cry": "extra" if v[1].endswith("baby head") else "audioset", "adult_cry": "extra"}
+    res["sources"] = bundle.sources if bundle is not None else {**STRIX2_SOURCES, "baby_cry": "extra" if "baby head" in v[1] else "audioset", "adult_cry": "extra"}
     if bundle is None:
         res["rules"] = dict(FROZEN_RULES)
         res.update(test_block(None, data, real, extra, res["rules"]))

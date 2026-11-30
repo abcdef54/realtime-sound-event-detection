@@ -1,0 +1,541 @@
+{
+ "name": "Strix 3: Strix 2.2 with the adult crying head on the 4 new int8 AudioSet outputs",
+ "precision": "int8 features, float heads",
+ "window_seconds": 2.0,
+ "hop_seconds": 1.0,
+ "calibration": "home: first 24 h of SINS Node1; hospital-like: CochlScene Train calibration users, draw 2",
+ "fallback": {
+  "weights_newest_first": [
+   1,
+   0.7,
+   0.49
+  ],
+  "minimum_consecutive_primary_misses": 2,
+  "reset_on": [
+   "primary hit",
+   "clip boundary"
+  ],
+  "calibration_budget": "independent",
+  "per_branch_fa_budget_per_hour": 0.5,
+  "decision": "independent onset triggers"
+ },
+ "budget": "0.5 false alarms per hour per branch split over the 8 hazards, plus the same share (0.0625/h) for adult crying: 0.5625/h",
+ "frozen": "2026-12-01",
+ "models": {
+  "Strix 3": {
+   "backbone": "mn04",
+   "deployed": "PC only (not on the ESP32 yet)",
+   "feature_model": "exports/features/strix_w2s_int8_cry4.tflite",
+   "feature_model_sha256": "35ab73f9b1f4a2a9ea7e2605fa30ff27017340d847ee248e94b51024ef8c6550",
+   "feature_model_metadata": "rsed_c/deployed/strix_cry4_features.json",
+   "head_file": "strix21_heads_int8.npz",
+   "head_sha256": "f08b924116f2d4d3040a0ce543528b7b3bf9f2d01fd4db8bf23808f5ade8a6e8",
+   "head_keys": [
+    "explosion",
+    "glass_break",
+    "scream",
+    "alarm",
+    "siren",
+    "fireworks",
+    "dog_bark"
+   ],
+   "head_input": "[pooled blocks in block_order, then the direct AudioSet logits], standardised by the head",
+   "context_head_file": "strix3_adult_cry_cry4_context3s_int8.npz",
+   "context_head_sha256": "822ce695280116891c80a6ac2d67a3c59424c6adad8beba49f07faa955fc734d",
+   "context_head_input": "[x_t, cry4_t, mean(x_{t-1}, x_t), mean(cry4_{t-1}, cry4_t)]; x = the 211 head inputs, cry4 = the 4 extra outputs dequantised; at the first window of a stream the mean is the current",
+   "baby_head_file": "strix22_baby_cry_head_int8.npz",
+   "baby_head_sha256": "be050c7379874a570c921cf536761dcbeb44e8a782127a73bca52583756d67d4",
+   "baby_head_input": "[pooled blocks in block_order, then the direct AudioSet logits], standardised by the head",
+   "linear_layer_file": "strix3_linear_int8.npz",
+   "linear_layer_sha256": "2c10176c02d72d8823bfea013d2b889852b1f63e5a9021491bbcdc86be5e1b0c",
+   "linear_layer": {
+    "outputs": [
+     "glass_break",
+     "scream",
+     "alarm",
+     "siren",
+     "dog_bark",
+     "baby_cry",
+     "adult_cry"
+    ],
+    "shape": [
+     430,
+     7
+    ],
+    "max_abs_logit_difference_vs_heads": 1.33514404296875e-05,
+    "note": "5 Strix 2.1 head outputs, the baby cry head and the 4-logit adult crying head folded into one layer; explosion and fireworks = max of two direct AudioSet logits"
+   },
+   "direct_audioset_classes": [
+    23,
+    74,
+    75,
+    77,
+    79,
+    310,
+    322,
+    323,
+    324,
+    325,
+    396,
+    397,
+    399,
+    400,
+    426,
+    432,
+    433,
+    436,
+    481
+   ],
+   "codename": "Strix 3",
+   "frozen": "2026-12-01",
+   "feature_model_note": "the Strix 2 int8 model + 4 one-element outputs (as22, as24, as25, as38); the 211 old outputs are byte-identical to Strix 2",
+   "arbitration": [
+    {
+     "rename": "dog_bark",
+     "to": "adult_cry",
+     "when": "adult_cry score >= 0.9 in the same window",
+     "theta": 0.9
+    },
+    {
+     "rename": "scream",
+     "to": "baby_cry",
+     "when": "baby_cry score >= 0.99 in the same window",
+     "theta": 0.99,
+     "chosen_on": "held-out mixtures, see research/benchmark_results/labelled_hazards/strix22"
+    }
+   ],
+   "hazards": {
+    "explosion": {
+     "source": "audioset",
+     "column": [
+      "direct:426",
+      "direct:436"
+     ],
+     "rule": [
+      1,
+      1
+     ],
+     "primary_threshold": 0.047601282596588135,
+     "fallback_threshold": 0.02653035707771778
+    },
+    "glass_break": {
+     "source": "head",
+     "column": "head:glass_break",
+     "rule": [
+      2,
+      3
+     ],
+     "primary_threshold": 0.9615314602851868,
+     "fallback_threshold": 1.9571561813354492
+    },
+    "scream": {
+     "source": "head",
+     "column": "head:scream",
+     "rule": [
+      2,
+      3
+     ],
+     "primary_threshold": 0.984235405921936,
+     "fallback_threshold": 2.0828816890716553
+    },
+    "alarm": {
+     "source": "head",
+     "column": "head:alarm",
+     "rule": [
+      3,
+      4
+     ],
+     "primary_threshold": 0.9971401691436768,
+     "fallback_threshold": 2.1860411167144775
+    },
+    "baby_cry": {
+     "source": "baby_head",
+     "column": "baby_head:baby_cry",
+     "rule": [
+      2,
+      3
+     ],
+     "primary_threshold": 0.8918336629867554,
+     "fallback_threshold": 1.9196536540985107
+    },
+    "siren": {
+     "source": "head",
+     "column": "head:siren",
+     "rule": [
+      1,
+      1
+     ],
+     "primary_threshold": 0.9960551261901855,
+     "fallback_threshold": 2.113049030303955
+    },
+    "fireworks": {
+     "source": "audioset",
+     "column": [
+      "direct:432",
+      "direct:433"
+     ],
+     "rule": [
+      1,
+      1
+     ],
+     "primary_threshold": 0.11947449296712875,
+     "fallback_threshold": 0.08356808125972748
+    },
+    "dog_bark": {
+     "source": "head",
+     "column": "head:dog_bark",
+     "rule": [
+      3,
+      4
+     ],
+     "primary_threshold": 0.9919499158859253,
+     "fallback_threshold": 2.1700832843780518
+    },
+    "adult_cry": {
+     "source": "head_context",
+     "column": "context_head:adult_cry",
+     "context_windows": 2,
+     "rule": [
+      2,
+      2
+     ],
+     "primary_threshold": 0.9821240305900574,
+     "fallback_threshold": 2.133774757385254,
+     "extra_inputs": "cry4"
+    }
+   },
+   "hospital_like_draw2_thresholds": {
+    "explosion": [
+     0.047601282596588135,
+     0.05980021134018898
+    ],
+    "glass_break": [
+     0.9932438731193542,
+     2.166510581970215
+    ],
+    "scream": [
+     0.991075873374939,
+     2.143355369567871
+    ],
+    "alarm": [
+     0.9924742579460144,
+     2.1817140579223633
+    ],
+    "baby_cry": [
+     0.9977492690086365,
+     2.1630172729492188
+    ],
+    "siren": [
+     0.9996033310890198,
+     1.976169466972351
+    ],
+    "fireworks": [
+     0.6789675354957581,
+     0.5827743411064148
+    ],
+    "dog_bark": [
+     0.9898451566696167,
+     2.1771535873413086
+    ],
+    "adult_cry": [
+     0.9959439635276794,
+     2.1787259578704834
+    ]
+   },
+   "crying_head_choice": {
+    "int8 features (Strix 2.1 crying head)": {
+     "ap_val": 0.5075689614399984,
+     "held_recall": 0.4242990654205608,
+     "rule": [
+      2,
+      2
+     ],
+     "quiet": {
+      "loud": 0.6111111111111112,
+      "mid": 0.25,
+      "false_alarms": 2.0,
+      "hours": 13.581072822146947
+     },
+     "crowded": {
+      "loud": 0.4444444444444444,
+      "mid": 0.19444444444444445,
+      "false_alarms": 0.0,
+      "hours": 6.608333333333334
+     }
+    },
+    "+ int8 outputs of crying, whimper, wail, groan (cry4 export)": {
+     "ap_val": 0.5187392306944797,
+     "held_recall": 0.4672897196261682,
+     "rule": [
+      2,
+      2
+     ],
+     "quiet": {
+      "loud": 0.6388888888888888,
+      "mid": 0.3055555555555556,
+      "false_alarms": 2.0,
+      "hours": 13.581072822146947
+     },
+     "crowded": {
+      "loud": 0.5277777777777778,
+      "mid": 0.19444444444444445,
+      "false_alarms": 0.0,
+      "hours": 6.608333333333334
+     }
+    }
+   },
+   "results": {
+    "sins_home_test": {
+     "eight_hazards_loud_mid_0db": [
+      0.7823529411764706,
+      0.4077471967380224,
+      0.09887005649717515
+     ],
+     "per_hazard_loud_mid_0db": {
+      "explosion": [
+       1.0,
+       0.25,
+       0.16666666666666666
+      ],
+      "glass_break": [
+       0.6075268817204301,
+       0.16129032258064516,
+       0.010752688172043012
+      ],
+      "scream": [
+       0.8846153846153846,
+       0.6007326007326007,
+       0.0
+      ],
+      "alarm": [
+       0.7352941176470589,
+       0.29411764705882354,
+       0.0
+      ],
+      "baby_cry": [
+       0.925,
+       0.7125,
+       0.25
+      ],
+      "siren": [
+       0.8297872340425532,
+       0.574468085106383,
+       0.2978723404255319
+      ],
+      "fireworks": [
+       0.7214285714285714,
+       0.09285714285714286,
+       0.014285714285714285
+      ],
+      "dog_bark": [
+       0.8518518518518519,
+       0.42592592592592593,
+       0.09876543209876543
+      ]
+     },
+     "adult_cry_loud_mid_0db": [
+      0.6388888888888888,
+      0.3055555555555556,
+      0.1111111111111111
+     ],
+     "false_alarms_8_then_9_hazards": [
+      4.0,
+      6.0
+     ],
+     "false_alarms_9_per_hour": 0.44179131343848416,
+     "hours": 13.581072822146947,
+     "test_events": {
+      "explosion": [
+       12,
+       12,
+       6
+      ],
+      "glass_break": [
+       186,
+       186,
+       93
+      ],
+      "scream": [
+       182,
+       273,
+       0
+      ],
+      "alarm": [
+       34,
+       34,
+       17
+      ],
+      "baby_cry": [
+       40,
+       80,
+       40
+      ],
+      "siren": [
+       94,
+       94,
+       47
+      ],
+      "fireworks": [
+       140,
+       140,
+       70
+      ],
+      "dog_bark": [
+       162,
+       162,
+       81
+      ],
+      "eight": [
+       850,
+       981,
+       354
+      ],
+      "adult_cry": [
+       36,
+       36,
+       18
+      ]
+     }
+    },
+    "hospital_like_cochlscene_test_median_of_5_draws": {
+     "eight_hazards_loud_mid_0db": [
+      0.803030303030303,
+      0.5098684210526315,
+      0.2909090909090909
+     ],
+     "per_hazard_loud_mid_0db": {
+      "explosion": [
+       1.0,
+       0.6666666666666666,
+       0.0
+      ],
+      "glass_break": [
+       0.8307692307692308,
+       0.5076923076923077,
+       0.23076923076923078
+      ],
+      "scream": [
+       0.7636363636363637,
+       0.5432098765432098,
+       0.0
+      ],
+      "alarm": [
+       1.0,
+       0.5,
+       0.6
+      ],
+      "baby_cry": [
+       0.8333333333333334,
+       0.6428571428571429,
+       0.5
+      ],
+      "siren": [
+       0.9259259259259259,
+       0.6875,
+       0.2777777777777778
+      ],
+      "fireworks": [
+       0.6666666666666666,
+       0.175,
+       0.0
+      ],
+      "dog_bark": [
+       0.8372093023255814,
+       0.5348837209302325,
+       0.34375
+      ]
+     },
+     "adult_cry_loud_mid_0db": [
+      0.5277777777777778,
+      0.19444444444444445,
+      0.05555555555555555
+     ],
+     "false_alarms_8_then_9_hazards": [
+      7.0,
+      7.0
+     ],
+     "false_alarms_9_per_hour": 1.0592686002522067,
+     "hours": 6.608333333333334,
+     "test_events": {
+      "explosion": [
+       4,
+       3,
+       0
+      ],
+      "glass_break": [
+       65,
+       65,
+       26
+      ],
+      "scream": [
+       55,
+       81,
+       0
+      ],
+      "alarm": [
+       7,
+       12,
+       5
+      ],
+      "baby_cry": [
+       12,
+       28,
+       14
+      ],
+      "siren": [
+       27,
+       32,
+       18
+      ],
+      "fireworks": [
+       51,
+       40,
+       15
+      ],
+      "dog_bark": [
+       43,
+       43,
+       32
+      ],
+      "eight": [
+       264,
+       304,
+       110
+      ],
+      "adult_cry": [
+       36,
+       36,
+       18
+      ]
+     }
+    },
+    "cochlscene_val_hospital_like_false_alarms_9": 8.0,
+    "val_hours": 6.486111111111111,
+    "vtv_crying_segments_hospital_thresholds": 5,
+    "relabelling_on_test_mixtures": {
+     "home": {
+      "baby_loud_with_scream_label_before": 0.55,
+      "baby_loud_with_scream_label_after": 0.425,
+      "screams_detected": 325.0,
+      "screams_relabelled": 1.0
+     },
+     "hospital": {
+      "baby_loud_with_scream_label_before": 0.6666666666666666,
+      "baby_loud_with_scream_label_after": 0.4166666666666667,
+      "screams_detected": 86.0,
+      "screams_relabelled": 2.0
+     }
+    },
+    "note": "numbers of gen3_heads.py run 2 ('baseline-Strix 2.1 + baby head + 4-logit crying head'); hospital-like thresholds from the calibration users; the 2 s heads were trained on CochlScene Train clips of every user, so the hospital-like numbers lean in their favour"
+   },
+   "provenance": [
+    "scripts/freeze_strix3.py",
+    "scripts/adult_cry_audioset_inputs.py",
+    "scripts/freeze_strix22.py",
+    "rsed_c/host/export_features_cry4.py",
+    "scripts/gen3_features.py",
+    "scripts/gen3_heads.py"
+   ]
+  }
+ }
+}

@@ -126,6 +126,17 @@ VTV, hospital-like thresholds (draw 2): 15 alerts — sirens / alarms 0:03–3:2
 
 The gain is mostly quiet mid-level crying (+14 points, 5 of 36 mixtures); crowded results are within one or two clips. An int8 output for these classes would need a re-export of the feature model with a separate output tensor (the 19 existing outputs kept bit-exact) and a re-extraction of every training, calibration and test window.
 
+## The same comparison with the real int8 outputs (cry4 export)
+
+`scripts/adult_cry_audioset_inputs.py compare_int8`, numbers in `audioset_inputs_int8.json`. Same as above, but the 4 extra inputs are the int8 outputs of the re-exported feature model (`exports/features/strix_w2s_int8_cry4.tflite`; its 211 old outputs are byte-identical to Strix 2), extracted for every window by `scripts/gen3_features.py`. Adoption rule, fixed before running: the 4-input head replaces the Strix 2.1 crying head only if both its hold-out AP and its held-out recall are higher. The test numbers below were reported only, not used to choose.
+
+| Head inputs | Hold-out AP | Held-out recall | Rule | Quiet loud / mid | Crowded loud / mid | FA quiet / crowded | VTV hospital / home |
+|---|---:|---:|---|---:|---:|---:|---|
+| int8 features (Strix 2.1) | 0.508 | 0.424 | 2-of-2 | 61% / 25% | 44% / 19% | 2 / 0 | 2/7 / 4/7 |
+| + 4 int8 outputs (cry4) | 0.519 | 0.467 | 2-of-2 | 64% / 31% | 53% / 19% | 2 / 0 | 3/7 / 5/7 |
+
+The first row reproduces the frozen Strix 2.1 crying head exactly. The 4-input head wins on both selection numbers, so it became the crying head of Strix 3 (`src/rsed/metadata/hazard_models/strix3_int8_site24h.json`).
+
 ## One head for all hazards (8 outputs) vs Strix 2.1's two heads
 
 `scripts/unified_head.py`, numbers in `unified/results.json`. One linear head with 8 outputs (the 7 trainable hazards + adult crying) on one data set: the other hazards' mixtures, crying and laughter mixtures, and every window of the hospital-like CochlScene Train background (contiguous, so 3 s context can be pooled; Strix 2.1's 7-output head used 150,000 random windows of all 13 scenes instead). 2 s = the window only; 3 s = context for every output. Rules and head choices of Strix 2.1, all thresholds recalibrated. Medians over the hospital-like draws.

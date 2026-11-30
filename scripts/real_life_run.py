@@ -35,10 +35,11 @@ sys.path.insert(0, str(ROOT / "rsed_c/tests"))
 OUT = ROOT / "results/real_life"
 FROZEN_FILES = {"Strix 2": ROOT / "src/rsed/metadata/hazard_models/gen2_int8_site24h.json",
                 "Strix 2.1": ROOT / "src/rsed/metadata/hazard_models/strix21_int8_site24h.json",
-                "Strix 2.2": ROOT / "src/rsed/metadata/hazard_models/strix22_int8_site24h.json"}
+                "Strix 2.2": ROOT / "src/rsed/metadata/hazard_models/strix22_int8_site24h.json",
+                "Strix 3": ROOT / "src/rsed/metadata/hazard_models/strix3_int8_site24h.json"}
 EXAMPLES = ROOT / "research/model_timeline/web-reports/2026-11-30/examples.json"
 VIDS = ROOT / "research/real_vids.txt"
-MODEL = "Strix 2.2"  # --model; Strix 2.2 = Strix 2.1 + baby cry head + scream -> baby cry relabelling (2026-12-01, PC only)
+MODEL = "Strix 3"  # --model; Strix 3 = Strix 2.2 with the crying head on the 4 new int8 AudioSet outputs (2026-12-01, PC only)
 SR, WIN, HOP = 32000, 64000, 32000
 
 
@@ -126,13 +127,35 @@ def decide(scores: np.ndarray, keys: list[str], rules: dict, thr: dict) -> dict:
     return {"fired": fired, "onset": episode_starts(fired.any(1), row)}
 
 
-def frozen_crying(raw: np.ndarray, spec: dict) -> np.ndarray:
-    """Strix 2.1 adult crying score per window: the context head on [x_t, mean(x_{t-1}, x_t)] of one stream."""
+def cry4_features(slug: str) -> np.ndarray:
+    """int8 outputs as22, as24, as25, as38 of the cry4 feature model per window (Strix 3): from the TFLite Micro run of
+    this script (features_cry4_pc.npy) or, for recordings run before, from the Generation 3 extraction (byte-identical
+    pipeline, scripts/gen3_features.py)."""
+    path = OUT / slug / "features_cry4_pc.npy"
+    if not path.exists():
+        with np.load(ROOT / f"results/gen3/feat_real_life__{slug}.npz") as z:
+            np.save(path, z["cry4"])
+    return np.load(path)
+
+
+def dequant_cry4(c: np.ndarray, spec: dict) -> np.ndarray:
+    feat = json.loads((ROOT / spec["feature_model_metadata"]).read_text())
+    q = [feat["int8"]["outputs"][n] for n in feat["extra_outputs"]]
+    return (c.astype(np.float32) - np.array([x["zero_point"] for x in q], np.float32)) * np.array([x["scale"] for x in q], np.float32)
+
+
+def frozen_crying(raw: np.ndarray, spec: dict, slug: str | None = None) -> np.ndarray:
+    """Adult crying score per window: the context head on [x_t, mean(x_{t-1}, x_t)] of one stream (Strix 3: x_t also
+    holds the 4 crying / whimper / wail / groan outputs)."""
     import hazard_heads_int8_experiment as E
     from adult_cry_context import with_context
     from rsed.hazard_head import LinearHead
     _, scale, zp = E.columns(E.meta("strix"))
     x = (raw.astype(np.float32) - zp) * scale
+    if spec["hazards"]["adult_cry"].get("extra_inputs") == "cry4":
+        c = cry4_features(slug)
+        assert len(c) == len(x), (len(c), len(x))
+        x = np.hstack([x, dequant_cry4(c, spec)])
     head = LinearHead.load(FROZEN_FILES[MODEL].parent / spec["context_head_file"])
     z = head.logits(with_context(x, np.zeros(len(x), np.int64), spec["hazards"]["adult_cry"]["context_windows"]))[:, 0]
     return 1 / (1 + np.exp(-z))
@@ -171,7 +194,7 @@ def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np
     sets = threshold_sets()
     rules = {k: h["rule"] for k, h in spec["hazards"].items()}
     if "adult_cry" in spec["hazards"]:  # Strix 2.1 / 2.2: part of the frozen model
-        scores = np.column_stack([scores, frozen_crying(raw, spec)])
+        scores = np.column_stack([scores, frozen_crying(raw, spec, slug)])
         keys.append("adult_cry")
         if spec["hazards"].get("baby_cry", {}).get("source") == "baby_head":  # Strix 2.2: baby cry head
             scores = np.column_stack([scores, frozen_baby(raw, spec)])
@@ -221,6 +244,8 @@ def pc(slug: str, limit: int | None, rescore: bool = False) -> None:
     it = runtime.Interpreter.from_bytes((ROOT / spec["feature_model"]).read_bytes(), arena_size=4 << 20)
     q_in = feat["int8"]["input"]
     out_idx = [feat["int8"]["output_order"].index(n) for n in feat["block_order"] + ["direct"]]
+    extra_idx = [feat["int8"]["output_order"].index(n) for n in feat.get("extra_outputs", [])]
+    extra = []
     fe = LogMelFrontend().eval()
     pcm = np.load(OUT / slug / "pcm.npy")
     starts = tile_starts(len(pcm), WIN, HOP)[:limit]
@@ -237,6 +262,8 @@ def pc(slug: str, limit: int | None, rescore: bool = False) -> None:
                       .astype(np.int8))[None, ..., None], 0)
         it.invoke()
         raw.append(np.concatenate([it.get_output(k).ravel() for k in out_idx]))
+        if extra_idx:
+            extra.append(np.concatenate([it.get_output(k).ravel() for k in extra_idx]))
         if (n + 1) % 50 == 0 or n + 1 == len(starts):
             el = time.time() - t0
             print(f"  {n + 1}/{len(starts)} windows, {el:.0f} s (about {el / (n + 1) * len(starts) / 60:.1f} min in all)",
@@ -249,6 +276,8 @@ def pc(slug: str, limit: int | None, rescore: bool = False) -> None:
     assert np.array_equal(home["fired"], np.stack([ref[k][3] for k in keys], 1))
     if not rescore:
         np.save(OUT / slug / "features_pc.npy", raw)
+        if extra:
+            np.save(OUT / slug / "features_cry4_pc.npy", np.stack(extra))
     write_model(slug, "pc", scores, {"seconds": round(time.time() - t0)}, raw)
 
 
