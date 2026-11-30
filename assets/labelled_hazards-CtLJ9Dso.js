@@ -179,7 +179,127 @@ Budget 0.5 false alarms/h. Cells: **near recall** (+20/+30 dB) / mid (+6/+10 dB)
 | fire (bonus) | 4% (0) | 2% (0) | 2% (0) | 5% (0) | 5% (0) | 0% (0) | 0% (0) | 0% (0) | 0% (0) | 4% (0) | 4% (0) |
 | fireworks | 40% (1) | 40% (1) | 22% (0) | 40% (1) | 79% (3) | 40% (1) | 79% (1) | 40% (1) | 51% (0) | 40% (1) | 26% (0) |
 | dog_bark | 68% (0) | 68% (0) | 69% (1) | 68% (0) | 85% (1) | 68% (0) | 100% (1) | 68% (0) | 83% (2) | 68% (0) | 83% (0) |
-`,r=`# int8 re-export with neutral calibration data
+`,r=`# Generation 2 heads: a linear head for every hazard, FP32 vs int8 (ESP32-S3)
+
+Fire disabled (8 hazards). Heads: linear, on the pooled block features + the detectors' AudioSet logits, trained on CochlScene Train (strix_compact_train recipe) for the 7 hazards with training events; baby cry always uses its AudioSet output (no training events). int8 = the exact board feature models (\`exports/features\`, TFLite Micro reference kernels, bit-exact with the board), heads in float on the dequantised int8 features. Every variant recalibrates all thresholds on its own scores over the first 24 h of SINS (0.5 false alarms per hour per branch, split over 8 hazards) and keeps the k-of-n rules and fallback of Strix 1 / Tyto 1. Test: 13.58 h of home background and the SINS mixtures. Loud = +20/+30 dB, mid = +6/+10 dB (+12 dB scream).
+
+| Model | Variant | Loud | Mid | 0 dB | False alarms | FA/h |
+|---|---|---:|---:|---:|---:|---:|
+| Tyto | FP32, heads: glass break, scream | 63.6% | 20.9% | 5.9% | 5 | 0.37 |
+| Tyto | FP32, heads: all 7 | 59.9% | 21.7% | 5.6% | 3 | 0.22 |
+| Tyto | int8, heads: glass break, scream | 59.9% | 20.1% | 7.9% | 10 | 0.74 |
+| Tyto | int8, heads: all 7 | 59.4% | 19.5% | 4.2% | 4 | 0.29 |
+| Tyto | int8, heads: glass break, scream (heads trained on int8) | 60.2% | 20.1% | 7.9% | 13 | 0.96 |
+| Tyto | int8, heads: all 7 (heads trained on int8) | 61.6% | 22.1% | 6.5% | 7 | 0.52 |
+| Strix | FP32, heads: glass break, scream | 77.3% | 39.8% | 17.2% | 7 | 0.52 |
+| Strix | FP32, heads: all 7 | 76.9% | 39.3% | 10.7% | 7 | 0.52 |
+| Strix | int8, heads: glass break, scream | 74.0% | 35.7% | 13.0% | 7 | 0.52 |
+| Strix | int8, heads: all 7 | 73.5% | 36.2% | 7.3% | 6 | 0.44 |
+| Strix | int8, heads: glass break, scream (heads trained on int8) | 75.1% | 36.2% | 13.6% | 7 | 0.52 |
+| Strix | int8, heads: all 7 (heads trained on int8) | 72.8% | 35.6% | 8.8% | 5 | 0.37 |
+
+## Loud recall per hazard (false alarms in brackets)
+
+| Model | Hazard | FP32, heads: glass break, scream | FP32, heads: all 7 | int8, heads: glass break, scream | int8, heads: all 7 | int8, heads: glass break, scream (heads trained on int8) | int8, heads: all 7 (heads trained on int8) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Tyto | explosion | 91.7% (0) | 83.3% (0) | 83.3% (0) | 66.7% (0) | 83.3% (0) | 66.7% (0) |
+| Tyto | glass_break | 31.7% (1) | 31.7% (1) | 35.5% (1) | 35.5% (1) | 39.2% (1) | 39.2% (1) |
+| Tyto | scream | 79.1% (1) | 79.1% (1) | 75.3% (1) | 75.3% (1) | 73.1% (4) | 73.1% (4) |
+| Tyto | alarm | 32.4% (1) | 50.0% (0) | 35.3% (4) | 52.9% (0) | 35.3% (4) | 50.0% (0) |
+| Tyto | baby_cry (no head) | 52.5% (1) | 52.5% (1) | 52.5% (2) | 52.5% (2) | 52.5% (2) | 52.5% (2) |
+| Tyto | siren | 84.0% (0) | 50.0% (0) | 89.4% (0) | 52.1% (0) | 89.4% (0) | 61.7% (0) |
+| Tyto | fireworks | 74.3% (1) | 66.4% (0) | 68.6% (1) | 57.9% (0) | 68.6% (1) | 56.4% (0) |
+| Tyto | dog_bark | 69.1% (0) | 72.8% (0) | 51.2% (1) | 77.2% (0) | 51.2% (1) | 83.3% (0) |
+| Strix | explosion | 83.3% (0) | 58.3% (1) | 100.0% (0) | 75.0% (0) | 100.0% (0) | 41.7% (0) |
+| Strix | glass_break | 67.2% (3) | 67.2% (3) | 58.1% (1) | 58.1% (1) | 65.6% (1) | 65.6% (1) |
+| Strix | scream | 80.8% (1) | 80.8% (1) | 89.0% (2) | 89.0% (2) | 86.3% (2) | 86.3% (2) |
+| Strix | alarm | 41.2% (0) | 58.8% (0) | 52.9% (0) | 64.7% (0) | 52.9% (0) | 73.5% (1) |
+| Strix | baby_cry (no head) | 85.0% (0) | 85.0% (0) | 57.5% (0) | 57.5% (0) | 57.5% (0) | 57.5% (0) |
+| Strix | siren | 94.7% (2) | 92.6% (2) | 95.7% (4) | 90.4% (3) | 95.7% (4) | 78.7% (1) |
+| Strix | fireworks | 74.3% (0) | 72.9% (0) | 72.1% (0) | 60.7% (0) | 72.1% (0) | 56.4% (0) |
+| Strix | dog_bark | 82.7% (1) | 81.5% (0) | 71.0% (0) | 80.9% (0) | 71.0% (0) | 82.7% (0) |
+
+Loud events per hazard: explosion 12, glass break 186, scream 182, alarm 34, baby cry 40, siren 94, fireworks 140, dog bark 162. Hazards with few events (explosion, alarm, baby cry) swing by several points for one or two events.
+
+## What it shows
+
+- **Heads for all 7 hazards do not help overall,** in FP32 or in int8. Loud recall is about the same or 0.5–2 points lower, 0 dB recall drops (Strix 17.2 → 10.7% in FP32), and false alarms fall slightly. Per hazard the effect is mixed:
+  - heads help **alarm** (Strix FP32 41 → 59%, int8 53 → 65–74%) and recover **dog bark** in int8 (71 → 81–83%);
+  - they hurt **siren** (int8-trained: 96 → 79%), **fireworks** (72 → 56–61%) and **explosion** (only 12 events).
+  - Choosing a head per hazard from these SINS numbers would tune on the test set, so any per-hazard choice must be made on CochlScene Val, as it was for Generation 1.
+- **Training the heads on the int8 features helps a little, where heads are used.** Strix glass break recovers from 58.1% to 65.6% (FP32 67.2%). The glass break + scream variant goes from 74.0 to 75.1% loud with the same 7 false alarms. Tyto glass break goes from 35.5 to 39.2%.
+- **The best int8 Strix here is heads for glass break + scream, trained on int8: 75.1 / 36.2 / 13.6% with 7 false alarms (0.52/h).** The same variant in FP32 gives 77.3 / 39.8 / 17.2% with 7 false alarms. So int8 costs about 2 / 4 / 4 points and no false alarms.
+- **The int8 calibration set moves the trade-off between hazards.** Compared with the first int8 run (\`strix_int8_board_24h.md\`: neutral calibration, heads inside the int8 graph, fire still on), the new calibration with hazard sounds:
+  - cuts Strix's false alarms from 13 to 7;
+  - but raises the int8 background scores of baby cry, dog bark and alarm. Their 24 h thresholds rise (baby cry 0.086 → 0.245) and their recall falls (baby cry 77.5 → 57.5%, dog bark 79.6 → 71.0%, alarm 61.8 → 52.9%).
+  - The two runs also differ in the fire budget and where the heads run, so this comparison is indicative. Choosing the calibration set is itself a lever, and could be selected on CochlScene Val.
+- **Baby cry (no head, 40 events) is the largest single int8 loss for Strix:** 85.0% in FP32 against 57.5% in int8 with this calibration.
+
+## Choosing heads per hazard on validation
+
+The Generation 1 rule keeps a hazard's head when its average precision on the CochlScene user hold-out beats the hazard's AudioSet columns (\`select\` stage, heads refit on the training users only; \`gen2_heads/validation_selection.json\`). **On that hold-out the head wins for every hazard,** in FP32 and in int8, for both models. For Strix int8 the AP of head vs AudioSet is: explosion 0.320 vs 0.277, alarm 0.558 vs 0.202, siren 0.507 vs 0.201, fireworks 0.571 vs 0.482, dog bark 0.743 vs 0.574. So the rule selects "heads: all 7", which is worse on the SINS home test than heads for glass break and scream only.
+
+The heads are trained and validated on the same kind of data (FSD50K dev events mixed into CochlScene scenes), so the hold-out cannot show where they fail on a home recording. Adding only the heads that look better on SINS (alarm, dog bark) would be a choice made on the test set. A fair per-hazard choice needs validation data that resembles the deployment site, for example training events mixed into the site's own first 24 h.
+
+## Heads for glass break, scream, alarm and dog bark (chosen with knowledge of the SINS test)
+
+At the user's request, heads for alarm and dog bark were added to glass break and scream; the other four hazards use their AudioSet outputs. Heads were trained on the matching features (FP32 or int8), with the same protocol as above (\`scripts/hazard_heads_alarm_dogbark.py\`).
+
+| Model | Variant | Loud | Mid | 0 dB | False alarms | FA/h |
+|---|---|---:|---:|---:|---:|---:|
+| Tyto | FP32, heads: glass break, scream, alarm, dog bark | 65.1% | 25.8% | 7.6% | 4 | 0.29 |
+| Tyto | int8, heads: glass break, scream, alarm, dog bark (trained on int8) | 66.9% | 27.1% | 10.7% | 8 | 0.59 |
+| Strix | FP32, heads: glass break, scream, alarm, dog bark | 77.8% | 40.0% | 16.1% | 6 | 0.44 |
+| Strix | int8, heads: glass break, scream, alarm, dog bark (trained on int8) | 78.1% | 40.2% | 15.3% | 8 | 0.59 |
+
+Strix int8 loud recall per hazard: alarm 73.5%, dog bark 82.7%, siren 95.7%, baby cry 57.5%.
+
+**These numbers are optimistic.** Alarm and dog bark were chosen because their heads looked better on this SINS test. The CochlScene hold-out would have chosen heads for all 7 hazards, which is worse on SINS. The choice should be confirmed on separate data, for example training events mixed into a site's own first 24 h, before it is reported as a result.
+
+Produced by \`scripts/hazard_heads_int8_experiment.py\`; numbers in \`gen2_heads_int8.json\`, heads in \`gen2_heads/\`.
+`,i=`# Generation 2 on hospital-like CochlScene (frozen models, reporting only)
+
+Strix 2 / Tyto 2 (heads for glass break, scream, alarm, siren, dog bark) and their All variants (heads for all 7 trainable hazards), frozen in \`src/rsed/metadata/hazard_models/gen2_int8_site24h.json\`. int8 = the board feature model + int8-trained heads; FP32 reference = same backbone in FP32 + FP32-trained heads with the same head choices. Thresholds recalibrated on 24 h of hospital-like CochlScene Train background (6 h each of Cafe, CrowdedIndoor, Elevator, Restaurant; 5 seeded draws; medians, false-alarm range in brackets), as in \`strix_hospital_calibration_fp32.md\`. Test: hospital-like CochlScene Test, 6.61 h of background and the hazard mixtures. **CochlScene Test was used with the user's permission (2026-11-29) only to report these frozen models; nothing was chosen on it.** Rules, fallback and budget (0.5 false alarms per hour per branch, split over 8 hazards) are the frozen models'. Fire is disabled. Loud = +20/+30 dB, mid = +6/+10 dB (+12 dB scream).
+
+| Model | Loud | Mid | 0 dB | False alarms | FA/h |
+|---|---:|---:|---:|---:|---:|
+| Tyto 2 FP32 reference | 57.6% | 21.4% | 8.2% | 10 (8–12) | 1.51 |
+| Tyto 2 int8 | 59.1% | 22.4% | 7.3% | 7 (6–8) | 1.06 |
+| Tyto 2 int8, SINS home thresholds (no recalibration) | 86.4% | 58.6% | 22.7% | 124 | 18.76 |
+| Tyto 2 All FP32 reference | 59.1% | 20.4% | 8.2% | 5 (2–6) | 0.76 |
+| Tyto 2 All int8 | 61.0% | 24.0% | 7.3% | 4 (4–5) | 0.61 |
+| Strix 2 FP32 reference | 71.6% | 44.7% | 20.0% | 7 (6–12) | 1.06 |
+| Strix 2 int8 | 70.5% | 41.8% | 18.2% | 5 (3–19) | 0.76 |
+| Strix 2 int8, SINS home thresholds (no recalibration) | 86.7% | 63.2% | 31.8% | 93 | 14.07 |
+| Strix 2 All FP32 reference | 73.5% | 45.4% | 20.9% | 8 (7–16) | 1.21 |
+| Strix 2 All int8 | 72.3% | 43.4% | 19.1% | 6 (4–19) | 0.91 |
+
+## Loud recall per hazard (median over the 5 draws)
+
+| Hazard | Tyto 2 FP32 reference | Tyto 2 int8 | Tyto 2 All FP32 reference | Tyto 2 All int8 | Strix 2 FP32 reference | Strix 2 int8 | Strix 2 All FP32 reference | Strix 2 All int8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| explosion | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| glass_break | 32.3% | 32.3% | 32.3% | 32.3% | 63.1% | 56.9% | 63.1% | 56.9% |
+| scream | 54.5% | 65.5% | 54.5% | 65.5% | 67.3% | 72.7% | 67.3% | 72.7% |
+| alarm | 100.0% | 71.4% | 100.0% | 71.4% | 100.0% | 100.0% | 100.0% | 100.0% |
+| baby_cry | 83.3% | 83.3% | 83.3% | 83.3% | 91.7% | 91.7% | 91.7% | 91.7% |
+| siren | 92.6% | 88.9% | 92.6% | 88.9% | 88.9% | 85.2% | 88.9% | 85.2% |
+| fireworks | 58.8% | 60.8% | 60.8% | 64.7% | 60.8% | 58.8% | 66.7% | 68.6% |
+| dog_bark | 58.1% | 65.1% | 58.1% | 65.1% | 79.1% | 76.7% | 79.1% | 76.7% |
+
+Loud test events per hazard (hospital-like scenes): explosion 4, glass break 65, scream 55, alarm 7, baby cry 12, siren 27, fireworks 51, dog bark 43. Explosion, alarm and baby cry rest on a handful of events.
+
+## What it shows
+
+- **Strix 2 int8 in hospital-like scenes: 70.5 / 41.8 / 18.2% recall with 5 false alarms in 6.6 h (0.76 per hour).** Strix 2 All int8: 72.3 / 43.4 / 19.1% with 6 (0.91 per hour).
+- **int8 costs little in hospital-like scenes.** Against the FP32 references it loses about 1 point loud, 2–3 mid and 2 at 0 dB, with the same or fewer false alarms. Tyto 2 int8 is even slightly above its FP32 reference.
+- **The All variants are slightly better here** (+1.8 points loud for Strix, +1.9 for Tyto), mostly through fireworks. On the SINS home test, the main models were better. This agrees with the CochlScene hold-out, which preferred heads for every hazard.
+- **Calibrating on the deployment environment is required.** With the frozen SINS home thresholds, Strix 2 int8 gives 93 false alarms in 6.6 h (14 per hour) and Tyto 2 int8 gives 124. This confirms \`strix_site_transfer.md\`.
+- **One calibration draw (seed 3) is much worse:** 19 false alarms, 8 from glass break and 9 from baby cry. The median hides it. With 24 h of pooled crowdsourced clips, the choice of calibration audio matters; a real site's own first day may behave differently.
+- **Compared with Generation 1:** MN04 Strix base (FP32, 9 hazards, ASC rules; \`strix_site_transfer.md\`) gave 69.2 / 35.4 / 10.8% with 7 false alarms on the same test. Strix 2 int8 is higher on every band with fewer false alarms. The protocols differ in rules and hazard list, so this is indicative only.
+
+Produced by \`scripts/gen2_hospital_report.py\`; per-draw numbers in \`gen2_hospital_cochlscene.json\`.
+`,a=`# int8 re-export with neutral calibration data
 
 ## Summary (2026-11-27)
 **Why:** the int8 models used so far were calibrated on ESC-50 windows, and ESC-50 clips are also hazard test
@@ -497,7 +617,7 @@ Each cell: **system recall / FA per hour on test (FA episodes)**.
 | fireworks | 100% | 98% | 100% |
 | dog_bark | 98% | 98% | 99% |
 
-`,i=`# Supervised linear head on the AudioSet logits vs baseline v2 (MN04 fp32, 2 s windows, N-shots)
+`,o=`# Supervised linear head on the AudioSet logits vs baseline v2 (MN04 fp32, 2 s windows, N-shots)
 
 Training data: CochlScene **Train** only (hazard tune events mixed into Train backgrounds, 3 mixtures per event, and
 Train background windows as negatives). Nothing of SINS, TUT ASC or CochlScene Val / Test is used for training, so:
@@ -576,7 +696,7 @@ Cells: **near recall** (+20/+30 dB) / mid (+6/+10 dB) / false alarms per hour (c
 | fire (bonus) | 4% (0) | 2% (0) | 2% (0) | 2% (0) |
 | fireworks | 40% (1) | 22% (0) | 22% (0) | 40% (1) |
 | dog_bark | 68% (0) | 69% (1) | 69% (1) | 68% (0) |
-`,a=`# Branch A: labelled hazards from the AudioSet head (MN04 fp32 (PyTorch))
+`,s=`# Branch A: labelled hazards from the AudioSet head (MN04 fp32 (PyTorch))
 
 ## How to read this report
 **Where the device is installed** (two situations):
@@ -665,7 +785,7 @@ Main recall over the levels from 'alert from'; then home recall per level (— =
 | fire | +6 dB | 7% | 3.2 s | 1 | 18% | 2 | 1% | 6% | 14% | — | 24% | 28% |
 | fireworks | +6 dB | 70% | 2.9 s | 3 | 32% | 0 | 1% | 4% | 7% | — | 44% | 74% |
 | dog_bark | +6 dB | 89% | 1.6 s | 1 | 22% | 1 | 0% | 1% | 5% | — | 25% | 56% |
-`,o=`# Branch A: labelled hazards from the AudioSet head (no context) — 1 s window
+`,c=`# Branch A: labelled hazards from the AudioSet head (no context) — 1 s window
 
 Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alerts\`):
   * one detector per enabled hazard; score of a window = max sigmoid over the hazard's AudioSet classes
@@ -1245,7 +1365,7 @@ Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alert
 | fireworks | 2-of-2 | 210 | 90.0% | 95.2% | 45.2% | 1.00 s | 0.22 (3) | - | explosion 41%, shout_yell 21%, fire 8% |
 | dog_bark | 4-of-5 | 243 | 86.8% | 86.8% | 0.0% | 2.01 s | 0.22 (3) | Dog | shout_yell 3%, explosion 2%, scream 1% |
 
-`,s=`# Branch A: labelled hazards from the AudioSet head (no context) — 2 s window
+`,l=`# Branch A: labelled hazards from the AudioSet head (no context) — 2 s window
 
 Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alerts\`):
   * one detector per enabled hazard; score of a window = max sigmoid over the hazard's AudioSet classes
@@ -1825,7 +1945,7 @@ Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alert
 | fireworks | 2-of-2 | 210 | 95.7% | 98.6% | 0.0% | 1.72 s | 0.00 (0) | - | explosion 72%, fire 8%, glass_break 5% |
 | dog_bark | 2-of-3 | 243 | 89.7% | 90.1% | 0.0% | 1.88 s | 0.00 (0) | - | explosion 3%, scream 1%, siren 1% |
 
-`,c=`# Branch A: labelled hazards from the AudioSet head (no context) — 3 s window
+`,u=`# Branch A: labelled hazards from the AudioSet head (no context) — 3 s window
 
 Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alerts\`):
   * one detector per enabled hazard; score of a window = max sigmoid over the hazard's AudioSet classes
@@ -2405,7 +2525,7 @@ Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alert
 | fireworks | 2-of-2 | 210 | 98.1% | 98.1% | 0.0% | 2.61 s | 0.07 (1) | - | explosion 53%, fire 13%, glass_break 6% |
 | dog_bark | 2-of-2 | 243 | 96.3% | 96.3% | 0.0% | 2.87 s | 0.15 (2) | - | scream 0% |
 
-`,l=`# Branch A: labelled hazards from the AudioSet head (no context) — 4 s window
+`,d=`# Branch A: labelled hazards from the AudioSet head (no context) — 4 s window
 
 Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alerts\`):
   * one detector per enabled hazard; score of a window = max sigmoid over the hazard's AudioSet classes
@@ -2985,7 +3105,7 @@ Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alert
 | fireworks | 2-of-2 | 210 | 94.8% | 95.2% | 0.0% | 3.60 s | 0.07 (1) | - | explosion 64%, fire 2%, gunshot 2% |
 | dog_bark | 2-of-2 | 243 | 93.4% | 93.4% | 0.0% | 3.93 s | 0.22 (3) | - | - |
 
-`,u=`# Branch A: labelled hazards from the AudioSet head (no context) — 5 s window
+`,f=`# Branch A: labelled hazards from the AudioSet head (no context) — 5 s window
 
 Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alerts\`):
   * one detector per enabled hazard; score of a window = max sigmoid over the hazard's AudioSet classes
@@ -3565,7 +3685,7 @@ Protocol (same alert logic as the TUT Rare anomaly benchmark and \`context.alert
 | fireworks | 2-of-2 | 210 | 90.0% | 91.4% | 0.0% | 4.79 s | 0.00 (0) | - | explosion 34%, gunshot 5%, glass_break 5% |
 | dog_bark | 2-of-2 | 243 | 90.5% | 90.5% | 0.0% | 4.84 s | 0.15 (2) | - | - |
 
-`,d=`# Generation 1 model selections · 2026-11-28
+`,p=`# Generation 1 model selections · 2026-11-28
 
 The project owner selected one FP32 model per backbone after reviewing the SINS home benchmark. All three use the first 24 hours at the site to calibrate thresholds, with independent false-alarm budgets for the primary detector and the evidence accumulation branch.
 
@@ -3594,7 +3714,7 @@ The evaluation used 2 s windows and a 1 s hop. Loud recall pools +20/+30 dB mixt
 With the project checkpoints and feature caches, run \`.venv/bin/python scripts/strix_compact_benchmark.py --include-mn01\`. For Refit, the benchmark uses the stored reduced head and recalibrates both thresholds for glass break, scream and fire on the first SINS day. For Folded, it combines the MN04 checkpoint's final classifier weights with the original linear head and uses the original thresholds. [Benchmark implementation](../../../scripts/strix_compact_benchmark.py)
 
 The benchmark at commit \`17d6303\` records the original, sliced, refitted and folded comparisons. Earlier generations and calibration experiments are also available as research references. [Baseline and supervised heads](embedding_heads_v6_fp32.md) · [24h and 48h calibration](strix_evidence_24h_48h_fp32.md) · [48h fallback experiment](strix_sins_fallback_48h.md)
-`,f=`# Site calibration on SINS (MN04, 5 s windows, hop 2.5 s, 8 kHz)
+`,m=`# Site calibration on SINS (MN04, 5 s windows, hop 2.5 s, 8 kHz)
 
 Test: SINS test days (2-5 Feb 2017, every 6th minute, 13.6 h of background; hazard mixtures in the same days).
 Thresholds per hazard under the system budget, three ways (classes and k-of-n rules stay those chosen on ASC):
@@ -3620,7 +3740,7 @@ Cells: system recall (own detector) / false alarms per hour on the test days (ep
 | 1/h | 64.3% / 3.68 (50) | 86.8% / 73.48 (998) | 86.6% / 78.12 (1061) | 70.9% / 14.06 (191) | 68.9% / 10.82 (147) | 66.2% / 0.66 (9) | 62.1% / 3.39 (46) | 62.1% / 3.39 (46) | 57.1% / 2.72 (37) | 57.0% / 2.72 (37) | 55.3% / 0.29 (4) |
 | 0.5/h | 64.3% / 3.68 (50) | 86.8% / 73.48 (998) | 86.6% / 78.12 (1061) | 70.9% / 14.06 (191) | 68.4% / 10.38 (141) | 59.5% / 0.52 (7) | 62.1% / 3.39 (46) | 62.1% / 3.39 (46) | 57.1% / 2.72 (37) | 57.0% / 2.72 (37) | 50.7% / 0.29 (4) |
 
-`,p=`# Site calibration with 24 h at the site: old vs new int8 export (MN04, SINS test days, 8 kHz)
+`,h=`# Site calibration with 24 h at the site: old vs new int8 export (MN04, SINS test days, 8 kHz)
 
 Old int8 = calibrated on ESC-50 (the model of baseline v1); new int8 = neutral calibration (CochlScene Train +
 FSD50K dev, baseline v1.1). global = thresholds from TUT ASC dev 8 kHz; site 24h = from the first 24 contiguous
@@ -3669,7 +3789,7 @@ The old-model rows reproduce site_calibration_24h_windows.md exactly (same cache
 - So the home does produce gunshot-like impulses every day; neither threshold is good. The levers are hazard-specific:
   a supervised head with kitchen impacts as hard negatives (SINS cooking/dishwashing, CochlScene Kitchen), context
   (kitchen activity), or merging gunshot/explosion/fireworks.
-`,m=`# Site calibration with 24 h at the site, windows 2 / 3 / 5 s (MN04, SINS test days, 8 kHz)
+`,g=`# Site calibration with 24 h at the site, windows 2 / 3 / 5 s (MN04, SINS test days, 8 kHz)
 
 Cells: system recall (own detector) / false alarms per hour on the SINS test days (episodes). global = thresholds from TUT ASC 8 kHz; site 24h = from the first 24 contiguous hours at the site; max 24h = higher of the two.
 
@@ -3693,7 +3813,7 @@ Cells: system recall (own detector) / false alarms per hour on the SINS test day
 | mn04 | 0.5/h | 2 s | 59.7% / 0.74 (10) | 58.1% / 0.07 (1) | 50.3% / 0.07 (1) |
 | mn04 | 0.5/h | 3 s | 65.0% / 1.55 (21) | 58.7% / 0.52 (7) | 49.6% / 0.15 (2) |
 | mn04 | 0.5/h | 5 s | 64.3% / 3.68 (50) | 59.5% / 0.52 (7) | 50.7% / 0.29 (4) |
-`,h=`# Window length and one-shot / N-shots for a site-calibrated install (MN04 fp32)
+`,_=`# Window length and one-shot / N-shots for a site-calibrated install (MN04 fp32)
 
 The device listens to its first 24 h at the site (SINS home, 8 kHz), then re-chooses each hazard's threshold;
 AudioSet classes and k-of-n rules come from TUT ASC dev at 8 kHz. Scored on the SINS test days (13.6 h of
@@ -3757,7 +3877,7 @@ dog").
 | fire | 24% / 2 | 18% / 1 | 18% / 2 | 19% / 2 |
 | fireworks | 39% / 0 | 40% / 0 | 32% / 0 | 34% / 0 |
 | dog_bark | 67% / 2 | 62% / 0 | 22% / 1 | 52% / 1 |
-`,g=`# Window length and one-shot / N-shots for a site-calibrated install (MN04 fp32)
+`,v=`# Window length and one-shot / N-shots for a site-calibrated install (MN04 fp32)
 
 The device listens to its first 24 h at the site (SINS home, 8 kHz), then re-chooses each hazard's threshold;
 AudioSet classes and k-of-n rules come from TUT ASC dev at 8 kHz. Scored on the SINS test days (13.6 h of
@@ -3839,7 +3959,7 @@ Detectors that run on the device (their false alarms are already counted above) 
 | fire | 3 s | 0.5/h | 9% | 14% | 5% | 0 |
 | fire | 5 s | 1/h | 19% | 25% | 12% | 2 |
 | fire | 5 s | 0.5/h | 15% | 19% | 11% | 2 |
-`,_=`# Compact Strix 1 on SINS, 24h independent fallback budget
+`,y=`# Compact Strix 1 on SINS, 24h independent fallback budget
 
 All variants use the frozen per-hazard k-of-n rules, SINS Node1 first-day calibration, and the same held-out mixtures and 13.58 h of background. 1A and 1B recalibrate only the three supervised hazards (both thresholds). Folded uses all original thresholds. Fire contributes to false alarms only. Mid includes +12 dB for scream.
 
@@ -3897,7 +4017,7 @@ The backbone ran in FP32 when the caches were created. The historical cache stor
 1B repeats the original CochlScene Train recipe, user/event holdout for weight-decay selection, 150,000 background windows, and final refit. Only the three deployed supervised outputs count toward compact inference parameters. This is a cached-feature benchmark on one home.
 
 Run \`scripts/strix_compact_benchmark.py\` with the project Python and committed refitted weights. To repeat training, run \`scripts/strix_compact_train.py\` first.
-`,v=`# Compact Strix 1 on SINS, 24h independent fallback budget
+`,b=`# Compact Strix 1 on SINS, 24h independent fallback budget
 
 MN03 is unmeasured. No pretrained AudioSet checkpoint was available. All measured backbones use identical SINS manifests and window counts.
 
@@ -3976,7 +4096,7 @@ The backbone ran in FP32 when the caches were created. The historical cache stor
 1B repeats the original CochlScene Train recipe, user/event holdout for weight-decay selection, 150,000 background windows, and final refit. Only the three deployed supervised outputs count toward compact inference parameters. This is a cached-feature benchmark on one home.
 
 Run \`scripts/strix_compact_benchmark.py\` with the project Python and committed refitted weights. To repeat training, run \`scripts/strix_compact_train.py\` first. For MN01, run \`scripts/strix_mn01_train.py\` and benchmark with \`--include-mn01\`.
-`,y=`# Selected Strix 1 FP32 inference latency
+`,x=`# Selected Strix 1 FP32 inference latency
 
 12th Gen Intel(R) Core(TM) i7-12700H, WSL, PyTorch 2.11.0+cu128, one CPU thread pinned to logical CPU 0. Each invocation uses one synthetic 2 s mono 32 kHz window. The variants use the same eight inputs in rotation. Within each trial the order is randomized. Each timing has 30 warmup trials.
 
@@ -3995,7 +4115,7 @@ Waveform timing includes log-mel, the convolutional backbone, pooling, FC1 and t
 - MN04 Folded: 23,110,535 to 22,846,080 convolution and dense MACs per window (1.14% reduction).
 
 Reproduce with \`.venv/bin/python scripts/strix_compact_latency.py\`. Host latencies apply to this eager PyTorch CPU implementation. The ESP32-S3 deployment uses a different architecture, memory system and runtime.
-`,b=`# Selected Strix 1 FP32 inference latency
+`,S=`# Selected Strix 1 FP32 inference latency
 
 12th Gen Intel(R) Core(TM) i7-12700H, WSL, PyTorch 2.11.0+cu128, one CPU thread pinned to logical CPU 0. Each invocation uses one synthetic 2 s mono 32 kHz window. The variants use the same eight inputs in rotation. Within each trial the order is randomized. Each timing has 30 warmup trials.
 
@@ -4021,7 +4141,7 @@ Waveform timing includes log-mel, the convolutional backbone, pooling, FC1 and t
 - MN04 Folded: 23,110,535 to 22,846,080 convolution and dense MACs per window (1.14% reduction).
 
 Reproduce with \`.venv/bin/python scripts/strix_compact_latency.py --include-mn01\`. Host latencies apply to this eager PyTorch CPU implementation. The ESP32-S3 deployment uses a different architecture, memory system and runtime.
-`,x=`# MN02 and MN04 Strix on SINS with accumulated evidence and a second calibration day
+`,C=`# MN02 and MN04 Strix on SINS with accumulated evidence and a second calibration day
 
 **MN04 Strix performed best with the existing 24-hour N-shots rule.** At 24 hours, accumulation detected seven additional mid-level sirens (80 vs 73 out of 94), but missed ten additional alarms and thirteen additional baby cries. The second day alone reduced mid-level recall by 3.5 percentage points with the same two false alarms.
 
@@ -4097,7 +4217,7 @@ The original experiment replaced the three sustained-hazard rules. This diagnost
 For alarm the original rule needs 3 of 4 scores at or above 0.06755. Accumulation requires one weighted sum at or above 0.65451. Reusing 0.06755 as a threshold on the accumulated scale would trigger 29 alarm episodes in the calibration background. On SINS mixture \`sins/test/alarm/fsd50k/eval/182401/1\`, the first three raw scores were 0.105, 0.139 and 0.265. The accumulated score peaked at 0.558 across the entire mixture. Only N-shots detected the event.
 
 On the 23.97-hour calibration background, N-shots, replacement and combined yielded 9, 9 and 10 system episodes respectively. On the 13.58-hour test background the counts were 2, 3 and 3 (0.15, 0.22 and 0.22 per hour). This is a retrospective check on one home.
-`,S=`# Strix with fixed background gain across hazard levels
+`,w=`# Strix with fixed background gain across hazard levels
 
 Paired fp32 test using the published 2 s Strix heads, 1 s hop and 0.5 false alarms/hour calibration budget. The experimental renderer keeps the same background waveform and applies only the requested event gain. Floating-point samples can exceed full scale and pass directly into the existing front end. The original mixer remains the default.
 
@@ -4143,7 +4263,7 @@ From the repository root with the v6 caches, original audio and Strix heads avai
 .venv/bin/python scripts/strix_mixer_experiment.py --extract
 .venv/bin/python scripts/strix_mixer_experiment.py
 \`\`\`
-`,C=`# Strix threshold calibration on 24 or 48 hours of hospital-like background
+`,T=`# Strix threshold calibration on 24 or 48 hours of hospital-like background
 
 Both fp32 Strix backbones used frozen supervised heads and the existing 2-second windows, 1-second hop and N-shots procedure. Classes and rules were selected on full-band ASC dev. Only thresholds were calibrated on CochlScene Train, at a system target of 0.5 false alarms/hour split equally across nine hazards. The default mixer was used.
 
@@ -4201,7 +4321,59 @@ Each cell shows near recall / mid recall / false alarms on test. Per-hazard medi
 | dog_bark | 20.2% / 0.0% / 0 | 32.8% / 0.0% / 0 | 68.0% / 29.9% / 0 | 68.0% / 29.9% / 0 |
 
 Reproduce from the project root with the v6 caches and frozen Strix heads using \`OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_hospital_calibration.py\`. Per-draw results are written to \`results/hazards/strix_hospital_calibration.json\`.
-`,w=`# Strix base and Strix 1
+`,E=`# Deployed int8 detectors (as on the ESP32-S3) vs FP32 on SINS, 24 h calibration
+
+Tyto 1 Refit (MN02) and Strix 1 Folded (MN04). int8 = the exact models flashed to the board, run with TFLite Micro reference kernels (bit-exact with the board on 296 windows), inputs quantised like the board. Same windows, rules, fallback and 13.58 h home test as \`strix_compact_24h_with_mn01.md\`. Loud = +20/+30 dB, mid = +6/+10 dB (+12 dB scream), fire counts toward false alarms only.
+
+| Model | Scores and thresholds | Loud | Mid | 0 dB | False alarms | FA/h |
+|---|---|---:|---:|---:|---:|---:|
+| Tyto | FP32 (published) | 62.9% | 21.8% | 5.9% | 5 | 0.37 |
+| Tyto | int8, FP32 thresholds | 62.8% | 20.6% | 6.2% | 5 | 0.37 |
+| Tyto | int8, recalibrated on int8 first 24 h | 57.9% | 17.7% | 7.3% | 6 | 0.44 |
+| Tyto | FP32, recalibrated (check) | 62.9% | 21.8% | 5.9% | 5 | 0.37 |
+| Strix | FP32 (published) | 77.5% | 41.2% | 17.5% | 6 | 0.44 |
+| Strix | int8, FP32 thresholds | 74.7% | 37.4% | 14.1% | 22 | 1.62 |
+| Strix | int8, recalibrated on int8 first 24 h | 75.9% | 39.2% | 15.8% | 13 | 0.96 |
+| Strix | FP32, recalibrated (check) | 77.5% | 41.2% | 17.5% | 6 | 0.44 |
+
+## Per hazard, loud recall and false alarms
+
+| Model | Hazard | FP32 loud | int8 recal loud | FP32 FA | int8 recal FA |
+|---|---|---:|---:|---:|---:|
+| Tyto | explosion | 91.7% | 83.3% | 0 | 0 |
+| Tyto | glass_break | 27.4% | 27.4% | 1 | 0 |
+| Tyto | scream | 80.2% | 69.8% | 1 | 1 |
+| Tyto | alarm | 32.4% | 41.2% | 1 | 4 |
+| Tyto | baby_cry | 52.5% | 27.5% | 1 | 0 |
+| Tyto | siren | 84.0% | 88.3% | 0 | 0 |
+| Tyto | fire | 3.5% | 4.1% | 0 | 0 |
+| Tyto | fireworks | 74.3% | 68.6% | 1 | 1 |
+| Tyto | dog_bark | 69.1% | 61.7% | 0 | 0 |
+| Strix | explosion | 83.3% | 91.7% | 0 | 0 |
+| Strix | glass_break | 67.2% | 62.9% | 3 | 4 |
+| Strix | scream | 81.9% | 78.0% | 0 | 0 |
+| Strix | alarm | 41.2% | 61.8% | 0 | 0 |
+| Strix | baby_cry | 85.0% | 77.5% | 0 | 2 |
+| Strix | siren | 94.7% | 95.7% | 2 | 6 |
+| Strix | fire | 1.8% | 0.0% | 0 | 0 |
+| Strix | fireworks | 74.3% | 74.3% | 0 | 0 |
+| Strix | dog_bark | 82.7% | 79.6% | 1 | 1 |
+
+Per-hazard false alarms do not add up to the totals, because episodes of different hazards can overlap. Loud events per hazard: explosion 12, glass break 186, scream 182, alarm 34, baby cry 40, siren 94, fire 170, fireworks 140, dog bark 162. Hazards with few events, such as explosion, alarm and baby cry, swing by several points for one or two events.
+
+## What it shows
+
+- **The setup reproduces FP32 exactly.** Both FP32 rows match the published compact benchmark, and recalibrating FP32 reproduces its thresholds and results.
+- **Strix int8, recalibrated on int8 scores (the realistic deployment case):**
+  - Recall is 1.6 / 2.0 / 1.7 points lower (loud / mid / 0 dB). That is in line with the 2–3 points measured for earlier int8 detectors.
+  - **False alarms roughly double: 6 → 13 in 13.58 h (0.44 → 0.96 per hour).** The extra false alarms come mostly from siren (2 → 6) and baby cry (0 → 2), which are AudioSet-based hazards, and glass break (3 → 4).
+- **Strix int8 with the FP32 thresholds is worse: 22 false alarms (1.62 per hour), 18 of them from glass break.** int8 raises the glass-break score on home background (+1.4 logits on average, see \`../esp32s3_parity/\`). So the thresholds must be calibrated on the device's own int8 scores.
+- **Tyto int8 with the FP32 thresholds is almost lossless:** 62.8 / 20.6 / 6.2% recall with the same 5 false alarms. Recalibrating on int8 scores picks stricter thresholds and loses 5.0 / 4.1 points loud / mid. The largest losses are baby cry (52.5 → 27.5%, 40 events) and scream (80.2 → 69.8%).
+- **The supervised hazards (glass break, scream, fire) lose a moderate amount under int8 recalibration.** For Strix: glass break 67.2 → 62.9%, scream 81.9 → 78.0%; fire stays near 0 in both. Retraining these three heads on int8 features would address only this part. It would not address the extra siren and baby cry false alarms, which come from the int8 backbone's AudioSet outputs.
+- **There is an export flaw that does not affect these results.** The int8 output range of the AudioSet logits ends at +0.60 (Tyto) and +0.73 (Strix), because the neutral calibration audio has few loud hazard sounds. Every deployed AudioSet threshold lies below that cap, and the fallback only accumulates windows below the threshold, so no decision changes. A re-export with calibration audio that contains hazard sounds should still fix it.
+
+Produced by \`scripts/strix_int8_board_benchmark.py\`; numbers in \`strix_int8_board_24h.json\`.
+`,D=`# Strix base and Strix 1
 
 Strix base uses the original alert rules. Strix 1 adds evidence accumulation as a fallback. The experiment uses frozen fp32 heads and the SINS first 24 hours for calibration, identical held-out mixtures and 13.58 background hours. Each original primary threshold and k-of-n rule stays active at every hop. A primary hit clears auxiliary history. After two consecutive primary misses in a clip, the auxiliary can alert using the last three missed windows with weights 1, 0.7 and 0.49. This is causal, including for 1-of-1 classes. No event label is available to the decision rule.
 
@@ -4272,7 +4444,7 @@ Combined calibration FA/h (shared / independent): MN02 0.38 / 0.67, MN04 0.38 / 
 | MN04 | dog_bark | 3/4 | 4 / 0 / 0 | 5.07 | 0 → 1 |
 
 One home and a previously used evaluation split. Reproduce with \`OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_fallback.py\`.
-`,T=`# Strix 1 with 48 hours of SINS calibration
+`,O=`# Strix 1 with 48 hours of SINS calibration
 
 The 48-hour calibration contains the original 24-hour score stream followed by the second day. Both thresholds are recalibrated with the frozen weights and decision rules. The test split matches the [24-hour benchmark](strix_sins_fallback.md) and occurs after both calibration days.
 
@@ -4345,7 +4517,7 @@ Combined calibration FA/h (shared / independent): MN02 0.38 / 0.73, MN04 0.38 / 
 | MN04 | dog_bark | 3/4 | 4 / 0 / 0 | 5.07 | 0 → 1 |
 
 One home and a previously used evaluation split. Reproduce with \`OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_fallback.py --hours 48\`.
-`,E=`# MN04 Strix cross-environment threshold transfer
+`,k=`# MN04 Strix cross-environment threshold transfer
 
 Both 24-hour calibrations use the same frozen fp32 head, 2 s windows, 1 s hop, original mixer and 0.5 FA/h system budget. Each fitted detector is evaluated unchanged on both test sets. SINS uses its first 1,440 minute files (23.97 measured hours). CochlScene uses five seeded samples with 6 hours each of Cafe, CrowdedIndoor, Elevator and Restaurant. CochlScene Train also contributed to original head training. Test background keys are disjoint from calibration. SINS is band-limited to 8 kHz; CochlScene is full-band and pooled across sites. These comparisons include this recording-domain difference.
 
@@ -4379,7 +4551,7 @@ The first table transfers the published configurations directly. Their fixed cla
 | hospital | hospital | 69.2% | 35.4% | 10.8% | 7 (5–8) | 1.06 |
 
 Reproduce with \`OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_site_transfer.py\`. Per-draw metrics are written to \`results/hazards/strix_site_transfer.json\`.
-`,D=`# Tyto and Strix with MN02 and MN04
+`,A=`# Tyto and Strix with MN02 and MN04
 
 Both backbones ran in fp32 on 2-second windows with a 1-second hop. Each backbone used its own linear heads trained on CochlScene Train. Tyto uses AudioSet logits. Strix adds pooled backbone features. Both heads score glass break, scream and fire. Other hazards use the backbone’s AudioSet classes. Fire contributes to false-alarm counts and is excluded from aggregate recall.
 
@@ -4440,7 +4612,7 @@ Each cell gives near recall, mid recall and the number of false alarms. Fire is 
 | dog_bark | 46.9% / 3.7% / 0 | 80.2% / 42.0% / 0 | 46.9% / 3.7% / 0 | 80.2% / 42.0% / 0 |
 
 The home comparison covers one installation and a short background test. CochlScene has been used in earlier model comparisons and its hospital-like subset contains proxy scenes. Device latency and quantized accuracy require separate measurements.
-`,O=`# Window length and one-shot / N-shots at an unseen site (MN04 fp32)
+`,j=`# Window length and one-shot / N-shots at an unseen site (MN04 fp32)
 
 Window length and one-shot / N-shots at an UNSEEN site (no calibration at the site): generic thresholds tuned on
 TUT ASC 2016 dev (full band), scored on ASC eval (other recording locations). Same bands and bonus as
@@ -4490,7 +4662,7 @@ Cells: recall per loudness band, and false alarms per hour on ASC eval backgroun
 | fire (bonus) | 10% / 2 | 2% / 0 | 6% / 0 | 5% / 1 |
 | fireworks | 80% / 0 | 86% / 1 | 86% / 2 | 80% / 0 |
 | dog_bark | 81% / 0 | 81% / 0 | 54% / 0 | 65% / 0 |
-`,k=`# Branch A after the DC fix, per-hazard mixing levels (MN04 int8, neutral calibration)
+`,M=`# Branch A after the DC fix, per-hazard mixing levels (MN04 int8, neutral calibration)
 
 ## Summary (2026-11-27)
 - First results after the DC fix (render v3): every SINS number before this report described events 37-50 dB above
@@ -4592,7 +4764,7 @@ Cells: **system recall (far, near) / false alarms per hour on test (episodes)**.
 | fireworks | [2, 2] | 51% | 90% | 2.9 s | 2 | 6% | 75% | 0 |
 | dog_bark | [1, 1] | 78% | 98% | 1.6 s | 1 | 39% | 82% | 0 |
 
-`,A=`# AudioSet baseline: comparing window lengths (hop = half the window)
+`,N=`# AudioSet baseline: comparing window lengths (hop = half the window)
 
 Each cell: system recall (own detector) / false alarms per hour on test / median of the per-hazard median delays. Thresholds and N-shots rules are chosen on tune for each window length separately.
 
@@ -4670,4 +4842,4 @@ Each cell: system recall (own detector) / false alarms per hour on test / median
 | mn04-int8 | sins_8k | fixed | 1/h | 60.0% / 0.7 / 2.0 s | 69.3% / 0.7 / 1.9 s | 72.2% / 1.3 / 2.9 s | 59.8% / 1.3 / 3.7 s | 63.9% / 1.5 / 4.8 s |
 | mn04-int8 | sins_8k | fixed | 3/h | 68.4% / 3.4 / 2.0 s | 76.4% / 2.0 / 1.9 s | 77.5% / 2.7 / 2.8 s | 70.3% / 3.0 / 3.7 s | 66.9% / 2.5 / 4.8 s |
 | mn04-int8 | sins_8k | fixed | 6/h | 73.8% / 5.1 / 2.0 s | 82.2% / 3.9 / 1.8 s | 81.4% / 4.6 / 2.8 s | 74.3% / 4.5 / 3.7 s | 71.1% / 4.2 / 4.8 s |
-`;export{t as A,c as C,i as D,a as E,r as O,l as S,o as T,m as _,E as a,d as b,C as c,b as d,y as f,h as g,g as h,D as i,e as j,n as k,S as l,_ as m,k as n,T as o,v as p,O as r,w as s,A as t,x as u,p as v,s as w,u as x,f as y};
+`;export{i as A,d as C,s as D,c as E,n as M,t as N,o as O,e as P,f as S,l as T,_,k as a,m as b,E as c,C as d,S as f,v as g,y as h,A as i,r as j,a as k,T as l,b as m,M as n,O as o,x as p,j as r,D as s,N as t,w as u,g as v,u as w,p as x,h as y};
