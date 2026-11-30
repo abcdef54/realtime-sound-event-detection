@@ -1,5 +1,7 @@
 # Adult crying add-on (Strix 2 / Tyto 2, int8)
 
+The tables below the title are **v1** (no laughter negatives); the current files are **v2**, compared in the last section.
+
 A ninth hazard, adult crying, as a separate linear head on the int8 board features. The 8 frozen hazards keep their heads, rules and thresholds; crying gets its own share of the false-alarm budget (0.5/8 per hour), so the system budget becomes 0.5625 per hour (user decision 2026-11-30). Events: by-ear review of every FSD50K Crying_and_sobbing clip (`src/rsed/metadata/fsd50k_crying_review.csv`): 33 dev clips train, 18 eval clips test. Produced by `scripts/adult_cry_head.py` (stages mix, extract, train, calibrate, evaluate).
 
 ## Head and calibration
@@ -40,3 +42,23 @@ VTV fire-rescue news clip (10:13, YouTube rnPlQGqX6u8, not redistributed), the u
 |---|---:|---:|---:|---|
 | hospital | 0/7 | 0 | 0 | – |
 | home | 6/7 | 12 | 7 | 150, 431, 433, 438, 453 |
+
+## v1 → v2: laughter as hard negatives
+
+v2 (current files) adds 1,202 mixtures of 601 FSD50K dev laughter clips (Laughter / Giggle / Chuckle rated present-and-predominant, no crying or music) on CochlScene Train as negatives, after the by-ear review of the clips that set the v1 hospital-like threshold found laughter at the top (`src/rsed/metadata/cochlscene_cry_calibration_review.csv`). Test laughter: 86 FSD50K eval clips × 5 levels on CochlScene Test hospital-like. v1 files are in `v1/`. The v2 hold-out also contains laughter, so its AP is lower for every scorer (AudioSet reference included) and is not comparable with v1.
+
+| | Strix v1 | Strix v2 | Tyto v1 | Tyto v2 |
+|---|---:|---:|---:|---:|
+| Hold-out AP head / AudioSet ref | 0.584 / 0.411 | 0.480 / 0.356 | 0.507 / 0.411 | 0.418 / 0.356 |
+| Rule | 2-of-2 | 2-of-3 | 2-of-3 | 2-of-3 |
+| Hospital threshold, draw 2 | 0.9990 | 0.9974 | 0.9963 | 0.9935 |
+| Home threshold | 0.9922 | 0.9855 | 0.9687 | 0.9695 |
+| Home loud / mid recall | 52.8% / 11.1% | 41.7% / 5.6% | 66.7% / 13.9% | 55.6% / 8.3% |
+| Home crying FA; system FA 8 → 9 | 1; 5 → 6 | 2; 5 → 7 | 0; 8 → 8 | 0; 8 → 8 |
+| Hospital loud / mid recall | 38.9% / 11.1% | 38.9% / 13.9% | 44.4% / 11.1% | 41.7% / 5.6% |
+| Hospital crying FA; system FA 8 → 9 | 0; 5 → 5 | 0; 5 → 5 | 0; 7 → 7 | 0; 7 → 7 |
+| Fires on laughter (hospital) | 5.8% | 5.1% | 11.2% | 7.7% |
+| VTV hospital: segments / alerts elsewhere (Strix) | 0/7; 0 | 2/7; 0 | – | – |
+| VTV home: segments / alerts elsewhere (Strix) | 6/7; 5 | 6/7; 8 | – | – |
+
+With 18 test clips one clip is 5.6 recall points (2.8 at loud, 36 mixtures): the v1/v2 differences on the test sets are within 2-4 clips.

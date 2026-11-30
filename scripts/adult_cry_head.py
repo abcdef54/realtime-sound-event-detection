@@ -48,7 +48,14 @@ PARTS = {  # part -> (background source, split, CochlScene group, 8 kHz band lim
     "train": ("cochl", "tune", "all", False),
     "sins_test": ("sins", "test", None, True),
     "cochl_test": ("cochl", "test", "hospital_approx", False),
+    "laughter_train": ("cochl", "tune", "all", False),  # hard negatives (v2, 2026-11-30)
+    "laughter_test": ("cochl", "test", "hospital_approx", False),
 }
+# v2: laughter as hard negatives. The by-ear review of the clips that set the hospital-like threshold
+# (metadata/cochlscene_cry_calibration_review.csv) found laughter at the top, no adult crying.
+NEG = "laughter"
+NEG_LABELS = ("Laughter", "Giggle", "Chuckle_and_chortle")
+NEG_REPEATS = 2
 CRY_CLASSES = [22, 24, 25, 23]  # Crying, sobbing; Whimper; Wail, moan; Baby cry (FP32 reference)
 SR, WIN, HOP = 32000, 64000, 32000
 _W = {}
@@ -62,6 +69,8 @@ def mix() -> None:
     events, dropped = select_events(hazards=(by_key()[KEY],))
     print(f"{KEY} events: {sum(e.split == 'tune' for e in events)} tune, {sum(e.split == 'test' for e in events)} test; "
           f"dropped {dropped}")
+    negatives = laughter_events()
+    print(f"{NEG} events: {sum(e.split == 'tune' for e in negatives)} tune, {sum(e.split == 'test' for e in negatives)} test")
     OUT.mkdir(parents=True, exist_ok=True)
     for part, (source, split, group, _) in PARTS.items():
         try:
@@ -74,10 +83,54 @@ def mix() -> None:
             with np.load(ROOT / "cache/v6/hazards_mn04_sins_8k_test_mix_w2_h1.npz") as z:
                 used = {r["bg_key"] for r in json.loads(str(z["rows_json"]))}
             assert used <= {b.key for b in bgs}
-        rows = [r for r in build_mixtures(events, bgs, split, source, repeats_tune=REPEATS) if r.hazard]
+        rows = (negative_rows(negatives, bgs, split, source) if part.startswith(NEG) else
+                [r for r in build_mixtures(events, bgs, split, source, repeats_tune=REPEATS) if r.hazard])
         (OUT / f"{part}_rows.json").write_text(json.dumps([asdict(r) for r in rows]) + "\n")
         print(f"{part}: {len(rows)} mixtures over {len({r.event_clip for r in rows})} clips, "
               f"{len(bgs)} backgrounds")
+
+
+def laughter_events() -> list:
+    """FSD50K clips whose laughter label is rated present-and-predominant by every rater (hazard_data rule),
+    without crying, music, or a clip of the crying review. dev -> tune, eval -> test."""
+    import csv
+
+    from rsed.hazard_data import HazardEvent
+    root = ROOT / "data/fsd50k"
+    vocab = {r[1]: r[2] for r in csv.reader(open(root / "FSD50K.ground_truth/vocabulary.csv")) if r}
+    pp = json.load(open(root / "FSD50K.metadata/pp_pnp_ratings_FSD50K.json"))
+    reviewed = {r["fname"] for r in _review()}
+    out = []
+    for split, our in (("dev", "tune"), ("eval", "test")):
+        for r in csv.DictReader(open(root / f"FSD50K.ground_truth/{split}.csv")):
+            labels = set(r["labels"].split(","))
+            if labels & {"Crying_and_sobbing", "Music", "Musical_instrument"} or r["fname"] in reviewed:
+                continue
+            votes = pp.get(r["fname"], {})
+            hit = [l for l in NEG_LABELS if l in labels and votes.get(vocab[l]) and all(v == 1.0 for v in votes[vocab[l]])]
+            if hit:
+                out.append(HazardEvent(NEG, "fsd50k", our, f"{split}/{r['fname']}", f"FSD50K.{split}_audio/{r['fname']}.wav",
+                                       freesound_id=r["fname"], origin="+".join(hit)))
+    return out
+
+
+def negative_rows(events, backgrounds, split: str, source: str) -> list:
+    """hazard_mix.build_mixtures for the laughter events (not a hazard): the crying levels, NEG_REPEATS per tune
+    event at a random level, every level for test; random choices hashed from the row as there."""
+    from rsed.hazard_mix import MixRow, _offset, _rng
+    from rsed.hazards import by_key
+    levels = by_key()[KEY].ebrs
+    rows = []
+    for e in (e for e in events if e.split == split):
+        reps = [(k, float(lv)) for k, lv in enumerate(levels)] if split == "test" else [
+            (k, float(_rng(source, split, NEG, e.source, e.clip_id, k, "ebr").choice(levels))) for k in range(NEG_REPEATS)]
+        for k, ebr in reps:
+            rng = _rng(source, split, NEG, e.source, e.clip_id, k)
+            bg = backgrounds[int(rng.integers(len(backgrounds)))]
+            rows.append(MixRow(f"{source}/{split}/{NEG}/{e.source}/{e.clip_id}/{k}", split, source, "", bg.key, bg.path,
+                               _offset(bg, rng), bg.scene, NEG, e.source, e.clip_id, e.ref, e.start, e.end,
+                               float(rng.random()), ebr))
+    return rows
 
 
 # -------------------------------------------------------------------------------------------- extract
@@ -98,9 +151,13 @@ def _work(task):
 
     from rsed.context.windows import tile_starts
     from rsed.hazard_mix import MixRow, band_limit, render
+    from dataclasses import replace
     row, eight_k = task
     try:
-        y, on, off = render(MixRow(**row), _W["events"])
+        r = MixRow(**row)
+        if r.hazard == NEG:  # not a hazard: rendered like the crying events (continuous, 8 s cap)
+            r = replace(r, hazard=KEY)
+        y, on, off = render(r, _W["events"])
         if eight_k:
             y = band_limit(y)
     except Exception as e:  # noqa: BLE001
@@ -184,6 +241,14 @@ def training_set(name: str) -> dict:
     unseen = [ev_held[use_c] | (y_c[use_c] == 0)]  # hold-out windows that are not a training clip's crying
     ys = [y_c[use_c]]
     fp32_ref = [w["audioset_fp32"][use_c]]
+    # laughter hard negatives (v2)
+    rows_n, w_n = load_part("laughter_train")
+    xs.append(deq(w_n[name]))
+    ys.append(np.zeros(len(w_n["row"]), np.uint8))
+    vals.append(np.array([held(user_of(MixRow(**r))) or held(r["event_clip"]) for r in rows_n])[w_n["row"]])
+    unseen.append(np.ones(len(w_n["row"]), bool))
+    fp32_ref.append(w_n["audioset_fp32"])
+    srcs.append(f"laughter_train ({len(w_n['row'])} windows of {len(rows_n)} mixtures)")
     for part in E.TRAIN:
         hw = E.manifest(part)
         win, blocks, direct = E.int8_features(name, part)
@@ -456,6 +521,7 @@ def evaluate_stage() -> None:
             hours = float(stream_hours(bg).sum())
             ebr = np.array([r.ebr for r in mix.rows])
             okeys = np.array([r.hazard for r in other.rows])
+            lau = mixtures(name, head, "laughter_test") if e["scenes"] else None
             runs = []
             for (t, u), thr8 in e["draws"]:
                 det = cry_detected(mix, rule, t, u)
@@ -470,6 +536,8 @@ def evaluate_stage() -> None:
                              "crying_false_alarms": int(episode_starts(f_cry, bg.row).sum()),
                              "system_false_alarms_8": n8, "system_false_alarms_9": n9, "hours": hours,
                              "crying_fires_on": {k: float(cross[okeys == k].mean()) for k in sorted(set(okeys) - {""})}})
+                if lau is not None:
+                    runs[-1]["crying_fires_on"][NEG] = float(cry_detected(lau, rule, t, u).mean())
             med = lambda f: float(np.median([f(r) for r in runs]))  # noqa: E731
             out = {"draws": runs, "median": {
                 "recall": {b: med(lambda r: r["recall"][b]) for b in BANDS},
