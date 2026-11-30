@@ -1,6 +1,6 @@
 """Collect every number of the 2026-11-30 mentor report from the committed result files into one JSON.
 
-    python3 scripts/report_2026_11_30_data.py
+    PYTHONPATH=src .venv/bin/python scripts/report_2026_11_30_data.py
 
 No number in the report page is typed by hand: they come from this file
 (research/model_timeline/web-reports/2026-11-30/data.json), from timeline-data.js (model history) and from
@@ -132,6 +132,24 @@ def main() -> None:
     d["site_transfer_gen1"] = [{"calibration": r[0], "test": r[1], "loud": r[2], "mid": r[3], "zero_db": r[4],
                                 "false_alarms": r[5], "fa_per_hour": r[6]} for r in rows[1:]]
     src["site_transfer_gen1"] = "research/benchmark_results/labelled_hazards/strix_site_transfer.md (MN04 Strix base, FP32)"
+
+    # parameter counts of the backbones and of what the deployed models keep (needs torch + checkpoints)
+    from rsed.hazard_head import LinearHead
+    from rsed.models import EfficientATExtractor
+    d["params"] = {}
+    for name, model in (("Tyto 2", "mn02"), ("Strix 2", "mn04")):
+        net = EfficientATExtractor.from_pretrained(model, device="cpu").net
+        spec = frozen["models"][name]
+        fc2 = net.classifier[5]
+        heads = [k for k, x in spec["hazards"].items() if x["source"] == "head"]
+        head_in = LinearHead.load(ROOT / "src/rsed/metadata/hazard_models" / spec["head_file"]).weight.shape[0]
+        total = sum(p.numel() for p in net.parameters())
+        fc2_n = sum(p.numel() for p in fc2.parameters())
+        kept = (fc2.in_features + 1) * len(spec["direct_audioset_classes"])
+        d["params"][model] = {"total": total, "audioset_head": fc2_n, "audioset_head_kept": kept,
+                              "direct_classes": len(spec["direct_audioset_classes"]), "heads": len(heads),
+                              "heads_params": (head_in + 1) * len(heads), "deployed": total - fc2_n + kept + (head_in + 1) * len(heads)}
+    src["params"] = "EfficientAT checkpoints (rsed.models) + gen2_int8_site24h.json"
 
     d["sources"] = src
     OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -2623,6 +2623,26 @@
    "fa_per_hour": "1.06"
   }
  ],
+ "params": {
+  "mn02": {
+   "total": 324695,
+   "audioset_head": 135439,
+   "audioset_head_kept": 4626,
+   "direct_classes": 18,
+   "heads": 5,
+   "heads_params": 575,
+   "deployed": 194457
+  },
+  "mn04": {
+   "total": 983599,
+   "audioset_head": 270351,
+   "audioset_head_kept": 9747,
+   "direct_classes": 19,
+   "heads": 5,
+   "heads_params": 1060,
+   "deployed": 724055
+  }
+ },
  "sources": {
   "latency": "research/benchmark_results/esp32s3_latency/dcache64.json, dcache32.json",
   "export_w2s": "results/tflite_w2s_neutral/report.json (python -m rsed.export, neutral calibration)",
@@ -2632,6 +2652,7 @@
   "gen2_heads": "research/benchmark_results/labelled_hazards/gen2_heads_int8.json, gen2_heads/*.json",
   "frozen": "src/rsed/metadata/hazard_models/gen2_int8_site24h.json",
   "hospital": "research/benchmark_results/labelled_hazards/gen2_hospital_cochlscene.json",
-  "site_transfer_gen1": "research/benchmark_results/labelled_hazards/strix_site_transfer.md (MN04 Strix base, FP32)"
+  "site_transfer_gen1": "research/benchmark_results/labelled_hazards/strix_site_transfer.md (MN04 Strix base, FP32)",
+  "params": "EfficientAT checkpoints (rsed.models) + gen2_int8_site24h.json"
  }
 }

@@ -27,9 +27,9 @@ export function Figure({ n, title, children, caption, table }) {
   );
 }
 
-export function Table({ head, rows, highlight }) {
+export function Table({ head, rows, highlight, text }) {
   return (
-    <div className="scroll" tabIndex={0}>
+    <div className={"scroll" + (text ? " wr-text-table" : "")} tabIndex={0}>
       <table>
         <thead><tr>{head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
         <tbody>{rows.map((r, i) => (
