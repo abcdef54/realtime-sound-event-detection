@@ -360,23 +360,31 @@ def main() -> None:
     for s in real:
         data[f"real_life/{s}"] = load(f"real_life/{s}")
     variants = [(d, c, True) for d in DIRECTIONS for c in CONTEXTS] + [("D3", c, False) for c in CONTEXTS]
-    variants = [v for v in variants if not a.variants or f"{v[0]}-{v[1]}{'' if v[2] else '-no4'}" in a.variants]
+    variants += [("baseline", "Strix 2.1", None), ("baseline", "Strix 2.1 + baby head", None)]
+    name_of = lambda v: f"{v[0]}-{v[1]}{'' if v[2] in (True, None) else '-no4'}"  # noqa: E731
+    order = [name_of(v) for v in variants]
+    variants = [v for v in variants if not a.variants or name_of(v) in a.variants]
     out_dir = OUT / "smoke" if SMOKE else OUT
-    out_dir.mkdir(parents=True, exist_ok=True)
-    results = json.loads((out_dir / "results.json").read_text()) if (out_dir / "results.json").exists() else {}
-    for v in variants + [("baseline", "Strix 2.1", None), ("baseline", "Strix 2.1 + baby head", None)]:
-        name = f"{v[0]}-{v[1]}{'' if v[2] in (True, None) else '-no4'}"
-        if name in results:
+    (out_dir / "variants").mkdir(parents=True, exist_ok=True)
+    # one file per variant (several processes can run disjoint --variants); results.json = all of them
+    for v in variants:
+        name = name_of(v)
+        f = out_dir / "variants" / f"{name.replace(' ', '_').replace('+', 'plus')}.json"
+        if f.exists():
             print(f"{name}: done", flush=True)
             continue
         t0 = time.time()
         print(f"== {name}", flush=True)
         res = evaluate_variant(v, data, real)
         res["seconds"] = round(time.time() - t0)
-        results[name] = res
-        (out_dir / "results.json").write_text(json.dumps(results, indent=1, default=float) + "\n")
+        f.write_text(json.dumps({name: res}, indent=1, default=float) + "\n")
         summary(name, res)
-    if not SMOKE:
+    results = {}
+    for f in (out_dir / "variants").glob("*.json"):
+        results.update(json.loads(f.read_text()))
+    results = {k: results[k] for k in order if k in results}
+    (out_dir / "results.json").write_text(json.dumps(results, indent=1, default=float) + "\n")
+    if not SMOKE and len(results) == len(order):
         write_report(results)
 
 
@@ -599,6 +607,26 @@ def write_report(results):
     for n in names:
         r = results[n]
         L.append(f"| {n} | " + " | ".join(f"{r['home']['per_hazard'][k][0]:.0%} / {r['hospital']['per_hazard'][k][0]:.0%}" for k in EIGHT) + " |")
+    L += ["", "Selection numbers (no test data): hold-out average precision of the head outputs (CochlScene user / "
+          "event-clip hold-out, head refitted without it), held-out loud+mid recall of the chosen rule at the "
+          "calibration-draw thresholds (median of the five draws, held-out head), and CochlScene Val hospital-like false "
+          "alarms (9 hazards). AP mean 7 = the 7 hazards every variant trains, on the variant's own hold-out windows (D1-D3 "
+          "add their crying mixtures' hold-out as extra negatives), so it compares contexts within a direction, not "
+          "directions; the held-out recall uses the same mixtures, thresholds and calibration windows in every variant "
+          "and compares everything. Where a variant has no head for baby cry "
+          "(AudioSet output 23) or adult crying (the frozen Strix 2.1 crying head, which was trained on every crying "
+          "clip, so its held-out recall is optimistic) the AP column is empty. Baselines use their frozen rules, so they "
+          "have no held-out numbers.", "",
+          "| Variant | AP mean 7 | AP baby cry | AP adult crying | Held-out recall mean 9 | baby cry | adult crying | Val FA (h) |",
+          "|---|---|---|---|---|---|---|---|"]
+    for n in names:
+        r = results[n]
+        apv, rc = r.get("ap_val", {}), r.get("rule_choice_recall", {})
+        f = lambda d, k: f"{d[k]:.3f}" if k in d else ""  # noqa: E731
+        L.append(f"| {n} | {np.mean([apv[k] for k in K7]):.3f} | {f(apv, 'baby_cry')} | {f(apv, 'adult_cry')} | "
+                 if apv else f"| {n} |  |  |  | ")
+        L[-1] += (f"{np.mean([rc[k] for k in ALL9]):.3f} | {f(rc, 'baby_cry')} | {f(rc, 'adult_cry')} | "
+                  if rc else " |  |  | ") + f"{r['val_fa9']:.0f} ({r['val_hours']:.1f}) |"
     (OUT / "README.md").write_text("\n".join(L) + "\n")
 
 

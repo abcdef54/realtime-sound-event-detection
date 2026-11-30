@@ -43,6 +43,7 @@ MANIFEST_PARTS = {  # part -> scenes kept (None = all)
     "cochl_full_val_stream_w2_h1": HOSPITAL,
 }
 CRY_PARTS = ["train", "sins_test", "cochl_test", "laughter_train", "laughter_test", "baby_train"]
+PCM_CHUNK = 32
 _W = {}
 
 
@@ -136,19 +137,25 @@ def tasks_of(part: str):
     pcm = ROOT / f"results/real_life/{slug}/pcm.npy"
     n = len(np.load(pcm, mmap_mode="r"))
     starts = tile_starts(n, WIN, HOP)
-    return [("pcm", str(pcm), starts, False)], np.arange(len(starts)), ""
+    # a long recording as one task once pushed a worker over its memory guard (10 min clip: 1.5 GB of mel
+    # intermediates); chunks of PCM_CHUNK windows keep every task as small as a CochlScene clip
+    tasks = [("pcm", str(pcm), starts[i:i + PCM_CHUNK], False) for i in range(0, len(starts), PCM_CHUNK)]
+    return tasks, np.arange(len(starts)), ""
 
 
 def run(part: str, workers: int, limit: int | None = None):
     import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor
     tasks, windows, sha = tasks_of(part)
     if limit:
         tasks = tasks[:limit]
     n = sum(len(t[2]) for t in tasks)
     strix, cry4 = np.zeros((n, 211), np.int8), np.zeros((n, 4), np.int8)
     pos, t0, done = 0, time.time(), 0
-    with mp.get_context("spawn").Pool(workers, initializer=_init) as pool:
-        for i, (res, err) in enumerate(pool.imap(_work, tasks, chunksize=8)):
+    # ProcessPoolExecutor, not Pool: a worker that dies (e.g. its memory guard) raises BrokenProcessPool here
+    # instead of leaving the parent waiting forever
+    with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), initializer=_init) as pool:
+        for i, (res, err) in enumerate(pool.map(_work, tasks, chunksize=8)):
             assert not err, (part, i, err)
             a, b = res
             strix[pos:pos + len(a)], cry4[pos:pos + len(a)] = a, b
