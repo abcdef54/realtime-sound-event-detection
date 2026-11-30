@@ -1,0 +1,598 @@
+{
+ "slug": "Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV",
+ "title": "Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV",
+ "youtube": "https://www.youtube.com/watch?v=rnPlQGqX6u8",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx2w85vfv3es",
+   "start": 0,
+   "end": 32,
+   "hazard": "siren",
+   "note": "còi xe cứu hỏa và chuông báo động đều được, app không cho chọn nhiều nhãn"
+  },
+  {
+   "id": "mx2w97ahkr9b",
+   "start": 37.5,
+   "end": 46,
+   "hazard": "siren",
+   "note": "còi xe cứu hỏa và chuông báo động đều được, app không cho chọn nhiều nhãn"
+  },
+  {
+   "id": "mx2w9vtfdlpo",
+   "start": 46,
+   "end": 59.8,
+   "hazard": "other",
+   "note": "lửa"
+  },
+  {
+   "id": "mx2wb8v0dhch",
+   "start": 57.5,
+   "end": 61.2,
+   "hazard": "siren",
+   "note": "còi xe cứu hỏa"
+  },
+  {
+   "id": "mx2wfxme5eu9",
+   "start": 61.5,
+   "end": 71.9,
+   "hazard": "alarm",
+   "note": "còi cứu hỏa, chuông báo động"
+  },
+  {
+   "id": "mx2wh24ipelx",
+   "start": 118.7,
+   "end": 122.3,
+   "hazard": "alarm",
+   "note": "còi cứu hỏa, chuông báo động"
+  },
+  {
+   "id": "mx2wiu2kx7iq",
+   "start": 122.8,
+   "end": 135,
+   "hazard": "alarm",
+   "note": "còi xe cứu hỏa, chuông báo động"
+  },
+  {
+   "id": "mx2wk5rf97iu",
+   "start": 145.5,
+   "end": 148,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx2wlknp4hy2",
+   "start": 205,
+   "end": 225.4,
+   "hazard": "alarm",
+   "note": "còi xe cứu hỏa, chuông báo động"
+  },
+  {
+   "id": "mx2wpnrn4x53",
+   "start": 320.8,
+   "end": 331,
+   "hazard": "other",
+   "note": "tiếng người lớn (phụ nữ) khócm tiếng kêu cứu"
+  },
+  {
+   "id": "mx2wr824selx",
+   "start": 334.1,
+   "end": 339.1,
+   "hazard": "other",
+   "note": "tiếng người lớn (phụ nữ) khócm tiếng kêu cứu"
+  },
+  {
+   "id": "mx2wrp9axmeg",
+   "start": 342.5,
+   "end": 345,
+   "hazard": "other",
+   "note": "tiếng người lớn (phụ nữ) khócm tiếng kêu cứu"
+  },
+  {
+   "id": "mx2wsj8ne6wd",
+   "start": 350.3,
+   "end": 362.7,
+   "hazard": "other",
+   "note": "tiếng người lớn (phụ nữ) khócm tiếng kêu cứu"
+  },
+  {
+   "id": "mx2wvkr4j90s",
+   "start": 367.9,
+   "end": 396.8,
+   "hazard": "other",
+   "note": "Tiếng người lớn khóc (phụ nữ)"
+  },
+  {
+   "id": "mx2x1ly87rk3",
+   "start": 520.4,
+   "end": 522.8,
+   "hazard": "other",
+   "note": "tiếng người lớn (phụ nữ) khóc"
+  },
+  {
+   "id": "mx2x26z3v6ml",
+   "start": 533.6,
+   "end": 540.3,
+   "hazard": "other",
+   "note": "tiếng người lớn (phụ nữ) khóc"
+  }
+ ],
+ "verdicts": {
+  "hospital@38.00": {
+   "verdict": "ok",
+   "time": 38,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ],
+   "note": ""
+  },
+  "hospital@26.00": {
+   "verdict": "ok",
+   "time": 26,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "hospital@23.00": {
+   "verdict": "ok",
+   "time": 23,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "hospital@6.00": {
+   "verdict": "ok",
+   "time": 6,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "hospital@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "hospital@40.00": {
+   "verdict": "ok",
+   "time": 40,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ]
+  },
+  "hospital@62.00": {
+   "verdict": "ok",
+   "time": 62,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "hospital@64.00": {
+   "verdict": "ok",
+   "time": 64,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ]
+  },
+  "hospital@121.00": {
+   "verdict": "ok",
+   "time": 121,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ]
+  },
+  "hospital@135.00": {
+   "verdict": "ok",
+   "time": 135,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "hospital@206.00": {
+   "verdict": "ok",
+   "time": 206,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "hospital@353.00": {
+   "verdict": "unsure",
+   "time": 353,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ],
+   "note": "Thực ra là tiếng khóc (phụ nữ) nhưng do trong quá trình huấn luyện không có âm thanh này nên dận diện là tiếng hét vẫn tốt"
+  },
+  "hospital@364.00": {
+   "verdict": "bad",
+   "time": 364,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ],
+   "note": "nhầm lẫn tiếng hét (Tiếng khóc) là tiếng cho sủa"
+  },
+  "hospital@418.00": {
+   "verdict": "bad",
+   "time": 418,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ],
+   "note": "Do nhạc nền kết thúc độ ngột làm như kiểu giống như tiếng nổ, phần này có thể cho bỏ qua do ở ngoài đời thực không có tình huống như thế này"
+  },
+  "hospital@384.00": {
+   "verdict": "bad",
+   "time": 384,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ],
+   "note": "Nhầm lẫn tiếng người khóc là tiếng chó sủa, nhưng do trong quá trình huấn luyện không có tiếng khóc"
+  },
+  "home@2.00": {
+   "verdict": "ok",
+   "time": 2,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "home@7.00": {
+   "verdict": "ok",
+   "time": 7,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "home@38.00": {
+   "verdict": "ok",
+   "time": 38,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@26.00": {
+   "verdict": "ok",
+   "time": 26,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ]
+  },
+  "home@119.00": {
+   "verdict": "ok",
+   "time": 119,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@62.00": {
+   "verdict": "ok",
+   "time": 62,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@94.00": {
+   "verdict": "bad",
+   "time": 94,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "Âm thanh nền"
+  },
+  "home@125.00": {
+   "verdict": "ok",
+   "time": 125,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@206.00": {
+   "verdict": "ok",
+   "time": 206,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@188.00": {
+   "verdict": "bad",
+   "time": 188,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "Âm thanh nền"
+  },
+  "home@246.00": {
+   "verdict": "bad",
+   "time": 246,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "Âm thanh nền, tiếng người nói"
+  },
+  "home@255.00": {
+   "verdict": "bad",
+   "time": 255,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "Âm thanh nền, tiếng người nói"
+  },
+  "home@272.00": {
+   "verdict": "bad",
+   "time": 272,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "Âm thanh nền, tiếng người nói"
+  },
+  "home@290.00": {
+   "verdict": "bad",
+   "time": 290,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "Âm thanh nền, tiếng người nói"
+  },
+  "home@265.00": {
+   "verdict": "bad",
+   "time": 265,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "Âm thanh nền, tiếng người nói"
+  },
+  "home@352.00": {
+   "verdict": "unsure",
+   "time": 352,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@364.00": {
+   "verdict": "bad",
+   "time": 364,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@324.00": {
+   "verdict": "bad",
+   "time": 324,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@384.00": {
+   "verdict": "unsure",
+   "time": 384,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "dog_bark"
+   ]
+  },
+  "home@418.00": {
+   "verdict": "bad",
+   "time": 418,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ],
+   "note": "Do nhạc nền kết thúc độ ngột làm như kiểu giống như tiếng nổ, phần này có thể cho bỏ qua do ở ngoài đời thực không có tình huống như thế này"
+  },
+  "home@440.00": {
+   "verdict": "bad",
+   "time": 440,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@457.00": {
+   "verdict": "bad",
+   "time": 457,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@487.00": {
+   "verdict": "bad",
+   "time": 487,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@538.00": {
+   "verdict": "bad",
+   "time": 538,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@525.00": {
+   "verdict": "bad",
+   "time": 525,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@508.00": {
+   "verdict": "bad",
+   "time": 508,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@503.00": {
+   "verdict": "bad",
+   "time": 503,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@491.00": {
+   "verdict": "bad",
+   "time": 491,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@563.00": {
+   "verdict": "unsure",
+   "time": 563,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  },
+  "2": {
+   "done": true,
+   "note": ""
+  },
+  "3": {
+   "done": true,
+   "note": ""
+  },
+  "4": {
+   "done": true,
+   "note": ""
+  },
+  "5": {
+   "done": true,
+   "note": ""
+  },
+  "6": {
+   "done": true,
+   "note": ""
+  },
+  "7": {
+   "done": true,
+   "note": ""
+  },
+  "8": {
+   "done": true,
+   "note": ""
+  },
+  "9": {
+   "done": true,
+   "note": ""
+  },
+  "10": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-11-30T07:10:42.570Z"
+}
