@@ -114,3 +114,14 @@ Crying negatives cut scream-on-crying, not dog-bark-on-crying. With the home thr
 | Hospital-like (CochlScene Test, 6.61 h) | 72.3% / 44.7% | 44% / 19% | 50% | 7 → 7 (5, 6, 8, 13, 7) | 3/69 |
 
 VTV, hospital-like thresholds (draw 2): 15 alerts — sirens / alarms 0:03–3:26, crying at 5:38, 5:54, 6:24 and 8:58 (4 of the 7 crying segments, all labelled crying, no dog bark or scream on crying), the 6:58 explosion (music ending) and the 0:38 siren that the user judged background. With the home thresholds: 33 alerts, crying in 5/7 segments, scream also on 3 crying alerts, glass break alerts in 1:35–8:11.
+
+## AudioSet crying / moaning outputs as extra head inputs (FP32 stand-in)
+
+`scripts/adult_cry_audioset_inputs.py`, numbers in `audioset_inputs.json`. The Strix 2.1 crying head (3 s context, same data) trained with and without the FP32 MN04 logits of Crying, sobbing (22), Whimper (24), Wail, moan (25) and Groan (38) as 4 extra inputs, which the deployed int8 feature model does not output yet; each variant gets its own rule and thresholds. The first row reproduces the frozen Strix 2.1 crying head.
+
+| Head inputs | Hold-out AP | Rule | Quiet loud / mid | Crowded loud / mid | FA quiet / crowded | VTV hospital / home (segments, + alerts elsewhere) |
+|---|---:|---|---:|---:|---:|---|
+| int8 features (Strix 2.1) | 0.508 | 2-of-2 | 61% / 25% | 44% / 19% | 2 / 0 | 2/7 +0 / 4/7 +5 |
+| + 4 AudioSet logits (FP32) | 0.518 | 2-of-2 | 67% / 39% | 47% / 17% | 2 / 0 | 3/7 +2 / 6/7 +8 |
+
+The gain is mostly quiet mid-level crying (+14 points, 5 of 36 mixtures); crowded results are within one or two clips. An int8 output for these classes would need a re-export of the feature model with a separate output tensor (the 19 existing outputs kept bit-exact) and a re-extraction of every training, calibration and test window.
