@@ -131,6 +131,13 @@ def main() -> None:
     rows = md_table(BR / "labelled_hazards/strix_site_transfer.md", "## Published configurations")
     d["site_transfer_gen1"] = [{"calibration": r[0], "test": r[1], "loud": r[2], "mid": r[3], "zero_db": r[4],
                                 "false_alarms": r[5], "fa_per_hour": r[6]} for r in rows[1:]]
+    hc = BR / "labelled_hazards/strix_hospital_calibration_fp32.md"
+    d["hospital_calibration_gen1"] = {
+        "generic": [dict(zip(["backbone", "loud", "mid", "zero_db", "false_alarms", "fa_per_hour"], r))
+                    for r in md_table(hc, "## Generic thresholds before site calibration")[1:]],
+        "median": [dict(zip(["backbone", "hours", "loud", "mid", "zero_db", "false_alarms", "fa_per_hour"], r))
+                   for r in md_table(hc, "## Median across five draws")[1:]]}
+    src["hospital_calibration_gen1"] = "research/benchmark_results/labelled_hazards/strix_hospital_calibration_fp32.md (Strix base, FP32)"
     src["site_transfer_gen1"] = "research/benchmark_results/labelled_hazards/strix_site_transfer.md (MN04 Strix base, FP32)"
 
     # parameter counts of the backbones and of what the deployed models keep (needs torch + checkpoints)

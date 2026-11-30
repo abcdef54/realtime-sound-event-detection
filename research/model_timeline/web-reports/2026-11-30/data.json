@@ -2623,6 +2623,64 @@
    "fa_per_hour": "1.06"
   }
  ],
+ "hospital_calibration_gen1": {
+  "generic": [
+   {
+    "backbone": "MN02",
+    "loud": "82.9%",
+    "mid": "46.7%",
+    "zero_db": "14.1%",
+    "false_alarms": "59",
+    "fa_per_hour": "8.93"
+   },
+   {
+    "backbone": "MN04",
+    "loud": "82.4%",
+    "mid": "60.8%",
+    "zero_db": "20.6%",
+    "false_alarms": "35",
+    "fa_per_hour": "5.30"
+   }
+  ],
+  "median": [
+   {
+    "backbone": "MN02",
+    "hours": "24",
+    "loud": "47.1%",
+    "mid": "15.5%",
+    "zero_db": "5.5%",
+    "false_alarms": "5 (3–6)",
+    "fa_per_hour": "0.76"
+   },
+   {
+    "backbone": "MN02",
+    "hours": "48",
+    "loud": "48.4%",
+    "mid": "16.2%",
+    "zero_db": "5.5%",
+    "false_alarms": "4 (4–5)",
+    "fa_per_hour": "0.61"
+   },
+   {
+    "backbone": "MN04",
+    "hours": "24",
+    "loud": "69.2%",
+    "mid": "35.4%",
+    "zero_db": "10.8%",
+    "false_alarms": "7 (5–8)",
+    "fa_per_hour": "1.06"
+   },
+   {
+    "backbone": "MN04",
+    "hours": "48",
+    "loud": "66.9%",
+    "mid": "34.2%",
+    "zero_db": "10.0%",
+    "false_alarms": "5 (5–8)",
+    "fa_per_hour": "0.76"
+   }
+  ]
+ },
  "params": {
   "mn02": {
    "total": 324695,
@@ -2652,6 +2710,7 @@
   "gen2_heads": "research/benchmark_results/labelled_hazards/gen2_heads_int8.json, gen2_heads/*.json",
   "frozen": "src/rsed/metadata/hazard_models/gen2_int8_site24h.json",
   "hospital": "research/benchmark_results/labelled_hazards/gen2_hospital_cochlscene.json",
+  "hospital_calibration_gen1": "research/benchmark_results/labelled_hazards/strix_hospital_calibration_fp32.md (Strix base, FP32)",
   "site_transfer_gen1": "research/benchmark_results/labelled_hazards/strix_site_transfer.md (MN04 Strix base, FP32)",
   "params": "EfficientAT checkpoints (rsed.models) + gen2_int8_site24h.json"
  }

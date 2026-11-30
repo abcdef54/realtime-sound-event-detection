@@ -76,3 +76,5 @@
 .wr-example-meta { font-size: .83rem; color: #525d55; }
 .wr-differs { font-size: .83rem; background: #fff7e8; border-left: 3px solid #f2a600; padding: .3rem .6rem; margin: .3rem 0 .5rem; }
 .wr-text-table th, .wr-text-table td { white-space: normal !important; text-align: left !important; vertical-align: top; }
+.wr-badge-undecided { background: #fff3cc; color: #7a5a00; }
+.wr-badge-undecided::before { content: "? "; }

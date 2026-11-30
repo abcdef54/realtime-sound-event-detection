@@ -21,8 +21,9 @@ const NAMES = {
 const QUIET = "Bệnh viện yên tĩnh (SINS)", CROWD = "Bệnh viện đông người (CochlScene)";
 // Notes from listening to the examples (the user, 2026-11-30).
 const NOTES = {
-  "15-home-false_alarm-background": "Âm nền ở đây là một đoạn nhạc. Đúng lúc mô hình cảnh báo, bài nhạc có tiếng còi xe cảnh sát thật: mô hình nghe đúng tiếng còi, chỉ là còi phát ra từ loa chứ không phải nguy hiểm thật.",
+  "15-home-false_alarm-background": "Âm nền ở đây là một đoạn nhạc. Đúng lúc mô hình cảnh báo, bài nhạc có tiếng còi xe cảnh sát thật: mô hình nghe đúng tiếng còi, nhưng còi phát ra từ loa. Chưa quyết định đây là kết quả tốt hay xấu, vì chưa thống nhất có muốn hệ thống cảnh báo trong trường hợp này hay không.",
 };
+const OUTCOME = { "15-home-false_alarm-background": "undecided" };  // the user's call, 2026-11-30
 const ORDER = ["explosion", "glass_break", "scream", "alarm", "baby_cry", "siren", "fireworks", "dog_bark"];
 
 const vi = s => String(s).replace(".", ",");  // Markdown numbers use a decimal point
@@ -69,7 +70,7 @@ function Examples({ group }) {
   if (!exampleDoc) return <p className="wr-note">Các ví dụ nghe thử đang được tạo.</p>;
   const list = exampleDoc.examples.filter(e => e.group === group && e.board);
   if (!list.length) return <p className="wr-note">Các ví dụ của nhóm này chưa được chạy trên ESP32.</p>;
-  const kindLabel = { hit: "Phát hiện đúng", miss: "Bỏ sót", false_alarm: "Báo giả", quiet: "Không cảnh báo" };
+  const kindLabel = { hit: "Phát hiện đúng", miss: "Bỏ sót", false_alarm: "Báo giả", quiet: "Không cảnh báo", undecided: "Chưa quyết định" };
   const rules = D.frozen["Strix 2"].rules;
   // What the board did: the right hazard fires in a window overlapping the event (plus the n-1 windows its
   // k-of-n rule may need to confirm, as in hazard_eval.event_hits); background: any alert is a false alarm.
@@ -84,8 +85,9 @@ function Examples({ group }) {
   return list.map((ex, i) => {
     const level = ex.level_db == null ? "" : ` · mức ${ex.level_db > 0 ? "+" : ""}${num(ex.level_db, 0)} dB`;
     const title = ex.hazard ? `${NAMES[ex.hazard] ?? ex.hazard}${level}` : (ex.kind === "quiet" ? "chỉ có âm nền" : "âm nền không có sự kiện");
-    const outcome = boardOutcome(ex);
-    const pcDiffers = outcome !== ex.kind;
+    const measured = boardOutcome(ex);
+    const outcome = OUTCOME[ex.id] ?? measured;
+    const pcDiffers = measured !== ex.kind;
     return (
       <article key={ex.id} className="wr-example-card" id={ex.id}>
         <header>
@@ -135,6 +137,9 @@ export default function Report() {
   const ham = D.hospital;
   const hospHours = D.hospital_test_hours;
   const transfer = D.site_transfer_gen1;
+  const hc = D.hospital_calibration_gen1;
+  const ENV = { home: "Yên tĩnh (SINS)", hospital: "Đông người (CochlScene)" };
+  const SHORT = { home: "Yên tĩnh", hospital: "Đông người" };
   const cvp = D.c_vs_python;
   const board = D.board;
   const g2key = "strix | int8, heads: glass break, scream";
@@ -155,8 +160,8 @@ export default function Report() {
         <nav className="wr-toc" aria-label="Mục lục">
           {[["tom-tat", "Tóm tắt"], ["bai-toan", "1. Bài toán và cách quyết định"], ["du-lieu", "2. Dữ liệu"],
             ["backbone", "3. Backbone EfficientAT"], ["phat-trien", "4. Quá trình phát triển"], ["esp32", "5. Triển khai trên ESP32-S3"],
-            ["int8", "6. INT8"], ["ket-qua", "7. Kết quả"], ["nghe-thu", "8. Nghe thử"], ["bat-thuong", "9. Nhánh bất thường"],
-            ["tiep-theo", "10. Hạn chế, bước tiếp theo"], ["tham-khao", "Tài liệu tham khảo"]].map(([id, t]) =>
+            ["int8", "6. INT8"], ["hieu-chuan", "7. Hiệu chuẩn tại nơi lắp đặt"], ["ket-qua", "8. Kết quả"],
+            ["nghe-thu", "9. Nghe thử"], ["bat-thuong", "10. Nhánh bất thường"], ["tham-khao", "Tài liệu tham khảo"]].map(([id, t]) =>
             <a key={id} href={`#reports/2026-11-30#${id}`} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }}>{t}</a>)}
         </nav>
       </header>
@@ -203,7 +208,7 @@ export default function Report() {
           3 trong 4 (phải kéo dài vài giây).</p>
         <p><strong>Luật tích lũy</strong> bắt các trường hợp điểm cao nhưng chưa đủ số cửa sổ: khi luật chính bỏ lỡ hai cửa sổ liên
           tiếp, hệ thống cộng điểm của ba cửa sổ gần nhất với trọng số 1; 0,7; 0,49 (cửa sổ mới nhất nặng nhất) và báo động nếu
-          tổng vượt một ngưỡng riêng. Mọi ngưỡng đều được chọn khi hiệu chuẩn (mục 2).</p>
+          tổng vượt một ngưỡng riêng. Mọi ngưỡng đều được chọn khi hiệu chuẩn tại nơi lắp đặt (mục 7).</p>
         <Table text head={["Loại nguy hiểm", "Strix 2 tính điểm bằng", "Luật xác nhận"]}
           rows={ORDER.map(k => [NAMES[k], heads2.includes(k) ? "head tuyến tính" : "điểm AudioSet", `${rules[k][0]} trong ${rules[k][1]} cửa sổ`])} />
 
@@ -347,10 +352,58 @@ export default function Report() {
         </Figure>
       </Section>
 
-      <Section n={7} id="ket-qua" title="Kết quả của các mô hình đời 2">
+      <Section n={7} id="hieu-chuan" title="Hiệu chuẩn tại nơi lắp đặt (24 và 48 giờ)">
+        <p>Mỗi nơi lắp đặt có âm nền riêng: phòng bệnh yên tĩnh khác hẳn sảnh đông người. Vì vậy ngưỡng cảnh báo không cố định mà được
+          chọn tại chỗ: thiết bị nghe <strong>24 giờ âm nền</strong> của nơi lắp đặt (không có âm thanh nguy hiểm), rồi đặt ngưỡng của từng
+          loại thấp nhất có thể sao cho số báo giả trong 24 giờ đó không vượt giới hạn 0,5 lần/giờ cho mỗi luật. Mục này tổng hợp các thí
+          nghiệm đã làm để trả lời ba câu hỏi.</p>
+
+        <h3>7.1. Có cần hiệu chuẩn không?</h3>
+        <p>Với ngưỡng chung (chọn trên dữ liệu khác, chưa nghe nơi lắp đặt), mô hình bắt được nhiều sự kiện nhưng báo giả rất nhiều. Sau 24
+          giờ hiệu chuẩn, báo giả giảm mạnh, đổi lại tỉ lệ phát hiện giảm một phần.</p>
+        <Table head={["MN04 (đời 1)", "Ngưỡng", "Lớn", "Vừa", "Báo giả/giờ"]} rows={[
+          ["Yên tĩnh (SINS)", "chung, chưa hiệu chuẩn", strixRow("site24", "Baseline · n-shots · 0h")[2], strixRow("site24", "Baseline · n-shots · 0h")[3], num(strixRow("site24", "Baseline · n-shots · 0h")[4] / SINS_TEST_HOURS, 2)],
+          ["Yên tĩnh (SINS)", "hiệu chuẩn 24 giờ tại chỗ", strixRow("site24", "Baseline · n-shots · 24h")[2], strixRow("site24", "Baseline · n-shots · 24h")[3], num(strixRow("site24", "Baseline · n-shots · 24h")[4] / SINS_TEST_HOURS, 2)],
+          ["Đông người (CochlScene)", "chung, chưa hiệu chuẩn", vi(hc.generic[1].loud), vi(hc.generic[1].mid), vi(hc.generic[1].fa_per_hour)],
+          ["Đông người (CochlScene)", "hiệu chuẩn 24 giờ tại chỗ", vi(hc.median[2].loud), vi(hc.median[2].mid), vi(hc.median[2].fa_per_hour)],
+        ]} />
+
+        <h3>7.2. Hiệu chuẩn ở nơi này rồi dùng ở nơi khác được không? (so sánh chéo)</h3>
+        <p>Cùng một mô hình (MN04, đời 1), ngưỡng được hiệu chuẩn ở một môi trường rồi đem dùng ở cả hai môi trường.</p>
+        <Figure n={9} title="Báo giả mỗi giờ khi hiệu chuẩn ở một nơi và dùng ở nơi khác · MN04 đời 1"
+          caption="Hiệu chuẩn ở môi trường yên tĩnh rồi dùng ở môi trường đông người: báo giả tăng khoảng 40 lần. Hiệu chuẩn ở môi trường đông người rồi dùng ở nơi yên tĩnh: báo giả thấp nhưng tỉ lệ phát hiện giảm mạnh (bảng dưới). Kết luận: luôn hiệu chuẩn tại đúng môi trường sẽ lắp đặt."
+          table={{ head: ["Hiệu chuẩn tại", "Dùng tại", "Lớn", "Vừa", "0 dB", "Báo giả", "Báo giả/giờ"],
+            rows: transfer.map(r => [ENV[r.calibration], ENV[r.test], vi(r.loud), vi(r.mid), vi(r.zero_db), r.false_alarms, vi(r.fa_per_hour)]) }}>
+          <HBars rows={transfer.map(r => ({ label: `${SHORT[r.calibration]} → ${SHORT[r.test]}`, values: [parseFloat(r.fa_per_hour)] }))}
+            series={[{ name: "Báo giả/giờ", color: C.s2 }]} max={7} format={x => `${num(x, 2)}/giờ`} />
+        </Figure>
+        <Table text head={["Hiệu chuẩn tại", "Dùng tại", "Lớn", "Vừa", "Báo giả/giờ"]}
+          rows={transfer.map(r => [ENV[r.calibration], ENV[r.test], vi(r.loud), vi(r.mid), vi(r.fa_per_hour)])}
+          highlight={r => r[0] === r[1]} />
+        <p>Mô hình hiện tại (Strix 2 INT8) cho cùng kết luận (Hình 10).</p>
+        <Figure n={10} title="Strix 2 INT8 ở môi trường đông người: dùng ngưỡng của SINS hay hiệu chuẩn tại chỗ"
+          caption={`Báo giả mỗi giờ ở môi trường đông người: dùng ngưỡng hiệu chuẩn ở SINS so với ngưỡng hiệu chuẩn bằng 24 giờ âm nền đông người. Một trong năm lần hiệu chuẩn cho ${h2.fa_max} báo giả, cho thấy việc chọn âm nền hiệu chuẩn rất quan trọng.`}
+          table={{ head: ["Mô hình", "Ngưỡng của SINS", "Ngưỡng hiệu chuẩn tại chỗ (trung vị, khoảng)"], rows: ["Strix 2", "Tyto 2"].map(m => [m, num(ham[`${m} int8, SINS home thresholds`].fa_per_hour, 2), `${num(ham[`${m} int8`].fa_per_hour, 2)} (${ham[`${m} int8`].fa_min}–${ham[`${m} int8`].fa_max} lần)`]) }}>
+          <HBars rows={["Strix 2", "Tyto 2"].map(m => ({ label: m, values: [ham[`${m} int8, SINS home thresholds`].fa_per_hour, ham[`${m} int8`].fa_per_hour] }))}
+            series={[{ name: "Ngưỡng của SINS (yên tĩnh)", color: C.s2 }, { name: "Hiệu chuẩn tại môi trường đông người", color: C.s1 }]}
+            max={20} format={x => `${num(x, 2)}/giờ`} />
+        </Figure>
+
+        <h3>7.3. 24 giờ hay 48 giờ?</h3>
+        <p>Thêm một ngày âm nền để hiệu chuẩn không cải thiện ổn định: ở môi trường đông người, 48 giờ giảm báo giả một chút nhưng cũng giảm
+          tỉ lệ phát hiện của MN04; ở SINS, 48 giờ làm báo giả của MN02 tăng. Vì vậy dự án dùng <strong>24 giờ</strong>.</p>
+        <Table head={["Môi trường", "Backbone", "Hiệu chuẩn", "Lớn", "Vừa", "Báo giả/giờ"]} rows={[
+          ...st("calibration").rows.map(r => ["Yên tĩnh (SINS)", r[0] === 4 ? "MN04" : "MN02", r[1].includes("48") ? "48 giờ" : "24 giờ", r[2], r[3], num(r[4] / SINS_TEST_HOURS, 2)]),
+          ...hc.median.map(r => ["Đông người (CochlScene, trung vị 5 lần)", r.backbone, `${r.hours} giờ`, vi(r.loud), vi(r.mid), vi(r.fa_per_hour)]),
+        ]} />
+        <p className="wr-note">Các thí nghiệm 7.1–7.3 dùng mô hình đời 1 (FP32, 9 loại); số liệu từ các báo cáo strix_site_transfer,
+          strix_hospital_calibration_fp32 và bảng thời gian của Research Journal.</p>
+      </Section>
+
+      <Section n={8} id="ket-qua" title="Kết quả của các mô hình đời 2">
         <p>Bốn mô hình đã đóng băng ngày 29/11/2026, đều ở INT8 và chạy được trên ESP32. Mỗi môi trường dùng ngưỡng hiệu chuẩn bằng 24
           giờ âm nền của chính môi trường đó; ở môi trường đông người, kết quả là trung vị của 5 lần chọn dữ liệu hiệu chuẩn.</p>
-        <Table head={["Mô hình", "Đông người · Lớn", "Đông người · Vừa", "Đông người · báo giả/giờ", "Yên tĩnh · Lớn", "Yên tĩnh · Vừa", "Yên tĩnh · báo giả/giờ"]}
+        <Table text head={["Mô hình", "Đông người · Lớn", "Đông người · Vừa", "Đông người · báo giả/giờ", "Yên tĩnh · Lớn", "Yên tĩnh · Vừa", "Yên tĩnh · báo giả/giờ"]}
           rows={["Strix 2", "Strix 2 All", "Tyto 2", "Tyto 2 All"].map(m => [m,
             pct(ham[`${m} int8`].loud), pct(ham[`${m} int8`].mid), num(ham[`${m} int8`].fa_per_hour, 2),
             pct(D.frozen[m].sins.recall_loud_mid_0db[0]), pct(D.frozen[m].sins.recall_loud_mid_0db[1]), num(D.frozen[m].sins.fa_per_hour, 2)])}
@@ -358,16 +411,9 @@ export default function Report() {
         <p>Ở môi trường đông người, Strix 2 FP32 đạt {pct(ham["Strix 2 FP32 reference"].loud)} / {pct(ham["Strix 2 FP32 reference"].mid)};
           bản INT8 đạt {pct(h2.loud)} / {pct(h2.mid)}, tức INT8 chỉ mất khoảng 1–3 điểm. Đời 1 (FP32, 9 loại) trên cùng dữ liệu đạt
           {` ${vi(transfer[3].loud)}`} / {vi(transfer[3].mid)} với {vi(transfer[3].fa_per_hour)} báo giả/giờ (tham khảo, cách đo hơi khác).</p>
-        <Figure n={9} title="Không hiệu chuẩn tại chỗ thì báo giả tăng vọt"
-          caption={`Báo giả mỗi giờ ở môi trường đông người: dùng ngưỡng hiệu chuẩn ở SINS so với ngưỡng hiệu chuẩn bằng 24 giờ âm nền đông người. Một trong năm lần hiệu chuẩn cho ${h2.fa_max} báo giả, cho thấy việc chọn âm nền hiệu chuẩn rất quan trọng.`}
-          table={{ head: ["Mô hình", "Ngưỡng của SINS", "Ngưỡng hiệu chuẩn tại chỗ (trung vị, khoảng)"], rows: ["Strix 2", "Tyto 2"].map(m => [m, num(ham[`${m} int8, SINS home thresholds`].fa_per_hour, 2), `${num(ham[`${m} int8`].fa_per_hour, 2)} (${ham[`${m} int8`].fa_min}–${ham[`${m} int8`].fa_max} lần)`]) }}>
-          <HBars rows={["Strix 2", "Tyto 2"].map(m => ({ label: m, values: [ham[`${m} int8, SINS home thresholds`].fa_per_hour, ham[`${m} int8`].fa_per_hour] }))}
-            series={[{ name: "Ngưỡng của SINS (yên tĩnh)", color: C.s2 }, { name: "Hiệu chuẩn tại môi trường đông người", color: C.s1 }]}
-            max={20} format={x => `${num(x, 2)}/giờ`} />
-        </Figure>
       </Section>
 
-      <Section n={8} id="nghe-thu" title="Nghe thử: âm thanh và quyết định của ESP32">
+      <Section n={9} id="nghe-thu" title="Nghe thử: âm thanh và quyết định của ESP32">
         <p>Mỗi ví dụ dưới đây đã được gửi qua USB vào ESP32 theo từng giây, đúng như micro sẽ làm; điểm số và quyết định là của chính
           bo mạch. Các ví dụ được chọn tự động bằng một quy tắc cố định: mỗi loại một sự kiện ở gần được phát hiện rõ ràng, vài sự kiện
           mức Vừa, hai lần bỏ sót, các lần báo giả thật trên âm nền và một đoạn không có cảnh báo.</p>
@@ -378,28 +424,16 @@ export default function Report() {
           <li>Phổ âm (trên) là đầu vào của mô hình; khung cam đánh dấu sự kiện, vạch dọc chạy theo vị trí đang phát. Biểu đồ (dưới) là
             điểm của loại nguy hiểm liên quan ở cuối mỗi cửa sổ 2 giây.</li>
         </ul>
-        <h3>8.1. Môi trường yên tĩnh (SINS)</h3>
+        <h3>9.1. Môi trường yên tĩnh (SINS)</h3>
         <Examples group="home" />
-        <h3>8.2. Môi trường đông người (CochlScene)</h3>
+        <h3>9.2. Môi trường đông người (CochlScene)</h3>
         <Examples group="hospital" />
       </Section>
 
-      <Section n={9} id="bat-thuong" title="Nhánh phát hiện âm thanh bất thường">
+      <Section n={10} id="bat-thuong" title="Nhánh phát hiện âm thanh bất thường không có nhãn / chưa từng thấy">
         <p>Song song với nhánh nhận diện nguy hiểm có nhãn, dự án dự kiến một nhánh thứ hai: phát hiện âm thanh <em>khác thường so với
           âm nền bình thường</em> của nơi lắp đặt, kể cả khi chưa có nhãn, bằng một head nhỏ dùng chung backbone MN04. Nhánh này mới ở
           giai đoạn chuẩn bị, chưa có kết quả.</p>
-      </Section>
-
-      <Section n={10} id="tiep-theo" title="Hạn chế và bước tiếp theo">
-        <ul className="wr-points">
-          <li><strong>Dữ liệu kiểm tra ở môi trường đông người còn ít</strong> cho tiếng nổ, chuông báo động và trẻ khóc; CochlScene gồm
-            nhiều nơi khác nhau, chưa phải một bệnh viện cụ thể.</li>
-          <li><strong>Trẻ khóc chưa có dữ liệu huấn luyện</strong>; cần bổ sung.</li>
-          <li><strong>Chưa có micro:</strong> bước tiếp theo về phần cứng là gắn module micro và thử với âm thanh thật.</li>
-          <li><strong>Âm thanh từ loa</strong> (TV, nhạc có tiếng còi) vẫn gây báo giả, như ví dụ 16; có thể cần thêm thông tin ngữ cảnh.</li>
-          <li><strong>Cải thiện mô hình:</strong> huấn luyện có lượng tử hóa (QAT) để giảm sai lệch INT8; thử backbone MN05.</li>
-          <li><strong>Thu âm tại một bệnh viện thật</strong> để hiệu chuẩn và kiểm tra là bước quan trọng nhất trước khi triển khai.</li>
-        </ul>
       </Section>
 
       <section className="wr-section" id="tham-khao">
