@@ -62,3 +62,18 @@ v2 (current files) adds 1,202 mixtures of 601 FSD50K dev laughter clips (Laughte
 | VTV home: segments / alerts elsewhere (Strix) | 6/7; 5 | 6/7; 8 | – | – |
 
 With 18 test clips one clip is 5.6 recall points (2.8 at loud, 36 mixtures): the v1/v2 differences on the test sets are within 2-4 clips.
+
+## Quiet gate (frozen quiet thresholds, crying only while the surroundings are quiet)
+
+User decision 2026-11-30: an adult who cries and needs help is mostly alone somewhere quiet. The crying head keeps its SINS 24 h thresholds (never re-tuned on site) and alerts only while a gate says the surroundings are quiet. Gate a: 20th percentile of the 0.5 s frame levels over the last 10 s (dBFS). Gate b: a linear crowd head on the same int8 features (quiet = TUT ASC 2016 home/office/library, crowded = CochlScene Train hospital-like + TUT ASC cafe/restaurant), mean probability over the last 10 windows. Both gates are open on 95 % of the 24 h SINS calibration windows. History is limited to the clip (10 s CochlScene clips and mixtures), so a long crying bout can close its own gate. Produced by `scripts/adult_cry_gate.py`; numbers in `gate.json`.
+
+| Model | Gate | Crowded windows with gate open | Crowded crying FA (6.61 h) | Quiet recall loud / mid | Crowded recall loud / mid |
+|---|---|---:|---:|---:|---:|
+| Strix | none (quiet thresholds everywhere) | 100% | 5 (0.76/h) | 42% / 6% | 56% / 31% |
+| Strix | a: noise floor | 27% | 0 (0.00/h) | 39% / 3% | 19% / 6% |
+| Strix | b: crowd head | 12% | 0 (0.00/h) | 33% / 3% | 17% / 3% |
+| Tyto | none (quiet thresholds everywhere) | 100% | 18 (2.72/h) | 56% / 8% | 67% / 33% |
+| Tyto | a: noise floor | 27% | 5 (0.76/h) | 47% / 3% | 25% / 6% |
+| Tyto | b: crowd head | 6% | 8 (1.21/h) | 36% / 6% | 6% / 0% |
+
+Thresholds: gate a -40.4 dBFS; gate b 0.982 (Strix), 0.838 (Tyto). Crowd head hold-out: 100% / 99% (Strix quiet / crowded correct). Gate a depends on the absolute level, i.e. on the microphone gain: SINS and CochlScene were recorded with different devices, so on a real device its threshold would be set from the site's own quiet hours.
