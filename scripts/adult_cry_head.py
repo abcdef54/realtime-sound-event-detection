@@ -247,15 +247,124 @@ def train() -> None:
     (HEADS / "training_report.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
+# ------------------------------------------------------------------------------------------ calibrate
+SCENES = ("Cafe", "CrowdedIndoor", "Elevator", "Restaurant")  # = gen2_hospital_report.SCENES
+BUDGET = 0.5 / 8  # its own share, as each of the 8 frozen hazards (option a, 2026-11-30)
+HOSPITAL_DRAW = 2  # the draw the hospital-like Strix 2 board build uses (report_2026_11_30_examples)
+
+
+def background(name: str, head, part: str, scenes=None):
+    """HazardWindows of a background part with logits = the head's crying logit (column 0)."""
+    from dataclasses import replace
+
+    import hazard_heads_int8_experiment as E
+    from rsed.hazard_mix import HazardWindows
+    hw = E.manifest(part)
+    full = HazardWindows(None, hw.row, hw.start_s, np.full(len(hw.rows), np.nan), np.full(len(hw.rows), np.nan),
+                         hw.rows, hw.meta)
+    sub = "_hospital" if scenes else ""
+    with np.load(E.FEAT / f"feat_{part}{sub}.npz") as z:
+        win, raw = z["windows"], z[name]
+    keep_rows = np.array([r.scene in scenes for r in hw.rows]) if scenes else np.ones(len(hw.rows), bool)
+    assert np.array_equal(win, np.flatnonzero(keep_rows[hw.row]))
+    m = E.meta(name)
+    _, scale, zp = E.columns(m)
+    z = head.logits((raw.astype(np.float32) - zp) * scale)
+    out = replace(full, logits=np.zeros((len(hw.row), 1), np.float32)).select_rows(keep_rows)
+    return replace(out, logits=z.astype(np.float32))
+
+
+def calibrate_one(hw, rule, budget=BUDGET) -> tuple[float, float]:
+    """(primary, fallback) thresholds of a k-of-n rule + accumulation fallback under the budget (Generation 2)."""
+    from rsed.hazard_eval import choose_threshold_rule, kofn, stream_hours
+    from strix_fallback import calibrate, fallback_score
+    s = hw.probs([0])
+    hours = float(stream_hours(hw).sum())
+    t = choose_threshold_rule(s, hw.row, hours, budget, tuple(rule))
+    p = kofn(s >= t, hw.row, tuple(rule))
+    return float(t), float(calibrate(np.zeros_like(p), fallback_score(s, hw.row, p), hw.row, hours, budget))
+
+
+def hospital_draws(hw) -> list:
+    """The 5 seeded 24 h draws of gen2_hospital_report (6 h of each hospital-like scene of CochlScene Train)."""
+    scene = np.array([r.scene for r in hw.rows])
+    draws = []
+    for seed in range(5):
+        rng = np.random.default_rng(seed)
+        rows = np.concatenate([rng.permutation(np.flatnonzero(scene == s))[:24 * 90] for s in SCENES])
+        keep = np.zeros(len(hw.rows), bool)
+        keep[rows] = True
+        draws.append(hw.select_rows(keep))
+    return draws
+
+
+def calibrate_stage() -> None:
+    from dataclasses import replace
+
+    from embedding_head_experiment import held, user_of
+    from rsed.hazard_eval import event_hits, rules
+    from rsed.hazard_head import LinearHead, train_linear_head
+    from rsed.hazard_mix import HazardWindows, MixRow
+    from rsed.hazards import by_key
+    rep = json.loads((HEADS / "training_report.json").read_text())
+    out = {}
+    for name in ("strix", "tyto"):
+        head = LinearHead.load(HEADS / f"{name}_int8.npz")
+        hosp = hospital_draws(background(name, head, "cochl_full_tune_stream_w2_h1", SCENES))
+        home = background(name, head, "sins_8k_tune_stream_w2_h1_first24h")
+        # rule: best mean recall over the hospital draws on the held-out crying mixtures, with a head fitted on the
+        # training part only (Generation 1 n-shots rule: a longer rule must beat the shorter one by > 0.005)
+        d = training_set(name)
+        held_head, _ = train_linear_head(d["x"][~d["val"]], d["y"][~d["val"]], [KEY],
+                                         weight_decays=(rep[name]["weight_decay"],), feature="blocks+selected_logits")
+        bg_h = background(name, held_head, "cochl_full_tune_stream_w2_h1", SCENES)
+        hosp_h = hospital_draws(bg_h)
+        rows, w = load_part("train")
+        hold = np.array([held(user_of(MixRow(**r))) or held(r["event_clip"]) for r in rows])
+        m = E_meta(name)
+        mix = HazardWindows(None, w["row"], w["start_s"], w["onset"], w["offset"], [MixRow(**r) for r in rows],
+                            {"window_seconds": WIN / SR, "hop_seconds": HOP / SR})
+        mix = replace(mix, logits=held_head.logits(m(w[name]))).select_rows(hold)
+        cand = rules(by_key()[KEY].kind, HOP / SR)
+        table, best = {}, None
+        for r in cand:
+            rec = []
+            for h in hosp_h:
+                t, _ = calibrate_one(h, r)
+                det, _ = event_hits(mix.probs([0]), t, mix, r)
+                rec.append(float(det.mean()))
+            table[f"{r[0]}-of-{r[1]}"] = float(np.mean(rec))
+            if best is None or np.mean(rec) > best[1] + 0.005:
+                best = (r, float(np.mean(rec)))
+        rule = list(best[0])
+        res = {"rule": rule, "rule_selection_recall": table, "rule_selection_mixtures": int(len(mix.rows)),
+               "budget_per_hour": BUDGET, "home_sins_24h": calibrate_one(home, rule),
+               "hospital_draws": [calibrate_one(h, rule) for h in hosp]}
+        res["hospital_board_draw"] = HOSPITAL_DRAW
+        out[name] = res
+        print(f"{name}: rule {rule[0]}-of-{rule[1]} (hold-out recall by rule: "
+              + ", ".join(f"{k} {v:.1%}" for k, v in table.items()) + f"; {len(mix.rows)} mixtures)", flush=True)
+        print(f"    home (SINS 24 h): primary {res['home_sins_24h'][0]:.4f}, fallback {res['home_sins_24h'][1]:.3f}", flush=True)
+        print("    hospital draws: " + "; ".join(f"{t:.4f} / {u:.3f}" for t, u in res["hospital_draws"]), flush=True)
+    (HEADS / "calibration.json").write_text(json.dumps(out, indent=2) + "\n")
+
+
+def E_meta(name: str):
+    """Dequantiser of the stored int8 features of `name`."""
+    import hazard_heads_int8_experiment as E
+    _, scale, zp = E.columns(E.meta(name))
+    return lambda raw: (raw.astype(np.float32) - zp) * scale
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["mix", "extract", "train"])
+    ap.add_argument("stage", choices=["mix", "extract", "train", "calibrate"])
     ap.add_argument("--parts", nargs="+", default=list(PARTS), choices=list(PARTS))
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     import os
     os.chdir(ROOT)
-    {"mix": mix, "extract": lambda: extract(a.parts, a.workers), "train": train}[a.stage]()
+    {"mix": mix, "extract": lambda: extract(a.parts, a.workers), "train": train, "calibrate": calibrate_stage}[a.stage]()
 
 
 if __name__ == "__main__":
