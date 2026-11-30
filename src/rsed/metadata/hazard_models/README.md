@@ -11,6 +11,20 @@ Use **Strix base** for the original detector and **Strix 1** for the variant tha
 The Strix 1 benchmark reports two calibration settings. The improved MN02 result of **60.2% near recall, 20.3% mid recall and 3 false alarms in 13.58 hours** uses a separate allowance for the fallback. The joint calibration rate in that setting was 0.67 false alarms/hour. [Strix base and Strix 1 results](../../../../research/benchmark_results/labelled_hazards/strix_sins_fallback.md).
 The [Strix base snapshot](strix_base_fp32_site24h.json) and [Strix 1 snapshot](strix_1_fp32_site24h.json) contain both backbone configurations and their SINS example thresholds. The head files are stored alongside them.
 
+## Strix 2.1 (int8, PC only), frozen 2026-11-30
+
+[`strix21_int8_site24h.json`](strix21_int8_site24h.json): **Strix 2 + adult crying** (9 hazards), not on the ESP32 yet (user decision 2026-11-30).
+- the Strix 2 int8 head retrained with the adult crying mixtures as negatives (`strix21_heads_int8.npz`); same feature model, head choices, rules and fallback as Strix 2; thresholds recalibrated
+- adult crying: linear head on `[x_t, mean(x_{t-1}, x_t)]` of the same int8 features, i.e. 3 s of audio (`strix21_adult_cry_context3s_int8.npz`), rule 2-of-2, its own budget share (0.0625/h; system 0.5625/h). Events: the by-ear review of every FSD50K Crying_and_sobbing clip (33 train, 18 test); laughter as hard negatives
+- arbitration: a dog bark window is reported as adult crying when the crying score there is ≥ 0.9
+
+| | 8 hazards loud / mid | adult crying loud / mid | false alarms, 8 → 9 hazards |
+|---|---|---|---|
+| SINS home test (13.6 h) | 76.6 % / 37.5 % | 61 % / 25 % | 3 → 5 |
+| hospital-like CochlScene Test (6.6 h, median of 5 draws) | 72.3 % / 44.7 % | 44 % / 19 % | 7 → 7 |
+
+Stored thresholds: SINS home; `hospital_like_draw2_thresholds` = CochlScene Train draw 2 for reference. Adult crying is data-limited (33 training clips). Reproduce: `scripts/adult_cry_head.py`, `scripts/adult_cry_context.py`, `scripts/strix21_crying_negatives.py`, `scripts/strix21_cry3s_system.py`, then `scripts/freeze_strix21.py`. Report: [adult_cry/README.md](../../../../research/benchmark_results/labelled_hazards/adult_cry/README.md).
+
 ## Generation 2 (int8, ESP32-S3), frozen 2026-11-29
 
 [`gen2_int8_site24h.json`](gen2_int8_site24h.json) holds four int8 detectors for the ESP32-S3. The board runs the int8 feature model (`exports/features/<tyto|strix>_w2s_int8.tflite`: pooled block features + the detectors' AudioSet logits). Linear heads, trained on those int8 features (`gen2_<tyto|strix>_heads_int8.npz`), run in float on the device. Fire is disabled, leaving 8 hazards. Baby cry has no training events, so it always uses its AudioSet output. Rules and fallback are those of Strix 1 / Tyto 1. Thresholds are recalibrated on the first 24 h at the site; the stored thresholds are the SINS home example.

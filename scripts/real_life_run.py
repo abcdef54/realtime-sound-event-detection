@@ -33,10 +33,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "rsed_c/host"))
 sys.path.insert(0, str(ROOT / "rsed_c/tests"))
 OUT = ROOT / "results/real_life"
-FROZEN = ROOT / "src/rsed/metadata/hazard_models/gen2_int8_site24h.json"
+FROZEN_FILES = {"Strix 2": ROOT / "src/rsed/metadata/hazard_models/gen2_int8_site24h.json",
+                "Strix 2.1": ROOT / "src/rsed/metadata/hazard_models/strix21_int8_site24h.json"}
 EXAMPLES = ROOT / "research/model_timeline/web-reports/2026-11-30/examples.json"
 VIDS = ROOT / "research/real_vids.txt"
-MODEL = "Strix 2"
+MODEL = "Strix 2.1"  # --model; Strix 2.1 = Strix 2 + adult crying (frozen 2026-11-30, PC only)
 SR, WIN, HOP = 32000, 64000, 32000
 
 
@@ -52,10 +53,21 @@ def youtube(stem: str) -> str | None:
     return None
 
 
+def spec_of(base: bool = False) -> dict:
+    """The frozen model; base=True keeps only the hazards scored by check_detector.python_reference."""
+    spec = json.loads(FROZEN_FILES[MODEL].read_text())["models"][MODEL]
+    if base:
+        spec = {**spec, "hazards": {k: h for k, h in spec["hazards"].items() if h["source"] in ("head", "audioset")}}
+    return spec
+
+
 def threshold_sets() -> dict:
     """{set: {hazard: [primary, fallback]}}: home = frozen SINS 24 h, hospital = CochlScene 24 h draw 2."""
+    spec = spec_of()
+    if "hospital_like_draw2_thresholds" in spec:
+        return {"home": {k: [h["primary_threshold"], h["fallback_threshold"]] for k, h in spec["hazards"].items()},
+                "hospital": {k: list(v) for k, v in spec["hospital_like_draw2_thresholds"].items()}}
     th = json.loads(EXAMPLES.read_text())["thresholds"]
-    spec = json.loads(FROZEN.read_text())["models"][MODEL]
     assert all(th["home"][k] == [h["primary_threshold"], h["fallback_threshold"]] for k, h in spec["hazards"].items())
     return th
 
@@ -113,8 +125,20 @@ def decide(scores: np.ndarray, keys: list[str], rules: dict, thr: dict) -> dict:
     return {"fired": fired, "onset": episode_starts(fired.any(1), row)}
 
 
+def frozen_crying(raw: np.ndarray, spec: dict) -> np.ndarray:
+    """Strix 2.1 adult crying score per window: the context head on [x_t, mean(x_{t-1}, x_t)] of one stream."""
+    import hazard_heads_int8_experiment as E
+    from adult_cry_context import with_context
+    from rsed.hazard_head import LinearHead
+    _, scale, zp = E.columns(E.meta("strix"))
+    x = (raw.astype(np.float32) - zp) * scale
+    head = LinearHead.load(FROZEN_FILES[MODEL].parent / spec["context_head_file"])
+    z = head.logits(with_context(x, np.zeros(len(x), np.int64), spec["hazards"]["adult_cry"]["context_windows"]))[:, 0]
+    return 1 / (1 + np.exp(-z))
+
+
 def add_crying(scores: np.ndarray, raw: np.ndarray, rules: dict, sets: dict) -> tuple[np.ndarray, list[str]]:
-    """Append the adult crying add-on (scripts/adult_cry_head.py: Strix int8 head, its rule, its home threshold and
+    """Strix 2 only: append the adult crying add-on (scripts/adult_cry_head.py: Strix int8 head, its rule, its home threshold and
     the hospital-like draw used by the board build) when it has been trained and calibrated."""
     cry = ROOT / "research/benchmark_results/labelled_hazards/adult_cry"
     if not (cry / "calibration.json").exists():
@@ -132,11 +156,14 @@ def add_crying(scores: np.ndarray, raw: np.ndarray, rules: dict, sets: dict) -> 
 
 def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np.ndarray | None = None) -> None:
     from rsed.context.windows import tile_starts
-    spec = json.loads(FROZEN.read_text())["models"][MODEL]
-    keys = list(spec["hazards"])
+    spec = spec_of()
+    keys = list(spec_of(base=True)["hazards"])
     sets = threshold_sets()
     rules = {k: h["rule"] for k, h in spec["hazards"].items()}
-    if raw is not None:
+    if "adult_cry" in spec["hazards"]:  # Strix 2.1: part of the frozen model
+        scores = np.column_stack([scores, frozen_crying(raw, spec)])
+        keys.append("adult_cry")
+    elif raw is not None:
         scores, added = add_crying(scores, raw, rules, sets)
         keys += added
         if added:
@@ -150,6 +177,12 @@ def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np
            "scores": [[round(float(v), 6) for v in r] for r in scores], "decisions": {}, **extra}
     for name, thr in sets.items():
         d = decide(scores, keys, rules, thr)
+        arb = spec.get("arbitration")
+        if arb:  # e.g. dog bark windows reported as adult crying when the crying score is >= theta
+            i, j = keys.index(arb["rename"]), keys.index(arb["to"])
+            moved = d["fired"][:, i] & (scores[:, j] >= arb["theta"])
+            d["fired"][moved, i] = False
+            d["fired"][moved, j] = True
         doc["decisions"][name] = {"fired": d["fired"].astype(int).tolist(), "onset": d["onset"].astype(int).tolist()}
         print(f"  {name:8s}: {int(d['onset'].sum())} alert onsets, {int(d['fired'].any(1).sum())} windows firing; "
               + ", ".join(f"{k} {int(d['fired'][:, i].sum())}" for i, k in enumerate(keys) if d["fired"][:, i].any()))
@@ -166,9 +199,9 @@ def pc(slug: str, limit: int | None) -> None:
     from rsed.context.windows import tile_starts
     from rsed.hazard_head import LinearHead
     from rsed.models.frontend import LogMelFrontend
-    spec = json.loads(FROZEN.read_text())["models"][MODEL]
+    spec = spec_of(base=True)
     feat = json.loads((ROOT / spec["feature_model_metadata"]).read_text())
-    head = LinearHead.load(FROZEN.parent / spec["head_file"])
+    head = LinearHead.load(FROZEN_FILES[MODEL].parent / spec["head_file"])
     keys = list(spec["hazards"])
     it = runtime.Interpreter.from_bytes((ROOT / spec["feature_model"]).read_bytes(), arena_size=4 << 20)
     q_in = feat["int8"]["input"]
@@ -202,7 +235,7 @@ def pc(slug: str, limit: int | None) -> None:
 # --------------------------------------------------------------------------------------------- board
 def board(slug: str, port: str) -> None:
     from replay import Detector
-    spec = json.loads(FROZEN.read_text())["models"][MODEL]
+    spec = json.loads(FROZEN_FILES["Strix 2"].read_text())["models"]["Strix 2"]  # the firmware runs Strix 2
     keys = list(spec["hazards"])
     pcm = np.load(OUT / slug / "pcm.npy")
     det = Detector(port)
@@ -218,7 +251,8 @@ def board(slug: str, port: str) -> None:
         if (a // HOP + 1) % 60 == 0:
             print(f"  {a / SR / 60:.0f} min of audio, {time.time() - t0:.0f} s", flush=True)
     scores = np.stack([r["score"] for r in got])
-    home = decide(scores, keys, {k: h["rule"] for k, h in spec["hazards"].items()}, threshold_sets()["home"])
+    home = decide(scores, keys, {k: h["rule"] for k, h in spec["hazards"].items()},
+                  {k: [h["primary_threshold"], h["fallback_threshold"]] for k, h in spec["hazards"].items()})
     b_fired = np.stack([r["fired"] for r in got])
     print(f"  board home decisions equal to this script's: {np.array_equal(home['fired'], b_fired)}")
     ms = [(r["mel_us"] + r["invoke_us"] + r["detector_us"]) / 1000 for r in got]
@@ -231,7 +265,17 @@ def board(slug: str, port: str) -> None:
         n = min(len(f_pc), len(f_b))
         extra["features_windows_not_bit_exact_vs_pc"] = int(np.count_nonzero(
             np.abs(f_b[:n].astype(int) - f_pc[:n].astype(int)).max(1)))
-    write_model(slug, "board", scores, extra, np.stack([r["features"] for r in got]))
+    feats = np.stack([r["features"] for r in got])
+    if MODEL != "Strix 2":  # the board's int8 features through this model's heads (on the PC)
+        from check_detector import python_reference
+        from rsed.hazard_head import LinearHead
+        sp = spec_of(base=True)
+        ref = python_reference(sp, json.loads((ROOT / sp["feature_model_metadata"]).read_text()),
+                               LinearHead.load(FROZEN_FILES[MODEL].parent / sp["head_file"]), feats,
+                               np.zeros(len(feats), np.int64))
+        scores = np.stack([ref[k][0] for k in sp["hazards"]], 1)
+        extra["heads_on"] = "the board's int8 features, heads and decisions on the PC"
+    write_model(slug, "board", scores, extra, feats)
 
 
 def main() -> None:
@@ -241,7 +285,9 @@ def main() -> None:
     ap.add_argument("--parts", type=int, default=10)
     ap.add_argument("--limit", type=int, help="pc: first N windows only (speed test)")
     ap.add_argument("--port", default="/dev/ttyACM0")
+    ap.add_argument("--model", default=MODEL, choices=list(FROZEN_FILES))
     a = ap.parse_args()
+    globals()["MODEL"] = a.model
     if a.stage == "prepare":
         prepare(Path(a.target).resolve(), a.parts)
     elif a.stage == "pc":

@@ -115,6 +115,7 @@ function renderAll() {
 
 function renderHeader() {
   $("title").textContent = S.meta.title.replace(/_/g, " ");
+  $("kicker").textContent = `${M().model} · âm thanh thực tế`;
   $("links").innerHTML = (S.meta.youtube ? `<a href="${esc(S.meta.youtube)}" target="_blank" rel="noopener">Video YouTube</a> · ` : "")
     + `${fmt0(S.meta.duration)} · ${S.meta.parts.length} phần · mô hình ${esc(M().model)}`;
   $("recording").innerHTML = S.recs.map(r => `<option value="${esc(r.slug)}"${r.slug === S.slug ? " selected" : ""}>${esc(r.title.replace(/_/g, " ").slice(0, 60))}</option>`).join("");
