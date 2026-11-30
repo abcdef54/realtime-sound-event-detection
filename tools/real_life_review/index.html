@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nghe thử thực tế</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <div class="kicker">Strix 2 (int8) · âm thanh thực tế</div>
+        <h1 id="title">Đang tải…</h1>
+        <div id="links" class="muted"></div>
+      </div>
+      <div class="controls">
+        <label>Bản ghi <select id="recording"></select></label>
+        <label>Ngưỡng <select id="set">
+          <option value="hospital">Bệnh viện đông người (hiệu chuẩn CochlScene 24 h)</option>
+          <option value="home">Nhà yên tĩnh (hiệu chuẩn SINS 24 h)</option>
+        </select></label>
+        <label>Chạy trên <select id="source"></select></label>
+        <span id="save" class="save muted"></span>
+      </div>
+    </div>
+    <p id="setnote" class="note"></p>
+    <nav id="parts" class="parts" aria-label="Các phần"></nav>
+  </header>
+
+  <main>
+    <section class="panel" id="view">
+      <div class="view-head">
+        <h2 id="part-title"></h2>
+        <div class="player">
+          <button id="back" title="Lùi 5 giây (←)">−5 s</button>
+          <button id="play" class="primary" title="Phát / dừng (Space)">▶ Phát</button>
+          <button id="fwd" title="Tiến 5 giây (→)">+5 s</button>
+          <span id="clock" class="clock">0:00</span>
+          <label class="muted">Tốc độ <select id="rate"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select></label>
+        </div>
+      </div>
+      <div id="plot" class="plot"></div>
+      <audio id="audio" preload="auto"></audio>
+      <div class="legend" id="legend"></div>
+      <p class="hint muted">Bấm vào phổ / biểu đồ để nhảy tới thời điểm đó. Kéo chuột trên phổ để chọn một đoạn rồi gán nhãn.
+        Bấm vào tên một loại ở các dòng bên trái để xem đường điểm của loại đó. Phím tắt: Space phát/dừng, ← → 5 giây,
+        S đặt điểm bắt đầu, E đặt điểm kết thúc, Enter thêm nhãn.</p>
+    </section>
+
+    <div class="cols">
+      <section class="panel">
+        <h3>Gán nhãn âm thanh nguy hiểm</h3>
+        <div class="labeler">
+          <label>Bắt đầu <input id="l-start" type="text" inputmode="decimal" placeholder="m:ss.s"></label>
+          <button id="l-mark-start" title="S">⤓ Lấy thời điểm hiện tại</button>
+          <label>Kết thúc <input id="l-end" type="text" inputmode="decimal" placeholder="m:ss.s"></label>
+          <button id="l-mark-end" title="E">⤓ Lấy thời điểm hiện tại</button>
+          <label>Loại <select id="l-hazard"></select></label>
+          <label class="grow">Ghi chú <input id="l-note" type="text" placeholder="ví dụ: còi xe cứu hỏa, xa"></label>
+          <button id="l-add" class="primary">+ Thêm nhãn</button>
+        </div>
+        <table class="list" id="labels"></table>
+      </section>
+
+      <section class="panel">
+        <h3>Cảnh báo của mô hình trong phần này</h3>
+        <p class="muted small">Mỗi dòng là một lần cảnh báo (một chuỗi cửa sổ liên tiếp có quyết định nguy hiểm). Hãy nghe và đánh giá.</p>
+        <table class="list" id="alerts"></table>
+        <h3>Ghi chú cho phần này</h3>
+        <textarea id="part-note" rows="3" placeholder="Nhận xét chung về phần này"></textarea>
+        <label class="check"><input type="checkbox" id="part-done"> Đã nghe và gán nhãn xong phần này</label>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h3>Tổng hợp: nhãn của bạn so với mô hình (toàn bộ bản ghi)</h3>
+      <p class="muted small" id="summary-note"></p>
+      <table class="list" id="summary"></table>
+    </section>
+  </main>
+  <div id="tip" class="tip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

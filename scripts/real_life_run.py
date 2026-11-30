@@ -1,0 +1,230 @@
+"""Run Strix 2 (int8) over a real-world recording and prepare it for the review app (tools/real_life_review).
+
+    PYTHONPATH=src .venv-export/bin/python scripts/real_life_run.py prepare data/real_life/<file>.wav [--parts 10]
+    PYTHONPATH=src .venv-export/bin/python scripts/real_life_run.py pc <slug> [--limit N]
+    PYTHONPATH=src:<dir with pyserial> .venv-export/bin/python scripts/real_life_run.py board <slug>
+        (board flashed with the detect app, RSED_DETECTOR=strix_2)
+
+prepare: decodes the file as the model hears it (rsed.audio.load_audio: channel mean, soxr HQ to 32 kHz,
+         then int16 as the board receives it; no 8 kHz band limit, that was only for the SINS renders), splits
+         the display into equal parts and writes one MP3 (one gain for the whole file) and one log-mel image
+         per part.
+pc:      the whole recording as ONE stream (k-of-N and the accumulation history carry across the parts):
+         Python mel -> TFLite Micro int8 feature model -> heads and AudioSet scores (check_detector.python_reference)
+         -> decisions with the home thresholds (SINS 24 h) and with the hospital-like thresholds (CochlScene
+         24 h, draw 2), both computed from the same scores.
+board:   the same int16 audio streamed through the detect firmware in 1 s chunks without reset; the board's scores
+         go through the same decision code for both threshold sets (the board's own home decisions are checked).
+Output: results/real_life/<slug>/{pcm.npy, meta.json, part_XX.mp3, part_XX.png, model_pc.json, model_board.json}.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "rsed_c/host"))
+sys.path.insert(0, str(ROOT / "rsed_c/tests"))
+OUT = ROOT / "results/real_life"
+FROZEN = ROOT / "src/rsed/metadata/hazard_models/gen2_int8_site24h.json"
+EXAMPLES = ROOT / "research/model_timeline/web-reports/2026-11-30/examples.json"
+VIDS = ROOT / "research/real_vids.txt"
+MODEL = "Strix 2"
+SR, WIN, HOP = 32000, 64000, 32000
+
+
+def slug_of(path: Path) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]+", "_", path.stem)[:80]
+
+
+def youtube(stem: str) -> str | None:
+    for line in (VIDS.read_text().splitlines() if VIDS.exists() else []):
+        url, _, name = line.partition(" - ")
+        if name.strip() == stem and url.startswith("http"):
+            return url.strip()
+    return None
+
+
+def threshold_sets() -> dict:
+    """{set: {hazard: [primary, fallback]}}: home = frozen SINS 24 h, hospital = CochlScene 24 h draw 2."""
+    th = json.loads(EXAMPLES.read_text())["thresholds"]
+    spec = json.loads(FROZEN.read_text())["models"][MODEL]
+    assert all(th["home"][k] == [h["primary_threshold"], h["fallback_threshold"]] for k, h in spec["hazards"].items())
+    return th
+
+
+# ------------------------------------------------------------------------------------------- prepare
+def prepare(src: Path, parts: int) -> None:
+    import soundfile as sf
+    import torch
+
+    from report_2026_11_30_examples import spectrogram_png
+    from rsed.audio import load_audio
+    from rsed.models.frontend import LogMelFrontend
+    y = load_audio(src, SR)
+    pcm = np.clip(np.round(y * 32768.0), -32768, 32767).astype(np.int16)
+    slug = slug_of(src)
+    out = OUT / slug
+    out.mkdir(parents=True, exist_ok=True)
+    np.save(out / "pcm.npy", pcm)
+    dur = len(pcm) / SR
+    edges = np.linspace(0.0, dur, parts + 1)
+    listen = pcm.astype(np.float32) / 32768.0
+    gain = 0.89 / max(float(np.abs(listen).max()), 1e-6)  # one gain for the whole file
+    fe = LogMelFrontend().eval()
+    meta_parts = []
+    for i in range(parts):
+        a, b = int(round(edges[i] * SR)), int(round(edges[i + 1] * SR))
+        seg = listen[a:b]
+        sf.write(out / f"part_{i + 1:02d}.mp3", seg * gain, SR, format="MP3")
+        with torch.inference_mode():
+            mel = fe(torch.from_numpy(seg)[None]).numpy()[0]
+        spectrogram_png(out / f"part_{i + 1:02d}.png", mel)
+        meta_parts.append({"index": i + 1, "start": a / SR, "end": b / SR, "audio": f"part_{i + 1:02d}.mp3",
+                           "image": f"part_{i + 1:02d}.png"})
+        print(f"  part {i + 1}: {a / SR:.1f}-{b / SR:.1f} s", flush=True)
+    meta = {"slug": slug, "source_file": str(src.relative_to(ROOT)) if src.is_relative_to(ROOT) else str(src),
+            "title": src.stem, "youtube": youtube(src.stem), "duration": dur, "sample_rate": SR,
+            "listening_gain": gain, "parts": meta_parts}
+    (out / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
+    print(f"wrote {out.relative_to(ROOT)}: {dur:.1f} s, {parts} parts")
+
+
+# ------------------------------------------------------------------------------------------ decisions
+def decide(scores: np.ndarray, keys: list[str], spec: dict, thr: dict) -> dict:
+    """Detector decisions of one continuous stream: fired (W, H) and alert onsets (W,)."""
+    from rsed.context.alerts import episode_starts
+    from rsed.hazard_eval import kofn
+    from strix_fallback import fallback_score
+    row = np.zeros(len(scores), np.int64)
+    fired = np.zeros(scores.shape, bool)
+    for i, k in enumerate(keys):
+        t, u = thr[k]
+        s = scores[:, i].astype(np.float32)
+        q = kofn(s >= t, row, tuple(spec["hazards"][k]["rule"]))
+        fired[:, i] = q | (fallback_score(s, row, q) >= u)
+    return {"fired": fired, "onset": episode_starts(fired.any(1), row)}
+
+
+def write_model(slug: str, source: str, scores: np.ndarray, extra: dict) -> None:
+    from rsed.context.windows import tile_starts
+    spec = json.loads(FROZEN.read_text())["models"][MODEL]
+    keys = list(spec["hazards"])
+    sets = threshold_sets()
+    out = OUT / slug
+    starts = [s / SR for s in tile_starts(len(np.load(out / "pcm.npy", mmap_mode="r")), WIN, HOP)][:len(scores)]
+    doc = {"model": f"{MODEL} (int8)", "source": source, "hazards": keys,
+           "rules": {k: h["rule"] for k, h in spec["hazards"].items()}, "thresholds": sets,
+           "window_seconds": WIN / SR, "hop_seconds": HOP / SR, "window_starts": starts,
+           "scores": [[round(float(v), 6) for v in r] for r in scores], "decisions": {}, **extra}
+    for name, thr in sets.items():
+        d = decide(scores, keys, spec, thr)
+        doc["decisions"][name] = {"fired": d["fired"].astype(int).tolist(), "onset": d["onset"].astype(int).tolist()}
+        print(f"  {name:8s}: {int(d['onset'].sum())} alert onsets, {int(d['fired'].any(1).sum())} windows firing; "
+              + ", ".join(f"{k} {int(d['fired'][:, i].sum())}" for i, k in enumerate(keys) if d["fired"][:, i].any()))
+    (out / f"model_{source}.json").write_text(json.dumps(doc) + "\n")
+    print(f"wrote {(out / f'model_{source}.json').relative_to(ROOT)}")
+
+
+# ------------------------------------------------------------------------------------------------ pc
+def pc(slug: str, limit: int | None) -> None:
+    import torch
+    from tflite_micro import runtime
+
+    from check_detector import python_reference
+    from rsed.context.windows import tile_starts
+    from rsed.hazard_head import LinearHead
+    from rsed.models.frontend import LogMelFrontend
+    spec = json.loads(FROZEN.read_text())["models"][MODEL]
+    feat = json.loads((ROOT / spec["feature_model_metadata"]).read_text())
+    head = LinearHead.load(FROZEN.parent / spec["head_file"])
+    keys = list(spec["hazards"])
+    it = runtime.Interpreter.from_bytes((ROOT / spec["feature_model"]).read_bytes(), arena_size=4 << 20)
+    q_in = feat["int8"]["input"]
+    out_idx = [feat["int8"]["output_order"].index(n) for n in feat["block_order"] + ["direct"]]
+    fe = LogMelFrontend().eval()
+    pcm = np.load(OUT / slug / "pcm.npy")
+    starts = tile_starts(len(pcm), WIN, HOP)[:limit]
+    raw, t0 = [], time.time()
+    for n, s in enumerate(starts):
+        w = pcm[s:s + WIN]  # the last window ends at the end of the file (tile_starts), as on the board
+        with torch.inference_mode():
+            mel = fe(torch.from_numpy(w.astype(np.float32) / 32768.0)[None]).numpy()[0]
+        it.set_input((np.clip(np.round(mel / np.float32(q_in["scale"])) + q_in["zero_point"], -128, 127)
+                      .astype(np.int8))[None, ..., None], 0)
+        it.invoke()
+        raw.append(np.concatenate([it.get_output(k).ravel() for k in out_idx]))
+        if (n + 1) % 50 == 0 or n + 1 == len(starts):
+            el = time.time() - t0
+            print(f"  {n + 1}/{len(starts)} windows, {el:.0f} s (about {el / (n + 1) * len(starts) / 60:.1f} min in all)",
+                  flush=True)
+    raw = np.stack(raw)
+    ref = python_reference(spec, feat, head, raw, np.zeros(len(raw), np.int64))
+    scores = np.stack([ref[k][0] for k in keys], 1)
+    # the decision code of this script must equal check_detector's (home thresholds)
+    home = decide(scores, keys, spec, threshold_sets()["home"])
+    assert np.array_equal(home["fired"], np.stack([ref[k][3] for k in keys], 1))
+    np.save(OUT / slug / "features_pc.npy", raw)
+    write_model(slug, "pc", scores, {"seconds": round(time.time() - t0)})
+
+
+# --------------------------------------------------------------------------------------------- board
+def board(slug: str, port: str) -> None:
+    from replay import Detector
+    spec = json.loads(FROZEN.read_text())["models"][MODEL]
+    keys = list(spec["hazards"])
+    pcm = np.load(OUT / slug / "pcm.npy")
+    det = Detector(port)
+    info = det.info()
+    assert "detector Strix 2\n" in info, info
+    assert [l.split()[2] for l in info.splitlines() if l.startswith("hazard ")] == keys
+    det.reset()
+    got, t0 = [], time.time()
+    for a in range(0, len(pcm), HOP):
+        r = det.audio(pcm[a:a + HOP], len(keys))
+        if r is not None:
+            got.append(r)
+        if (a // HOP + 1) % 60 == 0:
+            print(f"  {a / SR / 60:.0f} min of audio, {time.time() - t0:.0f} s", flush=True)
+    scores = np.stack([r["score"] for r in got])
+    home = decide(scores, keys, spec, threshold_sets()["home"])
+    b_fired = np.stack([r["fired"] for r in got])
+    print(f"  board home decisions equal to this script's: {np.array_equal(home['fired'], b_fired)}")
+    ms = [(r["mel_us"] + r["invoke_us"] + r["detector_us"]) / 1000 for r in got]
+    extra = {"seconds": round(time.time() - t0), "board_ms_median": float(np.median(ms)),
+             "board_home_decisions_equal": bool(np.array_equal(home["fired"], b_fired))}
+    pcf = OUT / slug / "features_pc.npy"
+    if pcf.exists():
+        f_pc = np.load(pcf)
+        f_b = np.stack([r["features"] for r in got])
+        n = min(len(f_pc), len(f_b))
+        extra["features_windows_not_bit_exact_vs_pc"] = int(np.count_nonzero(
+            np.abs(f_b[:n].astype(int) - f_pc[:n].astype(int)).max(1)))
+    write_model(slug, "board", scores, extra)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("stage", choices=["prepare", "pc", "board"])
+    ap.add_argument("target", help="audio file (prepare) or slug (pc, board)")
+    ap.add_argument("--parts", type=int, default=10)
+    ap.add_argument("--limit", type=int, help="pc: first N windows only (speed test)")
+    ap.add_argument("--port", default="/dev/ttyACM0")
+    a = ap.parse_args()
+    if a.stage == "prepare":
+        prepare(Path(a.target).resolve(), a.parts)
+    elif a.stage == "pc":
+        pc(a.target, a.limit)
+    else:
+        board(a.target, a.port)
+
+
+if __name__ == "__main__":
+    main()
