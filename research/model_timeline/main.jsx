@@ -22,7 +22,9 @@ function readRoute(hash) {
   if (page === "research" || page.startsWith("research/")) {
     return { tab: "research", reportId: decodeHash(page.slice("research/".length)), section };
   }
-  if (page === "reports") return { tab: "reports" };
+  if (page === "reports" || page.startsWith("reports/")) {
+    return { tab: "reports", reportId: decodeHash(page.slice("reports/".length)), section };
+  }
   return { tab: "timeline", section: page };
 }
 
@@ -97,7 +99,7 @@ function App() {
         {route.tab === "research"
           ? <Research {...{ route, report, saved, toggleSaved, filters, setFilters, organization, setOrganization }} />
           : route.tab === "reports"
-            ? <MentorReports />
+            ? <MentorReports route={route} />
             : <Timeline {...{ family, setFamily }} />}
       </main>
     </>

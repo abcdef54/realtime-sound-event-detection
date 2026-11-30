@@ -15,6 +15,9 @@ const categories = {
   dcase2020t2_knn_anomaly: "Bất thường · DCASE 2020",
   aob_zero_shot_window_sweep: "Zero-shot · AOB",
   context_scene_event_matrix: "Ngữ cảnh âm thanh",
+  esp32s3_latency: "Triển khai ESP32-S3",
+  esp32s3_parity: "Triển khai ESP32-S3",
+  esp32s3_detector: "Triển khai ESP32-S3",
 };
 
 export function searchText(text) {

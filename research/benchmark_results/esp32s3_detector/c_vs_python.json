@@ -1,0 +1,34 @@
+{
+  "Strix 2": {
+    "windows": 104484,
+    "score_max_abs_diff": 8.642673492431641e-07,
+    "windows_with_different_decision": 0,
+    "onsets_differ": 0,
+    "background_false_alarms_c": 5,
+    "background_false_alarms_python": 5
+  },
+  "Strix 2 All": {
+    "windows": 104484,
+    "score_max_abs_diff": 8.642673492431641e-07,
+    "windows_with_different_decision": 0,
+    "onsets_differ": 0,
+    "background_false_alarms_c": 5,
+    "background_false_alarms_python": 5
+  },
+  "Tyto 2": {
+    "windows": 104484,
+    "score_max_abs_diff": 7.748603820800781e-07,
+    "windows_with_different_decision": 0,
+    "onsets_differ": 0,
+    "background_false_alarms_c": 8,
+    "background_false_alarms_python": 8
+  },
+  "Tyto 2 All": {
+    "windows": 104484,
+    "score_max_abs_diff": 7.748603820800781e-07,
+    "windows_with_different_decision": 0,
+    "onsets_differ": 0,
+    "background_false_alarms_c": 7,
+    "background_false_alarms_python": 7
+  }
+}

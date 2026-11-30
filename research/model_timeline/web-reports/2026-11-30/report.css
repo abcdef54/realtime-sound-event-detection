@@ -1,0 +1,77 @@
+/* Styles of the 2026-11-30 interactive report (scoped to .web-report). */
+.web-report { max-width: 900px; margin: 0 auto; padding: 1.5rem 0 4rem; font-size: 1rem; line-height: 1.65; }
+.web-report h1 { font-family: "Noto Serif", "Times New Roman", Times, serif; font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.15; margin-top: .4rem; }
+.web-report h2 { font-family: "Noto Serif", "Times New Roman", Times, serif; font-size: 1.6rem; margin: 2.6rem 0 .8rem; padding-top: 1rem; border-top: 1px solid #d7ddd7; }
+.web-report h3 { font-family: "Noto Serif", "Times New Roman", Times, serif; font-weight: 700; font-size: 1.12rem; margin: 1.8rem 0 .5rem; }
+.web-report h4 { font-weight: 600; font-size: 1rem; display: inline; }
+.web-report p { margin: .7rem 0; }
+.wr-num { color: #365a45; }
+.wr-kicker { font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: #525d55; }
+.wr-lede { font-size: 1.08rem; color: #3b433d; max-width: 70ch; }
+.wr-toc { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin-top: 1rem; font-size: .88rem; }
+.wr-note { color: #525d55; font-size: .93rem; }
+.wr-points { list-style: disc; padding-left: 1.4rem; }
+.wr-points li { margin: .45rem 0; }
+.wr-refs { list-style: decimal; padding-left: 1.6rem; font-size: .88rem; color: #3b433d; }
+.wr-refs li { margin: .3rem 0; }
+
+.wr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; margin: 1rem 0; }
+.wr-tile { background: #fff; border: 1px solid #d7ddd7; border-radius: 8px; padding: .8rem 1rem; }
+.wr-tile-label { font-size: .82rem; color: #525d55; }
+.wr-tile-value { font-size: 2rem; font-weight: 600; line-height: 1.2; margin-top: .2rem; }
+.wr-tile-note { font-size: .82rem; color: #525d55; }
+
+.wr-figure { margin: 1.4rem 0; background: #fff; border: 1px solid #d7ddd7; border-radius: 8px; padding: 1rem 1.1rem .8rem; }
+.wr-figure-title { font-weight: 600; font-size: .95rem; margin-bottom: .4rem; }
+.wr-figure figcaption { font-size: .88rem; color: #525d55; margin-top: .6rem; }
+.wr-table-view { margin-top: .5rem; font-size: .88rem; }
+.wr-table-view .scroll { margin-top: .4rem; }
+.wr-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.wr-svg text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+.wr-tick { font-size: 11px; fill: #525d55; font-variant-numeric: tabular-nums; }
+.wr-label { font-size: 12.5px; fill: #242925; }
+.wr-value { font-size: 11.5px; fill: #242925; font-variant-numeric: tabular-nums; }
+.wr-ref { font-size: 11px; fill: #242925; font-weight: 600; }
+.wr-inbar { font-size: 12px; font-weight: 600; }
+.wr-alert { font-size: 11px; font-weight: 700; fill: #b52a2b; }
+.wr-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .83rem; color: #3b433d; margin: .2rem 0 .5rem; }
+.wr-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .4rem; vertical-align: -1px; }
+
+.wr-pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .5rem; counter-reset: step; }
+.wr-step { position: relative; border: 1px solid #d7ddd7; border-radius: 8px; padding: .55rem .6rem; background: #fafbf9; font-size: .82rem; }
+.wr-step strong { display: block; font-size: .9rem; }
+.wr-step span { color: #525d55; }
+.wr-step-board { border-color: #257de0; background: #f3f8fe; }
+
+.wr-protocol { display: grid; gap: .6rem; font-size: .82rem; }
+.wr-proto-row { display: flex; gap: 4px; align-items: stretch; }
+.wr-proto-name { width: 120px; flex: none; font-weight: 600; align-self: center; }
+.wr-proto-cal, .wr-proto-test { border-radius: 4px; padding: .45rem .6rem; color: #fff; }
+.wr-proto-cal { background: #257de0; }
+.wr-proto-test { background: #365a45; }
+
+.wr-device { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+@media (max-width: 760px) { .wr-device { grid-template-columns: 1fr; } }
+.wr-photo { margin: 0; }
+.wr-photo img { width: 100%; border-radius: 6px; }
+
+.wr-example-card { background: #fff; border: 1px solid #d7ddd7; border-radius: 8px; padding: .9rem 1rem; margin: 1rem 0; }
+.wr-example-card header { margin-bottom: .6rem; }
+.wr-example-card header small { display: block; color: #525d55; font-size: .8rem; margin-top: .15rem; }
+.wr-badge { display: inline-block; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: .1rem .55rem; margin-right: .5rem; vertical-align: 2px; }
+.wr-badge-hit { background: #e3f4e6; color: #116b24; }
+.wr-badge-miss { background: #fdecd9; color: #8a4410; }
+.wr-badge-false_alarm { background: #fde3e3; color: #a3282a; }
+.wr-badge-quiet { background: #edf0ed; color: #3b433d; }
+.wr-badge-hit::before { content: "✓ "; }
+.wr-badge-miss::before { content: "○ "; }
+.wr-badge-false_alarm::before { content: "⚠ "; }
+.wr-spec { position: relative; }
+.wr-spec img { display: block; width: 100%; height: 120px; image-rendering: auto; border-radius: 4px; border: 1px solid #e4e8e4; }
+.wr-event { position: absolute; top: 0; bottom: 0; border: 2px solid #f47230; border-radius: 4px; pointer-events: none; }
+.wr-event span { position: absolute; top: 2px; left: 2px; font-size: .7rem; font-weight: 700; color: #8a4410; background: rgba(255,255,255,.85); border-radius: 3px; padding: 0 .25rem; white-space: nowrap; }
+.wr-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #242925; pointer-events: none; }
+.wr-example-controls { display: grid; gap: .4rem; margin-top: .2rem; }
+.wr-example-controls audio { width: 100%; height: 36px; }
+.wr-example-meta { font-size: .83rem; color: #525d55; }
+.wr-differs { font-size: .83rem; background: #fff7e8; border-left: 3px solid #f2a600; padding: .3rem .6rem; margin: .3rem 0 .5rem; }
