@@ -77,3 +77,29 @@ User decision 2026-11-30: an adult who cries and needs help is mostly alone some
 | Tyto | b: crowd head | 6% | 8 (1.21/h) | 36% / 6% | 6% / 0% |
 
 Thresholds: gate a -40.4 dBFS; gate b 0.982 (Strix), 0.838 (Tyto). Crowd head hold-out: 100% / 99% (Strix quiet / crowded correct). Gate a depends on the absolute level, i.e. on the microphone gain: SINS and CochlScene were recorded with different devices, so on a real device its threshold would be set from the site's own quiet hours.
+
+## Crying vs dog bark / scream (VTV 6:07–6:36 called "dog bark")
+
+Three follow-ups (2026-11-30), numbers in `arbitration.json`, `context.json`, `strix21/results.json`.
+
+**1. Label arbitration** (`scripts/adult_cry_arbitration.py`): a dog bark / scream window is renamed "adult crying" when the crying head (v2) scores ≥ θ there; Strix 2 thresholds and alerts unchanged. At θ = 0.9: crying test events with a dog/scream alert renamed 10/14 (quiet), 5/7 (crowded); real dog barks renamed 1/217 (quiet), 3/61 (crowded); real screams renamed 13/306 (quiet), 13/72 (crowded). VTV: the 6:24 dog bark (windows at 384/385 s) and the 5:53 scream become crying. Dog bark arbitration is cheap; scream arbitration costs 18 % of the crowded scream labels.
+
+**2. Longer context** (`scripts/adult_cry_context.py`): the crying head gets the current window's features plus their mean over the last k windows (k + 1 s of audio, no new backbone run). Same data for every k (background negatives = all hospital-like CochlScene Train windows). Medians over the hospital-like draws.
+
+| Context | Hold-out AP | Rule | Quiet loud / mid | Crowded loud / mid | FA quiet / crowded | VTV hospital / home (segments) |
+|---|---:|---|---:|---:|---:|---|
+| 2 s | 0.501 | 3-of-4 | 50% / 14% | 36% / 14% | 2 / 0 | 1/7 / 5/7 |
+| 3 s | 0.508 | 2-of-2 | 61% / 25% | 44% / 19% | 2 / 0 | 2/7 / 4/7 |
+| 4 s | 0.516 | 3-of-4 | 56% / 17% | 42% / 14% | 2 / 0 | 1/7 / 5/7 |
+| 5 s | 0.522 | 2-of-3 | 58% / 25% | 36% / 11% | 3 / 0 | 1/7 / 5/7 |
+
+AP rises slowly with context; recall gains of 2–4 test clips (one clip = 2.8 points at loud), not monotonic.
+
+**3. Strix 2.1** (`scripts/strix21_crying_negatives.py`): the Strix 2 int8 head retrained with the same recipe and weight decay plus the crying training mixtures as negatives; all thresholds recalibrated. The frozen Strix 2 scored the same way reproduces its published numbers.
+
+| | Home loud / mid, FA | Hospital loud / mid, FA (5 draws) | Scream fires on crying, loud: quiet / crowded | Dog bark fires on crying, loud | VTV hospital dog / scream windows |
+|---|---|---|---|---|---|
+| Strix 2 | 76.2% / 36.7%, 5 | 70.5% / 41.8%, 5 (3, 4, 5, 19, 5) | 33% / 14% | 3% / 6% | 364, 384, 385 / 353 |
+| Strix 2.1 | 76.6% / 37.5%, 3 | 72.3% / 44.7%, 7 (5, 6, 8, 13, 7) | 19% / 6% | 3% / 6% | 384, 538 / – |
+
+Crying negatives cut scream-on-crying, not dog-bark-on-crying. With the home thresholds Strix 2.1's scream head fires in the VTV siren minutes (17 windows, Strix 2: 7).
