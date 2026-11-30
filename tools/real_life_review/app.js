@@ -5,7 +5,8 @@
 
 const NAMES = {
   explosion: "tiếng nổ", glass_break: "kính vỡ", scream: "tiếng hét", alarm: "chuông báo động",
-  baby_cry: "trẻ khóc", siren: "còi hú", fireworks: "pháo", dog_bark: "chó sủa", other: "âm khác",
+  baby_cry: "trẻ khóc", siren: "còi hú", fireworks: "pháo", dog_bark: "chó sủa", adult_cry: "người lớn khóc",
+  other: "âm khác",
 };
 const SET_NOTE = {
   hospital: "Ngưỡng bệnh viện đông người: hiệu chuẩn trên 24 h âm nền CochlScene giống bệnh viện (lần rút 2), như mục 9.2 của báo cáo. Nên dùng ngưỡng này: âm thanh YouTube là âm toàn dải, còn ngưỡng nhà được hiệu chuẩn trên SINS giới hạn 8 kHz.",

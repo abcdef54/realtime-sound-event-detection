@@ -98,7 +98,7 @@ def prepare(src: Path, parts: int) -> None:
 
 
 # ------------------------------------------------------------------------------------------ decisions
-def decide(scores: np.ndarray, keys: list[str], spec: dict, thr: dict) -> dict:
+def decide(scores: np.ndarray, keys: list[str], rules: dict, thr: dict) -> dict:
     """Detector decisions of one continuous stream: fired (W, H) and alert onsets (W,)."""
     from rsed.context.alerts import episode_starts
     from rsed.hazard_eval import kofn
@@ -108,24 +108,48 @@ def decide(scores: np.ndarray, keys: list[str], spec: dict, thr: dict) -> dict:
     for i, k in enumerate(keys):
         t, u = thr[k]
         s = scores[:, i].astype(np.float32)
-        q = kofn(s >= t, row, tuple(spec["hazards"][k]["rule"]))
+        q = kofn(s >= t, row, tuple(rules[k]))
         fired[:, i] = q | (fallback_score(s, row, q) >= u)
     return {"fired": fired, "onset": episode_starts(fired.any(1), row)}
 
 
-def write_model(slug: str, source: str, scores: np.ndarray, extra: dict) -> None:
+def add_crying(scores: np.ndarray, raw: np.ndarray, rules: dict, sets: dict) -> tuple[np.ndarray, list[str]]:
+    """Append the adult crying add-on (scripts/adult_cry_head.py: Strix int8 head, its rule, its home threshold and
+    the hospital-like draw used by the board build) when it has been trained and calibrated."""
+    cry = ROOT / "research/benchmark_results/labelled_hazards/adult_cry"
+    if not (cry / "calibration.json").exists():
+        return scores, []
+    import hazard_heads_int8_experiment as E
+    from rsed.hazard_head import LinearHead
+    c = json.loads((cry / "calibration.json").read_text())["strix"]
+    _, scale, zp = E.columns(E.meta("strix"))
+    z = LinearHead.load(cry / "strix_int8.npz").logits((raw.astype(np.float32) - zp) * scale)[:, 0]
+    rules["adult_cry"] = c["rule"]
+    sets["home"]["adult_cry"] = c["home_sins_24h"]
+    sets["hospital"]["adult_cry"] = c["hospital_draws"][c["hospital_board_draw"]]
+    return np.column_stack([scores, 1 / (1 + np.exp(-z))]), ["adult_cry"]
+
+
+def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np.ndarray | None = None) -> None:
     from rsed.context.windows import tile_starts
     spec = json.loads(FROZEN.read_text())["models"][MODEL]
     keys = list(spec["hazards"])
     sets = threshold_sets()
+    rules = {k: h["rule"] for k, h in spec["hazards"].items()}
+    if raw is not None:
+        scores, added = add_crying(scores, raw, rules, sets)
+        keys += added
+        if added:
+            extra = {**extra, "add_on": {k: "scripts/adult_cry_head.py (computed on the PC from the int8 features)"
+                                         for k in added}}
     out = OUT / slug
     starts = [s / SR for s in tile_starts(len(np.load(out / "pcm.npy", mmap_mode="r")), WIN, HOP)][:len(scores)]
     doc = {"model": f"{MODEL} (int8)", "source": source, "hazards": keys,
-           "rules": {k: h["rule"] for k, h in spec["hazards"].items()}, "thresholds": sets,
+           "rules": rules, "thresholds": sets,
            "window_seconds": WIN / SR, "hop_seconds": HOP / SR, "window_starts": starts,
            "scores": [[round(float(v), 6) for v in r] for r in scores], "decisions": {}, **extra}
     for name, thr in sets.items():
-        d = decide(scores, keys, spec, thr)
+        d = decide(scores, keys, rules, thr)
         doc["decisions"][name] = {"fired": d["fired"].astype(int).tolist(), "onset": d["onset"].astype(int).tolist()}
         print(f"  {name:8s}: {int(d['onset'].sum())} alert onsets, {int(d['fired'].any(1).sum())} windows firing; "
               + ", ".join(f"{k} {int(d['fired'][:, i].sum())}" for i, k in enumerate(keys) if d["fired"][:, i].any()))
@@ -169,10 +193,10 @@ def pc(slug: str, limit: int | None) -> None:
     ref = python_reference(spec, feat, head, raw, np.zeros(len(raw), np.int64))
     scores = np.stack([ref[k][0] for k in keys], 1)
     # the decision code of this script must equal check_detector's (home thresholds)
-    home = decide(scores, keys, spec, threshold_sets()["home"])
+    home = decide(scores, keys, {k: h["rule"] for k, h in spec["hazards"].items()}, threshold_sets()["home"])
     assert np.array_equal(home["fired"], np.stack([ref[k][3] for k in keys], 1))
     np.save(OUT / slug / "features_pc.npy", raw)
-    write_model(slug, "pc", scores, {"seconds": round(time.time() - t0)})
+    write_model(slug, "pc", scores, {"seconds": round(time.time() - t0)}, raw)
 
 
 # --------------------------------------------------------------------------------------------- board
@@ -194,7 +218,7 @@ def board(slug: str, port: str) -> None:
         if (a // HOP + 1) % 60 == 0:
             print(f"  {a / SR / 60:.0f} min of audio, {time.time() - t0:.0f} s", flush=True)
     scores = np.stack([r["score"] for r in got])
-    home = decide(scores, keys, spec, threshold_sets()["home"])
+    home = decide(scores, keys, {k: h["rule"] for k, h in spec["hazards"].items()}, threshold_sets()["home"])
     b_fired = np.stack([r["fired"] for r in got])
     print(f"  board home decisions equal to this script's: {np.array_equal(home['fired'], b_fired)}")
     ms = [(r["mel_us"] + r["invoke_us"] + r["detector_us"]) / 1000 for r in got]
@@ -207,7 +231,7 @@ def board(slug: str, port: str) -> None:
         n = min(len(f_pc), len(f_b))
         extra["features_windows_not_bit_exact_vs_pc"] = int(np.count_nonzero(
             np.abs(f_b[:n].astype(int) - f_pc[:n].astype(int)).max(1)))
-    write_model(slug, "board", scores, extra)
+    write_model(slug, "board", scores, extra, np.stack([r["features"] for r in got]))
 
 
 def main() -> None:

@@ -1,0 +1,42 @@
+# Adult crying add-on (Strix 2 / Tyto 2, int8)
+
+A ninth hazard, adult crying, as a separate linear head on the int8 board features. The 8 frozen hazards keep their heads, rules and thresholds; crying gets its own share of the false-alarm budget (0.5/8 per hour), so the system budget becomes 0.5625 per hour (user decision 2026-11-30). Events: by-ear review of every FSD50K Crying_and_sobbing clip (`src/rsed/metadata/fsd50k_crying_review.csv`): 33 dev clips train, 18 eval clips test. Produced by `scripts/adult_cry_head.py` (stages mix, extract, train, calibrate, evaluate).
+
+## Head and calibration
+
+| | Strix | Tyto |
+|---|---:|---:|
+| Hold-out AP, head (CochlScene Train users/clips) | 0.584 | 0.507 |
+| Hold-out AP, FP32 AudioSet max(crying, whimper, wail), reference | 0.411 | 0.411 |
+| Rule (chosen on hold-out mixtures, hospital-like 24 h thresholds) | 2-of-2 | 2-of-3 |
+| Home thresholds (SINS 24 h), primary / fallback | 0.9922 / 2.134 | 0.9687 / 2.044 |
+| Hospital-like thresholds (draw 2, the board build) | 0.9990 / 2.188 | 0.9963 / 2.171 |
+
+## Test
+
+Home: SINS test (13.58 h background, 90 crying mixtures, 8 kHz band limit). Hospital-like: CochlScene Test Cafe / CrowdedIndoor / Elevator / Restaurant (6.61 h background, 90 crying mixtures), thresholds from the five 24 h CochlScene Train draws, medians (CochlScene Test used with the user's permission, 2026-11-30; nothing chosen on it). System false alarms = alert episodes of the 8 frozen hazards, then with crying added.
+
+| Model | Environment | Loud | Mid | 0 dB | +0 / +6 / +10 / +20 / +30 dB | Crying FA | System FA, 8 → 9 hazards |
+|---|---|---:|---:|---:|---|---:|---|
+| Strix | home (SINS test) | 52.8% | 11.1% | 5.6% | 6% / 6% / 17% / 56% / 50% | 1 in 13.58 h | 5 → 6 |
+| Strix | hospital-like (CochlScene Test) | 38.9% | 11.1% | 0.0% | 0% / 6% / 17% / 33% / 44% | 0 in 6.61 h | 5 → 5 |
+| Tyto | home (SINS test) | 66.7% | 13.9% | 5.6% | 6% / 6% / 22% / 61% / 72% | 0 in 13.58 h | 8 → 8 |
+| Tyto | hospital-like (CochlScene Test) | 44.4% | 11.1% | 5.6% | 6% / 11% / 11% / 33% / 56% | 0 in 6.61 h | 7 → 7 |
+
+Crying detector firing on the other hazards' test events (all levels):
+
+| Model | Environment | explosion | glass_break | scream | alarm | baby_cry | siren | fireworks | dog_bark |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Strix | home (SINS test) | 0% | 0% | 4% | 0% | 28% | 0% | 0% | 1% |
+| Strix | hospital-like (CochlScene Test) | 0% | 0% | 3% | 0% | 19% | 0% | 0% | 2% |
+| Tyto | home (SINS test) | 0% | 0% | 9% | 0% | 32% | 2% | 0% | 5% |
+| Tyto | hospital-like (CochlScene Test) | 0% | 0% | 4% | 0% | 30% | 0% | 0% | 3% |
+
+## Real recording (final test)
+
+VTV fire-rescue news clip (10:13, YouTube rnPlQGqX6u8, not redistributed), the user's 7 crying segments (68 s, labels in `research/real_life_labels/`). Strix head on the PC int8 features (same features as the board).
+
+| Thresholds | Crying segments detected | Crying alerts | On crying | Elsewhere (s) |
+|---|---:|---:|---:|---|
+| hospital | 0/7 | 0 | 0 | – |
+| home | 6/7 | 12 | 7 | 150, 431, 433, 438, 453 |

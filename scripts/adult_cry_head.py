@@ -38,6 +38,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "rsed_c/tests"))
 OUT = ROOT / "results/adult_cry"
 HEADS = ROOT / "research/benchmark_results/labelled_hazards/adult_cry"
 KEY = "adult_cry"
@@ -349,6 +350,174 @@ def calibrate_stage() -> None:
     (HEADS / "calibration.json").write_text(json.dumps(out, indent=2) + "\n")
 
 
+# ------------------------------------------------------------------------------------------- evaluate
+FROZEN = ROOT / "src/rsed/metadata/hazard_models/gen2_int8_site24h.json"
+HOSP_JSON = ROOT / "research/benchmark_results/labelled_hazards/gen2_hospital_cochlscene.json"
+CODENAME = {"strix": "Strix 2", "tyto": "Tyto 2"}
+BANDS = {"loud": (20.0, 30.0), "mid": (6.0, 10.0), "0 dB": (0.0,)}
+VTV = "Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV"
+
+
+def cry_fired(s, row, rule, t, u):
+    from rsed.hazard_eval import kofn
+    from strix_fallback import fallback_score
+    q = kofn(s >= t, row, tuple(rule))
+    return q | (fallback_score(s, row, q) >= u)
+
+
+def cry_detected(mix, rule, t, u) -> np.ndarray:
+    """Per mixture row: the crying detector starts an alert on its event (primary or fallback, as evaluate())."""
+    from dataclasses import replace
+
+    from rsed.hazard_eval import event_hits, kofn
+    from strix_fallback import fallback_score
+    s = mix.probs([0])
+    primary, _ = event_hits(s, t, mix, rule)
+    r = kofn(s >= t, mix.row, tuple(rule))
+    ext = replace(mix, offset=mix.offset + (rule[1] - 1) * HOP / SR)
+    fallback, _ = event_hits(fallback_score(s, mix.row, r), u, ext)
+    return primary | fallback
+
+
+def frozen_fired(name: str, raw: np.ndarray, row: np.ndarray, thr: dict | None) -> np.ndarray:
+    """(W, 8) decisions of the frozen Strix 2 / Tyto 2 with the given thresholds (None: SINS home)."""
+    import hazard_heads_int8_experiment as E
+    from check_detector import python_reference
+    from rsed.hazard_eval import kofn
+    from rsed.hazard_head import LinearHead
+    from strix_fallback import fallback_score
+    spec = json.loads(FROZEN.read_text())["models"][CODENAME[name]]
+    head = LinearHead.load(FROZEN.parent / spec["head_file"])
+    ref = python_reference(spec, E.meta(name), head, raw, row)
+    out = np.zeros((len(row), len(spec["hazards"])), bool)
+    for i, (k, h) in enumerate(spec["hazards"].items()):
+        t, u = thr[k] if thr else (h["primary_threshold"], h["fallback_threshold"])
+        s = ref[k][0]
+        q = kofn(s >= t, row, tuple(h["rule"]))
+        out[:, i] = q | (fallback_score(s, row, q) >= u)
+    return out
+
+
+def mixtures(name: str, head, part: str):
+    from rsed.hazard_mix import HazardWindows, MixRow
+    from dataclasses import replace
+    rows, w = load_part(part)
+    mix = HazardWindows(None, w["row"], w["start_s"], w["onset"], w["offset"], [MixRow(**r) for r in rows],
+                        {"window_seconds": WIN / SR, "hop_seconds": HOP / SR})
+    return replace(mix, logits=head.logits(E_meta(name)(w[name])))
+
+
+def other_mixtures(name: str, head, part: str, scenes=None):
+    """The frozen hazards' test mixtures with the crying logit: does crying fire on screams, dog barks...?"""
+    from dataclasses import replace
+
+    import hazard_heads_int8_experiment as E
+    from rsed.hazard_mix import HazardWindows
+    hw = HazardWindows.load(ROOT / f"cache/v6/hazards_mn04_{part}.npz")
+    hw = replace(hw, logits=np.zeros((len(hw.row), 1), np.float32), extra={})
+    sub = "_hospital" if scenes else ""
+    keep = np.array([r.scene in scenes for r in hw.rows]) if scenes else np.ones(len(hw.rows), bool)
+    with np.load(E.FEAT / f"feat_{part}{sub}.npz") as z:
+        assert np.array_equal(z["windows"], np.flatnonzero(keep[hw.row])) if "windows" in z.files else True
+        raw = z[name]
+    hw = hw.select_rows(keep)
+    return replace(hw, logits=head.logits(E_meta(name)(raw)))
+
+
+def bg_raw(name: str, part: str, scenes=None) -> np.ndarray:
+    import hazard_heads_int8_experiment as E
+    with np.load(E.FEAT / f"feat_{part}{'_hospital' if scenes else ''}.npz") as z:
+        return z[name]
+
+
+def evaluate_stage() -> None:
+    from rsed.context.alerts import episode_starts
+    from rsed.hazard_eval import stream_hours
+    from rsed.hazard_head import LinearHead
+    cal = json.loads((HEADS / "calibration.json").read_text())
+    hosp_thr = json.loads(HOSP_JSON.read_text())
+    res = {}
+    for name in ("strix", "tyto"):
+        head = LinearHead.load(HEADS / f"{name}_int8.npz")
+        c = cal[name]
+        rule = c["rule"]
+        envs = {"home (SINS test)": dict(mix="sins_test", other="sins_8k_test_mix_w2_h1", bg="sins_8k_test_stream_w2_h1",
+                                         scenes=None, draws=[(c["home_sins_24h"], None)]),
+                "hospital-like (CochlScene Test)": dict(
+                    mix="cochl_test", other="cochl_full_test_mix_w2_h1", bg="cochl_full_test_stream_w2_h1",
+                    scenes=SCENES, draws=list(zip(c["hospital_draws"], [r["thresholds"] for r in
+                                                                         hosp_thr[f"{CODENAME[name]} int8"]])))}
+        res[name] = {}
+        for env, e in envs.items():
+            mix = mixtures(name, head, e["mix"])
+            other = other_mixtures(name, head, e["other"], e["scenes"])
+            bg = background(name, head, e["bg"], e["scenes"])
+            raw = bg_raw(name, e["bg"], e["scenes"])
+            hours = float(stream_hours(bg).sum())
+            ebr = np.array([r.ebr for r in mix.rows])
+            okeys = np.array([r.hazard for r in other.rows])
+            runs = []
+            for (t, u), thr8 in e["draws"]:
+                det = cry_detected(mix, rule, t, u)
+                f_cry = cry_fired(bg.probs([0]), bg.row, rule, t, u)
+                f8 = frozen_fired(name, raw, bg.row, thr8)
+                n8 = int(episode_starts(f8.any(1), bg.row).sum())
+                n9 = int(episode_starts(f8.any(1) | f_cry, bg.row).sum())
+                cross = cry_detected(other, rule, t, u)
+                runs.append({"thresholds": [t, u],
+                             "recall": {b: float(det[np.isin(ebr, lv)].mean()) for b, lv in BANDS.items()},
+                             "recall_per_level": {f"{lv:+.0f}": float(det[ebr == lv].mean()) for lv in sorted(set(ebr))},
+                             "crying_false_alarms": int(episode_starts(f_cry, bg.row).sum()),
+                             "system_false_alarms_8": n8, "system_false_alarms_9": n9, "hours": hours,
+                             "crying_fires_on": {k: float(cross[okeys == k].mean()) for k in sorted(set(okeys) - {""})}})
+            med = lambda f: float(np.median([f(r) for r in runs]))  # noqa: E731
+            out = {"draws": runs, "median": {
+                "recall": {b: med(lambda r: r["recall"][b]) for b in BANDS},
+                "recall_per_level": {k: med(lambda r: r["recall_per_level"][k]) for k in runs[0]["recall_per_level"]},
+                "crying_false_alarms": med(lambda r: r["crying_false_alarms"]),
+                "system_false_alarms_8": med(lambda r: r["system_false_alarms_8"]),
+                "system_false_alarms_9": med(lambda r: r["system_false_alarms_9"]),
+                "crying_fires_on": {k: med(lambda r: r["crying_fires_on"][k]) for k in runs[0]["crying_fires_on"]}},
+                "hours": hours, "mixtures": len(mix.rows)}
+            res[name][env] = out
+            m = out["median"]
+            print(f"{name} {env}: recall loud {m['recall']['loud']:.1%} mid {m['recall']['mid']:.1%} 0 dB "
+                  f"{m['recall']['0 dB']:.1%} | per level " + " ".join(f"{k} {v:.0%}" for k, v in m["recall_per_level"].items())
+                  + f" | crying FA {m['crying_false_alarms']:.0f} in {hours:.2f} h | system FA 8 hazards "
+                  f"{m['system_false_alarms_8']:.0f} -> with crying {m['system_false_alarms_9']:.0f}", flush=True)
+            print("    crying fires on other hazards' events: " + ", ".join(f"{k} {v:.0%}" for k, v in
+                                                                         m["crying_fires_on"].items()), flush=True)
+    res["strix"]["real_life_vtv"] = vtv(cal["strix"])
+    (HEADS / "evaluation.json").write_text(json.dumps(res, indent=1) + "\n")
+    print(f"wrote {(HEADS / 'evaluation.json').relative_to(ROOT)}")
+
+
+def vtv(c: dict) -> dict:
+    """The real recording (final test): the user's crying segments (labelled 'other' with 'khóc' in the note)."""
+    from rsed.context.alerts import episode_starts
+    from rsed.hazard_head import LinearHead
+    head = LinearHead.load(HEADS / "strix_int8.npz")
+    raw = np.load(ROOT / f"results/real_life/{VTV}/features_pc.npy")
+    model = json.loads((ROOT / f"results/real_life/{VTV}/model_pc.json").read_text())
+    labels = json.loads((ROOT / f"research/real_life_labels/{VTV}.json").read_text())["events"]
+    cry = [e for e in labels if "khóc" in e["note"].lower()]
+    start = np.array(model["window_starts"])
+    row = np.zeros(len(raw), np.int64)
+    s = 1 / (1 + np.exp(-head.logits(E_meta("strix")(raw))[:, 0]))
+    out = {"crying_segments": len(cry), "crying_seconds": float(sum(e["end"] - e["start"] for e in cry))}
+    for env, (t, u) in {"hospital": c["hospital_draws"][HOSPITAL_DRAW], "home": c["home_sins_24h"]}.items():
+        f = cry_fired(s, row, c["rule"], t, u)
+        on = episode_starts(f, row)
+        hit = [bool(np.any(f & (start < e["end"] + 2) & (start + 2 > e["start"]))) for e in cry]
+        alerts = [float(start[i] + 2) for i in np.flatnonzero(on)]
+        inside = [a for a in alerts if any(e["start"] - 2 <= a <= e["end"] + 4 for e in cry)]
+        out[env] = {"segments_detected": int(sum(hit)), "per_segment": hit, "alerts": alerts,
+                    "alerts_on_crying": len(inside), "alerts_elsewhere": [a for a in alerts if a not in inside]}
+        print(f"VTV {env}: crying segments detected {sum(hit)}/{len(cry)}; {len(alerts)} crying alerts, "
+              f"{len(inside)} on crying, elsewhere at {[round(a) for a in out[env]['alerts_elsewhere']]}", flush=True)
+    return out
+
+
 def E_meta(name: str):
     """Dequantiser of the stored int8 features of `name`."""
     import hazard_heads_int8_experiment as E
@@ -358,13 +527,13 @@ def E_meta(name: str):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["mix", "extract", "train", "calibrate"])
+    ap.add_argument("stage", choices=["mix", "extract", "train", "calibrate", "evaluate"])
     ap.add_argument("--parts", nargs="+", default=list(PARTS), choices=list(PARTS))
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     import os
     os.chdir(ROOT)
-    {"mix": mix, "extract": lambda: extract(a.parts, a.workers), "train": train, "calibrate": calibrate_stage}[a.stage]()
+    {"mix": mix, "extract": lambda: extract(a.parts, a.workers), "train": train, "calibrate": calibrate_stage, "evaluate": evaluate_stage}[a.stage]()
 
 
 if __name__ == "__main__":
