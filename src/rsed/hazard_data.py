@@ -8,7 +8,8 @@ Split policy: FSD50K dev -> `tune` (choosing class groups / thresholds); FSD50K 
 FSD50K selection: the hazard label must be rated present-and-predominant by every rater
 (FSD50K.metadata/pp_pnp_ratings_FSD50K.json, all votes == 1.0); clips carrying an excluded label (per hazard
 and `FSD50K_EXCLUDE_ALWAYS`) are dropped. FSD50K has no usable label for alarms, so the alarm hazard (and part
-of the siren hazard) comes from the manual review in metadata/fsd50k_alarm_review.csv, with its segments.
+of the siren hazard) comes from the manual review in metadata/fsd50k_alarm_review.csv, with its segments; adult crying (and
+the baby cries hidden under Crying_and_sobbing) from metadata/fsd50k_crying_review.csv.
 TUT Rare Sound Events 2017 is not a source here: its events are only available already mixed.
 """
 from __future__ import annotations
@@ -23,7 +24,7 @@ from pathlib import Path
 
 from .hazards import FSD50K_EXCLUDE_ALWAYS, HAZARDS, Hazard, enabled_hazards
 
-REVIEW_FILE = "metadata/fsd50k_alarm_review.csv"
+REVIEW_FILES = ("metadata/fsd50k_alarm_review.csv", "metadata/fsd50k_crying_review.csv")
 TEST_PRIORITY = ("fsd50k", "esc50", "aob")
 
 
@@ -74,10 +75,10 @@ def _review_events(hazards: tuple[Hazard, ...], review_file: Path | None = None)
     want = {lab: h.key for h in hazards for lab in h.fsd50k_review}
     if not want:
         return []
-    text = (Path(review_file).read_text() if review_file else
-            resources.files("rsed").joinpath(REVIEW_FILE).read_text("utf-8"))
+    texts = ([Path(review_file).read_text()] if review_file else
+             [resources.files("rsed").joinpath(f).read_text("utf-8") for f in REVIEW_FILES])
     events = []
-    for r in csv.DictReader(text.splitlines()):
+    for r in (r for text in texts for r in csv.DictReader(text.splitlines())):
         if r["label"] not in want:
             continue
         events.append(HazardEvent(want[r["label"]], "fsd50k", "tune" if r["split"] == "dev" else "test",
