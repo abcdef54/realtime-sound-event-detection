@@ -1,30 +1,30 @@
 {
  "D3-2s": {
   "weight_decay": {
-   "explosion": 0.01,
-   "glass_break": 0.01,
+   "explosion": 0.1,
+   "glass_break": 0.1,
    "scream": 0.01,
    "alarm": 0.0,
-   "siren": 0.01,
-   "fireworks": 0.01,
-   "dog_bark": 0.01,
-   "baby_cry": 0.01,
+   "siren": 0.1,
+   "fireworks": 0.1,
+   "dog_bark": 0.1,
+   "baby_cry": 0.1,
    "adult_cry": 0.0
   },
   "ap_val": {
-   "explosion": 0.22846660716145928,
-   "glass_break": 0.5964059019494217,
+   "explosion": 0.24081057305553896,
+   "glass_break": 0.6073891591651078,
    "scream": 0.47046044731068126,
    "alarm": 0.2813650451097847,
-   "siren": 0.5306426196564487,
-   "fireworks": 0.4582779384980698,
-   "dog_bark": 0.6435227375456997,
-   "baby_cry": 0.6093505089448649,
+   "siren": 0.5678230346676747,
+   "fireworks": 0.4634382072338547,
+   "dog_bark": 0.6472303083534486,
+   "baby_cry": 0.6123562892676866,
    "adult_cry": 0.32405929636945396
   },
   "source_ap": {
    "explosion": {
-    "head": 0.27665615054359594,
+    "head": 0.29938872851625664,
     "audioset": 0.3437040330480906,
     "source": "audioset"
    },
@@ -34,22 +34,22 @@
     "source": "head"
    },
    "siren": {
-    "head": 0.8003366555575478,
+    "head": 0.831138684710851,
     "audioset": 0.19598251612146714,
     "source": "head"
    },
    "fireworks": {
-    "head": 0.5224501146360095,
+    "head": 0.5190615471244329,
     "audioset": 0.4567650675312049,
     "source": "head"
    },
    "dog_bark": {
-    "head": 0.6705904706279554,
+    "head": 0.6719841124254498,
     "audioset": 0.5141600188808416,
     "source": "head"
    },
    "baby_cry": {
-    "head": 0.7771689342191149,
+    "head": 0.7851736984393515,
     "audioset": 0.610838550517937,
     "source": "head"
    },
@@ -69,17 +69,6 @@
    "dog_bark": "head",
    "baby_cry": "head",
    "adult_cry": "head"
-  },
-  "rule_choice_recall": {
-   "explosion": 0.3058823529411765,
-   "glass_break": 0.47619047619047616,
-   "scream": 0.4698564593301436,
-   "alarm": 0.66,
-   "baby_cry": 0.41025641025641024,
-   "siren": 1.0,
-   "fireworks": 0.22222222222222224,
-   "dog_bark": 0.5089820359281437,
-   "adult_cry": 0.46261682242990654
   },
   "rules": {
    "explosion": [
@@ -119,18 +108,81 @@
     4
    ]
   },
+  "rule_choice_recall": {
+   "explosion": 0.3058823529411765,
+   "glass_break": 0.43982683982683984,
+   "scream": 0.4698564593301436,
+   "alarm": 0.66,
+   "baby_cry": 0.4322344322344323,
+   "siren": 1.0,
+   "fireworks": 0.18686868686868688,
+   "dog_bark": 0.5640718562874252,
+   "adult_cry": 0.46261682242990654
+  },
   "home": {
    "recall8": [
-    0.7411764705882353,
-    0.3843017329255861,
-    0.096045197740113
+    0.7658823529411765,
+    0.37920489296636084,
+    0.10734463276836158
    ],
-   "fa8": 6.0,
-   "fa9": 8.0,
+   "fa8": 7.0,
+   "fa9": 9.0,
    "fa9_draws": [
-    8
+    9
    ],
    "hours": 13.581072822146947,
+   "n_events": {
+    "explosion": [
+     12,
+     12,
+     6
+    ],
+    "glass_break": [
+     186,
+     186,
+     93
+    ],
+    "scream": [
+     182,
+     273,
+     0
+    ],
+    "alarm": [
+     34,
+     34,
+     17
+    ],
+    "baby_cry": [
+     40,
+     80,
+     40
+    ],
+    "siren": [
+     94,
+     94,
+     47
+    ],
+    "fireworks": [
+     140,
+     140,
+     70
+    ],
+    "dog_bark": [
+     162,
+     162,
+     81
+    ],
+    "eight": [
+     850,
+     981,
+     354
+    ],
+    "adult_cry": [
+     36,
+     36,
+     18
+    ]
+   },
    "per_hazard": {
     "explosion": [
      1.0,
@@ -138,9 +190,9 @@
      0.16666666666666666
     ],
     "glass_break": [
-     0.5,
-     0.11827956989247312,
-     0.010752688172043012
+     0.5806451612903226,
+     0.13978494623655913,
+     0.021505376344086023
     ],
     "scream": [
      0.8131868131868132,
@@ -154,7 +206,7 @@
     ],
     "baby_cry": [
      0.9,
-     0.625,
+     0.5625,
      0.2
     ],
     "siren": [
@@ -163,14 +215,14 @@
      0.3404255319148936
     ],
     "fireworks": [
-     0.5785714285714286,
-     0.05714285714285714,
-     0.0
+     0.6214285714285714,
+     0.05,
+     0.014285714285714285
     ],
     "dog_bark": [
      0.9444444444444444,
-     0.5370370370370371,
-     0.09876543209876543
+     0.5185185185185185,
+     0.12345679012345678
     ]
    },
    "adult_cry": [
@@ -184,27 +236,119 @@
     "baby_cry_on_baby_loud": 0.9,
     "adult_cry_on_baby_loud": 0.425,
     "scream_on_adult_loud": 0.16666666666666666,
-    "dog_bark_on_adult_loud": 0.1388888888888889,
-    "baby_cry_on_adult_loud": 0.3611111111111111,
+    "dog_bark_on_adult_loud": 0.16666666666666666,
+    "baby_cry_on_adult_loud": 0.3333333333333333,
     "adult_cry_on_adult_loud": 0.6666666666666666
-   }
+   },
+   "thresholds": [
+    {
+     "explosion": [
+      0.047601282596588135,
+      0.02653035707771778
+     ],
+     "glass_break": [
+      0.9745156168937683,
+      2.069561719894409
+     ],
+     "scream": [
+      0.9850517511367798,
+      2.130547285079956
+     ],
+     "alarm": [
+      0.9858843684196472,
+      2.16652250289917
+     ],
+     "baby_cry": [
+      0.9371277093887329,
+      2.0843868255615234
+     ],
+     "siren": [
+      0.7909526228904724,
+      1.6594057083129883
+     ],
+     "fireworks": [
+      0.9967774748802185,
+      2.148615837097168
+     ],
+     "dog_bark": [
+      0.9602463245391846,
+      2.0501739978790283
+     ],
+     "adult_cry": [
+      0.9203352332115173,
+      2.0437777042388916
+     ]
+    }
+   ]
   },
   "hospital": {
    "recall8": [
-    0.8181818181818182,
-    0.5,
-    0.21818181818181817
+    0.8257575757575758,
+    0.5197368421052632,
+    0.2636363636363636
    ],
-   "fa8": 5.0,
-   "fa9": 5.0,
+   "fa8": 6.0,
+   "fa9": 6.0,
    "fa9_draws": [
     5,
     5,
-    5,
     6,
-    5
+    7,
+    6
    ],
    "hours": 6.608333333333334,
+   "n_events": {
+    "explosion": [
+     4,
+     3,
+     0
+    ],
+    "glass_break": [
+     65,
+     65,
+     26
+    ],
+    "scream": [
+     55,
+     81,
+     0
+    ],
+    "alarm": [
+     7,
+     12,
+     5
+    ],
+    "baby_cry": [
+     12,
+     28,
+     14
+    ],
+    "siren": [
+     27,
+     32,
+     18
+    ],
+    "fireworks": [
+     51,
+     40,
+     15
+    ],
+    "dog_bark": [
+     43,
+     43,
+     32
+    ],
+    "eight": [
+     264,
+     304,
+     110
+    ],
+    "adult_cry": [
+     36,
+     36,
+     18
+    ]
+   },
    "per_hazard": {
     "explosion": [
      1.0,
@@ -212,9 +356,9 @@
      0.0
     ],
     "glass_break": [
-     0.7846153846153846,
-     0.5076923076923077,
-     0.19230769230769232
+     0.8,
+     0.5538461538461539,
+     0.23076923076923078
     ],
     "scream": [
      0.7636363636363637,
@@ -227,24 +371,24 @@
      0.6
     ],
     "baby_cry": [
-     0.8333333333333334,
-     0.5357142857142857,
+     0.75,
+     0.4642857142857143,
      0.2857142857142857
     ],
     "siren": [
-     0.8518518518518519,
-     0.75,
+     0.8148148148148148,
+     0.6875,
      0.3333333333333333
     ],
     "fireworks": [
-     0.7450980392156863,
-     0.25,
+     0.803921568627451,
+     0.375,
      0.06666666666666667
     ],
     "dog_bark": [
      0.9534883720930233,
-     0.5581395348837209,
-     0.15625
+     0.6046511627906976,
+     0.28125
     ]
    },
    "adult_cry": [
@@ -254,22 +398,212 @@
    ],
    "conf": {
     "scream_on_baby_loud": 0.08333333333333333,
-    "dog_bark_on_baby_loud": 0.0,
-    "baby_cry_on_baby_loud": 0.8333333333333334,
+    "dog_bark_on_baby_loud": 0.08333333333333333,
+    "baby_cry_on_baby_loud": 0.75,
     "adult_cry_on_baby_loud": 0.16666666666666666,
     "scream_on_adult_loud": 0.1388888888888889,
     "dog_bark_on_adult_loud": 0.08333333333333333,
-    "baby_cry_on_adult_loud": 0.05555555555555555,
+    "baby_cry_on_adult_loud": 0.1111111111111111,
     "adult_cry_on_adult_loud": 0.3055555555555556
-   }
+   },
+   "thresholds": [
+    {
+     "explosion": [
+      0.047601282596588135,
+      0.05980021134018898
+     ],
+     "glass_break": [
+      0.9776820540428162,
+      2.102710485458374
+     ],
+     "scream": [
+      0.9778539538383484,
+      2.144829511642456
+     ],
+     "alarm": [
+      0.992361307144165,
+      2.1397385597229004
+     ],
+     "baby_cry": [
+      0.9940033555030823,
+      2.180162191390991
+     ],
+     "siren": [
+      0.9355945587158203,
+      1.8867353200912476
+     ],
+     "fireworks": [
+      0.998714804649353,
+      2.161930561065674
+     ],
+     "dog_bark": [
+      0.9943152070045471,
+      2.1204967498779297
+     ],
+     "adult_cry": [
+      0.9948254823684692,
+      2.1794211864471436
+     ]
+    },
+    {
+     "explosion": [
+      0.047601282596588135,
+      0.05980021134018898
+     ],
+     "glass_break": [
+      0.9776820540428162,
+      2.102710485458374
+     ],
+     "scream": [
+      0.9779611229896545,
+      2.144829511642456
+     ],
+     "alarm": [
+      0.992361307144165,
+      2.1269373893737793
+     ],
+     "baby_cry": [
+      0.9940033555030823,
+      2.180162191390991
+     ],
+     "siren": [
+      0.9355945587158203,
+      1.8867353200912476
+     ],
+     "fireworks": [
+      0.998714804649353,
+      2.161930561065674
+     ],
+     "dog_bark": [
+      0.9943152070045471,
+      2.1204967498779297
+     ],
+     "adult_cry": [
+      0.9948254823684692,
+      2.1794211864471436
+     ]
+    },
+    {
+     "explosion": [
+      0.047601282596588135,
+      0.05980021134018898
+     ],
+     "glass_break": [
+      0.9776820540428162,
+      2.102710485458374
+     ],
+     "scream": [
+      0.9778539538383484,
+      2.144829511642456
+     ],
+     "alarm": [
+      0.992361307144165,
+      2.1397385597229004
+     ],
+     "baby_cry": [
+      0.9940033555030823,
+      2.180162191390991
+     ],
+     "siren": [
+      0.9355945587158203,
+      1.8867353200912476
+     ],
+     "fireworks": [
+      0.998714804649353,
+      2.161930561065674
+     ],
+     "dog_bark": [
+      0.9934125542640686,
+      2.1204967498779297
+     ],
+     "adult_cry": [
+      0.9948254823684692,
+      2.1794211864471436
+     ]
+    },
+    {
+     "explosion": [
+      0.047601282596588135,
+      0.05980021134018898
+     ],
+     "glass_break": [
+      0.9776820540428162,
+      2.102710485458374
+     ],
+     "scream": [
+      0.9760501980781555,
+      2.0431106090545654
+     ],
+     "alarm": [
+      0.992361307144165,
+      2.1397385597229004
+     ],
+     "baby_cry": [
+      0.9940033555030823,
+      2.180162191390991
+     ],
+     "siren": [
+      0.9355945587158203,
+      1.8867353200912476
+     ],
+     "fireworks": [
+      0.998714804649353,
+      2.161930561065674
+     ],
+     "dog_bark": [
+      0.9934125542640686,
+      2.1204967498779297
+     ],
+     "adult_cry": [
+      0.9948254823684692,
+      2.1794211864471436
+     ]
+    },
+    {
+     "explosion": [
+      0.047601282596588135,
+      0.05980021134018898
+     ],
+     "glass_break": [
+      0.9776820540428162,
+      2.102710485458374
+     ],
+     "scream": [
+      0.9778539538383484,
+      2.144829511642456
+     ],
+     "alarm": [
+      0.992361307144165,
+      2.1397385597229004
+     ],
+     "baby_cry": [
+      0.9940033555030823,
+      2.180162191390991
+     ],
+     "siren": [
+      0.9355945587158203,
+      1.8867353200912476
+     ],
+     "fireworks": [
+      0.998714804649353,
+      2.161930561065674
+     ],
+     "dog_bark": [
+      0.9934125542640686,
+      2.1204967498779297
+     ],
+     "adult_cry": [
+      0.9948254823684692,
+      2.1794211864471436
+     ]
+    }
+   ]
   },
-  "val_fa9": 7.0,
-  "val_hours": 6.486111111111111,
   "real_life": {
    "Ai_cng_c_con_ng_i_chng_qua_ch_l_ba_c_i_trc_thi_Xem_B_Gi_trn_Galaxy_Play": {
     "alerts": 2,
     "windows": {
-     "glass_break": 1,
+     "glass_break": 2,
      "adult_cry": 1
     }
    },
@@ -297,7 +631,7 @@
     "windows": {
      "scream": 23,
      "alarm": 2,
-     "siren": 5,
+     "siren": 3,
      "adult_cry": 2
     }
    },
@@ -308,29 +642,29 @@
     }
    },
    "C_con_hng_ngon_ci_b_ginh_-_BIT_I_VE_CHAI_Garena_Delta_Force_x_Action_C": {
-    "alerts": 2,
+    "alerts": 3,
     "windows": {
      "scream": 4,
-     "adult_cry": 4
+     "adult_cry": 7
     }
    },
    "Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV": {
-    "alerts": 13,
+    "alerts": 17,
     "windows": {
      "explosion": 1,
+     "glass_break": 2,
      "alarm": 40,
      "baby_cry": 1,
-     "siren": 84,
-     "dog_bark": 1,
-     "adult_cry": 9
+     "siren": 71,
+     "adult_cry": 14
     },
     "crying_segments": 3
    },
    "Ch_c_bit_anh_l_ai_khng_cotrendingvideo_xuhuongtiktok_movie": {
-    "alerts": 1,
+    "alerts": 2,
     "windows": {
      "dog_bark": 1,
-     "adult_cry": 4
+     "adult_cry": 5
     }
    },
    "Cn_non_v_xanh_lm_Thi_faptv_cmngui": {
@@ -355,8 +689,8 @@
      "scream": 76,
      "alarm": 1,
      "baby_cry": 6,
-     "dog_bark": 2,
-     "adult_cry": 19
+     "dog_bark": 4,
+     "adult_cry": 24
     }
    },
    "Hi_nch_th_phi_n_mt_mnh_Xin_Mt_V_Xem_Phim_xinmotvexemphim_vms_vmsnetworks": {
@@ -370,15 +704,15 @@
     "windows": {
      "explosion": 2,
      "scream": 1,
-     "baby_cry": 2,
-     "adult_cry": 18
+     "adult_cry": 20
     }
    },
    "Khi_mi_tn_ut_hn_chi_game_th_ng_i_cng_khng_tha_shorts_2ngy1m": {
-    "alerts": 4,
+    "alerts": 6,
     "windows": {
      "scream": 4,
-     "adult_cry": 4
+     "dog_bark": 1,
+     "adult_cry": 6
     }
    },
    "Luyn_ging_pht_m_m_thanh_ca_ting_la_ht": {
@@ -391,7 +725,7 @@
     "alerts": 2,
     "windows": {
      "scream": 2,
-     "adult_cry": 3
+     "adult_cry": 4
     }
    },
    "Ngi_ph_n_MT_CON_ha_in_i_nhy_lu_c_ci_anh_lnh_cu_ha_GII_CU_kp_thi_La_m_VTV": {
@@ -399,9 +733,7 @@
     "windows": {
      "glass_break": 2,
      "alarm": 7,
-     "siren": 14,
-     "dog_bark": 1,
-     "adult_cry": 1
+     "siren": 12
     }
    },
    "Nh_xy_ra_chuyn_khng_gii_quyt_phi_hi_AI_Xem_Nh_Ma_X_trn_Galaxy_Play": {
@@ -411,12 +743,11 @@
     }
    },
    "Ny_th_n_vng_ny": {
-    "alerts": 3,
+    "alerts": 2,
     "windows": {
      "explosion": 1,
      "scream": 2,
-     "baby_cry": 1,
-     "dog_bark": 3,
+     "dog_bark": 4,
      "adult_cry": 1
     }
    },
@@ -438,22 +769,22 @@
     "alerts": 3,
     "windows": {
      "scream": 10,
-     "baby_cry": 3,
+     "baby_cry": 2,
      "adult_cry": 28
     }
    },
    "Si_BigDaddy_kit_sc_vi_b_ngoi_lc_in_Dng_Lm_shorts_2ngy1m": {
-    "alerts": 3,
+    "alerts": 4,
     "windows": {
      "scream": 18,
-     "adult_cry": 16
+     "adult_cry": 20
     }
    },
    "Thng_con_nt_ru_UY_HIP_b_m_a_s_hoc_T_NH_ng_b_gi_La_m_VTV": {
     "alerts": 4,
     "windows": {
      "scream": 10,
-     "adult_cry": 8
+     "adult_cry": 10
     }
    },
    "Thy_Gio_Ba_V_Nhng_Khonh_Khc_Th_v_khi_chi_PSALM2": {
@@ -474,8 +805,10 @@
    "Ting_ht_ca_thy_gio_ba_khi_chi_game_mathaygiaoba": {
     "alerts": 2,
     "windows": {
-     "glass_break": 5,
-     "scream": 1
+     "glass_break": 4,
+     "scream": 1,
+     "dog_bark": 1,
+     "adult_cry": 1
     }
    },
    "Top_3_Funniest_Horror_Game_MomentsLots_of_noises_horrorgaming_shorts": {
@@ -486,31 +819,31 @@
     }
    },
    "V_ai_lo_gi_nh_i_tri_sao_cho_ra_Bia_T_Lo_i_quy_tm_lum_tm_la_vy_n": {
-    "alerts": 2,
+    "alerts": 4,
     "windows": {
-     "adult_cry": 4
+     "adult_cry": 6
     }
    },
    "Xe_cu_ho_-_fire_truck_xecuuhoa": {
-    "alerts": 1,
+    "alerts": 3,
     "windows": {
      "scream": 2,
      "alarm": 5,
-     "siren": 28
+     "siren": 24
     }
    },
    "Xe_cu_ho_i_cha_chy": {
     "alerts": 2,
     "windows": {
      "alarm": 4,
-     "siren": 4
+     "siren": 6
     }
    },
    "chay_di_cac_chau_oi_no_roi8230_8211_ba_tan_vlog_ban_goc-www_tiengdong_com": {
     "alerts": 3,
     "windows": {
      "explosion": 1,
-     "adult_cry": 2
+     "adult_cry": 3
     }
    },
    "hieu_ung_am_thanh_tieng_het-www_tiengdong_com": {
@@ -518,7 +851,7 @@
     "windows": {
      "scream": 9,
      "baby_cry": 8,
-     "siren": 3,
+     "siren": 1,
      "adult_cry": 8
     }
    },
@@ -541,14 +874,854 @@
     }
    },
    "ting_la_ht_u_y_shorts_2ngay1dem": {
-    "alerts": 5,
+    "alerts": 7,
     "windows": {
      "scream": 16,
-     "baby_cry": 8,
-     "adult_cry": 7
+     "baby_cry": 6,
+     "dog_bark": 1,
+     "adult_cry": 9
     }
    }
   },
-  "seconds": 50
+  "val_fa9": 10.0,
+  "val_fa9_draws": [
+   9,
+   9,
+   10,
+   11,
+   10
+  ],
+  "val_hours": 6.486111111111111,
+  "frozen": {
+   "sources": {
+    "explosion": "audioset",
+    "glass_break": "head",
+    "scream": "head",
+    "alarm": "head",
+    "siren": "head",
+    "fireworks": "audioset",
+    "dog_bark": "head",
+    "baby_cry": "head",
+    "adult_cry": "head"
+   },
+   "rules": {
+    "explosion": [
+     1,
+     1
+    ],
+    "glass_break": [
+     2,
+     3
+    ],
+    "scream": [
+     2,
+     3
+    ],
+    "alarm": [
+     3,
+     4
+    ],
+    "baby_cry": [
+     2,
+     3
+    ],
+    "siren": [
+     1,
+     1
+    ],
+    "fireworks": [
+     1,
+     1
+    ],
+    "dog_bark": [
+     3,
+     4
+    ],
+    "adult_cry": [
+     2,
+     2
+    ]
+   },
+   "held_recall": {
+    "explosion": 0.3058823529411765,
+    "glass_break": 0.43982683982683984,
+    "scream": 0.4698564593301436,
+    "alarm": 0.575,
+    "baby_cry": 0.2967032967032967,
+    "siren": 0.8,
+    "fireworks": 0.23232323232323232,
+    "dog_bark": 0.2994011976047904,
+    "adult_cry": 0.35046728971962615
+   },
+   "home": {
+    "recall8": [
+     0.7588235294117647,
+     0.3669724770642202,
+     0.09322033898305085
+    ],
+    "fa8": 4.0,
+    "fa9": 8.0,
+    "fa9_draws": [
+     8
+    ],
+    "hours": 13.581072822146947,
+    "n_events": {
+     "explosion": [
+      12,
+      12,
+      6
+     ],
+     "glass_break": [
+      186,
+      186,
+      93
+     ],
+     "scream": [
+      182,
+      273,
+      0
+     ],
+     "alarm": [
+      34,
+      34,
+      17
+     ],
+     "baby_cry": [
+      40,
+      80,
+      40
+     ],
+     "siren": [
+      94,
+      94,
+      47
+     ],
+     "fireworks": [
+      140,
+      140,
+      70
+     ],
+     "dog_bark": [
+      162,
+      162,
+      81
+     ],
+     "eight": [
+      850,
+      981,
+      354
+     ],
+     "adult_cry": [
+      36,
+      36,
+      18
+     ]
+    },
+    "per_hazard": {
+     "explosion": [
+      1.0,
+      0.25,
+      0.16666666666666666
+     ],
+     "glass_break": [
+      0.5806451612903226,
+      0.13978494623655913,
+      0.021505376344086023
+     ],
+     "scream": [
+      0.8131868131868132,
+      0.48717948717948717,
+      0.0
+     ],
+     "alarm": [
+      0.5882352941176471,
+      0.11764705882352941,
+      0.0
+     ],
+     "baby_cry": [
+      0.925,
+      0.6,
+      0.175
+     ],
+     "siren": [
+      0.8723404255319149,
+      0.723404255319149,
+      0.3617021276595745
+     ],
+     "fireworks": [
+      0.7214285714285714,
+      0.09285714285714286,
+      0.014285714285714285
+     ],
+     "dog_bark": [
+      0.845679012345679,
+      0.4012345679012346,
+      0.06172839506172839
+     ]
+    },
+    "adult_cry": [
+     0.6944444444444444,
+     0.25,
+     0.05555555555555555
+    ],
+    "conf": {
+     "scream_on_baby_loud": 0.1,
+     "dog_bark_on_baby_loud": 0.0,
+     "baby_cry_on_baby_loud": 0.925,
+     "adult_cry_on_baby_loud": 0.475,
+     "scream_on_adult_loud": 0.16666666666666666,
+     "dog_bark_on_adult_loud": 0.05555555555555555,
+     "baby_cry_on_adult_loud": 0.3333333333333333,
+     "adult_cry_on_adult_loud": 0.6944444444444444
+    },
+    "thresholds": [
+     {
+      "explosion": [
+       0.047601282596588135,
+       0.02653035707771778
+      ],
+      "glass_break": [
+       0.9745156168937683,
+       2.069561719894409
+      ],
+      "scream": [
+       0.9850517511367798,
+       2.130547285079956
+      ],
+      "alarm": [
+       0.9851810932159424,
+       2.172236919403076
+      ],
+      "baby_cry": [
+       0.9724492430686951,
+       2.097317695617676
+      ],
+      "siren": [
+       0.925283670425415,
+       1.6594057083129883
+      ],
+      "fireworks": [
+       0.11947449296712875,
+       0.08356808125972748
+      ],
+      "dog_bark": [
+       0.9274715185165405,
+       2.1439015865325928
+      ],
+      "adult_cry": [
+       0.9597976207733154,
+       2.0437777042388916
+      ]
+     }
+    ]
+   },
+   "hospital": {
+    "recall8": [
+     0.7840909090909091,
+     0.4934210526315789,
+     0.2545454545454545
+    ],
+    "fa8": 4.0,
+    "fa9": 4.0,
+    "fa9_draws": [
+     4,
+     4,
+     4,
+     5,
+     4
+    ],
+    "hours": 6.608333333333334,
+    "n_events": {
+     "explosion": [
+      4,
+      3,
+      0
+     ],
+     "glass_break": [
+      65,
+      65,
+      26
+     ],
+     "scream": [
+      55,
+      81,
+      0
+     ],
+     "alarm": [
+      7,
+      12,
+      5
+     ],
+     "baby_cry": [
+      12,
+      28,
+      14
+     ],
+     "siren": [
+      27,
+      32,
+      18
+     ],
+     "fireworks": [
+      51,
+      40,
+      15
+     ],
+     "dog_bark": [
+      43,
+      43,
+      32
+     ],
+     "eight": [
+      264,
+      304,
+      110
+     ],
+     "adult_cry": [
+      36,
+      36,
+      18
+     ]
+    },
+    "per_hazard": {
+     "explosion": [
+      1.0,
+      0.6666666666666666,
+      0.0
+     ],
+     "glass_break": [
+      0.8,
+      0.5538461538461539,
+      0.23076923076923078
+     ],
+     "scream": [
+      0.7636363636363637,
+      0.4691358024691358,
+      0.0
+     ],
+     "alarm": [
+      1.0,
+      0.5,
+      0.6
+     ],
+     "baby_cry": [
+      0.75,
+      0.5,
+      0.21428571428571427
+     ],
+     "siren": [
+      0.8518518518518519,
+      0.71875,
+      0.3888888888888889
+     ],
+     "fireworks": [
+      0.6666666666666666,
+      0.175,
+      0.0
+     ],
+     "dog_bark": [
+      0.8372093023255814,
+      0.5581395348837209,
+      0.28125
+     ]
+    },
+    "adult_cry": [
+     0.3611111111111111,
+     0.1111111111111111,
+     0.0
+    ],
+    "conf": {
+     "scream_on_baby_loud": 0.08333333333333333,
+     "dog_bark_on_baby_loud": 0.08333333333333333,
+     "baby_cry_on_baby_loud": 0.75,
+     "adult_cry_on_baby_loud": 0.08333333333333333,
+     "scream_on_adult_loud": 0.1388888888888889,
+     "dog_bark_on_adult_loud": 0.08333333333333333,
+     "baby_cry_on_adult_loud": 0.027777777777777776,
+     "adult_cry_on_adult_loud": 0.3611111111111111
+    },
+    "thresholds": [
+     {
+      "explosion": [
+       0.047601282596588135,
+       0.05980021134018898
+      ],
+      "glass_break": [
+       0.9776820540428162,
+       2.102710485458374
+      ],
+      "scream": [
+       0.9778539538383484,
+       2.144829511642456
+      ],
+      "alarm": [
+       0.9724108576774597,
+       2.1526448726654053
+      ],
+      "baby_cry": [
+       0.998256504535675,
+       2.184516668319702
+      ],
+      "siren": [
+       0.9704889059066772,
+       1.9227689504623413
+      ],
+      "fireworks": [
+       0.6789675354957581,
+       0.5827743411064148
+      ],
+      "dog_bark": [
+       0.9776056408882141,
+       2.1204967498779297
+      ],
+      "adult_cry": [
+       0.9972872734069824,
+       2.1821935176849365
+      ]
+     },
+     {
+      "explosion": [
+       0.047601282596588135,
+       0.05980021134018898
+      ],
+      "glass_break": [
+       0.9776820540428162,
+       2.102710485458374
+      ],
+      "scream": [
+       0.9779611229896545,
+       2.144829511642456
+      ],
+      "alarm": [
+       0.9567838311195374,
+       2.1269373893737793
+      ],
+      "baby_cry": [
+       0.998256504535675,
+       2.184516668319702
+      ],
+      "siren": [
+       0.9704889059066772,
+       1.9227689504623413
+      ],
+      "fireworks": [
+       0.6789675354957581,
+       0.5827743411064148
+      ],
+      "dog_bark": [
+       0.9776056408882141,
+       2.1204967498779297
+      ],
+      "adult_cry": [
+       0.9972872734069824,
+       2.1821935176849365
+      ]
+     },
+     {
+      "explosion": [
+       0.047601282596588135,
+       0.05980021134018898
+      ],
+      "glass_break": [
+       0.9776820540428162,
+       2.102710485458374
+      ],
+      "scream": [
+       0.9778539538383484,
+       2.144829511642456
+      ],
+      "alarm": [
+       0.9724108576774597,
+       2.1526448726654053
+      ],
+      "baby_cry": [
+       0.998256504535675,
+       2.184516668319702
+      ],
+      "siren": [
+       0.9704889059066772,
+       1.9227689504623413
+      ],
+      "fireworks": [
+       0.6789675354957581,
+       0.5827743411064148
+      ],
+      "dog_bark": [
+       0.9776056408882141,
+       2.1204967498779297
+      ],
+      "adult_cry": [
+       0.9972872734069824,
+       2.1821935176849365
+      ]
+     },
+     {
+      "explosion": [
+       0.047601282596588135,
+       0.05980021134018898
+      ],
+      "glass_break": [
+       0.9776820540428162,
+       2.102710485458374
+      ],
+      "scream": [
+       0.9760501980781555,
+       2.0431106090545654
+      ],
+      "alarm": [
+       0.9724108576774597,
+       2.1526448726654053
+      ],
+      "baby_cry": [
+       0.998256504535675,
+       2.184516668319702
+      ],
+      "siren": [
+       0.9704889059066772,
+       1.9227689504623413
+      ],
+      "fireworks": [
+       0.6789675354957581,
+       0.5827743411064148
+      ],
+      "dog_bark": [
+       0.9776056408882141,
+       2.1204967498779297
+      ],
+      "adult_cry": [
+       0.9972872734069824,
+       2.1821935176849365
+      ]
+     },
+     {
+      "explosion": [
+       0.047601282596588135,
+       0.05980021134018898
+      ],
+      "glass_break": [
+       0.9776820540428162,
+       2.102710485458374
+      ],
+      "scream": [
+       0.9778539538383484,
+       2.144829511642456
+      ],
+      "alarm": [
+       0.9724108576774597,
+       2.1526448726654053
+      ],
+      "baby_cry": [
+       0.998256504535675,
+       2.184516668319702
+      ],
+      "siren": [
+       0.9704889059066772,
+       1.9227689504623413
+      ],
+      "fireworks": [
+       0.6789675354957581,
+       0.5827743411064148
+      ],
+      "dog_bark": [
+       0.9776056408882141,
+       2.1204967498779297
+      ],
+      "adult_cry": [
+       0.9972872734069824,
+       2.1821935176849365
+      ]
+     }
+    ]
+   },
+   "real_life": {
+    "Ai_cng_c_con_ng_i_chng_qua_ch_l_ba_c_i_trc_thi_Xem_B_Gi_trn_Galaxy_Play": {
+     "alerts": 2,
+     "windows": {
+      "glass_break": 2,
+      "adult_cry": 1
+     }
+    },
+    "Am_thanh_tieng_dam_dong_la_het_hoang_so-www_tiengdong_com": {
+     "alerts": 1,
+     "windows": {
+      "scream": 12,
+      "adult_cry": 1
+     }
+    },
+    "Anh_ln_Hunh_Phng_khng_thch_gin_vui_Hi_Team_shorts_faptv_comedy_hiteamshorts": {
+     "alerts": 4,
+     "windows": {
+      "scream": 2,
+      "alarm": 2,
+      "adult_cry": 2
+     }
+    },
+    "B_Dy_Mt_ng_Con_Trai_Ni_Mt_Noinsightsaigon_xh_tiktokviral_shorts": {
+     "alerts": 0,
+     "windows": {}
+    },
+    "B_lng_nc_i_HIEUTHUHAI_n_qut_n_shorts_2ngy1m": {
+     "alerts": 5,
+     "windows": {
+      "scream": 23,
+      "alarm": 1,
+      "siren": 2,
+      "adult_cry": 2
+     }
+    },
+    "Bn_Cu_Ti_Vi_funny": {
+     "alerts": 0,
+     "windows": {}
+    },
+    "C_con_hng_ngon_ci_b_ginh_-_BIT_I_VE_CHAI_Garena_Delta_Force_x_Action_C": {
+     "alerts": 3,
+     "windows": {
+      "scream": 4,
+      "adult_cry": 7
+     }
+    },
+    "Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV": {
+     "alerts": 22,
+     "windows": {
+      "explosion": 1,
+      "glass_break": 2,
+      "alarm": 53,
+      "siren": 50,
+      "dog_bark": 2,
+      "adult_cry": 13
+     },
+     "crying_segments": 4
+    },
+    "Ch_c_bit_anh_l_ai_khng_cotrendingvideo_xuhuongtiktok_movie": {
+     "alerts": 2,
+     "windows": {
+      "dog_bark": 2,
+      "adult_cry": 4
+     }
+    },
+    "Cn_non_v_xanh_lm_Thi_faptv_cmngui": {
+     "alerts": 1,
+     "windows": {
+      "adult_cry": 1
+     }
+    },
+    "CrisDevilGamer_CHY_TRI_KHNG_KHI_C_Y_T": {
+     "alerts": 4,
+     "windows": {
+      "scream": 2,
+      "baby_cry": 2,
+      "adult_cry": 5
+     }
+    },
+    "CrisDevilGamer_HT_G_H_VT_TH_THCH_LA_HT_HALLOWEEN": {
+     "alerts": 40,
+     "windows": {
+      "glass_break": 10,
+      "scream": 76,
+      "baby_cry": 3,
+      "siren": 1,
+      "dog_bark": 4,
+      "adult_cry": 20
+     }
+    },
+    "Hi_nch_th_phi_n_mt_mnh_Xin_Mt_V_Xem_Phim_xinmotvexemphim_vms_vmsnetworks": {
+     "alerts": 1,
+     "windows": {
+      "adult_cry": 1
+     }
+    },
+    "Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play": {
+     "alerts": 6,
+     "windows": {
+      "explosion": 2,
+      "scream": 1,
+      "adult_cry": 19
+     }
+    },
+    "Khi_mi_tn_ut_hn_chi_game_th_ng_i_cng_khng_tha_shorts_2ngy1m": {
+     "alerts": 6,
+     "windows": {
+      "scream": 4,
+      "dog_bark": 1,
+      "adult_cry": 5
+     }
+    },
+    "Luyn_ging_pht_m_m_thanh_ca_ting_la_ht": {
+     "alerts": 1,
+     "windows": {
+      "scream": 6
+     }
+    },
+    "N_nhy_con_i_m_thy_n_nhy_con_i_Xem_Nh_Ma_X_trn_Galaxy_Play": {
+     "alerts": 2,
+     "windows": {
+      "scream": 2,
+      "adult_cry": 5
+     }
+    },
+    "Ngi_ph_n_MT_CON_ha_in_i_nhy_lu_c_ci_anh_lnh_cu_ha_GII_CU_kp_thi_La_m_VTV": {
+     "alerts": 6,
+     "windows": {
+      "glass_break": 2,
+      "alarm": 8,
+      "siren": 10
+     }
+    },
+    "Nh_xy_ra_chuyn_khng_gii_quyt_phi_hi_AI_Xem_Nh_Ma_X_trn_Galaxy_Play": {
+     "alerts": 4,
+     "windows": {
+      "adult_cry": 5
+     }
+    },
+    "Ny_th_n_vng_ny": {
+     "alerts": 2,
+     "windows": {
+      "explosion": 1,
+      "scream": 2,
+      "dog_bark": 4,
+      "adult_cry": 1
+     }
+    },
+    "Ny_th_thch_tui_h_my_ng_Xem_Lm_Giu_Vi_Ma_trn_Galaxy_Play": {
+     "alerts": 1,
+     "windows": {
+      "dog_bark": 1,
+      "adult_cry": 2
+     }
+    },
+    "Pun_n_ly_nhm_o_c_ca_t_Vn_Ty_ri_banhbaobuchannel_faptv": {
+     "alerts": 5,
+     "windows": {
+      "scream": 2,
+      "adult_cry": 16
+     }
+    },
+    "Sang_trn_tm_n_cre_Trc_Tip_Game": {
+     "alerts": 7,
+     "windows": {
+      "scream": 10,
+      "adult_cry": 15
+     }
+    },
+    "Si_BigDaddy_kit_sc_vi_b_ngoi_lc_in_Dng_Lm_shorts_2ngy1m": {
+     "alerts": 6,
+     "windows": {
+      "scream": 18,
+      "adult_cry": 18
+     }
+    },
+    "Thng_con_nt_ru_UY_HIP_b_m_a_s_hoc_T_NH_ng_b_gi_La_m_VTV": {
+     "alerts": 5,
+     "windows": {
+      "scream": 10,
+      "adult_cry": 6
+     }
+    },
+    "Thy_Gio_Ba_V_Nhng_Khonh_Khc_Th_v_khi_chi_PSALM2": {
+     "alerts": 3,
+     "windows": {
+      "scream": 2,
+      "adult_cry": 3
+     }
+    },
+    "Thy_gio_ba_chi_game_kinh_d_night_security": {
+     "alerts": 4,
+     "windows": {
+      "scream": 11,
+      "dog_bark": 6,
+      "adult_cry": 8
+     }
+    },
+    "Ting_ht_ca_thy_gio_ba_khi_chi_game_mathaygiaoba": {
+     "alerts": 2,
+     "windows": {
+      "glass_break": 4,
+      "scream": 1,
+      "dog_bark": 1,
+      "adult_cry": 1
+     }
+    },
+    "Top_3_Funniest_Horror_Game_MomentsLots_of_noises_horrorgaming_shorts": {
+     "alerts": 2,
+     "windows": {
+      "scream": 4,
+      "adult_cry": 2
+     }
+    },
+    "V_ai_lo_gi_nh_i_tri_sao_cho_ra_Bia_T_Lo_i_quy_tm_lum_tm_la_vy_n": {
+     "alerts": 3,
+     "windows": {
+      "adult_cry": 3
+     }
+    },
+    "Xe_cu_ho_-_fire_truck_xecuuhoa": {
+     "alerts": 5,
+     "windows": {
+      "scream": 2,
+      "alarm": 7,
+      "siren": 20
+     }
+    },
+    "Xe_cu_ho_i_cha_chy": {
+     "alerts": 2,
+     "windows": {
+      "alarm": 3,
+      "siren": 3
+     }
+    },
+    "chay_di_cac_chau_oi_no_roi8230_8211_ba_tan_vlog_ban_goc-www_tiengdong_com": {
+     "alerts": 3,
+     "windows": {
+      "explosion": 1,
+      "adult_cry": 2
+     }
+    },
+    "hieu_ung_am_thanh_tieng_het-www_tiengdong_com": {
+     "alerts": 1,
+     "windows": {
+      "scream": 9,
+      "baby_cry": 9,
+      "adult_cry": 7
+     }
+    },
+    "khi_bn_chi_game_kinh_d_m_my_thng_ct_ca_bn_nh_bn_cris_devil_gamer": {
+     "alerts": 0,
+     "windows": {}
+    },
+    "tieng_phu_nu_la_het_khi_bi_bat_coc-www_tiengdong_com": {
+     "alerts": 1,
+     "windows": {
+      "scream": 1
+     }
+    },
+    "tieng_xe_cuu_hoa_chay_tren_duong-www_tiengdong_com": {
+     "alerts": 1,
+     "windows": {
+      "scream": 7,
+      "alarm": 11,
+      "siren": 6
+     }
+    },
+    "ting_la_ht_u_y_shorts_2ngay1dem": {
+     "alerts": 8,
+     "windows": {
+      "scream": 16,
+      "baby_cry": 3,
+      "dog_bark": 1,
+      "adult_cry": 6
+     }
+    }
+   },
+   "val_fa9": 7.0,
+   "val_fa9_draws": [
+    7,
+    7,
+    7,
+    8,
+    7
+   ],
+   "val_hours": 6.486111111111111
+  },
+  "seconds": 153
  }
 }

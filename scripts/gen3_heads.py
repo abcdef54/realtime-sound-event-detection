@@ -22,9 +22,13 @@ Data protocol (same for every variant and the baselines):
     thresholds from the calibration draws); the frozen Strix 2 / 2.1 rules are reported too
   * thresholds: 0.5 false alarms per hour split over the 8 hazards (0.0625 each) + the same share for adult crying;
     home = SINS 24 h, hospital-like = the five calibration-user draws (medians reported)
-  * selection (not on test): hold-out AP, held-out recall at the calibration thresholds, CochlScene Val
-    hospital-like false alarms. Then reported on SINS test, CochlScene Test hospital-like, the VTV clip and the
+  * selection (not on test; rule fixed before run 2): among the trained variants with their own rules, the highest
+    held-out recall mean over the 9 hazards with CochlScene Val hospital-like false alarms <= 7 (Poisson 95 % bound of
+    the budget over its 6.5 h). Then reported on SINS test, CochlScene Test hospital-like, the VTV clip and the
     real-life recordings.
+  * diagnostic: every trained variant is also scored with the frozen Strix 2.1 rules and sources (explosion and
+    fireworks = AudioSet), thresholds recalibrated, to separate the new heads from the new rule / source choice
+  * the trained heads are saved per variant (heads/<variant>.npz: W, b, mean, std per sub-head + meta)
 Baselines re-calibrated under the same protocol: Strix 2.1, Strix 2.1 + the separate baby cry head.
 
     PYTHONPATH=src .venv/bin/python scripts/gen3_heads.py [--variants D3-3s_all ...]
@@ -63,7 +67,7 @@ CONTEXTS = ("2s", "3s_all", "3s_long")
 AUDIOSET = {"explosion": [426, 436], "glass_break": [], "scream": [], "alarm": [399, 400, 310],
             "siren": [396, 397, 322, 323, 324, 325], "fireworks": [432, 433], "dog_bark": [75, 79, 77],
             "baby_cry": [23], "adult_cry": None}  # adult crying: max of the 4 new int8 outputs
-WDS = (0.0, 1e-4, 1e-3, 1e-2)
+WDS = (0.0, 1e-4, 1e-3, 1e-2, 3e-2, 1e-1)  # run 1 (up to 1e-2) chose the top of the grid for most outputs
 
 
 def is_cal_user(user: str) -> bool:
@@ -176,10 +180,24 @@ def _cols(keys, pos: dict, n: int) -> np.ndarray:
     return y
 
 
-def inputs(part: Part, k: int, use4: bool = True) -> np.ndarray:
-    import adult_cry_context as C
-    x = np.hstack([part.x211, part.x4]) if use4 else part.x211
-    return C.with_context(x, part.hw.row, k).astype(np.float32)
+def inputs(part: Part, k: int, use4: bool = True, idx: np.ndarray | None = None, out: np.ndarray | None = None) -> np.ndarray:
+    """[x_t] (k = 1) or [x_t, mean(x_{t-1}, x_t)] (k = 2, previous window of the same clip; the first window of a
+    clip uses itself), x = 211 (+ 4) values, float32, for windows idx, written in chunks into out (training matrix).
+    Same values as adult_cry_context.with_context (which pools in float64 over the whole part)."""
+    assert k in (1, 2)
+    idx = np.arange(len(part.hw.row)) if idx is None else idx
+    d0 = part.x211.shape[1] + (part.x4.shape[1] if use4 else 0)
+    out = np.empty((len(idx), d0 * k), np.float32) if out is None else out
+    row = part.hw.row
+    first = np.r_[True, row[1:] != row[:-1]]
+    get = (lambda ii: np.hstack([part.x211[ii], part.x4[ii]])) if use4 else (lambda ii: part.x211[ii])
+    for a in range(0, len(idx), 65536):
+        ii = idx[a:a + 65536]
+        xa = get(ii)
+        out[a:a + len(ii), :d0] = xa
+        if k == 2:
+            out[a:a + len(ii), d0:] = (xa + get(np.where(first[ii], ii, ii - 1))) * np.float32(0.5)
+    return out
 
 
 # ------------------------------------------------------------------------------------------ training
@@ -204,11 +222,13 @@ def fit(X: np.ndarray, Y: np.ndarray, train: np.ndarray, keys: list[str], val: n
         X[a:a + 50000] /= std
     xt, yt = torch.from_numpy(X), torch.from_numpy(Y.astype(np.float32))
     torch.set_num_threads(8)
+    stats = {}
 
     def run(rows, wd):
         idx_all = torch.from_numpy(rows)
         pos = yt[idx_all].sum(0)
         pw = ((len(rows) - pos) / pos.clamp(min=1)).clamp(max=200.0)
+        stats["pos"], stats["pos_weight"] = [int(v) for v in pos], [float(v) for v in pw]
         torch.manual_seed(0)
         lin = torch.nn.Linear(d, len(keys))
         opt = torch.optim.AdamW(lin.parameters(), lr=1e-2, weight_decay=wd)
@@ -233,7 +253,8 @@ def fit(X: np.ndarray, Y: np.ndarray, train: np.ndarray, keys: list[str], val: n
     Wh = np.column_stack([held[best[j]][0][:, j] for j in range(len(keys))])
     Bh = np.array([held[best[j]][1][j] for j in range(len(keys))])
     return {"W": W, "b": B, "mean": mean, "std": std, "Wh": Wh, "bh": Bh, "wd": dict(zip(keys, best)),
-            "ap_val": {k: aps[best[j]][j] for j, k in enumerate(keys)}}
+            "ap_val": {k: aps[best[j]][j] for j, k in enumerate(keys)}, "ap_val_all_wd": {str(wd): dict(zip(keys, a)) for wd, a in aps.items()},
+            "pos": stats["pos"], "pos_weight": stats["pos_weight"]}
 
 
 class Bundle:
@@ -255,7 +276,8 @@ class Bundle:
     def save(self, path):
         np.savez(path, **{f"{i}_{n}": v for i, (keys, k, f) in enumerate(self.subs) for n, v in f.items() if isinstance(v, np.ndarray)},
                  meta=json.dumps({"direction": self.direction, "context": self.context, "use4": self.use4,
-                                  "subs": [{"keys": keys, "context_windows": k, "wd": f["wd"], "ap_val": f["ap_val"]}
+                                  "subs": [{"keys": keys, "context_windows": k, "wd": f["wd"], "ap_val": f["ap_val"],
+                                            "positives": f["pos"], "pos_weight": f["pos_weight"]}
                                            for keys, k, f in self.subs]}))
 
 
@@ -267,14 +289,20 @@ def train_variant(direction, context, use4=True) -> Bundle:
     subs = []
     for gk, k in groups:
         cols = [keys.index(x) for x in gk]
-        X = np.concatenate([inputs(p, k, use4)[u] for p, _, u, _ in parts])
+        X = np.empty((sum(int(u.sum()) for _, _, u, _ in parts), (211 + 4 * use4) * k), np.float32)
+        pos = 0
+        for p, _, u, _ in parts:
+            ii = np.flatnonzero(u)
+            inputs(p, k, use4, ii, X[pos:pos + len(ii)])
+            pos += len(ii)
         Y = np.concatenate([y[u][:, cols] for _, y, u, _ in parts])
         val = np.concatenate([v[u] for _, _, u, v in parts])
         t0 = time.time()
         f = fit(X, Y, ~val, gk, val)
         del X
         print(f"    {direction} {context} {'+4' if use4 else 'no4'} {gk} k={k}: {len(Y)} windows, fitted in {time.time() - t0:.0f} s; "
-              f"AP {', '.join(f'{x} {f['ap_val'][x]:.3f}' for x in gk)}", flush=True)
+              f"AP {', '.join(f'{x} {f['ap_val'][x]:.3f}' for x in gk)}; wd {f['wd']}; positives {f['pos']}; "
+              f"pos_weight {[round(w, 1) for w in f['pos_weight']]}", flush=True)
         subs.append((gk, k, f))
     return Bundle(direction, context, use4, subs)
 
@@ -369,13 +397,14 @@ def main() -> None:
     # one file per variant (several processes can run disjoint --variants); results.json = all of them
     for v in variants:
         name = name_of(v)
-        f = out_dir / "variants" / f"{name.replace(' ', '_').replace('+', 'plus')}.json"
+        fname = name.replace(' ', '_').replace('+', 'plus')
+        f = out_dir / "variants" / f"{fname}.json"
         if f.exists():
             print(f"{name}: done", flush=True)
             continue
         t0 = time.time()
         print(f"== {name}", flush=True)
-        res = evaluate_variant(v, data, real)
+        res = evaluate_variant(v, data, real, out_dir / "heads" / f"{fname}.npz")
         res["seconds"] = round(time.time() - t0)
         f.write_text(json.dumps({name: res}, indent=1, default=float) + "\n")
         summary(name, res)
@@ -408,10 +437,8 @@ STRIX2_SOURCES = {"explosion": "audioset", "glass_break": "head", "scream": "hea
                   "fireworks": "audioset", "dog_bark": "head"}
 
 
-def evaluate_variant(v, data, real) -> dict:
+def evaluate_variant(v, data, real, save_to: Path | None = None) -> dict:
     from sklearn.metrics import average_precision_score as aps
-    from rsed.hazard_eval import event_hits, rules as candidate_rules
-    from rsed.hazards import by_key
     from embedding_head_experiment import held
     comp = baseline_components()
     res = {}
@@ -447,64 +474,94 @@ def evaluate_variant(v, data, real) -> dict:
         extra = {k: comp[k] for k in ("adult_cry",) if k not in bundle.keys}
         held_extra = extra
     res["sources"] = bundle.sources if bundle is not None else {**STRIX2_SOURCES, "baby_cry": "extra" if v[1].endswith("baby head") else "audioset", "adult_cry": "extra"}
-    # rules: per hazard on the held-out mixtures, thresholds from the calibration draws (held-out scores)
-    cal_held = calibration_draws(score_windows(bundle, data["cal_hosp"], held_extra, held=True))
-    rules = {}
     if bundle is None:
-        rules = dict(FROZEN_RULES)
-    else:
-        for k in ALL9:
-            p = {"baby_cry": data["baby_train"], "adult_cry": data["train"]}.get(k, data["mix_r3"])
-            mixw = score_windows(bundle, p, held_extra, held=True)
-            keep = np.array([held(user(r)) or (bool(r.hazard) and held(r.event_clip)) for r in mixw.rows])
-            keep &= np.array([bool(r.hazard) and r.hazard == k for r in mixw.rows]) | np.array([not r.hazard for r in mixw.rows])
-            if k in ("baby_cry", "adult_cry"):
-                keep &= np.array([bool(r.hazard) for r in mixw.rows])
-            mixw = mixw.select_rows(keep)
-            j = ALL9.index(k)
-            own = np.array([r.hazard == k for r in mixw.rows])
-            if not own.any():
-                rules[k] = FROZEN_RULES[k]
-                continue
-            best = None
-            for r in candidate_rules(by_key()[k].kind, 1.0):
-                rec = float(np.mean([event_hits(mixw.probs([j]), calibrate(c, j, r)[0], mixw, r)[0][own].mean() for c in cal_held]))
-                if best is None or rec > best[1] + 0.005:
-                    best = (list(r), rec)
-            rules[k] = best[0]
-            res.setdefault("rule_choice_recall", {})[k] = best[1]
-    res["rules"] = rules
-    # final scores, thresholds, tests
+        res["rules"] = dict(FROZEN_RULES)
+        res.update(test_block(None, data, real, extra, res["rules"]))
+        return res
+    # rules: per hazard on the held-out mixtures, thresholds from the calibration draws (held-out scores)
+    res["rules"], res["rule_choice_recall"] = held_recall(bundle, data, held_extra)
+    res.update(test_block(bundle, data, real, extra, res["rules"]))
+    # diagnostic: the same head with the frozen Strix 2.1 rules and sources (explosion, fireworks = AudioSet),
+    # thresholds recalibrated; separates the new head from the new rule / source choice
+    chosen = bundle.sources
+    bundle.sources = {k: STRIX2_SOURCES.get(k, x) for k, x in chosen.items()}
+    _, fr = held_recall(bundle, data, held_extra, FROZEN_RULES)
+    res["frozen"] = {"sources": dict(bundle.sources), "rules": dict(FROZEN_RULES), "held_recall": fr,
+                     **test_block(bundle, data, real, extra, FROZEN_RULES)}
+    bundle.sources = chosen
+    if save_to is not None:
+        save_to.parent.mkdir(parents=True, exist_ok=True)
+        bundle.save(save_to)
+    return res
+
+
+def held_recall(bundle, data, held_extra, fixed: dict | None = None):
+    """(rules, recall per hazard): recall of the hazard's held-out mixtures (CochlScene user / event-clip hold-out;
+    the held-out head, fitted without them) at the thresholds of the five calibration draws (mean over draws), for
+    the best candidate rule (fixed None) or the given rules."""
+    from embedding_head_experiment import held
+    from rsed.hazard_eval import event_hits, rules as candidate_rules
+    from rsed.hazards import by_key
+    cal_held = calibration_draws(score_windows(bundle, data["cal_hosp"], held_extra, held=True))
+    scored = {}
+    rules, recall = {}, {}
+    for k in ALL9:
+        pn = {"baby_cry": "baby_train", "adult_cry": "train"}.get(k, "mix_r3")
+        if pn not in scored:
+            scored[pn] = score_windows(bundle, data[pn], held_extra, held=True)
+        mixw = scored[pn]
+        keep = np.array([held(user(r)) or (bool(r.hazard) and held(r.event_clip)) for r in mixw.rows])
+        keep &= np.array([bool(r.hazard) and r.hazard == k for r in mixw.rows]) | np.array([not r.hazard for r in mixw.rows])
+        if k in ("baby_cry", "adult_cry"):
+            keep &= np.array([bool(r.hazard) for r in mixw.rows])
+        mixw = mixw.select_rows(keep)
+        j = ALL9.index(k)
+        own = np.array([r.hazard == k for r in mixw.rows])
+        if not own.any():
+            rules[k] = FROZEN_RULES[k]
+            continue
+        best = None
+        for r in ([tuple(fixed[k])] if fixed else candidate_rules(by_key()[k].kind, 1.0)):
+            rec = float(np.mean([event_hits(mixw.probs([j]), calibrate(c, j, r)[0], mixw, r)[0][own].mean() for c in cal_held]))
+            if best is None or rec > best[1] + 0.005:
+                best = (list(r), rec)
+        rules[k], recall[k] = best
+    return rules, recall
+
+
+def test_block(bundle, data, real, extra, rules) -> dict:
+    """Thresholds (home: SINS 24 h; hospital-like: the five calibration draws) and the reported numbers: SINS test and
+    CochlScene Test hospital-like (recall, false alarms, confusions), CochlScene Val false alarms, real-life alerts."""
+    from rsed.context.alerts import episode_starts
+    from rsed.hazard_eval import stream_hours
+    res = {}
     W = {p: score_windows(bundle, data[p], extra) for p in data if not p.startswith("real_life/")}
     envs = {"home": ([W["sins_8k_tune_stream_w2_h1_first24h"]], W["sins_8k_test_stream_w2_h1"], W["sins_8k_test_mix_w2_h1"], W["sins_test"]),
             "hospital": (calibration_draws(W["cal_hosp"]), W["cochl_full_test_stream_w2_h1"], W["cochl_full_test_mix_w2_h1"], W["cochl_test"])}
-    from rsed.context.alerts import episode_starts
-    from rsed.hazard_eval import stream_hours
+    bands = ([20, 30], [6, 10, 12], [0])
     for env, (cals, bg, mix, crym) in envs.items():
+        keys = np.array([r.hazard for r in mix.rows])
+        lev = np.array([r.ebr for r in mix.rows])
+        lc = np.array([r.ebr for r in crym.rows])
+        n_events = {k: [int(((keys == k) & np.isin(lev, b)).sum()) for b in bands] for k in EIGHT}
+        n_events["eight"] = [int((np.isin(keys, EIGHT) & np.isin(lev, b)).sum()) for b in bands]
+        n_events["adult_cry"] = [int(np.isin(lc, b).sum()) for b in ([20, 30], [6, 10], [0])]
         runs = []
         for c in cals:
             thr = {k: calibrate(c, ALL9.index(k), rules[k]) for k in ALL9}
             fired = np.stack([decide(bg.probs([j]), bg.row, rules[k], *thr[k]) for j, k in enumerate(ALL9)])
             fa8 = int(episode_starts(fired[:8].any(0), bg.row).sum())
             fa9 = int(episode_starts(fired.any(0), bg.row).sum())
-            keys = np.array([r.hazard for r in mix.rows])
-            lev = np.array([r.ebr for r in mix.rows])
             per = {}
+            dets = np.zeros(len(keys), bool)
             for j, k in enumerate(EIGHT):
                 det = detected(mix, j, rules[k], *thr[k])
                 own = keys == k
-                per[k] = [float(det[own & np.isin(lev, b)].mean()) if (own & np.isin(lev, b)).any() else None
-                          for b in ([20, 30], [6, 10, 12], [0])]
-                per[k + "_det"] = det
+                per[k] = [float(det[own & np.isin(lev, b)].mean()) if (own & np.isin(lev, b)).any() else None for b in bands]
+                dets |= det & own
             scored = np.isin(keys, EIGHT)
-            dets = np.zeros(len(keys), bool)
-            for k in EIGHT:
-                dets |= per.pop(k + "_det") & (keys == k)
-            rec8 = [float(dets[scored & np.isin(lev, b)].mean()) for b in ([20, 30], [6, 10, 12], [0])]
-            jc = ALL9.index("adult_cry")
-            dc = detected(crym, jc, rules["adult_cry"], *thr["adult_cry"])
-            lc = np.array([r.ebr for r in crym.rows])
-            # confusions on baby cry and adult crying test events
+            rec8 = [float(dets[scored & np.isin(lev, b)].mean()) for b in bands]
+            dc = detected(crym, ALL9.index("adult_cry"), rules["adult_cry"], *thr["adult_cry"])
             conf = {}
             for src, ev_hw, evk in (("baby", mix, "baby_cry"), ("adult", crym, "adult_cry")):
                 inev = (ev_hw.start_s < ev_hw.offset[ev_hw.row] + 2) & (ev_hw.start_s + 2 > ev_hw.onset[ev_hw.row])
@@ -521,23 +578,23 @@ def evaluate_variant(v, data, real) -> dict:
         med = lambda f: float(np.median([f(r) for r in runs]))  # noqa: E731
         res[env] = {"recall8": [med(lambda r, i=i: r["recall8"][i]) for i in range(3)], "fa8": med(lambda r: r["fa8"]),
                     "fa9": med(lambda r: r["fa9"]), "fa9_draws": [r["fa9"] for r in runs],
-                    "hours": float(stream_hours(bg).sum()),
+                    "hours": float(stream_hours(bg).sum()), "n_events": n_events,
                     "per_hazard": {k: [med(lambda r, k=k, i=i: r["per_hazard"][k][i] or 0) for i in range(3)] for k in EIGHT},
                     "adult_cry": [med(lambda r, i=i: r["adult_cry"][i]) for i in range(3)],
-                    "conf": {k: med(lambda r, k=k: r["conf"][k]) for k in runs[0]["conf"]}}
-        if env == "hospital" and SMOKE:
-            res["val_fa9"], res["val_hours"] = -1.0, 0.0
-            res["real_life"] = real_life(bundle, data, real, extra, rules, runs[A.HOSPITAL_DRAW]["thr"])
-        elif env == "hospital":
-            val = W["cochl_full_val_stream_w2_h1"]
-            vf = [int(episode_starts(np.stack([decide(val.probs([j]), val.row, rules[k], *r["thr"][k])
-                                               for j, k in enumerate(ALL9)]).any(0), val.row).sum()) for r in runs]
-            res["val_fa9"] = float(np.median(vf))
-            res["val_hours"] = float(stream_hours(val).sum())
+                    "conf": {k: med(lambda r, k=k: r["conf"][k]) for k in runs[0]["conf"]},
+                    "thresholds": [{k: list(t) for k, t in r["thr"].items()} for r in runs]}
+        if env == "hospital":
             thr2 = runs[A.HOSPITAL_DRAW]["thr"]
             res["real_life"] = real_life(bundle, data, real, extra, rules, thr2)
+            if SMOKE:
+                res["val_fa9"], res["val_hours"] = -1.0, 0.0
+            else:
+                val = W["cochl_full_val_stream_w2_h1"]
+                vf = [int(episode_starts(np.stack([decide(val.probs([j]), val.row, rules[k], *r["thr"][k])
+                                                   for j, k in enumerate(ALL9)]).any(0), val.row).sum()) for r in runs]
+                res["val_fa9"], res["val_fa9_draws"] = float(np.median(vf)), vf
+                res["val_hours"] = float(stream_hours(val).sum())
     return res
-
 
 def _labels(p: Part, k):
     from rsed.hazard_head import window_labels
@@ -583,52 +640,93 @@ def summary(name, r):
           f"hosp {m['per_hazard']['baby_cry'][0]:.0%}/{m['per_hazard']['baby_cry'][1]:.0%} | adult home {h['adult_cry'][0]:.0%}/"
           f"{h['adult_cry'][1]:.0%} hosp {m['adult_cry'][0]:.0%}/{m['adult_cry'][1]:.0%} | VTV crying "
           f"{r['real_life'].get(A.VTV, {}).get('crying_segments')}/7 | rules {r['rules']}", flush=True)
+    if "frozen" in r:
+        q = r["frozen"]
+        h, m = q["home"], q["hospital"]
+        print(f"  frozen Strix 2.1 rules/sources: home 8 loud {h['recall8'][0]:.1%} mid {h['recall8'][1]:.1%} FA {h['fa8']:.0f}->{h['fa9']:.0f} | "
+              f"hospital 8 loud {m['recall8'][0]:.1%} mid {m['recall8'][1]:.1%} FA {m['fa8']:.0f}->{m['fa9']:.0f} | val FA {q['val_fa9']:.0f} | "
+              f"held-out recall mean 9 {np.mean(list(q['held_recall'].values())):.3f}", flush=True)
+
+
+VAL_FA_MAX = 7  # Poisson 95 % bound of the budget over the Val hours (0.5625 / h x 6.5 h = 3.7 expected)
+
+
+def selected(results) -> str | None:
+    """Pre-registered (written before run 2's numbers): among the trained variants with their own (held-out chosen)
+    rules, the highest held-out recall mean 9 with CochlScene Val hospital-like false alarms <= VAL_FA_MAX. No test."""
+    ok = [n for n, r in results.items() if "rule_choice_recall" in r and r["val_fa9"] <= VAL_FA_MAX]
+    return max(ok, key=lambda n: np.mean([results[n]["rule_choice_recall"][k] for k in ALL9])) if ok else None
 
 
 def write_report(results):
     names = list(results)
+    win = selected(results)
+    any_r = results[names[0]]
+    ne = {env: any_r[env]["n_events"] for env in ("home", "hospital")}
     L = ["# Generation 3 heads: 7 hazards + baby cry + adult crying, 2 s / 3 s context, 4 new AudioSet inputs", "",
          "Produced by `scripts/gen3_heads.py` on the features of `scripts/gen3_features.py` (protocol in its docstring). "
-         "Medians over the five hospital-like calibration draws; home = SINS 24 h. Loud = +20/+30 dB (baby cry +20), "
-         "mid = +6/+10 dB (+12 scream). FA = alert episodes of the 8 hazards → with adult crying (9). Val = CochlScene Val "
-         "hospital-like (used for choosing, with the Train hold-out); Test numbers are reported, not used to choose.", "",
-         "| Variant | Home 8 loud / mid | Home FA 8→9 | Hospital 8 loud / mid | Hospital FA 8→9 | Val FA | Baby cry home / hosp (loud, mid) | Adult crying home / hosp (loud, mid) | Scream on baby (home / hosp) | VTV crying |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
-    for n in names:
-        r = results[n]
-        h, m = r["home"], r["hospital"]
-        b, c = h["per_hazard"]["baby_cry"], m["per_hazard"]["baby_cry"]
-        L.append(f"| {n} | {h['recall8'][0]:.1%} / {h['recall8'][1]:.1%} | {h['fa8']:.0f} → {h['fa9']:.0f} | "
-                 f"{m['recall8'][0]:.1%} / {m['recall8'][1]:.1%} | {m['fa8']:.0f} → {m['fa9']:.0f} | {r['val_fa9']:.0f} | "
-                 f"{b[0]:.0%}, {b[1]:.0%} / {c[0]:.0%}, {c[1]:.0%} | {h['adult_cry'][0]:.0%}, {h['adult_cry'][1]:.0%} / "
-                 f"{m['adult_cry'][0]:.0%}, {m['adult_cry'][1]:.0%} | {h['conf']['scream_on_baby_loud']:.0%} / "
-                 f"{m['conf']['scream_on_baby_loud']:.0%} | {r['real_life'].get(A.VTV, {}).get('crying_segments')}/7 |")
-    L += ["", "Per-hazard loud recall (home / hospital):", "", "| Variant | " + " | ".join(EIGHT) + " |", "|---|" + "---|" * len(EIGHT)]
+         "Medians over the five hospital-like calibration draws; home = SINS 24 h. Loud = +20/+30 dB, mid = +6/+10 dB "
+         "(+12 scream), FA = alert episodes of the 8 hazards → with adult crying (9). Test numbers (SINS test, CochlScene "
+         "Test hospital-like, VTV) are reported, never used to choose.", "",
+         f"Test events (loud / mid): home 8 hazards {ne['home']['eight'][0]} / {ne['home']['eight'][1]}, baby cry "
+         f"{ne['home']['baby_cry'][0]} / {ne['home']['baby_cry'][1]}, adult crying {ne['home']['adult_cry'][0]} / "
+         f"{ne['home']['adult_cry'][1]} ({any_r['home']['hours']:.1f} h of background); hospital-like 8 hazards "
+         f"{ne['hospital']['eight'][0]} / {ne['hospital']['eight'][1]}, baby cry {ne['hospital']['baby_cry'][0]} / "
+         f"{ne['hospital']['baby_cry'][1]}, adult crying {ne['hospital']['adult_cry'][0]} / {ne['hospital']['adult_cry'][1]} "
+         f"({any_r['hospital']['hours']:.1f} h). With a few dozen events per class one event moves a class's recall by "
+         "several points; false alarm counts are Poisson (about 3.7 expected per 6.5 h at the budget).", "",
+         f"**Selection rule (fixed before run 2):** among the trained variants with their own rules, the highest held-out "
+         f"recall mean 9 with CochlScene Val hospital-like FA ≤ {VAL_FA_MAX}. Selected: **{win}**. The frozen-rules "
+         "table is a diagnostic (same heads, the Strix 2.1 rules and sources), not used to choose.", ""]
+
+    def table(title, get):
+        out = [title, "", "| Variant | Home 8 loud / mid | Home FA 8→9 | Hospital 8 loud / mid | Hospital FA 8→9 | Val FA | "
+               "Baby cry home / hosp (loud, mid) | Adult crying home / hosp (loud, mid) | Scream on baby (home / hosp) | VTV crying |",
+               "|---|---|---|---|---|---|---|---|---|---|"]
+        for n in names:
+            r = get(results[n])
+            if r is None:
+                continue
+            h, m = r["home"], r["hospital"]
+            b, c = h["per_hazard"]["baby_cry"], m["per_hazard"]["baby_cry"]
+            out.append(f"| {n} | {h['recall8'][0]:.1%} / {h['recall8'][1]:.1%} | {h['fa8']:.0f} → {h['fa9']:.0f} | "
+                       f"{m['recall8'][0]:.1%} / {m['recall8'][1]:.1%} | {m['fa8']:.0f} → {m['fa9']:.0f} | {r['val_fa9']:.0f} | "
+                       f"{b[0]:.0%}, {b[1]:.0%} / {c[0]:.0%}, {c[1]:.0%} | {h['adult_cry'][0]:.0%}, {h['adult_cry'][1]:.0%} / "
+                       f"{m['adult_cry'][0]:.0%}, {m['adult_cry'][1]:.0%} | {h['conf']['scream_on_baby_loud']:.0%} / "
+                       f"{m['conf']['scream_on_baby_loud']:.0%} | {r['real_life'].get(A.VTV, {}).get('crying_segments')}/7 |")
+        return out + [""]
+    L += table("## Each variant with its own rules and sources (chosen on the hold-out)", lambda r: r)
+    L += table("## Diagnostic: the same heads with the frozen Strix 2.1 rules and sources (explosion, fireworks = "
+               "AudioSet), thresholds recalibrated; baselines repeated for comparison",
+               lambda r: r.get("frozen") or (r if "rule_choice_recall" not in r else None))
+    L += ["## Per-hazard loud recall (home / hospital), own rules", "", "| Variant | " + " | ".join(EIGHT) + " |", "|---|" + "---|" * len(EIGHT)]
     for n in names:
         r = results[n]
         L.append(f"| {n} | " + " | ".join(f"{r['home']['per_hazard'][k][0]:.0%} / {r['hospital']['per_hazard'][k][0]:.0%}" for k in EIGHT) + " |")
-    L += ["", "Selection numbers (no test data): hold-out average precision of the head outputs (CochlScene user / "
-          "event-clip hold-out, head refitted without it), held-out loud+mid recall of the chosen rule at the "
-          "calibration-draw thresholds (median of the five draws, held-out head), and CochlScene Val hospital-like false "
-          "alarms (9 hazards). AP mean 7 = the 7 hazards every variant trains, on the variant's own hold-out windows (D1-D3 "
-          "add their crying mixtures' hold-out as extra negatives), so it compares contexts within a direction, not "
-          "directions; the held-out recall uses the same mixtures, thresholds and calibration windows in every variant "
-          "and compares everything. Where a variant has no head for baby cry "
-          "(AudioSet output 23) or adult crying (the frozen Strix 2.1 crying head, which was trained on every crying "
-          "clip, so its held-out recall is optimistic) the AP column is empty. Baselines use their frozen rules, so they "
-          "have no held-out numbers.", "",
-          "| Variant | AP mean 7 | AP baby cry | AP adult crying | Held-out recall mean 9 | baby cry | adult crying | Val FA (h) |",
-          "|---|---|---|---|---|---|---|---|"]
+    L += ["", "## Selection numbers (no test data)", "",
+          "Hold-out average precision of the head outputs (CochlScene user / event-clip hold-out, head refitted without "
+          "it); held-out recall = recall of the held-out mixtures (all levels, 0 to +30 dB) at the thresholds of the five "
+          "calibration draws (held-out head), with the rule chosen on it (own) or the frozen Strix 2.1 rules; CochlScene "
+          "Val hospital-like false alarms (9 hazards). AP mean 7 = the 7 hazards every variant trains, on the variant's own "
+          "hold-out windows (D1-D3 add their crying mixtures' hold-out as extra negatives), so it compares contexts "
+          "within a direction, not directions; the held-out recall uses the same mixtures, thresholds and calibration "
+          "windows in every variant. Where a variant has no head for baby cry (AudioSet output 23) or adult crying (the "
+          "frozen Strix 2.1 crying head, trained on every crying clip, so its held-out recall is optimistic) the AP "
+          "column is empty. Baselines use their frozen rules and were trained on the hold-out, so they have no held-out numbers.", "",
+          "| Variant | AP mean 7 | AP baby cry | AP adult crying | Held-out recall mean 9 (own rules) | baby cry | adult crying | Held-out recall mean 9 (frozen rules) | Val FA own / frozen |",
+          "|---|---|---|---|---|---|---|---|---|"]
     for n in names:
         r = results[n]
-        apv, rc = r.get("ap_val", {}), r.get("rule_choice_recall", {})
+        apv, rc, fz = r.get("ap_val", {}), r.get("rule_choice_recall", {}), r.get("frozen", {})
         f = lambda d, k: f"{d[k]:.3f}" if k in d else ""  # noqa: E731
-        L.append(f"| {n} | {np.mean([apv[k] for k in K7]):.3f} | {f(apv, 'baby_cry')} | {f(apv, 'adult_cry')} | "
-                 if apv else f"| {n} |  |  |  | ")
-        L[-1] += (f"{np.mean([rc[k] for k in ALL9]):.3f} | {f(rc, 'baby_cry')} | {f(rc, 'adult_cry')} | "
-                  if rc else " |  |  | ") + f"{r['val_fa9']:.0f} ({r['val_hours']:.1f}) |"
+        cells = [f"{np.mean([apv[k] for k in K7]):.3f}" if apv else "", f(apv, "baby_cry"), f(apv, "adult_cry"),
+                 f"{np.mean([rc[k] for k in ALL9]):.3f}" if rc else "", f(rc, "baby_cry"), f(rc, "adult_cry"),
+                 f"{np.mean([fz['held_recall'][k] for k in ALL9]):.3f}" if fz else "",
+                 f"{r['val_fa9']:.0f}" + (f" / {fz['val_fa9']:.0f}" if fz else "")]
+        L.append(f"| {'**' + n + '**' if n == win else n} | " + " | ".join(cells) + " |")
+    L += ["", f"Weight decay grid {list(WDS)}; per output choices, positives and pos_weight (clamped at 200) are in "
+          "results.json and heads/<variant>.npz (meta)."]
     (OUT / "README.md").write_text("\n".join(L) + "\n")
-
 
 if __name__ == "__main__":
     main()
