@@ -6,6 +6,27 @@ Test events (loud / mid): home 8 hazards 850 / 981, baby cry 40 / 80, adult cryi
 
 **Selection rule (fixed before run 2):** among the trained variants with their own rules, the highest held-out recall mean 9 with CochlScene Val hospital-like FA ≤ 7. Selected: **D3-3s_all**. The frozen-rules table is a diagnostic (same heads, the Strix 2.1 rules and sources), not used to choose.
 
+The same rule inside each direction picks: D0 → D0-2s, D1 → D1-3s_long, D2 → D2-3s_long, D3 → D3-3s_all.
+## One variant per direction (same rule inside each direction) next to the baselines
+
+| Variant | Home 8 loud / mid | Home FA 8→9 | Hospital 8 loud / mid | Hospital FA 8→9 | Val FA | Baby cry home / hosp (loud, mid) | Adult crying home / hosp (loud, mid) | Scream on baby (home / hosp) | VTV crying |
+|---|---|---|---|---|---|---|---|---|---|
+| D0-2s | 72.6% / 32.4% | 3 → 5 | 80.3% / 47.0% | 7 → 7 | 7 | 60%, 41% / 92%, 54% | 61%, 25% / 44%, 14% | 65% / 67% | 5/7 |
+| D1-3s_long | 73.3% / 34.6% | 4 → 6 | 78.8% / 46.4% | 4 → 4 | 3 | 85%, 40% / 83%, 57% | 61%, 25% / 44%, 14% | 20% / 33% | 6/7 |
+| D2-3s_long | 74.8% / 39.7% | 7 → 8 | 82.2% / 49.0% | 10 → 10 | 4 | 60%, 41% / 92%, 54% | 58%, 11% / 44%, 22% | 75% / 75% | 5/7 |
+| D3-3s_all | 71.8% / 31.5% | 1 → 3 | 78.0% / 46.1% | 7 → 7 | 5 | 85%, 41% / 75%, 46% | 61%, 19% / 31%, 8% | 8% / 0% | 3/7 |
+| baseline-Strix 2.1 | 76.6% / 37.5% | 3 → 5 | 80.7% / 49.0% | 9 → 9 | 8 | 57%, 31% / 92%, 43% | 61%, 25% / 44%, 14% | 55% / 67% | 5/7 |
+| baseline-Strix 2.1 + baby head | 78.2% / 40.8% | 4 → 6 | 80.3% / 51.0% | 7 → 7 | 8 | 92%, 71% / 83%, 64% | 61%, 25% / 44%, 14% | 55% / 67% | 5/7 |
+
+Notes:
+
+* The baselines' heads (Generation 2 / Strix 2.1) were trained on 150,000 random CochlScene Train windows of every user, including this protocol's calibration users, and on mixtures of every user: their hospital-like thresholds are calibrated on audio the heads were trained on, which tilts the hospital-like columns toward them. Home (SINS) is the clean baseline vs Generation 3 comparison.
+* Every output is an independent logistic regression on the same inputs; each head's standardisation folds into its weights (W/std, b - (mean/std)·W). Any set of outputs (separately or jointly trained, 2 s or 3 s) ships as one linear layer over [x_t, mean(x_t-1, x_t)] with zero rows for the 2 s columns (checked on D3-3s_long: 430 × 9, max logit difference 1e-5). Joint training only changes which negatives each column sees.
+* The frozen-rules diagnostic shows that re-choosing the rules on the hospital-like hold-out costs recall at home (D0-2s 72.6 % own rules vs 75.4 % frozen, D0-3s_long 72.4 % vs 76.9 %, baseline 76.6 %); the remaining head gap is mostly at mid level.
+* Weight decay: with the grid extended the hold-out AP picks the new top value (0.1) for most outputs, but D0-2s home recall fell from 74.2 % (run 1, 0.01) to 72.6 %: hold-out AP does not track SINS here.
+* pos_weight hits its 200 clamp on every output (negative/positive ratios about 290-1700 with all 517k background windows); the Generation 2 trainer, with 150k background windows, was clamped less.
+* The same variant moved by up to about 3 points between run 1 and run 2 (e.g. D3-3s_long home 72.5 % → 75.4 %), so 2-3 point gaps between variants are within training / choice noise.
+
 ## Each variant with its own rules and sources (chosen on the hold-out)
 
 | Variant | Home 8 loud / mid | Home FA 8→9 | Hospital 8 loud / mid | Hospital FA 8→9 | Val FA | Baby cry home / hosp (loud, mid) | Adult crying home / hosp (loud, mid) | Scream on baby (home / hosp) | VTV crying |

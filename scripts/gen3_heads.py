@@ -695,6 +695,28 @@ def write_report(results):
                        f"{m['adult_cry'][0]:.0%}, {m['adult_cry'][1]:.0%} | {h['conf']['scream_on_baby_loud']:.0%} / "
                        f"{m['conf']['scream_on_baby_loud']:.0%} | {r['real_life'].get(A.VTV, {}).get('crying_segments')}/7 |")
         return out + [""]
+    picks = {d: selected({n: r for n, r in results.items() if n.startswith(d + "-") and not n.endswith("no4")}) for d in DIRECTIONS}
+    L += [f"The same rule inside each direction picks: " + ", ".join(f"{d} → {w}" for d, w in picks.items()) + "."]
+    L += table("## One variant per direction (same rule inside each direction) next to the baselines",
+               lambda r: r if any(results.get(w) is r for w in picks.values()) or "rule_choice_recall" not in r else None)
+    L += ["Notes:", "",
+          "* The baselines' heads (Generation 2 / Strix 2.1) were trained on 150,000 random CochlScene Train windows of "
+          "every user, including this protocol's calibration users, and on mixtures of every user: their hospital-like "
+          "thresholds are calibrated on audio the heads were trained on, which tilts the hospital-like columns toward "
+          "them. Home (SINS) is the clean baseline vs Generation 3 comparison.",
+          "* Every output is an independent logistic regression on the same inputs; each head's standardisation folds into "
+          "its weights (W/std, b - (mean/std)·W). Any set of outputs (separately or jointly trained, 2 s or 3 s) ships as "
+          "one linear layer over [x_t, mean(x_t-1, x_t)] with zero rows for the 2 s columns (checked on D3-3s_long: 430 × 9, "
+          "max logit difference 1e-5). Joint training only changes which negatives each column sees.",
+          "* The frozen-rules diagnostic shows that re-choosing the rules on the hospital-like hold-out costs recall at "
+          "home (D0-2s 72.6 % own rules vs 75.4 % frozen, D0-3s_long 72.4 % vs 76.9 %, baseline 76.6 %); the remaining "
+          "head gap is mostly at mid level.",
+          "* Weight decay: with the grid extended the hold-out AP picks the new top value (0.1) for most outputs, but "
+          "D0-2s home recall fell from 74.2 % (run 1, 0.01) to 72.6 %: hold-out AP does not track SINS here.",
+          "* pos_weight hits its 200 clamp on every output (negative/positive ratios about 290-1700 with all 517k "
+          "background windows); the Generation 2 trainer, with 150k background windows, was clamped less.",
+          "* The same variant moved by up to about 3 points between run 1 and run 2 (e.g. D3-3s_long home 72.5 % → "
+          "75.4 %), so 2-3 point gaps between variants are within training / choice noise.", ""]
     L += table("## Each variant with its own rules and sources (chosen on the hold-out)", lambda r: r)
     L += table("## Diagnostic: the same heads with the frozen Strix 2.1 rules and sources (explosion, fireworks = "
                "AudioSet), thresholds recalibrated; baselines repeated for comparison",
