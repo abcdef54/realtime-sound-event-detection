@@ -47,7 +47,9 @@ sys.path.insert(0, str(ROOT / "rsed_c/tests"))
 import adult_cry_head as A  # noqa: E402
 import hazard_heads_int8_experiment as E  # noqa: E402
 
-FEAT = ROOT / "results/gen3"
+import os
+FEAT = Path(os.environ.get("GEN3_FEAT", ROOT / "results/gen3"))
+SMOKE = bool(os.environ.get("GEN3_SMOKE"))
 OUT = ROOT / "research/benchmark_results/labelled_hazards/gen3_heads"
 META = ROOT / "rsed_c/deployed/strix_cry4_features.json"
 K7 = E.trainable_keys()  # explosion, glass_break, scream, alarm, siren, fireworks, dog_bark
@@ -99,12 +101,12 @@ def load(part: str) -> Part:
         s, c, windows, sha = z["strix"], z["cry4"], z["windows"], str(z["manifest_sha256"])
     if part.startswith("real_life/"):
         n = len(s)
-        hw = HazardWindows(None, np.zeros(n, np.int64), (np.arange(n) * 1.0).astype(np.float32), np.array([np.nan]),
+        hw = HazardWindows(np.zeros((n, 1), np.float32), np.zeros(n, np.int64), (np.arange(n) * 1.0).astype(np.float32), np.array([np.nan]),
                            np.array([np.nan]), [None], {"window_seconds": 2.0, "hop_seconds": 1.0})
     elif part in A.PARTS or part == "baby_train":
         rows = json.loads((ROOT / f"results/adult_cry/{part}_rows.json").read_text())
         with np.load(ROOT / f"results/adult_cry/{part}.npz") as z:
-            hw = HazardWindows(None, z["row"], z["start_s"], z["onset"], z["offset"], [MixRow(**r) for r in rows],
+            hw = HazardWindows(np.zeros((len(z["row"]), 1), np.float32), z["row"], z["start_s"], z["onset"], z["offset"], [MixRow(**r) for r in rows],
                                {"window_seconds": 2.0, "hop_seconds": 1.0})
     else:  # only the arrays needed (the cache also holds 527 logits and FP32 embeddings per window)
         with np.load(ROOT / f"cache/v6/hazards_mn04_{part}.npz", allow_pickle=False) as z:
@@ -348,8 +350,8 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     print("loading evaluation parts", flush=True)
     data = {p: load(p) for p in ["sins_8k_tune_stream_w2_h1_first24h", "sins_8k_test_stream_w2_h1", "sins_8k_test_mix_w2_h1",
-                                 "cochl_full_test_stream_w2_h1", "cochl_full_test_mix_w2_h1", "cochl_full_val_stream_w2_h1",
-                                 "sins_test", "cochl_test", "train", "baby_train", "laughter_test"]}
+                                 "cochl_full_test_stream_w2_h1", "cochl_full_test_mix_w2_h1"]
+            + ([] if SMOKE else ["cochl_full_val_stream_w2_h1"]) + ["sins_test", "cochl_test", "train", "baby_train", "laughter_test"]}
     cal_stream = load(E.TRAIN[1])
     cal_stream = cal_stream.select_rows(np.array([r.scene in HOSPITAL and is_cal_user(user(r)) for r in cal_stream.hw.rows]))
     mixr3 = load(E.TRAIN[0])
@@ -359,7 +361,9 @@ def main() -> None:
         data[f"real_life/{s}"] = load(f"real_life/{s}")
     variants = [(d, c, True) for d in DIRECTIONS for c in CONTEXTS] + [("D3", c, False) for c in CONTEXTS]
     variants = [v for v in variants if not a.variants or f"{v[0]}-{v[1]}{'' if v[2] else '-no4'}" in a.variants]
-    results = json.loads((OUT / "results.json").read_text()) if (OUT / "results.json").exists() else {}
+    out_dir = OUT / "smoke" if SMOKE else OUT
+    out_dir.mkdir(parents=True, exist_ok=True)
+    results = json.loads((out_dir / "results.json").read_text()) if (out_dir / "results.json").exists() else {}
     for v in variants + [("baseline", "Strix 2.1", None), ("baseline", "Strix 2.1 + baby head", None)]:
         name = f"{v[0]}-{v[1]}{'' if v[2] in (True, None) else '-no4'}"
         if name in results:
@@ -370,9 +374,10 @@ def main() -> None:
         res = evaluate_variant(v, data, real)
         res["seconds"] = round(time.time() - t0)
         results[name] = res
-        (OUT / "results.json").write_text(json.dumps(results, indent=1, default=float) + "\n")
+        (out_dir / "results.json").write_text(json.dumps(results, indent=1, default=float) + "\n")
         summary(name, res)
-    write_report(results)
+    if not SMOKE:
+        write_report(results)
 
 
 def baseline_components():
@@ -512,7 +517,10 @@ def evaluate_variant(v, data, real) -> dict:
                     "per_hazard": {k: [med(lambda r, k=k, i=i: r["per_hazard"][k][i] or 0) for i in range(3)] for k in EIGHT},
                     "adult_cry": [med(lambda r, i=i: r["adult_cry"][i]) for i in range(3)],
                     "conf": {k: med(lambda r, k=k: r["conf"][k]) for k in runs[0]["conf"]}}
-        if env == "hospital":
+        if env == "hospital" and SMOKE:
+            res["val_fa9"], res["val_hours"] = -1.0, 0.0
+            res["real_life"] = real_life(bundle, data, real, extra, rules, runs[A.HOSPITAL_DRAW]["thr"])
+        elif env == "hospital":
             val = W["cochl_full_val_stream_w2_h1"]
             vf = [int(episode_starts(np.stack([decide(val.probs([j]), val.row, rules[k], *r["thr"][k])
                                                for j, k in enumerate(ALL9)]).any(0), val.row).sum()) for r in runs]
