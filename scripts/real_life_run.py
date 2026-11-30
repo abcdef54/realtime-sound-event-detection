@@ -34,10 +34,11 @@ sys.path.insert(0, str(ROOT / "rsed_c/host"))
 sys.path.insert(0, str(ROOT / "rsed_c/tests"))
 OUT = ROOT / "results/real_life"
 FROZEN_FILES = {"Strix 2": ROOT / "src/rsed/metadata/hazard_models/gen2_int8_site24h.json",
-                "Strix 2.1": ROOT / "src/rsed/metadata/hazard_models/strix21_int8_site24h.json"}
+                "Strix 2.1": ROOT / "src/rsed/metadata/hazard_models/strix21_int8_site24h.json",
+                "Strix 2.2": ROOT / "src/rsed/metadata/hazard_models/strix22_int8_site24h.json"}
 EXAMPLES = ROOT / "research/model_timeline/web-reports/2026-11-30/examples.json"
 VIDS = ROOT / "research/real_vids.txt"
-MODEL = "Strix 2.1"  # --model; Strix 2.1 = Strix 2 + adult crying (frozen 2026-11-30, PC only)
+MODEL = "Strix 2.2"  # --model; Strix 2.2 = Strix 2.1 + baby cry head + scream -> baby cry relabelling (2026-12-01, PC only)
 SR, WIN, HOP = 32000, 64000, 32000
 
 
@@ -137,6 +138,15 @@ def frozen_crying(raw: np.ndarray, spec: dict) -> np.ndarray:
     return 1 / (1 + np.exp(-z))
 
 
+def frozen_baby(raw: np.ndarray, spec: dict) -> np.ndarray:
+    """Strix 2.2 baby cry score per window: the baby cry head on the window's features."""
+    import hazard_heads_int8_experiment as E
+    from rsed.hazard_head import LinearHead
+    _, scale, zp = E.columns(E.meta("strix"))
+    z = LinearHead.load(FROZEN_FILES[MODEL].parent / spec["baby_head_file"]).logits((raw.astype(np.float32) - zp) * scale)[:, 0]
+    return 1 / (1 + np.exp(-z))
+
+
 def add_crying(scores: np.ndarray, raw: np.ndarray, rules: dict, sets: dict) -> tuple[np.ndarray, list[str]]:
     """Strix 2 only: append the adult crying add-on (scripts/adult_cry_head.py: Strix int8 head, its rule, its home threshold and
     the hospital-like draw used by the board build) when it has been trained and calibrated."""
@@ -160,9 +170,12 @@ def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np
     keys = list(spec_of(base=True)["hazards"])
     sets = threshold_sets()
     rules = {k: h["rule"] for k, h in spec["hazards"].items()}
-    if "adult_cry" in spec["hazards"]:  # Strix 2.1: part of the frozen model
+    if "adult_cry" in spec["hazards"]:  # Strix 2.1 / 2.2: part of the frozen model
         scores = np.column_stack([scores, frozen_crying(raw, spec)])
         keys.append("adult_cry")
+        if spec["hazards"].get("baby_cry", {}).get("source") == "baby_head":  # Strix 2.2: baby cry head
+            scores = np.column_stack([scores, frozen_baby(raw, spec)])
+            keys.append("baby_cry")
     elif raw is not None:
         scores, added = add_crying(scores, raw, rules, sets)
         keys += added
@@ -177,8 +190,9 @@ def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np
            "scores": [[round(float(v), 6) for v in r] for r in scores], "decisions": {}, **extra}
     for name, thr in sets.items():
         d = decide(scores, keys, rules, thr)
-        arb = spec.get("arbitration")
-        if arb:  # e.g. dog bark windows reported as adult crying when the crying score is >= theta
+        arbs = spec.get("arbitration") or []
+        for arb in ([arbs] if isinstance(arbs, dict) else arbs):
+            # dog bark windows reported as adult crying (crying score >= theta), scream as baby cry (Strix 2.2)
             i, j = keys.index(arb["rename"]), keys.index(arb["to"])
             moved = d["fired"][:, i] & (scores[:, j] >= arb["theta"])
             d["fired"][moved, i] = False
@@ -191,7 +205,8 @@ def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np
 
 
 # ------------------------------------------------------------------------------------------------ pc
-def pc(slug: str, limit: int | None) -> None:
+def pc(slug: str, limit: int | None, rescore: bool = False) -> None:
+    """Run the int8 feature model (TFLite Micro) on every window, or (rescore) reuse results/real_life/<slug>/features_pc.npy."""
     import torch
     from tflite_micro import runtime
 
@@ -210,6 +225,10 @@ def pc(slug: str, limit: int | None) -> None:
     pcm = np.load(OUT / slug / "pcm.npy")
     starts = tile_starts(len(pcm), WIN, HOP)[:limit]
     raw, t0 = [], time.time()
+    if rescore:
+        raw = list(np.load(OUT / slug / "features_pc.npy"))
+        assert len(raw) == len(starts), (len(raw), len(starts))
+        starts = []
     for n, s in enumerate(starts):
         w = pcm[s:s + WIN]  # the last window ends at the end of the file (tile_starts), as on the board
         with torch.inference_mode():
@@ -228,7 +247,8 @@ def pc(slug: str, limit: int | None) -> None:
     # the decision code of this script must equal check_detector's (home thresholds)
     home = decide(scores, keys, {k: h["rule"] for k, h in spec["hazards"].items()}, threshold_sets()["home"])
     assert np.array_equal(home["fired"], np.stack([ref[k][3] for k in keys], 1))
-    np.save(OUT / slug / "features_pc.npy", raw)
+    if not rescore:
+        np.save(OUT / slug / "features_pc.npy", raw)
     write_model(slug, "pc", scores, {"seconds": round(time.time() - t0)}, raw)
 
 
@@ -280,8 +300,8 @@ def board(slug: str, port: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["prepare", "pc", "board"])
-    ap.add_argument("target", help="audio file (prepare) or slug (pc, board)")
+    ap.add_argument("stage", choices=["prepare", "pc", "rescore", "board"])
+    ap.add_argument("target", help="audio file (prepare) or slug (pc, rescore, board; 'all' = every prepared recording)")
     ap.add_argument("--parts", type=int, default=10)
     ap.add_argument("--limit", type=int, help="pc: first N windows only (speed test)")
     ap.add_argument("--port", default="/dev/ttyACM0")
@@ -290,8 +310,10 @@ def main() -> None:
     globals()["MODEL"] = a.model
     if a.stage == "prepare":
         prepare(Path(a.target).resolve(), a.parts)
-    elif a.stage == "pc":
-        pc(a.target, a.limit)
+    elif a.stage in ("pc", "rescore"):
+        for slug in ([d.name for d in sorted(OUT.iterdir()) if (d / "features_pc.npy").exists()] if a.target == "all" else [a.target]):
+            print(f"== {slug}", flush=True)
+            pc(slug, a.limit, rescore=a.stage == "rescore")
     else:
         board(a.target, a.port)
 

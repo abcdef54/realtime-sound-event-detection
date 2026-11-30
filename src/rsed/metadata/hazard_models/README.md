@@ -11,6 +11,22 @@ Use **Strix base** for the original detector and **Strix 1** for the variant tha
 The Strix 1 benchmark reports two calibration settings. The improved MN02 result of **60.2% near recall, 20.3% mid recall and 3 false alarms in 13.58 hours** uses a separate allowance for the fallback. The joint calibration rate in that setting was 0.67 false alarms/hour. [Strix base and Strix 1 results](../../../../research/benchmark_results/labelled_hazards/strix_sins_fallback.md).
 The [Strix base snapshot](strix_base_fp32_site24h.json) and [Strix 1 snapshot](strix_1_fp32_site24h.json) contain both backbone configurations and their SINS example thresholds. The head files are stored alongside them.
 
+## Strix 2.2 (int8, PC only), frozen 2026-12-01
+
+[`strix22_int8_site24h.json`](strix22_int8_site24h.json): **Strix 2.1 + a baby cry head + scream → baby cry relabelling** (9 hazards), not on the ESP32 yet (user decision 2026-12-01). Same int8 feature model as Strix 2 (byte-identical).
+- glass break, scream, alarm, siren, dog bark: the Strix 2.1 head; explosion, fireworks: AudioSet outputs (as Strix 2); adult crying: the Strix 2.1 3 s head
+- baby cry: linear head (`strix22_baby_cry_head_int8.npz`, `scripts/baby_cry_head.py`; 69 FSD50K baby cry clips found by ear) instead of AudioSet output 23
+- one layer: the 7 linear outputs folded into one 422 × 7 matrix over `[x_t, mean(x_{t-1}, x_t)]` (`strix22_linear_int8.npz`; max logit difference to the separate heads 1.3e-5 on the 38 real-life recordings)
+- relabelling: dog bark → adult crying when the crying score ≥ 0.9 (Strix 2.1); scream → baby cry when the baby cry score ≥ 0.99. θ was chosen on held-out mixtures by a rule fixed beforehand: the smallest θ with ≤ 2 % of real screams relabelled. Only the label changes; alerts stay the same. On the test mixtures, loud baby cries that also carry a scream label: 55 % → 42 % (home), 67 % → 42 % (hospital-like); real screams relabelled 1/325 and 2/86. This is a partial fix, because the baby cry head also scores high on many real screams.
+
+| | 8 hazards loud / mid | baby cry loud / mid | adult crying loud / mid | false alarms per hour (9 hazards) |
+|---|---|---|---|---|
+| SINS home test (13.6 h) | 78.2 % / 40.8 % | 92 % / 71 % | 61 % / 25 % | 0.44 |
+| hospital-like CochlScene Test (6.6 h, median of 5 draws) | 80.3 % / 51.0 % | 83 % / 64 % | 44 % / 14 % | 1.06 |
+| hospital-like CochlScene Val (6.5 h) | | | | 1.23 |
+
+Thresholds: SINS home 24 h. `hospital_like_draw2_thresholds` comes from draw 2 of the CochlScene Train calibration users (the Generation 3 protocol). The numbers are those of the Generation 3 comparison ([gen3_heads/README.md](../../../../research/benchmark_results/labelled_hazards/gen3_heads/README.md), "baseline-Strix 2.1 + baby head"). That comparison found no jointly trained Generation 3 head better on recall; the 9-output joint head (D3) mainly removes the scream label from baby cries. Reproduce: `scripts/baby_cry_head.py`, `scripts/gen3_heads.py`, then `scripts/freeze_strix22.py`. The review app (`scripts/real_life_run.py`) uses Strix 2.2 by default.
+
 ## Strix 2.1 (int8, PC only), frozen 2026-11-30
 
 [`strix21_int8_site24h.json`](strix21_int8_site24h.json): **Strix 2 + adult crying** (9 hazards), not on the ESP32 yet (user decision 2026-11-30).
