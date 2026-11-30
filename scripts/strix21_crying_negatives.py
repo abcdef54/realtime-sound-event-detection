@@ -131,6 +131,8 @@ def main() -> None:
     m = json.loads((ROOT / f"results/real_life/{A.VTV}/model_pc.json").read_text())
     st = np.array(m["window_starts"])
     vtv_raw = np.load(ROOT / f"results/real_life/{A.VTV}/features_pc.npy")
+    cry_head = LinearHead.load(A.HEADS / "strix_int8.npz")
+    cry_of = lambda raw: 1 / (1 + np.exp(-cry_head.logits(A.E_meta("strix")(raw))[:, 0]))  # noqa: E731
     for label, head in (("Strix 2 (frozen)", frozen), ("Strix 2.1 (crying negatives)", new)):
         r = {}
         # home: recalibrated on SINS 24 h (for the frozen head this reproduces the published thresholds)
@@ -144,7 +146,8 @@ def main() -> None:
         r["hospital"] = {"recall": [med(lambda x, i=i: x["recall"][i]) for i in range(3)],
                          "false_alarms": med(lambda x: x["false_alarms"]),
                          "per_hazard_loud": {k: med(lambda x, k=k: x["per_hazard_recall"][k][0] or 0) for k in rules},
-                         "draws_false_alarms": [x["false_alarms"] for x in runs]}
+                         "draws_false_alarms": [x["false_alarms"] for x in runs],
+                         "draw_thresholds": [x["thresholds"] for x in runs]}
         # dog bark / scream on the crying test events
         for env, thr in (("home", h["thresholds"]), ("hospital", runs[A.HOSPITAL_DRAW]["thresholds"])):
             rows, w = A.load_part(cry[env])
@@ -167,6 +170,32 @@ def main() -> None:
             fv = fired_on(vhw, rules, cols, thr)
             r[env]["vtv_voice_windows"] = {k: [int(t + 2) for t in st[fv[k]]] for k in ("dog_bark", "scream")}
             r[env]["vtv_all_windows"] = {k: int(v.sum()) for k, v in fv.items()}
+            # label arbitration (scripts/adult_cry_arbitration.py rule) on top of this head and these thresholds
+            omix, oraw = (mix, home_parts[2][1]) if env == "home" else (mixh, hosp_parts[2][1])
+            fo = fired_on(omix, rules, cols, thr)
+            co, cc, cv = cry_of(oraw), cry_of(w["strix"]), cry_of(vtv_raw)
+            ino = (omix.start_s < omix.offset[omix.row] + 2) & (omix.start_s + 2 > omix.onset[omix.row])
+            okeys = np.array([q.hazard for q in omix.rows])
+            arb = {}
+            for theta in (0.9, 0.95):
+                a = {}
+                for k in ("dog_bark", "scream"):
+                    voice = f[k] & inev
+                    got = np.zeros(len(rows), bool)
+                    np.logical_or.at(got, hw.row, voice)
+                    ren = np.zeros(len(rows), bool)
+                    np.logical_or.at(ren, hw.row, voice & (cc >= theta))
+                    own = fo[k] & ino
+                    det = np.zeros(len(omix.rows), bool)
+                    np.logical_or.at(det, omix.row, own)
+                    kept = np.zeros(len(omix.rows), bool)
+                    np.logical_or.at(kept, omix.row, own & (co < theta))
+                    mk = okeys == k
+                    a[k] = {"crying_events_alerted": int(got.sum()), "renamed_crying": int(ren.sum()),
+                            "real_detected": int((det & mk).sum()), "real_renamed": int((det & ~kept & mk).sum()),
+                            "vtv_left": [int(t + 2) for t in st[fv[k] & (cv < theta)]]}
+                arb[str(theta)] = a
+            r[env]["arbitration"] = arb
         results[label] = r
         print(f"{label}: home loud {r['home']['recall'][0]:.1%} mid {r['home']['recall'][1]:.1%} FA {r['home']['false_alarms']} | "
               f"hospital loud {r['hospital']['recall'][0]:.1%} mid {r['hospital']['recall'][1]:.1%} FA {r['hospital']['false_alarms']:.0f} "
@@ -175,6 +204,10 @@ def main() -> None:
             print(f"    {env}: fires on crying (all / loud): " + ", ".join(f"{k} {a:.0%}/{b:.0%}" for k, (a, b) in
                                                                      r[env]["fires_on_crying_all_loud"].items())
                   + f" | VTV dog/scream windows {r[env]['vtv_voice_windows']}", flush=True)
+            for theta, a in r[env]["arbitration"].items():
+                print(f"      arbitration {theta}: " + "; ".join(
+                    f"{k}: crying renamed {v['renamed_crying']}/{v['crying_events_alerted']}, real renamed "
+                    f"{v['real_renamed']}/{v['real_detected']}, VTV left {v['vtv_left']}" for k, v in a.items()), flush=True)
         print("    loud recall per hazard home: " + ", ".join(f"{k} {v[0]:.0%}" for k, v in r["home"]["per_hazard_recall"].items()
                                                          if v[0] is not None), flush=True)
         print("    loud recall per hazard hospital: " + ", ".join(f"{k} {v:.0%}" for k, v in r["hospital"]["per_hazard_loud"].items()), flush=True)

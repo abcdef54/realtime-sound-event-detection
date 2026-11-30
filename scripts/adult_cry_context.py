@@ -105,10 +105,15 @@ def main() -> None:
     from rsed.hazard_head import train_linear_head
     from rsed.hazards import by_key
     from embedding_head_experiment import held
-    out = {}
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ks", nargs="+", type=int, default=list(KS))
+    ks = parser.parse_args().ks
+    path = A.HEADS / "context.json"
+    out = json.loads(path.read_text()) if path.exists() else {}
     name = "strix"
     parts = data(name)
-    for k in KS:
+    for k in ks:
         xs = [with_context(x, row, k)[use] for _, x, _, _, row, use in parts]
         x = np.concatenate(xs)
         y = np.concatenate([p[2][p[5]] for p in parts])[:, None]
@@ -163,6 +168,8 @@ def main() -> None:
             res[env] = {"segments": hit, "alerts_elsewhere": [int(a) for a in on
                                                               if not any(e["start"] - 2 <= a <= e["end"] + 4 for e in cry)]}
         out[f"k{k}"] = res
+        head.meta.update({"context_windows": k, "rule": rule})
+        head.save(A.HEADS / f"strix_int8_context{k + 1}s.npz")
         print(f"context {k + 1} s: AP {ap_val:.3f} rule {rule} | quiet loud {res['quiet']['loud']:.0%} mid {res['quiet']['mid']:.0%} "
               f"FA {res['quiet']['false_alarms']:.0f} | crowded loud {res['crowded']['loud']:.0%} mid {res['crowded']['mid']:.0%} "
               f"FA {res['crowded']['false_alarms']:.0f} | VTV hospital {res['vtv_hospital']['segments']}/7 "

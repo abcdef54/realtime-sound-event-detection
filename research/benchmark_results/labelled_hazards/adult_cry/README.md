@@ -103,3 +103,14 @@ AP rises slowly with context; recall gains of 2–4 test clips (one clip = 2.8 p
 | Strix 2.1 | 76.6% / 37.5%, 3 | 72.3% / 44.7%, 7 (5, 6, 8, 13, 7) | 19% / 6% | 3% / 6% | 384, 538 / – |
 
 Crying negatives cut scream-on-crying, not dog-bark-on-crying. With the home thresholds Strix 2.1's scream head fires in the VTV siren minutes (17 windows, Strix 2: 7).
+
+## Whole system: Strix 2.1 + crying head with 3 s context + dog bark arbitration
+
+`scripts/strix21_cry3s_system.py`, numbers in `system_strix21_cry3s.json`; every piece was chosen before (nothing tuned here). Arbitration: a Strix 2.1 dog bark window is renamed crying when the 3 s crying score is ≥ 0.9 (scream is not arbitrated). Medians over the five hospital-like draws.
+
+| Environment | 8 hazards loud / mid | Crying loud / mid | Any alert on loud crying | System FA, 8 → 9 hazards | Real dog barks renamed |
+|---|---:|---:|---:|---:|---:|
+| Home (SINS test, 13.58 h) | 76.6% / 37.5% | 61% / 25% | 75% | 3 → 5 | 1/215 |
+| Hospital-like (CochlScene Test, 6.61 h) | 72.3% / 44.7% | 44% / 19% | 50% | 7 → 7 (5, 6, 8, 13, 7) | 3/69 |
+
+VTV, hospital-like thresholds (draw 2): 15 alerts — sirens / alarms 0:03–3:26, crying at 5:38, 5:54, 6:24 and 8:58 (4 of the 7 crying segments, all labelled crying, no dog bark or scream on crying), the 6:58 explosion (music ending) and the 0:38 siren that the user judged background. With the home thresholds: 33 alerts, crying in 5/7 segments, scream also on 3 crying alerts, glass break alerts in 1:35–8:11.
