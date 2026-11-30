@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { listDocuments, saveDocuments } from "./document-store";
 import { useReaderFullscreen } from "./reader-fullscreen";
 
@@ -10,6 +10,12 @@ const repoDocuments = Object.entries(repoFiles).map(([id, url]) => ({
 }));
 
 const supported = /\.(pdf|docx?)$/i;
+
+// Interactive reports written as pages of this app (audio, charts). Open at #reports/<id>.
+const webReports = [
+  { id: "2026-11-30", name: "Báo cáo tiến độ 30/11/2026 · có nghe thử",
+    note: "Bộ phát hiện chạy trên ESP32-S3", Component: lazy(() => import("./web-reports/2026-11-30/Report.jsx")) },
+];
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
 
 function DocumentReader({ entry }) {
@@ -71,7 +77,20 @@ function DocumentReader({ entry }) {
   );
 }
 
-export default function MentorReports() {
+function WebReport({ report }) {
+  const { Component } = report;
+  return (
+    <div className="py-4">
+      <a href="#reports" className="text-sm">← Danh sách báo cáo</a>
+      <Suspense fallback={<p className="py-8" role="status">Đang tải báo cáo…</p>}>
+        <Component />
+      </Suspense>
+    </div>
+  );
+}
+
+export default function MentorReports({ route }) {
+  const web = webReports.find(r => r.id === route?.reportId);
   const [documents, setDocuments] = useState([]);
   const [selectedId, setSelectedId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -117,6 +136,8 @@ export default function MentorReports() {
     }
   }
 
+  if (web) return <WebReport report={web} />;
+
   return (
     <>
       <section className="intro">
@@ -132,6 +153,11 @@ export default function MentorReports() {
           {uploading && <p className="mt-3 text-sm" role="status">Đang lưu tệp…</p>}
           {status && <p className="mt-3 text-sm text-accent" role="status">{status}</p>}
           {error && <p className="mt-3 text-sm text-muted" role="alert">{error}</p>}
+          <ul className="report-list mentor-list">
+            {webReports.map(r => (
+              <li key={r.id}><a href={"#reports/" + r.id}><span>{r.name}</span><small>{r.note}</small></a></li>
+            ))}
+          </ul>
           {!!sorted.length && <ul className="report-list mentor-list">
             {sorted.map(entry => (
               <li key={entry.id}>

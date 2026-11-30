@@ -55,6 +55,7 @@ def main() -> None:
     from rsed.context.alerts import episode_starts
     from rsed.hazard_head import LinearHead
     codenames = sys.argv[1:] or ["Strix 2", "Strix 2 All", "Tyto 2", "Tyto 2 All"]
+    summary = {}
     frozen = json.loads(FROZEN.read_text())["models"]
     for codename in codenames:
         spec = frozen[codename]
@@ -100,10 +101,22 @@ def main() -> None:
         fa_py = int(onset_py[bg].sum())
         prim = int(np.count_nonzero(c["primary"].astype(bool) != np.stack([ref[k][1] for k in keys], 1)))
         fb = int(np.count_nonzero(c["fallback"].astype(bool) != np.stack([ref[k][2] for k in keys], 1)))
+        summary[codename] = {"windows": int(len(raw)), "score_max_abs_diff": s_diff,
+                             "windows_with_different_decision": diff_windows,
+                             "onsets_differ": int(np.count_nonzero(c["onset"].astype(bool) != onset_py)),
+                             "background_false_alarms_c": fa_c, "background_false_alarms_python": fa_py}
         print(f"{codename:12s}: {len(raw)} windows | score max |C - Python| {s_diff:.1e} | windows with a different "
               f"decision {diff_windows} (primary {prim}, fallback {fb}) | onsets differ "
               f"{int(np.count_nonzero(c['onset'].astype(bool) != onset_py))} | background false alarms C {fa_c} / "
               f"Python {fa_py}")
+    if not sys.argv[1:]:
+        write_summary(summary)
+
+
+def write_summary(summary: dict) -> None:
+    out = ROOT / "research/benchmark_results/esp32s3_detector/c_vs_python.json"
+    out.write_text(json.dumps(summary, indent=2) + "\n")
+    print("wrote", out)
 
 
 if __name__ == "__main__":

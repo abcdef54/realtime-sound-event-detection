@@ -1,0 +1,162 @@
+{
+  "tyto_fp32": {
+    "windows": 14472,
+    "hazards": {
+      "explosion": {
+        "val_positives": 81,
+        "ap_head": 0.23569387465610928,
+        "ap_audioset": 0.22100352330706513
+      },
+      "glass_break": {
+        "val_positives": 246,
+        "ap_head": 0.6019087596554183,
+        "ap_audioset": null
+      },
+      "scream": {
+        "val_positives": 278,
+        "ap_head": 0.6914331467594702,
+        "ap_audioset": null
+      },
+      "alarm": {
+        "val_positives": 81,
+        "ap_head": 0.5524584227993687,
+        "ap_audioset": 0.4348818638266377
+      },
+      "siren": {
+        "val_positives": 29,
+        "ap_head": 0.24349146955110482,
+        "ap_audioset": 0.21478651936259563
+      },
+      "fireworks": {
+        "val_positives": 239,
+        "ap_head": 0.46917927720763175,
+        "ap_audioset": 0.4534433084509594
+      },
+      "dog_bark": {
+        "val_positives": 136,
+        "ap_head": 0.5985499012081055,
+        "ap_audioset": 0.5281815505340982
+      }
+    }
+  },
+  "tyto_int8": {
+    "windows": 14472,
+    "hazards": {
+      "explosion": {
+        "val_positives": 81,
+        "ap_head": 0.24568330529830057,
+        "ap_audioset": 0.2301212463743348
+      },
+      "glass_break": {
+        "val_positives": 246,
+        "ap_head": 0.5991727059191828,
+        "ap_audioset": null
+      },
+      "scream": {
+        "val_positives": 278,
+        "ap_head": 0.6658682517436049,
+        "ap_audioset": null
+      },
+      "alarm": {
+        "val_positives": 81,
+        "ap_head": 0.5418064891350316,
+        "ap_audioset": 0.4491680724177785
+      },
+      "siren": {
+        "val_positives": 29,
+        "ap_head": 0.1953232743433542,
+        "ap_audioset": 0.1413587134866079
+      },
+      "fireworks": {
+        "val_positives": 239,
+        "ap_head": 0.4616204278034651,
+        "ap_audioset": 0.4405395835646593
+      },
+      "dog_bark": {
+        "val_positives": 136,
+        "ap_head": 0.5592694031471404,
+        "ap_audioset": 0.5111104249106259
+      }
+    }
+  },
+  "strix_fp32": {
+    "windows": 14472,
+    "hazards": {
+      "explosion": {
+        "val_positives": 81,
+        "ap_head": 0.2630235437261554,
+        "ap_audioset": 0.2871362153784563
+      },
+      "glass_break": {
+        "val_positives": 246,
+        "ap_head": 0.6924795956156826,
+        "ap_audioset": null
+      },
+      "scream": {
+        "val_positives": 278,
+        "ap_head": 0.7417265767632937,
+        "ap_audioset": null
+      },
+      "alarm": {
+        "val_positives": 81,
+        "ap_head": 0.6343656137335489,
+        "ap_audioset": 0.32207069044224895
+      },
+      "siren": {
+        "val_positives": 29,
+        "ap_head": 0.4838837886637263,
+        "ap_audioset": 0.1323293280484339
+      },
+      "fireworks": {
+        "val_positives": 239,
+        "ap_head": 0.5002814389320213,
+        "ap_audioset": 0.46644803437401916
+      },
+      "dog_bark": {
+        "val_positives": 136,
+        "ap_head": 0.7044274066186278,
+        "ap_audioset": 0.5491974235717404
+      }
+    }
+  },
+  "strix_int8": {
+    "windows": 14472,
+    "hazards": {
+      "explosion": {
+        "val_positives": 81,
+        "ap_head": 0.27343042812283064,
+        "ap_audioset": 0.24413287795531438
+      },
+      "glass_break": {
+        "val_positives": 246,
+        "ap_head": 0.6617771197368378,
+        "ap_audioset": null
+      },
+      "scream": {
+        "val_positives": 278,
+        "ap_head": 0.7403563533596014,
+        "ap_audioset": null
+      },
+      "alarm": {
+        "val_positives": 81,
+        "ap_head": 0.6808226280497897,
+        "ap_audioset": 0.29609278946768924
+      },
+      "siren": {
+        "val_positives": 29,
+        "ap_head": 0.4820297303982067,
+        "ap_audioset": 0.1038441364274596
+      },
+      "fireworks": {
+        "val_positives": 239,
+        "ap_head": 0.5032780452808189,
+        "ap_audioset": 0.45093975503303774
+      },
+      "dog_bark": {
+        "val_positives": 136,
+        "ap_head": 0.6559048038311929,
+        "ap_audioset": 0.4880845700986891
+      }
+    }
+  }
+}
