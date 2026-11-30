@@ -1,0 +1,15 @@
+clip,scene,peak_crying_score,label,note,reviewed
+Restaurant_user0350_14979028_008,Restaurant,0.9998,not_crying,tiếng cười,2026-11-30
+Restaurant_user0093_14985831_005,Restaurant,0.9998,not_crying,tiếng cười,2026-11-30
+Cafe_user0263_14986867_006,Cafe,0.9997,not_crying,tiếng hít mũi,2026-11-30
+Restaurant_user0154_15440802_003,Restaurant,0.9997,not_crying,tiếng cười,2026-11-30
+CrowdedIndoor_user0190_14867981_003,CrowdedIndoor,0.9990,not_crying,tiếng nói chuyện bình thường,2026-11-30
+CrowdedIndoor_user0329_14869492_004,CrowdedIndoor,0.9990,not_crying,tiếng cười,2026-11-30
+Elevator_user0304_14987649_000,Elevator,0.9989,not_crying,giọng nói của trẻ em,2026-11-30
+Elevator_user0163_15519456_005,Elevator,0.9985,unsure,"tiếng cười nhưng nghe rất giống tiếng khóc của phụ nữ, ngay cả tôi cũng có thẻ bị nhầm lẫn",2026-11-30
+Restaurant_user0815_14984072_004,Restaurant,0.9975,baby_cry,tiếng trẻ em khóc,2026-11-30
+Restaurant_user0815_14984072_003,Restaurant,0.9973,baby_cry,tiếng trẻ em khóc,2026-11-30
+CrowdedIndoor_user0387_14869784_005,CrowdedIndoor,0.9971,not_crying,tiếng nói bình thường,2026-11-30
+CrowdedIndoor_user0329_14869474_002,CrowdedIndoor,0.9967,not_crying,tiếng cười,2026-11-30
+CrowdedIndoor_user0443_14982463_018,CrowdedIndoor,0.9964,not_crying,,2026-11-30
+Restaurant_user0815_14984066_000,Restaurant,0.9963,baby_cry,tiếng trẻ em khóc,2026-11-30
