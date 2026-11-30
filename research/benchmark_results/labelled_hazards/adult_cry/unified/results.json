@@ -1,0 +1,156 @@
+{
+ "2 s": {
+  "weight_decay": 0.01,
+  "hold_out_ap": {
+   "explosion": 0.36078952107256546,
+   "glass_break": 0.6847313014359102,
+   "scream": 0.6079966437471139,
+   "alarm": 0.6167492571526644,
+   "siren": 0.5352352895710891,
+   "fireworks": 0.5379813425243571,
+   "dog_bark": 0.7227497351252619,
+   "adult_cry": 0.5200931397150206
+  },
+  "crying_rule": [
+   2,
+   3
+  ],
+  "home": {
+   "loud8": 0.7576470588235295,
+   "mid8": 0.40672782874617736,
+   "cry_loud": 0.5833333333333334,
+   "cry_mid": 0.1388888888888889,
+   "fa8": 9.0,
+   "fa9": 10.0,
+   "fa9_draws": [
+    10
+   ],
+   "per_hazard_loud": {
+    "explosion": 1.0,
+    "glass_break": 0.5591397849462365,
+    "scream": 0.8901098901098901,
+    "alarm": 0.6176470588235294,
+    "baby_cry": 0.575,
+    "siren": 0.8404255319148937,
+    "fireworks": 0.7214285714285714,
+    "dog_bark": 0.8765432098765432
+   },
+   "scream_on_crying_loud": 0.2222222222222222,
+   "dog_on_crying_loud": 0.05555555555555555,
+   "vtv": {
+    "alerts": 36,
+    "crying_segments": 6,
+    "alerts_on_crying_with_dog_or_scream": 3
+   }
+  },
+  "hospital": {
+   "loud8": 0.7310606060606061,
+   "mid8": 0.39144736842105265,
+   "cry_loud": 0.4166666666666667,
+   "cry_mid": 0.16666666666666666,
+   "fa8": 8.0,
+   "fa9": 8.0,
+   "fa9_draws": [
+    4,
+    7,
+    8,
+    14,
+    8
+   ],
+   "per_hazard_loud": {
+    "explosion": 1.0,
+    "glass_break": 0.6615384615384615,
+    "scream": 0.7090909090909091,
+    "alarm": 1.0,
+    "baby_cry": 0.9166666666666666,
+    "siren": 0.8888888888888888,
+    "fireworks": 0.5882352941176471,
+    "dog_bark": 0.813953488372093
+   },
+   "scream_on_crying_loud": 0.05555555555555555,
+   "dog_on_crying_loud": 0.05555555555555555,
+   "vtv": {
+    "alerts": 17,
+    "crying_segments": 4,
+    "alerts_on_crying_with_dog_or_scream": 2
+   }
+  }
+ },
+ "3 s": {
+  "weight_decay": 0.0001,
+  "hold_out_ap": {
+   "explosion": 0.41845924583749017,
+   "glass_break": 0.7265186952953621,
+   "scream": 0.6405512892881515,
+   "alarm": 0.6855430294108572,
+   "siren": 0.6185933361403857,
+   "fireworks": 0.5651490097855517,
+   "dog_bark": 0.7447069869448,
+   "adult_cry": 0.5331235765021799
+  },
+  "crying_rule": [
+   2,
+   2
+  ],
+  "home": {
+   "loud8": 0.6847058823529412,
+   "mid8": 0.36289500509684,
+   "cry_loud": 0.6111111111111112,
+   "cry_mid": 0.2222222222222222,
+   "fa8": 2.0,
+   "fa9": 3.0,
+   "fa9_draws": [
+    3
+   ],
+   "per_hazard_loud": {
+    "explosion": 1.0,
+    "glass_break": 0.3709677419354839,
+    "scream": 0.7802197802197802,
+    "alarm": 0.5,
+    "baby_cry": 0.575,
+    "siren": 0.8404255319148937,
+    "fireworks": 0.7214285714285714,
+    "dog_bark": 0.8580246913580247
+   },
+   "scream_on_crying_loud": 0.2222222222222222,
+   "dog_on_crying_loud": 0.05555555555555555,
+   "vtv": {
+    "alerts": 39,
+    "crying_segments": 7,
+    "alerts_on_crying_with_dog_or_scream": 2
+   }
+  },
+  "hospital": {
+   "loud8": 0.7234848484848485,
+   "mid8": 0.375,
+   "cry_loud": 0.4166666666666667,
+   "cry_mid": 0.19444444444444445,
+   "fa8": 9.0,
+   "fa9": 9.0,
+   "fa9_draws": [
+    7,
+    8,
+    9,
+    14,
+    10
+   ],
+   "per_hazard_loud": {
+    "explosion": 1.0,
+    "glass_break": 0.7538461538461538,
+    "scream": 0.6363636363636364,
+    "alarm": 0.8571428571428571,
+    "baby_cry": 0.9166666666666666,
+    "siren": 0.8518518518518519,
+    "fireworks": 0.5882352941176471,
+    "dog_bark": 0.7906976744186046
+   },
+   "scream_on_crying_loud": 0.05555555555555555,
+   "dog_on_crying_loud": 0.05555555555555555,
+   "vtv": {
+    "alerts": 29,
+    "crying_segments": 4,
+    "alerts_on_crying_with_dog_or_scream": 2
+   }
+  }
+ }
+}

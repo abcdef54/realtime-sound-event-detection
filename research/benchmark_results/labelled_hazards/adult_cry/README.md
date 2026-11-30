@@ -125,3 +125,26 @@ VTV, hospital-like thresholds (draw 2): 15 alerts — sirens / alarms 0:03–3:2
 | + 4 AudioSet logits (FP32) | 0.518 | 2-of-2 | 67% / 39% | 47% / 17% | 2 / 0 | 3/7 +2 / 6/7 +8 |
 
 The gain is mostly quiet mid-level crying (+14 points, 5 of 36 mixtures); crowded results are within one or two clips. An int8 output for these classes would need a re-export of the feature model with a separate output tensor (the 19 existing outputs kept bit-exact) and a re-extraction of every training, calibration and test window.
+
+## One head for all hazards (8 outputs) vs Strix 2.1's two heads
+
+`scripts/unified_head.py`, numbers in `unified/results.json`. One linear head with 8 outputs (the 7 trainable hazards + adult crying) on one data set: the other hazards' mixtures, crying and laughter mixtures, and every window of the hospital-like CochlScene Train background (contiguous, so 3 s context can be pooled; Strix 2.1's 7-output head used 150,000 random windows of all 13 scenes instead). 2 s = the window only; 3 s = context for every output. Rules and head choices of Strix 2.1, all thresholds recalibrated. Medians over the hospital-like draws.
+
+| Model | Home 8 hazards loud / mid, FA 8 → 9 | Home crying loud / mid | Hospital 8 hazards loud / mid, FA 8 → 9 | Hospital crying loud / mid |
+|---|---|---|---|---|
+| Strix 2.1 (two heads) | 76.6% / 37.5%, 3 → 5 | 61% / 25% | 72.3% / 44.7%, 7 → 7 | 44% / 19% |
+| one head, 2 s | 75.8% / 40.7%, 9 → 10 | 58% / 14% | 73.1% / 39.1%, 8 → 8 | 42% / 17% |
+| one head, 3 s | 68.5% / 36.3%, 2 → 3 | 61% / 22% | 72.3% / 37.5%, 9 → 9 | 42% / 19% |
+
+The 3 s context raises every hold-out AP (glass break 0.685 → 0.727, alarm 0.617 → 0.686, siren 0.535 → 0.619), but the system is not better: with only the 4 hospital-like scenes as background the home false alarms rise (2 s) or the home recall falls (3 s; glass break 37 %, alarm 50 %), and hospital mid recall drops. Strix 2.1's separate heads stay.
+
+## Baby cry head
+
+`scripts/baby_cry_data.py` (mixtures), `scripts/baby_cry_head.py`, numbers in `baby_cry/results.json`. The 96 baby cries found by ear in FSD50K Crying_and_sobbing: 69 dev clips train (4 dropped: Freesound ID also in the ESC-50 test source), 20 mixtures each on CochlScene Train. A one-output head on the Strix 2.1 training set + these mixtures, same recipe and weight decay. Hold-out AP: head 0.718 vs AudioSet Baby cry 0.620 → head. Only baby cry's thresholds recalibrated; test = the benchmark's own ESC-50 baby cry mixtures (home 40 per level, hospital-like 12–15 per level). Loud = +20 dB for baby cry.
+
+| Model | Home baby cry loud / mid / 0 dB (FA) | Home 8 hazards loud / mid, FA | Hospital baby cry loud / mid / 0 dB (FA) | Hospital 8 hazards loud / mid, FA (5 draws) |
+|---|---|---|---|---|
+| Strix 2.1 (AudioSet) | 57% / 31% / 12% (0) | 76.6% / 37.5%, 3 | 92% / 43% / 21% (3) | 72.3% / 44.7%, 7 (5, 6, 8, 13, 7) |
+| + baby cry head | 92% / 71% / 25% (1) | 78.2% / 40.8%, 4 | 83% / 79% / 57% (1) | 72.3% / 48.0%, 5 (5, 6, 6, 5, 4) |
+
+Hospital loud baby cry is 12 events (92 % → 83 % = one event); every other baby cry number improves and the hospital false alarms fall (baby cry's AudioSet threshold was a false-alarm source).
