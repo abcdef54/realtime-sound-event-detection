@@ -5,7 +5,7 @@
 
 const NAMES = {
   explosion: "tiếng nổ", glass_break: "kính vỡ", scream: "tiếng hét", alarm: "chuông báo động",
-  baby_cry: "trẻ khóc", siren: "còi hú", fireworks: "pháo", dog_bark: "chó sủa", adult_cry: "người lớn khóc",
+  baby_cry: "trẻ khóc", siren: "còi hú", fireworks: "pháo", dog_bark: "chó sủa", adult_cry: "người lớn đau đớn / khóc / rên",
   other: "âm khác",
 };
 const SET_NOTE = {
