@@ -10,7 +10,11 @@ Removing a recording (too noisy, or not used for another reason) does not delete
 results/real_life/<slug>/, its source audio (data/real_life/...), its Generation 3 features
 (results/gen3/feat_real_life__<slug>.npz) and its labels are moved to results/real_life_removed/<slug>/, so the
 app, `real_life_run.py ... all` and the scripts that loop over the real-life features no longer see it. The reason is
-kept in research/real_life_removed.json. Restoring moves everything back.
+kept in research/real_life_removed.json. Restoring moves everything back. A clip cut from a long video
+(scripts/real_life_video.py) takes its clip audio and sidecar along; the long video itself stays.
+
+Video: results/real_life/<slug>/video.mp4 (scripts/real_life_video.py), silent and on the recording's timeline; the app
+plays it muted in step with the audio. Files are served with byte ranges so the browser can seek in it.
 """
 from __future__ import annotations
 
@@ -55,6 +59,8 @@ def files_of(slug: str) -> list[tuple[Path, str]]:
     if meta.exists():
         src = ROOT / json.loads(meta.read_text())["source_file"]
         out += [(src, "source/" + src.name), (src.with_name(src.name + ":Zone.Identifier"), "source/" + src.name + ":Zone.Identifier")]
+        if src.parent.name == "clips":  # a clip of a long video: its sidecar (source video, start, end)
+            out.append((src.with_suffix(".json"), "source/" + src.with_suffix(".json").name))
     return out
 
 
@@ -96,8 +102,16 @@ def progress(slug: str, n_parts: int) -> dict:
     d = json.loads(f.read_text())
     return {"labelled": True, "parts_done": sum(bool(v.get("done")) for v in d.get("parts", {}).values()),
             "events": len(d.get("events", []))}
+CHUNK = 4 << 20  # an open range ("bytes=N-") is answered with at most this many bytes; the browser asks for more
+
+
+def a_max(start: str, size: int) -> int:
+    return min(size - 1, int(start) + CHUNK - 1)
+
+
 mimetypes.add_type("audio/mpeg", ".mp3")
 mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("video/mp4", ".mp4")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -109,6 +123,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Accept-Ranges", "bytes")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
@@ -124,6 +139,31 @@ class Handler(BaseHTTPRequestHandler):
         ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
         if ctype.startswith("text/") or ctype.endswith("javascript"):
             ctype += "; charset=utf-8"
+        rng = re.match(r"^bytes=(\d*)-(\d*)$", self.headers.get("Range", ""))
+        if rng and (rng[1] or rng[2]):  # byte ranges: the browser needs them to seek in a video
+            size = path.stat().st_size
+            a, b = (int(rng[1]), int(rng[2] or a_max(rng[1], size))) if rng[1] else (max(0, size - int(rng[2])), size - 1)
+            b = min(b, size - 1)
+            if a > b:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.end_headers()
+                return
+            with path.open("rb") as f:
+                f.seek(a)
+                body = f.read(b - a + 1)
+            self.send_response(206)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):  # the browser dropped a range it no longer needs
+                pass
+            return
         self.send(200, path.read_bytes(), ctype)
 
     def do_GET(self) -> None:

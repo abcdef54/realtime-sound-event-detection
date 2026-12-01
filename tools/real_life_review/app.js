@@ -171,6 +171,33 @@ async function loadAudio(i) {
   return S.audioCache.get(i);
 }
 const now = () => part().start + (audio.currentTime || 0);
+
+// video: silent, on the recording's timeline (scripts/real_life_video.py); it follows the audio, never the reverse
+const video = $("video");
+const showVideo = () => localStorage.getItem("rl.showVideo") !== "0";
+function setupVideo() {
+  const v = S.meta.video, on = !!v && showVideo();
+  $("video-col").hidden = !on;
+  $("view-body").classList.toggle("novideo", !on);
+  if (!on) { video.pause(); video.removeAttribute("src"); video.load(); }
+  else if (!video.src.endsWith(`/data/${S.slug}/${v.file}`)) video.src = `/data/${S.slug}/${v.file}`;
+  const clip = S.meta.clip;
+  $("video-cap").innerHTML = !v ? "" : (clip
+    ? `Đoạn ${fmt0(clip.start)}–${fmt0(clip.end)} của video gốc; thời gian trong app tính từ đầu đoạn.`
+    : "Video không tiếng, chạy theo trình phát.")
+    + (v.alignment_correlation ? ` Khớp với âm thanh mô hình nghe (tương quan ${v.alignment_correlation.toFixed(2)}).` : "");
+  $("show-video").checked = showVideo();
+  $("show-video").disabled = !v;
+  $("show-video").parentElement.title = v ? "Hiện video cùng lúc với phổ và dự đoán (V)" : "Bản ghi này không có video (chỉ có âm thanh)";
+}
+function syncVideo(force = false) {
+  if ($("video-col").hidden || !video.src || video.readyState < 1 || video.seeking) return;
+  const t = Math.min(now(), (video.duration || Infinity) - 0.02);
+  if (force || Math.abs(video.currentTime - t) > 0.25) video.currentTime = Math.max(0, t);
+  if (video.playbackRate !== audio.playbackRate) video.playbackRate = audio.playbackRate;
+  if (!audio.paused && video.paused) video.play().catch(() => {});
+  if (audio.paused && !video.paused) video.pause();
+}
 async function seek(t, play) {
   const i = partOf(t);
   if (i !== S.part) await goPart(i);
@@ -314,6 +341,7 @@ function updatePlayhead() {
   });
   $("clock").textContent = `${fmt(t)} / ${fmt0(S.meta.duration)}`;
   $("play").textContent = audio.paused ? "▶ Phát" : "❚❚ Dừng";
+  syncVideo();
 }
 
 // ------------------------------------------------------------------------------------- plot interaction
@@ -467,6 +495,7 @@ async function openRecording(slug, partNo = 1) {
   S.source = Object.keys(S.models)[0];
   S.labels = (await get(`/api/labels/${slug}`)) ?? emptyLabels();
   renderHeader();
+  setupVideo();
   await goPart(Math.min(S.meta.parts.length, Math.max(1, partNo)) - 1);
 }
 
@@ -499,6 +528,10 @@ $("set").onchange = ev => { S.set = ev.target.value; renderHeader(); renderAll()
 $("source").onchange = ev => { S.source = ev.target.value; renderHeader(); renderAll(); };
 $("rate").onchange = ev => { audio.playbackRate = Number(ev.target.value); };
 $("play").onclick = () => audio.paused ? audio.play() : audio.pause();
+video.onclick = () => $("play").click();
+video.onloadedmetadata = () => syncVideo(true);
+video.onseeked = () => syncVideo();
+$("show-video").onchange = ev => { localStorage.setItem("rl.showVideo", ev.target.checked ? "1" : "0"); setupVideo(); syncVideo(true); };
 $("back").onclick = () => seek(Math.max(0, now() - 5));
 $("fwd").onclick = () => seek(Math.min(S.meta.duration - 0.05, now() + 5));
 $("l-mark-start").onclick = () => { $("l-start").value = fmt(now()); };
@@ -557,13 +590,15 @@ document.addEventListener("keydown", ev => {
   else if (ev.key === "e" || ev.key === "E") $("l-mark-end").click();
   else if (ev.key === "n" || ev.key === "N") $("next-rec").click();
   else if (ev.key === "p" || ev.key === "P") $("prev-rec").click();
+  else if ((ev.key === "v" || ev.key === "V") && !$("show-video").disabled) $("show-video").click();
   else if (ev.key === "Enter" && ev.target.closest(".labeler") && ev.target.matches("input, select")) addLabel();
 });
 
 let raf = 0;
 const loop = () => { updatePlayhead(); raf = audio.paused ? 0 : requestAnimationFrame(loop); };
 audio.onplay = () => { if (!raf) raf = requestAnimationFrame(loop); };
-audio.onpause = audio.onseeked = audio.ontimeupdate = () => updatePlayhead();
+audio.onpause = audio.ontimeupdate = () => updatePlayhead();
+audio.onseeked = () => { updatePlayhead(); syncVideo(true); };
 audio.onended = async () => { if (S.part + 1 < S.meta.parts.length) { await goPart(S.part + 1); audio.play(); } };
 let lastW = 0;
 new ResizeObserver(() => { const w = $("plot").clientWidth; if (S.meta && w !== lastW) { lastW = w; renderPlot(); } }).observe($("plot"));

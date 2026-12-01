@@ -43,15 +43,25 @@
           <button id="play" class="primary" title="Phát / dừng (Space)">▶ Phát</button>
           <button id="fwd" title="Tiến 5 giây (→)">+5 s</button>
           <span id="clock" class="clock">0:00</span>
+          <label class="muted" title="Hiện video cùng lúc với phổ và dự đoán (V)"><input type="checkbox" id="show-video" checked> Video</label>
           <label class="muted">Tốc độ <select id="rate"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select></label>
         </div>
       </div>
-      <div id="plot" class="plot"></div>
-      <audio id="audio" preload="auto"></audio>
-      <div class="legend" id="legend"></div>
+      <div class="view-body" id="view-body">
+        <div class="view-main">
+          <div id="plot" class="plot"></div>
+          <audio id="audio" preload="auto"></audio>
+          <div class="legend" id="legend"></div>
+        </div>
+        <figure class="video-col" id="video-col" hidden>
+          <video id="video" muted playsinline preload="auto" title="Bấm để phát / dừng"></video>
+          <figcaption class="muted small" id="video-cap"></figcaption>
+        </figure>
+      </div>
       <p class="hint muted">Bấm vào phổ / biểu đồ để nhảy tới thời điểm đó. Kéo chuột trên phổ để chọn một đoạn rồi gán nhãn.
         Bấm vào tên một loại ở các dòng bên trái để xem đường điểm của loại đó. Phím tắt: Space phát/dừng, ← → 5 giây,
-        S đặt điểm bắt đầu, E đặt điểm kết thúc, Enter thêm nhãn, N bản ghi tiếp, P bản ghi trước.</p>
+        S đặt điểm bắt đầu, E đặt điểm kết thúc, Enter thêm nhãn, N bản ghi tiếp, P bản ghi trước, V bật/tắt video.
+        Video không có tiếng: tiếng phát từ trình phát của app, video chạy theo cùng thời điểm.</p>
     </section>
 
     <div class="cols">
