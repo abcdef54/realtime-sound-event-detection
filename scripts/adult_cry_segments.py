@@ -341,9 +341,43 @@ the rest is Strix 3.1. No variant is chosen here. CochlScene Test is not used.
     print(text, flush=True)
 
 
+BUDGETS = (0.0625, 0.125, 0.25, 0.5, 1.0, 2.0)
+
+
+def curve() -> None:
+    """The three variants at several false-alarm budgets for adult crying (per hour; the frozen systems use 0.5 / 8 =
+    0.0625): does the budget hide a better head? Only the crying thresholds move."""
+    H = {n: heads(n.replace(" ", "_").replace("+", "plus"), None, set()) for n in ("frozen", "exclusions only", "segments + exclusions")}
+    P = load_parts()
+    real = real_life()
+    rows_, out = [], {}
+    for b in BUDGETS:
+        G.BUDGET = b
+        for n, (fin, hh) in H.items():
+            r = evaluate(f"{n} @ {b}", fin, hh, P, real)
+            out[f"{b}|{n}"] = r
+            h, q, v, rl = r["home"], r["held_out"], r["val"], r["real_life"]
+            rows_.append(f"| {b:g} | {n} | {h['threshold'][0]:.4f} | {h['recall_loud_mid_0db'][0]:.0%} / {h['recall_loud_mid_0db'][1]:.0%} | "
+                         f"{h['false_alarms']} | {q['recall_loud_mid_0db'][0]:.0%} / {q['recall_loud_mid_0db'][1]:.0%} | {v['false_alarms']:.0f} | "
+                         f"{rl['hospital']['within_5s']}/{rl['hospital']['events']} ; {rl['hospital']['alerts_on_other_or_unlabelled']} | "
+                         f"{rl['home']['within_5s']}/{rl['home']['events']} ; {rl['home']['alerts_on_other_or_unlabelled']} |")
+    G.BUDGET = 0.5 / 8
+    text = ("\n## Adult crying at other false-alarm budgets\n\n`adult_cry_segments.py curve`: the crying thresholds calibrated "
+            "for budgets other than 0.0625 per hour (the frozen systems' share, 0.5 / 8); measured false alarms of the crying "
+            "alerts alone. Real life: labelled crying events detected within 5 s ; crying alerts on no hazard label "
+            "(48 min of film / TV audio).\n\n| Budget (crying, per h) | Variant | Home threshold | SINS test recall loud / mid | "
+            "SINS test FA (13.6 h) | Held-out (5 clips) loud / mid | Val FA (6.5 h) | Real life hospital | Real life home |\n"
+            "|---|---|---|---|---|---|---|---|---|\n" + "\n".join(rows_) + "\n")
+    readme = OUT / "README.md"
+    base = readme.read_text().split("\n## Adult crying at other false-alarm budgets")[0]
+    readme.write_text(base.rstrip("\n") + "\n" + text)
+    (CACHE / "budget_curve.json").write_text(json.dumps(out, default=float) + "\n")
+    print(text, flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["plan", "rows", "evaluate"])
+    ap.add_argument("stage", choices=["plan", "rows", "evaluate", "curve"])
     ap.add_argument("--max-rss-mb", type=float, default=9000)
     a = ap.parse_args()
     if a.stage == "plan":
@@ -355,6 +389,8 @@ def main() -> None:
         return
     if a.stage == "rows":
         return rows()
+    if a.stage == "curve":
+        return curve()
     from rsed.memguard import start_memory_guard
     start_memory_guard(a.max_rss_mb)
     t0 = time.time()
