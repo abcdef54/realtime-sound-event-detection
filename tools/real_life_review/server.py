@@ -5,6 +5,12 @@
 Serves the app (this folder), the prepared recordings (results/real_life/<slug>/, written by
 scripts/real_life_run.py) and reads/writes the labels in research/real_life_labels/<slug>.json.
 Standard library only; listens on 127.0.0.1.
+
+Removing a recording (too noisy, or not used for another reason) does not delete anything: its folder
+results/real_life/<slug>/, its source audio (data/real_life/...), its Generation 3 features
+(results/gen3/feat_real_life__<slug>.npz) and its labels are moved to results/real_life_removed/<slug>/, so the
+app, `real_life_run.py ... all` and the scripts that loop over the real-life features no longer see it. The reason is
+kept in research/real_life_removed.json. Restoring moves everything back.
 """
 from __future__ import annotations
 
@@ -13,7 +19,9 @@ import json
 import mimetypes
 import os
 import re
+import shutil
 import tempfile
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -21,7 +29,73 @@ ROOT = Path(__file__).resolve().parents[2]
 APP = Path(__file__).resolve().parent
 DATA = ROOT / "results/real_life"
 LABELS = ROOT / "research/real_life_labels"
+REMOVED = ROOT / "results/real_life_removed"
+REMOVED_LOG = ROOT / "research/real_life_removed.json"
+GEN3 = ROOT / "results/gen3"
 SLUG = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+
+
+def write_json(path: Path, doc) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, suffix=".tmp", delete=False, encoding="utf-8") as f:
+        json.dump(doc, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    os.replace(f.name, path)
+
+
+def removed_log() -> list:
+    return json.loads(REMOVED_LOG.read_text()) if REMOVED_LOG.exists() else []
+
+
+def files_of(slug: str) -> list[tuple[Path, str]]:
+    """(current path, name inside results/real_life_removed/<slug>/) of everything that belongs to one recording."""
+    out = [(DATA / slug, "results"), (LABELS / f"{slug}.json", "labels.json"),
+           (GEN3 / f"feat_real_life__{slug}.npz", f"feat_real_life__{slug}.npz")]
+    meta = DATA / slug / "meta.json"
+    if meta.exists():
+        src = ROOT / json.loads(meta.read_text())["source_file"]
+        out += [(src, "source/" + src.name), (src.with_name(src.name + ":Zone.Identifier"), "source/" + src.name + ":Zone.Identifier")]
+    return out
+
+
+def remove(slug: str, reason: str) -> dict:
+    meta = json.loads((DATA / slug / "meta.json").read_text())
+    dest = REMOVED / slug
+    if dest.exists():
+        raise FileExistsError(f"{dest.relative_to(ROOT)} already exists")
+    moved = []
+    for src, name in files_of(slug):
+        if src.exists():
+            (dest / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), str(dest / name))
+            moved.append({"from": str(src.relative_to(ROOT)), "to": str((dest / name).relative_to(ROOT))})
+    entry = {"slug": slug, "title": meta["title"], "youtube": meta.get("youtube"), "reason": reason,
+             "removed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "moved": moved}
+    write_json(REMOVED_LOG, [e for e in removed_log() if e["slug"] != slug] + [entry])
+    return entry
+
+
+def restore(slug: str) -> None:
+    log = removed_log()
+    entry = next(e for e in log if e["slug"] == slug)
+    for m in entry["moved"]:
+        src, dst = ROOT / m["to"], ROOT / m["from"]
+        if dst.exists():
+            raise FileExistsError(f"{m['from']} exists again; restore by hand")
+    for m in entry["moved"]:
+        (ROOT / m["from"]).parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(ROOT / m["to"]), str(ROOT / m["from"]))
+    shutil.rmtree(REMOVED / slug, ignore_errors=True)  # only empty folders are left
+    write_json(REMOVED_LOG, [e for e in log if e["slug"] != slug])
+
+
+def progress(slug: str, n_parts: int) -> dict:
+    f = LABELS / f"{slug}.json"
+    if not f.exists():
+        return {"labelled": False, "parts_done": 0, "events": 0}
+    d = json.loads(f.read_text())
+    return {"labelled": True, "parts_done": sum(bool(v.get("done")) for v in d.get("parts", {}).values()),
+            "events": len(d.get("events", []))}
 mimetypes.add_type("audio/mpeg", ".mp3")
 mimetypes.add_type("text/javascript", ".js")
 
@@ -58,10 +132,13 @@ class Handler(BaseHTTPRequestHandler):
             out = []
             for d in sorted(DATA.glob("*/meta.json")):
                 m = json.loads(d.read_text())
-                out.append({"slug": m["slug"], "title": m["title"], "duration": m["duration"],
+                out.append({"slug": m["slug"], "title": m["title"], "duration": m["duration"], "parts": m["parts"],
                             "sources": [s for s in ("board", "pc") if (d.parent / f"model_{s}.json").exists()],
-                            "labelled": (LABELS / f"{m['slug']}.json").exists()})
+                            **progress(m["slug"], m["parts"])})
             return self.send(200, json.dumps(out).encode())
+        if p == "/api/removed":
+            return self.send(200, json.dumps([{k: e[k] for k in ("slug", "title", "reason", "removed_at")}
+                                              for e in removed_log()]).encode())
         if p.startswith("/api/labels/"):
             slug = p.rsplit("/", 1)[1]
             if not SLUG.match(slug):
@@ -76,6 +153,8 @@ class Handler(BaseHTTPRequestHandler):
         p = self.path.split("?")[0]
         if not p.startswith("/api/labels/") or not SLUG.match(slug := p.rsplit("/", 1)[1]):
             return self.send(404, b"{}")
+        if not (DATA / slug / "meta.json").exists():  # removed (or never prepared): do not recreate its labels
+            return self.send(404, b'{"error": "no such recording"}')
         try:
             doc = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
             assert isinstance(doc, dict) and doc.get("slug") == slug
@@ -86,6 +165,27 @@ class Handler(BaseHTTPRequestHandler):
             json.dump(doc, f, indent=1, ensure_ascii=False)
             f.write("\n")
         os.replace(f.name, LABELS / f"{slug}.json")
+        self.send(200, b'{"ok": true}')
+
+    def do_POST(self) -> None:
+        p = self.path.split("?")[0]
+        m = re.match(r"^/api/(remove|restore)/([^/]+)$", p)
+        if not m or not SLUG.match(slug := m[2]):
+            return self.send(404, b"{}")
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            if m[1] == "remove":
+                if not (DATA / slug / "meta.json").exists():
+                    return self.send(404, b'{"error": "no such recording"}')
+                entry = remove(slug, str(body.get("reason", "")).strip())
+                print(f"removed {slug}: {entry['reason'] or '(no reason)'} -> {REMOVED.relative_to(ROOT)}/{slug}/", flush=True)
+            else:
+                if not any(e["slug"] == slug for e in removed_log()):
+                    return self.send(404, b'{"error": "not removed"}')
+                restore(slug)
+                print(f"restored {slug}", flush=True)
+        except (OSError, ValueError, StopIteration) as e:
+            return self.send(409, json.dumps({"error": str(e)}).encode())
         self.send(200, b'{"ok": true}')
 
 

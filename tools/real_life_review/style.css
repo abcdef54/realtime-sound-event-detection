@@ -82,3 +82,8 @@ table.list .empty { color: var(--muted); font-style: italic; }
 .chip.none { background: #edf0ed; color: #3b433d; }
 .check { display: flex; gap: .4rem; align-items: center; margin-top: .5rem; font-size: .9rem; }
 .tip { position: fixed; pointer-events: none; background: #242925; color: #fff; font-size: .78rem; padding: .3rem .5rem; border-radius: 4px; z-index: 20; max-width: 320px; }
+
+.recnav { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+button.danger { color: #a32020; border-color: #e7b4b4; background: #fff; }
+button.danger:hover { background: #fdeeee; border-color: #c95a5a; }
+button:disabled { opacity: .45; cursor: default; }

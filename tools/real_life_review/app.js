@@ -68,18 +68,76 @@ function emptyLabels() {
   return { slug: S.slug, title: S.meta.title, youtube: S.meta.youtube, model: "Strix 2 (int8)",
     time_unit: "seconds from the start of the recording", events: [], verdicts: {}, parts: {} };
 }
+// the pending save is bound to its recording, so switching recordings cannot lose or misplace it
 function save() {
   S.labels.updated = new Date().toISOString();
   $("save").textContent = "Đang lưu…";
+  S.pending = { slug: S.slug, doc: S.labels };
+  updateProgress();
   clearTimeout(S.saveTimer);
-  S.saveTimer = setTimeout(async () => {
-    try {
-      const r = await fetch(`/api/labels/${S.slug}`, { method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(S.labels) });
-      if (!r.ok) throw new Error(r.status);
-      $("save").textContent = "Đã lưu " + new Date().toLocaleTimeString("vi-VN");
-    } catch (e) { $("save").textContent = "⚠ Lỗi lưu (" + e.message + ")"; }
-  }, 400);
+  S.saveTimer = setTimeout(flush, 400);
+}
+async function flush() {
+  clearTimeout(S.saveTimer);
+  const p = S.pending;
+  if (!p) return true;
+  S.pending = null;
+  try {
+    const r = await fetch(`/api/labels/${p.slug}`, { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(p.doc) });
+    if (!r.ok) throw new Error(r.status);
+    $("save").textContent = "Đã lưu " + new Date().toLocaleTimeString("vi-VN");
+    return true;
+  } catch (e) { $("save").textContent = "⚠ Lỗi lưu (" + e.message + ")"; return false; }
+}
+window.addEventListener("beforeunload", ev => { if (S.pending) { flush(); ev.preventDefault(); } });
+
+// ------------------------------------------------------------------------------------ recordings list
+const recIndex = () => S.recs.findIndex(r => r.slug === S.slug);
+function updateProgress() {  // keep the list marks of the open recording up to date
+  const r = S.recs[recIndex()];
+  if (!r || !S.labels) return;
+  r.labelled = true;
+  r.parts_done = Object.values(S.labels.parts).filter(v => v.done).length;
+  r.events = S.labels.events.length;
+  renderRecList();
+}
+function recMark(r) { return r.parts_done >= r.parts ? "✓ " : r.labelled && (r.events || r.parts_done) ? "◐ " : "○ "; }
+function renderRecList() {
+  const i = recIndex(), done = S.recs.filter(r => r.parts_done >= r.parts).length;
+  $("recording").innerHTML = S.recs.map(r => `<option value="${esc(r.slug)}"${r.slug === S.slug ? " selected" : ""}>${recMark(r)}${esc(r.title.replace(/_/g, " ").slice(0, 60))}</option>`).join("");
+  $("rec-pos").textContent = `${i + 1} / ${S.recs.length} · ${done} đã xong`;
+  $("rec-pos").title = "✓ đã đánh dấu xong mọi phần · ◐ đang gán nhãn · ○ chưa gán";
+  $("prev-rec").disabled = i <= 0;
+  $("next-rec").disabled = i < 0 || i >= S.recs.length - 1;
+}
+async function stepRecording(d) {
+  const i = recIndex() + d;
+  if (i < 0 || i >= S.recs.length) return;
+  await openRecording(S.recs[i].slug);
+}
+async function removeRecording() {
+  const title = S.meta.title.replace(/_/g, " ");
+  const reason = prompt(`Loại bỏ bản ghi "${title}"?\n\nLý do (ví dụ: quá nhiễu, không có âm thanh nguy hiểm, trùng):`, "quá nhiễu");
+  if (reason === null) return;
+  if (!confirm(`Bản ghi sẽ biến mất khỏi app và khỏi các script phân tích. Không có gì bị xóa hẳn: mọi file được chuyển vào results/real_life_removed/ và có thể khôi phục ở cuối trang.\n\nLoại bỏ "${title}"?`)) return;
+  if (!(await flush())) { alert("Chưa lưu được nhãn của bản ghi này, nên chưa loại bỏ. Hãy thử lại."); return; }
+  audio.pause();
+  const i = recIndex(), slug = S.slug;
+  const r = await fetch(`/api/remove/${slug}`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reason: reason.trim() }) });
+  if (!r.ok) { alert("Không loại bỏ được: " + ((await r.json().catch(() => ({}))).error ?? r.status)); return; }
+  S.recs.splice(i, 1);
+  await renderRemoved();
+  if (!S.recs.length) { location.reload(); return; }
+  await openRecording(S.recs[Math.min(i, S.recs.length - 1)].slug);
+}
+async function renderRemoved() {
+  const list = await fetch("/api/removed", { cache: "no-store" }).then(r => r.json());
+  $("removed").innerHTML = `<thead><tr><th>Bản ghi</th><th>Lý do</th><th>Lúc</th><th></th></tr></thead><tbody>`
+    + (list.length ? list.map(e => `<tr data-slug="${esc(e.slug)}"><td>${esc(e.title.replace(/_/g, " "))}</td><td>${esc(e.reason) || "–"}</td>
+      <td class="num">${esc(new Date(e.removed_at).toLocaleString("vi-VN"))}</td><td><button data-act="restore">↺ Khôi phục</button></td></tr>`).join("")
+      : `<tr><td colspan="4" class="empty">Chưa loại bỏ bản ghi nào.</td></tr>`) + "</tbody>";
 }
 const partState = i => (S.labels.parts[String(i + 1)] ??= { done: false, note: "" });
 
@@ -118,7 +176,7 @@ function renderHeader() {
   $("kicker").textContent = `${M().model} · âm thanh thực tế`;
   $("links").innerHTML = (S.meta.youtube ? `<a href="${esc(S.meta.youtube)}" target="_blank" rel="noopener">Video YouTube</a> · ` : "")
     + `${fmt0(S.meta.duration)} · ${S.meta.parts.length} phần · mô hình ${esc(M().model)}`;
-  $("recording").innerHTML = S.recs.map(r => `<option value="${esc(r.slug)}"${r.slug === S.slug ? " selected" : ""}>${esc(r.title.replace(/_/g, " ").slice(0, 60))}</option>`).join("");
+  renderRecList();
   $("source").innerHTML = Object.keys(S.models).map(s => `<option value="${s}"${s === S.source ? " selected" : ""}>${SOURCE[s]}</option>`).join("");
   $("set").value = S.set;
   $("setnote").textContent = SET_NOTE[S.set];
@@ -379,6 +437,9 @@ async function goPart(i) {
 }
 
 async function openRecording(slug, partNo = 1) {
+  await flush();  // the pending labels of the recording being left
+  audio.pause();
+  for (const u of S.audioCache.values()) u.then(URL.revokeObjectURL);
   S.slug = slug; S.models = {}; S.audioCache.clear();
   const get = u => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : null);
   S.meta = await get(`/data/${slug}/meta.json`);
@@ -402,6 +463,18 @@ function addLabel() {
 
 $("parts").onclick = ev => { const b = ev.target.closest("button[data-part]"); if (b) goPart(Number(b.dataset.part)); };
 $("recording").onchange = ev => openRecording(ev.target.value);
+$("prev-rec").onclick = () => stepRecording(-1);
+$("next-rec").onclick = () => stepRecording(1);
+$("remove-rec").onclick = removeRecording;
+$("removed").onclick = async ev => {
+  const tr = ev.target.closest("tr[data-slug]");
+  if (!tr || ev.target.dataset.act !== "restore") return;
+  const r = await fetch(`/api/restore/${tr.dataset.slug}`, { method: "POST" });
+  if (!r.ok) { alert("Không khôi phục được: " + ((await r.json().catch(() => ({}))).error ?? r.status)); return; }
+  S.recs = await fetch("/api/recordings", { cache: "no-store" }).then(x => x.json());
+  renderRecList();
+  renderRemoved();
+};
 $("set").onchange = ev => { S.set = ev.target.value; renderHeader(); renderAll(); };
 $("source").onchange = ev => { S.source = ev.target.value; renderHeader(); renderAll(); };
 $("rate").onchange = ev => { audio.playbackRate = Number(ev.target.value); };
@@ -461,6 +534,8 @@ document.addEventListener("keydown", ev => {
   else if (ev.key === "ArrowRight") $("fwd").click();
   else if (ev.key === "s" || ev.key === "S") $("l-mark-start").click();
   else if (ev.key === "e" || ev.key === "E") $("l-mark-end").click();
+  else if (ev.key === "n" || ev.key === "N") $("next-rec").click();
+  else if (ev.key === "p" || ev.key === "P") $("prev-rec").click();
   else if (ev.key === "Enter" && ev.target.closest(".labeler") && ev.target.matches("input, select")) addLabel();
 });
 
@@ -474,6 +549,7 @@ new ResizeObserver(() => { const w = $("plot").clientWidth; if (S.meta && w !== 
 
 (async () => {
   S.recs = await fetch("/api/recordings").then(r => r.json());
+  renderRemoved();
   if (!S.recs.length) { $("title").textContent = "Chưa có bản ghi nào (chạy scripts/real_life_run.py trước)"; return; }
   const [slug, p] = decodeURIComponent(location.hash.slice(1)).split("/");
   const rec = S.recs.find(r => r.slug === slug) ?? S.recs[0];

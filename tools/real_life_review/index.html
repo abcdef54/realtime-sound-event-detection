@@ -15,7 +15,13 @@
         <div id="links" class="muted"></div>
       </div>
       <div class="controls">
-        <label>Bản ghi <select id="recording"></select></label>
+        <div class="recnav">
+          <button id="prev-rec" title="Bản ghi trước (P)">‹ Trước</button>
+          <label>Bản ghi <select id="recording"></select></label>
+          <button id="next-rec" class="primary" title="Bản ghi tiếp theo (N)">Tiếp ›</button>
+          <span id="rec-pos" class="muted small"></span>
+          <button id="remove-rec" class="danger" title="Không dùng bản ghi này nữa (quá nhiễu, …). Có thể khôi phục.">🗑 Loại bỏ</button>
+        </div>
         <label>Ngưỡng <select id="set">
           <option value="hospital">Bệnh viện đông người (hiệu chuẩn CochlScene 24 h)</option>
           <option value="home">Nhà yên tĩnh (hiệu chuẩn SINS 24 h)</option>
@@ -45,7 +51,7 @@
       <div class="legend" id="legend"></div>
       <p class="hint muted">Bấm vào phổ / biểu đồ để nhảy tới thời điểm đó. Kéo chuột trên phổ để chọn một đoạn rồi gán nhãn.
         Bấm vào tên một loại ở các dòng bên trái để xem đường điểm của loại đó. Phím tắt: Space phát/dừng, ← → 5 giây,
-        S đặt điểm bắt đầu, E đặt điểm kết thúc, Enter thêm nhãn.</p>
+        S đặt điểm bắt đầu, E đặt điểm kết thúc, Enter thêm nhãn, N bản ghi tiếp, P bản ghi trước.</p>
     </section>
 
     <div class="cols">
@@ -77,6 +83,14 @@
       <h3>Tổng hợp: nhãn của bạn so với mô hình (toàn bộ bản ghi)</h3>
       <p class="muted small" id="summary-note"></p>
       <table class="list" id="summary"></table>
+    </section>
+
+    <section class="panel">
+      <h3>Bản ghi đã loại bỏ</h3>
+      <p class="muted small">Loại bỏ không xóa hẳn: thư mục kết quả, file âm thanh gốc, đặc trưng và nhãn của bản ghi được chuyển vào
+        <code>results/real_life_removed/&lt;tên&gt;/</code>, lý do được ghi trong <code>research/real_life_removed.json</code>.
+        App, <code>real_life_run.py … all</code> và các script đọc bản ghi thực tế sẽ không thấy nó nữa. Bấm "Khôi phục" để đưa về như cũ.</p>
+      <table class="list" id="removed"></table>
     </section>
   </main>
   <div id="tip" class="tip" hidden></div>
