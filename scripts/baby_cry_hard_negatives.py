@@ -195,7 +195,7 @@ def evaluate(r: int, final, held_head, P: dict, real: dict) -> dict:
         return d if own is None else d[own]
     # home
     t, u = G.calibrate(S["home_cal"], JB, RULE)
-    if r == 1:  # the frozen head under the Strix 3.1 fallback gives the frozen Strix 3.1 baby cry thresholds
+    if r == 1 and G.BUDGET == 0.5 / 8:  # the frozen head under the Strix 3.1 fallback gives the frozen thresholds
         spec = json.loads(MODEL.read_text())["models"]["Strix 3.1"]
         hz = spec["hazards"]["baby_cry"]
         assert abs(t - hz["primary_threshold"]) < 1e-6 and abs(u - hz["fallback_threshold"]) < 1e-4, (t, u)
@@ -294,10 +294,42 @@ the held-out baby cry recall rests on {ev['baby_cry']} events.
     print(text, flush=True)
 
 
+PER_DAY = (1, 2, 4, 8, 16, 32)  # false alarms of baby cry per 24 h calibration day (the frozen systems: 1)
+
+
+def curve(H: dict, P: dict, real: dict) -> None:
+    """Every variant at several budgets for baby cry (the other hazards untouched): a variant is only worse if it is
+    below at nearly every level (user decision 2026-12-01: compare across budgets, never at one)."""
+    rows, out = [], {}
+    for n in PER_DAY:
+        G.BUDGET = (n + 0.5) / 24  # n false alarms per 24 h (the calibration allows floor(24 * budget))
+        for r, (final, held_head) in H.items():
+            x = evaluate(r, final, held_head, P, real)
+            out[f"{n}|{r}"] = x
+            h, q, v, rl = x["home"], x["hospital_held_out"], x["hospital_val"], x["real_life"]["baby_fired_windows_by_label"]
+            cell = lambda s: " / ".join(f"{rl[s][k][0]}" for k in ("adult_cry", "scream", "other"))  # noqa: E731
+            rows.append(f"| {n} | {'r = 1 (now)' if r == 1 else f'x{r}'} | {h['baby_recall'][0]:.0%} / {h['baby_recall'][1]:.0%} | "
+                        f"{h['baby_false_alarms']} | {h['fires_on_adult_crying']:.0%} / {h['fires_on_scream']:.0%} | "
+                        f"{q['baby_recall'][0]:.0%} / {q['baby_recall'][1]:.0%} | {q['fires_on_adult_crying']:.0%} / {q['fires_on_scream']:.0%} | "
+                        f"{v['baby_false_alarms']:.0f} | {cell('home')}; {cell('hospital')} |")
+    G.BUDGET = 0.5 / 8
+    text = ("\n## Every variant at other false-alarm budgets\n\nBaby cry thresholds calibrated for n false alarms per 24 h "
+            "calibration day (the frozen systems: 1); measured false alarms of baby cry alone. Columns as above.\n\n"
+            "| Baby cry FA per day | Variant | Home baby recall loud / mid | Home baby FA (13.6 h) | Home: baby on adult crying / scream | "
+            "Held-out baby recall loud / mid | Held-out: baby on adult crying / scream | Val baby FA (6.5 h) | Real life adult crying / scream / other (home; hospital) |\n"
+            "|---|---|---|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n")
+    readme = OUT / "README.md"
+    base = readme.read_text().split("\n## Every variant at other false-alarm budgets")[0]
+    readme.write_text(base.rstrip("\n") + "\n" + text)
+    (CACHE / "budget_curve.json").write_text(json.dumps(out, default=float) + "\n")
+    print(text, flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repeats", nargs="+", type=int, default=[1, 5, 20, 50])
     ap.add_argument("--max-rss-mb", type=float, default=9000)
+    ap.add_argument("--curve", action="store_true", help="also every variant at 1..32 false alarms per day")
     a = ap.parse_args()
     from rsed.memguard import start_memory_guard
     start_memory_guard(a.max_rss_mb)
@@ -323,6 +355,8 @@ def main() -> None:
         R[r] = json.loads(f.read_text())
         print(f"r={r} done ({time.time() - t0:.0f} s)", flush=True)
     report(R)
+    if a.curve:
+        curve(H, P, real)
 
 
 if __name__ == "__main__":
