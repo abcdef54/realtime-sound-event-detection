@@ -93,8 +93,9 @@
     {
      "rename": "dog_bark",
      "to": "adult_cry",
-     "when": "adult_cry score >= 0.9 in the same window",
-     "theta": 0.9
+     "when": "adult_cry score >= 0.8 in the same window",
+     "theta": 0.8,
+     "chosen_on": "held-out mixtures, see research/benchmark_results/labelled_hazards/strix3"
     },
     {
      "rename": "scream",
@@ -526,10 +527,33 @@
       "screams_relabelled": 2.0
      }
     },
-    "note": "numbers of gen3_heads.py run 2 ('baseline-Strix 2.1 + baby head + 4-logit crying head'); hospital-like thresholds from the calibration users; the 2 s heads were trained on CochlScene Train clips of every user, so the hospital-like numbers lean in their favour"
+    "note": "numbers of gen3_heads.py run 2 ('baseline-Strix 2.1 + baby head + 4-logit crying head'); hospital-like thresholds from the calibration users; the 2 s heads were trained on CochlScene Train clips of every user, so the hospital-like numbers lean in their favour",
+    "dog_bark_relabelling_on_test_mixtures": {
+     "home": {
+      "dog_barks": 405.0,
+      "dog_barks_detected": 215.0,
+      "dog_barks_relabelled_at_0.8": 3.0,
+      "crying_events": 90.0,
+      "crying_with_dog_bark": 1.0,
+      "crying_dog_bark_labels_removed_at_0.8": 0.0,
+      "loud_crying_with_dog_bark_label_before": 0.027777777777777776,
+      "loud_crying_with_dog_bark_label_after_0.8": 0.027777777777777776
+     },
+     "hospital": {
+      "dog_barks": 118.0,
+      "dog_barks_detected": 70.0,
+      "dog_barks_relabelled_at_0.8": 3.0,
+      "crying_events": 90.0,
+      "crying_with_dog_bark": 2.0,
+      "crying_dog_bark_labels_removed_at_0.8": 1.0,
+      "loud_crying_with_dog_bark_label_before": 0.05555555555555555,
+      "loud_crying_with_dog_bark_label_after_0.8": 0.027777777777777776
+     }
+    }
    },
    "provenance": [
     "scripts/freeze_strix3.py",
+    "scripts/strix3_dog_bark_relabel.py",
     "scripts/adult_cry_audioset_inputs.py",
     "scripts/freeze_strix22.py",
     "rsed_c/host/export_features_cry4.py",

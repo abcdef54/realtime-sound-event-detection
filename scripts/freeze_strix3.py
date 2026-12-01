@@ -8,8 +8,10 @@ outputs (Crying, sobbing 22; Whimper 24; Wail, moan 25; Groan 38) of the re-expo
                           crying head on the hold-out (AP 0.519 vs 0.508, held-out recall 0.467 vs 0.424), the adoption
                           rule fixed before running
   everything else         as Strix 2.2: Strix 2.1 head (glass break, scream, alarm, siren, dog bark), AudioSet outputs
-                          (explosion, fireworks), baby cry head, relabelling dog bark -> adult crying (crying >= 0.9) and
-                          scream -> baby cry (baby cry >= 0.99)
+                          (explosion, fireworks), baby cry head, relabelling scream -> baby cry (baby cry >= 0.99)
+  dog bark -> adult crying  relabelling when the crying score >= theta; theta chosen again for the new crying head on
+                          held-out data by scripts/strix3_dog_bark_relabel.py (read from its relabelling.json; Strix 2.1
+                          and 2.2 keep 0.9)
   one layer               the 7 linear outputs folded into one 430 x 7 matrix over [x_t (211), cry4_t (4), mean(x_{t-1},
                           x_t) (211), mean(cry4_{t-1}, cry4_t) (4)]; zero rows for the outputs that do not read them
 Rules and thresholds: gen3_heads.py "baseline-Strix 2.1 + baby head + 4-logit crying head" (home SINS 24 h,
@@ -32,6 +34,7 @@ sys.path.insert(0, str(ROOT / "rsed_c/tests"))
 import adult_cry_head as A  # noqa: E402
 import freeze_strix22 as F  # noqa: E402
 import gen3_heads as G  # noqa: E402
+import strix3_dog_bark_relabel as D  # noqa: E402
 
 MODELS = F.MODELS
 BASE = "baseline-Strix 2.1 + baby head + 4-logit crying head"
@@ -122,6 +125,7 @@ def main() -> None:
         "provenance": ["scripts/freeze_strix3.py", "scripts/adult_cry_audioset_inputs.py", "scripts/freeze_strix22.py",
                        "rsed_c/host/export_features_cry4.py", "scripts/gen3_features.py", "scripts/gen3_heads.py"],
     }
+    D.apply_to(model)  # the dog bark -> adult crying theta chosen for this crying head
     doc = {**{k: v for k, v in s22.items() if k != "models"},
            "name": "Strix 3: Strix 2.2 with the adult crying head on the 4 new int8 AudioSet outputs",
            "frozen": "2026-12-01", "models": {"Strix 3": model}}

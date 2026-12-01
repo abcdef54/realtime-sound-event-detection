@@ -20,7 +20,8 @@ The [Strix base snapshot](strix_base_fp32_site24h.json) and [Strix 1 snapshot](s
   - Strix 2.1 head for glass break, scream, alarm, siren and dog bark.
   - AudioSet outputs for explosion and fireworks.
   - The baby cry head.
-  - Relabelling: dog bark → adult crying (crying ≥ 0.9), and scream → baby cry (baby cry ≥ 0.99).
+  - Relabelling scream → baby cry (baby cry ≥ 0.99).
+- Relabelling dog bark → adult crying when the crying score is ≥ 0.8. θ was chosen again for the new crying head, on held-out data, by the scream → baby cry protocol (at most 2 % of real dog barks relabelled); see [strix3/README.md](../../../../research/benchmark_results/labelled_hazards/strix3/README.md). Strix 2.1 and 2.2 keep 0.9, which was picked on test data.
 - One layer: `strix3_linear_int8.npz` is a 430 × 7 matrix over `[x_t (211), cry4_t (4), mean(x_(t-1), x_t), mean(cry4_(t-1), cry4_t)]`. Its max logit difference to the separate heads is 1.3e-5.
 
 | | 8 hazards loud / mid | baby cry loud / mid | adult crying loud / mid | false alarms per hour (9 hazards) |
@@ -29,7 +30,7 @@ The [Strix base snapshot](strix_base_fp32_site24h.json) and [Strix 1 snapshot](s
 | hospital-like CochlScene Test (6.6 h, median of 5 draws) | 80.3% / 51.0% | 83% / 64% | 53% / 19% | 1.06 |
 | hospital-like CochlScene Val (6.5 h) | | | | 1.23 |
 
-The numbers come from `scripts/gen3_heads.py` ("baseline-Strix 2.1 + baby head + 4-logit crying head"), with home thresholds from SINS 24 h and hospital-like thresholds from the calibration users. Reproduce with `scripts/adult_cry_audioset_inputs.py compare_int8`, then `scripts/gen3_heads.py`, then `scripts/freeze_strix3.py`. The review app (`scripts/real_life_run.py`) uses Strix 3 by default.
+The numbers come from `scripts/gen3_heads.py` ("baseline-Strix 2.1 + baby head + 4-logit crying head"), with home thresholds from SINS 24 h and hospital-like thresholds from the calibration users. Reproduce with `scripts/adult_cry_audioset_inputs.py compare_int8`, then `scripts/gen3_heads.py`, then `scripts/strix3_dog_bark_relabel.py`, then `scripts/freeze_strix3.py`. The review app (`scripts/real_life_run.py`) uses Strix 3 by default.
 
 ## Strix 2.2 (int8, PC only), frozen 2026-12-01
 
