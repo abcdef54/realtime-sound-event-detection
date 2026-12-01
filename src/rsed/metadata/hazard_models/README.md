@@ -11,6 +11,22 @@ Use **Strix base** for the original detector and **Strix 1** for the variant tha
 The Strix 1 benchmark reports two calibration settings. The improved MN02 result of **60.2% near recall, 20.3% mid recall and 3 false alarms in 13.58 hours** uses a separate allowance for the fallback. The joint calibration rate in that setting was 0.67 false alarms/hour. [Strix base and Strix 1 results](../../../../research/benchmark_results/labelled_hazards/strix_sins_fallback.md).
 The [Strix base snapshot](strix_base_fp32_site24h.json) and [Strix 1 snapshot](strix_1_fp32_site24h.json) contain both backbone configurations and their SINS example thresholds. The head files are stored alongside them.
 
+## Strix 3.1 (int8, PC only), frozen 2026-12-01
+
+[`strix31_int8_site24h.json`](strix31_int8_site24h.json) is **Strix 3 with another evidence-accumulation fallback** (the user's choice, option B of [fallback_length/README.md](../../../../research/benchmark_results/labelled_hazards/fallback_length/README.md)). Everything else is Strix 3: feature model, heads, linear layer, primary rules and thresholds, relabelling (dog bark → adult crying at 0.9, scream → baby cry at 0.99).
+- Strix 3 fallback: after two primary misses, s_t + 0.7 s_(t-1) + 0.49 s_(t-2) of the probabilities.
+- Strix 3.1 fallback: the sum of the log-odds of the last 3 windows, equal weights (`scripts/strix_fallback.make_fallback(3, "equal", "logit")`); its thresholds were recalibrated with the same budget.
+
+| | 8 hazards loud / mid | false alarms (9 hazards) |
+|---|---|---|
+| SINS home test (13.6 h): Strix 3.1 | 79.8% / 40.5% | 6 (0.44 / h) |
+| SINS home test: Strix 3 | 78.2% / 40.8% | 6 (0.44 / h) |
+| held-out mixtures, 9 hazards (hospital-like thresholds): Strix 3.1 | 64.9% / 43.7% | |
+| held-out mixtures: Strix 3 | 62.2% / 43.8% | |
+| CochlScene Val hospital-like (6.5 h): Strix 3.1 / Strix 3 | | 8 / 8 (1.23 / h) |
+
+CochlScene Test was not used, so the Strix 3 hospital-like Test numbers do not apply to Strix 3.1. Reproduce with `scripts/fallback_length_experiment.py`, then `scripts/freeze_strix31.py`. The review app (`scripts/real_life_run.py`) uses Strix 3.1 by default.
+
 ## Strix 3 (int8, PC only), frozen 2026-12-01
 
 [`strix3_int8_site24h.json`](strix3_int8_site24h.json) is **Strix 2.2 with an adult crying head that also reads the 4 new int8 AudioSet outputs**: Crying, sobbing (22); Whimper (24); Wail, moan (25); Groan (38). It covers 9 hazards and is not on the ESP32 yet.
@@ -30,7 +46,7 @@ The [Strix base snapshot](strix_base_fp32_site24h.json) and [Strix 1 snapshot](s
 | hospital-like CochlScene Test (6.6 h, median of 5 draws) | 80.3% / 51.0% | 83% / 64% | 53% / 19% | 1.06 |
 | hospital-like CochlScene Val (6.5 h) | | | | 1.23 |
 
-The numbers come from `scripts/gen3_heads.py` ("baseline-Strix 2.1 + baby head + 4-logit crying head"), with home thresholds from SINS 24 h and hospital-like thresholds from the calibration users. Reproduce with `scripts/adult_cry_audioset_inputs.py compare_int8`, then `scripts/gen3_heads.py`, then `scripts/strix3_dog_bark_relabel.py`, then `scripts/freeze_strix3.py`. The review app (`scripts/real_life_run.py`) uses Strix 3 by default.
+The numbers come from `scripts/gen3_heads.py` ("baseline-Strix 2.1 + baby head + 4-logit crying head"), with home thresholds from SINS 24 h and hospital-like thresholds from the calibration users. Reproduce with `scripts/adult_cry_audioset_inputs.py compare_int8`, then `scripts/gen3_heads.py`, then `scripts/strix3_dog_bark_relabel.py`, then `scripts/freeze_strix3.py`.
 
 ## Strix 2.2 (int8, PC only), frozen 2026-12-01
 

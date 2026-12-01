@@ -24,6 +24,32 @@ def fallback_score(s, row, primary):
     return np.where(eligible, z, -np.inf)
 
 
+def make_fallback(windows: int = 3, weights: str = "decay0.7", values: str = "prob"):
+    """fallback_score with another memory: the last `windows` windows, weights "decay0.7" (1, 0.7, 0.49, ...) or "equal",
+    values "prob" or "logit" (log-odds, clipped at +-13.8). (3, "decay0.7", "prob") is fallback_score.
+    Strix 3.1 uses (3, "equal", "logit") (scripts/fallback_length_experiment.py)."""
+    w = [0.7 ** k for k in range(windows)] if weights == "decay0.7" else [1.0] * windows
+    assert weights in ("decay0.7", "equal") and values in ("prob", "logit")
+
+    def score(s, row, primary):
+        segment = np.cumsum(np.r_[True, row[1:] != row[:-1]] | primary)
+        if values == "logit":
+            c = np.clip(s, 1e-6, 1 - 1e-6)
+            s = np.log(c / (1 - c)).astype(c.dtype)
+        v = np.where(primary, 0, s)
+        z = v.copy()
+        for lag in range(1, windows):
+            z[lag:] += w[lag] * v[:-lag] * (segment[lag:] == segment[:-lag])
+        eligible = ~primary & np.r_[False, (~primary[:-1]) & (row[1:] == row[:-1])]
+        return np.where(eligible, z, -np.inf)
+    return score
+
+
+def fallback_for(rule: dict | None):
+    """The fallback of a frozen model: its "fallback_rule" {windows, weights, values}, or the original one."""
+    return fallback_score if not rule else make_fallback(rule["windows"], rule["weights"], rule["values"])
+
+
 def calibrate(primary, fallback, row, hours, budget):
     # +inf keeps every primary window active while sweeping the auxiliary threshold.
     candidates = np.r_[np.unique(fallback[np.isfinite(fallback)]), np.inf]

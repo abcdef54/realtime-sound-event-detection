@@ -18,7 +18,7 @@ Reported per variant:
               refitted without the hold-out and thresholds recalibrated for them on the five calibration-user draws
               (mean over draws); false alarms on CochlScene Val hospital-like (6.5 h, final heads, median of draws).
               CochlScene Test is not used.
-  real life   alerts over the 38 YouTube recordings and the delay of the VTV alarm (label 0:08.1) with the hospital-like
+  real life   alerts over the YouTube recordings in use (not removed in the review app) and the delay of the VTV alarm (label 0:08.1) with the hospital-like
               draw-2 thresholds; illustration only
 
     PYTHONPATH=src .venv/bin/python scripts/fallback_length_experiment.py [--variants ...]
@@ -66,20 +66,7 @@ CURRENT = "3 windows, decay0.7, prob"
 
 
 def make_fallback(n: int, weights: str, values: str):
-    w = [0.7 ** k for k in range(n)] if weights == "decay0.7" else [1.0] * n
-
-    def fallback_score(s, row, primary):
-        """As strix_fallback.fallback_score (history reset at primary hits and clip starts; eligible after two
-        consecutive primary misses), with n windows, the given weights and values."""
-        segment = np.cumsum(np.r_[True, row[1:] != row[:-1]] | primary)
-        v = s if values == "prob" else np.log(np.clip(s, 1e-6, 1 - 1e-6) / (1 - np.clip(s, 1e-6, 1 - 1e-6))).astype(s.dtype)
-        v = np.where(primary, 0, v)
-        z = v.copy()
-        for lag in range(1, n):
-            z[lag:] += w[lag] * v[:-lag] * (segment[lag:] == segment[:-lag])
-        eligible = ~primary & np.r_[False, (~primary[:-1]) & (row[1:] == row[:-1])]
-        return np.where(eligible, z, -np.inf)
-    return fallback_score
+    return strix_fallback.make_fallback(n, weights, values)
 
 
 def no_fallback(s, row, primary):
@@ -188,7 +175,8 @@ def evaluate(name, variant, D, real) -> dict:
     res["hospital_held_out"]["mean9"] = [float(np.mean([hz[k][i] for k in ALL9 if hz[k][i] is not None])) for i in range(3)]
     thr_h = [thresholds(c) for c in D["cal_final"]]
     vf = [false_alarms(D["val"], t) for t in thr_h]
-    res["hospital_val"] = {"fa9": float(np.median(vf)), "fa9_draws": vf, "hours": float(stream_hours(D["val"]).sum())}
+    res["hospital_val"] = {"fa9": float(np.median(vf)), "fa9_draws": vf, "hours": float(stream_hours(D["val"]).sum()),
+                           "thresholds_draws": [{k: list(v) for k, v in t.items()} for t in thr_h]}
     # real life, hospital-like draw 2
     t2 = thr_h[A.HOSPITAL_DRAW]
     from rsed.context.alerts import episode_starts
@@ -200,7 +188,7 @@ def evaluate(name, variant, D, real) -> dict:
             fa = fired[ALL9.index("alarm")]
             on = np.flatnonzero(fa & (w.start_s + 2 > ALARM_ONSET))
             alarm_delay = float(w.start_s[on[0]] + 2 - ALARM_ONSET) if len(on) else None
-    res["real_life"] = {"alerts_38_recordings": alerts, "vtv_alarm_delay_s": alarm_delay}
+    res["real_life"] = {"alerts": alerts, "recordings": len(real), "vtv_alarm_delay_s": alarm_delay}
     return res
 
 
@@ -273,7 +261,7 @@ def report() -> None:
         rows.append(f"| {'**' + k + '** (Strix 3 now)' if k == CURRENT else k} | {h['recall8'][0]:.1%} / {h['recall8'][1]:.1%} | "
                     f"{h['per_hazard']['adult_cry'][0]:.0%} / {h['per_hazard']['adult_cry'][1]:.0%} | {h['fa9']} ({h['fa9'] / h['hours']:.2f}) | "
                     f"{pool[0]:.1%} / {pool[1]:.1%} | {v['fa9']:.0f} ({v['fa9'] / v['hours']:.2f}) | "
-                    f"{r['real_life']['alerts_38_recordings']} | {r['real_life']['vtv_alarm_delay_s']:.0f} s |")
+                    f"{r['real_life']['alerts']} | {r['real_life']['vtv_alarm_delay_s']:.0f} s |")
     for r in R.values():
         r["home"].pop("delays8", None)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -287,6 +275,7 @@ def report() -> None:
         w = [0.7 ** i for i in range(v[0])] if v[1] == "decay0.7" else [1.0] * v[0]
         need.append(f"{k.replace(', prob', '')} {R[k]['home']['thresholds']['alarm'][1] / sum(w):.3f}")
     alarm_need = "; ".join(need)
+    n_rec = R[CURRENT]["real_life"]["recordings"]
     hd = R[CURRENT]["home"]["hours"]
     hv = R[CURRENT]["hospital_val"]["hours"]
     text = f"""# Strix 3: longer evidence accumulation (fallback)
@@ -295,9 +284,9 @@ Produced by `scripts/fallback_length_experiment.py` (2026-12-01, user request). 
 
 - Home: SINS test ({hd:.1f} h), thresholds from SINS 24 h; recall of the 8 hazards and of adult crying (loud / mid), false alarms of the 9 hazards (count and per hour). The current row reproduces the frozen Strix 3 numbers.
 - Hospital-like: recall on the held-out mixtures (CochlScene user / event-clip hold-out) with heads refitted without them and thresholds recalibrated for them (calibration-user draws, mean), pooled over the events of the 9 hazards (counts in `results.json`); false alarms on CochlScene Val hospital-like ({hv:.1f} h, final heads, median of the draws). CochlScene Test is not used.
-- Real life: alerts over the 38 YouTube recordings and the delay of the alarm in the VTV clip "Người phụ nữ mất con…" (label 0:08.1), hospital-like draw-2 thresholds; illustration only.
+- Real life: alerts over the {n_rec} YouTube recordings in use (the user removed 8 in the review app before this run) and the delay of the alarm in the VTV clip "Người phụ nữ mất con…" (label 0:08.1), hospital-like draw-2 thresholds; illustration only.
 
-| Fallback | Home 8 hazards loud / mid | Home adult crying loud / mid | Home false alarms (per h) | Held-out 9 hazards loud / mid | Val false alarms (per h) | Real-life alerts | VTV alarm delay |
+| Fallback | Home 8 hazards loud / mid | Home adult crying loud / mid | Home false alarms (per h) | Held-out 9 hazards loud / mid | Val false alarms (per h) | Real-life alerts ({n_rec} recordings) | VTV alarm delay |
 |---|---|---|---|---|---|---|---|
 {chr(10).join(rows)}
 
@@ -337,7 +326,7 @@ def main() -> None:
         h, q = r["home"], r["hospital_held_out"]
         print(f"{name:28s} home 8: {h['recall8'][0]:.1%}/{h['recall8'][1]:.1%} FA {h['fa9']} ({h['fa9'] / h['hours']:.2f}/h) "
               f"delay {h['median_delay_s']:.1f} s | held-out 9: {q['mean9'][0]:.1%}/{q['mean9'][1]:.1%} | Val FA "
-              f"{r['hospital_val']['fa9']:.0f} | real life {r['real_life']['alerts_38_recordings']} alerts, VTV alarm delay "
+              f"{r['hospital_val']['fa9']:.0f} | real life {r['real_life']['alerts']} alerts, VTV alarm delay "
               f"{r['real_life']['vtv_alarm_delay_s']} s ({r['seconds']} s)", flush=True)
     strix_fallback.fallback_score = ORIGINAL_FALLBACK
     report()

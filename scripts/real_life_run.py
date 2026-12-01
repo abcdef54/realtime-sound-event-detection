@@ -36,10 +36,11 @@ OUT = ROOT / "results/real_life"
 FROZEN_FILES = {"Strix 2": ROOT / "src/rsed/metadata/hazard_models/gen2_int8_site24h.json",
                 "Strix 2.1": ROOT / "src/rsed/metadata/hazard_models/strix21_int8_site24h.json",
                 "Strix 2.2": ROOT / "src/rsed/metadata/hazard_models/strix22_int8_site24h.json",
-                "Strix 3": ROOT / "src/rsed/metadata/hazard_models/strix3_int8_site24h.json"}
+                "Strix 3": ROOT / "src/rsed/metadata/hazard_models/strix3_int8_site24h.json",
+                "Strix 3.1": ROOT / "src/rsed/metadata/hazard_models/strix31_int8_site24h.json"}
 EXAMPLES = ROOT / "research/model_timeline/web-reports/2026-11-30/examples.json"
 VIDS = ROOT / "research/real_vids.txt"
-MODEL = "Strix 3"  # --model; Strix 3 = Strix 2.2 with the crying head on the 4 new int8 AudioSet outputs (2026-12-01, PC only)
+MODEL = "Strix 3.1"  # --model; Strix 3.1 = Strix 3 with a 3-window log-odds evidence-accumulation fallback (2026-12-01, PC only)
 SR, WIN, HOP = 32000, 64000, 32000
 
 
@@ -112,11 +113,13 @@ def prepare(src: Path, parts: int) -> None:
 
 
 # ------------------------------------------------------------------------------------------ decisions
-def decide(scores: np.ndarray, keys: list[str], rules: dict, thr: dict) -> dict:
-    """Detector decisions of one continuous stream: fired (W, H) and alert onsets (W,)."""
+def decide(scores: np.ndarray, keys: list[str], rules: dict, thr: dict, fallback_rule: dict | None = None) -> dict:
+    """Detector decisions of one continuous stream: fired (W, H) and alert onsets (W,). fallback_rule: the frozen
+    model's "fallback_rule" (Strix 3.1), None = the original fallback."""
     from rsed.context.alerts import episode_starts
     from rsed.hazard_eval import kofn
-    from strix_fallback import fallback_score
+    from strix_fallback import fallback_for
+    fallback_score = fallback_for(fallback_rule)
     row = np.zeros(len(scores), np.int64)
     fired = np.zeros(scores.shape, bool)
     for i, k in enumerate(keys):
@@ -212,7 +215,7 @@ def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np
            "window_seconds": WIN / SR, "hop_seconds": HOP / SR, "window_starts": starts,
            "scores": [[round(float(v), 6) for v in r] for r in scores], "decisions": {}, **extra}
     for name, thr in sets.items():
-        d = decide(scores, keys, rules, thr)
+        d = decide(scores, keys, rules, thr, spec.get("fallback_rule"))
         arbs = spec.get("arbitration") or []
         for arb in ([arbs] if isinstance(arbs, dict) else arbs):
             # dog bark windows reported as adult crying (crying score >= theta), scream as baby cry (Strix 2.2)
@@ -271,7 +274,8 @@ def pc(slug: str, limit: int | None, rescore: bool = False) -> None:
     raw = np.stack(raw)
     ref = python_reference(spec, feat, head, raw, np.zeros(len(raw), np.int64))
     scores = np.stack([ref[k][0] for k in keys], 1)
-    # the decision code of this script must equal check_detector's (home thresholds)
+    # the decision code of this script must equal check_detector's (home thresholds; both with the original fallback,
+    # as the C detector, so this checks the shared code path, not Strix 3.1's fallback rule)
     home = decide(scores, keys, {k: h["rule"] for k, h in spec["hazards"].items()}, threshold_sets()["home"])
     assert np.array_equal(home["fired"], np.stack([ref[k][3] for k in keys], 1))
     if not rescore:

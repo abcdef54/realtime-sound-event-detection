@@ -4,9 +4,9 @@ Produced by `scripts/fallback_length_experiment.py` (2026-12-01, user request). 
 
 - Home: SINS test (13.6 h), thresholds from SINS 24 h; recall of the 8 hazards and of adult crying (loud / mid), false alarms of the 9 hazards (count and per hour). The current row reproduces the frozen Strix 3 numbers.
 - Hospital-like: recall on the held-out mixtures (CochlScene user / event-clip hold-out) with heads refitted without them and thresholds recalibrated for them (calibration-user draws, mean), pooled over the events of the 9 hazards (counts in `results.json`); false alarms on CochlScene Val hospital-like (6.5 h, final heads, median of the draws). CochlScene Test is not used.
-- Real life: alerts over the 38 YouTube recordings and the delay of the alarm in the VTV clip "Người phụ nữ mất con…" (label 0:08.1), hospital-like draw-2 thresholds; illustration only.
+- Real life: alerts over the 30 YouTube recordings in use (the user removed 8 in the review app before this run) and the delay of the alarm in the VTV clip "Người phụ nữ mất con…" (label 0:08.1), hospital-like draw-2 thresholds; illustration only.
 
-| Fallback | Home 8 hazards loud / mid | Home adult crying loud / mid | Home false alarms (per h) | Held-out 9 hazards loud / mid | Val false alarms (per h) | Real-life alerts | VTV alarm delay |
+| Fallback | Home 8 hazards loud / mid | Home adult crying loud / mid | Home false alarms (per h) | Held-out 9 hazards loud / mid | Val false alarms (per h) | Real-life alerts (30 recordings) | VTV alarm delay |
 |---|---|---|---|---|---|---|---|
 | no fallback | 75.1% / 36.1% | 64% / 28% | 3 (0.22) | 55.8% / 33.8% | 6 (0.93) | 93 | 17 s |
 | **3 windows, decay0.7, prob** (Strix 3 now) | 78.2% / 40.8% | 64% / 31% | 6 (0.44) | 62.2% / 43.8% | 8 (1.23) | 110 | 17 s |
