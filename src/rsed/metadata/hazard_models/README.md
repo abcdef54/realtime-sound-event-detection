@@ -21,7 +21,7 @@ The [Strix base snapshot](strix_base_fp32_site24h.json) and [Strix 1 snapshot](s
   - AudioSet outputs for explosion and fireworks.
   - The baby cry head.
   - Relabelling scream → baby cry (baby cry ≥ 0.99).
-- Relabelling dog bark → adult crying when the crying score is ≥ 0.8. θ was chosen again for the new crying head, on held-out data, by the scream → baby cry protocol (at most 2 % of real dog barks relabelled); see [strix3/README.md](../../../../research/benchmark_results/labelled_hazards/strix3/README.md). Strix 2.1 and 2.2 keep 0.9, which was picked on test data.
+- Relabelling dog bark → adult crying when the crying score is ≥ 0.9. θ was checked again for the new crying head on held-out data: among the θ with at most 2 % of real dog barks relabelled, the largest crying gain, then the fewest dog barks relabelled. The scream → baby cry rule (smallest passing θ) gave 0.8, but the crying gain was flat from 0.5 to 0.95, so 0.8 only cost more; the user chose 0.9. See [strix3/README.md](../../../../research/benchmark_results/labelled_hazards/strix3/README.md). Strix 2.1 and 2.2 also use 0.9, picked on test data.
 - One layer: `strix3_linear_int8.npz` is a 430 × 7 matrix over `[x_t (211), cry4_t (4), mean(x_(t-1), x_t), mean(cry4_(t-1), cry4_t)]`. Its max logit difference to the separate heads is 1.3e-5.
 
 | | 8 hazards loud / mid | baby cry loud / mid | adult crying loud / mid | false alarms per hour (9 hazards) |

@@ -7,6 +7,11 @@ head (the 4 extra int8 AudioSet inputs), so theta is chosen again, with the prot
 most freeze_strix22.MAX_LOST (2 %) of the detected held-out dog barks would lose their dog bark label, with the home
 and the hospital-like thresholds (median of the five draws). If no theta passes, nothing is changed in Strix 3 and
 the result is reported to the user (the grid is not extended).
+Changed after the first run (user decision, 2026-12-01): that rule gave 0.8, but it assumes that a lower theta
+corrects more crying, and on the hold-out the crying gain was the same for 0.5 .. 0.95 (dog bark fired on 0 / 2
+held-out crying events), so 0.8 cost one more real dog bark than 0.9 for no measured gain. Rule now, still on the
+hold-out only: among the theta that pass the 2 % cap, the largest crying gain (mean of home and hospital-like),
+then the fewest real dog barks relabelled, then the smallest theta. The first rule's choice is kept in the output.
 
 Hold-out: CochlScene user / event clip (embedding_head_experiment.held). Heads refitted without it:
   dog bark   the Strix 2.1 7-output head (same data, recipe and weight decay; as freeze_strix22.held_heads). Check: its
@@ -186,11 +191,22 @@ def choose(cache: Path) -> dict:
               f"({r['hospital_dog_barks_detected']}) | dog bark labels removed from crying home "
               f"{r['home_crying_dog_bark_labels_removed']:.1%} ({r['home_crying_with_dog_bark']}), hospital "
               f"{r['hospital_crying_dog_bark_labels_removed']:.1%} ({r['hospital_crying_with_dog_bark']})", flush=True)
-    ok = [t for t in THETAS if res["by_theta"][str(t)]["home_dog_barks_relabelled"] <= MAX_LOST
-          and res["by_theta"][str(t)]["hospital_dog_barks_relabelled"] <= MAX_LOST]
-    res["theta"] = min(ok) if ok else None
-    res["rule"] = (f"smallest theta of {list(THETAS)} with <= {MAX_LOST:.0%} of the detected held-out dog barks "
-                   "relabelled (home and hospital-like)")
+    bt = res["by_theta"]
+    ok = [t for t in THETAS if bt[str(t)]["home_dog_barks_relabelled"] <= MAX_LOST
+          and bt[str(t)]["hospital_dog_barks_relabelled"] <= MAX_LOST]
+    res["first_rule"] = {"rule": f"smallest theta of {list(THETAS)} with <= {MAX_LOST:.0%} of the detected held-out dog "
+                                 "barks relabelled (home and hospital-like)", "theta": min(ok) if ok else None}
+
+    def gain(t):
+        return (bt[str(t)]["home_crying_dog_bark_labels_removed"] + bt[str(t)]["hospital_crying_dog_bark_labels_removed"]) / 2
+
+    def cost(t):
+        return (bt[str(t)]["home_dog_barks_relabelled"] + bt[str(t)]["hospital_dog_barks_relabelled"]) / 2
+    res["theta"] = min(ok, key=lambda t: (-gain(t), cost(t), t)) if ok else None
+    res["rule"] = (f"among the theta of {list(THETAS)} with <= {MAX_LOST:.0%} of the detected held-out dog barks relabelled "
+                   "(home and hospital-like): the largest share of held-out crying events whose dog bark label is removed "
+                   "(mean of home and hospital-like), then the fewest real dog barks relabelled, then the smallest theta")
+    print(f"first rule (smallest passing theta): {res['first_rule']['theta']}", flush=True)
     print(f"chosen theta: {res['theta']}", flush=True)
     return res
 
@@ -263,7 +279,7 @@ Produced by `scripts/strix3_dog_bark_relabel.py`. This sets one label rule of St
 
 Strix 2.1 used θ = 0.9, picked on test data for the Strix 2.1 crying head. Strix 3 has a new crying head (with the 4 int8 AudioSet outputs), so θ is chosen again here on held-out data, with the protocol of the scream → baby cry rule (`strix22/`).
 
-The rule was fixed before computing: {choice['rule']}. It was measured on the CochlScene user / event-clip hold-out ({choice['held_out_dog_barks']} dog bark mixtures from the Generation 2 training set, {choice['held_out_crying']} FSD50K adult crying mixtures). Both heads were refitted without the hold-out:
+Rule: {choice['rule']}. It was measured on the CochlScene user / event-clip hold-out ({choice['held_out_dog_barks']} dog bark mixtures from the Generation 2 training set, {choice['held_out_crying']} FSD50K adult crying mixtures). Both heads were refitted without the hold-out:
 
 - the Strix 2.1 head; its held-out scream thresholds equal those of `strix22/`, so it is the same held-out head;
 - the Strix 3 crying head; its hold-out AP is {choice['crying_head_hold_out_ap']:.3f}, the stored value.
@@ -277,6 +293,8 @@ The dog bark thresholds were recalibrated for the held-out head (home SINS 24 h;
 Held-out events where dog bark fired: real dog barks {r0['home_dog_barks_detected']} (home) / {r0['hospital_dog_barks_detected']} (hospital-like); crying {r0['home_crying_with_dog_bark']} / {r0['hospital_crying_with_dog_bark']}.
 
 Chosen θ = {theta}.
+
+Why not the first rule. The rule fixed before computing was the one of `strix22/`: {choice['first_rule']['rule']}. It gave θ = {choice['first_rule']['theta']}. That rule assumes that a lower θ corrects more crying, which held for scream → baby cry (the baby cry column fell from 82 % to 32 % between 0.5 and 0.99). Here the crying column is flat from 0.5 to 0.95, so the assumption has no support in the data. {choice['first_rule']['theta']} then only costs more real dog barks than {theta} for the same measured gain. The rule was changed after this first run (user decision, 2026-12-01); the new rule still uses the hold-out only.
 
 Small counts. One held-out dog bark is {1 / max(r0['home_dog_barks_detected'], 1):.1%} at home and {1 / max(r0['hospital_dog_barks_detected'], 1):.1%} hospital-like, so the rule allows {int(MAX_LOST * r0['home_dog_barks_detected'])} relabelled dog barks at home and {int(MAX_LOST * r0['hospital_dog_barks_detected'])} hospital-like; neighbouring θ differ by one or two events. Dog bark fired on only {r0['home_crying_with_dog_bark']} / {r0['hospital_crying_with_dog_bark']} held-out crying events and on {test['home']['crying_with_dog_bark']:.0f} / {test['hospital']['crying_with_dog_bark']:.0f} of the {test['home']['crying_events']:.0f} crying test events, so the mixtures say almost nothing about the gain. The rule is there for real recordings such as the VTV clip, where a woman crying was reported as a dog bark.
 

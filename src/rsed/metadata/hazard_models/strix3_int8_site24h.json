@@ -93,8 +93,8 @@
     {
      "rename": "dog_bark",
      "to": "adult_cry",
-     "when": "adult_cry score >= 0.8 in the same window",
-     "theta": 0.8,
+     "when": "adult_cry score >= 0.9 in the same window",
+     "theta": 0.9,
      "chosen_on": "held-out mixtures, see research/benchmark_results/labelled_hazards/strix3"
     },
     {
@@ -532,22 +532,22 @@
      "home": {
       "dog_barks": 405.0,
       "dog_barks_detected": 215.0,
-      "dog_barks_relabelled_at_0.8": 3.0,
+      "dog_barks_relabelled_at_0.9": 1.0,
       "crying_events": 90.0,
       "crying_with_dog_bark": 1.0,
-      "crying_dog_bark_labels_removed_at_0.8": 0.0,
+      "crying_dog_bark_labels_removed_at_0.9": 0.0,
       "loud_crying_with_dog_bark_label_before": 0.027777777777777776,
-      "loud_crying_with_dog_bark_label_after_0.8": 0.027777777777777776
+      "loud_crying_with_dog_bark_label_after_0.9": 0.027777777777777776
      },
      "hospital": {
       "dog_barks": 118.0,
       "dog_barks_detected": 70.0,
-      "dog_barks_relabelled_at_0.8": 3.0,
+      "dog_barks_relabelled_at_0.9": 3.0,
       "crying_events": 90.0,
       "crying_with_dog_bark": 2.0,
-      "crying_dog_bark_labels_removed_at_0.8": 1.0,
+      "crying_dog_bark_labels_removed_at_0.9": 1.0,
       "loud_crying_with_dog_bark_label_before": 0.05555555555555555,
-      "loud_crying_with_dog_bark_label_after_0.8": 0.027777777777777776
+      "loud_crying_with_dog_bark_label_after_0.9": 0.027777777777777776
      }
     }
    },
