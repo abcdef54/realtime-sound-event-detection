@@ -1,0 +1,162 @@
+{
+ "slug": "B_lng_nc_i_HIEUTHUHAI_n_qut_n_shorts_2ngy1m",
+ "title": "B_lng_nc_i_HIEUTHUHAI_n_qut_n_shorts_2ngy1m",
+ "youtube": "https://www.youtube.com/shorts/v_U0Ni357Cw",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx38m3z5qa3u",
+   "start": 7.7,
+   "end": 15.6,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx38n7be8841",
+   "start": 22,
+   "end": 31,
+   "hazard": "siren",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@12.00": {
+   "verdict": "ok",
+   "time": 12,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@14.00": {
+   "verdict": "ok",
+   "time": 14,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@23.00": {
+   "verdict": "ok",
+   "time": 23,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@29.00": {
+   "verdict": "ok",
+   "time": 29,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "scream"
+   ]
+  },
+  "hospital@41.00": {
+   "verdict": "bad",
+   "time": 41,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ],
+   "note": "tiếng nói bình thường"
+  },
+  "home@5.00": {
+   "verdict": "ok",
+   "time": 5,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "home@23.00": {
+   "verdict": "ok",
+   "time": 23,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@28.00": {
+   "verdict": "ok",
+   "time": 28,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "home@30.00": {
+   "verdict": "ok",
+   "time": 30,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "siren"
+   ]
+  },
+  "home@49.00": {
+   "verdict": "ok",
+   "time": 49,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@41.00": {
+   "verdict": "bad",
+   "time": 41,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@51.00": {
+   "verdict": "ok",
+   "time": 51,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@53.93": {
+   "verdict": "unsure",
+   "time": 53.93,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "video giải trí, có nhiều âm thanh nhiễu"
+  }
+ },
+ "updated": "2026-12-01T01:51:40.410Z"
+}

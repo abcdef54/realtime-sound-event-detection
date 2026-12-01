@@ -1,0 +1,93 @@
+{
+ "slug": "Xe_cu_ho_-_fire_truck_xecuuhoa",
+ "title": "Xe_cu_ho_-_fire_truck_xecuuhoa",
+ "youtube": "https://www.youtube.com/watch?v=vzYGbBCseSI",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx43yy413jio",
+   "start": 1.6,
+   "end": 36.2,
+   "hazard": "siren",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@29.00": {
+   "verdict": "ok",
+   "time": 29,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "home@16.00": {
+   "verdict": "ok",
+   "time": 16,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "home@6.00": {
+   "verdict": "ok",
+   "time": 6,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "siren",
+    "alarm"
+   ]
+  },
+  "hospital@34.00": {
+   "verdict": "ok",
+   "time": 34,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "hospital@28.00": {
+   "verdict": "ok",
+   "time": 28,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "hospital@23.00": {
+   "verdict": "ok",
+   "time": 23,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "hospital@7.00": {
+   "verdict": "ok",
+   "time": 7,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "scream",
+    "alarm"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T02:59:33.702Z"
+}

@@ -1,0 +1,128 @@
+{
+ "slug": "N_nhy_con_i_m_thy_n_nhy_con_i_Xem_Nh_Ma_X_trn_Galaxy_Play",
+ "title": "N_nhy_con_i_m_thy_n_nhy_con_i_Xem_Nh_Ma_X_trn_Galaxy_Play",
+ "youtube": "https://www.youtube.com/shorts/8lAwxa1d5Fg",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx38z3rj4p4z",
+   "start": 7.1,
+   "end": 12.5,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx38zs63vfuo",
+   "start": 27.5,
+   "end": 38.6,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx391978f27b",
+   "start": 12.4,
+   "end": 26.2,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx4235dvbzpe",
+   "start": 48.3,
+   "end": 49.6,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@28.00": {
+   "verdict": "ok",
+   "time": 28,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry",
+    "adult_cry"
+   ],
+   "note": "người lớn đau đớn / khóc / rên"
+  },
+  "home@23.00": {
+   "verdict": "ok",
+   "time": 23,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@28.00": {
+   "verdict": "ok",
+   "time": 28,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "note": "người lớn đau đớn / khóc / rên"
+  },
+  "home@5.00": {
+   "verdict": "bad",
+   "time": 5,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion",
+    "glass_break",
+    "baby_cry",
+    "adult_cry"
+   ],
+   "note": ""
+  },
+  "home@22.00": {
+   "verdict": "ok",
+   "time": 22,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "note": "người lớn đau đớn / khóc / rên"
+  },
+  "home@36.00": {
+   "note": "người lớn đau đớn / khóc / rên",
+   "time": 36,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "verdict": "ok"
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T02:06:38.083Z"
+}

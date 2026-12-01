@@ -1,0 +1,249 @@
+{
+ "model": "Strix 3.1",
+ "recordings": 22,
+ "minutes": 47.7,
+ "windows": 2848,
+ "max_delay_s": 5.0,
+ "alarm_siren_both_high": 0.9,
+ "env": {
+  "hospital": {
+   "event_recall": {
+    "all": {
+     "events": 75,
+     "detected_within_max_delay": 37,
+     "detected_any_time": 46,
+     "median_delay_s": 2.5
+    },
+    "per_hazard": {
+     "adult_cry": {
+      "events": 34,
+      "detected_within_max_delay": 11,
+      "detected_any_time": 16,
+      "median_delay_s": 2.65
+     },
+     "scream": {
+      "events": 19,
+      "detected_within_max_delay": 10,
+      "detected_any_time": 11,
+      "median_delay_s": 2.9
+     },
+     "siren": {
+      "events": 10,
+      "detected_within_max_delay": 8,
+      "detected_any_time": 10,
+      "median_delay_s": 2.5
+     },
+     "alarm": {
+      "events": 5,
+      "detected_within_max_delay": 4,
+      "detected_any_time": 5,
+      "median_delay_s": 1.0
+     },
+     "explosion": {
+      "events": 3,
+      "detected_within_max_delay": 2,
+      "detected_any_time": 2,
+      "median_delay_s": 1.1
+     },
+     "dog_bark": {
+      "events": 2,
+      "detected_within_max_delay": 2,
+      "detected_any_time": 2,
+      "median_delay_s": 2.1
+     },
+     "baby_cry": {
+      "events": 1,
+      "detected_within_max_delay": 0,
+      "detected_any_time": 0,
+      "median_delay_s": null
+     },
+     "glass_break": {
+      "events": 1,
+      "detected_within_max_delay": 0,
+      "detected_any_time": 0,
+      "median_delay_s": null
+     }
+    }
+   },
+   "alert_verdicts": {
+    "all": {
+     "ok": 67,
+     "unjudged": 3,
+     "bad": 11,
+     "unsure": 2
+    },
+    "per_hazard": {
+     "scream": {
+      "ok": 22,
+      "unjudged": 1,
+      "bad": 2
+     },
+     "adult_cry": {
+      "ok": 35,
+      "unjudged": 2,
+      "bad": 3,
+      "unsure": 2
+     },
+     "baby_cry": {
+      "unjudged": 1,
+      "ok": 3
+     },
+     "dog_bark": {
+      "ok": 3
+     },
+     "siren": {
+      "ok": 21,
+      "bad": 3
+     },
+     "alarm": {
+      "ok": 13,
+      "bad": 2
+     },
+     "explosion": {
+      "bad": 2,
+      "ok": 2
+     }
+    }
+   }
+  },
+  "home": {
+   "event_recall": {
+    "all": {
+     "events": 75,
+     "detected_within_max_delay": 49,
+     "detected_any_time": 58,
+     "median_delay_s": 2.05
+    },
+    "per_hazard": {
+     "adult_cry": {
+      "events": 34,
+      "detected_within_max_delay": 20,
+      "detected_any_time": 25,
+      "median_delay_s": 2.1
+     },
+     "scream": {
+      "events": 19,
+      "detected_within_max_delay": 11,
+      "detected_any_time": 12,
+      "median_delay_s": 2.75
+     },
+     "siren": {
+      "events": 10,
+      "detected_within_max_delay": 8,
+      "detected_any_time": 10,
+      "median_delay_s": 2.0
+     },
+     "alarm": {
+      "events": 5,
+      "detected_within_max_delay": 4,
+      "detected_any_time": 5,
+      "median_delay_s": 0.5
+     },
+     "explosion": {
+      "events": 3,
+      "detected_within_max_delay": 2,
+      "detected_any_time": 2,
+      "median_delay_s": 1.1
+     },
+     "dog_bark": {
+      "events": 2,
+      "detected_within_max_delay": 2,
+      "detected_any_time": 2,
+      "median_delay_s": 2.1
+     },
+     "baby_cry": {
+      "events": 1,
+      "detected_within_max_delay": 1,
+      "detected_any_time": 1,
+      "median_delay_s": 1.8
+     },
+     "glass_break": {
+      "events": 1,
+      "detected_within_max_delay": 1,
+      "detected_any_time": 1,
+      "median_delay_s": 2.7
+     }
+    }
+   },
+   "alert_verdicts": {
+    "all": {
+     "ok": 82,
+     "bad": 30,
+     "unsure": 1,
+     "unjudged": 16
+    },
+    "per_hazard": {
+     "scream": {
+      "ok": 32,
+      "bad": 3,
+      "unsure": 1
+     },
+     "adult_cry": {
+      "ok": 49,
+      "bad": 13,
+      "unjudged": 6
+     },
+     "dog_bark": {
+      "ok": 4,
+      "unjudged": 1,
+      "bad": 1
+     },
+     "baby_cry": {
+      "ok": 32,
+      "unjudged": 6,
+      "bad": 9
+     },
+     "siren": {
+      "ok": 20,
+      "unjudged": 2,
+      "bad": 1
+     },
+     "alarm": {
+      "ok": 12,
+      "unjudged": 1
+     },
+     "glass_break": {
+      "bad": 9,
+      "unjudged": 2,
+      "ok": 1
+     },
+     "explosion": {
+      "bad": 2,
+      "ok": 2
+     },
+     "fireworks": {
+      "ok": 1
+     }
+    }
+   }
+  }
+ },
+ "background_false_alarms_per_hour": {
+  "hospital_cochlscene_val": 1.2334047109207709,
+  "home_sins_test": 0.44179131343848416
+ },
+ "recording_slugs": [
+  "Am_thanh_tieng_dam_dong_la_het_hoang_so-www_tiengdong_com",
+  "Anh_ln_Hunh_Phng_khng_thch_gin_vui_Hi_Team_shorts_faptv_comedy_hiteamshorts",
+  "B_lng_nc_i_HIEUTHUHAI_n_qut_n_shorts_2ngy1m",
+  "C_con_hng_ngon_ci_b_ginh_-_BIT_I_VE_CHAI_Garena_Delta_Force_x_Action_C",
+  "Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV",
+  "CrisDevilGamer_CHY_TRI_KHNG_KHI_C_Y_T",
+  "Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play",
+  "Luyn_ging_pht_m_m_thanh_ca_ting_la_ht",
+  "Mai_vng_vy_trong_v_vng_trc_g_bt_cc_d_tn_Xem_Mt_Tch_m_30_trn_Galaxy_Play",
+  "N_nhy_con_i_m_thy_n_nhy_con_i_Xem_Nh_Ma_X_trn_Galaxy_Play",
+  "Ngi_ph_n_MT_CON_ha_in_i_nhy_lu_c_ci_anh_lnh_cu_ha_GII_CU_kp_thi_La_m_VTV",
+  "Nh_xy_ra_chuyn_khng_gii_quyt_phi_hi_AI_Xem_Nh_Ma_X_trn_Galaxy_Play",
+  "Ny_th_n_vng_ny",
+  "Ny_th_thch_tui_h_my_ng_Xem_Lm_Giu_Vi_Ma_trn_Galaxy_Play",
+  "Pun_n_ly_nhm_o_c_ca_t_Vn_Ty_ri_banhbaobuchannel_faptv",
+  "Thng_con_nt_ru_UY_HIP_b_m_a_s_hoc_T_NH_ng_b_gi_La_m_VTV",
+  "Xe_cu_ho_-_fire_truck_xecuuhoa",
+  "Xe_cu_ho_i_cha_chy",
+  "chay_di_cac_chau_oi_no_roi8230_8211_ba_tan_vlog_ban_goc-www_tiengdong_com",
+  "hieu_ung_am_thanh_tieng_het-www_tiengdong_com",
+  "tieng_xe_cuu_hoa_chay_tren_duong-www_tiengdong_com",
+  "y_l_hng_cao_cp_y_nhng_nay_ch_cho_free_Xem_Gi_Ngn_trn_Galaxy_Play"
+ ]
+}

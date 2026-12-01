@@ -1,0 +1,138 @@
+{
+ "slug": "Ny_th_n_vng_ny",
+ "title": "Ny_th_n_vng_ny",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx43bqry93oc",
+   "start": 21.5,
+   "end": 23.7,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx43c88iifm6",
+   "start": 24,
+   "end": 26.9,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx43cqsku6t5",
+   "start": 47.2,
+   "end": 51,
+   "hazard": "adult_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@9.00": {
+   "verdict": "bad",
+   "time": 9,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "hospital@17.00": {
+   "verdict": "bad",
+   "time": 17,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@26.00": {
+   "verdict": "ok",
+   "time": 26,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@49.00": {
+   "verdict": "ok",
+   "time": 49,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@23.00": {
+   "verdict": "ok",
+   "time": 23,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "home@17.00": {
+   "verdict": "bad",
+   "time": 17,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "home@7.00": {
+   "verdict": "bad",
+   "time": 7,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry",
+    "baby_cry",
+    "siren"
+   ]
+  },
+  "home@40.00": {
+   "verdict": "bad",
+   "time": 40,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "home@48.00": {
+   "verdict": "ok",
+   "time": 48,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@21.00": {
+   "verdict": "ok",
+   "time": 21,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream",
+    "baby_cry",
+    "dog_bark"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T02:43:50.557Z"
+}

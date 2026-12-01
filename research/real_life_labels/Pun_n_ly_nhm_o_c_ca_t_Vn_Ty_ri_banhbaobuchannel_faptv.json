@@ -1,0 +1,152 @@
+{
+ "slug": "Pun_n_ly_nhm_o_c_ca_t_Vn_Ty_ri_banhbaobuchannel_faptv",
+ "title": "Pun_n_ly_nhm_o_c_ca_t_Vn_Ty_ri_banhbaobuchannel_faptv",
+ "youtube": "https://www.youtube.com/shorts/yMFO7hKmqY4",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx43h5qcgxft",
+   "start": 17,
+   "end": 20.6,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx43hh5t5lto",
+   "start": 17,
+   "end": 26.3,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx43it3f0v7o",
+   "start": 36.5,
+   "end": 39.9,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx43jyya0kes",
+   "start": 6.9,
+   "end": 9.5,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx43k80s02zc",
+   "start": 6.9,
+   "end": 9.5,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx43l8iw75cg",
+   "start": 28.2,
+   "end": 34.3,
+   "hazard": "adult_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@5.00": {
+   "verdict": "unsure",
+   "time": 5,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@19.00": {
+   "verdict": "ok",
+   "time": 19,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "hospital@30.00": {
+   "verdict": "ok",
+   "time": 30,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@38.00": {
+   "verdict": "ok",
+   "time": 38,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "bad",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@9.00": {
+   "verdict": "ok",
+   "time": 9,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@18.00": {
+   "verdict": "ok",
+   "time": 18,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "home@38.00": {
+   "verdict": "ok",
+   "time": 38,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@33.00": {
+   "verdict": "ok",
+   "time": 33,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@30.00": {
+   "verdict": "ok",
+   "time": 30,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T02:48:48.505Z"
+}

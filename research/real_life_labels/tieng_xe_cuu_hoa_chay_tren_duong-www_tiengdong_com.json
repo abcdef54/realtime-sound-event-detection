@@ -1,0 +1,56 @@
+{
+ "slug": "tieng_xe_cuu_hoa_chay_tren_duong-www_tiengdong_com",
+ "title": "tieng_xe_cuu_hoa_chay_tren_duong-www_tiengdong_com",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx4454c63vl5",
+   "start": 0,
+   "end": 13.3,
+   "hazard": "siren",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@2.00": {
+   "verdict": "ok",
+   "time": 2,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "scream",
+    "alarm"
+   ]
+  },
+  "hospital@2.00": {
+   "verdict": "ok",
+   "time": 2,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "hospital@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "alarm",
+    "siren"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T03:04:23.101Z"
+}

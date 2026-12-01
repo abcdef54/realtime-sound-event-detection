@@ -1,0 +1,80 @@
+{
+ "slug": "Anh_ln_Hunh_Phng_khng_thch_gin_vui_Hi_Team_shorts_faptv_comedy_hiteamshorts",
+ "title": "Anh_ln_Hunh_Phng_khng_thch_gin_vui_Hi_Team_shorts_faptv_comedy_hiteamshorts",
+ "youtube": "https://www.youtube.com/shorts/HmVrwQU8nVM",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx38k5mh7g0e",
+   "start": 46.9,
+   "end": 51.9,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@53.00": {
+   "verdict": "ok",
+   "time": 53,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "note": "tiếng nói lớn"
+  },
+  "home@48.00": {
+   "verdict": "ok",
+   "time": 48,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@52.00": {
+   "verdict": "bad",
+   "time": 52,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@33.00": {
+   "verdict": "bad",
+   "time": 33,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@37.00": {
+   "verdict": "bad",
+   "time": 37,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@51.00": {
+   "verdict": "ok",
+   "time": 51,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T01:47:45.216Z"
+}

@@ -1,0 +1,81 @@
+{
+ "slug": "C_con_hng_ngon_ci_b_ginh_-_BIT_I_VE_CHAI_Garena_Delta_Force_x_Action_C",
+ "title": "C_con_hng_ngon_ci_b_ginh_-_BIT_I_VE_CHAI_Garena_Delta_Force_x_Action_C",
+ "youtube": "https://www.youtube.com/shorts/EQnszykqeVc",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx38qkulp7lt",
+   "start": 73.3,
+   "end": 83.9,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@81.00": {
+   "verdict": "ok",
+   "time": 81,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream"
+   ],
+   "note": "chỉ có tiếng hét không có tiếng khóc"
+  },
+  "home@75.00": {
+   "verdict": "ok",
+   "time": 75,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ],
+   "note": "chỉ có tiếng hét không có tiếng khóc"
+  },
+  "home@81.00": {
+   "verdict": "ok",
+   "time": 81,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream"
+   ],
+   "note": "chỉ có tiếng hét không có tiếng khóc"
+  },
+  "home@39.00": {
+   "verdict": "bad",
+   "time": 39,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "note": "tiếng nói bình thường"
+  },
+  "hospital@76.00": {
+   "verdict": "ok",
+   "time": 76,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  },
+  "2": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T01:52:29.316Z"
+}

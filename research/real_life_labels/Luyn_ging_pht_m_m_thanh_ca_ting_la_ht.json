@@ -1,0 +1,57 @@
+{
+ "slug": "Luyn_ging_pht_m_m_thanh_ca_ting_la_ht",
+ "title": "Luyn_ging_pht_m_m_thanh_ca_ting_la_ht",
+ "youtube": "https://www.youtube.com/shorts/O7-_RZ495m0",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx38xivm13nk",
+   "start": 4.2,
+   "end": 8.7,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@6.00": {
+   "verdict": "bad",
+   "time": 6,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ],
+   "note": "trẻ khóc"
+  },
+  "home@4.00": {
+   "verdict": "bad",
+   "time": 4,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "home@5.00": {
+   "note": "trẻ khóc",
+   "time": 5,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream",
+    "baby_cry"
+   ],
+   "verdict": "ok"
+  }
+ },
+ "parts": {
+  "1": {
+   "done": false,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T02:04:40.111Z"
+}

@@ -1,0 +1,109 @@
+{
+ "slug": "CrisDevilGamer_CHY_TRI_KHNG_KHI_C_Y_T",
+ "title": "CrisDevilGamer_CHY_TRI_KHNG_KHI_C_Y_T",
+ "youtube": "https://www.youtube.com/shorts/hSvhoflTOWw",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx38sjes8nn0",
+   "start": 4.9,
+   "end": 5.2,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx38tbk3siey",
+   "start": 15.7,
+   "end": 19.4,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx38ty029oab",
+   "start": 23.3,
+   "end": 26.1,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@20.00": {
+   "verdict": "ok",
+   "time": 20,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "hospital@26.00": {
+   "verdict": "ok",
+   "time": 26,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "hospital@16.00": {
+   "verdict": "ok",
+   "time": 16,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@12.00": {
+   "verdict": "bad",
+   "time": 12,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "note": "nhạc được edit vào video, lưu ý video này là video giải chí đã được edit các âm thanh bên ngoài vào không phản ánh đời thực"
+  },
+  "home@11.00": {
+   "verdict": "ok",
+   "time": 11,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream",
+    "explosion"
+   ]
+  },
+  "home@25.00": {
+   "verdict": "ok",
+   "time": 25,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "hospital@11.00": {
+   "note": "âm thanh nhạc được ghép vào video",
+   "time": 11,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "verdict": "unsure"
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T02:00:57.204Z"
+}

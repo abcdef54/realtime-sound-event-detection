@@ -1,0 +1,47 @@
+{
+ "slug": "Am_thanh_tieng_dam_dong_la_het_hoang_so-www_tiengdong_com",
+ "title": "Am_thanh_tieng_dam_dong_la_het_hoang_so-www_tiengdong_com",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx38i7e3p4qc",
+   "start": 0,
+   "end": 13.9,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  },
+  "2": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-11-30T12:18:49.653Z"
+}

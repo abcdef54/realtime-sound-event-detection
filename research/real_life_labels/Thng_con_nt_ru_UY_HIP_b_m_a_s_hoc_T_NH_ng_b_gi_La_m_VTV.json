@@ -1,0 +1,276 @@
+{
+ "slug": "Thng_con_nt_ru_UY_HIP_b_m_a_s_hoc_T_NH_ng_b_gi_La_m_VTV",
+ "title": "Thng_con_nt_ru_UY_HIP_b_m_a_s_hoc_T_NH_ng_b_gi_La_m_VTV",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx43o06syuq7",
+   "start": 6,
+   "end": 28.2,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx43p5z4mx7t",
+   "start": 34.3,
+   "end": 55.5,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx43qrolf6ed",
+   "start": 56.7,
+   "end": 62.8,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx43rgysh5mm",
+   "start": 89.2,
+   "end": 94.9,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx43s07qk10g",
+   "start": 98.9,
+   "end": 104.7,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx43sxglemet",
+   "start": 113.4,
+   "end": 120.1,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx43ufrktttz",
+   "start": 216.2,
+   "end": 218.9,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx43ut63rtqb",
+   "start": 220.2,
+   "end": 225.9,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx43vky1jtdn",
+   "start": 230.3,
+   "end": 235,
+   "hazard": "adult_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@38.00": {
+   "verdict": "ok",
+   "time": 38,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@25.00": {
+   "verdict": "ok",
+   "time": 25,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "home@17.00": {
+   "verdict": "ok",
+   "time": 17,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "home@12.00": {
+   "verdict": "ok",
+   "time": 12,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "home@7.00": {
+   "verdict": "ok",
+   "time": 7,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "hospital@39.00": {
+   "verdict": "ok",
+   "time": 39,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "hospital@92.00": {
+   "verdict": "ok",
+   "time": 92,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@104.00": {
+   "verdict": "ok",
+   "time": 104,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@61.00": {
+   "verdict": "ok",
+   "time": 61,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@92.00": {
+   "verdict": "ok",
+   "time": 92,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@104.00": {
+   "verdict": "ok",
+   "time": 104,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@167.00": {
+   "verdict": "bad",
+   "time": 167,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "home@218.00": {
+   "verdict": "ok",
+   "time": 218,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@226.00": {
+   "verdict": "ok",
+   "time": 226,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@296.00": {
+   "verdict": "bad",
+   "time": 296,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "hospital@297.00": {
+   "verdict": "bad",
+   "time": 297,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  },
+  "2": {
+   "done": true,
+   "note": ""
+  },
+  "3": {
+   "done": true,
+   "note": ""
+  },
+  "4": {
+   "done": true,
+   "note": ""
+  },
+  "5": {
+   "done": true,
+   "note": ""
+  },
+  "6": {
+   "done": false,
+   "note": ""
+  },
+  "7": {
+   "done": false,
+   "note": ""
+  },
+  "8": {
+   "done": false,
+   "note": ""
+  },
+  "9": {
+   "done": false,
+   "note": ""
+  },
+  "10": {
+   "done": false,
+   "note": ""
+  },
+  "11": {
+   "done": false,
+   "note": ""
+  },
+  "12": {
+   "done": false,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T02:57:14.413Z"
+}
