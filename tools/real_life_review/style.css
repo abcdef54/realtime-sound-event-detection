@@ -87,3 +87,12 @@ table.list .empty { color: var(--muted); font-style: italic; }
 button.danger { color: #a32020; border-color: #e7b4b4; background: #fff; }
 button.danger:hover { background: #fdeeee; border-color: #c95a5a; }
 button:disabled { opacity: .45; cursor: default; }
+
+.dlg { border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; max-width: 520px; width: calc(100% - 2rem); }
+.dlg::backdrop { background: rgba(30,35,31,.35); }
+.dlg h3 { margin-top: 0; }
+.dlg p { margin: .3rem 0 .8rem; }
+.dlg-in { display: block; font-size: .9rem; color: var(--muted); }
+.dlg-in input { display: block; width: 100%; margin-top: .25rem; color: var(--ink); }
+.dlg-btns { display: flex; flex-direction: row-reverse; justify-content: flex-start; gap: .5rem; margin-top: 1rem; }
+button.danger-solid { background: #b42828; color: #fff; border-color: #b42828; }

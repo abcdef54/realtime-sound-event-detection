@@ -92,6 +92,25 @@ async function flush() {
 }
 window.addEventListener("beforeunload", ev => { if (S.pending) { flush(); ev.preventDefault(); } });
 
+// ------------------------------------------------------------------------------------------ dialogs
+// In-page dialog instead of alert / confirm / prompt: the browser can silence those for a page ("do not allow this
+// page to prompt you again"), after which confirm and prompt return "cancel" at once. Resolves to the input text
+// (or "" without input) on OK, null on cancel / Escape.
+function dialog({ title = "", text = "", input = null, inputLabel = "", ok = "OK", cancel = true, danger = false }) {
+  const d = $("dlg");
+  d.innerHTML = `<form method="dialog">${title ? `<h3>${esc(title)}</h3>` : ""}<p>${esc(text)}</p>`
+    + (input !== null ? `<label class="dlg-in">${esc(inputLabel)}<input type="text" id="dlg-input" value="${esc(input)}"></label>` : "")
+    // OK first in the markup (Enter in the text box submits with the first button), shown on the right by CSS
+    + `<div class="dlg-btns"><button value="ok" type="submit" class="${danger ? "danger-solid" : "primary"}">${esc(ok)}</button>`
+    + `${cancel ? `<button value="cancel" type="submit">Hủy</button>` : ""}</div></form>`;
+  return new Promise(res => {
+    d.onclose = () => res(d.returnValue === "ok" ? (input !== null ? $("dlg-input").value.trim() : "") : null);
+    d.returnValue = "";
+    d.showModal();
+    (input !== null ? $("dlg-input") : d.querySelector("button[value=ok]")).focus();
+  });
+}
+
 // ------------------------------------------------------------------------------------ recordings list
 const recIndex = () => S.recs.findIndex(r => r.slug === S.slug);
 function updateProgress() {  // keep the list marks of the open recording up to date
@@ -118,15 +137,16 @@ async function stepRecording(d) {
 }
 async function removeRecording() {
   const title = S.meta.title.replace(/_/g, " ");
-  const reason = prompt(`Loại bỏ bản ghi "${title}"?\n\nLý do (ví dụ: quá nhiễu, không có âm thanh nguy hiểm, trùng):`, "quá nhiễu");
+  const reason = await dialog({ title: `Loại bỏ bản ghi "${title}"?`,
+    text: "Bản ghi sẽ biến mất khỏi app và khỏi các script phân tích. Không có gì bị xóa hẳn: mọi file được chuyển vào results/real_life_removed/ và có thể khôi phục ở cuối trang.",
+    input: "quá nhiễu", inputLabel: "Lý do (ví dụ: quá nhiễu, không có âm thanh nguy hiểm, trùng)", ok: "🗑 Loại bỏ", danger: true });
   if (reason === null) return;
-  if (!confirm(`Bản ghi sẽ biến mất khỏi app và khỏi các script phân tích. Không có gì bị xóa hẳn: mọi file được chuyển vào results/real_life_removed/ và có thể khôi phục ở cuối trang.\n\nLoại bỏ "${title}"?`)) return;
-  if (!(await flush())) { alert("Chưa lưu được nhãn của bản ghi này, nên chưa loại bỏ. Hãy thử lại."); return; }
+  if (!(await flush())) { await dialog({ text: "Chưa lưu được nhãn của bản ghi này, nên chưa loại bỏ. Hãy thử lại.", cancel: false }); return; }
   audio.pause();
   const i = recIndex(), slug = S.slug;
   const r = await fetch(`/api/remove/${slug}`, { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ reason: reason.trim() }) });
-  if (!r.ok) { alert("Không loại bỏ được: " + ((await r.json().catch(() => ({}))).error ?? r.status)); return; }
+  if (!r.ok) { await dialog({ text: "Không loại bỏ được: " + ((await r.json().catch(() => ({}))).error ?? r.status), cancel: false }); return; }
   S.recs.splice(i, 1);
   await renderRemoved();
   if (!S.recs.length) { location.reload(); return; }
@@ -453,7 +473,7 @@ async function openRecording(slug, partNo = 1) {
 // ------------------------------------------------------------------------------------------- events
 function addLabel() {
   const s = parseT($("l-start").value), e = parseT($("l-end").value);
-  if (s == null || e == null || e <= s) { alert("Hãy nhập thời điểm bắt đầu và kết thúc (kết thúc phải sau bắt đầu)."); return; }
+  if (s == null || e == null || e <= s) { dialog({ text: "Hãy nhập thời điểm bắt đầu và kết thúc (kết thúc phải sau bắt đầu).", cancel: false }); return; }
   S.labels.events.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), start: +s.toFixed(2), end: +e.toFixed(2),
     hazard: $("l-hazard").value, note: $("l-note").value.trim() });
   $("l-start").value = $("l-end").value = $("l-note").value = "";
@@ -470,7 +490,7 @@ $("removed").onclick = async ev => {
   const tr = ev.target.closest("tr[data-slug]");
   if (!tr || ev.target.dataset.act !== "restore") return;
   const r = await fetch(`/api/restore/${tr.dataset.slug}`, { method: "POST" });
-  if (!r.ok) { alert("Không khôi phục được: " + ((await r.json().catch(() => ({}))).error ?? r.status)); return; }
+  if (!r.ok) { await dialog({ text: "Không khôi phục được: " + ((await r.json().catch(() => ({}))).error ?? r.status), cancel: false }); return; }
   S.recs = await fetch("/api/recordings", { cache: "no-store" }).then(x => x.json());
   renderRecList();
   renderRemoved();
@@ -487,12 +507,12 @@ $("l-add").onclick = addLabel;
 $("part-note").oninput = ev => { partState(S.part).note = ev.target.value; save(); };
 $("part-done").onchange = ev => { partState(S.part).done = ev.target.checked; save(); renderParts(); renderSummary(); };
 
-$("labels").onclick = ev => {
+$("labels").onclick = async ev => {
   const tr = ev.target.closest("tr[data-id]"), act = ev.target.dataset.act;
   if (!tr || !act) return;
   const e = S.labels.events.find(x => x.id === tr.dataset.id);
   if (act === "play") seek(Math.max(0, e.start - 1), true);
-  if (act === "del" && confirm("Xóa nhãn này?")) { S.labels.events.splice(S.labels.events.indexOf(e), 1); save(); renderAll(); }
+  if (act === "del" && await dialog({ text: "Xóa nhãn này?", ok: "Xóa", danger: true }) !== null) { S.labels.events.splice(S.labels.events.indexOf(e), 1); save(); renderAll(); }
 };
 $("labels").onchange = ev => {
   const tr = ev.target.closest("tr[data-id]"), f = ev.target.dataset.f;
@@ -528,6 +548,7 @@ $("alerts").onchange = ev => {
 };
 
 document.addEventListener("keydown", ev => {
+  if ($("dlg").open) return;  // keys belong to the dialog
   if (ev.target.matches("input, textarea, select") && ev.key !== "Enter") return;
   if (ev.key === " ") { ev.preventDefault(); $("play").click(); }
   else if (ev.key === "ArrowLeft") $("back").click();
