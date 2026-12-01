@@ -42,7 +42,7 @@ MANIFEST_PARTS = {  # part -> scenes kept (None = all)
     "cochl_full_test_mix_w2_h1": HOSPITAL,
     "cochl_full_val_stream_w2_h1": HOSPITAL,
 }
-CRY_PARTS = ["train", "sins_test", "cochl_test", "laughter_train", "laughter_test", "baby_train"]
+CRY_PARTS = ["train", "sins_test", "cochl_test", "laughter_train", "laughter_test", "baby_train", "train_seg"]
 PCM_CHUNK = 32
 _W = {}
 

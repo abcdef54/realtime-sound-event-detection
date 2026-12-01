@@ -50,7 +50,9 @@ PARTS = {  # part -> (background source, split, CochlScene group, 8 kHz band lim
     "cochl_test": ("cochl", "test", "hospital_approx", False),
     "laughter_train": ("cochl", "tune", "all", False),  # hard negatives (v2, 2026-11-30)
     "laughter_test": ("cochl", "test", "hospital_approx", False),
+    "train_seg": ("cochl", "tune", "all", False),  # "train" + the rest of the long clips (scripts/adult_cry_segments.py)
 }
+DERIVED = {"train_seg"}  # rows written by another script: mix() leaves them alone
 # v2: laughter as hard negatives. The by-ear review of the clips that set the hospital-like threshold
 # (metadata/cochlscene_cry_calibration_review.csv) found laughter at the top, no adult crying.
 NEG = "laughter"
@@ -73,6 +75,8 @@ def mix() -> None:
     print(f"{NEG} events: {sum(e.split == 'tune' for e in negatives)} tune, {sum(e.split == 'test' for e in negatives)} test")
     OUT.mkdir(parents=True, exist_ok=True)
     for part, (source, split, group, _) in PARTS.items():
+        if part in DERIVED:
+            continue
         try:
             bgs = (sins_backgrounds("data/sins", split, 6) if source == "sins"
                    else cochl_backgrounds(COCHL_ROOT, split, group))
