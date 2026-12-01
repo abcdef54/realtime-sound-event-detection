@@ -50,7 +50,7 @@ def slug_of(path: Path) -> str:
 
 def youtube(stem: str) -> str | None:
     for line in (VIDS.read_text().splitlines() if VIDS.exists() else []):
-        fields = [f.strip() for f in line.split(" - ")]  # "url - name" or "url - (m:ss - m:ss) ... - file.mp4"
+        fields = [f.strip() for f in re.split(r"\s+[-=](?=\s)", line)]  # "url - name" (or "= name"), "url - (m:ss - m:ss) ... - file.mp4"
         name = fields[-1] if len(fields) > 1 else ""
         if fields[0].startswith("http") and (name == stem or Path(name).stem == stem or name.startswith(stem + ".")):
             return fields[0]

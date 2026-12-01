@@ -86,10 +86,11 @@ def listed() -> list[dict]:
     for line in VIDS.read_text().splitlines():
         if not line.startswith("http"):
             continue
-        fields = [f.strip() for f in line.split(" - ")]
+        fields = [f.strip() for f in re.split(r"\s+[-=](?=\s)", line)]  # "url - name", also "url = name"
         url, name = fields[0], fields[-1] if len(fields) > 1 else ""
+        # "(m:ss - m:ss)", also with spaces inside the brackets or ":" between the two times
         ranges = [(int(a) * 60 + int(b), int(c) * 60 + int(d))
-                  for a, b, c, d in re.findall(r"\((\d+):(\d+)\s*-\s*(\d+):(\d+)\)", line)]
+                  for a, b, c, d in re.findall(r"\(\s*(\d+):(\d+)\s*[-:]\s*(\d+):(\d+)\s*\)", line)]
         vid = re.search(r"(?:v=|shorts/)([A-Za-z0-9_-]{11})", url)
         out.append({"url": url, "id": vid[1] if vid else None, "name": name, "ranges": ranges})
     return out
@@ -101,6 +102,8 @@ def cut() -> None:
         if not v["ranges"]:
             continue
         src = DATA / v["name"]
+        if not src.exists() and (DATA / f"{v['name']}.mp4").exists():  # name given without its extension
+            src = DATA / f"{v['name']}.mp4"
         if not src.exists():
             print(f"missing {src.relative_to(ROOT)}; skipped", flush=True)
             continue
@@ -154,7 +157,7 @@ def fill_youtube(meta: dict, video: Path) -> bool:
     """The YouTube link of a recording whose video is listed in research/real_vids.txt (by file name or video id)."""
     if meta.get("youtube"):
         return False
-    meta["youtube"] = next((v["url"] for v in listed() if v["name"] == video.name or (v["id"] and v["id"] == video.stem)), None)
+    meta["youtube"] = next((v["url"] for v in listed() if v["name"] in (video.name, video.stem) or (v["id"] and v["id"] == video.stem)), None)
     return bool(meta["youtube"])
 
 
