@@ -13,6 +13,8 @@ const supported = /\.(pdf|docx?)$/i;
 
 // Interactive reports written as pages of this app (audio, charts). Open at #reports/<id>.
 const webReports = [
+  { id: "2026-12-02", name: "Báo cáo tiến độ 02/12/2026 · âm thanh thực tế, có nghe thử",
+    note: "Strix 3.1 trên YouTube, phim và truyền hình", Component: lazy(() => import("./web-reports/2026-12-02/Report.jsx")) },
   { id: "2026-11-30", name: "Báo cáo tiến độ 30/11/2026 · có nghe thử",
     note: "Bộ phát hiện chạy trên ESP32-S3", Component: lazy(() => import("./web-reports/2026-11-30/Report.jsx")) },
 ];

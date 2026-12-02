@@ -5,11 +5,14 @@ Inputs:
 - the user's labels and alert verdicts from tools/real_life_review (research/real_life_labels/<slug>.json).
 
 Rules:
-- A labelled hazard event is detected if a window of its hazard fires within MAX_DELAY_S of the label start.
-  Delay = end of the firing window minus the label start. The window must overlap [start, end + 2 s].
-  "Detected at any time" drops the delay limit.
-- Alarm and siren stay separate hazards. Until there is training data that separates them, an alert of the other
-  class also counts if, at the firing window, the score of the labelled class is >= BOTH_HIGH.
+- A labelled hazard event is detected if a window fires within D s of the label start (D = 5 s and 10 s,
+  user decisions 2026-12-01). Delay = end of the firing window minus the label start. The window must overlap
+  [start, end + 2 s].
+  - class-aware recall@D: the window is decided as the labelled hazard. Pairs the model cannot separate yet
+    (alarm/siren, scream/adult crying): a window of the other class of the pair also counts if, in that window,
+    the labelled class scores >= BOTH_HIGH.
+  - class-agnostic recall@D: the window is decided as any hazard (an alert was raised).
+  "Detected at any time" drops the delay limit (class-aware).
 - Alert precision comes from the user's verdicts (ok / bad / unsure) on alert episodes, with the episodes as the app
   builds them. Verdicts are stored under the alert onset, and a model change can move an onset by 1-2 s. So a
   verdict without an exact key match is matched to an episode with a common hazard if its time is within 3 s of the
@@ -31,9 +34,10 @@ LABELS = ROOT / "research/real_life_labels"
 MODEL_FILE = ROOT / "src/rsed/metadata/hazard_models/strix31_int8_site24h.json"
 OUT = ROOT / "research/benchmark_results/real_life_review"
 MAX_DELAY_S = 5.0
+DELAYS = (5.0, 10.0)
 LAG_S = 2.0
 BOTH_HIGH = 0.9
-SWAP = {"alarm": "siren", "siren": "alarm"}
+SWAP = {"alarm": "siren", "siren": "alarm", "scream": "adult_cry", "adult_cry": "scream"}
 ENVS = ("hospital", "home")
 
 
@@ -54,19 +58,23 @@ def episodes(m: dict, d: dict) -> list[dict]:
     return [{"tOn": st[e["i0"]] + w, "span": (st[e["i0"]], st[e["i1"]] + w), "hz": e["hz"]} for e in out]
 
 
-def detection_delay(m: dict, d: dict, ev: dict) -> float | None:
+def detection_delays(m: dict, d: dict, ev: dict) -> dict:
+    """Earliest delay (s) of a class-aware ("aware") and of a class-agnostic ("any") detection, or None."""
     hz, w = m["hazards"], m["window_seconds"]
     k = ev["hazard"]
+    out = {"aware": None, "any": None}
     for i, st in enumerate(m["window_starts"]):  # windows are in time order, so the first hit is the earliest
         if not (st < ev["end"] + LAG_S and ev["start"] < st + w):
             continue
         fired = d["fired"][i]
+        if any(fired) and out["any"] is None:
+            out["any"] = st + w - ev["start"]
         hit = fired[hz.index(k)]
         if not hit and k in SWAP:
             hit = fired[hz.index(SWAP[k])] and m["scores"][i][hz.index(k)] >= BOTH_HIGH
-        if hit:
-            return st + w - ev["start"]
-    return None
+        if hit and out["aware"] is None:
+            out["aware"] = st + w - ev["start"]
+    return out
 
 
 def match_verdicts(env: str, eps: list[dict], verdicts: dict) -> list[str | None]:
@@ -116,7 +124,7 @@ def evaluate() -> dict:
             d = m["decisions"][env]
             for ev in lab["events"]:
                 if ev["hazard"] != "other":
-                    det[env][ev["hazard"]].append(detection_delay(m, d, ev))
+                    det[env][ev["hazard"]].append(detection_delays(m, d, ev))
             eps = episodes(m, d)
             for e, v in zip(eps, match_verdicts(env, eps, lab["verdicts"])):
                 v = v or "unjudged"
@@ -125,14 +133,17 @@ def evaluate() -> dict:
                     prec[env][k][v] += 1
 
     def recall(delays):
-        n = len(delays)
-        found = [x for x in delays if x is not None]
-        return {"events": n, "detected_within_max_delay": sum(x <= MAX_DELAY_S for x in found),
-                "detected_any_time": len(found),
-                "median_delay_s": round(statistics.median(found), 2) if found else None}
+        found = [x["aware"] for x in delays if x["aware"] is not None]
+        out = {"events": len(delays)}
+        for lim in DELAYS:
+            out[f"class_aware_at_{lim:.0f}s"] = sum(x["aware"] is not None and x["aware"] <= lim for x in delays)
+            out[f"class_agnostic_at_{lim:.0f}s"] = sum(x["any"] is not None and x["any"] <= lim for x in delays)
+        out.update(detected_within_max_delay=out[f"class_aware_at_{MAX_DELAY_S:.0f}s"], detected_any_time=len(found),
+                   median_delay_s=round(statistics.median(found), 2) if found else None)
+        return out
 
     res = {"model": name, "recordings": len(recs), "minutes": round(seconds / 60, 1), "windows": windows,
-           "max_delay_s": MAX_DELAY_S, "alarm_siren_both_high": BOTH_HIGH, "env": {}}
+           "max_delay_s": MAX_DELAY_S, "delays_s": list(DELAYS), "swap_pairs_both_high": BOTH_HIGH, "env": {}}
     for env in ENVS:
         per = {k: recall(v) for k, v in sorted(det[env].items(), key=lambda kv: -len(kv[1]))}
         res["env"][env] = {
@@ -164,27 +175,28 @@ def report(res: dict) -> str:
         "`tools/real_life_review`. Recordings the user removed are not included, nor the "
         f"{len(res['unlabelled_recordings'])} prepared but not yet labelled. Labels: `research/real_life_labels/`.", "",
         "Rules (user decisions, 2026-12-01):",
-        f"- A labelled hazard counts as detected if an alert of its hazard starts within {res['max_delay_s']:.0f} s of "
-        "the label start. Delay = end of the first firing 2 s window minus the label start, so about 2 s is the "
-        "smallest possible delay.",
-        "- Alarm and siren stay separate hazards. Until there is training data that separates them, an alert of the "
-        f"other class also counts if the labelled class scores >= {res['alarm_siren_both_high']} in the firing window "
-        "(both classes high together).",
+        "- A labelled hazard event counts as detected within D s (D = 5 s and 10 s) if a 2 s window that overlaps the "
+        "event (or the 2 s after it) fires within D s of the label start. Delay = end of the first firing window minus "
+        "the label start.",
+        "- **Class-aware recall@D**: the firing window is decided as the labelled hazard. Two pairs are not yet separable "
+        "with the training data (alarm / siren, scream / adult crying): a window of the other class of the pair also "
+        f"counts if the labelled class scores >= {res['swap_pairs_both_high']} in that window (both high together).",
+        "- **Class-agnostic recall@D**: the firing window is decided as any hazard, i.e. an alert was raised.",
         "- Precision = the user's verdicts on the alerts: ok / (ok + bad). Unsure and unjudged alerts are left out. "
         "Each verdict is stored under its alert onset. If a model change moved the onset by 1-2 s, the verdict is "
         "matched to the alert within 3 s with a common hazard.",
         "- Window-level metrics are not reported. The application needs one timely alert per event, not an alert in "
         "every 2 s window.", "",
         "## Event recall", "",
-        f"| Hazard | Events | Hospital thresholds: <= {res['max_delay_s']:.0f} s | any time | median delay | "
-        f"Home thresholds: <= {res['max_delay_s']:.0f} s | any time | median delay |",
-        "|---|---|---|---|---|---|---|---|"]
+        "| Hazard | Events | Hospital: class-aware @5s | @10s | class-agnostic @5s | @10s | median delay | "
+        "Home: class-aware @5s | @10s | class-agnostic @5s | @10s | median delay |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     rows = [("**all**", h["event_recall"]["all"], o["event_recall"]["all"])] + [
         (k, v, o["event_recall"]["per_hazard"][k]) for k, v in h["event_recall"]["per_hazard"].items()]
     for k, a, b in rows:
         def cells(x):
             md = "-" if x["median_delay_s"] is None else f"{x['median_delay_s']:.1f} s"
-            return f"{pct(x['detected_within_max_delay'], x['events'])} | {pct(x['detected_any_time'], x['events'])} | {md}"
+            return " | ".join(pct(x[f"class_{c}_at_{d}s"], x["events"]) for c in ("aware", "agnostic") for d in (5, 10)) + f" | {md}"
         lines.append(f"| {k} | {a['events']} | {cells(a)} | {cells(b)} |")
     lines += ["", "## Alert precision (user verdicts)", "",
               "| Hazard | Hospital: ok / bad / unsure / unjudged | precision | Home: ok / bad / unsure / unjudged | precision |",
