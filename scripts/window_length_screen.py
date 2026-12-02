@@ -52,6 +52,15 @@ AUDIOSET = {"explosion": G.AUDIOSET["explosion"], "fireworks": G.AUDIOSET["firew
 CRY4 = [22, 24, 25, 38]  # Crying, sobbing; Whimper; Wail, moan; Groan
 SWAP = {"alarm": "siren", "siren": "alarm", "scream": "adult_cry", "adult_cry": "scream"}
 SR = 32000
+LABELS: dict = {}  # the user's real-life labels, read ONCE at the start (they may be edited while this runs)
+
+
+def snapshot_labels() -> None:
+    for p in sorted((ROOT / "research/real_life_labels").glob("*.json")):
+        if (ROOT / f"results/real_life/{p.stem}/pcm.npy").exists():
+            LABELS[p.stem] = json.loads(p.read_text())
+    CACHE.mkdir(parents=True, exist_ok=True)
+    (CACHE / "labels_snapshot.json").write_text(json.dumps(LABELS, ensure_ascii=False) + "\n")
 
 
 def name(part: str, w: int) -> str:
@@ -194,8 +203,7 @@ def scored(hw, head, cry, idx=None):
 # ------------------------------------------------------------------------------------------- real life
 def real_life(w: int) -> dict:
     f = CACHE / f"real_life_w{w}.npz"
-    labelled = sorted(p.stem for p in (ROOT / "research/real_life_labels").glob("*.json")
-                      if (ROOT / f"results/real_life/{p.stem}/pcm.npy").exists())
+    labelled = sorted(LABELS)
     if not f.exists():
         import torch
         from rsed.context.windows import tile_starts
@@ -223,7 +231,7 @@ def real_life(w: int) -> dict:
         if f"{s}|logits" not in z.files:
             continue
         lg, bl = z[f"{s}|logits"], z[f"{s}|blocks"]
-        evs = [e for e in json.loads((ROOT / f"research/real_life_labels/{s}.json").read_text())["events"] if e["hazard"] != "other"]
+        evs = [e for e in LABELS[s]["events"] if e["hazard"] != "other"]
         out[s] = (np.column_stack([bl, lg[:, G.TAGS]]).astype(np.float32), lg.astype(np.float32), z[f"{s}|starts"], evs)
     return out
 
@@ -288,7 +296,10 @@ def evaluate_w(w: int) -> dict:
     hkeys = np.array([r.hazard for r in held_mix.rows])
     groups = {k: (held_mix, hkeys == k) for k in EIGHT}
     groups["adult_cry"] = (held_cry, np.ones(len(held_cry.rows), bool))
-    S = {p: scored(load(p, w), h7, cy) for p in ("home_cal", "home_mix", "home_bg", "val", "cry_sins_test")}
+    S = {p: scored(load(p, w), h7, cy) for p in ("home_cal", "home_mix", "home_bg", "cry_sins_test")}
+    va = load("val", w)  # the hospital-like scenes of CochlScene Val (6.5 h), as every earlier experiment
+    S["val"] = scored(va.select_rows(np.array([r.scene in G.HOSPITAL for r in va.rows])), h7, cy)
+    del va
     draws_fin, draws_hld = G.calibration_draws(cal_fin), G.calibration_draws(cal_hld)
     G.BUDGET = 1.5 / 24
     rules = choose_rules(groups, draws_hld)
@@ -350,7 +361,7 @@ def report(R: dict) -> None:
                         f"{h['per_hazard']['adult_cry'][0]:.0%} / {h['per_hazard']['adult_cry'][1]:.0%} | {h['false_alarms']} | "
                         f"{q['pooled9_loud_mid'][0]:.1%} / {q['pooled9_loud_mid'][1]:.1%} | {v['false_alarms']:.0f} | "
                         f"{rh['right_hazard']} / {rh['any_hazard']} (of {rh['events']}) | {rm['right_hazard']} / {rm['any_hazard']} |")
-        b = r["budgets"][1]
+        b = r["budgets"]["1"]
         per.append(f"| {w} s | " + " | ".join(
             (f"{b['home']['per_hazard'][k][0]:.0%}" if b['home']['per_hazard'][k][0] is not None else "-") +
             f" · {b['held_out']['per_hazard'][k][0]:.0%}" +
@@ -387,6 +398,8 @@ Per hazard at 1 false alarm per hazard per day, loud: SINS test · held-out · r
 def main() -> None:
     from rsed.memguard import start_memory_guard
     start_memory_guard(9000)
+    snapshot_labels()
+    print(f"labels: {len(LABELS)} recordings, {sum(len([e for e in d['events'] if e['hazard'] != 'other']) for d in LABELS.values())} hazard events", flush=True)
     R = {}
     for w in WINDOWS:
         f = CACHE / f"result_w{w}.json"
