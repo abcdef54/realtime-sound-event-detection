@@ -257,20 +257,24 @@ export default function Report() {
           <li><strong>Ngưỡng bệnh viện yên tĩnh cho recall cao hơn</strong> ở cả bốn chỉ số tổng. Lý do: hai bộ ngưỡng dùng chung một mô hình, chỉ khác
             ngưỡng. Âm nền đông người (quán cà phê, sảnh) có nhiều âm giống âm nguy hiểm, nên khi hiệu chuẩn ở đó ngưỡng phải cao hơn để giữ báo
             nhầm thấp (ví dụ trẻ khóc {num(data.thresholds.hospital.baby_cry, 3)} so với {num(data.thresholds.home.baby_cry, 3)}). Ngưỡng cao hơn thì sự
-            kiện thật cũng khó vượt hơn. Đổi lại, ngưỡng bệnh viện đông người báo nhầm ít hơn trên âm nền ồn (mục 2).</li>
+            kiện thật cũng khó vượt hơn. Ngược lại, nếu dùng ngưỡng của nơi yên tĩnh ở nơi đông người, số
+            lần báo nhầm tăng nhiều lần (báo cáo 30/11, mục 7.2); vì vậy mỗi nơi lắp đặt cần hiệu chuẩn bằng âm nền của chính nó.</li>
         </ul>
       </Section>
 
       <Section n={6} id="esp32" title="Chạy trên máy tính và trên ESP32">
         <p>Các kết quả trong báo cáo này được chạy trên máy tính, không chạy trên ESP32, nên báo cáo không đo thời gian chạy. Mô hình
-          được chạy theo cách để kết quả không thay đổi khi triển khai lên ESP32:</p>
+          được chạy theo cách để kết quả gần như không thay đổi khi triển khai lên ESP32; điều này đã được kiểm tra với Strix 2:</p>
         <ul className="wr-points">
           <li>Backbone MN04 chạy bằng <strong>đúng tệp mô hình INT8 và đúng trình thông dịch TensorFlow Lite Micro</strong> mà ESP32 dùng,
-            với âm thanh 16-bit như bo mạch nhận, nên đặc trưng và điểm AudioSet giống bo mạch đến từng bit.</li>
+            với âm thanh 16-bit như bo mạch nhận: cùng một phổ mel đầu vào thì đặc trưng ra giống nhau đến từng bit. Bo mạch tính phổ mel bằng
+            FFT tối ưu nên phổ hơi khác; khi phát lại {num(replay.audio_minutes, 0)} phút âm thanh qua bo mạch với Strix 2,
+            {` ${num(replay.features_windows_not_bit_exact, 0)}`}/{num(replay.windows, 0)} cửa sổ ({pct(replay.features_windows_not_bit_exact / replay.windows, 0)})
+            có đặc trưng lệch nhẹ (tối đa {num(replay.features_max_lsb, 0)} bước lượng tử).</li>
           <li>Phần còn lại (head tuyến tính, luật k trong N, luật tích lũy) là các phép tính nhỏ. Với Strix 2, bản viết bằng C chạy trên ESP32
-            cho đúng từng quyết định như bản Python trên {num(cvp.windows, 0)} cửa sổ kiểm tra; khi phát lại {num(replay.audio_minutes, 0)} phút
+            cho đúng từng quyết định như bản Python trên {num(cvp.windows, 0)} cửa sổ kiểm tra. Tính cả độ lệch phổ mel ở trên, khi phát lại
             âm thanh qua bo mạch, {num(replay.windows - replay.windows_with_different_decision, 0)}/{num(replay.windows, 0)} cửa sổ có quyết định
-            giống hệt máy tính, vài khác biệt còn lại là điểm số sát ngưỡng do bo mạch tính phổ âm bằng FFT tối ưu.</li>
+            giống hệt máy tính; {replay.windows_with_different_decision} cửa sổ khác đều có điểm số sát ngưỡng.</li>
           <li>Các phần mới của Strix 3.1 (head trẻ khóc, head người lớn khóc, luật tích lũy dạng log-odds, hai luật đổi nhãn) chưa được viết
             bằng C. Khi chuyển lên ESP32, chúng sẽ được kiểm tra khớp với Python theo cùng cách.</li>
         </ul>
@@ -288,7 +292,7 @@ export default function Report() {
           <li>Có thể đổi bộ ngưỡng ở thanh phía trên để xem quyết định với ngưỡng bệnh viện đông người hoặc yên tĩnh. Âm lượng phát lại được
             chuẩn hóa cho dễ nghe; mô hình nhận âm lượng gốc. Video không có tiếng, chạy theo trình phát âm thanh.</li>
           <li>{nMain} ví dụ tiêu biểu được chọn bằng một quy tắc cố định (ngưỡng bệnh viện đông người): báo đúng loại trong 5 giây, người nghe
-            đánh giá cảnh báo là đúng và không có cảnh báo sai trong đoạn, không có loại khác cùng báo, sự kiện dài 2–15 giây, có video; trong
+            đánh giá cảnh báo là đúng và không có cảnh báo sai trong đoạn, không có loại khác cùng báo (trừ cặp chuông báo động / còi hú và cặp tiếng hét / người lớn khóc), sự kiện dài 2–15 giây, có video; trong
             số đó chọn đoạn có điểm vượt ngưỡng rõ nhất.</li>
         </ul>
         <Listening />
