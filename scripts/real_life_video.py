@@ -161,7 +161,7 @@ def fill_youtube(meta: dict, video: Path) -> bool:
     return bool(meta["youtube"])
 
 
-def attach(slug: str, used: set[str], redo: bool = False) -> None:
+def attach(slug: str, used: set[str], redo: bool = False, min_corr: float = MIN_CORR) -> None:
     d = OUT / slug
     meta = json.loads((d / "meta.json").read_text())
     if meta.get("video") and (d / "video.mp4").exists() and not redo:
@@ -177,7 +177,7 @@ def attach(slug: str, used: set[str], redo: bool = False) -> None:
             continue  # an unrelated video: skip without decoding it
         y = video_audio(p, start, length)
         off, corr = align(x, y)
-        if corr < MIN_CORR:
+        if corr < min_corr:
             continue
         v0 = start + off
         if v0 < -0.05 or v0 + dur > info["duration"] + 0.5:
@@ -206,6 +206,8 @@ def main() -> None:
     ap.add_argument("stage", choices=["cut", "attach"])
     ap.add_argument("target", nargs="?", default="all", help="attach: a slug or 'all'")
     ap.add_argument("--redo", action="store_true", help="attach: make the video again")
+    ap.add_argument("--min-corr", type=float, default=MIN_CORR,
+                    help="attach: lowest accepted alignment correlation (lower it only for one slug after checking it)")
     a = ap.parse_args()
     if a.stage == "cut":
         cut()
@@ -220,7 +222,7 @@ def main() -> None:
         return bool(c) and (c[0][1] > 0 or c[0][0].stem.startswith(Path(json.loads((OUT / s / "meta.json").read_text())["source_file"]).stem))
     slugs.sort(key=lambda s: not direct(s))
     for s in slugs:
-        attach(s, used, a.redo)
+        attach(s, used, a.redo, a.min_corr)
 
 
 if __name__ == "__main__":
