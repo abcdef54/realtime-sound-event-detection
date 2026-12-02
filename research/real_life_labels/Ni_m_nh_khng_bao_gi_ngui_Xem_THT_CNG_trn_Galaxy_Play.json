@@ -1,0 +1,82 @@
+{
+ "slug": "Ni_m_nh_khng_bao_gi_ngui_Xem_THT_CNG_trn_Galaxy_Play",
+ "title": "Ni_m_nh_khng_bao_gi_ngui_Xem_THT_CNG_trn_Galaxy_Play",
+ "youtube": "https://www.youtube.com/shorts/NmMvlFRD150",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx4er2mw05iw",
+   "start": 18.5,
+   "end": 20.2,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx4erjw1bxn2",
+   "start": 27.8,
+   "end": 30.9,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx4ervgomtqh",
+   "start": 32.1,
+   "end": 37.1,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx4es5r9s5wi",
+   "start": 40.6,
+   "end": 43.6,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@10.00": {
+   "verdict": "bad",
+   "time": 10,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@43.00": {
+   "verdict": "ok",
+   "time": 43,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@30.00": {
+   "verdict": "ok",
+   "time": 30,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@43.00": {
+   "verdict": "ok",
+   "time": 43,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T07:05:03.595Z"
+}

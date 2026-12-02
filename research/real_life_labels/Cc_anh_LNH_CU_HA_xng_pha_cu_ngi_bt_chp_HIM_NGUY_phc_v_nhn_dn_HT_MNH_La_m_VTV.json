@@ -72,50 +72,71 @@
    "id": "mx2wpnrn4x53",
    "start": 320.8,
    "end": 331,
-   "hazard": "other",
+   "hazard": "adult_cry",
    "note": "tiếng người lớn (phụ nữ) khócm tiếng kêu cứu"
   },
   {
    "id": "mx2wr824selx",
    "start": 334.1,
    "end": 339.1,
-   "hazard": "other",
+   "hazard": "adult_cry",
    "note": "tiếng người lớn (phụ nữ) khócm tiếng kêu cứu"
   },
   {
    "id": "mx2wrp9axmeg",
    "start": 342.5,
    "end": 345,
-   "hazard": "other",
+   "hazard": "adult_cry",
    "note": "tiếng người lớn (phụ nữ) khócm tiếng kêu cứu"
   },
   {
    "id": "mx2wsj8ne6wd",
    "start": 350.3,
    "end": 362.7,
-   "hazard": "other",
+   "hazard": "adult_cry",
    "note": "tiếng người lớn (phụ nữ) khócm tiếng kêu cứu"
   },
   {
    "id": "mx2wvkr4j90s",
    "start": 367.9,
    "end": 396.8,
-   "hazard": "other",
+   "hazard": "adult_cry",
    "note": "Tiếng người lớn khóc (phụ nữ)"
   },
   {
    "id": "mx2x1ly87rk3",
    "start": 520.4,
-   "end": 522.8,
-   "hazard": "other",
+   "end": 524.3,
+   "hazard": "adult_cry",
    "note": "tiếng người lớn (phụ nữ) khóc"
   },
   {
    "id": "mx2x26z3v6ml",
    "start": 533.6,
    "end": 540.3,
-   "hazard": "other",
+   "hazard": "adult_cry",
    "note": "tiếng người lớn (phụ nữ) khóc"
+  },
+  {
+   "id": "mx4fks34320h",
+   "start": 162.9,
+   "end": 171.3,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rjn80fw5e",
+   "start": 526.9,
+   "end": 530.2,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rkc4cm4vp",
+   "start": 560.6,
+   "end": 564.7,
+   "hazard": "adult_cry",
+   "note": ""
   }
  ],
  "verdicts": {
@@ -756,6 +777,109 @@
    "hazards": [
     "adult_cry"
    ]
+  },
+  "home@148.00": {
+   "verdict": "bad",
+   "time": 148,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "home@151.00": {
+   "verdict": "ok",
+   "time": 151,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@166.00": {
+   "verdict": "ok",
+   "time": 166,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@170.00": {
+   "verdict": "bad",
+   "time": 170,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "home@178.00": {
+   "verdict": "bad",
+   "time": 178,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "hospital@166.00": {
+   "verdict": "ok",
+   "time": 166,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@120.00": {
+   "verdict": "ok",
+   "time": 120,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@71.00": {
+   "verdict": "ok",
+   "time": 71,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "home@6.00": {
+   "verdict": "ok",
+   "time": 6,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "siren"
+   ]
+  },
+  "hospital@5.00": {
+   "verdict": "ok",
+   "time": 5,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@395.00": {
+   "verdict": "ok",
+   "time": 395,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
   }
  },
  "parts": {
@@ -800,5 +924,5 @@
    "note": ""
   }
  },
- "updated": "2026-12-01T01:59:27.677Z"
+ "updated": "2026-12-02T06:47:36.540Z"
 }

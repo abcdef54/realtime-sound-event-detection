@@ -1,0 +1,126 @@
+{
+ "slug": "4IFcUBtU3B8",
+ "title": "4IFcUBtU3B8",
+ "youtube": "https://www.youtube.com/watch?v=4IFcUBtU3B8",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5usd0792uw",
+   "start": 0,
+   "end": 48.9,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@27.00": {
+   "verdict": "ok",
+   "time": 27,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "hospital@45.00": {
+   "verdict": "ok",
+   "time": 45,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "hospital@21.00": {
+   "verdict": "bad",
+   "time": 21,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "hospital@12.00": {
+   "verdict": "bad",
+   "time": 12,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "hospital@10.00": {
+   "verdict": "bad",
+   "time": 10,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@44.00": {
+   "verdict": "ok",
+   "time": 44,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "home@20.00": {
+   "verdict": "ok",
+   "time": 20,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@12.00": {
+   "verdict": "ok",
+   "time": 12,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "home@9.00": {
+   "verdict": "bad",
+   "time": 9,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "bad",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T08:18:09.724Z"
+}

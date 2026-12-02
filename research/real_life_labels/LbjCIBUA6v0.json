@@ -1,0 +1,72 @@
+{
+ "slug": "LbjCIBUA6v0",
+ "title": "LbjCIBUA6v0",
+ "youtube": "https://www.youtube.com/watch?v=LbjCIBUA6v0",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5vni8uxs1q",
+   "start": 6.3,
+   "end": 15.9,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5vnrytzap3",
+   "start": 17.3,
+   "end": 18.5,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5vnz1tqilz",
+   "start": 22,
+   "end": 25.7,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@5.00": {
+   "verdict": "ok",
+   "time": 5,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "hospital@19.00": {
+   "verdict": "ok",
+   "time": 19,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "home@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream",
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T08:42:38.091Z"
+}

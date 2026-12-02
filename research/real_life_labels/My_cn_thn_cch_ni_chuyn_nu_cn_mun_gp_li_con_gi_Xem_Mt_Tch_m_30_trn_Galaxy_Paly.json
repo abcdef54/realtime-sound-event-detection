@@ -1,0 +1,52 @@
+{
+ "slug": "My_cn_thn_cch_ni_chuyn_nu_cn_mun_gp_li_con_gi_Xem_Mt_Tch_m_30_trn_Galaxy_Paly",
+ "title": "My_cn_thn_cch_ni_chuyn_nu_cn_mun_gp_li_con_gi_Xem_Mt_Tch_m_30_trn_Galaxy_Paly",
+ "youtube": "https://www.youtube.com/shorts/qdFsNkkO8ms",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx4epr4xhnto",
+   "start": 30.1,
+   "end": 31.8,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@32.00": {
+   "verdict": "ok",
+   "time": 32,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@19.00": {
+   "verdict": "bad",
+   "time": 19,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@32.00": {
+   "verdict": "ok",
+   "time": 32,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T07:15:26.874Z"
+}

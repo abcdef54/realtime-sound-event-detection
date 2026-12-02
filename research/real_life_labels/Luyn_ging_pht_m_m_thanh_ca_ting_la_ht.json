@@ -9,13 +9,13 @@
    "id": "mx38xivm13nk",
    "start": 4.2,
    "end": 8.7,
-   "hazard": "baby_cry",
+   "hazard": "scream",
    "note": ""
   }
  ],
  "verdicts": {
   "hospital@6.00": {
-   "verdict": "bad",
+   "verdict": "ok",
    "time": 6,
    "thresholds": "hospital",
    "source": "pc",
@@ -25,13 +25,14 @@
    "note": "trẻ khóc"
   },
   "home@4.00": {
-   "verdict": "bad",
+   "verdict": "ok",
    "time": 4,
    "thresholds": "home",
    "source": "pc",
    "hazards": [
     "adult_cry",
-    "scream"
+    "scream",
+    "baby_cry"
    ]
   },
   "home@5.00": {
@@ -49,9 +50,9 @@
  },
  "parts": {
   "1": {
-   "done": false,
+   "done": true,
    "note": ""
   }
  },
- "updated": "2026-12-01T02:04:40.111Z"
+ "updated": "2026-12-01T08:30:14.532Z"
 }

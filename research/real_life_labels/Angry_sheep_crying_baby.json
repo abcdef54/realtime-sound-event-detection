@@ -1,0 +1,45 @@
+{
+ "slug": "Angry_sheep_crying_baby",
+ "title": "Angry_sheep_crying_baby",
+ "youtube": "https://www.youtube.com/watch?v=5tfyLJNGCD8&list=PLpd6w68oAYLL41wHOxUFPt_zVS5sxgpUA&index=6",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5rf73uqb2p",
+   "start": 0,
+   "end": 11,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "hospital@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T06:43:43.122Z"
+}

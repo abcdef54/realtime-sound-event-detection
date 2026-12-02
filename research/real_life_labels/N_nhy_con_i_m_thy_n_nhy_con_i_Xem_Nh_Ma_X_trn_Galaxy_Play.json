@@ -116,6 +116,16 @@
     "adult_cry"
    ],
    "verdict": "ok"
+  },
+  "home@27.00": {
+   "verdict": "ok",
+   "time": 27,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark",
+    "adult_cry"
+   ]
   }
  },
  "parts": {
@@ -124,5 +134,5 @@
    "note": ""
   }
  },
- "updated": "2026-12-01T02:06:38.083Z"
+ "updated": "2026-12-02T07:03:47.026Z"
 }

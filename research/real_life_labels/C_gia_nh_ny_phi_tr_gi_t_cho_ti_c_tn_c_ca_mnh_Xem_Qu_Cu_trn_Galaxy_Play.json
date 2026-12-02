@@ -1,0 +1,140 @@
+{
+ "slug": "C_gia_nh_ny_phi_tr_gi_t_cho_ti_c_tn_c_ca_mnh_Xem_Qu_Cu_trn_Galaxy_Play",
+ "title": "C_gia_nh_ny_phi_tr_gi_t_cho_ti_c_tn_c_ca_mnh_Xem_Qu_Cu_trn_Galaxy_Play",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx49rltb8lco",
+   "start": 19.2,
+   "end": 20.5,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx49rx1rvyzz",
+   "start": 19.1,
+   "end": 22.5,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx49tmlat4v7",
+   "start": 41.9,
+   "end": 52.9,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx49vbjhcoqc",
+   "start": 53.9,
+   "end": 73.1,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@22.00": {
+   "verdict": "ok",
+   "time": 22,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "dog_bark"
+   ]
+  },
+  "home@21.00": {
+   "verdict": "ok",
+   "time": 21,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry",
+    "dog_bark"
+   ]
+  },
+  "home@28.00": {
+   "verdict": "bad",
+   "time": 28,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "âm nền"
+  },
+  "home@45.00": {
+   "verdict": "ok",
+   "time": 45,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@47.00": {
+   "verdict": "ok",
+   "time": 47,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "hospital@73.00": {
+   "verdict": "ok",
+   "time": 73,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@56.00": {
+   "verdict": "ok",
+   "time": 56,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "hospital@47.00": {
+   "verdict": "ok",
+   "time": 47,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "hospital@45.00": {
+   "verdict": "ok",
+   "time": 45,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "âm thanh lấy từ movie"
+  },
+  "2": {
+   "done": true,
+   "note": "trong trường hợp này cả 2 label đều chính xác, tiếng người là hét trong đau đơn, nên không thể chỉ gán cho 1 label được"
+  }
+ },
+ "updated": "2026-12-01T05:47:06.320Z"
+}

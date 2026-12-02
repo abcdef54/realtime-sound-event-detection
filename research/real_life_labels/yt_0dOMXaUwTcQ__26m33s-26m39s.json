@@ -1,0 +1,35 @@
+{
+ "slug": "yt_0dOMXaUwTcQ__26m33s-26m39s",
+ "title": "0dOMXaUwTcQ · 26:33–26:39",
+ "youtube": "https://www.youtube.com/watch?v=0dOMXaUwTcQ&t=1593s",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5rartyd1xl",
+   "start": 1.9,
+   "end": 3.1,
+   "hazard": "glass_break",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@3.00": {
+   "verdict": "bad",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion",
+    "fireworks"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T06:40:23.503Z"
+}

@@ -1,0 +1,55 @@
+{
+ "slug": "KzePEncUq1s",
+ "title": "KzePEncUq1s",
+ "youtube": "https://www.youtube.com/watch?v=KzePEncUq1s",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5vm4mgveur",
+   "start": 1.8,
+   "end": 9.5,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "hospital@5.00": {
+   "verdict": "ok",
+   "time": 5,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T08:41:17.020Z"
+}

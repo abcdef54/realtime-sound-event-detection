@@ -1,0 +1,97 @@
+{
+ "slug": "GLh0xFdNxms",
+ "title": "GLh0xFdNxms",
+ "youtube": "https://www.youtube.com/watch?v=GLh0xFdNxms",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5vq0ias588",
+   "start": 14.4,
+   "end": 15.6,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5vqnslnzh7",
+   "start": 30.4,
+   "end": 46.2,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5vqrtc5qrm",
+   "start": 21.5,
+   "end": 22.2,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@32.00": {
+   "verdict": "ok",
+   "time": 32,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "home@25.00": {
+   "verdict": "ok",
+   "time": 25,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "home@17.00": {
+   "verdict": "ok",
+   "time": 17,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "hospital@46.00": {
+   "verdict": "ok",
+   "time": 46,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "hospital@39.00": {
+   "verdict": "ok",
+   "time": 39,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "hospital@34.00": {
+   "verdict": "ok",
+   "time": 34,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T08:44:47.139Z"
+}

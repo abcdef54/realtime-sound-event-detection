@@ -1,0 +1,68 @@
+{
+ "slug": "yt_0dOMXaUwTcQ__04m05s-04m18s",
+ "title": "0dOMXaUwTcQ · 4:05–4:18",
+ "youtube": "https://www.youtube.com/watch?v=0dOMXaUwTcQ&t=245s",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5qop1cr25p",
+   "start": 3.1,
+   "end": 4.7,
+   "hazard": "glass_break",
+   "note": ""
+  },
+  {
+   "id": "mx5qoy722auj",
+   "start": 8,
+   "end": 11.4,
+   "hazard": "glass_break",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@5.00": {
+   "verdict": "ok",
+   "time": 5,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "hospital@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@5.00": {
+   "verdict": "ok",
+   "time": 5,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@9.00": {
+   "verdict": "ok",
+   "time": 9,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T06:23:19.579Z"
+}

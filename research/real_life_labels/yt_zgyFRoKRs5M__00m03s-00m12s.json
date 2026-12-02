@@ -1,0 +1,53 @@
+{
+ "slug": "yt_zgyFRoKRs5M__00m03s-00m12s",
+ "title": "zgyFRoKRs5M · 0:03–0:12",
+ "youtube": "https://www.youtube.com/watch?v=zgyFRoKRs5M&t=3s",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx4farc65a8r",
+   "start": 6.6,
+   "end": 9.3,
+   "hazard": "siren",
+   "note": ""
+  },
+  {
+   "id": "mx4fb2xo4tq3",
+   "start": 6.6,
+   "end": 9.3,
+   "hazard": "alarm",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@8.00": {
+   "verdict": "ok",
+   "time": 8,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@8.00": {
+   "verdict": "ok",
+   "time": 8,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break",
+    "siren",
+    "alarm"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T08:16:58.235Z"
+}

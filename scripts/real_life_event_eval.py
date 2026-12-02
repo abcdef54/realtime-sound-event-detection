@@ -96,7 +96,7 @@ def evaluate() -> dict:
     spec = json.loads(MODEL_FILE.read_text())
     name = next(iter(spec["models"]))
     model = spec["models"][name]
-    recs, seconds, windows = [], 0.0, 0
+    recs, seconds, windows, unlabelled = [], 0.0, 0, []
     det = {env: defaultdict(list) for env in ENVS}
     prec = {env: defaultdict(Counter) for env in ENVS}
     totals = {env: Counter() for env in ENVS}
@@ -105,7 +105,10 @@ def evaluate() -> dict:
         m = json.loads(mf.read_text())
         assert m["model"].startswith(name), (slug, m["model"])
         lab_file = LABELS / f"{slug}.json"
-        lab = json.loads(lab_file.read_text()) if lab_file.exists() else {"events": [], "verdicts": {}}
+        if not lab_file.exists():  # not labelled yet: neither its events nor its alerts can be scored
+            unlabelled.append(slug)
+            continue
+        lab = json.loads(lab_file.read_text())
         recs.append(slug)
         seconds += json.loads((mf.parent / "meta.json").read_text())["duration"]
         windows += len(m["window_starts"])
@@ -140,6 +143,7 @@ def evaluate() -> dict:
         "hospital_cochlscene_val": r["hospital_like"]["cochlscene_val_false_alarms_9_per_hour"],
         "home_sins_test": r["home_sins_test"]["false_alarms_9_per_hour"]}
     res["recording_slugs"] = recs
+    res["unlabelled_recordings"] = unlabelled
     return res
 
 
@@ -157,7 +161,8 @@ def report(res: dict) -> str:
         f"# Real-life review: event-level results ({res['model']})", "",
         f"Produced by `scripts/real_life_event_eval.py`. Data: {res['recordings']} YouTube recordings "
         f"({res['minutes']} min, {res['windows']} windows of 2 s, hop 1 s), labelled and judged by the user in "
-        "`tools/real_life_review`. Recordings the user removed are not included. Labels: `research/real_life_labels/`.", "",
+        "`tools/real_life_review`. Recordings the user removed are not included, nor the "
+        f"{len(res['unlabelled_recordings'])} prepared but not yet labelled. Labels: `research/real_life_labels/`.", "",
         "Rules (user decisions, 2026-12-01):",
         f"- A labelled hazard counts as detected if an alert of its hazard starts within {res['max_delay_s']:.0f} s of "
         "the label start. Delay = end of the first firing 2 s window minus the label start, so about 2 s is the "
@@ -199,7 +204,8 @@ def report(res: dict) -> str:
               "not a false-alarm rate on ordinary background. For that, use the frozen numbers: "
               f"{fa['hospital_cochlscene_val']:.2f} false alarms per hour on CochlScene Val hospital-like "
               f"(hospital thresholds), {fa['home_sins_test']:.2f} per hour on SINS test (home thresholds).",
-              "- There are few events per hazard (1-34), so per-hazard percentages move a lot with one event.",
+              f"- There are few events per hazard (1 to {max(x['events'] for x in h['event_recall']['per_hazard'].values())}), "
+              "so per-hazard percentages move a lot with one event.",
               "- Some clips (the VTV ones) were also used while developing the model, so they are not a clean test set.",
               ""]
     return "\n".join(lines)

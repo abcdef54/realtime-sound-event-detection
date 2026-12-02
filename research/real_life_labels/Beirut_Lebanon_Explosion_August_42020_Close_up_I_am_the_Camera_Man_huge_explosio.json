@@ -1,0 +1,53 @@
+{
+ "slug": "Beirut_Lebanon_Explosion_August_42020_Close_up_I_am_the_Camera_Man_huge_explosio",
+ "title": "Beirut_Lebanon_Explosion_August_42020_Close_up_I_am_the_Camera_Man_huge_explosion_scaryblast",
+ "youtube": "https://www.youtube.com/shorts/NvFIheTzak0",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5qldldtesn",
+   "start": 5.2,
+   "end": 8.8,
+   "hazard": "explosion",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@8.00": {
+   "verdict": "ok",
+   "time": 8,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "home@6.00": {
+   "verdict": "ok",
+   "time": 6,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "fireworks",
+    "explosion"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "bad",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T06:20:39.689Z"
+}

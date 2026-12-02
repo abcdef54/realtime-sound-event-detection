@@ -201,25 +201,6 @@
    "hazards": [
     "adult_cry"
    ]
-  },
-  "home@296.00": {
-   "verdict": "bad",
-   "time": 296,
-   "thresholds": "home",
-   "source": "pc",
-   "hazards": [
-    "baby_cry",
-    "adult_cry"
-   ]
-  },
-  "hospital@297.00": {
-   "verdict": "bad",
-   "time": 297,
-   "thresholds": "hospital",
-   "source": "pc",
-   "hazards": [
-    "adult_cry"
-   ]
   }
  },
  "parts": {
@@ -241,34 +222,6 @@
   },
   "5": {
    "done": true,
-   "note": ""
-  },
-  "6": {
-   "done": false,
-   "note": ""
-  },
-  "7": {
-   "done": false,
-   "note": ""
-  },
-  "8": {
-   "done": false,
-   "note": ""
-  },
-  "9": {
-   "done": false,
-   "note": ""
-  },
-  "10": {
-   "done": false,
-   "note": ""
-  },
-  "11": {
-   "done": false,
-   "note": ""
-  },
-  "12": {
-   "done": false,
    "note": ""
   }
  },

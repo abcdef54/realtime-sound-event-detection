@@ -1,0 +1,34 @@
+{
+ "slug": "yt_zgyFRoKRs5M__04m04s-04m11s",
+ "title": "zgyFRoKRs5M · 4:04–4:11",
+ "youtube": "https://www.youtube.com/watch?v=zgyFRoKRs5M&t=244s",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx4fbu1it2n6",
+   "start": 4.4,
+   "end": 7,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@7.00": {
+   "verdict": "bad",
+   "time": 7,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T08:18:35.595Z"
+}

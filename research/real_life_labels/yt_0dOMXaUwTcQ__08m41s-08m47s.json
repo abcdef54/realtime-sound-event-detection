@@ -1,0 +1,24 @@
+{
+ "slug": "yt_0dOMXaUwTcQ__08m41s-08m47s",
+ "title": "0dOMXaUwTcQ · 8:41–8:47",
+ "youtube": "https://www.youtube.com/watch?v=0dOMXaUwTcQ&t=521s",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5qsoyeoowq",
+   "start": 2,
+   "end": 4.9,
+   "hazard": "glass_break",
+   "note": ""
+  }
+ ],
+ "verdicts": {},
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T06:26:10.387Z"
+}

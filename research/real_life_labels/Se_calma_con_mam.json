@@ -1,0 +1,56 @@
+{
+ "slug": "Se_calma_con_mam",
+ "title": "Se_calma_con_mam",
+ "youtube": "https://www.youtube.com/watch?v=-OHl3PRRz_U&list=PLpd6w68oAYLL41wHOxUFPt_zVS5sxgpUA&index=4",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5qjat85b7z",
+   "start": 0,
+   "end": 28.8,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@26.00": {
+   "verdict": "ok",
+   "time": 26,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry",
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T06:19:07.370Z"
+}

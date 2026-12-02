@@ -1,0 +1,88 @@
+{
+ "slug": "Wills_newborn_cry_-_3_weeks_old",
+ "title": "Wills_newborn_cry_-_3_weeks_old",
+ "youtube": "https://www.youtube.com/watch?v=c_YjmkgXn7w&list=PLpd6w68oAYLL41wHOxUFPt_zVS5sxgpUA&index=67",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5pl1gvnww6",
+   "start": 0.8,
+   "end": 7.2,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5plh8ngfbd",
+   "start": 19.1,
+   "end": 21.1,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5pluwbzvq3",
+   "start": 23.9,
+   "end": 49.9,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@37.00": {
+   "verdict": "ok",
+   "time": 37,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "hospital@46.00": {
+   "verdict": "ok",
+   "time": 46,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "home@26.00": {
+   "verdict": "ok",
+   "time": 26,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "home@22.00": {
+   "verdict": "bad",
+   "time": 22,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T05:53:11.598Z"
+}

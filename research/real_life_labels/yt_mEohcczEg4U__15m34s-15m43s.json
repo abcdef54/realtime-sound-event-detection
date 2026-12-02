@@ -1,0 +1,38 @@
+{
+ "slug": "yt_mEohcczEg4U__15m34s-15m43s",
+ "title": "mEohcczEg4U · 15:34–15:43",
+ "youtube": "https://www.youtube.com/watch?v=mEohcczEg4U&t=934s",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx4f639ocqbz",
+   "start": 3.9,
+   "end": 5,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx4f67uxdfz8",
+   "start": 5.3,
+   "end": 6.3,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx4f6fzr2t41",
+   "start": 7.2,
+   "end": 8.6,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {},
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T08:13:09.016Z"
+}

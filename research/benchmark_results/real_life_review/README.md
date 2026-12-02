@@ -1,6 +1,6 @@
 # Real-life review: event-level results (Strix 3.1)
 
-Produced by `scripts/real_life_event_eval.py`. Data: 22 YouTube recordings (47.7 min, 2848 windows of 2 s, hop 1 s), labelled and judged by the user in `tools/real_life_review`. Recordings the user removed are not included. Labels: `research/real_life_labels/`.
+Produced by `scripts/real_life_event_eval.py`. Data: 98 YouTube recordings (99.8 min, 5909 windows of 2 s, hop 1 s), labelled and judged by the user in `tools/real_life_review`. Recordings the user removed are not included, nor the 0 prepared but not yet labelled. Labels: `research/real_life_labels/`.
 
 Rules (user decisions, 2026-12-01):
 - A labelled hazard counts as detected if an alert of its hazard starts within 5 s of the label start. Delay = end of the first firing 2 s window minus the label start, so about 2 s is the smallest possible delay.
@@ -12,35 +12,36 @@ Rules (user decisions, 2026-12-01):
 
 | Hazard | Events | Hospital thresholds: <= 5 s | any time | median delay | Home thresholds: <= 5 s | any time | median delay |
 |---|---|---|---|---|---|---|---|
-| **all** | 75 | 37/75 (49%) | 46/75 (61%) | 2.5 s | 49/75 (65%) | 58/75 (77%) | 2.0 s |
-| adult_cry | 34 | 11/34 (32%) | 16/34 (47%) | 2.6 s | 20/34 (59%) | 25/34 (74%) | 2.1 s |
-| scream | 19 | 10/19 (53%) | 11/19 (58%) | 2.9 s | 11/19 (58%) | 12/19 (63%) | 2.8 s |
-| siren | 10 | 8/10 (80%) | 10/10 (100%) | 2.5 s | 8/10 (80%) | 10/10 (100%) | 2.0 s |
-| alarm | 5 | 4/5 (80%) | 5/5 (100%) | 1.0 s | 4/5 (80%) | 5/5 (100%) | 0.5 s |
-| explosion | 3 | 2/3 (67%) | 2/3 (67%) | 1.1 s | 2/3 (67%) | 2/3 (67%) | 1.1 s |
-| dog_bark | 2 | 2/2 (100%) | 2/2 (100%) | 2.1 s | 2/2 (100%) | 2/2 (100%) | 2.1 s |
-| baby_cry | 1 | 0/1 (0%) | 0/1 (0%) | - | 1/1 (100%) | 1/1 (100%) | 1.8 s |
-| glass_break | 1 | 0/1 (0%) | 0/1 (0%) | - | 1/1 (100%) | 1/1 (100%) | 2.7 s |
+| **all** | 351 | 194/351 (55%) | 224/351 (64%) | 2.3 s | 258/351 (74%) | 283/351 (81%) | 2.0 s |
+| adult_cry | 63 | 26/63 (41%) | 33/63 (52%) | 3.1 s | 39/63 (62%) | 49/63 (78%) | 2.8 s |
+| baby_cry | 56 | 30/56 (54%) | 38/56 (68%) | 3.0 s | 51/56 (91%) | 53/56 (95%) | 2.0 s |
+| dog_bark | 52 | 44/52 (85%) | 47/52 (90%) | 1.1 s | 45/52 (87%) | 48/52 (92%) | 1.1 s |
+| scream | 49 | 26/49 (53%) | 28/49 (57%) | 2.7 s | 30/49 (61%) | 32/49 (65%) | 2.5 s |
+| explosion | 47 | 35/47 (74%) | 38/47 (81%) | 1.3 s | 41/47 (87%) | 43/47 (91%) | 1.1 s |
+| glass_break | 44 | 9/44 (20%) | 9/44 (20%) | 2.2 s | 19/44 (43%) | 19/44 (43%) | 2.1 s |
+| fireworks | 18 | 5/18 (28%) | 9/18 (50%) | 2.1 s | 14/18 (78%) | 17/18 (94%) | 1.5 s |
+| siren | 16 | 14/16 (88%) | 16/16 (100%) | 1.7 s | 14/16 (88%) | 16/16 (100%) | 1.7 s |
+| alarm | 6 | 5/6 (83%) | 6/6 (100%) | 1.1 s | 5/6 (83%) | 6/6 (100%) | 0.8 s |
 
 ## Alert precision (user verdicts)
 
 | Hazard | Hospital: ok / bad / unsure / unjudged | precision | Home: ok / bad / unsure / unjudged | precision |
 |---|---|---|---|---|
-| **all** | 67 / 11 / 2 / 3 | 67/78 (86%) | 82 / 30 / 1 / 16 | 82/112 (73%) |
-| adult_cry | 35 / 3 / 2 / 2 | 35/38 (92%) | 49 / 13 / 0 / 6 | 49/62 (79%) |
-| scream | 22 / 2 / 0 / 1 | 22/24 (92%) | 32 / 3 / 1 / 0 | 32/35 (91%) |
-| siren | 21 / 3 / 0 / 0 | 21/24 (88%) | 20 / 1 / 0 / 2 | 20/21 (95%) |
-| alarm | 13 / 2 / 0 / 0 | 13/15 (87%) | 12 / 0 / 0 / 1 | 12/12 (100%) |
-| explosion | 2 / 2 / 0 / 0 | 2/4 (50%) | 2 / 2 / 0 / 0 | 2/4 (50%) |
-| baby_cry | 3 / 0 / 0 / 1 | 3/3 (100%) | 32 / 9 / 0 / 6 | 32/41 (78%) |
-| dog_bark | 3 / 0 / 0 / 0 | 3/3 (100%) | 4 / 1 / 0 / 1 | 4/5 (80%) |
-| fireworks | 0 / 0 / 0 / 0 | - | 1 / 0 / 0 / 0 | 1/1 (100%) |
-| glass_break | 0 / 0 / 0 / 0 | - | 1 / 9 / 0 / 2 | 1/10 (10%) |
+| **all** | 245 / 40 / 12 / 69 | 245/285 (86%) | 284 / 71 / 10 / 82 | 284/355 (80%) |
+| adult_cry | 86 / 19 / 3 / 19 | 86/105 (82%) | 116 / 17 / 1 / 28 | 116/133 (87%) |
+| explosion | 77 / 14 / 0 / 0 | 77/91 (85%) | 90 / 23 / 0 / 2 | 90/113 (80%) |
+| scream | 73 / 5 / 0 / 5 | 73/78 (94%) | 76 / 2 / 1 / 6 | 76/78 (97%) |
+| dog_bark | 5 / 0 / 10 / 54 | 5/5 (100%) | 6 / 4 / 6 / 55 | 6/10 (60%) |
+| baby_cry | 50 / 1 / 0 / 3 | 50/51 (98%) | 86 / 10 / 0 / 15 | 86/96 (90%) |
+| siren | 24 / 1 / 0 / 0 | 24/25 (96%) | 26 / 1 / 0 / 2 | 26/27 (96%) |
+| fireworks | 18 / 1 / 0 / 1 | 18/19 (95%) | 65 / 4 / 2 / 2 | 65/69 (94%) |
+| alarm | 15 / 3 / 0 / 0 | 15/18 (83%) | 14 / 0 / 0 / 1 | 14/14 (100%) |
+| glass_break | 10 / 3 / 0 / 3 | 10/13 (77%) | 24 / 15 / 0 / 7 | 24/39 (62%) |
 
 An alert can carry several hazards, so the per-hazard rows add up to more than the totals.
 
 ## How to read these numbers
 
 - The recordings are film, TV and game clips chosen because they contain hazards, with background music and acted voices. Precision here says how often an alert on this kind of audio is right. It is not a false-alarm rate on ordinary background. For that, use the frozen numbers: 1.23 false alarms per hour on CochlScene Val hospital-like (hospital thresholds), 0.44 per hour on SINS test (home thresholds).
-- There are few events per hazard (1-34), so per-hazard percentages move a lot with one event.
+- There are few events per hazard (1 to 63), so per-hazard percentages move a lot with one event.
 - Some clips (the VTV ones) were also used while developing the model, so they are not a clean test set.

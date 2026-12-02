@@ -1,0 +1,43 @@
+{
+ "slug": "yt_JPWIU4trJMA__01m08s-01m15s",
+ "title": "JPWIU4trJMA · 1:08–1:15",
+ "youtube": "https://www.youtube.com/watch?v=JPWIU4trJMA&t=68s",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx4f3kuycpxq",
+   "start": 1.4,
+   "end": 5.8,
+   "hazard": "dog_bark",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T08:11:00.716Z"
+}

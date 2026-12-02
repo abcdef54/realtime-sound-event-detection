@@ -1,0 +1,50 @@
+{
+ "slug": "Beirut_Explosion_Angle_918",
+ "title": "Beirut_Explosion_Angle_918",
+ "youtube": "https://www.youtube.com/shorts/L0rVOqSYgbQ",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5qkgkiyl05",
+   "start": 8.5,
+   "end": 14.8,
+   "hazard": "glass_break",
+   "note": ""
+  },
+  {
+   "id": "mx5qks4v7ume",
+   "start": 8.5,
+   "end": 15.7,
+   "hazard": "explosion",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "hospital@11.00": {
+   "verdict": "ok",
+   "time": 11,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T06:20:06.039Z"
+}
