@@ -1,0 +1,141 @@
+"""What each head trains on (Strategy): a head's recipe names a training set, the set builds (x, y, hold-out mask).
+
+  HazardMixtures   one output per hazard: the hazard mixtures (TRAIN_MIX) + N_BACKGROUND CochlScene Train background
+                   windows + the adult crying mixtures as negatives for every output
+  ExtraPositives   another head's whole training set as negatives, plus the windows of one crying-style part as
+                   positives (the baby crying head: the main head's set + the baby crying mixtures)
+  AdultCrying      adult crying mixtures (positives), laughter mixtures, the other hazard mixtures (minus events whose
+                   clip is a reviewed crying clip) and the hospital-like background windows (negatives)
+
+The hold-out is by background user and event clip (rsed.build.splits). A set also lists the files it reads, so the
+heads are retrained whenever one of them changes.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import TYPE_CHECKING, Callable
+
+import numpy as np
+
+from ..detector.sources import with_context
+from ..hazards.mixtures import HazardWindows, MixRow
+from . import data
+from .splits import held, held_row, user_of
+from .training import window_labels
+
+if TYPE_CHECKING:
+    from .recipe import HeadRecipe
+
+
+@dataclass
+class TrainingData:
+    x: np.ndarray  # (W, D) features (with context, when the head has context)
+    y: np.ndarray  # (W, K) uint8 labels, one column per output
+    val: np.ndarray  # (W,) bool: in the hold-out
+
+
+def _held_mixture(r: dict) -> bool:
+    """A crying / laughter / baby crying mixture whose user or event clip is held out."""
+    return held(user_of(MixRow(**r))) or held(r["event_clip"])
+
+
+def _crying_files(cache: data.FeatureCache, part: str) -> list[Path]:
+    return [cache.file(part), data.CRYING / f"{part}.npz", data.CRYING / f"{part}_rows.json"]
+
+
+class TrainingSet(ABC):
+    """Builds a head's training data. Subclasses are frozen dataclasses of their parameters."""
+
+    @abstractmethod
+    def build(self, cache: data.FeatureCache, head: "HeadRecipe", of: Callable[[str], TrainingData]) -> TrainingData:
+        """`of(name)` gives the training data of another head of the recipe (built once)."""
+
+    @abstractmethod
+    def inputs(self, cache: data.FeatureCache) -> list[Path]:
+        """Every file the set reads."""
+
+    def uses(self) -> tuple[str, ...]:
+        """Other heads whose training data this set reads."""
+        return ()
+
+
+@dataclass(frozen=True)
+class HazardMixtures(TrainingSet):
+    def build(self, cache, head, of):
+        keys = list(head.outputs)
+        mix, stream = data.manifest(data.TRAIN_MIX), data.manifest(data.TRAIN_STREAM)
+        hwm = HazardWindows.load(data.window_table(data.TRAIN_MIX))
+        y, use = window_labels(replace(hwm, logits=hwm.logits[:, :1], extra={}), keys)
+        del hwm
+        pick = data.background_sample(len(stream.row))
+        val = np.r_[[held_row(mix.rows[i]) for i in mix.row[use]], [held(user_of(stream.rows[i])) for i in stream.row[pick]]]
+        labels = np.concatenate([y[use], np.zeros((len(pick), len(keys)), np.uint8)])
+        x_mix, _ = cache.windows(data.TRAIN_MIX)
+        x_st, _ = cache.windows(data.TRAIN_STREAM, pick)
+        rows, w, xc = cache.crying_part("train")  # adult crying: every window is a negative for every output
+        vc = np.array([_held_mixture(r) for r in rows])[w["row"]]
+        return TrainingData(np.concatenate([x_mix[use], x_st, xc]),
+                            np.concatenate([labels, np.zeros((len(xc), len(keys)), np.uint8)]),
+                            np.concatenate([val.astype(bool), vc]))
+
+    def inputs(self, cache):
+        return ([cache.file(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)] + _crying_files(cache, "train")
+                + [data.window_table(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)])
+
+
+@dataclass(frozen=True)
+class ExtraPositives(TrainingSet):
+    part: str  # a crying-style part (rsed.build.data.CRYING_PARTS) whose event windows are the positives
+    negatives_of: str  # the head whose whole training set is added as negatives (its files count via that head)
+
+    def build(self, cache, head, of):
+        base = of(self.negatives_of)
+        rows, w, x_new = cache.crying_part(self.part)
+        y, use = data.crying_labels(w)
+        v = np.array([_held_mixture(r) for r in rows])[w["row"]]
+        return TrainingData(np.concatenate([base.x, x_new[use]]),
+                            np.concatenate([np.zeros(len(base.x), np.uint8), y[use]])[:, None],
+                            np.concatenate([base.val, v[use]]))
+
+    def inputs(self, cache):
+        return _crying_files(cache, self.part)
+
+    def uses(self):
+        return (self.negatives_of,)
+
+
+@dataclass(frozen=True)
+class AdultCrying(TrainingSet):
+    def build(self, cache, head, of):
+        blocks = []
+        rows, w, x = cache.crying_part("train")
+        y, use = data.crying_labels(w)
+        blocks.append((x, cache.windows("train")[1], y, np.array([_held_mixture(r) for r in rows])[w["row"]], w["row"], use))
+        rows, w, x = cache.crying_part("laughter_train")
+        n = len(w["row"])
+        blocks.append((x, cache.windows("laughter_train")[1], np.zeros(n, np.uint8),
+                       np.array([_held_mixture(r) for r in rows])[w["row"]], w["row"], np.ones(n, bool)))
+        review = data.reviewed_crying_clips()  # other hazards: every mixture except those of a crying clip
+        hw = data.manifest(data.TRAIN_MIX)
+        x, e = cache.windows(data.TRAIN_MIX)
+        r = [hw.rows[i] for i in hw.row]
+        keep = np.array([not (q.hazard and q.event_clip in review) for q in r])
+        blocks.append((x, e, np.zeros(len(r), np.uint8), np.array([held_row(q) for q in r]), hw.row, keep))
+        hw = data.manifest(data.TRAIN_STREAM)  # hospital-like background
+        win = data.hospital_windows(hw)
+        x, e = cache.windows(data.TRAIN_STREAM, win)
+        blocks.append((x, e, np.zeros(len(win), np.uint8), np.array([held(user_of(hw.rows[i])) for i in hw.row[win]]),
+                       hw.row[win], np.ones(len(win), bool)))
+        xs, ys, vs = [], [], []
+        for x, e, y, val, row, use in blocks:
+            xs.append(with_context(np.hstack([x, e]) if head.with_extra else x, row, head.context_windows)[use])
+            ys.append(y[use])
+            vs.append(val[use])
+        return TrainingData(np.concatenate(xs), np.concatenate(ys)[:, None], np.concatenate(vs))
+
+    def inputs(self, cache):
+        return ([cache.file(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)] + _crying_files(cache, "train")
+                + _crying_files(cache, "laughter_train") + [data.window_table(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)]
+                + [data.CRYING_REVIEW])

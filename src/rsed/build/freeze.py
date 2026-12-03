@@ -2,7 +2,8 @@
 
     bundle = freeze(STRIX_32)     # src/rsed/metadata/detectors/strix_3.2/ + research/.../labelled_hazards/strix_3.2/results.json
 
-The hazards, sites and relabelling protocols all come from the recipe; every site is a strategy (rsed.build.sites).
+The heads, hazards, sites and relabelling protocols all come from the recipe; every site is a strategy
+(rsed.build.sites), every head's training set too (rsed.build.training_sets).
 """
 from __future__ import annotations
 
@@ -23,7 +24,6 @@ from .sites import BuildContext, SiteRun, held_out_events
 from .system import System, stream_hours
 
 RESULTS = Path("research/benchmark_results/labelled_hazards")
-HEAD_FILES = {"main": "head_main.npz", "baby_cry": "head_baby_cry.npz", "adult_cry": "head_adult_cry.npz"}
 
 
 def system_of(recipe: Recipe, relabelling=()) -> System:
@@ -80,10 +80,11 @@ def freeze(recipe: Recipe, retrain: bool = False, bundle_root: Path = BUNDLES,
     out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(recipe.feature_model, out / "features_int8.tflite")
     shutil.copyfile(recipe.feature_metadata, out / "features.json")
-    for name, f in HEAD_FILES.items():
+    head_files = {h.name: h.file for h in recipe.heads}
+    for name, f in head_files.items():
         hd["final"][name].save(out / f)
     spec = DetectorSpec(recipe.title, recipe.backbone, recipe.window_seconds, recipe.hop_seconds, "features_int8.tflite",
-                        "features.json", HEAD_FILES, system.hazards, recipe.fallback, system.relabelling,
+                        "features.json", head_files, system.hazards, recipe.fallback, system.relabelling,
                         {r.protocol.name: r.device for r in runs}, recipe.budget_per_hour,
                         {"frozen": frozen or date.today().isoformat(), "recipe": recipe.name, "description": recipe.description,
                          "deployed": "PC only (not on the ESP32 yet)"})

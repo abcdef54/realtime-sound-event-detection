@@ -55,9 +55,16 @@ class Part:
         return self.hw.rows
 
 
+def window_table(part: str) -> Path:
+    """The window table of a rendered dataset part (`rsed hazards extract`): rows, windows, event onsets / offsets.
+    Every backbone's recipe reads it: the "mn04" in its name is the FP32 MN04 AudioSet logits the same file holds
+    for each window, which the build does not use."""
+    return CACHE / f"hazards_mn04_{part}.npz"
+
+
 def manifest(part: str) -> SimpleNamespace:
     """Rows, window rows, window starts and meta of a rendered part, without its (large) feature arrays."""
-    with np.load(CACHE / f"hazards_mn04_{part}.npz", allow_pickle=False) as z:
+    with np.load(window_table(part), allow_pickle=False) as z:
         return SimpleNamespace(rows=[MixRow(**r) for r in json.loads(str(z["rows_json"]))], row=z["row"],
                                start_s=z["start_s"], meta=json.loads(str(z["meta_json"])))
 
@@ -69,7 +76,7 @@ def _windows_of(part: str) -> HazardWindows:
         with np.load(CRYING / f"{part}.npz") as z:
             return HazardWindows(np.zeros((len(z["row"]), 1), np.float32), z["row"], z["start_s"], z["onset"], z["offset"],
                                  [MixRow(**r) for r in rows], {"window_seconds": 2.0, "hop_seconds": 1.0})
-    with np.load(CACHE / f"hazards_mn04_{part}.npz", allow_pickle=False) as z:
+    with np.load(window_table(part), allow_pickle=False) as z:
         meta = json.loads(str(z["meta_json"]))
         return HazardWindows(np.zeros((len(z["row"]), 1), np.float32), z["row"], z["start_s"], z["onset"], z["offset"],
                              [MixRow(**r) for r in json.loads(str(z["rows_json"]))], meta)
@@ -81,12 +88,12 @@ class FeatureCache:
     def __init__(self, key: str, layout: FeatureLayout, directory: Path):
         self.key, self.layout, self.directory = key, layout, Path(directory)
 
-    def _file(self, part: str) -> Path:
+    def file(self, part: str) -> Path:
         return self.directory / f"feat_{part.replace('/', '__')}.npz"
 
     def part(self, part: str) -> Part:
         """All windows of a part that were extracted, with main and extra features."""
-        with np.load(self._file(part)) as z:
+        with np.load(self.file(part)) as z:
             main, extra, windows, sha = z[self.key], z["cry4"], z["windows"], str(z["manifest_sha256"])
         hw = _windows_of(part)
         if part not in CRYING_PARTS:
@@ -101,7 +108,7 @@ class FeatureCache:
 
     def windows(self, part: str, windows: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Dequantised (main, extra) features of the given window indices of a part (all if None)."""
-        with np.load(self._file(part)) as z:
+        with np.load(self.file(part)) as z:
             main, extra, w3 = z[self.key], z["cry4"], z["windows"]
         if windows is None:
             if not np.array_equal(w3, np.arange(len(w3))):

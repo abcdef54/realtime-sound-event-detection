@@ -130,14 +130,17 @@ def _toy_recipe(**kw):
 def test_a_recipe_extends_with_a_hazard_and_a_site_without_build_code_changes():
     from rsed.build.extract import dataset_parts
     from rsed.build.freeze import system_of
+    from rsed.build.recipe import HeadRecipe
     from rsed.build.sites import SITES, RecordedSite
+    from rsed.build.training_sets import HazardMixtures
     from rsed.detector.sources import HeadOutput
     base = RECIPES.get("strix_3.2")
     ward = RecordedSite("ward", "a recorded hospital ward", "ward_first24h", "ward_test_stream", "ward_test_mix",
                         result_key="ward", background_key="ward_test", review_tag="ward", review_title="ward")
-    r = _toy_recipe(hazards=base.hazards + (HazardSpec("gunshot", HeadOutput("main", "gunshot"), KofN(1, 1)),),
+    r = _toy_recipe(heads=base.heads + (HeadRecipe("gunshot", ("gunshot",), HazardMixtures(), (0.01,)),),
+                    hazards=base.hazards + (HazardSpec("gunshot", HeadOutput("gunshot", "gunshot"), KofN(1, 1)),),
                     sites=SITES + (ward,))
-    assert r.keys[-1] == "gunshot" and r.rule("gunshot") == KofN(1, 1)
+    assert r.keys[-1] == "gunshot" and r.rule("gunshot") == KofN(1, 1) and r.head("gunshot").file == "head_gunshot.npz"
     assert system_of(r).keys == r.keys
     assert {"ward_first24h", "ward_test_stream", "ward_test_mix"} <= set(dataset_parts(r))
     assert [s.name for s in r.sites] == ["home", "hospital", "ward"]
@@ -154,6 +157,10 @@ def test_recipe_validation():
         _toy_recipe(relabelling=(RelabelProtocol("gunshot", "scream", "smallest", lag_s=2.0),))
     with pytest.raises(ValueError, match="twice"):
         _toy_recipe(hazards=base.hazards + base.hazards[:1])
+    with pytest.raises(ValueError, match="does not train"):
+        _toy_recipe(heads=base.heads[:2])  # adult crying reads a head that is gone
+    with pytest.raises(ValueError, match="later / unknown head"):
+        _toy_recipe(heads=base.heads[1:])  # baby crying trains on the main head's set
     cry = replace(base.hazard("adult_cry"), source=ContextHeadOutput("adult_cry", 3, True))
     with pytest.raises(ValueError, match="context windows"):
         _toy_recipe(hazards=tuple(cry if h.key == "adult_cry" else h for h in base.hazards))

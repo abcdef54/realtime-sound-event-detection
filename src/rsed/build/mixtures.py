@@ -79,7 +79,7 @@ def part_rows(part: str, cochl_root: str = COCHL_ROOT) -> list[MixRow]:
     if part == "sins_test":
         events = select_events(hazards=(by_key()["adult_cry"],))[0]
         bgs = sins_backgrounds(SINS_ROOT, "test", 6)
-        with np.load(data.CACHE / f"hazards_mn04_{data.SINS_PARTS['home_mix']}.npz") as z:
+        with np.load(data.window_table(data.SINS_PARTS["home_mix"])) as z:
             used = {r["bg_key"] for r in json.loads(str(z["rows_json"]))}
         if not used <= {b.key for b in bgs}:
             raise ValueError("the SINS test backgrounds differ from those of the SINS hazard mixtures")
