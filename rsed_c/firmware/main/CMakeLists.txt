@@ -1,17 +1,14 @@
-# Three apps share this component; pick one with  idf.py -D RSED_APP=serve ...  (default: bench).
-#   bench   times every staged model and checks it against its golden output (step 1)
-#   serve   receives audio over USB, runs the C mel front end and the staged models, returns the results (step 2)
+# Two apps share this component; pick one with  idf.py -D RSED_APP=detect ...  (default: bench).
+#   bench   times every staged model and checks it against its golden output
 #   detect  the complete detector on a continuous audio stream; the detector configuration is
 #           rsed_c/core/models/<RSED_DETECTOR>.h (rsed build c-header), the staged model must be its feature model
 # Models and golden files are staged into ../models by rsed_c/host/stage_models.py.
-set(RSED_APP "bench" CACHE STRING "Firmware app: bench, serve or detect")
+set(RSED_APP "bench" CACHE STRING "Firmware app: bench or detect")
 set(RSED_DETECTOR "strix_3_2" CACHE STRING "Detector configuration for the detect app (rsed_c/core/models/<name>.h)")
 file(GLOB RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/*.tflite"
                            "${CMAKE_CURRENT_LIST_DIR}/../models/*.bin")
 set(RSED_CORE "${CMAKE_CURRENT_LIST_DIR}/../../core")
-if(RSED_APP STREQUAL "serve")
-    set(RSED_SRCS "serve.cc" "${RSED_CORE}/rsed_mel.c")
-elseif(RSED_APP STREQUAL "detect")
+if(RSED_APP STREQUAL "detect")
     set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c")
 else()
     set(RSED_SRCS "bench.cc")

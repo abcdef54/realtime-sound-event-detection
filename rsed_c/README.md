@@ -9,10 +9,10 @@ rsed_c/
 │               the Python front end); rsed_detector.c, the C port of rsed.detector (heads with context, calibrated
 │               OR, k-of-n, fallback, onsets, relabelling, every site); models/<bundle>.h, generated from a bundle
 │               (rsed build c-header)
-├── firmware/   ESP-IDF project, three apps (idf.py -D RSED_APP=bench|serve|detect):
+├── firmware/   ESP-IDF project, two apps (idf.py -D RSED_APP=bench|detect):
 │   │             bench   times staged models, checks them against golden outputs
-│   │             serve   audio over USB -> C mel -> models -> results back
-│   │             detect  the complete detector of a bundle (default strix_3_2), every site on every window
+│   │             detect  the complete detector of a bundle (default strix_3_2), every site on every window; its
+│   │                     MEL and MODEL commands return the board's int8 mel input and the feature model's output
 │   ├── models/     staged .tflite + golden files (gitignored, made by host/stage_models.py)
 │   └── variants/   extra sdkconfig defaults (e.g. a 32 KB data cache)
 ├── host/       PC-side tools
@@ -53,8 +53,6 @@ python rsed_c/host/collect_bench.py --label mylabel --out research/benchmark_res
 ```
 
 Results: [research/benchmark_results/esp32s3_latency](../research/benchmark_results/esp32s3_latency/README.md).
-The serve app is built in its own build folder:
-`idf.py -B build_serve -D SDKCONFIG=build_serve/sdkconfig -D RSED_APP=serve build`.
 
 ## Mel front end check
 
