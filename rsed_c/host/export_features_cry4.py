@@ -1,13 +1,14 @@
-"""Export the Strix int8 feature model with 4 extra AudioSet outputs for the crying / distress heads.
+"""Export the Strix (or Tyto) int8 feature model with 4 extra AudioSet outputs for the crying / distress heads.
 
-    PYTHONPATH=src:<dir with pyloudnorm> .venv-export/bin/python rsed_c/host/export_features_cry4.py
+    PYTHONPATH=src:<dir with pyloudnorm> .venv-export/bin/python rsed_c/host/export_features_cry4.py [strix|tyto]
 
 Same model, calibration set and converter settings as export_features.py (Generation 2), plus one 1-element output
 tensor per class, each with its own int8 scale: as22 Crying, sobbing; as24 Whimper; as25 Wail, moan; as38 Groan
 (rows of the AudioSet head fc2 on the same hidden layer as `direct`). The existing outputs (b5, b11, b13, b15,
 direct) must stay byte-identical to exports/features/strix_w2s_int8.tflite: checked here on the calibration check
 windows; the full pipeline check is scripts/gen3_features.py check. The original files are not touched.
-Writes exports/features/strix_w2s_int8_cry4.tflite (+ float32) and rsed_c/deployed/strix_cry4_features.json.
+Writes exports/features/<name>_w2s_int8_cry4.tflite (+ float32) and rsed_c/deployed/<name>_cry4_features.json
+(name = strix, the default, or tyto: Tyto 3.2, 2026-12-03, same output range for the extra outputs).
 """
 from __future__ import annotations
 
@@ -75,6 +76,7 @@ class TFFeaturesCry4(X.TFFeatures):
 
 
 def main() -> None:
+    name = sys.argv[1] if len(sys.argv) > 1 else "strix"
     out_dir, meta_dir = ROOT / "exports/features", ROOT / "rsed_c/deployed"
     torch.set_num_threads(4)
     neutral, info = neutral_calibration_audio(400, 2.0, "/mnt/e/datasets/cochlscene", ROOT / "data/fsd50k",
@@ -85,11 +87,11 @@ def main() -> None:
     with torch.inference_mode():
         cal = np.concatenate([fe(torch.from_numpy(wav[i:i + 64])).numpy() for i in range(0, len(wav), 64)])
     check = cal[np.random.default_rng(1).choice(len(cal), 96, replace=False)]
-    model, method = DEPLOYED["strix"]
+    model, method = DEPLOYED[name]
     head = deployed_head(model, method)
     i8 = patch_extra_ranges(convert(TFFeaturesCry4(head), 128, check.shape[-1], cal, mode="int8"))
     f32 = convert(TFFeaturesCry4(head), 128, check.shape[-1], mode="float32")
-    old = (out_dir / "strix_w2s_int8.tflite").read_bytes()
+    old = (out_dir / f"{name}_w2s_int8.tflite").read_bytes()
     # existing outputs identical (raw int8) on the check windows
     ro, rn = tf.lite.Interpreter(model_content=old), tf.lite.Interpreter(model_content=i8)
     so, sn = ro.get_signature_runner(), rn.get_signature_runner()
@@ -117,17 +119,17 @@ def main() -> None:
               f"range {v['range'][0]:.2f}..{v['range'][1]:.2f}")
     if not (same and same_q):
         sys.exit("existing outputs changed: not writing the new model")
-    (out_dir / "strix_w2s_int8_cry4.tflite").write_bytes(i8)
-    (out_dir / "strix_w2s_float32_cry4.tflite").write_bytes(f32)
-    base = json.loads((meta_dir / "strix_features.json").read_text())
-    meta = {**base, "name": "strix_cry4", "extra_audioset_classes": EXTRA,
+    (out_dir / f"{name}_w2s_int8_cry4.tflite").write_bytes(i8)
+    (out_dir / f"{name}_w2s_float32_cry4.tflite").write_bytes(f32)
+    base = json.loads((meta_dir / f"{name}_features.json").read_text())
+    meta = {**base, "name": f"{name}_cry4", "extra_audioset_classes": EXTRA,
             "extra_outputs": [f"as{c}" for c in EXTRA], "int8": iod, "float32": io_details(f32),
             "int8_bytes": len(i8), "float32_bytes": len(f32),
             "checks": {**base["checks"], "existing_outputs_byte_identical_on_check_windows": bool(same),
                        "existing_outputs_same_quantisation": bool(same_q), "extra": n_extra},
-            "extra_range": list(EXTRA_RANGE), "derived_from": "exports/features/strix_w2s_int8.tflite (Generation 2), same calibration and converter"}
-    (meta_dir / "strix_cry4_features.json").write_text(json.dumps(meta, indent=2) + "\n")
-    print(f"wrote exports/features/strix_w2s_int8_cry4.tflite ({len(i8) / 1024:.0f} KB, old {len(old) / 1024:.0f} KB); "
+            "extra_range": list(EXTRA_RANGE), "derived_from": f"exports/features/{name}_w2s_int8.tflite (Generation 2), same calibration and converter"}
+    (meta_dir / f"{name}_cry4_features.json").write_text(json.dumps(meta, indent=2) + "\n")
+    print(f"wrote exports/features/{name}_w2s_int8_cry4.tflite ({len(i8) / 1024:.0f} KB, old {len(old) / 1024:.0f} KB); "
           f"outputs {iod['output_order']}")
 
 

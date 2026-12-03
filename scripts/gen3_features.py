@@ -14,6 +14,9 @@ Parts (every window; CochlScene Test / Val only hospital-like scenes):
 
     PYTHONPATH=src:<pyloudnorm> .venv-export/bin/python scripts/gen3_features.py check     # bit-exact vs Generation 2
     PYTHONPATH=src:<pyloudnorm> .venv-export/bin/python scripts/gen3_features.py extract [--workers 12]
+
+Tyto (MN02, Tyto 3.2, 2026-12-03): GEN3_NAME=tyto uses exports/features/tyto_w2s_int8_cry4.tflite and writes
+results/gen3_tyto/ with the features under the key `tyto` (W, 114); everything else is the same.
 """
 from __future__ import annotations
 
@@ -27,9 +30,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-OUT = ROOT / "results/gen3"
-MODEL = ROOT / "exports/features/strix_w2s_int8_cry4.tflite"
-META = ROOT / "rsed_c/deployed/strix_cry4_features.json"
+import os  # noqa: E402
+NAME = os.environ.get("GEN3_NAME", "strix")  # strix (MN04) or tyto (MN02)
+OUT = ROOT / ("results/gen3" if NAME == "strix" else f"results/gen3_{NAME}")
+MODEL = ROOT / f"exports/features/{NAME}_w2s_int8_cry4.tflite"
+META = ROOT / f"rsed_c/deployed/{NAME}_cry4_features.json"
+WIDTH = {"strix": 211, "tyto": 114}[NAME]
 SR, WIN, HOP = 32000, 64000, 32000
 HOSPITAL = ("Cafe", "CrowdedIndoor", "Elevator", "Restaurant")
 MANIFEST_PARTS = {  # part -> scenes kept (None = all)
@@ -150,7 +156,7 @@ def run(part: str, workers: int, limit: int | None = None):
     if limit:
         tasks = tasks[:limit]
     n = sum(len(t[2]) for t in tasks)
-    strix, cry4 = np.zeros((n, 211), np.int8), np.zeros((n, 4), np.int8)
+    strix, cry4 = np.zeros((n, WIDTH), np.int8), np.zeros((n, 4), np.int8)
     pos, t0, done = 0, time.time(), 0
     # ProcessPoolExecutor, not Pool: a worker that dies (e.g. its memory guard) raises BrokenProcessPool here
     # instead of leaving the parent waiting forever
@@ -179,7 +185,7 @@ def check(workers: int) -> None:
     for part, ref, limit in cases:
         strix, cry4, windows, _, sec = run(part, workers, limit)
         with np.load(ref) as z:
-            old = z["strix"]
+            old = z[NAME]
             if "windows" in z.files:  # Generation 2 files store the window indices they cover
                 lut = {int(w): i for i, w in enumerate(z["windows"])}
                 old = old[[lut[int(w)] for w in windows]]
@@ -197,6 +203,8 @@ def check(workers: int) -> None:
 def extract(workers: int) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     parts = list(MANIFEST_PARTS) + CRY_PARTS + [f"real_life/{p.parent.name}" for p in sorted((ROOT / "results/real_life").glob("*/pcm.npy"))]
+    if NAME != "strix":  # CochlScene Test is never used (Tyto 3.2 skips it)
+        parts = [p for p in parts if not p.startswith("cochl_full_test") and p != "cochl_test"]
     t_all = time.time()
     for part in parts:
         path = OUT / f"feat_{part.replace('/', '__')}.npz"
@@ -205,7 +213,7 @@ def extract(workers: int) -> None:
             continue
         strix, cry4, windows, sha, sec = run(part, workers)
         tmp = path.with_suffix(".tmp.npz")
-        np.savez(tmp, strix=strix, cry4=cry4, windows=windows, manifest_sha256=sha)
+        np.savez(tmp, **{NAME: strix}, cry4=cry4, windows=windows, manifest_sha256=sha)
         tmp.replace(path)
         print(f"{part}: {len(windows)} windows in {sec / 60:.1f} min (total {(time.time() - t_all) / 60:.0f} min)", flush=True)
     meta = json.loads(META.read_text())

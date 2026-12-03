@@ -29,10 +29,11 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNS = ROOT / "results/real_life"
+import os  # noqa: E402
+RUNS = Path(os.environ.get("RSED_REAL_RUNS", ROOT / "results/real_life"))  # Tyto 3.2: results/real_life_tyto32
 LABELS = ROOT / "research/real_life_labels"
-MODEL_FILE = ROOT / "src/rsed/metadata/hazard_models/strix32_int8_site24h.json"  # Strix 3.2 (strix31_… for Strix 3.1)
-OUT = ROOT / "research/benchmark_results/real_life_review"
+MODEL_FILE = Path(os.environ.get("RSED_REAL_MODEL", ROOT / "src/rsed/metadata/hazard_models/strix32_int8_site24h.json"))
+OUT = Path(os.environ.get("RSED_REAL_OUT", ROOT / "research/benchmark_results/real_life_review"))
 MAX_DELAY_S = 5.0
 DELAYS = (5.0, 10.0)
 LAG_S = 2.0

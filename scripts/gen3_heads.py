@@ -102,7 +102,8 @@ TAGS = json.loads(META.read_text())["direct_audioset_classes"]
 def load(part: str) -> Part:
     from rsed.hazard_mix import HazardWindows, MixRow
     with np.load(FEAT / f"feat_{part.replace('/', '__')}.npz") as z:
-        s, c, windows, sha = z["strix"], z["cry4"], z["windows"], str(z["manifest_sha256"])
+        s = z["strix"] if "strix" in z.files else z["tyto"]  # results/gen3 (Strix) or results/gen3_tyto (Tyto 3.2)
+        c, windows, sha = z["cry4"], z["windows"], str(z["manifest_sha256"])
     if part.startswith("real_life/"):
         n = len(s)
         hw = HazardWindows(np.zeros((n, 1), np.float32), np.zeros(n, np.int64), (np.arange(n) * 1.0).astype(np.float32), np.array([np.nan]),
