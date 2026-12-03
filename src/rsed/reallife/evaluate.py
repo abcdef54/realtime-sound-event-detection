@@ -149,67 +149,18 @@ def precision(c: dict) -> str:
     return pct(c.get("ok", 0), c.get("ok", 0) + c.get("bad", 0))
 
 
-def report(res: dict) -> str:
-    h, o = res["env"]["hospital"], res["env"]["home"]
-    lines = [
-        f"# Real-life review: event-level results ({res['model']})", "",
-        f"Produced by `rsed real-life eval`. Data: {res['recordings']} YouTube recordings "
-        f"({res['minutes']} min, {res['windows']} windows of 2 s, hop 1 s), labelled and judged by the user in "
-        "the review app (`rsed review real-life`). Recordings the user removed are not included, nor the "
-        f"{len(res['unlabelled_recordings'])} prepared but not yet labelled. Labels: `research/real_life_labels/`.", "",
-        "Rules (user decisions, 2026-12-01):",
-        "- A labelled hazard event counts as detected within D s (D = 5 s and 10 s) if a 2 s window that overlaps the "
-        "event (or the 2 s after it) fires within D s of the label start. Delay = end of the first firing window minus "
-        "the label start.",
-        "- **Class-aware recall@D**: the firing window is decided as the labelled hazard. Two pairs are not yet separable "
-        "with the training data (alarm / siren, scream / adult crying): a window of the other class of the pair also "
-        f"counts if the labelled class scores >= {res['swap_pairs_both_high']} in that window (both high together).",
-        "- **Class-agnostic recall@D**: the firing window is decided as any hazard, i.e. an alert was raised.",
-        "- Precision = the user's verdicts on the alerts: ok / (ok + bad). Unsure and unjudged alerts are left out. "
-        "Each verdict is stored under its alert onset. If a model change moved the onset by 1-2 s, the verdict is "
-        "matched to the alert within 3 s with a common hazard.",
-        "- Window-level metrics are not reported. The application needs one timely alert per event, not an alert in "
-        "every 2 s window.", "",
-        "## Event recall", "",
-        "| Hazard | Events | Hospital: class-aware @5s | @10s | class-agnostic @5s | @10s | median delay | "
-        "Home: class-aware @5s | @10s | class-agnostic @5s | @10s | median delay |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    rows = [("**all**", h["event_recall"]["all"], o["event_recall"]["all"])] + [
-        (k, v, o["event_recall"]["per_hazard"][k]) for k, v in h["event_recall"]["per_hazard"].items()]
-
-    def cells(x):
-        md = "-" if x["median_delay_s"] is None else f"{x['median_delay_s']:.1f} s"
-        return " | ".join(pct(x[f"class_{c}_at_{d}s"], x["events"]) for c in ("aware", "agnostic") for d in (5, 10)) + f" | {md}"
-    for k, a, b in rows:
-        lines.append(f"| {k} | {a['events']} | {cells(a)} | {cells(b)} |")
-    lines += ["", "## Alert precision (user verdicts)", "",
-              "| Hazard | Hospital: ok / bad / unsure / unjudged | precision | Home: ok / bad / unsure / unjudged | precision |",
-              "|---|---|---|---|---|"]
-    hz = ["**all**"] + sorted(set(h["alert_verdicts"]["per_hazard"]) | set(o["alert_verdicts"]["per_hazard"]),
-                              key=lambda k: (-sum(h["alert_verdicts"]["per_hazard"].get(k, {}).values()), k))
-    counts = lambda c: " / ".join(str(c.get(v, 0)) for v in ("ok", "bad", "unsure", "unjudged"))  # noqa: E731
-    for k in hz:
-        a = h["alert_verdicts"]["all"] if k == "**all**" else h["alert_verdicts"]["per_hazard"].get(k, {})
-        b = o["alert_verdicts"]["all"] if k == "**all**" else o["alert_verdicts"]["per_hazard"].get(k, {})
-        lines.append(f"| {k} | {counts(a)} | {precision(a)} | {counts(b)} | {precision(b)} |")
-    lines += ["", "An alert can carry several hazards, so the per-hazard rows add up to more than the totals.", "",
-              "## How to read these numbers", "",
-              "- The recordings are film, TV and game clips chosen because they contain hazards, with background "
-              "music and acted voices. Precision here says how often an alert on this kind of audio is right. It is "
-              "not a false-alarm rate on ordinary background."]
-    fa = res.get("background_false_alarms_per_hour")
-    if fa:
-        lines[-1] += (f" For that, use the dataset numbers of the frozen model: {fa['hospital']:.2f} false alarms per "
-                      f"hour on CochlScene Val hospital-like (hospital thresholds), {fa['home']:.2f} per hour on SINS "
-                      "test (home thresholds).")
-    lines += [f"- There are few events per hazard (1 to {max(x['events'] for x in h['event_recall']['per_hazard'].values())}), "
-              "so per-hazard percentages move a lot with one event.",
-              "- Some clips (the VTV ones) were also used while developing the model, so they are not a clean test set.",
-              ""]
+def summary(res: dict) -> str:
+    """A few lines for the terminal: event recall (class-aware / any hazard, 5 s and 10 s) and the share of the
+    alerts the user judged that were right."""
+    lines = [f"{res['model']}: {res['recordings']} recordings, {res['minutes']} min"]
+    for env in ENVS:
+        e, v = res["env"][env]["event_recall"]["all"], res["env"][env]["alert_verdicts"]["all"]
+        rec = ", ".join(f"{c} @{d}s {pct(e[f'class_{c}_at_{d}s'], e['events'])}" for c in ("aware", "agnostic") for d in (5, 10))
+        lines.append(f"  {env} thresholds: recall {rec}; alerts the user judged ok {precision(v)} "
+                     "(precision with inferred verdicts: rsed real-life verdicts)")
     return "\n".join(lines)
 
 
 def write(res: dict, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
-    (out_dir / "README.md").write_text(report(res))

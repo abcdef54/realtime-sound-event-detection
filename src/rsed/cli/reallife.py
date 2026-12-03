@@ -92,13 +92,13 @@ class RealLifeEval(Command):
     def run(self, args):
         from ..detector import bundle_path
         from ..reallife.board import board_model
-        from ..reallife.evaluate import OUT, evaluate, report, write
+        from ..reallife.evaluate import OUT, evaluate, summary, write
         ev = bundle_path(args.model) / "evaluation.json"
         fa = json.loads(ev.read_text())["false_alarms_per_hour"] if ev.exists() else None
         name = board_model(args.model) if args.source == "board" else args.model
         res = evaluate(_store(args), name, fa)
         write(res, args.out or OUT / name)
-        print(report(res))
+        print(summary(res))
 
 
 @command

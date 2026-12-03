@@ -1,6 +1,6 @@
 # Tyto 3.2
 
-Produced by `rsed build freeze --recipe tyto_3.2` (2026-12-03). The Strix 3.2 recipe on the MN02 backbone. Bundle: `src/rsed/metadata/detectors/tyto_3.2/`. Relabelling: dog_bark -> adult_cry at 0.95 (not applied, no threshold passes: scream_to_baby_cry). Decisions are counted after relabelling. CochlScene Test is not used.
+Numbers from `results.json` in this folder, written by `rsed build freeze --recipe tyto_3.2` (2026-12-03). The Strix 3.2 recipe on the MN02 backbone. Bundle: `src/rsed/metadata/detectors/tyto_3.2/`. Relabelling: dog_bark -> adult_cry at 0.95 (not applied, no threshold passes: scream_to_baby_cry). Decisions are counted after relabelling. CochlScene Test is not used.
 
 | | Quiet hospital (SINS test) | Crowded hospital (CochlScene held-out / Val) |
 |---|---|---|

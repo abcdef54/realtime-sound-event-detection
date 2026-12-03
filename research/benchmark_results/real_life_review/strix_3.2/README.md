@@ -1,6 +1,6 @@
 # Real-life review: event-level results (Strix 3.2)
 
-Produced by `rsed real-life eval`. Data: 98 YouTube recordings (99.8 min, 5909 windows of 2 s, hop 1 s), labelled and judged by the user in the review app (`rsed review real-life`). Recordings the user removed are not included, nor the 0 prepared but not yet labelled. Labels: `research/real_life_labels/`.
+Numbers from `results.json` in this folder, written by `rsed real-life eval`. Data: 98 YouTube recordings (99.8 min, 5909 windows of 2 s, hop 1 s), labelled and judged by the user in the review app (`rsed review real-life`). Recordings the user removed are not included, nor the 0 prepared but not yet labelled. Labels: `research/real_life_labels/`.
 
 Rules (user decisions, 2026-12-01):
 - A labelled hazard event counts as detected within D s (D = 5 s and 10 s) if a 2 s window that overlaps the event (or the 2 s after it) fires within D s of the label start. Delay = end of the first firing window minus the label start.

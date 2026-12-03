@@ -1,6 +1,6 @@
 # Strix 3.2
 
-Produced by `rsed build freeze --recipe strix_3.2` (2026-12-03). MN04 int8 features; 7-output linear head (adult crying mixtures as negatives), baby cry head, adult crying head on [features, 4 crying-like AudioSet outputs] with 2-window context; explosion and fireworks merged by a calibrated OR. Bundle: `src/rsed/metadata/detectors/strix_3.2/`. Relabelling: dog_bark -> adult_cry at 0.9, scream -> baby_cry at 0.99. Decisions are counted after relabelling. CochlScene Test is not used.
+Numbers from `results.json` in this folder, written by `rsed build freeze --recipe strix_3.2` (2026-12-03). MN04 int8 features; 7-output linear head (adult crying mixtures as negatives), baby cry head, adult crying head on [features, 4 crying-like AudioSet outputs] with 2-window context; explosion and fireworks merged by a calibrated OR. Bundle: `src/rsed/metadata/detectors/strix_3.2/`. Relabelling: dog_bark -> adult_cry at 0.9, scream -> baby_cry at 0.99. Decisions are counted after relabelling. CochlScene Test is not used.
 
 | | Quiet hospital (SINS test) | Crowded hospital (CochlScene held-out / Val) |
 |---|---|---|
