@@ -21,8 +21,12 @@ idf_component_register(SRCS ${RSED_SRCS}
                        REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag mbedtls
                                 espressif__esp-tflite-micro espressif__esp-nn espressif__esp-dsp
                        EMBED_FILES ${RSED_MODEL_FILES})
-# The C mel front end uses esp-dsp's optimised FFT on the board (portable FFT elsewhere).
-target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_MEL_ESP_DSP=1)
+# FFT of the C mel front end: esp-dsp (optimised) or portable (the same code as on the PC, whose mel matches the
+# PyTorch front end); -D RSED_MEL_FFT=portable|esp_dsp
+set(RSED_MEL_FFT "esp_dsp" CACHE STRING "FFT of the C mel front end: esp_dsp or portable")
+if(RSED_MEL_FFT STREQUAL "esp_dsp")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_MEL_ESP_DSP=1)
+endif()
 if(RSED_APP STREQUAL "detect")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE "RSED_DETECTOR_HEADER=\"models/${RSED_DETECTOR}.h\""
                                                         RSED_DETECTOR_CFG=rsed_cfg_${RSED_DETECTOR})

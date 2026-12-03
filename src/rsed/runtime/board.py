@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-CMD_INFO, CMD_RESET, CMD_AUDIO = 1, 4, 5
+CMD_INFO, CMD_RESET, CMD_AUDIO, CMD_MEL, CMD_MODEL = 1, 4, 5, 6, 7
 
 
 @dataclass
@@ -95,6 +95,20 @@ class DetectBoard:
         feats = np.frombuffer(self._read(self._u32()), np.int8).copy()
         return BoardWindow(mel_us, invoke_us, detector_us, np.array(onset), np.array(fired, bool),
                            np.array(primary, bool), np.stack(score), feats)
+
+    def mel_input(self, window: np.ndarray) -> np.ndarray:
+        """The board's int8 model input (quantised C mel) of one 2 s window of int16 audio."""
+        w = np.asarray(window, "<i2")
+        self._request(CMD_MEL, len(w), w.tobytes())
+        self._expect(b"RSIN")
+        return np.frombuffer(self._read(self._u32()), np.int8).copy()
+
+    def model(self, x: np.ndarray) -> np.ndarray:
+        """The feature model alone on an int8 input; raw int8 features (main then extra)."""
+        x = np.ascontiguousarray(x, np.int8).ravel()
+        self._request(CMD_MODEL, len(x), x.tobytes())
+        self._expect(b"RSMO")
+        return np.frombuffer(self._read(self._u32()), np.int8).copy()
 
     def stream(self, pcm: np.ndarray, hop: int = 32000) -> list[BoardWindow]:
         """A whole recording as one stream: reset, then 1 s chunks (the last one may be shorter)."""

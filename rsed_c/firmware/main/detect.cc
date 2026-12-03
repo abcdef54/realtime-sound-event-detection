@@ -14,6 +14,10 @@
 //     cmd 1 INFO   reply "RSIF" len text            (detector, bundle and model sha256, hazards, sites, arena)
 //     cmd 4 RESET  reply "RSOK"                     (new clip: clears the audio buffer and the detector state)
 //     cmd 5 AUDIO  reply "RSDT" n_windows [window]  (n_windows = 0 or 1)
+//     cmd 6 MEL    request carries one window of int16 audio; reply "RSIN" n [n x int8 model input]
+//                  (the C mel of the window, quantised; the stream's mel is then recomputed in full)
+//     cmd 7 MODEL  request carries n_samples = n int8 model inputs; reply "RSMO" n_features [int8 raw features]
+//                  (the feature model alone on a given input, for parity checks)
 //   window: mel_us invoke_us detector_us n_sites
 //           [n_sites x (onset fired_bits primary_bits n_hazards x float score)]
 //           n_features [n_features x int8 raw features: main outputs then extra outputs]
@@ -48,7 +52,7 @@ struct ModelEntry {
 
 #include "model_table.inc"
 
-static constexpr uint32_t kCmdInfo = 1, kCmdReset = 4, kCmdAudio = 5;
+static constexpr uint32_t kCmdInfo = 1, kCmdReset = 4, kCmdAudio = 5, kCmdMel = 6, kCmdModel = 7;
 static constexpr int kWin = 2 * RSED_SAMPLE_RATE;  // 64000 samples
 static constexpr int kHop = RSED_SAMPLE_RATE;      // 32000 samples
 static constexpr int kFrames = 200;                // rsed_mel_frames(kWin)
@@ -140,18 +144,23 @@ static void window_mel(bool reuse)
     }
 }
 
-static void run_window(bool reuse)
+static void quantise_mel(int8_t* out)
 {
-    int64_t t0 = esp_timer_get_time();
-    window_mel(reuse);
-    int64_t t1 = esp_timer_get_time();
     TfLiteTensor* in = g_it->input(0);
     const float s = in->params.scale;
     const int zp = in->params.zero_point;
     for (int j = 0; j < RSED_N_MELS * kFrames; j++) {
         long q = lrintf(g_mel[j] / s) + zp;
-        in->data.int8[j] = (int8_t)(q < -128 ? -128 : q > 127 ? 127 : q);
+        out[j] = (int8_t)(q < -128 ? -128 : q > 127 ? 127 : q);
     }
+}
+
+static void run_window(bool reuse)
+{
+    int64_t t0 = esp_timer_get_time();
+    window_mel(reuse);
+    int64_t t1 = esp_timer_get_time();
+    quantise_mel(g_it->input(0)->data.int8);
     g_it->Invoke();
     int64_t t2 = esp_timer_get_time();
     const int8_t* outputs[RSED_MAX_SEGMENTS] = {0};
@@ -183,6 +192,55 @@ static void run_window(bool reuse)
     for (int sg = 0; sg < kCfg->n_segments; sg++) {
         write_exact(outputs[kCfg->segments[sg].tflm_output], kCfg->segments[sg].length);
     }
+}
+
+static void write_features(void)
+{
+    write_u32(kCfg->n_main + kCfg->n_extra);
+    for (int sg = 0; sg < kCfg->n_segments; sg++) {
+        write_exact(g_it->output(kCfg->segments[sg].tflm_output)->data.int8, kCfg->segments[sg].length);
+    }
+}
+
+static void on_mel(uint32_t n)
+{
+    static int16_t* win = (int16_t*)heap_caps_malloc(kWin * sizeof(int16_t), MALLOC_CAP_SPIRAM);  // first use
+    if (n != (uint32_t)kWin || !win) {
+        static int16_t sink[512];
+        for (uint32_t i = 0; i < n; i += 512) {
+            read_exact(sink, (n - i > 512 ? 512 : n - i) * sizeof(int16_t));
+        }
+        write_exact("RSIN", 4);
+        write_u32(0);
+        return;
+    }
+    read_exact(win, kWin * sizeof(int16_t));
+    rsed_mel_compute(win, kWin, g_mel);
+    g_mel_valid = false;
+    TfLiteTensor* in = g_it->input(0);
+    quantise_mel(in->data.int8);
+    write_exact("RSIN", 4);
+    write_u32((uint32_t)in->bytes);
+    write_exact(in->data.int8, in->bytes);
+}
+
+static void on_model(uint32_t n)
+{
+    TfLiteTensor* in = g_it->input(0);
+    if (n != in->bytes) {  // protocol error: drain
+        static int8_t sink[1024];
+        for (uint32_t i = 0; i < n; i += sizeof sink) {
+            read_exact(sink, n - i > sizeof sink ? sizeof sink : n - i);
+        }
+        write_exact("RSMO", 4);
+        write_u32(0);
+        return;
+    }
+    read_exact(in->data.int8, n);
+    g_it->Invoke();
+    g_mel_valid = false;  // the input no longer belongs to the stream
+    write_exact("RSMO", 4);
+    write_features();
 }
 
 static void on_audio(uint32_t n)
@@ -287,6 +345,10 @@ extern "C" void app_main(void)
             write_exact("RSOK", 4);
         } else if (cmd == kCmdAudio) {
             on_audio(n);
+        } else if (cmd == kCmdMel) {
+            on_mel(n);
+        } else if (cmd == kCmdModel) {
+            on_model(n);
         }
     }
 }
