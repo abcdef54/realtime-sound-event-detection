@@ -259,6 +259,10 @@ def candidates() -> list[dict]:
     return out
 
 
+MAIN_COUNT = {"adult_cry": 3, "scream": 3}
+FORCED = [("Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV", "adult_cry", 333, 363)]  # 5:33-6:03
+
+
 def pick_examples() -> list[dict]:
     """The fixed selection rule (hospital thresholds, the ones of the target environment):
     representative, one per class (from different recordings where possible): a class-aware detection within 5 s; the user judged an alert in the excerpt
@@ -273,16 +277,27 @@ def pick_examples() -> list[dict]:
         return (c["delay"]["aware"] is not None and c["delay"]["aware"] <= 5 and "ok" in c["verdicts"]
                 and "bad" not in c["verdicts"] and not c["others_fired"] and not c["same_before"] and 2 <= c["dur"] <= 15)
 
-    order = ["explosion", "glass_break", "scream", "adult_cry", "alarm", "siren", "baby_cry", "dog_bark"]
+    # the user's choices (2026-12-03): adult crying / moaning and scream first, three examples each, the first adult
+    # crying one chosen by the user; the other classes one example each
+    order = ["adult_cry", "scream", "explosion", "glass_break", "alarm", "siren", "baby_cry", "dog_bark"]
+    for slug, k, a, b in FORCED:
+        meta, m, lab = load(slug)
+        ev = next(c for c in cand if c["slug"] == slug and c["hazard"] == k and c["event"]["end"] > a and c["event"]["start"] < b)
+        picks.append({**ev, "a": float(a), "b": float(b), "group": "main", "kind": "hit"})
+        used.add(slug)
     for k in order:
-        pool = sorted((c for c in cand if c["hazard"] == k and good(c)),
-                      key=lambda c: (c["slug"] in used, len(c["other_labels"]), -c["margin"]))  # one class per recording if possible
-        if not pool:  # relax: allow other labelled sounds and other alert classes
-            pool = sorted((c for c in cand if c["hazard"] == k and c["delay"]["aware"] is not None and c["delay"]["aware"] <= 5
-                           and "bad" not in c["verdicts"]), key=lambda c: (len(c["others_fired"]), -c["margin"]))
-        best = pool[0]
-        picks.append({**best, "group": "main", "kind": "hit"})
-        used.add(best["slug"])
+        have = sum(p["hazard"] == k for p in picks)
+        for _ in range(MAIN_COUNT.get(k, 1) - have):
+            pool = sorted((c for c in cand if c["hazard"] == k and good(c) and c["slug"] not in used),
+                          key=lambda c: (len(c["other_labels"]), -c["margin"]))
+            if not pool:  # relax: allow other labelled sounds and other alert classes
+                pool = sorted((c for c in cand if c["hazard"] == k and c["slug"] not in used and c["delay"]["aware"] is not None
+                               and c["delay"]["aware"] <= 5 and "bad" not in c["verdicts"]), key=lambda c: (len(c["others_fired"]), -c["margin"]))
+            if not pool:
+                break
+            picks.append({**pool[0], "group": "main", "kind": "hit"})
+            used.add(pool[0]["slug"])
+    picks = [p for k in order for p in picks if p["hazard"] == k]  # grouped by class, in this order
     for k in order:
         pool = sorted((c for c in cand if c["hazard"] == k and good(c) and c["slug"] not in used),
                       key=lambda c: (len(c["other_labels"]), -c["margin"]))

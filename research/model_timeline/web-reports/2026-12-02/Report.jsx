@@ -81,10 +81,10 @@ function Listening() {
         <strong>Bộ ngưỡng:</strong>
         {Object.entries(SETS).map(([k, t]) => <button key={k} type="button" className={k === set ? "on" : ""} onClick={() => setSet(k)}>{t}</button>)}
       </div>
-      <h3>5.1. Mỗi loại một ví dụ tiêu biểu</h3>
+      <h3>5.1. Ví dụ tiêu biểu: người lớn đau đớn / khóc / rên và tiếng hét (ba ví dụ mỗi loại), các loại khác một ví dụ</h3>
       {main.map((ex, i) => <Example key={ex.id} ex={ex} n={i + 1} set={set} />)}
       <h3>5.2. Thêm một số ví dụ: phát hiện, bỏ sót và báo nhầm</h3>
-      <p className="wr-note">Mỗi loại thêm một ví dụ phát hiện và một ví dụ bỏ sót, sau đó là hai ví dụ báo nhầm.</p>
+      <p className="wr-note">Thêm các ví dụ phát hiện và bỏ sót của từng loại, sau đó là ví dụ báo nhầm.</p>
       {more.map((ex, i) => <Example key={ex.id} ex={ex} n={main.length + i + 1} set={set} />)}
     </div>
   );
@@ -151,12 +151,6 @@ export default function Report() {
   const events = ORDER.map(k => R.hospital.per_hazard[k].events);
   const q = ds.quiet, c = ds.crowded, FR = data.false_alarm_review;
   const nMain = exampleDoc.examples.filter(e => e.group === "main").length;
-  const rate = k => R.hospital.per_hazard[k].class_aware_at_5s / R.hospital.per_hazard[k].events;
-  const good = ORDER.filter(k => rate(k) >= 0.7);
-  const confusion = k => {
-    const x = rl.other_class_only_at_5s.hospital[k];
-    return x ? `(${x.events} sự kiện): ${Object.entries(x.fired).map(([h, v]) => `${NAMES[h].split(" / ")[0]} ${v}`).join(", ")}` : "(không có)";
-  };
   const prf = (m, env) => { const x = prec(m, env), r = RECALL[m][env].all; const rr = r.class_aware_at_5s / r.events; return { p: x.p, r: rr, f: f1(x.p, rr), x, all: r }; };
   const prRows = ["Strix 3.2", "Tyto 3.2"].flatMap(m => ["hospital", "home"].map(env => {
     const x = prec(m, env), r = RECALL[m][env].all;
@@ -329,14 +323,13 @@ export default function Report() {
             nên một phần được báo muộn hơn 5 giây và độ trễ tối đa cao hơn.</li>
         </ul>
 
-        <h3>4.4. Nhận xét theo từng loại (Strix 3.2, Hình 1)</h3>
+        <h3 id="tiep-theo">4.4. Các bước tiếp theo</h3>
         <ul className="wr-points">
-          <li><strong>{good.map(k => NAMES[k]).join(", ")}</strong> được phát hiện tốt ({pct(Math.min(...good.map(rate)), 0)}–{pct(Math.max(...good.map(rate)), 0)} đúng
-            loại trong 5 giây với ngưỡng đông người).</li>
-          <li><strong>Báo khác loại.</strong> Một số sự kiện có cảnh báo trong 5 giây nhưng sai loại; loại được báo thay:
-            {" "}{Object.entries(rl.other_class_only_at_5s.hospital).filter(([, v]) => v.events >= 5).sort((a, b) => b[1].events - a[1].events).map(([k]) => `${NAMES[k].split(" / ")[0]} ${confusion(k)}`).join("; ")}.</li>
-          <li><strong>Kính vỡ</strong> yếu nhất ({pct(rate("glass_break"), 0)}) và không tăng khi nới lên 10 giây: mô hình gần như không nhận ra phần lớn tiếng
-            kính vỡ thực tế. Dữ liệu huấn luyện kính vỡ hiện chỉ có 232 đoạn "Shatter" của FSD50K.</li>
+          <li><strong>Cải thiện kính vỡ</strong>, loại yếu nhất ({pct(R.hospital.per_hazard.glass_break.class_aware_at_5s / R.hospital.per_hazard.glass_break.events, 0)} với
+            ngưỡng đông người): thêm dữ liệu kính vỡ thật đa dạng hơn, và thêm các tiếng thủy tinh va chạm mà không vỡ (ly cụng nhau, dao nĩa chạm
+            đĩa) làm mẫu âm, vì đây là nguồn báo nhầm chính ở môi trường đông người.</li>
+          <li><strong>Thử backbone lớn hơn, MN05</strong>, để cải thiện toàn diện các loại, với điều kiện vẫn chạy kịp thời gian thực trên ESP32-S3
+            (hiện MN04 cần {num(lat("mn04"), 0)} ms cho mỗi 2 giây âm thanh).</li>
         </ul>
 
         <h3>4.5. Strix 3.2 hay Tyto 3.2</h3>
@@ -367,7 +360,8 @@ export default function Report() {
             loại; di chuột để xem điểm và ngưỡng; bấm vào hình để nghe từ thời điểm đó. Một cửa sổ có thể được báo nhờ luật tích lũy dù điểm
             chưa vượt đường ngưỡng.</li>
           <li>Có thể đổi bộ ngưỡng ở thanh phía trên. Âm lượng phát lại được chuẩn hóa cho dễ nghe; video không có tiếng, chạy theo âm thanh.</li>
-          <li>Mục 5.1: mỗi loại một ví dụ phát hiện rõ ràng ({nMain} ví dụ); mục 5.2: thêm các ví dụ phát hiện, bỏ sót và báo nhầm.</li>
+          <li>Mục 5.1: {nMain} ví dụ phát hiện rõ ràng, nhiều nhất cho người lớn đau đớn / khóc / rên và tiếng hét; mục 5.2: thêm các ví dụ
+            phát hiện, bỏ sót và báo nhầm.</li>
         </ul>
         <Listening />
       </Section>
