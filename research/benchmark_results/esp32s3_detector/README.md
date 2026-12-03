@@ -82,6 +82,22 @@ Event recall and alert precision of the board run: `../real_life_review/strix_3.
 - **The board features follow.** 2,094 of 5,909 windows (35%) are not bit-identical to the PC's, by up to 39 steps.
 - **This property belongs to the model, on the PC as well**, not to the board.
 
+**Effect on the results: small, accepted as a known issue (decision 2026-12-03, no fix planned).** Precision, recall and F1 on the 353 labelled events:
+
+| Thresholds | Run | Precision | Recall @5 s | F1 @5 s | Recall @10 s | F1 @10 s |
+|---|---|---:|---:|---:|---:|---:|
+| Home | PC | 72.6% | 75.1% | 73.8% | 80.5% | 76.3% |
+| | Board | 73.3% | 74.5% | 73.9% | 79.6% | 76.3% |
+| Hospital | PC | 76.0% | 58.4% | 66.0% | 63.2% | 69.0% |
+| | Board | 75.8% | 56.7% | 64.8% | 61.5% | 67.9% |
+
+- The alerts differ in both directions in similar numbers. With home thresholds, 415 of 438 board alerts are also PC alerts, 23 are board-only and 23 PC-only. With hospital thresholds the counts are 353, 19 and 23.
+- The events found by one run only are not a significant difference (exact McNemar test): home 5 vs 3 (p = 0.73), hospital 8 vs 2 (p = 0.11).
+- Most window-level differences do not change the event result, because the next windows still detect the event.
+- The PC features already carry int8 quantisation error. The board's features carry another error of the same kind, not error added on top, so the thresholds calibrated on PC features apply to the board.
+- Precision of the 42 board-only alerts uses verdicts inferred from the labels. These agree with the listener's verdicts on 95% of the alerts the listener reviewed.
+- Not measured on the board: false alarms per hour on long background audio (the 24 h calibration streams).
+
 ## 3. Timing on the board (per 1 s of audio, Strix 3.2)
 
 | Stage | Median | Max |
