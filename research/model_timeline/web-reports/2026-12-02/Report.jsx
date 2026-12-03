@@ -148,7 +148,6 @@ export default function Report() {
     if (section) document.getElementById(decodeURIComponent(section))?.scrollIntoView();
   }, []);
   const R = rl.recall, hAll = R.hospital.all, oAll = R.home.all;
-  const per = env => ORDER.map(k => R[env].per_hazard[k]);
   const events = ORDER.map(k => R.hospital.per_hazard[k].events);
   const q = ds.quiet, c = ds.crowded, FR = data.false_alarm_review;
   const nMain = exampleDoc.examples.filter(e => e.group === "main").length;
@@ -161,18 +160,18 @@ export default function Report() {
   const prf = (m, env) => { const x = prec(m, env), r = RECALL[m][env].all; const rr = r.class_aware_at_5s / r.events; return { p: x.p, r: rr, f: f1(x.p, rr), x, all: r }; };
   const prRows = ["Strix 3.2", "Tyto 3.2"].flatMap(m => ["hospital", "home"].map(env => {
     const x = prec(m, env), r = RECALL[m][env].all;
-    return [`${m} · ${ENV_NAME[env].toLowerCase()}`, `${x.ok}/${x.n}`, pct(x.p),
+    return [`${m} · ${ENV_NAME[env].toLowerCase()}`, pct(x.p),
       ...["class_aware_at_5s", "class_aware_at_10s", "class_aware_any"].map(k => pct(f1(x.p, r[k] / r.events)))];
   }));
   const realRows = ["Strix 3.2", "Tyto 3.2"].flatMap(m => ["hospital", "home"].map(env => {
     const r = RECALL[m][env].all;
-    return [`${m} · ${ENV_NAME[env].toLowerCase()}`, ...["class_aware_at_5s", "class_aware_at_10s", "class_aware_any", "class_agnostic_at_5s", "class_agnostic_any"].map(k => frac(r[k], r.events))];
+    return [`${m} · ${ENV_NAME[env].toLowerCase()}`, ...["class_aware_at_5s", "class_aware_at_10s", "class_aware_any", "class_agnostic_at_5s", "class_agnostic_any"].map(k => pct(r[k] / r.events))];
   }));
   const DL = data.delay_limits;
   const limitRows = cc => {
     const sec = v => `${num(v, 1)} s`;
-    const real = (r, key) => [`Thực tế · ${TH[key].toLowerCase()} (${r.events} sự kiện)`,
-      ...["at_5s", "at_10s", "any"].map(l => frac(r[`class_${cc}_${l}`], r.events)),
+    const real = (r, key) => [`Thực tế · ${TH[key].toLowerCase()}`,
+      ...["at_5s", "at_10s", "any"].map(l => pct(r[`class_${cc}_${l}`] / r.events)),
       sec(r[`class_${cc}_any_median_delay_s`]), sec(r[`class_${cc}_any_max_delay_s`])];
     const set = (name, x) => [name, ...["5s", "10s", "any"].map(l => pct(x[cc][l])), sec(x[cc].median_delay_s), sec(x[cc].max_delay_s)];
     return [set("Bộ dữ liệu CochlScene (đông người, Lớn, 8 loại)", DL.crowded), real(hAll, "hospital"),
@@ -289,7 +288,7 @@ export default function Report() {
 
         <h3>4.1. Precision và F1</h3>
         <p>Một cảnh báo là đúng khi nó trùng một âm thanh nguy hiểm thật của chính loại được báo.</p>
-        <Table head={["Mô hình · bộ ngưỡng", "Cảnh báo đúng / tổng", "Precision", "F1 @5s", "F1 @10s", "F1 @any"]} rows={prRows} highlight={r => r[0].startsWith("Strix")} />
+        <Table head={["Mô hình · bộ ngưỡng", "Precision", "F1 @5s", "F1 @10s", "F1 @any"]} rows={prRows} highlight={r => r[0].startsWith("Strix")} />
         <ul className="wr-points">
           <li>Các video được chọn vì có âm thanh nguy hiểm, nên phần lớn cảnh báo là đúng. Khi lắp đặt, âm thanh nguy hiểm hiếm hơn nhiều, nên
             precision sẽ thấp hơn; khi đó số báo nhầm mỗi giờ (mục 2) là con số cần xem.</li>
@@ -300,10 +299,10 @@ export default function Report() {
           khác ngưỡng. Âm nền đông người có nhiều âm giống âm nguy hiểm, nên ngưỡng hiệu chỉnh ở đó cao hơn (ví dụ trẻ khóc
           {` ${num(data.thresholds.hospital.baby_cry, 3)}`} so với {num(data.thresholds.home.baby_cry, 3)}); ngưỡng thấp hơn của bộ yên tĩnh bắt được
           nhiều sự kiện hơn, nhưng cũng báo nhầm nhiều hơn khi âm nền ồn:</p>
-        <Table text head={["Bộ ngưỡng", "Recall thực tế (class-aware @5s)", "Precision thực tế", "Cảnh báo sai trên dữ liệu thực tế", "Báo nhầm khi đặt ở nơi đông người"]}
+        <Table text head={["Bộ ngưỡng", "Recall thực tế (class-aware @5s)", "Precision thực tế", "Báo nhầm khi đặt ở nơi đông người"]}
           rows={["hospital", "home"].map(env => { const x = prf("Strix 3.2", env), tt = data.threshold_transfer;
             const ratio = tt[`${env}_thresholds`].cochlscene_val_hospital_like.per_hour / tt.hospital_thresholds.cochlscene_val_hospital_like.per_hour;
-            return [TH[env], pct(x.r), pct(x.p), `${x.x.n - x.x.ok}/${x.x.n}`, env === "hospital" ? "mức chuẩn (mục 2)" : `khoảng ${num(ratio, 0)} lần nhiều hơn`]; })}
+            return [TH[env], pct(x.r), pct(x.p), env === "hospital" ? "mức chuẩn (mục 2)" : `khoảng ${num(ratio, 0)} lần nhiều hơn`]; })}
           highlight={r => r[0] === TH.home} />
         <ul className="wr-points">
           <li>Nếu đặt thiết bị ở nơi đông người mà dùng ngưỡng yên tĩnh, số báo nhầm tăng khoảng
@@ -315,7 +314,7 @@ export default function Report() {
             chính nó.</li>
         </ul>
 
-        <h3>4.3. So với bộ dữ liệu theo cùng giới hạn thời gian (Strix 3.2)</h3>
+        <h3>4.3. So sánh với kết quả trên datasets</h3>
         <p>Recall trên bộ dữ liệu (mục 2) không có giới hạn 5 hay 10 giây. Để so cho công bằng, cả hai bên được tính với cùng ba giới hạn; bộ dữ liệu
           lấy mức Lớn, vì âm thanh trong video thường được ghi gần nguồn. Hai cột cuối là độ trễ của các sự kiện được phát hiện ở @any.</p>
         <p><strong>Bảng 1. Class-aware.</strong></p>
@@ -323,22 +322,14 @@ export default function Report() {
         <p><strong>Bảng 2. Class-agnostic.</strong></p>
         <Table text head={["Môi trường · dữ liệu", "@5s", "@10s", "@any", "Trễ trung vị", "Trễ tối đa"]} rows={limitRows("agnostic")} highlight={r => r[0].includes("thực tế")} />
         <ul className="wr-points">
-          <li>So cùng giới hạn thời gian, kết quả thực tế <strong>gần với bộ dữ liệu ở mức Lớn</strong>: với ngưỡng đông người (so với CochlScene) kém
-            {` ${num(100 * (DL.crowded.aware["5s"] - hAll.class_aware_at_5s / hAll.events), 0)}`} điểm ở @5s và gần như bằng nhau ở @any; với ngưỡng yên tĩnh (so với SINS) bằng
-            hoặc cao hơn từ @10s. Mô hình không bị sụp đổ khi chuyển từ dữ liệu trộn sang âm thanh thực tế.</li>
+          <li>So cùng giới hạn thời gian, kết quả thực tế <strong>gần với bộ dữ liệu ở mức Lớn</strong>: với ngưỡng đông người kém
+            {` ${num(100 * (DL.crowded.aware["5s"] - hAll.class_aware_at_5s / hAll.events), 0)}`} điểm ở @5s và gần như bằng nhau ở @any; với ngưỡng yên tĩnh bằng
+            hoặc cao hơn từ @10s. Mô hình không bị sụp đổ khi chuyển từ dữ liệu huấn luyện sang âm thanh thực tế.</li>
           <li>Độ trễ trung vị ở hai bên gần như nhau, khoảng 2 giây. Ngoài thực tế có những sự kiện dài 20–50 giây, âm nguy hiểm thường to dần,
             nên một phần được báo muộn hơn 5 giây và độ trễ tối đa cao hơn.</li>
         </ul>
 
-        <h3>4.4. Theo từng loại (Strix 3.2)</h3>
-        <Figure n={3} title="Recall theo từng loại · ngưỡng đông người"
-          caption="Thanh cam: class-aware @5s. Thanh xanh: class-agnostic @5s. Bảng số liệu có thêm @10s và ngưỡng yên tĩnh."
-          table={{ head: ["Loại", "Sự kiện", "Ngưỡng đông người · aware @5s", "@10s", "agnostic @5s", "@10s", "Ngưỡng yên tĩnh · aware @5s", "@10s", "agnostic @5s", "@10s"],
-            rows: ORDER.map(k => { const a = R.hospital.per_hazard[k], b = R.home.per_hazard[k];
-              return [NAMES[k], a.events, ...[a, b].flatMap(x => [x.class_aware_at_5s, x.class_aware_at_10s, x.class_agnostic_at_5s, x.class_agnostic_at_10s].map(v => pct(v / x.events, 0)))]; }) }}>
-          <HBars rows={ORDER.map((k, i) => ({ label: NAMES[k].split(" / ")[0], values: [per("hospital")[i].class_aware_at_5s / events[i], per("hospital")[i].class_agnostic_at_5s / events[i]] }))}
-            series={[{ name: "Class-aware @5s", color: C.s2 }, { name: "Class-agnostic @5s", color: C.s1 }]} max={1} format={x => pct(x, 0)} />
-        </Figure>
+        <h3>4.4. Nhận xét theo từng loại (Strix 3.2, Hình 1)</h3>
         <ul className="wr-points">
           <li><strong>{good.map(k => NAMES[k]).join(", ")}</strong> được phát hiện tốt ({pct(Math.min(...good.map(rate)), 0)}–{pct(Math.max(...good.map(rate)), 0)} đúng
             loại trong 5 giây với ngưỡng đông người).</li>
@@ -349,7 +340,7 @@ export default function Report() {
         </ul>
 
         <h3>4.5. Strix 3.2 hay Tyto 3.2</h3>
-        <Figure n={4} title="Class-aware @5s trên dữ liệu thực tế · Strix 3.2 và Tyto 3.2, ngưỡng yên tĩnh"
+        <Figure n={3} title="Class-aware @5s trên dữ liệu thực tế · Strix 3.2 và Tyto 3.2, ngưỡng yên tĩnh"
           caption="Cùng 352 sự kiện. Bảng số liệu có thêm ngưỡng đông người."
           table={{ head: ["Loại", "Sự kiện", "Strix · ngưỡng yên tĩnh", "Tyto · ngưỡng yên tĩnh", "Strix · ngưỡng đông người", "Tyto · ngưỡng đông người"],
             rows: ORDER.map(k => { const ev = R.hospital.per_hazard[k].events, r = (x, e) => pct(x[e].per_hazard[k].class_aware_at_5s / ev, 0);
