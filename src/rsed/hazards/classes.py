@@ -42,9 +42,6 @@ class Hazard:
     # required: lower levels are reported for reference only ("very far": missing them is acceptable)
     ebrs: tuple[float, ...] = (0.0, 6.0, 10.0, 20.0, 30.0)
     alert_min_ebr: float = 6.0
-    # False: the detector runs (its false alarms count) but its recall is not scored, because the test examples
-    # are not trustworthy (e.g. fire: most clips are ambiguous by ear)
-    recall_scored: bool = True
     note: str = ""
 
     @property
@@ -108,9 +105,8 @@ HAZARDS: tuple[Hazard, ...] = (
                 "bark. Data: by-ear review of every FSD50K Crying_and_sobbing clip (metadata/fsd50k_crying_review.csv; "
                 "crying while speaking counts, emotional speech without crying does not). The raw AudioSet "
                 "outputs do not rank it (fp32 MN04 on the VTV clip: AP 0.42 for 'Crying, sobbing'), so it needs a "
-                "trained head. enabled=False keeps the frozen 8-hazard Strix 2 pipeline (orders, false-alarm budget "
-                "split) unchanged: the add-on variant selects it explicitly and gets its own budget share "
-                "(user decision 2026-11-30)"),
+                "trained head. enabled=False: its events are not in the generated hazard mixtures; the adult crying head "
+                "trains on mixtures of its own (rsed.build.mixtures, the crying parts)"),
     # ------------------------------------------------------------------ tier 2
     Hazard("siren", "Siren", 2,
            ((396, "Siren"), (397, "Civil defense siren"), (322, "Emergency vehicle"), (323, "Police car (siren)"),
@@ -125,7 +121,7 @@ HAZARDS: tuple[Hazard, ...] = (
                 "covered by scream (research/listening_reviews/fire_shout_review.csv)"),
     Hazard("fire", "Fire", 2, ((298, "Fire"), (299, "Crackle")),
            fsd50k=("Fire",), esc50=("crackling_fire",),
-           recall_scored=False, enabled=False,
+           enabled=False,
            note="fireplaces and frying are ordinary; easily confused with rain. Recall not scored (2026-11-27): 17 of "
                 "20 reviewed fire clips were ambiguous by ear and the AudioSet head heard vehicle / rumble in them; "
                 "the one clearly real room fire scored Fire 0.73. Disabled 2026-11-29 (user decision): it detected "

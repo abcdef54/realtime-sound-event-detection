@@ -15,7 +15,6 @@ RELEASE_URL = "https://github.com/fschmid56/EfficientAT/releases/download/v0.0.1
 
 SAMPLE_RATE = 32000
 N_MELS = 128
-NUM_AUDIOSET_CLASSES = 527
 
 
 @dataclass(frozen=True)

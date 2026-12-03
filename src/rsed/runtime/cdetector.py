@@ -10,6 +10,7 @@ with numpy exactly as rsed.detector computes them). A score source the C detecto
 """
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import tempfile
@@ -45,23 +46,31 @@ def slug(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_").lower()
 
 
-def header(bundle: str) -> tuple[str, str]:
-    """(file name, text) of the C header of a bundle."""
-    det = Detector.load(bundle_path(bundle))
-    spec, layout, s = det.spec, det.layout, slug(bundle)
-    order = list(layout.output_order)
-    q = __import__("json").loads((det.bundle / spec.feature_metadata).read_text())["int8"]["outputs"]
+@dataclass
+class _Segments:
+    """The int8 output tensors the detector reads, in feature order: (name, tensor index, values, scale, zero point)."""
+    segs: list[tuple[str, int, int, float, int]]
+    n_main: int
+    n_extra: int
+    direct_seg: int  # index of the direct-logit segment (the last main one)
+    quant: dict  # the metadata's int8 output quantisation
+
+
+def _segments(det: Detector) -> _Segments:
+    layout, order = det.layout, list(det.layout.output_order)
+    q = json.loads((det.bundle / det.spec.feature_metadata).read_text())["int8"]["outputs"]
     segs = [(n, order.index(n), int(np.prod(q[n]["shape"])), q[n]["scale"], q[n]["zero_point"])
             for n in (*layout.main_outputs, *layout.extra_outputs)]
-    n_main = int(sum(g[2] for g in segs[:len(layout.main_outputs)]))
-    n_extra = int(sum(g[2] for g in segs[len(layout.main_outputs):]))
-    direct_seg = len(layout.main_outputs) - 1
-    n_direct = len(layout.direct_classes)
-    assert segs[direct_seg][0] == "direct" and segs[direct_seg][2] == n_direct
+    k = len(layout.main_outputs)
+    out = _Segments(segs, int(sum(g[2] for g in segs[:k])), int(sum(g[2] for g in segs[k:])), k - 1, q)
+    assert segs[out.direct_seg][0] == "direct" and segs[out.direct_seg][2] == len(layout.direct_classes)
+    return out
 
-    # heads: how each is read (plain or with context, main or main + extra)
+
+def _head_modes(bundle: str, det: Detector) -> dict[str, tuple[int, int]]:
+    """How each head is read: (context windows, with the extra outputs). One way per head; unknown sources fail."""
     use: dict[str, tuple[int, int]] = {}
-    for h in spec.hazards:
+    for h in det.spec.hazards:
         src = h.source
         if isinstance(src, ContextHeadOutput):
             mode = (src.context_windows, int(src.with_extra))
@@ -74,41 +83,53 @@ def header(bundle: str) -> tuple[str, str]:
         for name in src.heads():
             if use.setdefault(name, mode) != mode:
                 raise SystemExit(f"{bundle}: head {name} is read in two ways")
-    head_names = [n for n in spec.heads if n in use]
-    arrays, head_lines = [], []
-    for i, name in enumerate(head_names):
+    return use
+
+
+def _heads(det: Detector, use: dict, sg: _Segments, s: str) -> tuple[list[str], list[str], list[str]]:
+    """(head names in spec order, C arrays, initialiser lines) of the heads the hazards read."""
+    names = [n for n in det.spec.heads if n in use]
+    arrays, lines = [], []
+    for i, name in enumerate(names):
         hd, (ctx, extra) = det.heads[name], use[name]
-        n_inputs = n_main + (n_extra if extra else 0)
+        n_inputs = sg.n_main + (sg.n_extra if extra else 0)
         assert hd.hidden_weight is None and len(hd.mean) == n_inputs * (2 if ctx > 1 else 1), name
         for part, a in (("mean", hd.mean), ("std", hd.std), ("w", hd.weight), ("b", hd.bias)):
             arrays.append(f"static const float rsed_{s}_h{i}_{part}[{np.asarray(a).size}] = {{\n{floats(a)}}};")
-        head_lines.append(f"        {{{n_inputs}, {len(hd.keys)}, {extra}, {ctx}, rsed_{s}_h{i}_mean, rsed_{s}_h{i}_std, "
-                          f"rsed_{s}_h{i}_w, rsed_{s}_h{i}_b}},  // {name}")
+        lines.append(f"        {{{n_inputs}, {len(hd.keys)}, {extra}, {ctx}, rsed_{s}_h{i}_mean, rsed_{s}_h{i}_std, "
+                     f"rsed_{s}_h{i}_w, rsed_{s}_h{i}_b}},  // {name}")
+    return names, arrays, lines
 
-    # hazards
-    hz_lines, or_hazards = [], {}
-    for i, h in enumerate(spec.hazards):
+
+def _hazards(det: Detector, head_names: list[str]) -> tuple[list[str], dict[int, CalibratedOr]]:
+    """(initialiser lines, calibrated-OR hazards by index)."""
+    lines, or_hazards = [], {}
+    for i, h in enumerate(det.spec.hazards):
         src, (k, n) = h.source, (h.rule.k, h.rule.n)
         if isinstance(src, CalibratedOr):
-            cols = [[layout.direct_classes.index(c) for c in part] for part in src.part_classes]
+            cols = [[det.layout.direct_classes.index(c) for c in part] for part in src.part_classes]
             or_hazards[i] = src
             counts = ", ".join(str(len(c)) for c in cols)
             colsets = ", ".join("{" + ", ".join(map(str, c)) + "}" for c in cols)
-            hz_lines.append(f'        {{"{h.key}", RSED_SOURCE_CALIBRATED_OR, 0, 0, {len(cols)}, {{{counts}}}, {{{colsets}}}, '
-                            f'{k}, {n}}},')
+            lines.append(f'        {{"{h.key}", RSED_SOURCE_CALIBRATED_OR, 0, 0, {len(cols)}, {{{counts}}}, {{{colsets}}}, '
+                         f'{k}, {n}}},')
         else:
             (name,) = src.heads()
             out = list(det.heads[name].keys).index(src.output) if isinstance(src, HeadOutput) else 0
-            hz_lines.append(f'        {{"{h.key}", RSED_SOURCE_HEAD, {head_names.index(name)}, {out}, 0, {{0}}, {{{{0}}}}, '
-                            f'{k}, {n}}},')
+            lines.append(f'        {{"{h.key}", RSED_SOURCE_HEAD, {head_names.index(name)}, {out}, 0, {{0}}, {{{{0}}}}, '
+                         f'{k}, {n}}},')
+    return lines, or_hazards
 
-    # sites; a calibrated OR gets its tables: logit and score of every direct int8 value per part
-    dq = q["direct"]
+
+def _sites(det: Detector, sg: _Segments, or_hazards: dict, s: str) -> tuple[list[str], list[str]]:
+    """(C arrays, initialiser lines) of the sites; a calibrated OR gets its tables: logit and score of every direct
+    int8 value per part, with the site's offsets."""
+    spec, dq = det.spec, sg.quant["direct"]
     deq = (np.arange(-128, 128).astype(np.float32) - np.float32(dq["zero_point"])) * np.float32(dq["scale"])
-    site_lines = []
+    arrays, lines = [], []
     for si, (sname, site) in enumerate(spec.sites.items()):
         or_logit, or_score = ["NULL"] * len(spec.hazards), ["NULL"] * len(spec.hazards)
-        for i, src in or_hazards.items():
+        for i in or_hazards:
             off = site.params[spec.hazards[i].key]["offsets"]
             logit = np.concatenate([deq - o for o in off]).astype(np.float32)  # as CalibratedOr.combine (float32)
             score = sigmoid(logit)
@@ -117,15 +138,27 @@ def header(bundle: str) -> tuple[str, str]:
             or_logit[i], or_score[i] = f"rsed_{s}_s{si}_or{i}_logit", f"rsed_{s}_s{si}_or{i}_score"
         prim = ", ".join(flit(site.thresholds[h.key][0]) for h in spec.hazards)
         fall = ", ".join(flit(site.thresholds[h.key][1]) for h in spec.hazards)
-        site_lines.append(f'        {{"{sname}", {{{prim}}},\n         {{{fall}}},\n         {{{", ".join(or_logit)}}},\n'
-                          f'         {{{", ".join(or_score)}}}}},')
+        lines.append(f'        {{"{sname}", {{{prim}}},\n         {{{fall}}},\n         {{{", ".join(or_logit)}}},\n'
+                     f'         {{{", ".join(or_score)}}}}},')
+    return arrays, lines
+
+
+def header(bundle: str) -> tuple[str, str]:
+    """(file name, text) of the C header of a bundle."""
+    det = Detector.load(bundle_path(bundle))
+    spec, s = det.spec, slug(bundle)
+    sg = _segments(det)
+    head_names, head_arrays, head_lines = _heads(det, _head_modes(bundle, det), sg, s)
+    hz_lines, or_hazards = _hazards(det, head_names)
+    site_arrays, site_lines = _sites(det, sg, or_hazards, s)
     keys = spec.keys
     rel = [f"{{{keys.index(r.rename)}, {keys.index(r.to)}, {flit(r.theta)}}}" for r in spec.relabelling]
     fb = spec.fallback
     w = [1.0] * fb.windows if fb.weights == "equal" else [0.7 ** k for k in range(fb.windows)]
-    seg_lines = [f'        {{"{n}", {i}, {ln}, {flit(sc)}, {zp}}},' for n, i, ln, sc, zp in segs]
+    seg_lines = [f'        {{"{n}", {i}, {ln}, {flit(sc)}, {zp}}},' for n, i, ln, sc, zp in sg.segs]
+    nl = chr(10)
     text = f"""// Generated by rsed.runtime.cdetector (rsed build c-header) from src/rsed/metadata/detectors/{bundle}/ - do not edit.
-// {spec.name}: {spec.backbone} int8 feature model {spec.feature_model} ({n_main} + {n_extra} features),
+// {spec.name}: {spec.backbone} int8 feature model {spec.feature_model} ({sg.n_main} + {sg.n_extra} features),
 // heads {", ".join(head_names)}; sites {", ".join(spec.sites)}.
 #pragma once
 #include <math.h>
@@ -133,30 +166,30 @@ def header(bundle: str) -> tuple[str, str]:
 
 #include "rsed_detector.h"
 
-{chr(10).join(arrays)}
+{nl.join(head_arrays + site_arrays)}
 
 static const rsed_detector_cfg_t rsed_cfg_{s} = {{
     "{spec.name}",
     "{sha256(det.bundle / SPEC_FILE)}",
     "{spec.files_sha256[spec.feature_model]}",
-    {len(segs)},
+    {len(sg.segs)},
     {{
-{chr(10).join(seg_lines)}
+{nl.join(seg_lines)}
     }},
-    {n_main}, {n_extra}, {n_direct}, {direct_seg},
+    {sg.n_main}, {sg.n_extra}, {len(det.layout.direct_classes)}, {sg.direct_seg},
     {len(head_names)},
     {{
-{chr(10).join(head_lines)}
+{nl.join(head_lines)}
     }},
     {len(spec.hazards)},
     {{
-{chr(10).join(hz_lines)}
+{nl.join(hz_lines)}
     }},
     {fb.windows}, {{{", ".join(flit(v) for v in w)}}}, {int(fb.values == "logit")},
     {len(rel)}, {{{", ".join(rel)}}},
     {len(spec.sites)},
     {{
-{chr(10).join(site_lines)}
+{nl.join(site_lines)}
     }},
 }};
 """
@@ -211,6 +244,9 @@ def run(bundle: str, main: np.ndarray, extra: np.ndarray, row: np.ndarray, exe: 
         H, S = len(det.keys), len(det.spec.sites)
         out = np.fromfile(d / "out.bin", dtype=[("score", "<f4", (H,)), ("primary", "u1", (H,)), ("fallback", "u1", (H,)),
                                                 ("fired", "u1", (H,)), ("onset", "u1")]).reshape(n, S)
-    t = lambda a: np.ascontiguousarray(np.moveaxis(a, 1, 0))  # noqa: E731  (W, S, ...) -> (S, W, ...)
+
+    def t(a):  # (W, S, ...) -> (S, W, ...)
+        return np.ascontiguousarray(np.moveaxis(a, 1, 0))
+
     return CDecisions(list(det.spec.sites), t(out["score"]), t(out["primary"]).astype(bool), t(out["fallback"]).astype(bool),
                       t(out["fired"]).astype(bool), t(out["onset"]).astype(bool))

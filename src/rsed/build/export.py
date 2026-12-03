@@ -56,8 +56,10 @@ def io_details(model_bytes: bytes) -> dict:
     plain.allocate_tensors()
     by_index = {d["index"]: n for n, d in r.outs.items()}
     order = [by_index[d["index"]] for d in plain.get_output_details()]
-    q = lambda d: {"scale": float(d["quantization"][0]), "zero_point": int(d["quantization"][1]),  # noqa: E731
-                   "dtype": np.dtype(d["dtype"]).name, "shape": [int(s) for s in d["shape"]]}
+
+    def q(d):
+        return {"scale": float(d["quantization"][0]), "zero_point": int(d["quantization"][1]),
+                "dtype": np.dtype(d["dtype"]).name, "shape": [int(s) for s in d["shape"]]}
     return {"input": q(r.inp), "outputs": {n: q(r.outs[n]) for n in order}, "output_order": order,
             "ops": r.op_names(model_bytes)}
 

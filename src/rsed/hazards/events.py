@@ -193,7 +193,3 @@ def summary_table(events: list[HazardEvent], hazards: tuple[Hazard, ...] = HAZAR
                      + f" | {test} | {h.tut_rare or ''} |")
     return "\n".join(lines)
 
-
-# ---------------------------------------------------------------------------- exclusion list for branch B
-# FSD50K labels that name or contain a hazard besides the selection labels: parents and close relatives.
-FSD50K_HAZARD_RELATED = ("Explosion", "Alarm", "Glass", "Crying_and_sobbing", "Crackle", "Dog")

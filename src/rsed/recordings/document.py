@@ -27,7 +27,10 @@ def episodes(d: Decisions, starts: list[float], window_s: float) -> list[dict]:
 
 def model_document(det: Detector, starts: list[float], by_site: dict[str, Decisions], source: str) -> dict:
     spec = det.spec
-    rnd = lambda m: [[round(float(v), 6) for v in r] for r in m]  # noqa: E731
+
+    def rnd(m):
+        return [[round(float(v), 6) for v in r] for r in m]
+
     return {"model": f"{spec.name} (int8)", "source": source, "hazards": spec.keys,
             "rules": {h.key: [h.rule.k, h.rule.n] for h in spec.hazards},
             "thresholds": {n: {k: list(v) for k, v in s.thresholds.items()} for n, s in spec.sites.items()},

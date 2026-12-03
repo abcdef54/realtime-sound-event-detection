@@ -88,7 +88,10 @@ def collect(system: System, groups: list[Events], site: Site, relabel: bool) -> 
 
 
 def summarise(recs: list[dict], keys: list[str]) -> dict:
-    lv = lambda r, b: r["level"] in b  # noqa: E731
+
+    def lv(r, b):
+        return r["level"] in b
+
     out = {"per_hazard_loud_mid_0db": {}, "events_loud_mid_0db": {}}
     for k in keys:
         rs = [r for r in recs if r["hazard"] == k]

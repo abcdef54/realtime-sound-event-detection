@@ -38,7 +38,10 @@ def choose(system: System, p: RelabelProtocol, own: Scored, other: Scored, sites
             r[f"{env}_{p.to}_labels_taken_back"] = float(np.median(gain))
         by[str(theta)] = r
     ok = [t for t in p.thetas if all(by[str(t)][f"{env}_{p.rename}_relabelled"] <= p.max_lost for env in sites)]
-    mean = lambda t, what: float(np.mean([by[str(t)][f"{env}_{what}"] for env in sites]))  # noqa: E731
+
+    def mean(t, what):
+        return float(np.mean([by[str(t)][f"{env}_{what}"] for env in sites]))
+
     if not ok:
         theta = None
     elif p.choice == "smallest":

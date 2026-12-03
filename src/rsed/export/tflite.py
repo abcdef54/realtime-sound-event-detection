@@ -231,6 +231,3 @@ class TFLiteRunner:
 
     def float_tensors(self) -> int:
         return sum(1 for t in self.interp.get_tensor_details() if t["dtype"] == np.float32)
-
-    def dtype_name(self) -> str:
-        return np.dtype(self.inp["dtype"]).name

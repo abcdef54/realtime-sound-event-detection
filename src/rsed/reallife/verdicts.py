@@ -48,7 +48,10 @@ def compare(store: RecordingStore, models: list[str]) -> dict:
                     final = v if v in ("ok", "bad") else auto
                     tally[env][f"{'user' if v in ('ok', 'bad') else 'inferred'}_{final}"] += 1
                     tally[env][final] += 1
-        judged = lambda t: max(1, t["ok"] + t["bad"] + t["other_class"])  # noqa: E731
+
+        def judged(t):
+            return max(1, t["ok"] + t["bad"] + t["other_class"])
+
         res[name] = {"user_vs_inferred": {f"user {a} / inferred {b}": n for (a, b), n in sorted(agree.items())},
                      "precision": {env: {**dict(sorted(t.items())), "ok_share": t["ok"] / judged(t),
                                          "ok_or_other_share": (t["ok"] + t["other_class"]) / judged(t)}

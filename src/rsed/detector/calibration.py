@@ -38,7 +38,10 @@ def primary_threshold(s: np.ndarray, row: np.ndarray, hours: float, budget: floa
     if (rule.k, rule.n) == (1, 1):
         return one_window_threshold(s, row, hours, budget)
     cand = _candidates(s)
-    fits = lambda i: episode_starts(rule(s >= cand[i], row), row).sum() / hours <= budget  # noqa: E731
+
+    def fits(i):
+        return episode_starts(rule(s >= cand[i], row), row).sum() / hours <= budget
+
     lo, hi = 0, len(cand) - 1
     while lo < hi:
         mid = (lo + hi) // 2

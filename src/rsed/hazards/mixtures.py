@@ -230,10 +230,6 @@ def band_limit(y: np.ndarray) -> np.ndarray:
     return soxr.resample(soxr.resample(y, SR, 16000, quality="HQ"), 16000, SR, quality="HQ")[:len(y)].astype(np.float32)
 
 
-def _rms(x: np.ndarray) -> float:
-    return float(np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-9)
-
-
 _METERS: dict[int, object] = {}
 LOUDNESS_FLOOR = -70.0  # LUFS; BS.1770 absolute gate (digital silence would be -inf)
 
@@ -389,6 +385,27 @@ def manifest_hash(rows: list[MixRow]) -> str:
     return hashlib.sha256(json.dumps([asdict(r) for r in rows]).encode()).hexdigest()
 
 
+def _cut_windows(y: torch.Tensor, win: int, hop: int, n_windows: int) -> torch.Tensor:
+    """(n_windows, win) windows of one rendered row, cut on the device with the starts of tile_starts."""
+    if len(y) < win:
+        y = torch.nn.functional.pad(y, (0, win - len(y)))
+    w = y.unfold(0, win, hop)
+    if n_windows > w.shape[0]:  # tile_starts adds one window ending exactly at the end
+        w = torch.cat([w, y[-win:].unsqueeze(0)])
+    return w
+
+
+def _tag(tagger, x: torch.Tensor, max_windows: int, embeddings: bool) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """float16 logits of the windows x, in chunks of max_windows, and with `embeddings` the backbone's blocks / clf1."""
+    chunks = range(0, len(x), max_windows)
+    if not embeddings:
+        out = torch.cat([tagger.logits(x[k:k + max_windows]) for k in chunks])
+        return out.float().cpu().numpy().astype(np.float16), {}
+    parts = [tagger.features(x[k:k + max_windows]) for k in chunks]
+    emb = {k: torch.cat([p[k] for p in parts]).float().cpu().numpy().astype(np.float16) for k in ("blocks", "clf1")}
+    return torch.cat([p["logits"] for p in parts]).float().cpu().numpy().astype(np.float16), emb
+
+
 @torch.inference_mode()
 def extract(taggers: list, rows: list[MixRow], roots: dict[str, str], *, bandwidths=("full",),
             window_seconds: float = 1.0, hop_seconds: float = 0.5,
@@ -417,28 +434,17 @@ def extract(taggers: list, rows: list[MixRow], roots: dict[str, str], *, bandwid
             if err:
                 errors[rows[i].mix_id] = err
             st = tile_starts(max(n, win), win, hop)
-            for bw, y in audio.items():  # windows are cut on the GPU (same starts as tile_starts)
-                y = y.to(device, non_blocking=True)
-                if len(y) < win:
-                    y = torch.nn.functional.pad(y, (0, win - len(y)))
-                w = y.unfold(0, win, hop)
-                if len(st) > w.shape[0]:  # tile_starts adds one window ending exactly at the end
-                    w = torch.cat([w, y[-win:].unsqueeze(0)])
-                wins[bw].append(w)
+            for bw, y in audio.items():
+                wins[bw].append(_cut_windows(y.to(device, non_blocking=True), win, hop, len(st)))
             row_idx += [i] * len(st)
             starts += [s / SR for s in st]
         for bw in bandwidths:
             x = torch.cat(wins[bw])
             for t in taggers:
-                if embeddings:
-                    parts = [t.features(x[k:k + max_windows]) for k in range(0, len(x), max_windows)]
-                    out = torch.cat([p["logits"] for p in parts])
-                    for k in ("blocks", "clf1"):
-                        emb[(t.name, bw)][k].append(torch.cat([p[k] for p in parts]).float().cpu().numpy()
-                                                    .astype(np.float16))
-                else:
-                    out = torch.cat([t.logits(x[k:k + max_windows]) for k in range(0, len(x), max_windows)])
-                logits[(t.name, bw)].append(out.float().cpu().numpy().astype(np.float16))
+                out, parts = _tag(t, x, max_windows, embeddings)
+                logits[(t.name, bw)].append(out)
+                for k, v in parts.items():
+                    emb[(t.name, bw)][k].append(v)
     seconds = round(time.time() - t0, 1)
     common = {"window_seconds": window_seconds, "hop_seconds": hop_seconds, "manifest_sha256": manifest_hash(rows),
               "render_version": RENDER_VERSION, "n_rows": len(rows), "errors": errors, "extract_seconds": seconds,
