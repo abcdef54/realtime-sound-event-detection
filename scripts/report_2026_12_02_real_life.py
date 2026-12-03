@@ -154,6 +154,7 @@ def numbers() -> dict:
         "precision": precision(),
         "tyto": tyto(),
         "false_alarm_review": false_alarm_review(),
+        "threshold_transfer": json.loads((ROOT / "research/benchmark_results/labelled_hazards/strix32/threshold_transfer.json").read_text()),
         "sizes": {n: json.loads((ROOT / f"rsed_c/deployed/{n}_cry4_features.json").read_text())["int8_bytes"] for n in ("strix", "tyto")},
     }
 

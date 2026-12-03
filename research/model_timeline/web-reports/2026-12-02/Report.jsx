@@ -214,7 +214,9 @@ export default function Report() {
         <p>Tyto 3.2, mô hình nhỏ hơn ({sizeKB("tyto")} KB so với {sizeKB("strix")} KB, nhanh gần gấp đôi trên ESP32): precision / recall / F1 là
           {` ${pct(ty("hospital").p)} / ${pct(ty("hospital").r)} / ${pct(ty("hospital").f)}`} với ngưỡng đông người và
           {` ${pct(ty("home").p)} / ${pct(ty("home").r)} / ${pct(ty("home").f)}`} với ngưỡng yên tĩnh. Các video có nhiều nhạc nền, lời thoại
-          và tiếng ồn hơn bệnh viện thật, nên đây là một phép thử khó (mục 3).</p>
+          và tiếng ồn hơn bệnh viện thật, nên đây là một phép thử khó (mục 3). Ngưỡng yên tĩnh cho recall cao hơn, nhưng nếu dùng ở nơi ồn nó báo nhầm
+          khoảng {num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour, 1)} lần/giờ, so với
+          {` ${num(data.threshold_transfer.hospital_thresholds.cochlscene_val_hospital_like.per_hour, 1)}`} lần/giờ của ngưỡng đông người (mục 4.2).</p>
         <RecallByClass n={1} />
       </section>
 
@@ -312,7 +314,28 @@ export default function Report() {
             precision sẽ thấp hơn; khi đó số báo nhầm mỗi giờ (mục 2) là con số cần xem.</li>
         </ul>
 
-        <h3>4.2. So với bộ dữ liệu theo cùng giới hạn thời gian (Strix 3.2)</h3>
+        <h3 id="hai-bo-nguong">4.2. Ngưỡng yên tĩnh hay ngưỡng đông người (Strix 3.2)</h3>
+        <p>Trên cùng dữ liệu thực tế, ngưỡng yên tĩnh cho recall cao hơn hẳn ngưỡng đông người. Lý do: hai bộ ngưỡng dùng chung một mô hình, chỉ
+          khác ngưỡng. Âm nền đông người có nhiều âm giống âm nguy hiểm, nên ngưỡng hiệu chỉnh ở đó cao hơn (ví dụ trẻ khóc
+          {` ${num(data.thresholds.hospital.baby_cry, 3)}`} so với {num(data.thresholds.home.baby_cry, 3)}); ngưỡng thấp hơn của bộ yên tĩnh bắt được
+          nhiều sự kiện hơn, nhưng cũng báo nhầm nhiều hơn khi âm nền ồn:</p>
+        <Table text head={["Bộ ngưỡng", "Recall thực tế (class-aware @5s)", "Precision thực tế", "Cảnh báo sai trên dữ liệu thực tế", "Báo nhầm/giờ trên âm nền đông người (CochlScene Val)", "Báo nhầm/giờ trên âm nền yên tĩnh (SINS test)"]}
+          rows={["hospital", "home"].map(env => { const x = prf("Strix 3.2", env), tt = data.threshold_transfer[`${env}_thresholds`];
+            return [TH[env], pct(x.r), pct(x.p), `${x.x.n - x.x.ok}/${x.x.n}`, num(tt.cochlscene_val_hospital_like.per_hour, 2), num(tt.sins_test.per_hour, 2)]; })}
+          highlight={r => r[0] === TH.home} />
+        <ul className="wr-points">
+          <li>Nếu đặt thiết bị ở nơi đông người mà dùng ngưỡng yên tĩnh, số báo nhầm tăng từ
+            {` ${num(data.threshold_transfer.hospital_thresholds.cochlscene_val_hospital_like.per_hour, 2)}`} lên
+            {` ${num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour, 2)}`} lần/giờ (khoảng
+            {` ${num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour / data.threshold_transfer.hospital_thresholds.cochlscene_val_hospital_like.per_hour, 0)}`} lần),
+            tức khoảng {num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour * 24, 0)} lần mỗi ngày.</li>
+          <li>Trên dữ liệu thực tế (phần lớn ồn), ngưỡng yên tĩnh cũng tạo nhiều cảnh báo sai hơn, nên precision thấp hơn dù recall cao hơn.</li>
+          <li>Ở nơi yên tĩnh, hai bộ ngưỡng báo nhầm gần như nhau, và ngưỡng yên tĩnh bắt được nhiều sự kiện hơn.</li>
+          <li>Vì vậy recall cao hơn của ngưỡng yên tĩnh không thể dùng cho mọi nơi: mỗi nơi lắp đặt cần ngưỡng hiệu chỉnh bằng 24 giờ âm nền của
+            chính nó. Số báo nhầm ở bảng này là đếm tự động, chưa nghe lại.</li>
+        </ul>
+
+        <h3>4.3. So với bộ dữ liệu theo cùng giới hạn thời gian (Strix 3.2)</h3>
         <p>Recall trên bộ dữ liệu (mục 2) không có giới hạn 5 hay 10 giây. Để so cho công bằng, cả hai bên được tính với cùng ba giới hạn; bộ dữ liệu
           lấy mức Lớn, vì âm thanh trong video thường được ghi gần nguồn. Hai cột cuối là độ trễ của các sự kiện được phát hiện ở @any.</p>
         <p><strong>Bảng 1. Class-aware.</strong></p>
@@ -327,7 +350,7 @@ export default function Report() {
             nên một phần được báo muộn hơn 5 giây và độ trễ tối đa cao hơn.</li>
         </ul>
 
-        <h3>4.3. Theo từng loại (Strix 3.2)</h3>
+        <h3>4.4. Theo từng loại (Strix 3.2)</h3>
         <Figure n={3} title="Recall theo từng loại · ngưỡng đông người"
           caption="Thanh cam: class-aware @5s. Thanh xanh: class-agnostic @5s. Bảng số liệu có thêm @10s và ngưỡng yên tĩnh."
           table={{ head: ["Loại", "Sự kiện", "Ngưỡng đông người · aware @5s", "@10s", "agnostic @5s", "@10s", "Ngưỡng yên tĩnh · aware @5s", "@10s", "agnostic @5s", "@10s"],
@@ -343,12 +366,9 @@ export default function Report() {
             {" "}{Object.entries(rl.other_class_only_at_5s.hospital).filter(([, v]) => v.events >= 5).sort((a, b) => b[1].events - a[1].events).map(([k]) => `${NAMES[k].split(" / ")[0]} ${confusion(k)}`).join("; ")}.</li>
           <li><strong>Kính vỡ</strong> yếu nhất ({pct(rate("glass_break"), 0)}) và không tăng khi nới lên 10 giây: mô hình gần như không nhận ra phần lớn tiếng
             kính vỡ thực tế. Dữ liệu huấn luyện kính vỡ hiện chỉ có 232 đoạn "Shatter" của FSD50K.</li>
-          <li><strong>Ngưỡng yên tĩnh cho recall cao hơn</strong> trên cùng dữ liệu: hai bộ ngưỡng dùng chung một mô hình, chỉ khác ngưỡng. Âm nền đông người có
-            nhiều âm giống âm nguy hiểm, nên ngưỡng hiệu chỉnh ở đó cao hơn để giữ báo nhầm thấp (ví dụ trẻ khóc {num(data.thresholds.hospital.baby_cry, 3)} so
-            với {num(data.thresholds.home.baby_cry, 3)}); đổi lại recall thấp hơn.</li>
         </ul>
 
-        <h3>4.4. Strix 3.2 hay Tyto 3.2</h3>
+        <h3>4.5. Strix 3.2 hay Tyto 3.2</h3>
         <Figure n={4} title="Class-aware @5s trên dữ liệu thực tế · Strix 3.2 và Tyto 3.2, ngưỡng yên tĩnh"
           caption="Cùng 352 sự kiện. Bảng số liệu có thêm ngưỡng đông người."
           table={{ head: ["Loại", "Sự kiện", "Strix · ngưỡng yên tĩnh", "Tyto · ngưỡng yên tĩnh", "Strix · ngưỡng đông người", "Tyto · ngưỡng đông người"],
