@@ -81,6 +81,12 @@ def test_recordings_api_labels_and_remove_restore(store):
         api.get("labels/../x")
 
 
+def test_each_detector_gets_its_own_false_alarm_store():
+    from rsed.build.false_alarms import store_name
+    a, b = RecordingStore.named(store_name("strix_3.2")), RecordingStore.named(store_name("tyto_3.2"))
+    assert len({a.root, b.root}) == 2 and len({a.labels, b.labels}) == 2 and len({a.removed_log, b.removed_log}) == 2
+
+
 def test_verdicts_api_round_trip(tmp_path):
     api = VerdictsAPI(tmp_path / "v.json")
     assert api.get("verdicts") == {}

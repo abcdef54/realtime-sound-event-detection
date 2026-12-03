@@ -7,7 +7,8 @@ A store is a set of folders, relative to the repository root:
     research/<name>_labels/<slug>.json      the user's labels and alert verdicts (review app)
     results/<name>_removed/<slug>/          recordings the user removed, with everything that belonged to them
     research/<name>_removed.json            why and when they were removed
-"real_life" holds the YouTube recordings; "false_alarm_review" the false alarms cut from the dataset backgrounds.
+"real_life" holds the YouTube recordings; "false_alarm_review_<bundle>" the false alarms of one detector, cut from the
+dataset backgrounds.
 """
 from __future__ import annotations
 

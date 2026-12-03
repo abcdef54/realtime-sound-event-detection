@@ -45,8 +45,11 @@ pip install torch --index-url https://download.pytorch.org/whl/cu128   # or the 
 pip install -e '.[dev]'
 ```
 
-TensorFlow and TFLite Micro have no Python 3.14 wheels: feature-model export and TFLite Micro feature extraction run
-in a Python 3.12 environment (`.venv-export`, `pip install -e '.[export]'`). Checkpoints download to `./checkpoints`
+TensorFlow and TFLite Micro have no Python 3.14 wheels: feature-model export (`rsed build export`) and TFLite Micro
+feature extraction (`rsed build features`, `rsed real-life run` on new audio) run in the Python 3.12 environment
+`.venv-export` (tensorflow, tflite-micro), which has neither pip nor rsed installed. Run them from the repository root
+as `PYTHONPATH=src:<dir with pyloudnorm> .venv-export/bin/python -m rsed ...`, where the directory holds pyloudnorm
+(e.g. `.venv/bin/python -m pip install --no-deps --target <dir> pyloudnorm`). Checkpoints download to `./checkpoints`
 (`RSED_CHECKPOINT_DIR`), each checked against a pinned SHA-256. Data (`data/`), caches (`cache/`), outputs
 (`results/`) and exports (`exports/`) are git-ignored. Run every command from the repository root.
 
@@ -63,7 +66,7 @@ Real-world recordings (YouTube clips, `data/real_life/`):
 
 ```bash
 rsed real-life prepare data/real_life/clip.wav            # pcm.npy, display parts (MP3 + log-mel image)
-rsed real-life run all --model strix_3.2                  # TFLite Micro features (.venv-export) + detector
+rsed real-life run all --model strix_3.2                  # TFLite Micro features (.venv-export, see Setup) + detector
 rsed review real-life                                     # http://127.0.0.1:8765: listen, label, judge alerts
 rsed real-life eval --model strix_3.2                     # -> research/benchmark_results/real_life_review/
 rsed real-life verdicts                                   # alert verdicts inferred from the labels
@@ -97,10 +100,11 @@ is never used**: it is the final test set. Results: `research/benchmark_results/
 pytest
 ```
 
-`tests/test_golden.py` and `tests/test_build.py` pin the outputs of Strix 3.2 and Tyto 3.2: real-life decisions
-bit for bit (a fixture runs anywhere, the whole corpus needs `results/real_life`), and the freeze (thresholds,
-relabelling thresholds, dataset results) when the cached features and heads are present. A refactor must keep them
-green; a deliberate behaviour change updates the golden files in its own commit.
+`tests/test_golden.py` and `tests/test_build.py` pin the outputs of Strix 3.2 and Tyto 3.2: real-life decisions bit
+for bit (a fixture runs anywhere, the whole corpus needs `results/real_life`), and the freeze (thresholds, relabelling
+thresholds, dataset results). The freeze check loads several GB (memory guard 8 GB, about 15 s per detector) and
+runs only on request: `RSED_GOLDEN_FREEZE=1 pytest tests/test_build.py`. A refactor must keep all of them green; a
+deliberate behaviour change updates the golden files in its own commit.
 
 ## Research journal
 

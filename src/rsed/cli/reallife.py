@@ -7,7 +7,8 @@
     rsed real-life video cut | attach [slug | all]                # clips of long videos, video for the app
     rsed real-life split <slug> --model strix_3.2                 # each labelled event as its own stream
 
-Feature extraction needs the tflite-micro package (the export environment, .venv-export).
+Feature extraction (run on audio without cached features) needs tflite-micro: the export environment,
+    PYTHONPATH=src:<dir with pyloudnorm> .venv-export/bin/python -m rsed real-life run all --model strix_3.2
 """
 from __future__ import annotations
 

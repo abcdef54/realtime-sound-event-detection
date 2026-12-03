@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -85,6 +86,8 @@ GOLDEN = {"strix_3.2": "Strix 3.2", "tyto_3.2": "Tyto 3.2"}
 
 
 def _ready(name: str) -> bool:
+    if not os.environ.get("RSED_GOLDEN_FREEZE"):  # loads several GB: on request only
+        return False
     r = RECIPES.get(name)
     return (ROOT / r.work_dir / "heads" / "report.json").exists() and (ROOT / r.window_features).exists() \
         and (ROOT / r.feature_model).exists()
@@ -99,7 +102,7 @@ def _norm(x):
 @pytest.mark.parametrize("name", sorted(GOLDEN))
 def test_freeze_reproduces_the_golden_snapshot(name, tmp_path, monkeypatch):
     if not _ready(name):
-        pytest.skip("needs the cached features and trained heads (rsed build features / heads)")
+        pytest.skip("set RSED_GOLDEN_FREEZE=1; needs the cached features and trained heads (rsed build features / heads)")
     from rsed.build.freeze import freeze
     from rsed.detector import DetectorSpec
     monkeypatch.chdir(ROOT)

@@ -3,9 +3,9 @@
   crowded hospital  CochlScene Val hospital-like scenes, the bundle's hospital thresholds
   quiet hospital    SINS test background, the bundle's home thresholds
 Each alert episode (one stream per background row, as the evaluation counts them) becomes one recording of the
-"false_alarm_review" store: its background audio rendered as in the benchmark (SINS band-limited to 8 kHz), from
+store "false_alarm_review_<bundle>" (one store per detector: the recordings and labels of two detectors never mix): its background audio rendered as in the benchmark (SINS band-limited to 8 kHz), from
 PRE_S before the alert to POST_S after the episode, with the detector output of the full-row run at both sites
-(sliced, not re-run). Review: `rsed review false-alarms`.
+(sliced, not re-run). Review: `rsed review false-alarms --model <bundle>`.
 """
 from __future__ import annotations
 
@@ -21,6 +21,11 @@ from .recipe import Recipe
 from .system import System
 
 PRE_S, POST_S = 10.0, 4.0
+
+
+def store_name(bundle: str) -> str:
+    """The recording store of one detector's false alarms."""
+    return f"false_alarm_review_{bundle}"
 BACKGROUNDS = ((data.VAL_STREAM, "hospital", "cochl_val", "CochlScene Val, {scene} · ngưỡng bệnh viện đông người"),
                (data.SINS_PARTS["home_bg"], "home", "sins_test", "SINS test · ngưỡng nhà yên tĩnh"))
 
@@ -33,7 +38,7 @@ def cut(recipe: Recipe, det: Detector, store: RecordingStore | None = None) -> l
     from ..detector.features import FeatureLayout
     from .heads import heads as train_heads
     start_memory_guard(3500)
-    store = store or RecordingStore.named("false_alarm_review")
+    store = store or RecordingStore.named(store_name(recipe.name))
     cache = data.FeatureCache(recipe.features_key, FeatureLayout.load(recipe.feature_metadata), recipe.window_features)
     final = train_heads(recipe, cache)[0]["final"]
     system = System(hazard_specs(recipe), recipe.fallback, recipe.budget_per_hour, det.spec.relabelling)
