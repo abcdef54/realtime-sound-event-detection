@@ -218,7 +218,7 @@ function renderHeader() {
   $("links").innerHTML = (S.meta.youtube ? `<a href="${esc(S.meta.youtube)}" target="_blank" rel="noopener">Video YouTube</a> · ` : "")
     + `${fmt0(S.meta.duration)} · ${S.meta.parts.length} phần · mô hình ${esc(M().model)}`;
   renderRecList();
-  $("source").innerHTML = Object.keys(S.models).map(s => `<option value="${s}"${s === S.source ? " selected" : ""}>${esc(S.models[s].model)}</option>`).join("");
+  $("source").innerHTML = Object.keys(S.models).map(s => `<option value="${s}"${s === S.source ? " selected" : ""}>${esc(S.models[s].model)}${S.models[s].source === "board" ? " · chạy trên ESP32-S3" : ""}</option>`).join("");
   $("set").value = S.set;
   $("setnote").textContent = SET_NOTE[S.set];
   $("l-hazard").innerHTML = [...M().hazards, "other"].map(k => `<option value="${k}">${NAMES[k]}</option>`).join("");
