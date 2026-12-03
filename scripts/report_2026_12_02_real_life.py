@@ -153,7 +153,30 @@ def numbers() -> dict:
                          "quiet": {x: q["pooled8"][y]["loud"] for x, y in (("aware", "aware"), ("agnostic", "any"))}},
         "precision": precision(),
         "tyto": tyto(),
+        "false_alarm_review": false_alarm_review(),
+        "sizes": {n: json.loads((ROOT / f"rsed_c/deployed/{n}_cry4_features.json").read_text())["int8_bytes"] for n in ("strix", "tyto")},
     }
+
+
+# the user's note on cochl_val_01 says "glass cups hitting together slightly, not breaking" but no button was pressed
+REVIEW_FROM_NOTE = {"cochl_val_01_glass_break": "bad"}
+
+
+def false_alarm_review() -> dict:
+    """The user's listening of the 12 Strix 3.2 background false alarms (scripts/false_alarm_review.py,
+    research/false_alarm_review_labels): per set, how many are real false alarms, real hazards, or unsure."""
+    clips = json.loads((ROOT / "results/false_alarm_review/summary.json").read_text())
+    out = {}
+    for c in clips:
+        lab = json.loads((ROOT / f"research/false_alarm_review_labels/{c['slug']}.json").read_text())
+        vs = [v["verdict"] for k, v in lab["verdicts"].items() if k.startswith(c["set"] + "@") and v.get("verdict")]
+        v = vs[0] if vs else REVIEW_FROM_NOTE[c["slug"]]
+        note = next((x["note"] for x in lab["parts"].values() if x.get("note")), "")
+        o = out.setdefault(c["set"], {"counted": 0, "bad": 0, "ok": 0, "unsure": 0, "clips": []})
+        o["counted"] += 1
+        o[v] += 1
+        o["clips"].append({"slug": c["slug"], "scene": c["scene"], "hazards": c["hazards"], "verdict": v, "note": note})
+    return out
 
 
 def precision() -> dict:

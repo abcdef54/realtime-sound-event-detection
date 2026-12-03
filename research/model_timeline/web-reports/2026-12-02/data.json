@@ -1192,5 +1192,135 @@
    "scream -> baby_cry"
   ],
   "crying_head_hold_out_ap": 0.4657442620610881
+ },
+ "false_alarm_review": {
+  "hospital": {
+   "counted": 8,
+   "bad": 7,
+   "ok": 1,
+   "unsure": 0,
+   "clips": [
+    {
+     "slug": "cochl_val_01_glass_break",
+     "scene": "Cafe",
+     "hazards": [
+      "glass_break"
+     ],
+     "verdict": "bad",
+     "note": "sound of glass (glass cups) hitting together slightly, not breaking.\nThis is what i meant when i said that the glass break data use to tune model is not diverse enough."
+    },
+    {
+     "slug": "cochl_val_02_explosion",
+     "scene": "Cafe",
+     "hazards": [
+      "explosion"
+     ],
+     "verdict": "bad",
+     "note": "yeah i dont know what this is but it is not an explosion"
+    },
+    {
+     "slug": "cochl_val_03_dog_bark",
+     "scene": "Elevator",
+     "hazards": [
+      "dog_bark"
+     ],
+     "verdict": "bad",
+     "note": "a woman voice speaking on speaker (like the announcement voice at a metro or mall)"
+    },
+    {
+     "slug": "cochl_val_04_explosion",
+     "scene": "Elevator",
+     "hazards": [
+      "explosion"
+     ],
+     "verdict": "bad",
+     "note": "i dont know what it is but it is not an explosion consider that i know that it is an elevator"
+    },
+    {
+     "slug": "cochl_val_05_siren",
+     "scene": "Elevator",
+     "hazards": [
+      "siren"
+     ],
+     "verdict": "bad",
+     "note": "music"
+    },
+    {
+     "slug": "cochl_val_06_scream",
+     "scene": "Restaurant",
+     "hazards": [
+      "scream"
+     ],
+     "verdict": "ok",
+     "note": "there was a scream, someone was shouting loudly"
+    },
+    {
+     "slug": "cochl_val_07_glass_break",
+     "scene": "Restaurant",
+     "hazards": [
+      "glass_break"
+     ],
+     "verdict": "bad",
+     "note": "sound of utensil hitting a glass plate at a restaurant, not glass breaking.\nThis is what i meant when i said that the glass break data use to tune model is not diverse enough."
+    },
+    {
+     "slug": "cochl_val_08_glass_break",
+     "scene": "Restaurant",
+     "hazards": [
+      "glass_break"
+     ],
+     "verdict": "bad",
+     "note": "sound of utensil hitting a glass plate at a restaurant, not glass breaking.\nThis is what i meant when i said that the glass break data use to tune model is not diverse enough."
+    }
+   ]
+  },
+  "home": {
+   "counted": 4,
+   "bad": 1,
+   "ok": 1,
+   "unsure": 2,
+   "clips": [
+    {
+     "slug": "sins_test_01_siren",
+     "scene": "home",
+     "hazards": [
+      "siren"
+     ],
+     "verdict": "ok",
+     "note": "a song is playing in the background, and in the song there is a part where it contain the police siren and the model predicted siren there so it is right."
+    },
+    {
+     "slug": "sins_test_02_adult_cry",
+     "scene": "home",
+     "hazards": [
+      "adult_cry"
+     ],
+     "verdict": "unsure",
+     "note": "people speaking EMOTIONALLY, so i dont know"
+    },
+    {
+     "slug": "sins_test_03_adult_cry",
+     "scene": "home",
+     "hazards": [
+      "adult_cry"
+     ],
+     "verdict": "unsure",
+     "note": "people speaking EMOTIONALLY, so i dont know"
+    },
+    {
+     "slug": "sins_test_04_baby_cry",
+     "scene": "home",
+     "hazards": [
+      "baby_cry"
+     ],
+     "verdict": "bad",
+     "note": "people speaking EMOTIONALLY, so i dont know"
+    }
+   ]
+  }
+ },
+ "sizes": {
+  "strix": 965856,
+  "tyto": 337904
  }
 }
