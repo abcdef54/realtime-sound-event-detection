@@ -18,6 +18,8 @@
      "class_agnostic_at_5s": 237,
      "class_aware_at_10s": 218,
      "class_agnostic_at_10s": 251,
+     "class_aware_any": 227,
+     "class_agnostic_any": 260,
      "detected_within_max_delay": 199,
      "detected_any_time": 227,
      "median_delay_s": 2.2
@@ -29,6 +31,8 @@
       "class_agnostic_at_5s": 29,
       "class_aware_at_10s": 31,
       "class_agnostic_at_10s": 31,
+      "class_aware_any": 34,
+      "class_agnostic_any": 35,
       "detected_within_max_delay": 29,
       "detected_any_time": 34,
       "median_delay_s": 3.05
@@ -39,6 +43,8 @@
       "class_agnostic_at_5s": 44,
       "class_aware_at_10s": 36,
       "class_agnostic_at_10s": 47,
+      "class_aware_any": 38,
+      "class_agnostic_any": 48,
       "detected_within_max_delay": 30,
       "detected_any_time": 38,
       "median_delay_s": 3.0
@@ -49,6 +55,8 @@
       "class_agnostic_at_5s": 47,
       "class_aware_at_10s": 46,
       "class_agnostic_at_10s": 48,
+      "class_aware_any": 47,
+      "class_agnostic_any": 48,
       "detected_within_max_delay": 44,
       "detected_any_time": 47,
       "median_delay_s": 1.1
@@ -59,6 +67,8 @@
       "class_agnostic_at_5s": 32,
       "class_aware_at_10s": 30,
       "class_agnostic_at_10s": 35,
+      "class_aware_any": 30,
+      "class_agnostic_any": 35,
       "detected_within_max_delay": 28,
       "detected_any_time": 30,
       "median_delay_s": 2.65
@@ -69,6 +79,8 @@
       "class_agnostic_at_5s": 40,
       "class_aware_at_10s": 36,
       "class_agnostic_at_10s": 40,
+      "class_aware_any": 38,
+      "class_agnostic_any": 42,
       "detected_within_max_delay": 35,
       "detected_any_time": 38,
       "median_delay_s": 1.3
@@ -79,6 +91,8 @@
       "class_agnostic_at_5s": 14,
       "class_aware_at_10s": 9,
       "class_agnostic_at_10s": 14,
+      "class_aware_any": 9,
+      "class_agnostic_any": 14,
       "detected_within_max_delay": 9,
       "detected_any_time": 9,
       "median_delay_s": 2.2
@@ -89,6 +103,8 @@
       "class_agnostic_at_5s": 11,
       "class_aware_at_10s": 9,
       "class_agnostic_at_10s": 15,
+      "class_aware_any": 9,
+      "class_agnostic_any": 16,
       "detected_within_max_delay": 5,
       "detected_any_time": 9,
       "median_delay_s": 2.1
@@ -99,6 +115,8 @@
       "class_agnostic_at_5s": 15,
       "class_aware_at_10s": 16,
       "class_agnostic_at_10s": 16,
+      "class_aware_any": 16,
+      "class_agnostic_any": 16,
       "detected_within_max_delay": 14,
       "detected_any_time": 16,
       "median_delay_s": 1.7
@@ -109,6 +127,8 @@
       "class_agnostic_at_5s": 5,
       "class_aware_at_10s": 5,
       "class_agnostic_at_10s": 5,
+      "class_aware_any": 6,
+      "class_agnostic_any": 6,
       "detected_within_max_delay": 5,
       "detected_any_time": 6,
       "median_delay_s": 1.15
@@ -123,16 +143,16 @@
      "unsure": 12
     },
     "per_hazard": {
+     "baby_cry": {
+      "ok": 50,
+      "bad": 1,
+      "unjudged": 3
+     },
      "adult_cry": {
       "ok": 87,
       "bad": 19,
       "unjudged": 18,
       "unsure": 3
-     },
-     "baby_cry": {
-      "ok": 50,
-      "bad": 1,
-      "unjudged": 3
      },
      "scream": {
       "ok": 73,
@@ -149,14 +169,14 @@
       "ok": 10,
       "bad": 3
      },
+     "explosion": {
+      "ok": 77,
+      "bad": 14
+     },
      "fireworks": {
       "ok": 18,
       "bad": 1,
       "unjudged": 1
-     },
-     "explosion": {
-      "ok": 77,
-      "bad": 14
      },
      "siren": {
       "ok": 24,
@@ -177,6 +197,8 @@
      "class_agnostic_at_5s": 299,
      "class_aware_at_10s": 280,
      "class_agnostic_at_10s": 311,
+     "class_aware_any": 288,
+     "class_agnostic_any": 313,
      "detected_within_max_delay": 261,
      "detected_any_time": 288,
      "median_delay_s": 1.9
@@ -188,6 +210,8 @@
       "class_agnostic_at_5s": 46,
       "class_aware_at_10s": 49,
       "class_agnostic_at_10s": 54,
+      "class_aware_any": 51,
+      "class_agnostic_any": 54,
       "detected_within_max_delay": 40,
       "detected_any_time": 51,
       "median_delay_s": 2.9
@@ -198,6 +222,8 @@
       "class_agnostic_at_5s": 56,
       "class_aware_at_10s": 52,
       "class_agnostic_at_10s": 56,
+      "class_aware_any": 53,
+      "class_agnostic_any": 56,
       "detected_within_max_delay": 51,
       "detected_any_time": 53,
       "median_delay_s": 2.0
@@ -208,6 +234,8 @@
       "class_agnostic_at_5s": 48,
       "class_aware_at_10s": 47,
       "class_agnostic_at_10s": 49,
+      "class_aware_any": 48,
+      "class_agnostic_any": 49,
       "detected_within_max_delay": 45,
       "detected_any_time": 48,
       "median_delay_s": 1.05
@@ -218,6 +246,8 @@
       "class_agnostic_at_5s": 39,
       "class_aware_at_10s": 35,
       "class_agnostic_at_10s": 41,
+      "class_aware_any": 35,
+      "class_agnostic_any": 41,
       "detected_within_max_delay": 32,
       "detected_any_time": 35,
       "median_delay_s": 2.4
@@ -228,6 +258,8 @@
       "class_agnostic_at_5s": 46,
       "class_aware_at_10s": 42,
       "class_agnostic_at_10s": 46,
+      "class_aware_any": 43,
+      "class_agnostic_any": 47,
       "detected_within_max_delay": 41,
       "detected_any_time": 43,
       "median_delay_s": 1.1
@@ -238,6 +270,8 @@
       "class_agnostic_at_5s": 26,
       "class_aware_at_10s": 19,
       "class_agnostic_at_10s": 26,
+      "class_aware_any": 19,
+      "class_agnostic_any": 26,
       "detected_within_max_delay": 19,
       "detected_any_time": 19,
       "median_delay_s": 2.1
@@ -248,6 +282,8 @@
       "class_agnostic_at_5s": 17,
       "class_aware_at_10s": 15,
       "class_agnostic_at_10s": 18,
+      "class_aware_any": 17,
+      "class_agnostic_any": 18,
       "detected_within_max_delay": 14,
       "detected_any_time": 17,
       "median_delay_s": 1.5
@@ -258,6 +294,8 @@
       "class_agnostic_at_5s": 16,
       "class_aware_at_10s": 16,
       "class_agnostic_at_10s": 16,
+      "class_aware_any": 16,
+      "class_agnostic_any": 16,
       "detected_within_max_delay": 14,
       "detected_any_time": 16,
       "median_delay_s": 1.7
@@ -268,6 +306,8 @@
       "class_agnostic_at_5s": 5,
       "class_aware_at_10s": 5,
       "class_agnostic_at_10s": 5,
+      "class_aware_any": 6,
+      "class_agnostic_any": 6,
       "detected_within_max_delay": 5,
       "detected_any_time": 6,
       "median_delay_s": 0.75
@@ -315,15 +355,15 @@
       "ok": 26,
       "bad": 1
      },
+     "explosion": {
+      "ok": 90,
+      "bad": 23,
+      "unjudged": 2
+     },
      "fireworks": {
       "ok": 65,
       "bad": 4,
       "unsure": 2,
-      "unjudged": 2
-     },
-     "explosion": {
-      "ok": 90,
-      "bad": 23,
       "unjudged": 2
      },
      "alarm": {
