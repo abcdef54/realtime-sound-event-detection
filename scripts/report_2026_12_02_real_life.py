@@ -86,10 +86,10 @@ def numbers() -> dict:
     model = json.loads(MODEL_FILE.read_text())["models"][MODEL]
     r = model["results"]["strix32"]
     q, c = r["home_sins_test"], r["hospital_like"]
-    # the real-life recall reported in the chat on 2026-12-03 (Strix 3.2, full-stream runs, 352 events)
+    # the real-life recall checked in the chat on 2026-12-03 (Strix 3.2, full-stream runs, 353 events after the user's last label)
     h, o = res["env"]["hospital"]["event_recall"]["all"], res["env"]["home"]["event_recall"]["all"]
-    assert [h[f"class_{x}_at_{d}s"] for x in ("aware", "agnostic") for d in (5, 10)] == [205, 222, 240, 253], h
-    assert [o[f"class_{x}_at_{d}s"] for x in ("aware", "agnostic") for d in (5, 10)] == [264, 283, 299, 312], o
+    assert [h[f"class_{x}_at_{d}s"] for x in ("aware", "agnostic") for d in (5, 10)] == [206, 223, 241, 254], h
+    assert [o[f"class_{x}_at_{d}s"] for x in ("aware", "agnostic") for d in (5, 10)] == [265, 284, 300, 313], o
 
     sources, events_by_source = Counter(), Counter()
     minutes_by_source, video_ids = Counter(), {}
@@ -262,7 +262,9 @@ def candidates() -> list[dict]:
 MAIN_COUNT = {"adult_cry": 3, "scream": 3}
 FORCED = [("Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV", "adult_cry", 333, 363),  # 5:33-6:03
           ("Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn", "adult_cry", 28.8, 52.8),
-          ("Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play", "adult_cry", 1.0, 24.0)]  # the user's choices
+          ("Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play", "adult_cry", 1.0, 24.0),
+          ("C_gia_nh_ny_phi_tr_gi_t_cho_ti_c_tn_c_ca_mnh_Xem_Qu_Cu_trn_Galaxy_Play", "scream", 41.0, 73.0)]  # the user's choices
+FORCED_LAST = {"scream"}  # the user's scream example is the last of its class (adult crying: first)
 EXCLUDED = {"Luyn_ging_pht_m_m_thanh_ca_ting_la_ht"}  # replaced at the user's request (2026-12-03)
 
 
@@ -300,7 +302,11 @@ def pick_examples() -> list[dict]:
                 break
             picks.append({**pool[0], "group": "main", "kind": "hit"})
             used.add(pool[0]["slug"])
-    picks = [p for k in order for p in picks if p["hazard"] == k]  # grouped by class, in this order
+    forced = {(f[0], f[1]) for f in FORCED}
+    def rank(p):  # the user's examples first in their class, except in the classes of FORCED_LAST
+        f = (p["slug"], p["hazard"]) in forced
+        return f if p["hazard"] in FORCED_LAST else not f
+    picks = [p for k in order for p in sorted((q for q in picks if q["hazard"] == k), key=rank)]
     for k in order:
         pool = sorted((c for c in cand if c["hazard"] == k and good(c) and c["slug"] not in used),
                       key=lambda c: (len(c["other_labels"]), -c["margin"]))

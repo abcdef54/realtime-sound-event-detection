@@ -119,7 +119,7 @@ export function RealLifePlayer({ ex, hazards, names, thresholds, set, audioUrl, 
             return (
               <g key={k}>
                 <text x={L - 8} y={y0 + 13} textAnchor="end" className={"rl-lane-label" + (k === hz ? " cur" : "")}
-                  onClick={ev => { ev.stopPropagation(); setHz(k); }}>{k === hz ? "▸ " : ""}{names[k].split(" / ")[0]}</text>
+                  onClick={ev => { ev.stopPropagation(); setHz(k); }}>{k === hz ? "▸ " : ""}{names[k]}</text>
                 <rect x={L} y={y0 + 2} width={PW} height={ROW_H - 4} rx="3" fill={k === hz ? C.laneCur : C.lane} />
                 {win.map((w, i) => {
                   const f = fired(w, j), above = sc(w, set)[j] >= thr(k);

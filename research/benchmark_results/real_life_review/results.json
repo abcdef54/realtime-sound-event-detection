@@ -13,19 +13,19 @@
   "hospital": {
    "event_recall": {
     "all": {
-     "events": 352,
-     "class_aware_at_5s": 205,
-     "class_agnostic_at_5s": 240,
-     "class_aware_at_10s": 222,
-     "class_agnostic_at_10s": 253,
-     "class_aware_any": 231,
-     "class_agnostic_any": 261,
+     "events": 353,
+     "class_aware_at_5s": 206,
+     "class_agnostic_at_5s": 241,
+     "class_aware_at_10s": 223,
+     "class_agnostic_at_10s": 254,
+     "class_aware_any": 232,
+     "class_agnostic_any": 262,
      "class_aware_any_median_delay_s": 2.1,
      "class_aware_any_max_delay_s": 27.0,
      "class_agnostic_any_median_delay_s": 1.9,
      "class_agnostic_any_max_delay_s": 23.2,
-     "detected_within_max_delay": 205,
-     "detected_any_time": 231,
+     "detected_within_max_delay": 206,
+     "detected_any_time": 232,
      "median_delay_s": 2.1
     },
     "per_hazard": {
@@ -94,20 +94,20 @@
       "median_delay_s": 1.1
      },
      "scream": {
-      "events": 49,
-      "class_aware_at_5s": 28,
-      "class_agnostic_at_5s": 32,
-      "class_aware_at_10s": 30,
-      "class_agnostic_at_10s": 35,
-      "class_aware_any": 30,
-      "class_agnostic_any": 35,
-      "class_aware_any_median_delay_s": 2.65,
+      "events": 50,
+      "class_aware_at_5s": 29,
+      "class_agnostic_at_5s": 33,
+      "class_aware_at_10s": 31,
+      "class_agnostic_at_10s": 36,
+      "class_aware_any": 31,
+      "class_agnostic_any": 36,
+      "class_aware_any_median_delay_s": 2.7,
       "class_aware_any_max_delay_s": 8.1,
       "class_agnostic_any_median_delay_s": 2.4,
       "class_agnostic_any_max_delay_s": 7.1,
-      "detected_within_max_delay": 28,
-      "detected_any_time": 30,
-      "median_delay_s": 2.65
+      "detected_within_max_delay": 29,
+      "detected_any_time": 31,
+      "median_delay_s": 2.7
      },
      "glass_break": {
       "events": 44,
@@ -167,16 +167,16 @@
      "unsure": 12
     },
     "per_hazard": {
-     "baby_cry": {
-      "ok": 50,
-      "bad": 1,
-      "unjudged": 3
-     },
      "adult_cry": {
       "ok": 87,
       "bad": 19,
       "unjudged": 18,
       "unsure": 3
+     },
+     "baby_cry": {
+      "ok": 50,
+      "bad": 1,
+      "unjudged": 3
      },
      "scream": {
       "ok": 73,
@@ -212,20 +212,20 @@
   "home": {
    "event_recall": {
     "all": {
-     "events": 352,
-     "class_aware_at_5s": 264,
-     "class_agnostic_at_5s": 299,
-     "class_aware_at_10s": 283,
-     "class_agnostic_at_10s": 312,
-     "class_aware_any": 290,
-     "class_agnostic_any": 314,
-     "class_aware_any_median_delay_s": 1.85,
+     "events": 353,
+     "class_aware_at_5s": 265,
+     "class_agnostic_at_5s": 300,
+     "class_aware_at_10s": 284,
+     "class_agnostic_at_10s": 313,
+     "class_aware_any": 291,
+     "class_agnostic_any": 315,
+     "class_aware_any_median_delay_s": 1.9,
      "class_aware_any_max_delay_s": 16.9,
      "class_agnostic_any_median_delay_s": 1.4,
      "class_agnostic_any_max_delay_s": 16.9,
-     "detected_within_max_delay": 264,
-     "detected_any_time": 290,
-     "median_delay_s": 1.85
+     "detected_within_max_delay": 265,
+     "detected_any_time": 291,
+     "median_delay_s": 1.9
     },
     "per_hazard": {
      "explosion": {
@@ -293,19 +293,19 @@
       "median_delay_s": 1.05
      },
      "scream": {
-      "events": 49,
-      "class_aware_at_5s": 32,
-      "class_agnostic_at_5s": 39,
-      "class_aware_at_10s": 35,
-      "class_agnostic_at_10s": 41,
-      "class_aware_any": 35,
-      "class_agnostic_any": 41,
+      "events": 50,
+      "class_aware_at_5s": 33,
+      "class_agnostic_at_5s": 40,
+      "class_aware_at_10s": 36,
+      "class_agnostic_at_10s": 42,
+      "class_aware_any": 36,
+      "class_agnostic_any": 42,
       "class_aware_any_median_delay_s": 2.4,
       "class_aware_any_max_delay_s": 8.1,
-      "class_agnostic_any_median_delay_s": 1.4,
+      "class_agnostic_any_median_delay_s": 1.55,
       "class_agnostic_any_max_delay_s": 7.1,
-      "detected_within_max_delay": 32,
-      "detected_any_time": 35,
+      "detected_within_max_delay": 33,
+      "detected_any_time": 36,
       "median_delay_s": 2.4
      },
      "glass_break": {
@@ -366,10 +366,11 @@
      "unsure": 10
     },
     "per_hazard": {
-     "baby_cry": {
-      "ok": 86,
-      "unjudged": 15,
-      "bad": 10
+     "scream": {
+      "ok": 75,
+      "unjudged": 8,
+      "bad": 2,
+      "unsure": 1
      },
      "adult_cry": {
       "ok": 117,
@@ -377,11 +378,10 @@
       "bad": 17,
       "unsure": 1
      },
-     "scream": {
-      "ok": 75,
-      "unjudged": 8,
-      "bad": 2,
-      "unsure": 1
+     "baby_cry": {
+      "ok": 86,
+      "unjudged": 15,
+      "bad": 10
      },
      "dog_bark": {
       "ok": 12,

@@ -32,6 +32,13 @@
    "end": 73.1,
    "hazard": "scream",
    "note": ""
+  },
+  {
+   "id": "mx75ub6xssf8",
+   "start": 41.9,
+   "end": 52.9,
+   "hazard": "scream",
+   "note": ""
   }
  ],
  "verdicts": {
@@ -136,5 +143,5 @@
    "note": "trong trường hợp này cả 2 label đều chính xác, tiếng người là hét trong đau đơn, nên không thể chỉ gán cho 1 label được"
   }
  },
- "updated": "2026-12-01T05:47:06.320Z"
+ "updated": "2026-12-03T06:15:02.697Z"
 }

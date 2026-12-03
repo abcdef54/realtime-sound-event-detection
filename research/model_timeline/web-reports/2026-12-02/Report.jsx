@@ -17,7 +17,7 @@ export const REPORT_DATE = "02/12/2026";
 const NAMES = {
   explosion: "tiếng nổ / pháo", glass_break: "kính vỡ", scream: "tiếng hét", alarm: "chuông báo động",
   baby_cry: "trẻ khóc", siren: "còi hú", fireworks: "pháo", dog_bark: "chó sủa",
-  adult_cry: "người lớn đau đớn / khóc / rên", other: "âm khác",
+  adult_cry: "tiếng khóc / đau đớn", other: "âm khác",
 };
 const ORDER = ["explosion", "glass_break", "scream", "adult_cry", "alarm", "siren", "baby_cry", "dog_bark"];
 const SOURCE_ROWS = [
@@ -81,7 +81,7 @@ function Listening() {
         <strong>Bộ ngưỡng:</strong>
         {Object.entries(SETS).map(([k, t]) => <button key={k} type="button" className={k === set ? "on" : ""} onClick={() => setSet(k)}>{t}</button>)}
       </div>
-      <h3>5.1. Ví dụ tiêu biểu: người lớn đau đớn / khóc / rên và tiếng hét (ba ví dụ mỗi loại), các loại khác một ví dụ</h3>
+      <h3>5.1. Ví dụ tiêu biểu: tiếng khóc / đau đớn và tiếng hét (ba ví dụ mỗi loại), các loại khác một ví dụ</h3>
       {main.map((ex, i) => <Example key={ex.id} ex={ex} n={i + 1} set={set} />)}
       <h3>5.2. Thêm một số ví dụ: phát hiện, bỏ sót và báo nhầm</h3>
       <p className="wr-note">Thêm các ví dụ phát hiện và bỏ sót của từng loại, sau đó là ví dụ báo nhầm.</p>
@@ -113,7 +113,7 @@ function RecallByClass({ n }) {
       <div className="wr-switch wr-switch-inline" role="group" aria-label="Chỉ số">
         {METRICS.map(([m, t]) => <button key={m} type="button" className={m === metric ? "on" : ""} onClick={() => setMetric(m)}>{t}</button>)}
       </div>
-      <HBars rows={ORDER.map(k => ({ label: NAMES[k].split(" / ")[0], values: [v("hospital", k), v("home", k)] }))}
+      <HBars rows={ORDER.map(k => ({ label: NAMES[k], values: [v("hospital", k), v("home", k)] }))}
         series={[{ name: TH.hospital, color: C.s2 }, { name: TH.home, color: C.s1 }]} max={1} format={x => pct(x, 0)} />
     </Figure>
   );
@@ -216,7 +216,7 @@ export default function Report() {
           từng loại, luật k trong N và luật tích lũy, ngưỡng hiệu chỉnh bằng 24 giờ âm nền tại nơi lắp đặt; mỗi giây xét 2 giây âm thanh gần nhất.
           Những thay đổi:</p>
         <ul className="wr-points">
-          <li><strong>Thêm loại mới: người lớn đau đớn / khóc / rên.</strong></li>
+          <li><strong>Thêm loại mới: tiếng khóc / đau đớn</strong> (người khóc, rên, kêu đau).</li>
           <li><strong>Gộp tiếng nổ và pháo thành một loại "tiếng nổ"</strong>: ngoài đời hai âm này rất khó phân biệt, kể cả với người nghe, và
             người trực phản ứng giống nhau.</li>
           <li>Cải thiện cách nhận diện trẻ khóc và cách xác nhận cảnh báo, thêm hai luật giảm nhầm lẫn giữa các loại gần nhau (ví dụ chó sủa bị
@@ -245,7 +245,7 @@ export default function Report() {
           caption={`Ở môi trường đông người, số sự kiện thử của còi hú rất ít (${c.events_loud_mid_0db.siren[0]} ở mức Lớn) và của chuông báo động ít (${c.events_loud_mid_0db.alarm[0]}), nên các con số này dao động mạnh. Bảng số liệu có thêm Tyto 3.2.`}
           table={{ head: ["Loại", `Strix · ${CROWD}`, `Strix · ${QUIET}`, `Tyto · ${CROWD}`, `Tyto · ${QUIET}`],
             rows: ORDER.map(k => [NAMES[k], pct(c.per_hazard_loud_mid_0db[k][0]), pct(q.per_hazard_loud_mid_0db[k][0]), pct(T.dataset.crowded.per_hazard_loud[k]), pct(T.dataset.quiet.per_hazard_loud[k])]) }}>
-          <HBars rows={ORDER.map(k => ({ label: NAMES[k].split(" / ")[0], values: [c.per_hazard_loud_mid_0db[k][0], q.per_hazard_loud_mid_0db[k][0]] }))}
+          <HBars rows={ORDER.map(k => ({ label: NAMES[k], values: [c.per_hazard_loud_mid_0db[k][0], q.per_hazard_loud_mid_0db[k][0]] }))}
             series={[{ name: CROWD, color: C.s2 }, { name: QUIET, color: C.s1 }]} max={1} format={x => pct(x, 0)} />
         </Figure>
         <h3 id="bao-nham">Báo nhầm mỗi giờ</h3>
@@ -334,11 +334,11 @@ export default function Report() {
 
         <h3>4.5. Strix 3.2 hay Tyto 3.2</h3>
         <Figure n={3} title="Class-aware @5s trên dữ liệu thực tế · Strix 3.2 và Tyto 3.2, ngưỡng yên tĩnh"
-          caption="Cùng 352 sự kiện. Bảng số liệu có thêm ngưỡng đông người."
+          caption={`Cùng ${rl.events} sự kiện. Bảng số liệu có thêm ngưỡng đông người.`}
           table={{ head: ["Loại", "Sự kiện", "Strix · ngưỡng yên tĩnh", "Tyto · ngưỡng yên tĩnh", "Strix · ngưỡng đông người", "Tyto · ngưỡng đông người"],
             rows: ORDER.map(k => { const ev = R.hospital.per_hazard[k].events, r = (x, e) => pct(x[e].per_hazard[k].class_aware_at_5s / ev, 0);
               return [NAMES[k], ev, r(R, "home"), r(T.real_life, "home"), r(R, "hospital"), r(T.real_life, "hospital")]; }) }}>
-          <HBars rows={ORDER.map(k => ({ label: NAMES[k].split(" / ")[0], values: [R.home.per_hazard[k].class_aware_at_5s / R.home.per_hazard[k].events,
+          <HBars rows={ORDER.map(k => ({ label: NAMES[k], values: [R.home.per_hazard[k].class_aware_at_5s / R.home.per_hazard[k].events,
             T.real_life.home.per_hazard[k].class_aware_at_5s / T.real_life.home.per_hazard[k].events] }))}
             series={[{ name: "Strix 3.2 (MN04)", color: C.s1 }, { name: "Tyto 3.2 (MN02)", color: C.s2 }]} max={1} format={x => pct(x, 0)} />
         </Figure>
@@ -360,7 +360,7 @@ export default function Report() {
             loại; di chuột để xem điểm và ngưỡng; bấm vào hình để nghe từ thời điểm đó. Một cửa sổ có thể được báo nhờ luật tích lũy dù điểm
             chưa vượt đường ngưỡng.</li>
           <li>Có thể đổi bộ ngưỡng ở thanh phía trên. Âm lượng phát lại được chuẩn hóa cho dễ nghe; video không có tiếng, chạy theo âm thanh.</li>
-          <li>Mục 5.1: {nMain} ví dụ phát hiện rõ ràng, nhiều nhất cho người lớn đau đớn / khóc / rên và tiếng hét; mục 5.2: thêm các ví dụ
+          <li>Mục 5.1: {nMain} ví dụ phát hiện rõ ràng, nhiều nhất cho tiếng khóc / đau đớn và tiếng hét; mục 5.2: thêm các ví dụ
             phát hiện, bỏ sót và báo nhầm.</li>
         </ul>
         <Listening />
