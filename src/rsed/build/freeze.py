@@ -86,8 +86,7 @@ def freeze(recipe: Recipe, retrain: bool = False, bundle_root: Path = BUNDLES,
     spec = DetectorSpec(recipe.title, recipe.backbone, recipe.window_seconds, recipe.hop_seconds, "features_int8.tflite",
                         "features.json", head_files, system.hazards, recipe.fallback, system.relabelling,
                         {r.protocol.name: r.device for r in runs}, recipe.budget_per_hour,
-                        {"frozen": frozen or date.today().isoformat(), "recipe": recipe.name, "description": recipe.description,
-                         "deployed": "PC only (not on the ESP32 yet)"})
+                        {"frozen": frozen or date.today().isoformat(), "recipe": recipe.name, "description": recipe.description})
     spec.save(out)
     n = len(recipe.hazards)
     fa = {r.protocol.name: r.protocol.false_alarms_per_hour(res[r.protocol.result_key], n) for r in runs}

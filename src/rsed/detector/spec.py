@@ -72,7 +72,7 @@ class DetectorSpec:
     relabelling: tuple[Relabel, ...]
     sites: Mapping[str, Site]
     budget_per_hour: float  # per hazard, for the primary rule and for the fallback each
-    info: Mapping[str, str] = field(default_factory=dict)  # free text: frozen, deployed, description, recipe
+    info: Mapping[str, str] = field(default_factory=dict)  # free text: frozen, description, recipe
     files_sha256: Mapping[str, str] = field(default_factory=dict)
 
     # ------------------------------------------------------------------------------------------------ queries
