@@ -1,8 +1,7 @@
 """The background false alarms of a frozen detector, cut out for listening in the review app (user request 2026-12-03).
 
-  crowded hospital  CochlScene Val hospital-like scenes, the bundle's hospital thresholds
-  quiet hospital    SINS test background, the bundle's home thresholds
-Each alert episode (one stream per background row, as the evaluation counts them) becomes one recording of the
+Every site of the recipe (rsed.build.sites): its false-alarm background with that site's thresholds (e.g. CochlScene
+Val hospital-like with the hospital thresholds, the SINS test background with the home thresholds). Each alert episode (one stream per background row, as the evaluation counts them) becomes one recording of the
 store "false_alarm_review_<bundle>" (one store per detector: the recordings and labels of two detectors never mix): its background audio rendered as in the benchmark (SINS band-limited to 8 kHz), from
 PRE_S before the alert to POST_S after the episode, with the detector output of the full-row run at both sites
 (sliced, not re-run). Review: `rsed review false-alarms --model <bundle>`.
@@ -16,9 +15,8 @@ from ..reallife.run import model_document
 from ..reallife.store import RecordingStore, write_json
 from . import data
 from .extract import EVENT_ROOTS
-from .freeze import hazard_specs
+from .freeze import system_of
 from .recipe import Recipe
-from .system import System
 
 PRE_S, POST_S = 10.0, 4.0
 
@@ -26,8 +24,6 @@ PRE_S, POST_S = 10.0, 4.0
 def store_name(bundle: str) -> str:
     """The recording store of one detector's false alarms."""
     return f"false_alarm_review_{bundle}"
-BACKGROUNDS = ((data.VAL_STREAM, "hospital", "cochl_val", "CochlScene Val, {scene} · ngưỡng bệnh viện đông người"),
-               (data.SINS_PARTS["home_bg"], "home", "sins_test", "SINS test · ngưỡng nhà yên tĩnh"))
 
 
 def cut(recipe: Recipe, det: Detector, store: RecordingStore | None = None) -> list[dict]:
@@ -41,12 +37,13 @@ def cut(recipe: Recipe, det: Detector, store: RecordingStore | None = None) -> l
     store = store or RecordingStore.named(store_name(recipe.name))
     cache = data.FeatureCache(recipe.features_key, FeatureLayout.load(recipe.feature_metadata), recipe.window_features)
     final = train_heads(recipe, cache)[0]["final"]
-    system = System(hazard_specs(recipe), recipe.fallback, recipe.budget_per_hour, det.spec.relabelling)
+    system = system_of(recipe, det.spec.relabelling)
     events = EventAudio(EVENT_ROOTS)
     audio_dir = store.root / "_audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     summary = []
-    for part, site, tag, title in BACKGROUNDS:
+    for proto in recipe.sites:
+        part, site, tag, title = proto.background_part, proto.name, proto.review_tag, proto.review_title
         scored = system.score(cache.part(part), final)
         hw, man = scored.hw, data.manifest(part)
         by_site = {}

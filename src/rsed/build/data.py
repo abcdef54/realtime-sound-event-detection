@@ -29,6 +29,10 @@ SINS_PARTS = {"home_cal": "sins_8k_tune_stream_w2_h1_first24h", "home_bg": "sins
 TRAIN_MIX, TRAIN_STREAM = "cochl_full_tune_mix_w2_h1_r3", "cochl_full_tune_stream_w2_h1"
 VAL_STREAM = "cochl_full_val_stream_w2_h1"
 CRYING_PARTS = ("train", "laughter_train", "baby_train", "sins_test")
+TRAINING_PARTS = (TRAIN_MIX, TRAIN_STREAM)  # dataset parts the heads train on (besides the crying parts)
+# Where the held-out events of each hazard are (part, hazards; None = every other hazard): the hold-out of the parts
+# the heads train on.
+HELD_OUT_PARTS = ((TRAIN_MIX, None), ("baby_train", ("baby_cry",)), ("train", ("adult_cry",)))
 N_BACKGROUND = 150000  # background windows sampled (seed 0) from TRAIN_STREAM for head training
 CRYING_REVIEW = Path(__file__).resolve().parents[1] / "metadata" / "fsd50k_crying_review.csv"
 LABEL_OVERLAP_S = 0.2  # a window is positive when it overlaps the event by at least this much

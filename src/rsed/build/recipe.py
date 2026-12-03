@@ -1,28 +1,37 @@
 """Recipes: everything that decides a frozen detector, as data. Strix and Tyto are the same recipe on two backbones.
 
 A recipe names its inputs (the int8 feature model and the cached feature files of that model), its heads and how they
-are trained, the hazards with their score sources and k-of-n rules, the fallback, the false-alarm budget, the sites
-it is calibrated for and the relabelling rules with the protocol that chooses their thresholds. `rsed build` turns a
-recipe into a detector bundle (rsed.detector) plus its dataset evaluation.
+are trained, the hazards (each with its score source and k-of-n rule, as the runtime's HazardSpec), the fallback, the
+false-alarm budget, the sites it is calibrated for (rsed.build.sites) and the relabelling rules with the protocol that
+chooses their thresholds. `rsed build` turns a recipe into a detector bundle (rsed.detector) plus its dataset
+evaluation. A new hazard, score source or site is a change of recipe data, not of the build code.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..detector import EvidenceFallback, KofN
+from ..detector import EvidenceFallback, HazardSpec, KofN
+from ..detector.sources import CalibratedOr, ContextHeadOutput, HeadOutput
 from ..registry import Registry
+from . import data
+from .sites import SITES, SiteProtocol
 
 RECIPES: Registry["Recipe"] = Registry("recipe")
 
 HEAD_CLASSES = ("explosion", "glass_break", "scream", "alarm", "siren", "fireworks", "dog_bark")  # main head outputs
-HAZARDS = ("explosion", "glass_break", "scream", "alarm", "baby_cry", "siren", "dog_bark", "adult_cry")
-RULES = {"explosion": (1, 1), "glass_break": (2, 3), "scream": (2, 3), "alarm": (3, 4), "baby_cry": (2, 3),
-         "siren": (1, 1), "dog_bark": (3, 4), "adult_cry": (2, 2)}
-MERGED_EXPLOSION = (("explosion", (426, 436)), ("fireworks", (432, 433)))  # parts of the calibrated-OR explosion
-SITES = {"home": "Quiet place (home, quiet hospital ward): SINS Node1, first 24 h of the site's recording",
-         "hospital": "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, "
-                     "calibration users, 24 h draw 2 of 5"}
+
+
+def generation_3_hazards(crying_context_windows: int = 2) -> tuple[HazardSpec, ...]:
+    """The 8 hazards of the generation 3.2 detectors. Explosion and fireworks are one class: a calibrated OR of their
+    direct AudioSet logits; baby crying and adult crying have heads of their own (adult crying with context)."""
+    def main(k: str, rule: KofN) -> HazardSpec:
+        return HazardSpec(k, HeadOutput("main", k), rule)
+    return (HazardSpec("explosion", CalibratedOr(("explosion", "fireworks"), ((426, 436), (432, 433))), KofN(1, 1)),
+            main("glass_break", KofN(2, 3)), main("scream", KofN(2, 3)), main("alarm", KofN(3, 4)),
+            HazardSpec("baby_cry", HeadOutput("baby_cry", "baby_cry"), KofN(2, 3)),
+            main("siren", KofN(1, 1)), main("dog_bark", KofN(3, 4)),
+            HazardSpec("adult_cry", ContextHeadOutput("adult_cry", crying_context_windows, True), KofN(2, 2)))
 
 
 @dataclass(frozen=True)
@@ -57,20 +66,43 @@ class Recipe:
     extra_classes: tuple[int, ...] = (22, 24, 25, 38)  # one-value outputs: crying, whimper, wail / moan, groan
     crying_weight_decays: tuple[float, ...] = (0.0, 1e-4, 1e-3, 1e-2)  # chosen on the hold-out by average precision
     crying_context_windows: int = 2
-    hazards: tuple[str, ...] = HAZARDS
-    rules: dict = field(default_factory=lambda: dict(RULES))
+    hazards: tuple[HazardSpec, ...] = field(default_factory=generation_3_hazards)
     fallback: EvidenceFallback = EvidenceFallback(3, "equal", "logit")
     budget_per_hour: float = 0.5 / 8  # per hazard, for the primary rule and for the fallback each
     relabelling: tuple[RelabelProtocol, ...] = (
         RelabelProtocol("dog_bark", "adult_cry", "most_gain", lag_s=3.0),
         RelabelProtocol("scream", "baby_cry", "smallest", lag_s=2.0))
     relabel_in_evaluation: bool = True  # dataset recall counts decisions after relabelling, as the detector reports
+    sites: tuple[SiteProtocol, ...] = SITES  # the places it is calibrated for, each frozen into the bundle
+    held_out_parts: tuple[tuple[str, tuple[str, ...] | None], ...] = data.HELD_OUT_PARTS
     window_seconds: float = 2.0
     hop_seconds: float = 1.0
     description: str = ""
 
+    def __post_init__(self):
+        keys = self.keys
+        if len(set(keys)) != len(keys):
+            raise ValueError(f"{self.name}: a hazard is listed twice: {keys}")
+        for r in self.relabelling:
+            if r.rename not in keys or r.to not in keys:
+                raise ValueError(f"{self.name}: relabelling {r.rename} -> {r.to} names a hazard the recipe lacks")
+        names = [s.name for s in self.sites]
+        if not names or len(set(names)) != len(names):
+            raise ValueError(f"{self.name}: sites must be listed once each: {names}")
+        for h in self.hazards:
+            if isinstance(h.source, ContextHeadOutput) and h.source.context_windows != self.crying_context_windows:
+                raise ValueError(f"{self.name}: {h.key} reads {h.source.context_windows} context windows, its head "
+                                 f"is trained with {self.crying_context_windows}")
+
+    @property
+    def keys(self) -> list[str]:
+        return [h.key for h in self.hazards]
+
+    def hazard(self, key: str) -> HazardSpec:
+        return next(h for h in self.hazards if h.key == key)
+
     def rule(self, key: str) -> KofN:
-        return KofN(*self.rules[key])
+        return self.hazard(key).rule
 
     @property
     def work_dir(self) -> Path:

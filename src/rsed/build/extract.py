@@ -22,9 +22,6 @@ from . import data
 from .recipe import Recipe
 
 SR = 32000
-DATASET_PARTS = {  # part -> scenes kept (None = all)
-    data.TRAIN_STREAM: None, data.TRAIN_MIX: None, data.SINS_PARTS["home_cal"]: None, data.SINS_PARTS["home_bg"]: None,
-    data.SINS_PARTS["home_mix"]: None, data.VAL_STREAM: ("Cafe", "CrowdedIndoor", "Elevator", "Restaurant")}
 EIGHT_K_CRYING = {"sins_test"}  # crying parts on the SINS home background: band-limited like the SINS mixtures
 EVENT_ROOTS = {"fsd50k": "data/fsd50k", "esc50": "data/ESC-50-master", "aob": "data/aob"}
 _WORKER: dict = {}  # per-process state of the extraction workers
@@ -68,11 +65,24 @@ def _work(task):
     return (main, extra, starts, on, off), ""
 
 
-def tasks_of(part: str) -> tuple[list, np.ndarray | None, str]:
+def dataset_parts(recipe: Recipe) -> dict[str, tuple[str, ...] | None]:
+    """The rendered dataset parts a recipe reads (part -> scenes whose windows are extracted; None = all): the heads'
+    training parts and every site's parts."""
+    out: dict[str, tuple[str, ...] | None] = {p: None for p in data.TRAINING_PARTS}
+    for site in recipe.sites:
+        for part, scenes in site.parts().items():
+            if scenes is None or (part in out and out[part] is None):
+                out[part] = None  # every window
+            else:
+                out[part] = tuple(sorted(set(out.get(part) or ()) | set(scenes)))
+    return out
+
+
+def tasks_of(part: str, parts: dict[str, tuple[str, ...] | None]) -> tuple[list, np.ndarray | None, str]:
     """(tasks, window indices, manifest hash); windows None for a crying part without a window table yet."""
-    if part in DATASET_PARTS:
+    if part in parts:
         m = data.manifest(part)
-        scenes = DATASET_PARTS[part]
+        scenes = parts[part]
         keep_rows = np.array([r.scene in scenes for r in m.rows]) if scenes else np.ones(len(m.rows), bool)
         windows = np.flatnonzero(keep_rows[m.row])
         eight_k = m.meta.get("bandwidth") == "8k"
@@ -97,7 +107,7 @@ def run(recipe: Recipe, part: str, workers: int, limit: int | None = None) -> di
     """Extracts a part (its first `limit` rows only, for a check); returns the arrays it would store."""
     import multiprocessing as mp
     from concurrent.futures import ProcessPoolExecutor
-    tasks, windows, sha = tasks_of(part)
+    tasks, windows, sha = tasks_of(part, dataset_parts(recipe))
     tasks = tasks[:limit] if limit else tasks
     win, hop = int(recipe.window_seconds * SR), int(recipe.hop_seconds * SR)
     acc = {"main": [], "extra": [], "row": [], "start_s": []}
@@ -128,7 +138,7 @@ def extract(recipe: Recipe, parts: list[str] | None = None, workers: int = 12) -
     """Extracts every part not cached yet (and writes the window table of new crying parts)."""
     out_dir = Path(recipe.window_features)
     out_dir.mkdir(parents=True, exist_ok=True)
-    for part in parts or [*DATASET_PARTS, *data.CRYING_PARTS]:
+    for part in parts or [*dataset_parts(recipe), *data.CRYING_PARTS]:
         path = out_dir / f"feat_{part}.npz"
         if path.exists():
             print(f"{part}: cached", flush=True)
@@ -147,7 +157,7 @@ def extract(recipe: Recipe, parts: list[str] | None = None, workers: int = 12) -
 def check(recipe: Recipe, rows: int = 40, workers: int = 8) -> bool:
     """Re-extracts the first rows of every cached part and compares them byte for byte with the cache."""
     ok = True
-    for part in [*DATASET_PARTS, *data.CRYING_PARTS]:
+    for part in [*dataset_parts(recipe), *data.CRYING_PARTS]:
         f = Path(recipe.window_features) / f"feat_{part}.npz"
         if not f.exists():
             continue

@@ -1,13 +1,6 @@
-"""Dataset evaluation of a detector being built, in the two kinds of place it is calibrated for.
+"""Event-level recall of a detector being built (each site's protocol in rsed.build.sites uses these).
 
-  quiet (home)        SINS Node1: thresholds from the first 24 h; recall on the SINS test mixtures and the adult crying
-                      test clips (loud / mid / 0 dB event-to-background levels); false alarms on the SINS test
-                      background
-  crowded (hospital)  CochlScene: recall on the held-out mixtures (heads refitted without the hold-out) with the
-                      thresholds of each of the 5 calibration-user draws (mean); false alarms on Val hospital-like
-                      (final heads, median over the draws). CochlScene Test is never used.
-
-An event counts as detected, class-aware, when an alert episode of its hazard starts in a window that overlaps the
+Events are counted at three event-to-background levels (loud / mid / 0 dB). An event counts as detected, class-aware, when an alert episode of its hazard starts in a window that overlaps the
 event (up to n - 1 hops after it, the k-of-n confirmation), from the primary rule or from the fallback. Delay = end
 of that window minus the event onset. Class-agnostic: an episode of any hazard. Decisions are those of the runtime
 detector; with `relabel` its relabelling rules move decisions between hazards before events are counted.
@@ -20,7 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..detector import Site, episode_starts
-from .system import Scored, System, stream_hours
+from .system import Scored, System
 
 LEVELS = {"loud": (20, 30), "mid": (6, 10, 12), "zero": (0,)}  # event-to-background ratios (dB) per level
 LIMITS = {"5s": 5.0, "10s": 10.0, "any": math.inf}
@@ -126,25 +119,3 @@ def mean_dicts(ds: list):
     if ds[0] is None or isinstance(ds[0], int):
         return ds[0]
     return float(np.mean(ds))
-
-
-def evaluate(system: System, home: Site, home_groups: list[Events], home_bg: Scored, held_draws: list[Site],
-             held_groups: list[Events], val_draws: list[Site], val: Scored, relabel: bool) -> dict:
-    """Dataset results of a detector (thresholds and source parameters given per site / draw)."""
-    n = len(system.keys)
-    res = {}
-    fa = system.false_alarms(home_bg, home)
-    hours = stream_hours(home_bg.hw)
-    res["home_sins_test"] = {**summarise(collect(system, home_groups, home, relabel), system.keys),
-                             f"false_alarms_{n}": fa, "hours": hours, f"false_alarms_{n}_per_hour": fa / hours,
-                             "thresholds": {k: list(v) for k, v in home.thresholds.items()},
-                             "explosion_offsets": home.params.get("explosion", {}).get("offsets")}
-    hosp = mean_dicts([summarise(collect(system, held_groups, s, relabel), system.keys) for s in held_draws])
-    vf = [system.false_alarms(val, s) for s in val_draws]
-    hours = stream_hours(val.hw)
-    res["hospital_like"] = {**hosp, "note": "held-out recall: mean over the 5 calibration-user draws",
-                            f"cochlscene_val_false_alarms_{n}": float(np.median(vf)), "false_alarm_draws": vf,
-                            "val_hours": hours, f"cochlscene_val_false_alarms_{n}_per_hour": float(np.median(vf)) / hours,
-                            "thresholds_draws": [{k: list(v) for k, v in s.thresholds.items()} for s in val_draws],
-                            "explosion_offsets_draws": [s.params.get("explosion", {}).get("offsets") for s in val_draws]}
-    return res
