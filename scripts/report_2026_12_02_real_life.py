@@ -151,7 +151,39 @@ def numbers() -> dict:
         "thresholds": thresholds,
         "delay_limits": {"crowded": {x: c["pooled8"][y]["loud"] for x, y in (("aware", "aware"), ("agnostic", "any"))},
                          "quiet": {x: q["pooled8"][y]["loud"] for x, y in (("aware", "aware"), ("agnostic", "any"))}},
+        "precision": precision(),
+        "tyto": tyto(),
     }
+
+
+def precision() -> dict:
+    """Alert precision of both models: the user's verdict where one matches the alert, else the one inferred from the
+    exhaustive labels (scripts/auto_verdicts.py; it agrees with the user on 95.7 % of the Strix 3.2 alerts the user judged)."""
+    a = json.loads((ROOT / "research/benchmark_results/real_life_review/auto_verdicts.json").read_text())
+    out = {"agreement": a["Strix 3.2"]["user_vs_inferred"]}
+    for m in ("Strix 3.2", "Tyto 3.2"):
+        out[m] = {env: {k: v[k] for k in ("ok", "bad", "other_class", "user_ok", "user_bad", "inferred_ok", "inferred_bad",
+                                          "inferred_other_class") if k in v} for env, v in a[m]["precision"].items()}
+    return out
+
+
+def tyto() -> dict:
+    """Tyto 3.2 (scripts/tyto32.py): dataset results, the real-life recall and its relabelling choice."""
+    model = json.loads((ROOT / "src/rsed/metadata/hazard_models/tyto32_int8_site24h.json").read_text())["models"]["Tyto 3.2"]
+    r = model["results"]["tyto32"]
+    q, c = r["home_sins_test"], r["hospital_like"]
+    pooled = lambda x: [x["pooled8"]["aware"][lv]["any"] for lv in ("loud", "mid")]  # noqa: E731
+    real = json.loads((ROOT / "research/benchmark_results/real_life_review/tyto32/results.json").read_text())
+    assert real["env"]["hospital"]["event_recall"]["all"]["class_aware_at_5s"] == 117, "the Tyto run reported on 2026-12-03"
+    return {"dataset": {"quiet": {"recall_loud_mid": pooled(q), "false_alarms": q["false_alarms_8"], "hours": q["hours"],
+                                  "false_alarms_per_hour": q["false_alarms_8_per_hour"],
+                                  "per_hazard_loud": {k: v[0] for k, v in q["per_hazard_loud_mid_0db"].items()}},
+                        "crowded": {"recall_loud_mid": pooled(c), "false_alarms": c["cochlscene_val_false_alarms_8"],
+                                    "hours": c["val_hours"], "false_alarms_per_hour": c["cochlscene_val_false_alarms_8_per_hour"],
+                                    "per_hazard_loud": {k: v[0] for k, v in c["per_hazard_loud_mid_0db"].items()}}},
+            "real_life": {env: real["env"][env]["event_recall"] for env in ENVS},
+            "arbitration": model["arbitration"], "arbitration_not_applied": model["arbitration_not_applied"],
+            "crying_head_hold_out_ap": model["results"]["heads"]["crying"]["hold_out_ap"]}
 
 
 # ----------------------------------------------------------------------------------------------- examples

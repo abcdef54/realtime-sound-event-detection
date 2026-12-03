@@ -785,5 +785,412 @@
     "events": 886
    }
   }
+ },
+ "precision": {
+  "agreement": {
+   "user bad / inferred bad": 36,
+   "user bad / inferred ok": 10,
+   "user bad / inferred other_class": 57,
+   "user ok / inferred bad": 6,
+   "user ok / inferred ok": 505,
+   "user ok / inferred other_class": 11
+  },
+  "Strix 3.2": {
+   "hospital": {
+    "ok": 285,
+    "bad": 82,
+    "other_class": 8,
+    "user_ok": 244,
+    "user_bad": 40,
+    "inferred_ok": 41,
+    "inferred_bad": 42,
+    "inferred_other_class": 8
+   },
+   "home": {
+    "ok": 318,
+    "bad": 117,
+    "other_class": 3,
+    "user_ok": 278,
+    "user_bad": 63,
+    "inferred_ok": 40,
+    "inferred_bad": 54,
+    "inferred_other_class": 3
+   }
+  },
+  "Tyto 3.2": {
+   "hospital": {
+    "ok": 173,
+    "bad": 55,
+    "other_class": 25,
+    "user_ok": 119,
+    "user_bad": 14,
+    "inferred_ok": 54,
+    "inferred_bad": 41,
+    "inferred_other_class": 25
+   },
+   "home": {
+    "ok": 232,
+    "bad": 68,
+    "other_class": 18,
+    "user_ok": 162,
+    "user_bad": 15,
+    "inferred_ok": 70,
+    "inferred_bad": 53,
+    "inferred_other_class": 18
+   }
+  }
+ },
+ "tyto": {
+  "dataset": {
+   "quiet": {
+    "recall_loud_mid": [
+     0.6399548532731377,
+     0.28023598820059
+    ],
+    "false_alarms": 5,
+    "hours": 13.581072822146947,
+    "false_alarms_per_hour": 0.36815942786540345,
+    "per_hazard_loud": {
+     "explosion": 0.6907894736842105,
+     "glass_break": 0.3064516129032258,
+     "scream": 0.8736263736263736,
+     "alarm": 0.5,
+     "baby_cry": 0.775,
+     "siren": 0.43617021276595747,
+     "dog_bark": 0.8580246913580247,
+     "adult_cry": 0.5
+    }
+   },
+   "crowded": {
+    "recall_loud_mid": [
+     0.5356357927786499,
+     0.2733870967741935
+    ],
+    "false_alarms": 8.0,
+    "hours": 6.486111111111111,
+    "false_alarms_per_hour": 1.2334047109207709,
+    "per_hazard_loud": {
+     "explosion": 0.35905511811023627,
+     "glass_break": 0.44897959183673464,
+     "scream": 0.6292682926829268,
+     "alarm": 0.47368421052631576,
+     "baby_cry": 0.6014492753623188,
+     "siren": 1.0,
+     "dog_bark": 0.42857142857142855,
+     "adult_cry": 0.776595744680851
+    }
+   }
+  },
+  "real_life": {
+   "hospital": {
+    "all": {
+     "events": 352,
+     "class_aware_at_5s": 117,
+     "class_agnostic_at_5s": 159,
+     "class_aware_at_10s": 145,
+     "class_agnostic_at_10s": 183,
+     "class_aware_any": 160,
+     "class_agnostic_any": 195,
+     "class_aware_any_median_delay_s": 3.0,
+     "class_aware_any_max_delay_s": 34.0,
+     "class_agnostic_any_median_delay_s": 2.5,
+     "class_agnostic_any_max_delay_s": 20.5,
+     "detected_within_max_delay": 117,
+     "detected_any_time": 160,
+     "median_delay_s": 3.0
+    },
+    "per_hazard": {
+     "explosion": {
+      "events": 66,
+      "class_aware_at_5s": 16,
+      "class_agnostic_at_5s": 23,
+      "class_aware_at_10s": 18,
+      "class_agnostic_at_10s": 27,
+      "class_aware_any": 23,
+      "class_agnostic_any": 32,
+      "class_aware_any_median_delay_s": 2.6,
+      "class_aware_any_max_delay_s": 12.6,
+      "class_agnostic_any_median_delay_s": 2.7,
+      "class_agnostic_any_max_delay_s": 12.6,
+      "detected_within_max_delay": 16,
+      "detected_any_time": 23,
+      "median_delay_s": 2.6
+     },
+     "adult_cry": {
+      "events": 63,
+      "class_aware_at_5s": 10,
+      "class_agnostic_at_5s": 12,
+      "class_aware_at_10s": 13,
+      "class_agnostic_at_10s": 16,
+      "class_aware_any": 17,
+      "class_agnostic_any": 20,
+      "class_aware_any_median_delay_s": 4.7,
+      "class_aware_any_max_delay_s": 18.1,
+      "class_agnostic_any_median_delay_s": 4.6,
+      "class_agnostic_any_max_delay_s": 18.1,
+      "detected_within_max_delay": 10,
+      "detected_any_time": 17,
+      "median_delay_s": 4.7
+     },
+     "baby_cry": {
+      "events": 56,
+      "class_aware_at_5s": 28,
+      "class_agnostic_at_5s": 47,
+      "class_aware_at_10s": 33,
+      "class_agnostic_at_10s": 49,
+      "class_aware_any": 36,
+      "class_agnostic_any": 50,
+      "class_aware_any_median_delay_s": 3.0,
+      "class_aware_any_max_delay_s": 34.0,
+      "class_agnostic_any_median_delay_s": 2.15,
+      "class_agnostic_any_max_delay_s": 16.1,
+      "detected_within_max_delay": 28,
+      "detected_any_time": 36,
+      "median_delay_s": 3.0
+     },
+     "dog_bark": {
+      "events": 52,
+      "class_aware_at_5s": 35,
+      "class_agnostic_at_5s": 41,
+      "class_aware_at_10s": 41,
+      "class_agnostic_at_10s": 45,
+      "class_aware_any": 43,
+      "class_agnostic_any": 46,
+      "class_aware_any_median_delay_s": 2.0,
+      "class_aware_any_max_delay_s": 26.5,
+      "class_agnostic_any_median_delay_s": 1.0,
+      "class_agnostic_any_max_delay_s": 20.5,
+      "detected_within_max_delay": 35,
+      "detected_any_time": 43,
+      "median_delay_s": 2.0
+     },
+     "scream": {
+      "events": 49,
+      "class_aware_at_5s": 17,
+      "class_agnostic_at_5s": 22,
+      "class_aware_at_10s": 23,
+      "class_agnostic_at_10s": 26,
+      "class_aware_any": 23,
+      "class_agnostic_any": 26,
+      "class_aware_any_median_delay_s": 3.0,
+      "class_aware_any_max_delay_s": 7.7,
+      "class_agnostic_any_median_delay_s": 2.75,
+      "class_agnostic_any_max_delay_s": 7.7,
+      "detected_within_max_delay": 17,
+      "detected_any_time": 23,
+      "median_delay_s": 3.0
+     },
+     "glass_break": {
+      "events": 44,
+      "class_aware_at_5s": 0,
+      "class_agnostic_at_5s": 1,
+      "class_aware_at_10s": 0,
+      "class_agnostic_at_10s": 1,
+      "class_aware_any": 0,
+      "class_agnostic_any": 1,
+      "class_aware_any_median_delay_s": null,
+      "class_aware_any_max_delay_s": null,
+      "class_agnostic_any_median_delay_s": 0.2,
+      "class_agnostic_any_max_delay_s": 0.2,
+      "detected_within_max_delay": 0,
+      "detected_any_time": 0,
+      "median_delay_s": null
+     },
+     "siren": {
+      "events": 16,
+      "class_aware_at_5s": 9,
+      "class_agnostic_at_5s": 10,
+      "class_aware_at_10s": 13,
+      "class_agnostic_at_10s": 15,
+      "class_aware_any": 13,
+      "class_agnostic_any": 15,
+      "class_aware_any_median_delay_s": 3.6,
+      "class_aware_any_max_delay_s": 7.0,
+      "class_agnostic_any_median_delay_s": 3.0,
+      "class_agnostic_any_max_delay_s": 7.0,
+      "detected_within_max_delay": 9,
+      "detected_any_time": 13,
+      "median_delay_s": 3.6
+     },
+     "alarm": {
+      "events": 6,
+      "class_aware_at_5s": 2,
+      "class_agnostic_at_5s": 3,
+      "class_aware_at_10s": 4,
+      "class_agnostic_at_10s": 4,
+      "class_aware_any": 5,
+      "class_agnostic_any": 5,
+      "class_aware_any_median_delay_s": 6.2,
+      "class_aware_any_max_delay_s": 19.9,
+      "class_agnostic_any_median_delay_s": 3.0,
+      "class_agnostic_any_max_delay_s": 19.9,
+      "detected_within_max_delay": 2,
+      "detected_any_time": 5,
+      "median_delay_s": 6.2
+     }
+    }
+   },
+   "home": {
+    "all": {
+     "events": 352,
+     "class_aware_at_5s": 207,
+     "class_agnostic_at_5s": 246,
+     "class_aware_at_10s": 227,
+     "class_agnostic_at_10s": 261,
+     "class_aware_any": 237,
+     "class_agnostic_any": 268,
+     "class_aware_any_median_delay_s": 2.1,
+     "class_aware_any_max_delay_s": 35.2,
+     "class_agnostic_any_median_delay_s": 1.7,
+     "class_agnostic_any_max_delay_s": 35.2,
+     "detected_within_max_delay": 207,
+     "detected_any_time": 237,
+     "median_delay_s": 2.1
+    },
+    "per_hazard": {
+     "explosion": {
+      "events": 66,
+      "class_aware_at_5s": 37,
+      "class_agnostic_at_5s": 47,
+      "class_aware_at_10s": 41,
+      "class_agnostic_at_10s": 50,
+      "class_aware_any": 45,
+      "class_agnostic_any": 54,
+      "class_aware_any_median_delay_s": 1.7,
+      "class_aware_any_max_delay_s": 35.2,
+      "class_agnostic_any_median_delay_s": 1.75,
+      "class_agnostic_any_max_delay_s": 35.2,
+      "detected_within_max_delay": 37,
+      "detected_any_time": 45,
+      "median_delay_s": 1.7
+     },
+     "adult_cry": {
+      "events": 63,
+      "class_aware_at_5s": 27,
+      "class_agnostic_at_5s": 29,
+      "class_aware_at_10s": 33,
+      "class_agnostic_at_10s": 36,
+      "class_aware_any": 36,
+      "class_agnostic_any": 38,
+      "class_aware_any_median_delay_s": 3.75,
+      "class_aware_any_max_delay_s": 18.0,
+      "class_agnostic_any_median_delay_s": 3.5,
+      "class_agnostic_any_max_delay_s": 18.0,
+      "detected_within_max_delay": 27,
+      "detected_any_time": 36,
+      "median_delay_s": 3.75
+     },
+     "baby_cry": {
+      "events": 56,
+      "class_aware_at_5s": 47,
+      "class_agnostic_at_5s": 52,
+      "class_aware_at_10s": 49,
+      "class_agnostic_at_10s": 53,
+      "class_aware_any": 50,
+      "class_agnostic_any": 53,
+      "class_aware_any_median_delay_s": 1.7,
+      "class_aware_any_max_delay_s": 10.1,
+      "class_agnostic_any_median_delay_s": 1.0,
+      "class_agnostic_any_max_delay_s": 5.9,
+      "detected_within_max_delay": 47,
+      "detected_any_time": 50,
+      "median_delay_s": 1.7
+     },
+     "dog_bark": {
+      "events": 52,
+      "class_aware_at_5s": 44,
+      "class_agnostic_at_5s": 49,
+      "class_aware_at_10s": 47,
+      "class_agnostic_at_10s": 50,
+      "class_aware_any": 48,
+      "class_agnostic_any": 50,
+      "class_aware_any_median_delay_s": 1.85,
+      "class_aware_any_max_delay_s": 11.5,
+      "class_agnostic_any_median_delay_s": 0.9,
+      "class_agnostic_any_max_delay_s": 7.2,
+      "detected_within_max_delay": 44,
+      "detected_any_time": 48,
+      "median_delay_s": 1.85
+     },
+     "scream": {
+      "events": 49,
+      "class_aware_at_5s": 39,
+      "class_agnostic_at_5s": 42,
+      "class_aware_at_10s": 41,
+      "class_agnostic_at_10s": 43,
+      "class_aware_any": 41,
+      "class_agnostic_any": 43,
+      "class_aware_any_median_delay_s": 1.8,
+      "class_aware_any_max_delay_s": 5.1,
+      "class_agnostic_any_median_delay_s": 1.3,
+      "class_agnostic_any_max_delay_s": 5.1,
+      "detected_within_max_delay": 39,
+      "detected_any_time": 41,
+      "median_delay_s": 1.8
+     },
+     "glass_break": {
+      "events": 44,
+      "class_aware_at_5s": 7,
+      "class_agnostic_at_5s": 11,
+      "class_aware_at_10s": 7,
+      "class_agnostic_at_10s": 11,
+      "class_aware_any": 7,
+      "class_agnostic_any": 11,
+      "class_aware_any_median_delay_s": 2.6,
+      "class_aware_any_max_delay_s": 3.2,
+      "class_agnostic_any_median_delay_s": 2.5,
+      "class_agnostic_any_max_delay_s": 3.2,
+      "detected_within_max_delay": 7,
+      "detected_any_time": 7,
+      "median_delay_s": 2.6
+     },
+     "siren": {
+      "events": 16,
+      "class_aware_at_5s": 4,
+      "class_agnostic_at_5s": 12,
+      "class_aware_at_10s": 6,
+      "class_agnostic_at_10s": 13,
+      "class_aware_any": 6,
+      "class_agnostic_any": 13,
+      "class_aware_any_median_delay_s": 3.4,
+      "class_aware_any_max_delay_s": 7.5,
+      "class_agnostic_any_median_delay_s": 2.3,
+      "class_agnostic_any_max_delay_s": 5.1,
+      "detected_within_max_delay": 4,
+      "detected_any_time": 6,
+      "median_delay_s": 3.4
+     },
+     "alarm": {
+      "events": 6,
+      "class_aware_at_5s": 2,
+      "class_agnostic_at_5s": 4,
+      "class_aware_at_10s": 3,
+      "class_agnostic_at_10s": 5,
+      "class_aware_any": 4,
+      "class_agnostic_any": 6,
+      "class_aware_any_median_delay_s": 6.1,
+      "class_aware_any_max_delay_s": 21.9,
+      "class_agnostic_any_median_delay_s": 2.2,
+      "class_agnostic_any_max_delay_s": 21.9,
+      "detected_within_max_delay": 2,
+      "detected_any_time": 4,
+      "median_delay_s": 6.1
+     }
+    }
+   }
+  },
+  "arbitration": [
+   {
+    "rename": "dog_bark",
+    "to": "adult_cry",
+    "when": "adult_cry score >= 0.95 in the same window",
+    "theta": 0.95,
+    "chosen_on": "held-out mixtures, scripts/tyto32.py (Strix protocols)"
+   }
+  ],
+  "arbitration_not_applied": [
+   "scream -> baby_cry"
+  ],
+  "crying_head_hold_out_ap": 0.4657442620610881
  }
 }

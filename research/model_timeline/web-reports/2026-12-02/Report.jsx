@@ -79,9 +79,9 @@ function Listening() {
         <strong>Bộ ngưỡng:</strong>
         {Object.entries(SETS).map(([k, t]) => <button key={k} type="button" className={k === set ? "on" : ""} onClick={() => setSet(k)}>{t}</button>)}
       </div>
-      <h3>7.1. Mỗi loại một ví dụ tiêu biểu</h3>
+      <h3>8.1. Mỗi loại một ví dụ tiêu biểu</h3>
       {main.map((ex, i) => <Example key={ex.id} ex={ex} n={i + 1} set={set} />)}
-      <h3>7.2. Thêm một số ví dụ: phát hiện, bỏ sót và báo nhầm</h3>
+      <h3>8.2. Thêm một số ví dụ: phát hiện, bỏ sót và báo nhầm</h3>
       <p className="wr-note">Với mỗi loại: thêm một lần phát hiện ở một bản ghi khác và lần bỏ sót dài nhất (theo ngưỡng bệnh viện đông
         người, recall@5s đúng loại); sau đó là các cảnh báo mà người nghe đánh giá là sai, ở đoạn không có âm thanh nguy hiểm.</p>
       {more.map((ex, i) => <Example key={ex.id} ex={ex} n={main.length + i + 1} set={set} />)}
@@ -108,6 +108,24 @@ export default function Report() {
     return c ? `(${c.events} sự kiện): ${Object.entries(c.fired).map(([h, v]) => `${NAMES[h].split(" / ")[0]} ${v}`).join(", ")}` : "(không có)";
   };
   const replay = prev.replay, cvp = prev.c_vs_python["Strix 2"];
+  const T = data.tyto, PR = data.precision;
+  const prec = (m, env) => { const x = PR[m][env]; const n = x.ok + x.bad + (x.other_class ?? 0); return { ok: x.ok, n, p: x.ok / n }; };
+  const f1 = (p, r) => (2 * p * r) / (p + r);
+  const recallOf = { "Strix 3.2": R, "Tyto 3.2": T.real_life };
+  const prRows = ["Strix 3.2", "Tyto 3.2"].flatMap(m => ["hospital", "home"].map(env => {
+    const x = prec(m, env), r = recallOf[m][env].all;
+    return [`${m} · ${env === "hospital" ? CROWD.toLowerCase() : QUIET.toLowerCase()}`, `${x.ok}/${x.n}`, pct(x.p),
+      ...["class_aware_at_5s", "class_aware_at_10s", "class_aware_any"].map(k => pct(f1(x.p, r[k] / r.events)))];
+  }));
+  const tytoRows = ["Strix 3.2", "Tyto 3.2"].flatMap(m => ["hospital", "home"].map(env => {
+    const r = recallOf[m][env].all, x = prec(m, env);
+    return [`${m} · ${env === "hospital" ? CROWD.toLowerCase() : QUIET.toLowerCase()}`,
+      ...["class_aware_at_5s", "class_aware_at_10s", "class_aware_any"].map(k => frac(r[k], r.events)), pct(x.p), pct(f1(x.p, r.class_aware_at_5s / r.events))];
+  }));
+  const agree = (() => { const a = PR.agreement; const n = Object.values(a).reduce((s, v) => s + v, 0);
+    const same = (a["user ok / inferred ok"] ?? 0) + (a["user bad / inferred bad"] ?? 0) + (a["user bad / inferred other_class"] ?? 0);
+    return { n, same }; })();
+  const lat = m => Math.min(...prev.latency.filter(r => r.model === `${m}_w2s_backbone_int8` && r.cores === 1).map(r => r.median_ms));
   const DL = data.delay_limits;
   const limitRows = c => {
     const sec = v => `${num(v, 1)} s`;
@@ -126,12 +144,13 @@ export default function Report() {
         <h1>Bộ phát hiện âm thanh nguy hiểm: kiểm tra trên âm thanh thực tế</h1>
         <p className="wr-lede">
           Mô hình Strix 3.2 (EfficientAT MN04, INT8) được chạy trên {rl.recordings} bản ghi âm thanh thực tế lấy từ YouTube, phim và
-          truyền hình, tổng cộng {num(rl.minutes, 1)} phút, với {rl.events} sự kiện nguy hiểm do người nghe gán nhãn. Báo cáo có phần nghe
+          truyền hình, tổng cộng {num(rl.minutes, 1)} phút, với {rl.events} sự kiện nguy hiểm do người nghe gán nhãn. Mô hình nhỏ hơn Tyto 3.2
+          (MN02, cùng công thức) được so sánh ở mục 6. Báo cáo có phần nghe
           thử: mỗi ví dụ kèm âm thanh, video, phổ âm, điểm số, ngưỡng và quyết định của mô hình cho từng loại.
         </p>
         <nav className="wr-toc" aria-label="Mục lục">
           {[["tom-tat", "Tóm tắt"], ["mo-hinh", "1. Mô hình"], ["bo-du-lieu", "2. Kết quả trên bộ dữ liệu"], ["du-lieu", "3. Dữ liệu thực tế"],
-            ["cach-do", "4. Cách đo"], ["ket-qua", "5. Kết quả thực tế"], ["esp32", "6. Máy tính và ESP32"], ["nghe-thu", "7. Nghe thử"],
+            ["cach-do", "4. Cách đo"], ["ket-qua", "5. Kết quả thực tế"], ["tyto", "6. Tyto 3.2"], ["esp32", "7. Máy tính và ESP32"], ["nghe-thu", "8. Nghe thử"],
             ["tham-khao", "Nguồn"]].map(([id, t]) => <a key={id} href={`#reports/${ID}#${id}`} onClick={go(id)}>{t}</a>)}
         </nav>
       </header>
@@ -301,9 +320,60 @@ export default function Report() {
             kiện thật cũng khó vượt hơn. Ngược lại, nếu dùng ngưỡng của nơi yên tĩnh ở nơi đông người, số
             lần báo nhầm tăng nhiều lần (báo cáo 30/11, mục 7.2); vì vậy mỗi nơi lắp đặt cần hiệu chuẩn bằng âm nền của chính nó.</li>
         </ul>
+        <h3 id="precision">5.3. Precision và F1</h3>
+        <p><strong>Precision</strong> là tỉ lệ cảnh báo đúng trong số các lần cảnh báo trên dữ liệu thực tế. Một cảnh báo được tính là đúng
+          nếu nó trùng một sự kiện đã gán nhãn của chính loại được báo (hai cặp chuông báo động / còi hú và tiếng hét / người lớn khóc tính thay
+          nhau được, như recall); cảnh báo trùng sự kiện của loại khác, hoặc không trùng sự kiện nào, là sai. Người nghe đã tự chấm phần lớn
+          cảnh báo của Strix 3.2; với các cảnh báo còn lại (và với Tyto 3.2, mục 6), đánh giá được suy ra từ nhãn, vì mọi âm thanh nguy hiểm
+          đã được gán nhãn. Trên {agree.n} cảnh báo người nghe đã chấm, quy tắc suy ra trùng với người nghe ở {agree.same} trường hợp
+          ({pct(agree.same / agree.n)}). <strong>F1</strong> = 2·P·R/(P+R), với R là recall báo đúng loại ở mục 5.1.</p>
+        <Table head={["Mô hình · bộ ngưỡng", "Cảnh báo đúng / tổng", "Precision", "F1 @5s", "F1 @10s", "F1 @any"]} rows={prRows} highlight={r => r[0].startsWith("Strix")} />
+        <ul className="wr-points">
+          <li>Recall đếm theo sự kiện, precision đếm theo lần cảnh báo (một sự kiện dài có thể gây vài lần cảnh báo), nên F1 ở đây là xấp xỉ,
+            dùng để so sánh hai mô hình trên cùng dữ liệu, không so với F1 của các công trình khác.</li>
+          <li>Các video được chọn vì có âm thanh nguy hiểm, nên phần lớn cảnh báo là đúng. Khi triển khai, âm thanh nguy hiểm hiếm hơn nhiều trong
+            khi báo nhầm vẫn ở mức của mục 2, nên precision và F1 khi lắp đặt sẽ thấp hơn. Cặp chỉ số dùng cho triển khai vẫn là recall và số
+            lần báo nhầm mỗi giờ.</li>
+        </ul>
       </Section>
 
-      <Section n={6} id="esp32" title="Chạy trên máy tính và trên ESP32">
+      <Section n={6} id="tyto" title="Tyto 3.2: mô hình nhỏ hơn">
+        <p>Song song với Strix, dự án phát triển <strong>Tyto 3.2</strong> trên backbone nhỏ hơn <strong>MN02</strong> (INT8), với đúng công thức
+          của Strix 3.2: cùng dữ liệu, cùng cách huấn luyện ba head (head 7 loại, head trẻ khóc, head người lớn khóc có 4 điểm AudioSet về
+          tiếng khóc), cùng luật k trong N, luật tích lũy, cách gộp tiếng nổ / pháo và cách hiệu chuẩn. Trên ESP32-S3, backbone MN02 chạy
+          một cửa sổ 2 giây trong {num(lat("mn02"), 0)} ms, so với {num(lat("mn04"), 0)} ms của MN04 (báo cáo 30/11), tức nhanh gần gấp đôi.</p>
+        <p>Hai ngưỡng của luật đổi nhãn được chọn lại cho Tyto trên dữ liệu giữ riêng, theo đúng quy trình của Strix: chó sủa được báo là người
+          lớn khóc khi điểm khóc ≥ {num(T.arbitration[0].theta, 2)}; luật tiếng hét → trẻ khóc không có ngưỡng nào đạt điều kiện (đổi nhãn nhầm
+          không quá 2% tiếng hét thật), nên Tyto 3.2 không dùng luật này.</p>
+        <Table head={["8 loại · bộ dữ liệu", "Đông người: Lớn", "Vừa", "Báo nhầm/giờ", "Yên tĩnh: Lớn", "Vừa", "Báo nhầm/giờ"]} rows={[
+          ["Strix 3.2 (MN04)", pct(c.recall8_loud_mid_0db[0]), pct(c.recall8_loud_mid_0db[1]), num(c.false_alarms_per_hour, 2),
+            pct(q.recall8_loud_mid_0db[0]), pct(q.recall8_loud_mid_0db[1]), num(q.false_alarms_per_hour, 2)],
+          ["Tyto 3.2 (MN02)", pct(T.dataset.crowded.recall_loud_mid[0]), pct(T.dataset.crowded.recall_loud_mid[1]), num(T.dataset.crowded.false_alarms_per_hour, 2),
+            pct(T.dataset.quiet.recall_loud_mid[0]), pct(T.dataset.quiet.recall_loud_mid[1]), num(T.dataset.quiet.false_alarms_per_hour, 2)],
+        ]} highlight={r => r[0].startsWith("Tyto")} />
+        <p>Trên dữ liệu thực tế (cùng {rl.events} sự kiện, precision và F1 như mục 5.3):</p>
+        <Table head={["Dữ liệu thực tế · báo đúng loại", "@5s", "@10s", "@any", "Precision", "F1 @5s"]} rows={tytoRows} highlight={r => r[0].startsWith("Tyto")} />
+        <Figure n={5} title="Báo đúng loại trong 5 giây trên dữ liệu thực tế · Strix 3.2 và Tyto 3.2, ngưỡng bệnh viện yên tĩnh"
+          caption="Cùng 352 sự kiện. Bảng số liệu có thêm ngưỡng bệnh viện đông người."
+          table={{ head: ["Loại", "Sự kiện", "Strix · yên tĩnh", "Tyto · yên tĩnh", "Strix · đông người", "Tyto · đông người"],
+            rows: ORDER.map(k => { const ev = R.hospital.per_hazard[k].events, r = (x, e) => pct(x[e].per_hazard[k].class_aware_at_5s / ev, 0);
+              return [NAMES[k], ev, r(R, "home"), r(T.real_life, "home"), r(R, "hospital"), r(T.real_life, "hospital")]; }) }}>
+          <HBars rows={ORDER.map(k => ({ label: NAMES[k].split(" / ")[0], values: [R.home.per_hazard[k].class_aware_at_5s / R.home.per_hazard[k].events,
+            T.real_life.home.per_hazard[k].class_aware_at_5s / T.real_life.home.per_hazard[k].events] }))}
+            series={[{ name: "Strix 3.2 (MN04)", color: C.s1 }, { name: "Tyto 3.2 (MN02)", color: C.s2 }]} max={1} format={x => pct(x, 0)} />
+        </Figure>
+        <ul className="wr-points">
+          <li>Vì ngưỡng của mỗi mô hình được hiệu chuẩn cho cùng một mức báo nhầm trên âm nền, báo nhầm mỗi giờ của hai mô hình gần như bằng nhau;
+            khác biệt về chất lượng hiện ra ở recall. Tyto 3.2 giữ tốt chó sủa, trẻ khóc và tiếng hét ở ngưỡng yên tĩnh, nhưng giảm mạnh ở môi
+            trường đông người.</li>
+          <li>Tiếng hét là loại duy nhất Tyto cao hơn Strix ở ngưỡng yên tĩnh. Một phần là vì Tyto không có luật tiếng hét → trẻ khóc: với Strix,
+            luật này chuyển một số cửa sổ tiếng hét thành trẻ khóc khi điểm trẻ khóc rất cao.</li>
+          <li>Precision của Tyto ngang Strix ở ngưỡng yên tĩnh và thấp hơn ở ngưỡng đông người: số cảnh báo sai tương tự, nhưng số sự kiện bắt được ít
+            hơn nên phần sai chiếm tỉ lệ lớn hơn.</li>
+        </ul>
+      </Section>
+
+      <Section n={7} id="esp32" title="Chạy trên máy tính và trên ESP32">
         <p>Các kết quả trong báo cáo này được chạy trên máy tính, không chạy trên ESP32, nên báo cáo không đo thời gian chạy. Mô hình
           được chạy theo cách để kết quả gần như không thay đổi khi triển khai lên ESP32; điều này đã được kiểm tra với Strix 2:</p>
         <ul className="wr-points">
@@ -316,13 +386,14 @@ export default function Report() {
             cho đúng từng quyết định như bản Python trên {num(cvp.windows, 0)} cửa sổ kiểm tra. Tính cả độ lệch phổ mel ở trên, khi phát lại
             âm thanh qua bo mạch, {num(replay.windows - replay.windows_with_different_decision, 0)}/{num(replay.windows, 0)} cửa sổ có quyết định
             giống hệt máy tính; {replay.windows_with_different_decision} cửa sổ khác đều có điểm số sát ngưỡng.</li>
+          <li>Tyto 3.2 cũng chỉ mới chạy trên máy tính, với cùng cách đảm bảo như trên (mô hình đặc trưng INT8 của Tyto, cùng trình thông dịch).</li>
           <li>Các phần mới của Strix 3.1 và 3.2 (head trẻ khóc, head người lớn khóc, luật tích lũy dạng log-odds, hai luật đổi nhãn, điểm
             của loại tiếng nổ gộp) chưa được viết
             bằng C. Khi chuyển lên ESP32, chúng sẽ được kiểm tra khớp với Python theo cùng cách.</li>
         </ul>
       </Section>
 
-      <Section n={7} id="nghe-thu" title="Nghe thử: âm thanh, video và quyết định của mô hình">
+      <Section n={8} id="nghe-thu" title="Nghe thử: âm thanh, video và quyết định của mô hình">
         <p>Mỗi ví dụ là một đoạn cắt từ bản ghi, hiển thị giống ứng dụng nghe và gán nhãn đã dùng. Điểm số và quyết định là của lần chạy
           liên tục trên cả bản ghi, không phải chạy lại trên đoạn cắt.</p>
         <ul className="wr-points">
