@@ -33,7 +33,7 @@ rsed = "rsed.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-rsed = ["metadata/*.csv"]
+rsed = ["metadata/*.csv", "metadata/detectors/*/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
