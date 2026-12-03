@@ -8,6 +8,7 @@
     rsed build heads --recipe strix_3.2             # train (or reuse) the main, baby cry and adult crying heads
     rsed build freeze --recipe strix_3.2            # heads + calibration + relabelling + evaluation -> bundle
     rsed build false-alarms --recipe strix_3.2      # cut the bundle's background false alarms for listening
+    rsed build c-header strix_3.2                   # the bundle as a C header for the board (rsed_c/core/models/)
 
 The dataset parts themselves (cache/v6) are rendered by `rsed hazards extract`. `export` needs TensorFlow and
 `features` needs tflite-micro: run them in the export environment,
@@ -141,3 +142,18 @@ class BuildFalseAlarms(Command):
         r = _recipe(args)
         summary = cut(r, Detector.load(bundle_path(r.name)))
         print(f"{len(summary)} false alarms cut")
+
+
+@command
+class BuildCHeader(Command):
+    path = ("build", "c-header")
+    help = "write a detector bundle as the C configuration header of the board's detector (rsed_c/core/models/)"
+
+    def add_arguments(self, p):
+        from ..detector import bundle_names
+        p.add_argument("bundles", nargs="+", choices=bundle_names())
+
+    def run(self, args):
+        from ..runtime.cdetector import write_header
+        for b in args.bundles:
+            print(f"wrote {write_header(b)}")
