@@ -1,0 +1,35 @@
+{
+ "slug": "sins_test_03_adult_cry",
+ "title": "Báo nhầm 3/4 · SINS test · ngưỡng nhà yên tĩnh · mô hình báo: adult_cry",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [],
+ "verdicts": {
+  "home@10.00": {
+   "verdict": "unsure",
+   "time": 10,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@10.00": {
+   "verdict": "unsure",
+   "time": 10,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "people speaking EMOTIONALLY, so i dont know"
+  }
+ },
+ "updated": "2026-12-03T02:50:23.815Z"
+}

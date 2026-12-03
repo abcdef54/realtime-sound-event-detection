@@ -1,0 +1,16 @@
+{
+ "slug": "cochl_val_01_glass_break",
+ "title": "Báo nhầm 1/8 · CochlScene Val, Cafe · ngưỡng bệnh viện đông người · mô hình báo: glass_break",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [],
+ "verdicts": {},
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "sound of glass (glass cups) hitting together slightly, not breaking.\nThis is what i meant when i said that the glass break data use to tune model is not diverse enough."
+  }
+ },
+ "updated": "2026-12-03T02:41:09.438Z"
+}

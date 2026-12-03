@@ -1,0 +1,34 @@
+{
+ "slug": "sins_test_01_siren",
+ "title": "Báo nhầm 1/4 · SINS test · ngưỡng nhà yên tĩnh · mô hình báo: siren",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx6yg2zjqbbh",
+   "start": 8.1,
+   "end": 9.7,
+   "hazard": "siren",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "a song is playing in the background, and in the song there is a part where it contain the police siren and the model predicted siren there so it is right."
+  }
+ },
+ "updated": "2026-12-03T02:48:54.507Z"
+}

@@ -1,0 +1,26 @@
+{
+ "slug": "cochl_val_05_siren",
+ "title": "Báo nhầm 5/8 · CochlScene Val, Elevator · ngưỡng bệnh viện đông người · mô hình báo: siren",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [],
+ "verdicts": {
+  "hospital@6.00": {
+   "verdict": "bad",
+   "time": 6,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "music"
+  }
+ },
+ "updated": "2026-12-03T02:44:51.429Z"
+}

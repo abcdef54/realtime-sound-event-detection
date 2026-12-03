@@ -1,0 +1,44 @@
+{
+ "slug": "cochl_val_06_scream",
+ "title": "Báo nhầm 6/8 · CochlScene Val, Restaurant · ngưỡng bệnh viện đông người · mô hình báo: scream",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx6yd0vxrkkm",
+   "start": 6.2,
+   "end": 8.4,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@9.00": {
+   "verdict": "ok",
+   "time": 9,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "hospital@9.00": {
+   "verdict": "ok",
+   "time": 9,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "there was a scream, someone was shouting loudly"
+  }
+ },
+ "updated": "2026-12-03T02:46:13.388Z"
+}
