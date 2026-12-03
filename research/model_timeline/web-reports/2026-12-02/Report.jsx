@@ -294,8 +294,6 @@ export default function Report() {
           phim). Đây là một phép thử khó hơn so với khi lắp đặt, và mô hình có thể ổn định và hoạt động tốt hơn trong thực tế.</p>
         <ul className="wr-points">
           <li>Ngược lại, âm thanh trong video thường được ghi gần nguồn âm; khi lắp đặt, nguồn âm có thể ở xa micro hơn (mức Vừa ở mục 2).</li>
-          <li>Ba phóng sự VTV đã được nghe trong quá trình phát triển mô hình, nên không hoàn toàn là dữ liệu kiểm tra mới.</li>
-          <li>Video tiếng chó sủa là nhiều đoạn ghép liền nhau, nên tiếng sủa của đoạn trước có thể giúp mô hình bắt đoạn sau.</li>
         </ul>
       </Section>
 
