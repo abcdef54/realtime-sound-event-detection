@@ -31,10 +31,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = Path(__file__).resolve().parent
-DATA = ROOT / "results/real_life"
-LABELS = ROOT / "research/real_life_labels"
-REMOVED = ROOT / "results/real_life_removed"
-REMOVED_LOG = ROOT / "research/real_life_removed.json"
+# RSED_REVIEW_SET=false_alarms: the false-alarm review (scripts/false_alarm_review.py), with its own folders, so it
+# never mixes with the real-life recordings (run it on another port, e.g. --port 8767)
+_SET = os.environ.get("RSED_REVIEW_SET", "real_life")
+DATA = ROOT / f"results/{_SET if _SET != 'false_alarms' else 'false_alarm_review'}"
+LABELS = ROOT / f"research/{_SET if _SET != 'false_alarms' else 'false_alarm_review'}_labels"
+REMOVED = ROOT / f"results/{_SET if _SET != 'false_alarms' else 'false_alarm_review'}_removed"
+REMOVED_LOG = ROOT / f"research/{_SET if _SET != 'false_alarms' else 'false_alarm_review'}_removed.json"
 GEN3 = ROOT / "results/gen3"
 SLUG = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 
