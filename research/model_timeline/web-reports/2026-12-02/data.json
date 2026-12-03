@@ -299,6 +299,12 @@
      "class_agnostic_at_5s": 237,
      "class_aware_at_10s": 218,
      "class_agnostic_at_10s": 251,
+     "class_aware_any": 227,
+     "class_agnostic_any": 260,
+     "class_aware_any_median_delay_s": 2.2,
+     "class_aware_any_max_delay_s": 27.0,
+     "class_agnostic_any_median_delay_s": 1.95,
+     "class_agnostic_any_max_delay_s": 36.2,
      "detected_within_max_delay": 199,
      "detected_any_time": 227,
      "median_delay_s": 2.2
@@ -310,6 +316,12 @@
       "class_agnostic_at_5s": 29,
       "class_aware_at_10s": 31,
       "class_agnostic_at_10s": 31,
+      "class_aware_any": 34,
+      "class_agnostic_any": 35,
+      "class_aware_any_median_delay_s": 3.05,
+      "class_aware_any_max_delay_s": 21.0,
+      "class_agnostic_any_median_delay_s": 3.0,
+      "class_agnostic_any_max_delay_s": 21.0,
       "detected_within_max_delay": 29,
       "detected_any_time": 34,
       "median_delay_s": 3.05
@@ -320,6 +332,12 @@
       "class_agnostic_at_5s": 44,
       "class_aware_at_10s": 36,
       "class_agnostic_at_10s": 47,
+      "class_aware_any": 38,
+      "class_agnostic_any": 48,
+      "class_aware_any_median_delay_s": 3.0,
+      "class_aware_any_max_delay_s": 27.0,
+      "class_agnostic_any_median_delay_s": 2.45,
+      "class_agnostic_any_max_delay_s": 13.1,
       "detected_within_max_delay": 30,
       "detected_any_time": 38,
       "median_delay_s": 3.0
@@ -330,6 +348,12 @@
       "class_agnostic_at_5s": 47,
       "class_aware_at_10s": 46,
       "class_agnostic_at_10s": 48,
+      "class_aware_any": 47,
+      "class_agnostic_any": 48,
+      "class_aware_any_median_delay_s": 1.1,
+      "class_aware_any_max_delay_s": 17.1,
+      "class_agnostic_any_median_delay_s": 0.95,
+      "class_agnostic_any_max_delay_s": 6.0,
       "detected_within_max_delay": 44,
       "detected_any_time": 47,
       "median_delay_s": 1.1
@@ -340,6 +364,12 @@
       "class_agnostic_at_5s": 32,
       "class_aware_at_10s": 30,
       "class_agnostic_at_10s": 35,
+      "class_aware_any": 30,
+      "class_agnostic_any": 35,
+      "class_aware_any_median_delay_s": 2.65,
+      "class_aware_any_max_delay_s": 8.1,
+      "class_agnostic_any_median_delay_s": 2.4,
+      "class_agnostic_any_max_delay_s": 7.1,
       "detected_within_max_delay": 28,
       "detected_any_time": 30,
       "median_delay_s": 2.65
@@ -350,6 +380,12 @@
       "class_agnostic_at_5s": 40,
       "class_aware_at_10s": 36,
       "class_agnostic_at_10s": 40,
+      "class_aware_any": 38,
+      "class_agnostic_any": 42,
+      "class_aware_any_median_delay_s": 1.3,
+      "class_aware_any_max_delay_s": 12.5,
+      "class_agnostic_any_median_delay_s": 1.15,
+      "class_agnostic_any_max_delay_s": 12.5,
       "detected_within_max_delay": 35,
       "detected_any_time": 38,
       "median_delay_s": 1.3
@@ -360,6 +396,12 @@
       "class_agnostic_at_5s": 14,
       "class_aware_at_10s": 9,
       "class_agnostic_at_10s": 14,
+      "class_aware_any": 9,
+      "class_agnostic_any": 14,
+      "class_aware_any_median_delay_s": 2.2,
+      "class_aware_any_max_delay_s": 3.2,
+      "class_agnostic_any_median_delay_s": 2.0,
+      "class_agnostic_any_max_delay_s": 3.2,
       "detected_within_max_delay": 9,
       "detected_any_time": 9,
       "median_delay_s": 2.2
@@ -370,6 +412,12 @@
       "class_agnostic_at_5s": 11,
       "class_aware_at_10s": 9,
       "class_agnostic_at_10s": 15,
+      "class_aware_any": 9,
+      "class_agnostic_any": 16,
+      "class_aware_any_median_delay_s": 2.1,
+      "class_aware_any_max_delay_s": 8.6,
+      "class_agnostic_any_median_delay_s": 2.1,
+      "class_agnostic_any_max_delay_s": 36.2,
       "detected_within_max_delay": 5,
       "detected_any_time": 9,
       "median_delay_s": 2.1
@@ -380,6 +428,12 @@
       "class_agnostic_at_5s": 15,
       "class_aware_at_10s": 16,
       "class_agnostic_at_10s": 16,
+      "class_aware_any": 16,
+      "class_agnostic_any": 16,
+      "class_aware_any_median_delay_s": 1.7,
+      "class_aware_any_max_delay_s": 6.0,
+      "class_agnostic_any_median_delay_s": 1.4,
+      "class_agnostic_any_max_delay_s": 5.4,
       "detected_within_max_delay": 14,
       "detected_any_time": 16,
       "median_delay_s": 1.7
@@ -390,6 +444,12 @@
       "class_agnostic_at_5s": 5,
       "class_aware_at_10s": 5,
       "class_agnostic_at_10s": 5,
+      "class_aware_any": 6,
+      "class_agnostic_any": 6,
+      "class_aware_any_median_delay_s": 1.15,
+      "class_aware_any_max_delay_s": 16.9,
+      "class_agnostic_any_median_delay_s": 1.15,
+      "class_agnostic_any_max_delay_s": 16.9,
       "detected_within_max_delay": 5,
       "detected_any_time": 6,
       "median_delay_s": 1.15
@@ -403,6 +463,12 @@
      "class_agnostic_at_5s": 299,
      "class_aware_at_10s": 280,
      "class_agnostic_at_10s": 311,
+     "class_aware_any": 288,
+     "class_agnostic_any": 313,
+     "class_aware_any_median_delay_s": 1.9,
+     "class_aware_any_max_delay_s": 35.2,
+     "class_agnostic_any_median_delay_s": 1.4,
+     "class_agnostic_any_max_delay_s": 16.9,
      "detected_within_max_delay": 261,
      "detected_any_time": 288,
      "median_delay_s": 1.9
@@ -414,6 +480,12 @@
       "class_agnostic_at_5s": 46,
       "class_aware_at_10s": 49,
       "class_agnostic_at_10s": 54,
+      "class_aware_any": 51,
+      "class_agnostic_any": 54,
+      "class_aware_any_median_delay_s": 2.9,
+      "class_aware_any_max_delay_s": 15.1,
+      "class_agnostic_any_median_delay_s": 2.05,
+      "class_agnostic_any_max_delay_s": 9.9,
       "detected_within_max_delay": 40,
       "detected_any_time": 51,
       "median_delay_s": 2.9
@@ -424,6 +496,12 @@
       "class_agnostic_at_5s": 56,
       "class_aware_at_10s": 52,
       "class_agnostic_at_10s": 56,
+      "class_aware_any": 53,
+      "class_agnostic_any": 56,
+      "class_aware_any_median_delay_s": 2.0,
+      "class_aware_any_max_delay_s": 12.0,
+      "class_agnostic_any_median_delay_s": 1.55,
+      "class_agnostic_any_max_delay_s": 3.9,
       "detected_within_max_delay": 51,
       "detected_any_time": 53,
       "median_delay_s": 2.0
@@ -434,6 +512,12 @@
       "class_agnostic_at_5s": 48,
       "class_aware_at_10s": 47,
       "class_agnostic_at_10s": 49,
+      "class_aware_any": 48,
+      "class_agnostic_any": 49,
+      "class_aware_any_median_delay_s": 1.05,
+      "class_aware_any_max_delay_s": 16.1,
+      "class_agnostic_any_median_delay_s": 0.9,
+      "class_agnostic_any_max_delay_s": 6.0,
       "detected_within_max_delay": 45,
       "detected_any_time": 48,
       "median_delay_s": 1.05
@@ -444,6 +528,12 @@
       "class_agnostic_at_5s": 39,
       "class_aware_at_10s": 35,
       "class_agnostic_at_10s": 41,
+      "class_aware_any": 35,
+      "class_agnostic_any": 41,
+      "class_aware_any_median_delay_s": 2.4,
+      "class_aware_any_max_delay_s": 8.1,
+      "class_agnostic_any_median_delay_s": 1.4,
+      "class_agnostic_any_max_delay_s": 7.1,
       "detected_within_max_delay": 32,
       "detected_any_time": 35,
       "median_delay_s": 2.4
@@ -454,6 +544,12 @@
       "class_agnostic_at_5s": 46,
       "class_aware_at_10s": 42,
       "class_agnostic_at_10s": 46,
+      "class_aware_any": 43,
+      "class_agnostic_any": 47,
+      "class_aware_any_median_delay_s": 1.1,
+      "class_aware_any_max_delay_s": 10.7,
+      "class_agnostic_any_median_delay_s": 0.9,
+      "class_agnostic_any_max_delay_s": 10.7,
       "detected_within_max_delay": 41,
       "detected_any_time": 43,
       "median_delay_s": 1.1
@@ -464,6 +560,12 @@
       "class_agnostic_at_5s": 26,
       "class_aware_at_10s": 19,
       "class_agnostic_at_10s": 26,
+      "class_aware_any": 19,
+      "class_agnostic_any": 26,
+      "class_aware_any_median_delay_s": 2.1,
+      "class_aware_any_max_delay_s": 4.0,
+      "class_agnostic_any_median_delay_s": 1.65,
+      "class_agnostic_any_max_delay_s": 4.0,
       "detected_within_max_delay": 19,
       "detected_any_time": 19,
       "median_delay_s": 2.1
@@ -474,6 +576,12 @@
       "class_agnostic_at_5s": 17,
       "class_aware_at_10s": 15,
       "class_agnostic_at_10s": 18,
+      "class_aware_any": 17,
+      "class_agnostic_any": 18,
+      "class_aware_any_median_delay_s": 1.5,
+      "class_aware_any_max_delay_s": 35.2,
+      "class_agnostic_any_median_delay_s": 1.05,
+      "class_agnostic_any_max_delay_s": 6.3,
       "detected_within_max_delay": 14,
       "detected_any_time": 17,
       "median_delay_s": 1.5
@@ -484,6 +592,12 @@
       "class_agnostic_at_5s": 16,
       "class_aware_at_10s": 16,
       "class_agnostic_at_10s": 16,
+      "class_aware_any": 16,
+      "class_agnostic_any": 16,
+      "class_aware_any_median_delay_s": 1.7,
+      "class_aware_any_max_delay_s": 6.0,
+      "class_agnostic_any_median_delay_s": 1.4,
+      "class_agnostic_any_max_delay_s": 4.5,
       "detected_within_max_delay": 14,
       "detected_any_time": 16,
       "median_delay_s": 1.7
@@ -494,6 +608,12 @@
       "class_agnostic_at_5s": 5,
       "class_aware_at_10s": 5,
       "class_agnostic_at_10s": 5,
+      "class_aware_any": 6,
+      "class_agnostic_any": 6,
+      "class_aware_any_median_delay_s": 0.75,
+      "class_aware_any_max_delay_s": 16.9,
+      "class_agnostic_any_median_delay_s": 0.75,
+      "class_agnostic_any_max_delay_s": 16.9,
       "detected_within_max_delay": 5,
       "detected_any_time": 6,
       "median_delay_s": 0.75
@@ -660,6 +780,74 @@
    "fireworks": 0.11947449296712875,
    "dog_bark": 0.9919499158859253,
    "adult_cry": 0.9821240305900574
+  }
+ },
+ "delay_limits": {
+  "crowded9": {
+   "aware": {
+    "5s": 0.6166405023547881,
+    "10s": 0.6492935635792779,
+    "any": 0.6492935635792779,
+    "delay_any": {
+     "median_s": 2.2355311975479126,
+     "max_s": 9.060625,
+     "n": 2068
+    }
+   },
+   "agnostic": {
+    "5s": 0.6844583987441131,
+    "10s": 0.7230769230769232,
+    "any": 0.7230769230769232,
+    "delay_any": {
+     "median_s": 2.234999895095825,
+     "max_s": 9.3825625,
+     "n": 2303
+    }
+   }
+  },
+  "quiet8": {
+   "aware": {
+    "5s": 0.7823529411764706,
+    "10s": 0.7976470588235294,
+    "any": 0.7976470588235294,
+    "delay_any": {
+     "median_s": 2.0373125076293945,
+     "max_s": 9.122437477111816,
+     "n": 678
+    }
+   },
+   "agnostic": {
+    "5s": 0.8070588235294117,
+    "10s": 0.8211764705882353,
+    "any": 0.8211764705882353,
+    "delay_any": {
+     "median_s": 1.9992656707763672,
+     "max_s": 8.105500221252441,
+     "n": 698
+    }
+   }
+  },
+  "quiet9": {
+   "aware": {
+    "5s": 0.7720090293453724,
+    "10s": 0.791196388261851,
+    "any": 0.791196388261851,
+    "delay_any": {
+     "median_s": 2.052968740463257,
+     "max_s": 9.45703125,
+     "n": 701
+    }
+   },
+   "agnostic": {
+    "5s": 0.7990970654627539,
+    "10s": 0.8205417607223476,
+    "any": 0.8205417607223476,
+    "delay_any": {
+     "median_s": 2.0350000858306885,
+     "max_s": 8.21528125,
+     "n": 727
+    }
+   }
   }
  }
 }

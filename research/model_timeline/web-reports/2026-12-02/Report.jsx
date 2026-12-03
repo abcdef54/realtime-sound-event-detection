@@ -107,6 +107,17 @@ export default function Report() {
     return c ? `(${c.events} sự kiện): ${Object.entries(c.fired).map(([h, v]) => `${NAMES[h].split(" / ")[0]} ${v}`).join(", ")}` : "(không có)";
   };
   const replay = prev.replay, cvp = prev.c_vs_python["Strix 2"];
+  const DL = data.delay_limits;
+  const limitRows = c => {
+    const sec = v => `${num(v, 1)} s`;
+    const real = (r, key) => [`${key === "hospital" ? "Đông người" : "Yên tĩnh"} · thực tế (${r.events} sự kiện)`,
+      ...["at_5s", "at_10s", "any"].map(l => frac(r[`class_${c}_${l}`], r.events)),
+      sec(r[`class_${c}_any_median_delay_s`]), sec(r[`class_${c}_any_max_delay_s`])];
+    const set = (name, x) => [name, ...["5s", "10s", "any"].map(l => pct(x[c][l])), sec(x[c].delay_any.median_s), sec(x[c].delay_any.max_s)];
+    return [set("Đông người · CochlScene (Lớn, 9 loại)", DL.crowded9), real(hAll, "hospital"),
+      set("Yên tĩnh · SINS (Lớn, 8 loại)", DL.quiet8), set("Yên tĩnh · SINS (Lớn, 9 loại, thêm người lớn khóc)", DL.quiet9),
+      real(oAll, "home")];
+  };
 
   return (
     <article className="web-report">
@@ -237,6 +248,29 @@ export default function Report() {
           [CROWD, frac(hAll.class_aware_at_5s, hAll.events), frac(hAll.class_aware_at_10s, hAll.events), frac(hAll.class_agnostic_at_5s, hAll.events), frac(hAll.class_agnostic_at_10s, hAll.events)],
           [QUIET, frac(oAll.class_aware_at_5s, oAll.events), frac(oAll.class_aware_at_10s, oAll.events), frac(oAll.class_agnostic_at_5s, oAll.events), frac(oAll.class_agnostic_at_10s, oAll.events)],
         ]} />
+        <h3>5.1. So với bộ dữ liệu theo cùng giới hạn thời gian</h3>
+        <p>Con số trên bộ dữ liệu ở mục 2 không có giới hạn 5 hay 10 giây: cảnh báo chỉ cần đến trong lúc sự kiện còn diễn ra (cộng thêm vài
+          giây để luật k trong N xác nhận). Để so cho công bằng, cả hai bên được tính với cùng ba giới hạn: 5 giây, 10 giây và <em>@any</em> (không
+          giới hạn, chỉ cần cảnh báo đến trong lúc sự kiện diễn ra hoặc ngay sau đó). Bộ dữ liệu lấy mức Lớn (nguồn âm gần), vì âm thanh trong
+          video thường được ghi gần nguồn.</p>
+        <p><strong>Bảng 1. Báo đúng loại (class-aware).</strong> Hai cột cuối là độ trễ của các sự kiện được phát hiện ở @any (với bộ dữ liệu đông người: gộp 5 lần hiệu chuẩn).</p>
+        <Table text head={["Môi trường · dữ liệu", "@5s", "@10s", "@any", "Trễ trung vị", "Trễ tối đa"]} rows={limitRows("aware")}
+          highlight={r => r[0].includes("thực tế")} />
+        <p><strong>Bảng 2. Có cảnh báo, bất kỳ loại (class-agnostic).</strong></p>
+        <Table text head={["Môi trường · dữ liệu", "@5s", "@10s", "@any", "Trễ trung vị", "Trễ tối đa"]} rows={limitRows("agnostic")}
+          highlight={r => r[0].includes("thực tế")} />
+        <ul className="wr-points">
+          <li>So cùng giới hạn thời gian, kết quả trên âm thanh thực tế <strong>gần với bộ dữ liệu ở mức Lớn</strong>: ở {CROWD.toLowerCase()} kém
+            {` ${num(100 * (DL.crowded9.aware["5s"] - hAll.class_aware_at_5s / hAll.events), 0)}`} điểm ở @5s và gần như bằng nhau ở @any; ở {QUIET.toLowerCase()} bằng
+            hoặc cao hơn từ @10s. Mô hình không bị sụp đổ khi chuyển từ dữ liệu trộn sang âm thanh thực tế.</li>
+          <li>Trên bộ dữ liệu, @10s bằng @any và độ trễ tối đa dưới 10 giây, vì các sự kiện trộn vào đều ngắn. Ngoài thực tế, từ @5s lên @any
+            tăng thêm khoảng {num(100 * (hAll.class_aware_any - hAll.class_aware_at_5s) / hAll.events, 0)} điểm (đúng loại, cả hai bộ ngưỡng):
+            sự kiện thực tế dài hơn (có sự kiện kéo dài 20–50 giây) và âm nguy hiểm thường to dần sau lúc bắt đầu, nên một phần được báo muộn hơn
+            5 giây. Độ trễ trung vị ở hai bên gần như nhau, khoảng 2 giây; độ trễ tối đa ngoài thực tế cao hơn nhiều vì các sự kiện dài đó.</li>
+          <li>Khác biệt nhỏ về cách tính: ở dữ liệu thực tế, hai cặp chuông báo động / còi hú và tiếng hét / người lớn khóc được tính là đúng
+            loại khi cả hai điểm cùng cao (mục 4); ở bộ dữ liệu thì không. Con số tổng gần nhau, nhưng theo từng loại vẫn chênh nhiều (kính vỡ, Hình 4).</li>
+        </ul>
+        <h3>5.2. Theo từng loại</h3>
         <Figure n={4} title="Recall theo từng loại · ngưỡng bệnh viện đông người"
           caption="Thanh cam: báo đúng loại trong 5 giây. Thanh xanh: có cảnh báo (bất kỳ loại) trong 5 giây. Bảng số liệu có thêm @10s và ngưỡng bệnh viện yên tĩnh."
           table={{ head: ["Loại", "Sự kiện", "Đông người · aware @5s", "@10s", "agnostic @5s", "@10s", "Yên tĩnh · aware @5s", "@10s", "agnostic @5s", "@10s"],

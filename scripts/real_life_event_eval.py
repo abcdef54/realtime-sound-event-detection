@@ -140,6 +140,11 @@ def evaluate() -> dict:
             out[f"class_agnostic_at_{lim:.0f}s"] = sum(x["any"] is not None and x["any"] <= lim for x in delays)
         out["class_aware_any"] = len(found)  # no delay limit: a window overlapping the event or the 2 s after it
         out["class_agnostic_any"] = sum(x["any"] is not None for x in delays)
+        for c in ("aware", "any"):
+            got = [x[c] for x in delays if x[c] is not None]
+            name = "aware" if c == "aware" else "agnostic"
+            out[f"class_{name}_any_median_delay_s"] = round(statistics.median(got), 2) if got else None
+            out[f"class_{name}_any_max_delay_s"] = round(max(got), 2) if got else None
         out.update(detected_within_max_delay=out[f"class_aware_at_{MAX_DELAY_S:.0f}s"], detected_any_time=len(found),
                    median_delay_s=round(statistics.median(found), 2) if found else None)
         return out

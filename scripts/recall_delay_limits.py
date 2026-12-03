@@ -46,6 +46,7 @@ def delays(hw, thr, own_key: str) -> tuple[np.ndarray, np.ndarray]:
 def rates(groups: dict, thr: dict) -> dict:
     """groups {hazard: (hw, own, level)} -> {aware|agnostic: {level: {limit: (hits, events)}}} pooled over hazards."""
     out = {c: {lv: {lim: [0, 0] for lim in LIMITS} for lv in LEVELS} for c in ("aware", "agnostic")}
+    found = {c: {lv: [] for lv in LEVELS} for c in ("aware", "agnostic")}  # delays (s) of the detected events, no limit
     per = {}
     for k, (hw, own, lev) in groups.items():
         aw, ag = delays(hw, thr, k)
@@ -54,13 +55,14 @@ def rates(groups: dict, thr: dict) -> dict:
             per[k][c] = {}
             for lv, b in LEVELS.items():
                 m = own & np.isin(lev, b)
+                found[c][lv] += [float(x) for x in dl[m] if not np.isnan(x)]
                 per[k][c][lv] = {}
                 for lim, x in LIMITS.items():
                     hit = int((dl[m] <= x).sum())  # NaN compares False
                     out[c][lv][lim][0] += hit
                     out[c][lv][lim][1] += int(m.sum())
                     per[k][c][lv][lim] = [hit, int(m.sum())]
-    return {"pooled": out, "per_hazard": per}
+    return {"pooled": out, "per_hazard": per, "delays": found}
 
 
 def main() -> None:
@@ -83,6 +85,13 @@ def main() -> None:
     pooled = {c: {lv: {lim: float(np.mean([d["pooled"][c][lv][lim][0] / d["pooled"][c][lv][lim][1] for d in draws]))
                        for lim in LIMITS} for lv in LEVELS} for c in ("aware", "agnostic")}
     res["crowded_cochlscene_held_out"]["pooled_mean_over_draws"] = pooled
+    # delay of the detected events at no limit: median and max (crowded: pooled over the 5 draws)
+    stat = lambda x: {"median_s": float(np.median(x)), "max_s": float(np.max(x)), "n": len(x)}  # noqa: E731
+    q8, qc = res["quiet_sins"]["eight"]["delays"], res["quiet_sins"]["adult_cry"]["delays"]
+    res["delay_any"] = {c: {lv: {"crowded9": stat([x for d in draws for x in d["delays"][c][lv]]), "quiet8": stat(q8[c][lv]),
+                                 "quiet9": stat(q8[c][lv] + qc[c][lv])} for lv in LEVELS} for c in ("aware", "agnostic")}
+    for part in [res["quiet_sins"]["eight"], res["quiet_sins"]["adult_cry"]] + draws:
+        part.pop("delays")
     # the frozen numbers are the "@any" class-aware ones
     q = res["quiet_sins"]["eight"]["pooled"]["aware"]
     frozen = json.loads((ROOT / "src/rsed/metadata/hazard_models/strix31_int8_site24h.json").read_text())["models"]["Strix 3.1"]["results"]["strix31"]
@@ -95,7 +104,7 @@ def main() -> None:
         for lv in LEVELS:
             s = " | ".join(f"{lim} {q2[0] / q2[1]:.1%}" for lim, q2 in res["quiet_sins"]["eight"]["pooled"][c][lv].items())
             h = " | ".join(f"{lim} {v:.1%}" for lim, v in pooled[c][lv].items())
-            print(f"{c:8s} {lv:4s}  SINS 8: {s}   ||  CochlScene held-out 9: {h}")
+            print(f"{c:8s} {lv:4s}  SINS 8: {s}   ||  CochlScene held-out 9: {h}   || delay@any {res['delay_any'][c][lv]}")
 
 
 if __name__ == "__main__":

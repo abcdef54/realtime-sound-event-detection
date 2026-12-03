@@ -36,6 +36,7 @@ MEDIA = OUT / "media"
 RUNS = ROOT / "results/real_life"
 MODEL_FILE = ROOT / "src/rsed/metadata/hazard_models/strix31_int8_site24h.json"
 FALLBACK = ROOT / "research/benchmark_results/labelled_hazards/fallback_length/results.json"
+LIMITS = ROOT / "research/benchmark_results/labelled_hazards/recall_delay_limits/results.json"  # scripts/recall_delay_limits.py
 STRIX31_VARIANT = "3 windows, equal, logit"  # = Strix 3.1 (scripts/freeze_strix31.py)
 ENVS = ("hospital", "home")
 PRE_S, POST_S, MAX_EXCERPT_S = 3.0, 4.0, 22.0
@@ -152,7 +153,22 @@ def numbers() -> dict:
                       "other_class_only_at_5s": confusions,
                       "swap_pairs": [["alarm", "siren"], ["scream", "adult_cry"]], "both_high": ev_eval.BOTH_HIGH},
         "thresholds": thresholds,
+        "delay_limits": delay_limits(),
     }
+
+
+def delay_limits() -> dict:
+    """Dataset recall (loud level) at 5 s / 10 s / no limit, class-aware and class-agnostic (scripts/recall_delay_limits.py)."""
+    r = json.loads(LIMITS.read_text())
+    q8, qc = r["quiet_sins"]["eight"]["pooled"], r["quiet_sins"]["adult_cry"]["pooled"]
+    out = {"crowded9": {}, "quiet8": {}, "quiet9": {}}
+    for c in ("aware", "agnostic"):
+        out["crowded9"][c] = r["crowded_cochlscene_held_out"]["pooled_mean_over_draws"][c]["loud"]
+        out["quiet8"][c] = {k: v[0] / v[1] for k, v in q8[c]["loud"].items()}
+        out["quiet9"][c] = {k: (v[0] + qc[c]["loud"][k][0]) / (v[1] + qc[c]["loud"][k][1]) for k, v in q8[c]["loud"].items()}
+        for part in out:  # delay of the detected loud events at no limit (crowded: pooled over the 5 draws)
+            out[part][c]["delay_any"] = r["delay_any"][c]["loud"][part]
+    return out
 
 
 # ----------------------------------------------------------------------------------------------- examples
