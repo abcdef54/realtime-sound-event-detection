@@ -37,3 +37,18 @@ def test_cli_exposes_every_command():
     for path, extra in EXPECTED.items():  # every path parses to its own command's run()
         args = ap.parse_args(path.split() + extra)
         assert args.func.__self__.path == tuple(path.split())
+
+
+def test_no_source_file_is_git_ignored():
+    """Every source file is in git: an ignore pattern once hid src/rsed/build/ from a clean checkout."""
+    import shutil
+    import subprocess
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    if shutil.which("git") is None or not (root / ".git").exists():
+        pytest.skip("not a git checkout")
+    files = [str(p.relative_to(root)) for d in ("src", "rsed_c/core", "rsed_c/host", "rsed_c/tests", "tests")
+             for p in (root / d).rglob("*") if p.suffix in (".py", ".c", ".h", ".cc", ".js", ".html", ".css")
+             and "__pycache__" not in p.parts]
+    out = subprocess.run(["git", "check-ignore", "--no-index", *files], cwd=root, capture_output=True, text=True)
+    assert out.stdout.split() == []

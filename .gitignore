@@ -12,7 +12,7 @@ exports/
 
 # YouTube audio / video excerpts of the 02/12 report: local only, never committed or deployed (copyright)
 research/model_timeline/web-reports/2026-12-02/media/
-build/
+/build/
 
 # the user's working files from building the real-life recordings (not part of the repo)
 research/real_vids.txt
