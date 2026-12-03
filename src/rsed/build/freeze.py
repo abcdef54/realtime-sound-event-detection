@@ -106,7 +106,7 @@ def choose_relabelling(recipe: Recipe, system: System, d: Data) -> dict:
             for p in recipe.relabelling}
 
 
-def freeze(recipe: Recipe, relabel_in_evaluation: bool = False, retrain: bool = False, bundle_root: Path = BUNDLES,
+def freeze(recipe: Recipe, retrain: bool = False, bundle_root: Path = BUNDLES,
            results_root: Path = RESULTS, frozen: str | None = None) -> Path:
     from ..memguard import start_memory_guard
     start_memory_guard(8000)
@@ -121,9 +121,9 @@ def freeze(recipe: Recipe, relabel_in_evaluation: bool = False, retrain: bool = 
     val_draws = [system.calibrate(c, "hospital", SITES["hospital"]) for c in d.cal_final]
     held_draws = [system.calibrate(c) for c in d.cal_held]
     res = evaluate(system, home, d.home_groups, d.home_bg, held_draws, d.held_groups, val_draws, d.val,
-                   relabel_in_evaluation)
+                   recipe.relabel_in_evaluation)
     res["relabelling"] = chosen
-    res["relabelling_in_evaluation"] = relabel_in_evaluation
+    res["relabelling_in_evaluation"] = recipe.relabel_in_evaluation
     res["threshold_transfer"] = threshold_transfer(system, {"home": home, "hospital": val_draws[HOSPITAL_DRAW]}, d)
     # bundle
     out = bundle_root / recipe.name

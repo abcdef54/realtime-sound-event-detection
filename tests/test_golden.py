@@ -14,6 +14,8 @@ checking that their outputs equal results/real_life*/<slug>/model_pc.json for ev
 reproduce these values bit for bit; a deliberate behaviour change updates them in its own commit. Changes so far:
   - Tyto 3.2 scores: float32 sigmoid, as used at calibration (the old run used float64; differences of a few ulp,
     no decision changed on any recording).
+  - Dataset results count decisions after relabelling, as the detector reports them (freeze.json
+    "dataset_results_relabelled"; thresholds and false alarms unchanged).
 """
 from __future__ import annotations
 

@@ -62,6 +62,7 @@ class Recipe:
     relabelling: tuple[RelabelProtocol, ...] = (
         RelabelProtocol("dog_bark", "adult_cry", "most_gain", lag_s=3.0),
         RelabelProtocol("scream", "baby_cry", "smallest", lag_s=2.0))
+    relabel_in_evaluation: bool = True  # dataset recall counts decisions after relabelling, as the detector reports
     window_seconds: float = 2.0
     hop_seconds: float = 1.0
     description: str = ""
