@@ -97,58 +97,15 @@ class HazardsExtract(Command):
         p.add_argument("--no-progress", action="store_true")
 
     def run(self, args):
-        from ..config import MODEL_SPECS
-        from ..hazards.events import read_events
-        from ..hazards.mixtures import (CONDITIONS, build_mixtures, build_streams, cache_matches, cochl_backgrounds, extract,
-                                  sins_backgrounds)
+        from ..hazards.tables import TableJob, render_tables
         from ..memguard import start_memory_guard
-        from ..taggers import load_tagger
         start_memory_guard(args.max_rss_mb)
-        events = read_events(args.events)
-        roots = {"fsd50k": args.fsd50k_root, "esc50": args.esc50_root, "aob": args.aob_root}
-        by_source: dict[str, list[tuple[str, str]]] = {}  # source -> [(condition, bandwidth)]
-        for cond in args.conditions:
-            source, bw = CONDITIONS[cond]
-            by_source.setdefault(source, []).append((cond, bw))
-        variants = [(n, n, MODEL_SPECS[n].sha256) for n in args.taggers]  # (cache tag, model name, checkpoint hash)
-        taggers = {}
-        suffix = (f"_n{args.limit}" if args.limit else "") + args.cache_suffix
-        for source, conds in by_source.items():
-            for split in args.splits:
-                if split == "val" and source != "cochl":
-                    raise SystemExit("--splits val exists for CochlScene conditions only")
-                bgs = (cochl_backgrounds(args.cochl_root, split, args.cochl_group) if source == "cochl"
-                       else sins_backgrounds(args.sins_root, split, args.sins_stride, args.sins_first_hours))
-                for kind in args.kinds:
-                    rows = (build_mixtures(events, bgs, split, source, repeats_tune=args.repeats_tune) if kind == "mix"
-                            else build_streams(bgs, split, source))
-                    rows = rows[:args.limit] if args.limit else rows
-                    paths = {(tag, bw): Path(args.cache_dir) / (f"hazards_{tag}_{cond}_{split}_{kind}_w{args.window_seconds:g}"
-                                                               f"_h{args.hop_seconds:g}{suffix}.npz")
-                             for tag, *_ in variants for cond, bw in conds}
-                    todo = [(tag, name, bw) for tag, name, sha in variants for cond, bw in conds
-                            if args.overwrite or not cache_matches(paths[(tag, bw)], tag, sha, rows, args.window_seconds,
-                                                                   args.hop_seconds, bw)]
-                    if not todo:
-                        print(f"cached: {source}/{split}/{kind}")
-                        continue
-                    bws = [bw for _, bw in conds if any(b == bw for *_, b in todo)]
-                    names = sorted({name for _, name, _ in todo})
-                    for name in names:
-                        if name not in taggers:
-                            taggers[name] = load_tagger(name, args.device, args.checkpoint_dir, "fp32")
-                    hws = extract([taggers[n] for n in names], rows, roots, bandwidths=bws,
-                                  window_seconds=args.window_seconds, hop_seconds=args.hop_seconds,
-                                  batch_size=args.batch_size, max_windows=args.max_windows, num_workers=args.workers,
-                                  progress=not args.no_progress, extra_meta={"source": source, "split": split, "kind": kind},
-                                  embeddings=args.embeddings)
-                    for (tag, bw), hw in hws.items():
-                        if (tag, bw) not in paths:
-                            continue
-                        hw.meta["condition"] = next(c for c, b in conds if b == bw)
-                        hw.save(paths[(tag, bw)])
-                        print(f"Saved {len(hw.row)} windows of {len(rows)} rows -> {paths[(tag, bw)]} "
-                              f"({hw.meta['extract_seconds']} s)", flush=True)
-                    errs = next(iter(hws.values())).meta.get("errors")
-                    if errs:
-                        print(f"WARNING: {len(errs)} rows failed to render: {list(errs.items())[:3]}", flush=True)
+        render_tables(TableJob(
+            events=args.events, taggers=tuple(args.taggers), conditions=tuple(args.conditions),
+            splits=tuple(args.splits), kinds=tuple(args.kinds), sins_root=args.sins_root, sins_stride=args.sins_stride,
+            sins_first_hours=args.sins_first_hours, cochl_root=args.cochl_root, cochl_group=args.cochl_group,
+            roots={"fsd50k": args.fsd50k_root, "esc50": args.esc50_root, "aob": args.aob_root},
+            repeats_tune=args.repeats_tune, window_seconds=args.window_seconds, hop_seconds=args.hop_seconds,
+            limit=args.limit, cache_dir=args.cache_dir, cache_suffix=args.cache_suffix, embeddings=args.embeddings,
+            device=args.device, checkpoint_dir=args.checkpoint_dir, batch_size=args.batch_size,
+            max_windows=args.max_windows, workers=args.workers, overwrite=args.overwrite, progress=not args.no_progress))

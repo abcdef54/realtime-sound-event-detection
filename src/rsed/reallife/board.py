@@ -68,3 +68,21 @@ def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board
                     "ms_max": {k[:-3]: float(v.max()) for k, v in t.items()}}
     write_json(store.model_file(slug, board_model(model)), doc, indent=None)
     return doc
+
+
+def replay_summary(docs: dict[str, dict], det: Detector, info: dict) -> dict:
+    """Totals over the recordings of a replay (run_board documents): windows, feature and decision differences,
+    timing, and the board's INFO (without its hazard and site lists)."""
+    cmp = [d["board"]["comparison"] for d in docs.values()]
+    total = {"recordings": len(docs), "windows": sum(c["windows"] for c in cmp),
+             "features_windows_differ": sum(c["features_windows_differ"] for c in cmp),
+             "features_values_differ": sum(c["features_values_differ"] for c in cmp),
+             "features_max_step": max(c["features_max_step"] for c in cmp)}
+    for s in det.spec.sites:
+        total[s] = {k: sum(c[s][k] for c in cmp) for k in cmp[0][s] if k != "vs_pc_max_score_diff"}
+        total[s]["vs_pc_max_score_diff"] = max(c[s]["vs_pc_max_score_diff"] for c in cmp)
+    stages = ("mel", "invoke", "detector")
+    total["ms_median"] = {k: float(np.median([d["board"]["ms_median"][k] for d in docs.values()])) for k in stages}
+    total["ms_max"] = {k: max(d["board"]["ms_max"][k] for d in docs.values()) for k in stages}
+    total["board"] = {k: v for k, v in info.items() if k not in ("hazards", "sites")}
+    return total

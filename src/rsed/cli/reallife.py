@@ -165,9 +165,7 @@ class RealLifeBoard(Command):
                        help="default: research/benchmark_results/esp32s3_detector/replay_<model>.json")
 
     def run(self, args):
-        import numpy as np
-
-        from ..reallife.board import check_board, run_board
+        from ..reallife.board import check_board, replay_summary, run_board
         from ..runtime.board import DetectBoard
         store, det = _store(args), _detector(args.model)
         board = DetectBoard(args.port)
@@ -176,25 +174,15 @@ class RealLifeBoard(Command):
         slugs = store.slugs() if args.target == "all" else [args.target]
         docs = {}
         for n, slug in enumerate(slugs, 1):
-            docs[slug] = run_board(store, slug, det, args.model, board)["board"]
-            c = docs[slug]["comparison"]
+            docs[slug] = run_board(store, slug, det, args.model, board)
+            c = docs[slug]["board"]["comparison"]
             print(f"{n}/{len(slugs)} {slug}: {c['windows']} windows, features differ in {c['features_windows_differ']}, "
                   + ", ".join(f"{s}: vs PC {c[s]['vs_pc_fired_differ']} decisions / {c[s]['vs_pc_onsets_differ']} onsets"
                               for s in det.spec.sites), flush=True)
-        cmp = [d["comparison"] for d in docs.values()]
-        total = {"recordings": len(docs), "windows": sum(c["windows"] for c in cmp),
-                 "features_windows_differ": sum(c["features_windows_differ"] for c in cmp),
-                 "features_values_differ": sum(c["features_values_differ"] for c in cmp),
-                 "features_max_step": max(c["features_max_step"] for c in cmp)}
-        for s in det.spec.sites:
-            total[s] = {k: sum(c[s][k] for c in cmp) for k in cmp[0][s] if k != "vs_pc_max_score_diff"}
-            total[s]["vs_pc_max_score_diff"] = max(c[s]["vs_pc_max_score_diff"] for c in cmp)
-        total["ms_median"] = {k: float(np.median([d["ms_median"][k] for d in docs.values()])) for k in ("mel", "invoke", "detector")}
-        total["ms_max"] = {k: max(d["ms_max"][k] for d in docs.values()) for k in ("mel", "invoke", "detector")}
-        total["board"] = {k: v for k, v in info.items() if k not in ("hazards", "sites")}
+        total = replay_summary(docs, det, info)
         out = args.summary or Path("research/benchmark_results/esp32s3_detector") / f"replay_{args.model}.json"
         if args.target == "all":
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps({"total": total, "recordings": docs}, indent=1) + "\n")
+            out.write_text(json.dumps({"total": total, "recordings": {s: d["board"] for s, d in docs.items()}}, indent=1) + "\n")
             print(f"wrote {out}")
         print(json.dumps(total, indent=1))
