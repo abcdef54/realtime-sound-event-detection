@@ -109,8 +109,8 @@ def train_crying(recipe: Recipe, cache: data.FeatureCache) -> tuple[dict, dict]:
                                    weight_decays=recipe.crying_weight_decays, feature=FEATURE)
     wd = rep["weight_decay"]
     held_head, _ = train_linear_head(x[~val], y[~val], ["adult_cry"], weight_decays=(wd,), feature=FEATURE)
-    return {"final": final, "held": held_head}, {"weight_decay": wd, "hold_out_ap": float(ap(y[val, 0], held_head.logits(x[val])[:, 0])),
-                                                 "windows": int(len(x))}
+    hold_out_ap = float(ap(y[val, 0], held_head.logits(x[val])[:, 0]))
+    return {"final": final, "held": held_head}, {"weight_decay": wd, "hold_out_ap": hold_out_ap, "windows": int(len(x))}
 
 
 def _inputs_key(recipe: Recipe) -> str:

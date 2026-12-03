@@ -11,17 +11,17 @@ Three stages:
 
 Conditions (background source x bandwidth). `8k` = the whole mixture goes 32 kHz -> 16 kHz -> 32 kHz,
 i.e. what a 16 kHz microphone delivers; SINS is 16 kHz audio and therefore only exists as `sins_8k`.
-Rows depend on the background source only: asc_full and asc_8k are the SAME mixtures (rendered once, the
-8k version band-limited from it), so the bandwidth effect is measured on paired examples.
-    asc_full   TUT ASC 2016 (tune: dev, test: eval), full band
-    asc_8k     the same, band-limited
+Rows depend on the background source only: the full-band and 8k versions of a source are the SAME mixtures
+(rendered once, the 8k version band-limited from it), so the bandwidth effect is measured on paired examples.
+    cochl_full CochlScene (tune: Train, val: Val; Test is the project's final test set), full band
+    cochl_8k   the same, band-limited
     sins_8k    SINS Node 1 (tune / test days of datasets.sins.SPLIT_DAYS), band-limited
 Mixtures: `MIX_SECONDS` of background + (for event rows) one event, trimmed of leading/trailing silence
 and cropped to its highest-energy `MAX_EVENT_SECONDS` (impulsive hazards) or
 `MAX_EVENT_SECONDS_CONTINUOUS` (continuous hazards), placed at a random onset and scaled to an
 event-to-background ratio (EBR, dB: event RMS over background RMS on the event span). Background-only rows
 (as many as event rows) give clip-level accuracy / precision / F1. Streams = whole background files
-(ASC clips, SINS minutes) for false alarms per hour; thresholds are chosen on tune streams only.
+(CochlScene clips, SINS minutes) for false alarms per hour; thresholds are chosen on tune streams only.
 """
 from __future__ import annotations
 
@@ -39,8 +39,7 @@ import torch
 from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
 
-from .audio import load_audio
-from .context.windows import tile_starts
+from .audio import load_audio, tile_starts
 from .hazard_data import HazardEvent
 
 SR = 32000
@@ -53,8 +52,7 @@ RENDER_VERSION = 4  # bump when the rendering changes: caches built by another v
 # 4 (2026-11-27): event-to-background ratio in perceived loudness (BS.1770 K-weighting): loudest 0.4 s of the
 #   event against the gated loudness of the background segment, instead of plain RMS over the event span
 EBRS = (-6.0, 0.0, 6.0)  # the DCASE / TUT Rare levels; mixtures now use each hazard's own levels (Hazard.ebrs)
-CONDITIONS = {"asc_full": ("asc", "full"), "asc_8k": ("asc", "8k"), "sins_8k": ("sins", "8k"),
-              "cochl_full": ("cochl", "full"), "cochl_8k": ("cochl", "8k")}
+CONDITIONS = {"sins_8k": ("sins", "8k"), "cochl_full": ("cochl", "full"), "cochl_8k": ("cochl", "8k")}
 COCHL_PREFIX = "cochlscene:"  # background path "cochlscene:<root of the split ZIP volumes>::<member>"
 TRIM_DB = 35.0  # frames more than this below the loudest frame count as silence when trimming
 
@@ -91,12 +89,6 @@ class MixRow:
 
 def _rng(*parts) -> np.random.Generator:
     return np.random.default_rng(int(hashlib.sha1("|".join(map(str, parts)).encode()).hexdigest()[:16], 16))
-
-
-def asc_backgrounds(root: str | Path, split: str) -> list[Background]:
-    from .datasets.tut_asc2016 import CLIP_SECONDS, TUTASC2016Dataset
-    clips = TUTASC2016Dataset(root).load("dev" if split == "tune" else "eval")
-    return [Background(c.key, str(c.path), c.scene, CLIP_SECONDS, tuple(c.errors)) for c in clips]
 
 
 def sins_backgrounds(root: str | Path, split: str, stride: int, first_hours: float | None = None) -> list[Background]:
@@ -316,55 +308,27 @@ def render(row: MixRow, events: EventAudio, *, limit_peak: bool = True) -> tuple
 
 
 class _RowDataset(Dataset):
-    """Renders a row (and its bandwidth versions) in a worker. With `int8_models` the worker also runs the
-    exported int8 AudioSet models on CPU exactly as the device would (PyTorch log-mel front-end in float32,
-    input quantised by the model's scale/zero point, int8 inference, dequantised logits), while the main
-    process runs the fp32 models on the GPU: one rendering serves both backends.
-    Item: (i, {bw: waveform tensor} or None, {(model, bw): int8 logits}, onset, offset, error, n_samples)."""
+    """Renders a row (and its bandwidth versions) in a worker.
+    Item: (i, {bw: waveform tensor}, onset, offset, error, n_samples)."""
 
-    def __init__(self, rows: list[MixRow], roots: dict[str, str], bandwidths=("full",),
-                 int8_models: dict[str, str] | None = None, window_seconds: float = 1.0, hop_seconds: float = 0.5,
-                 return_audio: bool = True, limit_peak: bool = True):
+    def __init__(self, rows: list[MixRow], roots: dict[str, str], bandwidths=("full",), limit_peak: bool = True):
         self.limit_peak = limit_peak
         self.rows, self.roots, self.events, self.bandwidths = rows, roots, None, tuple(bandwidths)
-        self.int8_models, self.return_audio = int8_models or {}, return_audio
-        self.win, self.hop = int(window_seconds * SR), int(hop_seconds * SR)
-        self.runners = self.frontend = None
 
     def __len__(self):
         return len(self.rows)
 
-    def _setup(self):
-        self.events = EventAudio(self.roots)
-        if self.int8_models:
-            from .config import MODEL_SPECS
-            from .models.frontend import LogMelFrontend
-            from .runtime.litert import LiteRTRunner
-            torch.set_num_threads(1)
-            self.runners = {n: LiteRTRunner(p, num_threads=1) for n, p in self.int8_models.items()}
-            self.frontend = LogMelFrontend(MODEL_SPECS[next(iter(self.int8_models))].frontend).eval()
-
     def __getitem__(self, i):
         if self.events is None:  # created inside the worker process
-            self._setup()
+            self.events = EventAudio(self.roots)
         err = ""
         try:
             y, on, off = render(self.rows[i], self.events, limit_peak=self.limit_peak)
         except Exception as e:  # noqa: BLE001  reported, not fatal
             y, on, off, err = np.zeros(int(MIX_SECONDS * SR), np.float32), float("nan"), float("nan"), repr(e)
-        ys = {bw: (band_limit(y) if bw == "8k" else y) for bw in self.bandwidths}
-        int8 = {}
-        if self.runners:
-            with torch.inference_mode():
-                for bw, v in ys.items():
-                    v = v if len(v) >= self.win else np.pad(v, (0, self.win - len(v)))
-                    st = tile_starts(len(v), self.win, self.hop)
-                    mel = self.frontend(torch.from_numpy(np.stack([v[s:s + self.win] for s in st]))).numpy()
-                    for name, r in self.runners.items():
-                        int8[(name, bw)] = np.stack([r(m)["logits"] for m in mel]).astype(np.float16)
         # torch tensors travel to the main process through shared memory (numpy arrays would be pickled)
-        audio = {bw: torch.from_numpy(v) for bw, v in ys.items()} if self.return_audio else None
-        return i, audio, int8, on, off, err, len(y)
+        audio = {bw: torch.from_numpy(band_limit(y) if bw == "8k" else y) for bw in self.bandwidths}
+        return i, audio, on, off, err, len(y)
 
 
 def _collate(batch):
@@ -425,79 +389,62 @@ def manifest_hash(rows: list[MixRow]) -> str:
     return hashlib.sha256(json.dumps([asdict(r) for r in rows]).encode()).hexdigest()
 
 
-def int8_model_path(name: str, window_seconds: float, export_dir: str | Path = "exports") -> Path:
-    return Path(export_dir) / f"{name}_w{window_seconds:g}s_audioset_int8.tflite"
-
-
-def file_sha256(path: str | Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
 @torch.inference_mode()
 def extract(taggers: list, rows: list[MixRow], roots: dict[str, str], *, bandwidths=("full",),
-            int8_models: dict[str, str] | None = None, window_seconds: float = 1.0, hop_seconds: float = 0.5,
+            window_seconds: float = 1.0, hop_seconds: float = 0.5,
             batch_size: int = 8, max_windows: int = 256, num_workers: int = 8, progress: bool = True,
             extra_meta: dict | None = None, embeddings: bool = False, limit_peak: bool = True) -> dict[tuple[str, str], HazardWindows]:
-    """Render every row once, derive each bandwidth from it and run the fp32 `taggers` (main process, GPU)
-    and the int8 `int8_models` ({name: .tflite}, worker processes, CPU) on every window
-    -> {(tagger name, bandwidth): HazardWindows}; int8 results are keyed f"{name}-int8". With `embeddings` the fp32
-    taggers' backbone embeddings (blocks, clf1) are stored too (HazardWindows.extra, float16)."""
-    int8_models = int8_models or {}
+    """Render every row once, derive each bandwidth from it and run the fp32 `taggers` (GPU) on every window
+    -> {(tagger name, bandwidth): HazardWindows}. With `embeddings` the taggers' backbone embeddings (blocks, clf1)
+    are stored too (HazardWindows.extra, float16)."""
     win, hop = int(window_seconds * SR), int(hop_seconds * SR)
-    ds = _RowDataset(rows, roots, bandwidths, int8_models, window_seconds, hop_seconds, return_audio=bool(taggers), limit_peak=limit_peak)
+    ds = _RowDataset(rows, roots, bandwidths, limit_peak=limit_peak)
     loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, collate_fn=_collate)
     logits = {(t.name, bw): [] for t in taggers for bw in bandwidths}
-    logits |= {(f"{n}-int8", bw): [] for n in int8_models for bw in bandwidths}
     emb = {(t.name, bw): {"blocks": [], "clf1": []} for t in taggers for bw in bandwidths} if embeddings else {}
     row_idx, starts = [], []
     onset = np.full(len(rows), np.nan, np.float32)
     offset = np.full(len(rows), np.nan, np.float32)
     errors: dict[str, str] = {}
     t0 = time.time()
-    names = "+".join([t.name for t in taggers] + [f"{n}-int8" for n in int8_models])
-    device = taggers[0].device if taggers else None
+    names = "+".join(t.name for t in taggers)
+    device = taggers[0].device
     for batch in tqdm(loader, desc=f"hazard windows [{names} {'/'.join(bandwidths)}]", disable=not progress,
                       unit="batch"):
         wins = {bw: [] for bw in bandwidths}
-        for i, audio, int8, on, off, err, n in batch:
+        for i, audio, on, off, err, n in batch:
             onset[i], offset[i] = on, off
             if err:
                 errors[rows[i].mix_id] = err
             st = tile_starts(max(n, win), win, hop)
-            for (name, bw), lg in int8.items():
-                logits[(f"{name}-int8", bw)].append(lg)
-            if audio is not None:
-                for bw, y in audio.items():  # windows are cut on the GPU (same starts as tile_starts)
-                    y = y.to(device, non_blocking=True)
-                    if len(y) < win:
-                        y = torch.nn.functional.pad(y, (0, win - len(y)))
-                    w = y.unfold(0, win, hop)
-                    if len(st) > w.shape[0]:  # tile_starts adds one window ending exactly at the end
-                        w = torch.cat([w, y[-win:].unsqueeze(0)])
-                    wins[bw].append(w)
+            for bw, y in audio.items():  # windows are cut on the GPU (same starts as tile_starts)
+                y = y.to(device, non_blocking=True)
+                if len(y) < win:
+                    y = torch.nn.functional.pad(y, (0, win - len(y)))
+                w = y.unfold(0, win, hop)
+                if len(st) > w.shape[0]:  # tile_starts adds one window ending exactly at the end
+                    w = torch.cat([w, y[-win:].unsqueeze(0)])
+                wins[bw].append(w)
             row_idx += [i] * len(st)
             starts += [s / SR for s in st]
-        if taggers:
-            for bw in bandwidths:
-                x = torch.cat(wins[bw])
-                for t in taggers:
-                    if embeddings:
-                        parts = [t.features(x[k:k + max_windows]) for k in range(0, len(x), max_windows)]
-                        out = torch.cat([p["logits"] for p in parts])
-                        for k in ("blocks", "clf1"):
-                            emb[(t.name, bw)][k].append(torch.cat([p[k] for p in parts]).float().cpu().numpy()
-                                                        .astype(np.float16))
-                    else:
-                        out = torch.cat([t.logits(x[k:k + max_windows]) for k in range(0, len(x), max_windows)])
-                    logits[(t.name, bw)].append(out.float().cpu().numpy().astype(np.float16))
+        for bw in bandwidths:
+            x = torch.cat(wins[bw])
+            for t in taggers:
+                if embeddings:
+                    parts = [t.features(x[k:k + max_windows]) for k in range(0, len(x), max_windows)]
+                    out = torch.cat([p["logits"] for p in parts])
+                    for k in ("blocks", "clf1"):
+                        emb[(t.name, bw)][k].append(torch.cat([p[k] for p in parts]).float().cpu().numpy()
+                                                    .astype(np.float16))
+                else:
+                    out = torch.cat([t.logits(x[k:k + max_windows]) for k in range(0, len(x), max_windows)])
+                logits[(t.name, bw)].append(out.float().cpu().numpy().astype(np.float16))
     seconds = round(time.time() - t0, 1)
     common = {"window_seconds": window_seconds, "hop_seconds": hop_seconds, "manifest_sha256": manifest_hash(rows),
               "render_version": RENDER_VERSION, "n_rows": len(rows), "errors": errors, "extract_seconds": seconds,
               "limit_peak": limit_peak, "rendered_with": f"{names} {'/'.join(bandwidths)}", **(extra_meta or {})}
     tag_meta = {t.name: {"tagger": t.name, "checkpoint_sha256": t.checkpoint_sha256, "precision": t.precision_tag}
                 for t in taggers}
-    tag_meta |= {f"{n}-int8": {"tagger": f"{n}-int8", "checkpoint_sha256": file_sha256(p), "precision": "int8-litert",
-                               "tflite": str(p)} for n, p in int8_models.items()}
     out = {}
     for (name, bw), parts in logits.items():
         extra = {k: np.concatenate(v) for k, v in emb.get((name, bw), {}).items()}
@@ -528,7 +475,6 @@ def cache_matches(path: str | Path, tagger_name: str, checkpoint_sha256: str, ro
     return True
 
 
-__all__ = ["CONDITIONS", "RENDER_VERSION", "Background", "EventAudio", "HazardWindows", "MixRow", "asc_backgrounds",
-           "cochl_backgrounds",
-           "band_limit", "build_mixtures", "build_streams", "cache_matches", "extract", "file_sha256",
-           "int8_model_path", "load_segment", "prepare_event", "render", "sins_backgrounds"]
+__all__ = ["CONDITIONS", "RENDER_VERSION", "Background", "EventAudio", "HazardWindows", "MixRow", "band_limit",
+           "build_mixtures", "build_streams", "cache_matches", "cochl_backgrounds", "event_bounds", "extract",
+           "load_segment", "prepare_event", "render", "sins_backgrounds"]

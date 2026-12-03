@@ -1,38 +1,14 @@
-"""ESC-50 download + metadata (https://github.com/karolpiczak/ESC-50).
-
-The official five folds from meta/esc50.csv are preserved as-is (column `fold`, 1..5). Clips are
-5 s at 44.1 kHz; like EfficientAT's datasets/esc50.py they are resampled to 32 kHz and padded /
-truncated to exactly 5 s.
-"""
+"""ESC-50 download (https://github.com/karolpiczak/ESC-50): a source of hazard test events (rsed.hazard_data)."""
 from __future__ import annotations
 
-import csv
 import shutil
 import zipfile
-from dataclasses import dataclass
 from pathlib import Path
 
 from ..checkpoints import download_file
-from ..embeddings import AudioItem
-from .base import DATASETS, TaggingDataset
 
 ESC50_URL = "https://github.com/karolpiczak/ESC-50/archive/refs/heads/master.zip"
 ESC50_DIRNAME = "ESC-50-master"
-CLIP_SECONDS = 5.0
-NUM_CLASSES = 50
-FOLDS = (1, 2, 3, 4, 5)
-
-
-@dataclass(frozen=True)
-class ESC50Clip:
-    filename: str
-    fold: int
-    target: int
-    category: str
-    esc10: bool
-    src_file: str
-    take: str
-
 
 def dataset_dir(root: str | Path) -> Path:
     return Path(root) / ESC50_DIRNAME
@@ -73,75 +49,3 @@ def download(root: str | Path = "data", keep_zip: bool = False) -> Path:
         zip_path.unlink()
     print(f"ESC-50 ready at {dataset_dir(root)}")
     return dataset_dir(root)
-
-
-def load_meta(root: str | Path = "data") -> list[ESC50Clip]:
-    path = dataset_dir(root) / "meta" / "esc50.csv"
-    if not path.exists():
-        raise FileNotFoundError(f"{path} not found - run `rsed esc50 download --root {root}` first")
-    with open(path, newline="") as f:
-        clips = [ESC50Clip(r["filename"], int(r["fold"]), int(r["target"]), r["category"],
-                           r["esc10"] == "True", r["src_file"], r["take"]) for r in csv.DictReader(f)]
-    assert len(clips) == 2000, len(clips)
-    return clips
-
-
-def class_names(clips: list[ESC50Clip]) -> list[str]:
-    names = {c.target: c.category for c in clips}
-    assert sorted(names) == list(range(NUM_CLASSES))
-    return [names[i] for i in range(NUM_CLASSES)]
-
-
-def select(clips: list[ESC50Clip], folds: list[int] | None = None,
-           per_class: int | None = None) -> list[ESC50Clip]:
-    """Deterministic subset: keep `folds`, then the first `per_class` clips (by filename) per class
-    *within each fold*, so the fold structure is preserved."""
-    folds = list(folds or FOLDS)
-    sel = sorted((c for c in clips if c.fold in folds), key=lambda c: (c.fold, c.target, c.filename))
-    if per_class is None:
-        return sel
-    out, counts = [], {}
-    for c in sel:
-        k = (c.fold, c.target)
-        if counts.get(k, 0) < per_class:
-            out.append(c)
-            counts[k] = counts.get(k, 0) + 1
-    return out
-
-
-def to_items(clips: list[ESC50Clip], root: str | Path = "data") -> list[AudioItem]:
-    audio_dir = dataset_dir(root) / "audio"
-    return [AudioItem(audio_dir / c.filename, label=c.target, fold=c.fold, key=c.filename) for c in clips]
-
-
-@DATASETS.register("esc50")
-class ESC50Dataset(TaggingDataset):
-    """ESC-50 (optionally a subset of folds / first N clips per class per fold)."""
-
-    name = "esc50"
-    title = "ESC-50"
-    clip_seconds = CLIP_SECONDS
-
-    def __init__(self, root: str | Path = "data", folds: list[int] | None = None, per_class: int | None = None):
-        self.root, self.folds, self.per_class = root, folds, per_class
-        self._meta: list[ESC50Clip] | None = None
-
-    def meta(self) -> list[ESC50Clip]:
-        if self._meta is None:
-            self._meta = load_meta(self.root)
-        return self._meta
-
-    @property
-    def label_names(self) -> list[str]:
-        return class_names(self.meta())
-
-    def clips(self) -> list[ESC50Clip]:
-        return select(self.meta(), folds=self.folds, per_class=self.per_class)
-
-    def items(self) -> list[AudioItem]:
-        return to_items(self.clips(), self.root)
-
-    def default_cache(self, model: str) -> Path:
-        folds = "".join(map(str, sorted(self.folds or FOLDS)))
-        pc = f"_pc{self.per_class}" if self.per_class else ""
-        return Path("cache") / f"esc50_{model}_f{folds}{pc}.npz"

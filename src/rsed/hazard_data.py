@@ -197,27 +197,3 @@ def summary_table(events: list[HazardEvent], hazards: tuple[Hazard, ...] = HAZAR
 # ---------------------------------------------------------------------------- exclusion list for branch B
 # FSD50K labels that name or contain a hazard besides the selection labels: parents and close relatives.
 FSD50K_HAZARD_RELATED = ("Explosion", "Alarm", "Glass", "Crying_and_sobbing", "Crackle", "Dog")
-
-
-def hazard_fsd50k_labels(hazards: tuple[Hazard, ...] | None = None) -> list[str]:
-    hazards = enabled_hazards(HAZARDS) if hazards is None else hazards
-    return sorted({lab for h in hazards for lab in h.fsd50k} | set(FSD50K_HAZARD_RELATED))
-
-
-def write_exclude_list(fsd50k_root: str | Path, out: str | Path, hazards: tuple[Hazard, ...] | None = None) -> dict:
-    """Every FSD50K clip carrying a hazard-related label: a model that is evaluated on these hazards as
-    *unknown* sounds (branch B) must not see them in training."""
-    labels = set(hazard_fsd50k_labels(hazards))
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    counts = Counter()
-    with open(out, "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["split", "fname", "hazard_labels", "all_labels"])
-        for split in ("dev", "eval"):
-            for r in csv.DictReader(open(Path(fsd50k_root) / "FSD50K.ground_truth" / f"{split}.csv")):
-                hit = [lab for lab in r["labels"].split(",") if lab in labels]
-                if hit:
-                    w.writerow([split, r["fname"], ",".join(hit), r["labels"]])
-                    counts[split] += 1
-    return {"labels": sorted(labels), "clips": dict(counts)}

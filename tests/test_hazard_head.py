@@ -1,8 +1,7 @@
 import numpy as np
 
-from rsed.hazard_head import LinearHead, apply_head, head_hazards, train_linear_head, window_labels
+from rsed.hazard_head import LinearHead, train_linear_head, window_labels
 from rsed.hazard_mix import HazardWindows, MixRow
-from rsed.hazards import by_key
 
 
 def _hw():
@@ -24,17 +23,14 @@ def test_window_labels():
     assert use[8:].all() and y[8:].sum() == 0
 
 
-def test_head_replaces_only_the_score_source():
+def test_head_learns_its_outputs():
     rng = np.random.default_rng(0)
     x = rng.normal(size=(24000, 527)).astype(np.float32)  # enough samples for 527 features
     y = np.stack([(x[:, 14] > 1.0), (x[:, 396] > 1.5)], 1).astype(np.uint8)
     head, rep = train_linear_head(x[:20000], y[:20000], ["scream", "siren"], x[20000:], y[20000:], epochs=5,
                                   min_steps=1500, weight_decays=(0.0, 1e-2), device="cpu")
     assert set(rep["val_mean_ap"]) and rep["val_mean_ap"][rep["weight_decay"]] > 0.8
-    hw = apply_head(_hw(), head)
-    assert hw.logits.shape == (12, 2) and hw.row.tolist() == _hw().row.tolist()
-    hz = head_hazards((by_key()["scream"], by_key()["siren"]), head)
-    assert [h.indices for h in hz] == [(0,), (1,)] and hz[0].optional_indices == () and hz[0].kind == "continuous"
+    assert head.logits(x[:12]).shape == (12, 2)
 
 
 def test_head_roundtrip(tmp_path):
@@ -59,6 +55,5 @@ def test_mlp_head_and_embedding_inputs(tmp_path):
     assert g.hidden_weight.shape == (40, 32) and np.allclose(g.logits(x[:5]), mlp.logits(x[:5]), atol=1e-5)
     hw = _hw()
     hw.extra["blocks"] = np.zeros((12, 40), np.float16)
-    assert g.inputs(hw).shape == (12, 40) and apply_head(hw, g).logits.shape == (12, 1)
     kept = hw.select_rows(np.array([True, False, True]))
     assert kept.extra["blocks"].shape == (8, 40) and kept.row.tolist() == [0] * 4 + [1] * 4

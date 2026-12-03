@@ -1,24 +1,17 @@
-"""Supervised hazard head on per-window features (branch A).
+"""Linear hazard heads on per-window features: the head (standardise, then one linear layer per output), its
+training, and the window labels it trains on.
 
-The head replaces only the score source: "max sigmoid of the hazard's AudioSet classes" becomes "sigmoid of the head's
-output for that hazard". Thresholds, k-of-n rules, site calibration and the benchmark stay as they are: `apply_head`
-turns cached windows into windows whose "logits" are the head's outputs (one column per hazard) and `head_hazards`
-points every hazard at its column, so the evaluation in hazard_eval runs unchanged.
-
-Features: the 527 AudioSet logits of the window (already in every cache). Labels: a window is positive for a hazard
-when it overlaps that hazard's event by at least `min_overlap` seconds; windows that touch an event less than that,
-or an event of a hazard outside the head, are left out of training.
+Labels: a window is positive for a hazard when it overlaps that hazard's event by at least `min_overlap` seconds;
+windows that touch an event less than that, or an event of a hazard outside the head, are left out of training.
 """
 from __future__ import annotations
 
-import dataclasses
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from .hazard_eval import window_seconds
-from .hazards import Hazard, canonical_key
+from .hazards import canonical_key
 
 
 @dataclass
@@ -32,11 +25,6 @@ class LinearHead:
     meta: dict | None = None
     hidden_weight: np.ndarray | None = None  # (D, H): optional hidden layer (ReLU) -> weight is (H, K)
     hidden_bias: np.ndarray | None = None
-
-    def inputs(self, hw) -> np.ndarray:
-        """The head's input features of cached windows."""
-        parts = [hw.logits if f == "audioset_logits" else hw.extra[f] for f in self.feature.split("+")]
-        return parts[0] if len(parts) == 1 else np.concatenate(parts, 1)
 
     def logits(self, x: np.ndarray, chunk: int = 65536) -> np.ndarray:
         out = np.empty((len(x), len(self.keys)), dtype=np.float32)
@@ -72,7 +60,7 @@ class LinearHead:
 
 def window_labels(hw, keys: list[str], min_overlap: float = 0.2) -> tuple[np.ndarray, np.ndarray]:
     """(Y (W, K) uint8, use (W,) bool). Stream windows and background-only rows are negatives."""
-    win = window_seconds(hw)
+    win = float(hw.meta["window_seconds"])
     col = {k: j for j, k in enumerate(keys)}
     y = np.zeros((len(hw.row), len(keys)), dtype=np.uint8)
     use = np.ones(len(hw.row), dtype=bool)
@@ -85,18 +73,6 @@ def window_labels(hw, keys: list[str], min_overlap: float = 0.2) -> tuple[np.nda
     use[has_event & (ov > 0) & (ov < min_overlap)] = False  # touches the event: ambiguous
     use[has_event & (ov > 0) & ~np.isin(key, list(col))] = False  # an event of a hazard outside the head
     return y, use
-
-
-def apply_head(hw, head: LinearHead):
-    """Windows whose 'logits' are the head's outputs (column j = head.keys[j])."""
-    return dataclasses.replace(hw, logits=head.logits(head.inputs(hw)).astype(np.float16), extra={})
-
-
-def head_hazards(hazards: tuple[Hazard, ...], head: LinearHead) -> tuple[Hazard, ...]:
-    """The hazards with their AudioSet classes replaced by their column of the head's output."""
-    col = {k: j for j, k in enumerate(head.keys)}
-    return tuple(dataclasses.replace(h, audioset=((col[h.key], h.key),), audioset_optional=(), context_gated=())
-                 for h in hazards)
 
 
 def train_linear_head(x: np.ndarray, y: np.ndarray, keys: list[str], x_val: np.ndarray | None = None,
@@ -156,33 +132,3 @@ def train_linear_head(x: np.ndarray, y: np.ndarray, keys: list[str], x_val: np.n
     head = make(fit(x, y, best_wd), report)
     report["n_params"] = head.n_params
     return head, report
-
-
-def choose_sources(head: LinearHead, hazards: tuple[Hazard, ...], x_val: np.ndarray, y_val: np.ndarray) -> dict:
-    """Per hazard, the score source with the higher validation average precision: "head" or "audioset" (max of the
-    hazard's fixed AudioSet classes). A hazard without validation positives keeps "audioset"."""
-    from sklearn.metrics import average_precision_score
-    z = head.logits(x_val)
-    out = {}
-    for j, k in enumerate(head.keys):
-        h = next(x for x in hazards if x.key == k)
-        if not y_val[:, j].any():
-            out[k] = {"source": "audioset", "ap_head": None, "ap_audioset": None}
-            continue
-        ap_h = float(average_precision_score(y_val[:, j], z[:, j]))
-        ap_a = float(average_precision_score(y_val[:, j], x_val[:, list(h.indices)].max(1)))
-        out[k] = {"source": "head" if ap_h > ap_a else "audioset", "ap_head": ap_h, "ap_audioset": ap_a}
-    return out
-
-
-def apply_hybrid(hw, head: LinearHead):
-    """Windows with the 527 AudioSet logits followed by the head's outputs (columns 527 + j)."""
-    return dataclasses.replace(hw, logits=np.concatenate([hw.logits, head.logits(head.inputs(hw)).astype(np.float16)], 1),
-                               extra={})
-
-
-def hybrid_hazards(hazards: tuple[Hazard, ...], head: LinearHead, sources: dict) -> tuple[Hazard, ...]:
-    """Hazards whose source is the head point at column 527 + j; the others keep their AudioSet classes."""
-    col = {k: j for j, k in enumerate(head.keys)}
-    return tuple(dataclasses.replace(h, audioset=((527 + col[h.key], h.key),), audioset_optional=(), context_gated=())
-                 if sources.get(h.key, {}).get("source") == "head" else h for h in hazards)

@@ -49,10 +49,12 @@ class Recipe:
     title: str  # e.g. "Strix 3.2"
     backbone: str  # EfficientAT model (mn04 = Strix, mn02 = Tyto)
     features_key: str  # key of this backbone's int8 outputs in the cached feature files
-    feature_model: Path  # the int8 TFLite feature model (blocks, direct logits, extra outputs)
+    feature_model: Path  # the int8 TFLite feature model (blocks, direct logits, extra outputs; rsed build export)
     feature_metadata: Path  # its metadata (quantisation, output layout)
+    direct_classes: tuple[int, ...]  # AudioSet classes whose logits the feature model outputs ("direct")
     window_features: Path  # cached int8 outputs of every window (main + extra), see build.data
     head_weight_decay: float  # main and baby cry heads (chosen with the generation 2 heads)
+    extra_classes: tuple[int, ...] = (22, 24, 25, 38)  # one-value outputs: crying, whimper, wail / moan, groan
     crying_weight_decays: tuple[float, ...] = (0.0, 1e-4, 1e-3, 1e-2)  # chosen on the hold-out by average precision
     crying_context_windows: int = 2
     hazards: tuple[str, ...] = HAZARDS
@@ -82,11 +84,15 @@ def register(recipe: Recipe) -> Recipe:
 
 STRIX_32 = register(Recipe(
     "strix_3.2", "Strix 3.2", "mn04", "strix", Path("exports/features/strix_w2s_int8_cry4.tflite"),
-    Path("rsed_c/deployed/strix_cry4_features.json"), Path("results/gen3"), head_weight_decay=0.01,
+    Path("exports/features/strix_w2s_int8_cry4.json"),
+    (23, 74, 75, 77, 79, 310, 322, 323, 324, 325, 396, 397, 399, 400, 426, 432, 433, 436, 481),
+    Path("results/gen3"), head_weight_decay=0.01,
     description="MN04 int8 features; 7-output linear head (adult crying mixtures as negatives), baby cry head, adult "
                 "crying head on [features, 4 crying-like AudioSet outputs] with 2-window context; explosion and "
                 "fireworks merged by a calibrated OR"))
 TYTO_32 = register(Recipe(
     "tyto_3.2", "Tyto 3.2", "mn02", "tyto", Path("exports/features/tyto_w2s_int8_cry4.tflite"),
-    Path("rsed_c/deployed/tyto_cry4_features.json"), Path("results/gen3_tyto"), head_weight_decay=0.001,
+    Path("exports/features/tyto_w2s_int8_cry4.json"),
+    (23, 75, 77, 79, 310, 322, 323, 324, 325, 396, 397, 398, 399, 400, 426, 432, 433, 436),
+    Path("results/gen3_tyto"), head_weight_decay=0.001,
     description="the Strix 3.2 recipe on the MN02 backbone"))

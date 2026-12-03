@@ -1,6 +1,7 @@
 """`rsed build ...`: a frozen detector from a recipe (rsed.build.recipe).
 
     rsed build recipes                              # the registered recipes
+    rsed build export --recipe strix_3.2            # the int8 feature model (TensorFlow, .venv-export)
     rsed build mixtures                             # mixture lists of the crying, laughter and baby crying parts
     rsed build features --recipe strix_3.2          # int8 feature model over every window (TFLite Micro)
     rsed build features --recipe strix_3.2 --check  # re-extract a few rows per part, compare with the cache
@@ -37,6 +38,21 @@ class BuildRecipes(Command):
         from ..build.recipe import RECIPES
         for name, r in RECIPES.items():
             print(f"{name:12s} {r.title} ({r.backbone}): {r.description}")
+
+
+@command
+class BuildExport(Command):
+    path = ("build", "export")
+    help = "convert the recipe's int8 feature model (TFLite) and write its metadata (needs TensorFlow)"
+
+    def add_arguments(self, p):
+        _recipe_arg(p)
+        p.add_argument("--cochl-root", default="/mnt/e/datasets/cochlscene", help="folder of the CochlScene ZIP volumes")
+
+    def run(self, args):
+        from ..export.features import export
+        model, meta = export(_recipe(args), args.cochl_root)
+        print(f"wrote {model} and {meta}")
 
 
 @command

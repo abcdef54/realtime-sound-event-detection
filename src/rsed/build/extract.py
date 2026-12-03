@@ -89,7 +89,8 @@ def tasks_of(part: str) -> tuple[list, np.ndarray | None, str]:
         return [(r, None, eight_k) for r in rows], None, ""
     with np.load(table) as z:
         row, start = z["row"], z["start_s"]
-    return [(rows[i], [int(round(float(s) * SR)) for s in start[row == i]], eight_k) for i in range(len(rows))], np.arange(len(row)), ""
+    tasks = [(rows[i], [int(round(float(s) * SR)) for s in start[row == i]], eight_k) for i in range(len(rows))]
+    return tasks, np.arange(len(row)), ""
 
 
 def run(recipe: Recipe, part: str, workers: int, limit: int | None = None) -> dict:

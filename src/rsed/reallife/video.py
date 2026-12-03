@@ -177,7 +177,8 @@ class VideoAttacher:
             side = Path(meta["source_file"]).with_suffix(".json")
             if side.exists():
                 s = json.loads(side.read_text())
-                meta.update(title=s["title"], youtube=s["youtube"], clip={"video": s["video"], "start": s["start"], "end": s["end"]})
+                meta.update(title=s["title"], youtube=s["youtube"],
+                            clip={"video": s["video"], "start": s["start"], "end": s["end"]})
             else:
                 self.fill_youtube(meta, p)
             write_json(d / "meta.json", meta)

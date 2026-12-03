@@ -175,14 +175,17 @@ def readme(recipe: Recipe, r: dict, spec: DetectorSpec) -> str:
              "| | Quiet hospital (SINS test) | Crowded hospital (CochlScene held-out / Val) |", "|---|---|---|",
              f"| {n} classes, loud / mid / 0 dB | {' / '.join(p(h[f'pooled{n}']['aware'][l]['any']) for l in LEVELS)} | "
              f"{' / '.join(p(c[f'pooled{n}']['aware'][l]['any']) for l in LEVELS)} |",
-             f"| False alarms ({n} classes) | {h[f'false_alarms_{n}']} in {h['hours']:.1f} h ({h[f'false_alarms_{n}_per_hour']:.2f} / h) | "
-             f"{c[f'cochlscene_val_false_alarms_{n}']:.0f} in {c['val_hours']:.1f} h ({c[f'cochlscene_val_false_alarms_{n}_per_hour']:.2f} / h; "
+             f"| False alarms ({n} classes) | {h[f'false_alarms_{n}']} in {h['hours']:.1f} h "
+             f"({h[f'false_alarms_{n}_per_hour']:.2f} / h) | "
+             f"{c[f'cochlscene_val_false_alarms_{n}']:.0f} in {c['val_hours']:.1f} h "
+             f"({c[f'cochlscene_val_false_alarms_{n}_per_hour']:.2f} / h; "
              f"draws {c['false_alarm_draws']}) |", "",
              f"Recall at the loud level with a delay limit (pooled over the {n} classes):", "",
              "| | class-aware @5s / @10s / @any (median, max delay) | class-agnostic @5s / @10s / @any (median, max delay) |",
              "|---|---|---|"]
     for name, x in (("Quiet (SINS)", h), ("Crowded (CochlScene)", c)):
-        cell = lambda q: f"{p(q['5s'])} / {p(q['10s'])} / {p(q['any'])} ({q['median_delay_s']:.1f} s, {q['max_delay_s']:.1f} s)"  # noqa: E731
+        cell = lambda q: (f"{p(q['5s'])} / {p(q['10s'])} / {p(q['any'])} "  # noqa: E731
+                          f"({q['median_delay_s']:.1f} s, {q['max_delay_s']:.1f} s)")
         lines.append(f"| {name} | {cell(x[f'pooled{n}']['aware']['loud'])} | {cell(x[f'pooled{n}']['any']['loud'])} |")
     lines += ["", "Per class, loud / mid / 0 dB (no delay limit):", "", "| Class | Quiet | Crowded |", "|---|---|---|"]
     for k in spec.keys:

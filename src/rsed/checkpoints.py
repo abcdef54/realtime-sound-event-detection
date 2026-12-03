@@ -9,7 +9,7 @@ from pathlib import Path
 import torch
 from tqdm import tqdm
 
-from .config import DyMNSpec, ModelSpec
+from .config import ModelSpec
 
 DEFAULT_CHECKPOINT_DIR = Path(os.environ.get("RSED_CHECKPOINT_DIR", "checkpoints"))
 
@@ -38,7 +38,7 @@ def download_file(url: str, dest: Path, desc: str | None = None) -> Path:
     return dest
 
 
-def ensure_checkpoint(spec: ModelSpec | DyMNSpec, checkpoint_dir: Path | str | None = None) -> Path:
+def ensure_checkpoint(spec: ModelSpec, checkpoint_dir: Path | str | None = None) -> Path:
     """Return the local path of the checkpoint for `spec`, downloading + verifying it if needed."""
     checkpoint_dir = Path(checkpoint_dir) if checkpoint_dir else DEFAULT_CHECKPOINT_DIR
     path = checkpoint_dir / spec.checkpoint_file

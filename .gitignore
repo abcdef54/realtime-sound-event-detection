@@ -12,3 +12,4 @@ exports/
 
 # YouTube audio / video excerpts of the 02/12 report: local only, never committed or deployed (copyright)
 research/model_timeline/web-reports/2026-12-02/media/
+build/

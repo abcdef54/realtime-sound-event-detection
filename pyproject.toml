@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rsed"
 version = "0.1.0"
-description = "EfficientAT / EfficientAT_HEAR embedding + AudioSet-tagging pipeline (PyTorch)"
+description = "Audio hazard detection for the ESP32-S3: EfficientAT int8 features, linear heads, calibrated decision rules"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -19,12 +19,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Only needed for the reference-parity tests (torchaudio Kaldi mel banks, librosa loader).
+# Tests (torchaudio Kaldi mel banks and librosa loader for the front-end parity tests).
 dev = ["pytest>=7", "torchaudio>=2.1", "librosa>=0.10"]
-# TFLite export (TensorFlow has no stable Python 3.14 wheel yet -> use a Python 3.12 env, see README)
+# Feature-model export and TFLite Micro feature extraction (no Python 3.14 wheels yet: a Python 3.12 env, see README)
 export = ["tensorflow>=2.16", "tflite-micro", "pytest>=7"]
-# Run exported int8 .tflite models on the PC (rsed dcase eval --backend litert); no TensorFlow needed
-litert = ["ai-edge-litert>=2.0"]
 
 [project.scripts]
 rsed = "rsed.cli:main"
@@ -33,7 +31,7 @@ rsed = "rsed.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-rsed = ["metadata/*.csv", "metadata/detectors/*/*"]
+rsed = ["metadata/*.csv", "metadata/detectors/*/*", "review/*/*.html", "review/*/*.js", "review/*/*.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

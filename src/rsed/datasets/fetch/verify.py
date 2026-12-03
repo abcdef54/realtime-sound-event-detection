@@ -4,7 +4,6 @@ import csv
 import json
 import time
 from datetime import datetime, timedelta
-from pathlib import Path
 
 import soundfile as sf
 

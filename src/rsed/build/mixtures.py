@@ -40,7 +40,8 @@ def laughter_events() -> list[HazardEvent]:
             if labels & {"Crying_and_sobbing", "Music", "Musical_instrument"} or r["fname"] in reviewed:
                 continue
             votes = pp.get(r["fname"], {})
-            hit = [lab for lab in NEG_LABELS if lab in labels and votes.get(vocab[lab]) and all(v == 1.0 for v in votes[vocab[lab]])]
+            hit = [lab for lab in NEG_LABELS
+                   if lab in labels and votes.get(vocab[lab]) and all(v == 1.0 for v in votes[vocab[lab]])]
             if hit:
                 out.append(HazardEvent(NEG, "fsd50k", ours, f"{split}/{r['fname']}", f"FSD50K.{split}_audio/{r['fname']}.wav",
                                        freesound_id=r["fname"], origin="+".join(hit)))

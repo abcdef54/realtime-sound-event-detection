@@ -102,7 +102,9 @@ def summarise(recs: list[dict], keys: list[str]) -> dict:
         out["per_hazard_loud_mid_0db"][k] = [float(np.mean([not math.isnan(r["aware"]) for r in rs if lv(r, b)]))
                                              if any(lv(r, b) for r in rs) else None for b in LEVELS.values()]
         out["events_loud_mid_0db"][k] = [sum(lv(r, b) for r in rs) for b in LEVELS.values()]
-    for name, ks in ((f"pooled{len(keys)}", keys), (f"pooled{len(keys) - 1}_without_adult_cry", [k for k in keys if k != "adult_cry"])):
+    pools = ((f"pooled{len(keys)}", keys),
+             (f"pooled{len(keys) - 1}_without_adult_cry", [k for k in keys if k != "adult_cry"]))
+    for name, ks in pools:
         out[name] = {}
         for c in ("aware", "any"):
             out[name][c] = {}

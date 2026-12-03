@@ -1,322 +1,117 @@
 # realtime-sound-event-detection
 
-A PyTorch pipeline around the official **EfficientAT** AudioSet checkpoints and the **EfficientAT_HEAR**
-embedding configuration `mn01_all_b_mel_avgs` (184-d). One forward pass gives both:
+An audio hazard detector for the ESP32-S3 (N16R8): explosion, glass break, scream, alarm, baby crying, siren, dog
+bark and adult crying / distress, for hospital-like places. A frozen detector is
 
-- the **HEAR embedding**, made of 128 mel-band means plus average-pooled outputs of blocks 5/11/13/15, and
-- the original **AudioSet logits** (527 classes, untouched).
+- an **int8 feature model** (EfficientAT MobileNetV3 backbone, AudioSet pretrained): pooled block features, the
+  AudioSet logits of a few classes ("direct") and four crying-like AudioSet logits, per 2 s window (1 s hop);
+- three small **linear heads** that run in float on the dequantised features (main 7-output head, baby cry head,
+  adult crying head with 2 windows of context), and a calibrated OR of two AudioSet parts for explosion / fireworks;
+- **decision rules** per hazard: a k-of-n primary rule plus an evidence fallback, thresholds calibrated per kind of
+  place (quiet home / ward, crowded hospital-like place) under a false-alarm budget, and relabelling rules
+  (dog bark -> adult crying, scream -> baby cry).
 
-No model is trained or fine-tuned here.
+| Detector | Backbone | Bundle |
+|---|---|---|
+| **Strix 3.2** | MN04 | `src/rsed/metadata/detectors/strix_3.2/` |
+| **Tyto 3.2** | MN02 | `src/rsed/metadata/detectors/tyto_3.2/` |
 
-References: [EfficientAT_HEAR](https://github.com/fschmid56/EfficientAT_HEAR),
-[EfficientAT](https://github.com/fschmid56/EfficientAT),
-[checkpoints v0.0.1](https://github.com/fschmid56/EfficientAT/releases/tag/v0.0.1),
-papers [2303.01879](https://arxiv.org/abs/2303.01879) and [2211.04772](https://arxiv.org/abs/2211.04772),
-[ESC-50](https://github.com/karolpiczak/ESC-50).
+Model families are named after owl genera by backbone size: Micrathene (MN01), Tyto (MN02), Strix (MN04).
+Both detectors run on the PC; the C port of generation 3.2 for the board is the next step (`rsed_c/`).
+
+## Layout
+
+```
+src/rsed/
+  detector/    the runtime: spec bundles (versioned schema, sha256-checked), score sources, decision rules, Detector
+  build/       recipes -> bundles: mixtures, int8 features, heads, calibration, relabelling, dataset evaluation
+  reallife/    real-world recordings: prepare, run a detector, event-level evaluation, inferred verdicts, video
+  review/      local listening / labelling apps (one server, static apps)
+  export/      TensorFlow / TFLite conversion of the feature model
+  runtime/     TFLite Micro runner (bit-exact with the board)
+  models/      EfficientAT MobileNetV3 and the log-mel front end
+  datasets/    CochlScene and SINS backgrounds, split-ZIP volumes, ESC-50 / FSD50K / SINS download
+  hazards.py, hazard_data.py, hazard_mix.py, hazard_head.py   event classes, example clips, mixtures, linear heads
+rsed_c/        the on-device C port (mel front end, detector, ESP-IDF firmware, host tools)
+research/      benchmark results, reports, labels and listening reviews (not code)
+tests/         unit tests and the golden snapshot of Strix 3.2 / Tyto 3.2
+```
 
 ## Setup
 
 ```bash
-python -m venv .venv && source .venv/bin/activate          # tested: Python 3.14, torch 2.11 (cu128)
+python -m venv .venv && source .venv/bin/activate          # Python 3.14, torch 2.11 (cu128)
 pip install torch --index-url https://download.pytorch.org/whl/cu128   # or the CPU wheel
-pip install -e .              # runtime: torch, numpy, soundfile, soxr, tqdm, scikit-learn
-pip install -e '.[dev]'       # optional: pytest + torchaudio/librosa for the reference-parity tests
+pip install -e '.[dev]'
 ```
 
-The first use downloads checkpoints to `./checkpoints` (change it with `RSED_CHECKPOINT_DIR` or `--checkpoint-dir`).
-Each download is checked against a pinned SHA-256. ESC-50 goes to `./data`, caches to `./cache`, reports to `./results`.
-All of these are git-ignored. Run the commands from the repo root.
+TensorFlow and TFLite Micro have no Python 3.14 wheels: feature-model export and TFLite Micro feature extraction run
+in a Python 3.12 environment (`.venv-export`, `pip install -e '.[export]'`). Checkpoints download to `./checkpoints`
+(`RSED_CHECKPOINT_DIR`), each checked against a pinned SHA-256. Data (`data/`), caches (`cache/`), outputs
+(`results/`) and exports (`exports/`) are git-ignored. Run every command from the repository root.
 
-## CLI
-
-```bash
-rsed models                                   # mn01 (default), mn02, mn04, mn05, mn10 (+ teacher tagger dymn20, see below)
-rsed download-model --model mn01
-
-# AudioSet tagging: files or directories, any length
-rsed infer clip.wav some_dir/ --top-k 10 [--json] [--device cpu|cuda] [--save-embeddings emb_dir/]
-
-# Embeddings + logits -> .npz (also works as a cache; reused only if model/files/settings match)
-rsed embed my_audio/ --out cache/my_audio.npz --clip-seconds 10 --batch-size 64 [--labels-from-dirs]
-#   without --clip-seconds every file is processed alone at its full length
-#   (clips >10 s = mean over 10 s windows with a 2.5 s hop, as in EfficientAT_HEAR)
-
-# ESC-50
-rsed esc50 download                           # ~650 MB, official meta + 5 folds kept as-is
-rsed esc50 mapping -v                         # AudioSet->ESC-50 mapping, rejected candidates, unsupported classes
-rsed esc50 embed                              # all 2000 clips -> cache/esc50_mn01_f12345.npz
-rsed esc50 eval --folds 1 --per-class 4       # small subset (200 clips)
-rsed esc50 eval                               # all folds; reuse a cache with --cache cache/esc50_mn01_f12345.npz
-rsed esc50 eval --model mn04                  # other widths via config
-```
-
-Common flags: `--model {mn01,mn02,mn04,mn05,mn10}`, `--device auto|cpu|cuda`, `--precision fp32|fp16`, `--workers N`, `--overwrite`.
-
-## Python API
+## Running a detector
 
 ```python
-import torch
-from rsed.models import EfficientATExtractor
-from rsed.audio import load_audio
-
-m = EfficientATExtractor.from_pretrained("mn01", device="auto")      # strict load of the official weights
-wav = torch.from_numpy(load_audio("clip.wav"))                        # mono, 32 kHz, float32
-out = m.scene(wav)                       # {'embedding': (1,184), 'logits': (1,527), 'clf1': (1,96)}
-frames, ts = m.timestamps(wav)           # per 160 ms window / 50 ms hop: (1,T,184), (1,527), timestamps in ms
-m.layout                                 # mel_avgs[0:128] b5[128:136] b11[136:152] b13[152:168] b15[168:184]
+from rsed.detector import Detector, bundle_path
+det = Detector.load(bundle_path("strix_3.2"))
+f = det.features(int8_main, int8_extra)        # int8 outputs of the feature model, one stream in time order
+d = det.run(f, "hospital")                     # scores, primary, fired (after relabelling), alert onsets
 ```
 
-`.npz` cache keys are `embeddings, logits, clf1, keys, labels, folds, label_names, meta_json`.
-`meta_json` holds the model, checkpoint hash, front-end config, embedding layout, precision and versions.
-Load a cache with `rsed.embeddings.EmbeddingTable.load(path)`.
-
-## Implementation, compared with the original
-
-| Part | Original | Here |
-|---|---|---|
-| Audio loading | `librosa.load(sr=32000, mono=True)` (soxr_hq) | soundfile + soxr `HQ`. Tested equal to librosa (atol 1e-6) |
-| Front-end | `AugmentMelSTFT`, eval mode: pre-emphasis 0.97, STFT 1024/800/320, Kaldi mel 128 bins 0–15 kHz, `(log(x+1e-5)+4.5)/5` | Same. The mel matrix is a constant buffer, equal to torchaudio's (`torch.equal`). Train-time augmentations are left out |
-| Network | MobileNetV3 + torchvision `ConvNormActivation` | Same layer layout and state-dict keys, loaded with `strict=True`, no torchvision dependency |
-| Embedding | `MNHearWrapper` with mode `b5,b11,b13,b15,mel_avgs` | Same concatenation order and long-clip windowing. Windows are batched (same results) |
-| ESC-50 clips | resampled to 32 kHz, padded/truncated to 5 s | same |
-
-**Parity with the official `hear_mn` code** (CPU fp32, random audio, MN01/MN02/MN04): scene embeddings
-(5 s and 25 s), timestamp embeddings, logits and log-mel all match to ≤ 1e-5, which is float32 rounding.
-
-**Precision.** The official inference runs CUDA under fp16 autocast. Here the default is `fp32` on every device.
-Measured on ESC-50 fold 1 (400 clips):
-
-- CUDA fp32 vs CPU differs by ≤ 1.4e-5 in the embeddings.
-- fp16 changes block features by up to 0.18 and the AudioSet top-1 label on 4.5% of clips.
-- ESC-50 metrics are equal within 0.002 either way, and fp16 is not faster for these small models.
-
-`--precision fp16` reproduces the official CUDA behaviour (it matches the official CUDA output to about 1e-2).
-In fp32 mode, cuDNN TF32 is turned off so CUDA really runs in fp32.
-
-## ESC-50 evaluation of the pretrained AudioSet head
-
-ESC-50 class score = maximum sigmoid probability over the mapped AudioSet classes ([mapping](src/rsed/evaluation/esc50_mapping.py)).
-The mapping follows these rules, enforced by `validate_mapping()` and the tests:
-
-- each AudioSet index must match its exact display name;
-- no AudioSet class serves two ESC-50 classes (e.g. *Chicken, rooster*, *Door*, *Clock* and *Aircraft* are excluded for that reason);
-- look-alike names are not used (AudioSet *Mouse* is the animal).
-
-**Unsupported classes (4)**, excluded from all scores rather than mapped to a wrong label:
-`drinking_sipping`, `mouse_click`, `can_opening`, `washing_machine`.
-(*Washing machine* exists in the AudioSet ontology but is not one of the 527 trained labels.)
-The remaining 46 classes are tagged `direct` (41) or `related` (5: hen, insects, chirping_birds,
-breathing, door_wood_creaks), and results are reported for each tier.
-
-Metrics:
-- **AP** per supported class, ranking all evaluated clips.
-- **Closed-set top-1/top-5 accuracy and per-class P/R/F1**, taking the argmax over the 46 supported classes, on clips of supported classes.
-- Argmax is used because there is no data to tune thresholds without training.
-
-Measured results (RTX 4050, fp32; `results/*/esc50_audioset_head.json` and `results/*/esc50_audioset_head_per_class.csv`):
-
-| Model | Clips | mAP (46 cls) | top-1 | top-5 | macro-F1 |
-|---|---|---|---|---|---|
-| mn01 | fold 1, 4 per class (200) | 0.760 | 0.663 | 0.924 | 0.617 |
-| mn01 | all 5 folds (2000) | 0.697 | 0.666 | 0.911 | 0.634 |
-| mn02 | all 5 folds (2000) | 0.822 | 0.793 | 0.970 | 0.779 |
-| mn04 | all 5 folds (2000) | 0.875 | 0.830 | 0.979 | 0.820 |
-
-mn01 per-fold top-1 ranges from 0.636 to 0.709.
-Weak mn01 classes are `water_drops`, `wind`, `door_wood_creaks`, `brushing_teeth`, `rain`, `airplane` and `helicopter` (AP < 0.37).
-These numbers are **zero-shot** and use only 46 classes, so they are **not comparable** to published ESC-50 accuracies, which come from training on the folds.
-
-## Downstream heads (not trained yet)
-
-`rsed.heads` provides the building blocks: `fold_split` (official folds), `Standardizer`, `EmbeddingDataset`, and
-`build_head(TaskSpec(name, TaskType.TAGGING|SCENE|ANOMALY, n))`:
-
-- tagging uses an MLP with BCE loss;
-- scene classification (ASC) uses an MLP with cross-entropy;
-- anomaly detection (ASD) uses an autoencoder, with the reconstruction MSE as the anomaly score.
-
-The heads train on cached `.npz` embeddings, so audio is processed only once.
-
-## Labelled hazard model names
-
-The Vietnamese research app includes the model timeline and a searchable library of the benchmark reports in `research/benchmark_results`. [Open Research Journal on GitHub Pages](https://abcdef54.github.io/realtime-sound-event-detection/).
-
-GitHub Pages serves the root of the `gh-pages` branch. Build with `npm --prefix research/model_timeline run build`, then publish the contents of `research/model_timeline/dist` from a separate checkout of `gh-pages`, with `.nojekyll` at its root. Include reports approved for publication from `research/reports` at build time. Files uploaded in the browser stay local to that browser. The earlier deployment is also available on [ChatGPT Sites](https://research-journal.tap-doan-int-3205.chatgpt.site/).
-
-Run the app locally with Node.js 20.19+ or 22.12+.
+Real-world recordings (YouTube clips, `data/real_life/`):
 
 ```bash
-npm --prefix research/model_timeline ci
-npm --prefix research/model_timeline run dev
+rsed real-life prepare data/real_life/clip.wav            # pcm.npy, display parts (MP3 + log-mel image)
+rsed real-life run all --model strix_3.2                  # TFLite Micro features (.venv-export) + detector
+rsed review real-life                                     # http://127.0.0.1:8765: listen, label, judge alerts
+rsed real-life eval --model strix_3.2                     # -> research/benchmark_results/real_life_review/
+rsed real-life verdicts                                   # alert verdicts inferred from the labels
 ```
 
-Open [the Vite app](http://127.0.0.1:5173/). Add or update Markdown in `research/benchmark_results` to update the library. Use `npm --prefix research/model_timeline run build` to produce the static site in `research/model_timeline/dist`. Bookmarks, category assignments, and category order are stored in the current browser. The Báo Cáo Tổng Quát tab lists PDF and Word files from `research/reports` and stores additional uploads in the browser’s IndexedDB. It previews PDFs and the text of .docx files and lets you download the original files.
+## Building a detector
 
-The selected generation 1 models are **Micrathene 1 Refit** (MN01), **Tyto 1 Refit** (MN02) and **Strix 1 Folded** (MN04). [Selection record and benchmark results](research/benchmark_results/labelled_hazards/selected_models_2026-11-28.md)
-
-The family name identifies the backbone size. Generation 1 uses evidence accumulation after a missed primary alert.
-For example, **Tyto 1 Folded** uses MN02 with folded output weights, and **Tyto 1 Refit** uses MN02 with the reduced, retrained linear head (experiment 1B).
-
-| Family | Backbone | Generation 1, original | Folded | Refit |
-|---|---|---:|---:|---:|
-| Micrathene | MN01 | 129,039 parameters | 58,677 | 58,347 |
-| Tyto | MN02 | 330,311 parameters | 194,941 | 194,227 |
-| Strix | MN04 | 990,079 parameters | 725,110 | 723,631 |
-
-Micrathene takes its name from the genus of the elf owl, the world's smallest owl. [Audubon field guide](https://www.audubon.org/field-guide/bird/elf-owl)
-
-Historical reports and checkpoint filenames use earlier names. In those reports Tyto identifies the logits-only head, while Strix identifies the head using pooled features and logits. Read the recorded backbone to map a result to its current family. [Generation 1 benchmark by backbone](research/benchmark_results/labelled_hazards/strix_compact_24h_with_mn01.md)
-
-## TFLite / TFLite Micro export (ESP32-S3)
-
-TensorFlow has no stable wheel for Python 3.14, so export runs in its own Python 3.12 env:
+A recipe (`rsed.build.recipe`) holds everything that decides a detector; Strix 3.2 and Tyto 3.2 are the same recipe on
+two backbones. Each step caches its output and is reused only when its inputs are unchanged.
 
 ```bash
-uv venv -p 3.12 .venv-export
-uv pip install --python .venv-export/bin/python torch --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python .venv-export/bin/python -e '.[export]'
-.venv-export/bin/python -m rsed.export --models mn01 mn02 mn04 --window-seconds 1.0 [--quant int8 int16x8]
+rsed data download all                         # SINS Node 1, FSD50K, ESC-50 (CochlScene: split ZIPs on disk)
+rsed hazards select                            # example clips per hazard -> results/hazards/events.csv
+rsed hazards extract ...                       # rendered dataset parts (window tables) -> cache/v6
+rsed build export --recipe strix_3.2           # int8 feature model -> exports/features/ (.venv-export)
+rsed build mixtures                            # crying, laughter and baby crying mixture lists
+rsed build features --recipe strix_3.2         # TFLite Micro over every window (.venv-export)
+rsed build heads --recipe strix_3.2            # main, baby cry and adult crying heads (final + held-out)
+rsed build freeze --recipe strix_3.2           # calibration, relabelling, evaluation -> bundle + results
+rsed build false-alarms --recipe strix_3.2     # cut the background false alarms; rsed review false-alarms
 ```
 
-This writes `exports/<model>_w1s_{backbone,audioset}_{float32,int8,int16x8}.tflite` plus
-`results/tflite_w1s/report.{md,json}`.
-
-**The `backbone` model** is the one to deploy:
-- Input: normalised log-mel `(1, 128, 100, 1)`, i.e. a 1 s window. The front-end is not inside the model.
-- Outputs: pooled `b5`, `b11`, `b13`, `b15` and `pooled`.
-- On the device, `[mel_avgs | b5 | b11 | b13 | b15]` gives the 184-d HEAR embedding for MN01.
-
-**The `audioset` model** adds the original AudioSet head. It's used only to measure task accuracy.
-
-How the TF graph is built:
-- It's built directly from the PyTorch weights in NHWC layout with BatchNorm folded, and matches PyTorch to about 1e-5.
-- Linear layers are written as 1×1 `CONV_2D`, so their weights are quantized per channel.
-- Global pooling uses `MEAN`. There is no `CONCATENATION`, because it forces all its inputs onto one shared scale and that clipped the residual streams.
-- int8 ops used: `CONV_2D, DEPTHWISE_CONV_2D, HARD_SWISH, ADD, MUL, MEAN, LOGISTIC, PAD, RESHAPE`.
-
-The int8 models are also loaded and run in the **TFLite Micro runtime** (the `tflite-micro` Python package, reference kernels). That gives the exact arena size and checks TFLM against TFLite on 100 windows.
-
-### Measured quantization loss
-
-ESC-50 fold 1, 1 s windows with 0.5 s hop, AudioSet head, clip score = max over windows. Calibration uses 400 windows from folds 2–5.
-Full details are in `results/tflite_w1s/report.md`.
-
-| model | mode | backbone file | TFLM arena | emb. cosine vs fp32 (mean / min) | ESC-50 mAP | top-1 |
-|---|---|---|---|---|---|---|
-| mn01 | fp32 | 194 KB | – | 1 | 0.539 | 0.375 |
-| mn01 | **int8** | 126 KB | 116 KB | 0.633 / −0.16 | **0.236** | 0.179 |
-| mn01 | int16x8 | 168 KB | 256 KB | 0.895 / 0.65 | 0.382 | 0.272 |
-| mn02 | fp32 | 568 KB | – | 1 | 0.663 | 0.503 |
-| mn02 | **int8** | 265 KB | 157 KB | 0.952 / 0.80 | **0.636** | 0.492 |
-| mn02 | int16x8 | 327 KB | 273 KB | 0.994 / 0.97 | 0.666 | 0.503 |
-| mn04 | fp32 | 2028 KB | – | 1 | 0.769 | 0.658 |
-| mn04 | **int8** | 722 KB | 236 KB | 0.940 / 0.72 | **0.737** | 0.614 |
-| mn04 | int16x8 | 824 KB | 404 KB | 0.984 / 0.87 | 0.769 | 0.658 |
-
-TFLM vs TFLite embedding cosine is ≥ 0.976 for int8 and 1.000 for int16x8.
-
-What the results mean:
-- **MN01 is not usable with post-training int8.** Its quantization error starts in block 1, where channel ranges within one tensor differ by about 20× and int8 uses a single scale per tensor. MN01 has only 8 channels there.
-- **MN02 and MN04 lose 3–4 mAP points in int8**, and essentially nothing with int16 activations.
-- **int16x8 costs speed.** It needs about twice the arena, and Espressif's ESP-NN optimisations target int8, so int16 layers likely fall back to slower reference kernels. On-device latency has **not** been measured.
-- Per-class AP on one fold uses only 8 clips per class, so it is noisy.
-
-### Window length sweep (1–5 s) and top-k
-
-Run with `.venv-export/bin/python -m rsed.export.window_sweep`. It streams the audio, caps memory at 2.5 GB and writes `results/window_sweep/summary.json`.
-
-Setup: ESC-50 fold 1 (400 clips, never used for calibration). Windows overlap by about 50% and tile the whole 5 s clip. The table shows mAP, then top-1 / top-5 accuracy over the 46 supported classes.
-ESC-50 clips are 5 s, so the models' native 10 s window can't be tested here.
-
-| window | mn01 fp32 | mn01 int8 | mn02 fp32 | mn02 int8 | mn04 fp32 | mn04 int8 |
-|---|---|---|---|---|---|---|
-| 1 s | 0.539 / .375 / .690 | 0.236 / .179 / .394 | 0.663 / .503 / .851 | 0.636 / .492 / .796 | 0.769 / .658 / .921 | 0.737 / .614 / .897 |
-| 2 s | 0.632 / .549 / .834 | 0.270 / .196 / .457 | 0.763 / .696 / .935 | 0.750 / .668 / .929 | 0.833 / .774 / .943 | 0.794 / .715 / .927 |
-| 3 s | 0.664 / .573 / .859 | 0.248 / .160 / .435 | 0.793 / .723 / .946 | 0.787 / .707 / .932 | 0.856 / .804 / .965 | 0.851 / .791 / .959 |
-| 4 s | 0.676 / .611 / .891 | 0.287 / .204 / .500 | 0.799 / .712 / .943 | 0.778 / .682 / .932 | 0.875 / .829 / .976 | 0.850 / .829 / .967 |
-| 5 s | 0.710 / .649 / .921 | 0.330 / .258 / .530 | 0.827 / .780 / .959 | 0.808 / .750 / .948 | 0.888 / .848 / .978 | 0.863 / .823 / .970 |
-
-**int8 TFLM arena** for 1 / 2 / 3 / 4 / 5 s:
-
-| model | arena (KB) |
-|---|---|
-| mn01 | 116 / 192 / 267 / 343 / 419 |
-| mn02 | 157 / 258 / 360 / 462 / 563 |
-| mn04 | 236 / 388 / 540 / 692 / 845 |
-
-**Compute:** with 50% overlap, MACs per second of audio stay about the same at every window length. What grows with the window is the latency of each inference and the arena.
-
-**Top-k as an alert rule** ("alert if a hazard class is in the top k"), pooled over 7 hazard-relevant classes (56 positives): each extra k raises recall but adds false alarms roughly linearly.
-For example, mn02 int8 at 2 s:
-
-| k | recall | false alarms per class (of ~392 non-target clips) |
-|---|---|---|
-| 1 | 0.66 | 3.0 |
-| 2 | 0.80 | 7.4 |
-| 3 | 0.86 | 11.6 |
-| 5 | 0.93 | 20.9 |
-
-## Contextual anomaly: scene-event matrix P(event | scene)
-
-The AudioSet tagger labels the windows of scene-labelled audio (TUT Acoustic Scenes 2016, 15 scenes).
-Counting the events per scene gives a 15 × 527 matrix. Nothing is trained. `-log P(e | scene)` scores
-how unusual an event is *in this scene*.
-
-**Tagger.** The matrix is built offline on the PC, so it uses the strongest tagger that runs there:
-**dymn20** (Dynamic MobileNet `dymn20_as_mAP_493.pt`, 40 M params; port in `models/dymn.py`, logits equal
-to the official `get_model(pretrained_name="dymn20_as")` within 1e-5). It is a separate *teacher* (`config.DYMN_SPECS`),
-not one of the device models: `--model` of esc50/dcase/aob/export does not offer it. Everything that
-runs on the ESP32 (embeddings, kNN banks, ASC heads) must still come from the device model (mn02/mn04).
-
-**Data.** [TUT ASC 2016](https://zenodo.org/records/45739) ([eval](https://zenodo.org/records/165995)) in
-`data/tut_asc2016/`, [TUT Rare Sound Events 2017](https://zenodo.org/records/401395)
-([eval](https://zenodo.org/records/1160455)) in `data/tut_rare2017/`. Extract all zips into these folders.
-
-```bash
-rsed context all                      # = the steps below with their defaults, writes results/context_dymn20_w10s/
-rsed context extract --sets asc2016-dev rare-evaltest     # per-window logits, cached in cache/ctx_*.npz
-rsed context matrix  --from asc2016-dev                   # matrix.npz + matrix_{prob,occurrence,mean_prob}.csv
-rsed context asc-cv                                       # sanity check (below)
-rsed context rare-eval --eval-set rare-evaltest           # contextual-rarity AUC on TUT Rare (below)
-
-# matrix for an on-device tagger: same window length as on the device
-rsed context all --tagger mn04 --window-seconds 1
-```
-
-How it works:
-- **Windows.** Every 30 s clip is tiled with non-overlapping windows (`--window-seconds`, default 10).
-  The logits of every window are cached, without padding or averaging. P(e | c) is "e occurs in a
-  window of this length", so the window length is part of the cache key.
-- **Estimator.** `occurrence` (default) is the fraction of a scene's windows with p ≥ `--threshold`
-  (0.2). `mean` is the mean tagger probability, which carries the tagger's false-positive floor.
-  Both are shrunk towards the scene-agnostic rate with `--alpha` pseudo-windows, so every entry is in
-  (0, 1) and the surprisal is finite.
-- **Recording errors.** Windows that overlap the regions annotated in TUT ASC 2016 `error.txt` are dropped.
-- **Leakage.** TUT Rare backgrounds are cut from TUT ASC 2016 recordings. `rare-eval` builds its matrix
-  without every ASC recording used as a background in the evaluated set (matched by recording id),
-  and checks that each background's scene equals the scene of the ASC clip it came from.
-  The matrix from ASC dev is clean for `rare-evaltest`, whose backgrounds come from ASC eval.
-- **`asc-cv`.** Naive-Bayes scene classification from the matrix on the official 4 folds (chance 1/15).
-  This checks that the matrix carries scene information at all.
-- **`rare-eval`.** AUC of event-present vs background-only mixtures, per class and per EBR. The
-  background scene is the ground truth here (oracle context). Scores:
-  - `target`: p of the mapped AudioSet class(es), with no context.
-  - `target_x_ctx`: the same, × −log P(target | scene).
-  - `novelty_global`: max_j p_j × −log P(e_j), any event.
-  - `novelty_scene`: max_j p_j × −log P(e_j | scene), any event.
+Protocol (`rsed.build.evaluate`): quiet place = SINS Node1, thresholds from its first 24 h, recall on the SINS test
+mixtures, false alarms on the SINS test background; crowded hospital-like place = CochlScene, thresholds from 24 h of
+calibration users (5 draws), recall on held-out mixtures, false alarms on Val hospital-like scenes. **CochlScene Test
+is never used**: it is the final test set. Results: `research/benchmark_results/labelled_hazards/<bundle>/`.
 
 ## Tests
 
 ```bash
-pytest -q                                          # 20 tests: mel banks vs torchaudio, loader vs librosa,
-                                                   # strict loads + dims, batching, windowing, CPU/CUDA,
-                                                   # mapping rules, metrics, cache, CLI, heads
-.venv-export/bin/python -m pytest -q tests/test_export.py   # TF graph == PyTorch, int8/int16x8 export
+pytest
 ```
 
-## Limitations
+`tests/test_golden.py` and `tests/test_build.py` pin the outputs of Strix 3.2 and Tyto 3.2: real-life decisions
+bit for bit (a fixture runs anywhere, the whole corpus needs `results/real_life`), and the freeze (thresholds,
+relabelling thresholds, dataset results) when the cached features and heads are present. A refactor must keep them
+green; a deliberate behaviour change updates the golden files in its own commit.
 
-- The mapping is hand-curated: max-pooling over parent/child labels is a choice, and `related` classes overlap semantically with other classes.
-- Scene-level *logits* for clips longer than 10 s are the mean over windows. The original only defines this for embeddings.
-- The CLI writes clip-level outputs only. Frame-level (timestamp) embeddings are available through the Python API.
-- ESC-50 is licensed CC BY-NC 3.0. The AudioSet label CSV comes from EfficientAT (Apache-2.0; AudioSet ontology CC BY-SA 4.0).
+## Research journal
+
+The Vietnamese research app (model timeline, benchmark library, reports) is in `research/model_timeline`
+([GitHub Pages](https://abcdef54.github.io/realtime-sound-event-detection/)): `npm --prefix research/model_timeline ci`,
+`run dev` locally, `run build` for the static site, published from the `gh-pages` branch.
+
+## References
+
+[EfficientAT](https://github.com/fschmid56/EfficientAT) (checkpoints [v0.0.1](https://github.com/fschmid56/EfficientAT/releases/tag/v0.0.1)),
+[EfficientAT_HEAR](https://github.com/fschmid56/EfficientAT_HEAR), papers [2211.04772](https://arxiv.org/abs/2211.04772)
+and [2303.01879](https://arxiv.org/abs/2303.01879); data: [SINS](https://zenodo.org/records/2546677),
+[FSD50K](https://zenodo.org/records/4060432), [CochlScene](https://zenodo.org/records/7080122),
+[ESC-50](https://github.com/karolpiczak/ESC-50).

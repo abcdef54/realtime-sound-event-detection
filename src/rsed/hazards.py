@@ -1,16 +1,16 @@
-"""Labelled hazards detected by branch A (AudioSet tagging head + per-class thresholds).
+"""The hazard event classes of the data: where their example clips come from and how they are mixed.
 
-Each hazard lists
-  audioset           AudioSet classes always used for its score (max probability over them)
-  audioset_optional  candidates kept only if they help on the tuning split (chosen there, never on test)
-  context_gated      classes that are ordinary in some scenes (e.g. "Chink, clink" in a kitchen); they
-                     should only count together with a scene prior (scene-event matrix)
-  fsd50k / ...       where isolated examples of the hazard come from (see `hazard_data`)
+This registry decides the training and test events (rsed.hazard_data) and the mixtures (rsed.hazard_mix): which
+datasets and labels give a hazard's clips, its mixing levels (`ebrs`) and its `kind` (continuous events are cropped
+to a longer span). A frozen detector's classes, score sources and rules come from its recipe (rsed.build.recipe):
+e.g. Strix 3.2 merges fireworks into explosion and trains its adult crying head on separate crying mixtures, while
+both stay separate event classes here.
 
-Rules (enforced by `validate_hazards`): every AudioSet class is given by index AND exact display name;
-no AudioSet class belongs to two hazards; keys are unique. `enabled=False` switches a hazard off without
-touching code. `kind` decides which N-shots rules may be used (see hazard_eval.RULES). Tier 1 = always a hazard; tier 2 = depends on where the device is (enabled for now, decided
-2026-11-26 to get more data while the system is developed; may be switched off later).
+Each hazard also lists the AudioSet classes that name it (`audioset`, plus `audioset_optional` candidates and
+`context_gated` classes that are ordinary in some scenes), as documentation and for `rsed hazards list`.
+Rules (enforced by `validate_hazards`): every AudioSet class is given by index AND exact display name; no AudioSet
+class belongs to two hazards; keys are unique. `enabled=False` leaves a hazard's events out of the generated mixtures.
+Tier 1 = always a hazard; tier 2 = depends on where the device is.
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ class Hazard:
         return tuple(i for i, _ in self.audioset_optional)
 
 
-# Mixing levels, decided by ear on 2026-11-27 (metadata/hazard_loudness_review.csv, far_near_ladder_review.csv):
+# Mixing levels, decided by ear on 2026-11-27 (research/listening_reviews/hazard_loudness_review.csv, far_near_ladder_review.csv):
 # -6 dB sounded like "a dog several houses away" (dropped), 0 dB like "the neighbour's dog" (no alert needed,
 # except baby cry), +6 dB "a dog in the back yard while watching TV" (alert), +20 / +30 dB "4-5 m away".
 
@@ -122,7 +122,7 @@ HAZARDS: tuple[Hazard, ...] = (
            fsd50k=("Shout", "Yell"), fsd50k_exclude=("Singing",), enabled=False,
            note="disabled on 2026-11-27: 12 of 20 reviewed clips were ordinary speech, yodeling or a sneeze (the "
                 "AudioSet head correctly hears Speech), and real shouting was 'not a hazard'; calls for help are "
-                "covered by scream (metadata/fire_shout_review.csv)"),
+                "covered by scream (research/listening_reviews/fire_shout_review.csv)"),
     Hazard("fire", "Fire", 2, ((298, "Fire"), (299, "Crackle")),
            fsd50k=("Fire",), esc50=("crackling_fire",),
            recall_scored=False, enabled=False,

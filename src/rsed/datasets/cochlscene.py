@@ -6,7 +6,7 @@ The split ZIP volumes are kept as downloaded (CochlScene.z01..z05 + CochlScene.z
 and members are read directly (scripts/anomaly_datasets/split_zip.py); nothing is extracted.
 Member names: CochlScene/<Train|Val|Test>/<Scene>/<Scene>_user<id>_<recording>_<segment>.wav
 
-Scene groups (decided after listening to 8 Train clips per scene, metadata/cochlscene_scene_review.csv):
+Scene groups (decided after listening to 8 Train clips per scene, research/listening_reviews/cochlscene_scene_review.csv):
     hospital_approx  CrowdedIndoor, Restaurant (like a hospital canteen), Elevator, Cafe
     home_approx      Kitchen (one person cooking: low diversity), Restroom
     outdoor          Park, ResidentialArea (outdoor), Street
