@@ -2,7 +2,7 @@
 // A C port of the Generation 2 decision chain (scripts/strix_int8_board_benchmark.py evaluate()):
 //
 //   features  dequantised int8 outputs: pooled blocks (b5, b11, b13, b15) then the direct AudioSet logits
-//   heads     z_k = sum_j ((x_j - mean_j) / std_j) W_jk + b_k            (float, rsed.hazard_head.LinearHead)
+//   heads     z_k = sum_j ((x_j - mean_j) / std_j) W_jk + b_k            (float, rsed.detector.head.LinearHead)
 //   score     hazard score = sigmoid(max of its columns): one head output or its AudioSet logits. AudioSet
 //             scores come from a 256-entry table indexed by the int8 output (computed with numpy), so ties with
 //             a threshold resolve exactly as in Python

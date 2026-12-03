@@ -31,7 +31,7 @@ src/rsed/
   runtime/     TFLite Micro runner (bit-exact with the board)
   models/      EfficientAT MobileNetV3 and the log-mel front end
   datasets/    CochlScene and SINS backgrounds, split-ZIP volumes, ESC-50 / FSD50K / SINS download
-  hazards.py, hazard_data.py, hazard_mix.py, hazard_head.py   event classes, example clips, mixtures, linear heads
+  hazards/     the hazard event classes of the data, their example clips, mixtures and window tables
 rsed_c/        the on-device C port (mel front end, detector, ESP-IDF firmware, host tools)
 research/      benchmark results, reports, labels and listening reviews (not code)
 tests/         unit tests and the golden snapshot of Strix 3.2 / Tyto 3.2

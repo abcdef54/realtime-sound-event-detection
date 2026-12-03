@@ -28,7 +28,7 @@ BACKGROUNDS = ((data.VAL_STREAM, "hospital", "cochl_val", "CochlScene Val, {scen
 def cut(recipe: Recipe, det: Detector, store: RecordingStore | None = None) -> list[dict]:
     import soundfile as sf
 
-    from ..hazard_mix import EventAudio, band_limit, render
+    from ..hazards.mixtures import EventAudio, band_limit, render
     from ..memguard import start_memory_guard
     from ..detector.features import FeatureLayout
     from .heads import heads as train_heads

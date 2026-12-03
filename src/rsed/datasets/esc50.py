@@ -1,4 +1,4 @@
-"""ESC-50 download (https://github.com/karolpiczak/ESC-50): a source of hazard test events (rsed.hazard_data)."""
+"""ESC-50 download (https://github.com/karolpiczak/ESC-50): a source of hazard test events (rsed.hazards.events)."""
 from __future__ import annotations
 
 import shutil

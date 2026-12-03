@@ -15,7 +15,7 @@ from rsed.build.system import Scored, System
 from rsed.detector import EvidenceFallback, HazardRule, HazardSpec, KofN, Site
 from rsed.detector.calibration import calibrate, episode_counts, primary_threshold
 from rsed.detector.sources import ScoreSource
-from rsed.hazard_mix import HazardWindows
+from rsed.hazards.mixtures import HazardWindows
 
 ROOT = Path(__file__).resolve().parents[1]
 

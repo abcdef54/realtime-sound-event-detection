@@ -1,6 +1,6 @@
 """The int8 feature model over every window of the build parts (TFLite Micro, bit-exact with the board).
 
-Each mixture row is rendered (rsed.hazard_mix.render; 8 kHz parts band-limited as the model heard them), cut into its
+Each mixture row is rendered (rsed.hazards.mixtures.render; 8 kHz parts band-limited as the model heard them), cut into its
 windows and run through the model; the outputs go to <recipe.window_features>/feat_<part>.npz: the main outputs under
 the backbone's key, the extra outputs under "cry4", the window indices and the hash of the rendered part. Rendered
 dataset parts come from `rsed hazards extract` (cache/v6); for the crying / laughter / baby crying mixtures the window
@@ -33,7 +33,7 @@ _WORKER: dict = {}  # per-process state of the extraction workers
 def _init(tflite: str, metadata: str, win: int, hop: int) -> None:
     import torch
 
-    from ..hazard_mix import EventAudio
+    from ..hazards.mixtures import EventAudio
     from ..memguard import start_memory_guard
     from ..runtime.tflm import TFLMFeatureModel
     start_memory_guard(1200)
@@ -43,7 +43,7 @@ def _init(tflite: str, metadata: str, win: int, hop: int) -> None:
 
 
 def _render(row: dict, eight_k: bool):
-    from ..hazard_mix import MixRow, band_limit, render
+    from ..hazards.mixtures import MixRow, band_limit, render
     r = MixRow(**row)
     if r.hazard == "laughter":  # not a hazard: rendered like the crying events (continuous, 8 s cap)
         r = replace(r, hazard="adult_cry")

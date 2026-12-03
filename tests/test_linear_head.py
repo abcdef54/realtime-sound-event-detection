@@ -1,7 +1,8 @@
 import numpy as np
 
-from rsed.hazard_head import LinearHead, train_linear_head, window_labels
-from rsed.hazard_mix import HazardWindows, MixRow
+from rsed.build.training import train_linear_head, window_labels
+from rsed.detector.head import LinearHead
+from rsed.hazards.mixtures import HazardWindows, MixRow
 
 
 def _hw():

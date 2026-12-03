@@ -8,9 +8,9 @@ import numpy as np
 
 from ..detector import EvidenceFallback, HazardRule, HazardSpec, Relabel, Site, episode_starts
 from ..detector.calibration import calibrate
+from ..detector.head import LinearHead
 from ..detector.sources import ScoringContext, sigmoid
-from ..hazard_head import LinearHead
-from ..hazard_mix import HazardWindows
+from ..hazards.mixtures import HazardWindows
 from .data import Part
 
 

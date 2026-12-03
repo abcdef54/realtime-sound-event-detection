@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from rsed.hazard_data import HazardEvent, aob_freesound_id, deduplicate, select_events
+from rsed.hazards.events import HazardEvent, aob_freesound_id, deduplicate, select_events
 from rsed.hazards import HAZARDS, Hazard, canonical_key, enabled_hazards, validate_hazards
 
 

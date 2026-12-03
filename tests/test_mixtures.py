@@ -1,8 +1,8 @@
 """Mixture manifest, event preparation, rendering and loudness (synthetic data, no model)."""
 import numpy as np
 
-from rsed.hazard_data import HazardEvent
-from rsed.hazard_mix import SR, Background, band_limit, build_mixtures, build_streams, prepare_event
+from rsed.hazards.events import HazardEvent
+from rsed.hazards.mixtures import SR, Background, band_limit, build_mixtures, build_streams, prepare_event
 
 
 def _events():
@@ -50,7 +50,7 @@ def test_render_accepts_events_labelled_with_a_merged_hazard_key(tmp_path):
     """Rows whose hazard is disabled (gunshot) still render, e.g. for listening sets."""
     import numpy as np
     import soundfile as sf
-    from rsed.hazard_mix import SR, MixRow, render
+    from rsed.hazards.mixtures import SR, MixRow, render
     bg = tmp_path / "bg.wav"
     sf.write(bg, np.random.default_rng(0).normal(0, 0.01, 12 * SR).astype(np.float32), SR)
 
@@ -67,7 +67,7 @@ def test_event_to_background_ratio_ignores_dc_offset(tmp_path):
     """SINS files sit at +0.52 DC: the level of the background must be measured without it."""
     import numpy as np
     import soundfile as sf
-    from rsed.hazard_mix import SR, MixRow, render
+    from rsed.hazards.mixtures import SR, MixRow, render
     bg = tmp_path / "bg.wav"
     sf.write(bg, (0.52 + np.random.default_rng(0).normal(0, 0.003, 12 * SR)).astype(np.float32), SR)
 
@@ -77,7 +77,7 @@ def test_event_to_background_ratio_ignores_dc_offset(tmp_path):
 
     row = MixRow("m", "test", "sins", "", "b", str(bg), 0.0, "home", "scream", "fsd50k", "c", "r", None, None, 0.5, 6.0)
     y, on, off = render(row, Ev())
-    from rsed.hazard_mix import background_loudness, event_loudness
+    from rsed.hazards.mixtures import background_loudness, event_loudness
     a, b = int(on * SR), int(off * SR)
     bg_seg = sf.read(bg, dtype="float32")[0][:len(y)]
     bg_seg = bg_seg - bg_seg.mean()  # what the mixer used as background (offset 0, DC removed)
@@ -89,7 +89,7 @@ def test_event_to_background_ratio_ignores_dc_offset(tmp_path):
 
 def test_loudness_of_a_steady_tone_matches_bs1770():
     import pyloudnorm as pyln
-    from rsed.hazard_mix import background_loudness, event_loudness
+    from rsed.hazards.mixtures import background_loudness, event_loudness
     t = np.arange(3 * SR) / SR
     y = (0.1 * np.sin(2 * np.pi * 1000 * t)).astype(np.float32)
     ref = pyln.Meter(SR).integrated_loudness(y.astype(np.float64))

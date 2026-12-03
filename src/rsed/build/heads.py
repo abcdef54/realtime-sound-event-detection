@@ -19,12 +19,13 @@ from pathlib import Path
 
 import numpy as np
 
+from ..detector.head import LinearHead
 from ..detector.sources import with_context
-from ..hazard_head import LinearHead, train_linear_head, window_labels
-from ..hazard_mix import HazardWindows, MixRow
+from ..hazards.mixtures import HazardWindows, MixRow
 from . import data
 from .recipe import HEAD_CLASSES, Recipe
 from .splits import held, held_row, user_of
+from .training import train_linear_head, window_labels
 
 FEATURE = "blocks+selected_logits"
 NAMES = ("main", "baby_cry", "adult_cry")

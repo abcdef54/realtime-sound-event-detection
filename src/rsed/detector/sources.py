@@ -18,7 +18,7 @@ from typing import Mapping
 
 import numpy as np
 
-from ..hazard_head import LinearHead
+from .head import LinearHead
 from ..registry import Registry
 from .features import Features
 

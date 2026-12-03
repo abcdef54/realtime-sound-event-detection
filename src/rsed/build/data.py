@@ -20,7 +20,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from ..detector.features import Features, FeatureLayout
-from ..hazard_mix import HazardWindows, MixRow
+from ..hazards.mixtures import HazardWindows, MixRow
 
 CACHE = Path("cache/v6")
 CRYING = Path("results/adult_cry")

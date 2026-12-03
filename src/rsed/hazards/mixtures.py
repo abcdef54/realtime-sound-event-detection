@@ -39,8 +39,8 @@ import torch
 from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
 
-from .audio import load_audio, tile_starts
-from .hazard_data import HazardEvent
+from ..audio import load_audio, tile_starts
+from .events import HazardEvent
 
 SR = 32000
 MIX_SECONDS = 10.0
@@ -92,14 +92,14 @@ def _rng(*parts) -> np.random.Generator:
 
 
 def sins_backgrounds(root: str | Path, split: str, stride: int, first_hours: float | None = None) -> list[Background]:
-    from .datasets.sins import FILE_SECONDS, list_files
+    from ..datasets.sins import FILE_SECONDS, list_files
     return [Background(f.key, str(f.path), "home", FILE_SECONDS) for f in list_files(root, split, stride, first_hours)]
 
 
 def cochl_backgrounds(root: str | Path, split: str, group: str = "all") -> list[Background]:
     """CochlScene clips (10 s) read from the split ZIPs: tune -> Train, val -> Val, test -> Test (final test set).
     group: "all" (13 scenes) or a scene group of datasets.cochlscene.GROUPS, e.g. "hospital_approx"."""
-    from .datasets import cochlscene
+    from ..datasets import cochlscene
     scenes = cochlscene.SCENES if group == "all" else cochlscene.GROUPS[group]
     sp = {"tune": "Train", "val": "Val", "test": "Test"}[split]
     clips = cochlscene.list_clips(root, splits=(sp,), scenes=scenes)
@@ -114,7 +114,7 @@ def _read_background(path: str, offset: float = 0.0, seconds: float | None = Non
     """Background audio at SR: a whole file (seconds=None) or [offset, offset + seconds]."""
     if path.startswith(COCHL_PREFIX):
         from types import SimpleNamespace
-        from .datasets.cochlscene import CochlAudio
+        from ..datasets.cochlscene import CochlAudio
         root, member = path[len(COCHL_PREFIX):].split("::", 1)
         reader = _COCHL_READERS.setdefault(root, CochlAudio(root))  # one ZIP handle per process
         y = reader.read(SimpleNamespace(member=member), SR)
@@ -140,7 +140,7 @@ def build_mixtures(events: list[HazardEvent], backgrounds: list[Background], spl
                    ebrs=None, repeats_tune: int = 1) -> list[MixRow]:
     """Test: every event at every EBR. Tune: every event `repeats_tune` times at an EBR drawn from `ebrs`.
     Plus the same number of background-only rows. `ebrs=None`: each hazard's own levels (Hazard.ebrs)."""
-    from .hazards import by_key, canonical_key
+    from .classes import by_key, canonical_key
     condition, bandwidth = source, ""  # rows are shared by every bandwidth of a source
     rows = []
     hz = by_key()
@@ -180,7 +180,7 @@ class EventAudio:
 
     def _zip(self, split: str):
         if split not in self._zips:
-            from .datasets.zipvolumes import SplitZip, VolumeReader
+            from ..datasets.zipvolumes import SplitZip, VolumeReader
             stem = self.roots["fsd50k"] / "downloads" / f"FSD50K.{split}_audio"
             n = len(list(stem.parent.glob(f"{stem.name}.z[0-9][0-9]")))
             vols = [Path(f"{stem}.z{i:02d}") for i in range(1, n + 1)] + [Path(f"{stem}.zip")]
@@ -279,7 +279,7 @@ def load_segment(path: str, offset: float, seconds: float) -> np.ndarray:
 def render(row: MixRow, events: EventAudio, *, limit_peak: bool = True) -> tuple[np.ndarray, float, float]:
     """Full-band rendering -> (waveform at SR, event onset s, event offset s); onset/offset are NaN without
     an event. Band limiting is applied afterwards (`band_limit`), so every bandwidth shares this rendering."""
-    from .hazards import by_key, canonical_key
+    from .classes import by_key, canonical_key
     onset = offset = float("nan")
     if row.bg_offset < 0:  # stream: the whole file
         bg = _read_background(row.bg_path)

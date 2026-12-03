@@ -27,7 +27,7 @@ CALIBRATION_HAZARD_PART = "cache/v6/hazards_mn04_cochl_full_tune_mix_w2_h1_r3.np
 def hazard_windows(n: int, seed: int = 0) -> np.ndarray:
     """n windows of head-training mixtures (one per row), each the window that overlaps its event most."""
     from ..build.extract import EVENT_ROOTS
-    from ..hazard_mix import EventAudio, HazardWindows, render
+    from ..hazards.mixtures import EventAudio, HazardWindows, render
     hw = HazardWindows.load(CALIBRATION_HAZARD_PART)
     rows = [i for i, r in enumerate(hw.rows) if r.hazard]
     rng = np.random.default_rng(seed)

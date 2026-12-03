@@ -3,7 +3,7 @@
 
 Clips: the FSD50K event clips the heads train on: the scream events of the hazard training mixtures and the adult
 crying events of the crying mixtures (reviewed FSD50K dev clips). Per clip: the whole clip (peak-normalised MP3), its
-log-mel image and the segment the mixtures use (hazard_mix.event_bounds), with FSD50K's labels, the Freesound title /
+log-mel image and the segment the mixtures use (rsed.hazards.mixtures.event_bounds), with FSD50K's labels, the Freesound title /
 tags / licence, the present-and-predominant ratings and whether the clip is in the hold-out.
 Written to results/training_audio_review/ (local only: some FSD50K licences are non-commercial).
 """
@@ -52,7 +52,7 @@ def prepare(out: Path = OUT) -> list[dict]:
     import soundfile as sf
     import torch
 
-    from ..hazard_mix import MAX_EVENT_SECONDS, MAX_EVENT_SECONDS_CONTINUOUS, EventAudio, event_bounds
+    from ..hazards.mixtures import MAX_EVENT_SECONDS, MAX_EVENT_SECONDS_CONTINUOUS, EventAudio, event_bounds
     from ..hazards import by_key
     from ..models.frontend import LogMelFrontend
     from ..reallife.spectrogram import spectrogram_png

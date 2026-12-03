@@ -22,7 +22,7 @@ from dataclasses import asdict, dataclass, fields
 from importlib import resources
 from pathlib import Path
 
-from .hazards import FSD50K_EXCLUDE_ALWAYS, HAZARDS, Hazard, enabled_hazards
+from .classes import FSD50K_EXCLUDE_ALWAYS, HAZARDS, Hazard, enabled_hazards
 
 REVIEW_FILES = ("metadata/fsd50k_alarm_review.csv", "metadata/fsd50k_crying_review.csv")
 TEST_PRIORITY = ("fsd50k", "esc50", "aob")

@@ -6,9 +6,9 @@ from pathlib import Path
 
 import numpy as np
 
-from ..hazard_head import LinearHead
 from .decision import episode_starts
 from .features import FeatureLayout, Features
+from .head import LinearHead
 from .sources import ScoringContext, sigmoid
 from .spec import DetectorSpec, Site
 

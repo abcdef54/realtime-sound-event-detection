@@ -4,7 +4,7 @@
   sins_test       adult crying test events over the SINS test backgrounds of the SINS hazard mixtures (8 kHz)
   laughter_train  laughter (hard negatives) over CochlScene Train, NEG_REPEATS per event at a random crying level
   baby_train      baby crying events (reviewed FSD50K clips) over CochlScene Train, REPEATS per event
-Every random choice is hashed from the row's identity (hazard_mix), so a part is the same whenever it is rebuilt.
+Every random choice is hashed from the row's identity (rsed.hazards.mixtures), so a part is the same whenever it is rebuilt.
 """
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
-from ..hazard_data import HazardEvent, select_events
-from ..hazard_mix import MixRow, _offset, _rng, build_mixtures, cochl_backgrounds, sins_backgrounds
+from ..hazards.events import HazardEvent, select_events
+from ..hazards.mixtures import MixRow, _offset, _rng, build_mixtures, cochl_backgrounds, sins_backgrounds
 from ..hazards import by_key
 from . import data
 

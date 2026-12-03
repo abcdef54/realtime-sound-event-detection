@@ -41,7 +41,7 @@ class HazardsSelect(Command):
         p.add_argument("--out", default="results/hazards/events.csv")
 
     def run(self, args):
-        from ..hazard_data import select_events, summary_table, write_events
+        from ..hazards.events import select_events, summary_table, write_events
         events, dropped = select_events(args.fsd50k_root, args.esc50_root, args.aob_root)
         out = write_events(events, args.out)
         table = summary_table(events)
@@ -57,7 +57,7 @@ class HazardsExtract(Command):
     help = "render event mixtures and background streams per condition and cache the tagger logits"
 
     def add_arguments(self, p):
-        from ..hazard_mix import CONDITIONS
+        from ..hazards.mixtures import CONDITIONS
         from ..taggers import tagger_names
         p.add_argument("--taggers", nargs="+", default=["mn02", "mn04"], choices=tagger_names())
         p.add_argument("--conditions", nargs="+", default=list(CONDITIONS), choices=list(CONDITIONS))
@@ -94,8 +94,8 @@ class HazardsExtract(Command):
 
     def run(self, args):
         from ..config import MODEL_SPECS
-        from ..hazard_data import read_events
-        from ..hazard_mix import (CONDITIONS, build_mixtures, build_streams, cache_matches, cochl_backgrounds, extract,
+        from ..hazards.events import read_events
+        from ..hazards.mixtures import (CONDITIONS, build_mixtures, build_streams, cache_matches, cochl_backgrounds, extract,
                                   sins_backgrounds)
         from ..memguard import start_memory_guard
         from ..taggers import load_tagger
