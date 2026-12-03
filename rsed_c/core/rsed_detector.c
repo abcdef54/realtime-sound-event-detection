@@ -5,8 +5,8 @@
 
 void rsed_detector_reset(rsed_detector_t* d)
 {
-    memset(d->h, 0, sizeof d->h);
-    d->prev_any = 0;
+    memset(d->site, 0, sizeof d->site);
+    d->n_context = 0;
 }
 
 void rsed_detector_init(rsed_detector_t* d, const rsed_detector_cfg_t* cfg)
@@ -15,59 +15,101 @@ void rsed_detector_init(rsed_detector_t* d, const rsed_detector_cfg_t* cfg)
     rsed_detector_reset(d);
 }
 
-void rsed_dequantise(const rsed_detector_cfg_t* cfg, const int8_t* const* outputs, float* features)
-{
-    int off = 0;
-    for (int s = 0; s < cfg->n_segments; s++) {
-        const rsed_segment_t* g = &cfg->segments[s];
-        const int8_t* q = outputs[g->tflm_output];
-        for (int i = 0; i < g->length; i++) {
-            features[off + i] = (float)(q[i] - g->zero_point) * g->scale;
-        }
-        off += g->length;
-    }
-}
-
 static float sigmoidf(float x)
 {
     return 1.0f / (1.0f + expf(-x));
 }
 
-void rsed_detector_step(rsed_detector_t* d, const float* x, const int8_t* direct_q, rsed_decision_t* out)
+// [main, extra] features of the window
+static void dequantise(const rsed_detector_cfg_t* c, const int8_t* const* outputs, float* x)
 {
-    const rsed_detector_cfg_t* c = d->cfg;
-    float z[RSED_MAX_HAZARDS];
-    for (int k = 0; k < c->n_heads; k++) {
+    int off = 0;
+    for (int s = 0; s < c->n_segments; s++) {
+        const rsed_segment_t* g = &c->segments[s];
+        const int8_t* q = outputs[g->tflm_output];
+        for (int i = 0; i < g->length; i++) {
+            x[off + i] = ((float)q[i] - (float)g->zero_point) * g->scale;
+        }
+        off += g->length;
+    }
+}
+
+// Mean of the inputs over this window and the previous k - 1 windows of the stream (fewer at its start).
+static void context_mean(const rsed_detector_t* d, const float* x, int n, int k, float* mean)
+{
+    const int m = d->n_context < k - 1 ? d->n_context : k - 1;
+    for (int j = 0; j < n; j++) {
+        double s = x[j];
+        for (int r = 0; r < m; r++) {
+            s += d->context[r][j];
+        }
+        mean[j] = (float)(s / (m + 1));
+    }
+}
+
+static void head_logits(const rsed_detector_t* d, const rsed_head_t* h, const float* x, float* z)
+{
+    static float in[2 * RSED_MAX_FEATURES];
+    memcpy(in, x, h->n_inputs * sizeof(float));
+    int n_in = h->n_inputs;
+    if (h->context_windows > 1) {
+        context_mean(d, x, h->n_inputs, h->context_windows, in + h->n_inputs);
+        n_in *= 2;
+    }
+    for (int k = 0; k < h->n_outputs; k++) {
         z[k] = 0.f;
     }
-    for (int j = 0; j < c->n_features; j++) {  // heads: standardise, then the linear layer
-        const float v = (x[j] - c->head_mean[j]) / c->head_std[j];
-        const float* w = c->head_w + j * c->n_heads;
-        for (int k = 0; k < c->n_heads; k++) {
+    for (int j = 0; j < n_in; j++) {  // standardise, then the linear layer
+        const float v = (in[j] - h->mean[j]) / h->std[j];
+        const float* w = h->weight + j * h->n_outputs;
+        for (int k = 0; k < h->n_outputs; k++) {
             z[k] += v * w[k];
         }
     }
-    for (int k = 0; k < c->n_heads; k++) {
-        z[k] += c->head_b[k];
+    for (int k = 0; k < h->n_outputs; k++) {
+        z[k] += h->bias[k];
     }
+}
+
+static float fallback_value(const rsed_detector_cfg_t* c, float s)
+{
+    if (!c->fallback_logit) {
+        return s;
+    }
+    const float lo = (float)1e-6, hi = (float)(1.0 - 1e-6);
+    const float p = s < lo ? lo : (s > hi ? hi : s);
+    return logf(p / (1.0f - p));
+}
+
+static void decide_site(rsed_detector_t* d, int si, const float* head_score, const int8_t* direct_q,
+                        rsed_decision_t* out)
+{
+    const rsed_detector_cfg_t* c = d->cfg;
+    const rsed_site_t* site = &c->sites[si];
+    rsed_site_state_t* st = &d->site[si];
     out->any = 0;
     for (int i = 0; i < c->n_hazards; i++) {
         const rsed_hazard_t* hz = &c->hazards[i];
-        rsed_hazard_state_t* s = &d->h[i];
-        float score;
-        if (hz->columns[0] < 0) {  // head output (one column)
-            score = sigmoidf(z[-1 - hz->columns[0]]);
-        } else {  // AudioSet columns: max int8 value, then the table
-            int qmax = -128;
-            for (int j = 0; j < hz->n_columns; j++) {
-                const int q = direct_q[hz->columns[j]];
-                qmax = q > qmax ? q : qmax;
+        rsed_hazard_state_t* s = &st->h[i];
+        float score = head_score[i];
+        if (hz->source == RSED_SOURCE_CALIBRATED_OR) {  // the part with the highest calibrated logit
+            float best = -INFINITY;
+            for (int p = 0; p < hz->n_parts; p++) {
+                int qmax = -128;
+                for (int j = 0; j < hz->part_columns_n[p]; j++) {
+                    const int q = direct_q[hz->part_columns[p][j]];
+                    qmax = q > qmax ? q : qmax;
+                }
+                const float l = site->or_logit[i][p * 256 + qmax + 128];
+                if (l > best) {
+                    best = l;
+                    score = site->or_score[i][p * 256 + qmax + 128];
+                }
             }
-            score = c->direct_score_lut[qmax + 128];
         }
 
-        // primary: k of the last n windows above the threshold
-        s->above[s->pos] = score >= hz->primary_threshold;
+        // primary: k of the last n windows at or above the threshold
+        s->above[s->pos] = score >= site->primary_threshold[i];
         s->pos = (uint8_t)((s->pos + 1) % hz->n);
         if (s->count < hz->n) {
             s->count++;
@@ -78,17 +120,21 @@ void rsed_detector_step(rsed_detector_t* d, const float* x, const int8_t* direct
         }
         const uint8_t primary = hits >= hz->k;
 
-        // fallback: only after two consecutive primary misses; history restarts at a primary hit
+        // fallback: only after two consecutive primary misses; a primary hit starts a new segment
         uint8_t fallback = 0;
         if (primary) {
-            s->v1 = 0.f;
-            s->v2 = 0.f;
+            memset(s->hist, 0, sizeof s->hist);
         } else {
-            const float acc = c->fallback_weights[0] * score + c->fallback_weights[1] * s->v1 +
-                              c->fallback_weights[2] * s->v2;
-            fallback = s->have_prev && !s->prev_primary && acc >= hz->fallback_threshold;
-            s->v2 = s->v1;
-            s->v1 = score;
+            const float v = fallback_value(c, score);
+            float acc = v;
+            for (int lag = 1; lag < c->fallback_windows; lag++) {
+                acc += c->fallback_weights[lag] * s->hist[lag - 1];
+            }
+            fallback = s->have_prev && !s->prev_primary && acc >= site->fallback_threshold[i];
+            for (int lag = c->fallback_windows - 2; lag > 0; lag--) {
+                s->hist[lag] = s->hist[lag - 1];
+            }
+            s->hist[0] = v;
         }
         s->prev_primary = primary;
         s->have_prev = 1;
@@ -99,6 +145,42 @@ void rsed_detector_step(rsed_detector_t* d, const float* x, const int8_t* direct
         out->fired[i] = primary || fallback;
         out->any |= out->fired[i];
     }
-    out->onset = out->any && !d->prev_any;
-    d->prev_any = out->any;
+    out->onset = out->any && !st->prev_any;  // relabelling moves a decision between hazards, never removes one
+    st->prev_any = out->any;
+    for (int r = 0; r < c->n_relabel; r++) {
+        const rsed_relabel_t* rl = &c->relabel[r];
+        if (out->fired[rl->rename] && out->score[rl->to] >= rl->theta) {
+            out->fired[rl->rename] = 0;
+            out->fired[rl->to] = 1;
+        }
+    }
+}
+
+void rsed_detector_step(rsed_detector_t* d, const int8_t* const* outputs, rsed_decision_t* out)
+{
+    const rsed_detector_cfg_t* c = d->cfg;
+    float x[RSED_MAX_FEATURES];
+    dequantise(c, outputs, x);
+    float z[RSED_MAX_HEADS][RSED_MAX_HAZARDS];
+    for (int h = 0; h < c->n_heads; h++) {
+        head_logits(d, &c->heads[h], x, z[h]);
+    }
+    float head_score[RSED_MAX_HAZARDS];
+    for (int i = 0; i < c->n_hazards; i++) {
+        const rsed_hazard_t* hz = &c->hazards[i];
+        head_score[i] = hz->source == RSED_SOURCE_HEAD ? sigmoidf(z[hz->head][hz->output]) : 0.f;
+    }
+    const int8_t* direct_q = outputs[c->segments[c->direct_segment].tflm_output];
+    for (int si = 0; si < c->n_sites; si++) {
+        decide_site(d, si, head_score, direct_q, &out[si]);
+    }
+    // the window's features become context for the next windows
+    const int n = c->n_main + c->n_extra;
+    for (int r = RSED_MAX_CONTEXT - 2; r > 0; r--) {
+        memcpy(d->context[r], d->context[r - 1], n * sizeof(float));
+    }
+    memcpy(d->context[0], x, n * sizeof(float));
+    if (d->n_context < RSED_MAX_CONTEXT - 1) {
+        d->n_context++;
+    }
 }

@@ -10,26 +10,26 @@
   },
   "precision": {
    "hospital": {
-    "user_ok": 244,
-    "ok": 285,
-    "user_bad": 40,
     "bad": 82,
+    "inferred_bad": 42,
     "inferred_ok": 41,
     "inferred_other_class": 8,
+    "ok": 285,
     "other_class": 8,
-    "inferred_bad": 42,
+    "user_bad": 40,
+    "user_ok": 244,
     "ok_share": 0.76,
     "ok_or_other_share": 0.7813333333333333
    },
    "home": {
-    "user_ok": 278,
-    "ok": 318,
+    "bad": 117,
+    "inferred_bad": 54,
     "inferred_ok": 40,
     "inferred_other_class": 3,
+    "ok": 318,
     "other_class": 3,
-    "inferred_bad": 54,
-    "bad": 117,
     "user_bad": 63,
+    "user_ok": 278,
     "ok_share": 0.726027397260274,
     "ok_or_other_share": 0.7328767123287672
    }
@@ -46,26 +46,26 @@
   },
   "precision": {
    "hospital": {
-    "user_ok": 119,
-    "ok": 173,
-    "user_bad": 14,
     "bad": 55,
-    "inferred_other_class": 25,
-    "other_class": 25,
-    "inferred_ok": 54,
     "inferred_bad": 41,
+    "inferred_ok": 54,
+    "inferred_other_class": 25,
+    "ok": 173,
+    "other_class": 25,
+    "user_bad": 14,
+    "user_ok": 119,
     "ok_share": 0.6837944664031621,
     "ok_or_other_share": 0.782608695652174
    },
    "home": {
-    "user_ok": 162,
-    "ok": 232,
+    "bad": 68,
+    "inferred_bad": 53,
     "inferred_ok": 70,
     "inferred_other_class": 18,
+    "ok": 232,
     "other_class": 18,
-    "inferred_bad": 53,
-    "bad": 68,
     "user_bad": 15,
+    "user_ok": 162,
     "ok_share": 0.7295597484276729,
     "ok_or_other_share": 0.7861635220125787
    }

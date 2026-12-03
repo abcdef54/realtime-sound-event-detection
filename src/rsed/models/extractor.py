@@ -144,7 +144,7 @@ class EfficientATExtractor(nn.Module):
     # ------------------------------------------------------------------ HEAR API
     @torch.inference_mode()
     def scene(self, audio: Tensor) -> dict[str, Tensor]:
-        """Clip-level outputs (B, D) - `get_scene_embeddings` semantics, plus logits/clf1."""
+        """Clip-level outputs (B, D) (HEAR scene embedding semantics), plus logits/clf1."""
         if audio.dim() == 1:
             audio = audio.unsqueeze(0)
         if audio.shape[1] <= self.max_model_window:
@@ -161,11 +161,3 @@ class EfficientATExtractor(nn.Module):
         n_windows = out["embedding"].shape[1]
         ts = torch.arange(n_windows, dtype=torch.float32) * self.timestamp_hop * 1000.0 / self.sample_rate
         return out, ts.unsqueeze(0).expand(audio.shape[0], -1)
-
-    # HEAR-compatible aliases
-    def get_scene_embeddings(self, audio: Tensor) -> Tensor:
-        return self.scene(audio)["embedding"]
-
-    def get_timestamp_embeddings(self, audio: Tensor) -> tuple[Tensor, Tensor]:
-        out, ts = self.timestamps(audio)
-        return out["embedding"], ts

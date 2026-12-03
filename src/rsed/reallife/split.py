@@ -1,0 +1,62 @@
+"""Each labelled event of a long compilation recording run as its own stream (user request 2026-12-02).
+
+In the normal run a compilation (e.g. many dog-bark videos back to back) is one stream, so the k-of-n history, the
+fallback and the windows that straddle a cut carry sound of the previous video into the next one. Here every
+labelled event [start, end] is cut from the recording's audio and run alone: the model starts fresh at the event
+start and hears nothing outside the label (an event shorter than one window is padded with silence). The same
+events are also scored on the full-stream run. Same rules as the evaluation (evaluate.detection_delays).
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from ..audio import tile_starts
+from ..detector import Detector
+from .evaluate import DELAYS, ENVS, detection_delays, labelled_events
+from ..recordings import SR, RecordingStore, model_document, write_json
+
+OUT = Path("results/real_life_split")
+
+
+def split_events(store: RecordingStore, slug: str, det: Detector, model: str) -> dict:
+    from ..runtime.tflm import TFLMFeatureModel
+    full = json.loads(store.model_file(slug, model).read_text())
+    events = sorted(labelled_events(store.labels_of(slug), full), key=lambda e: e["start"])
+    pcm = store.pcm(slug)
+    win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
+    cache = OUT / model / slug
+    cache.mkdir(parents=True, exist_ok=True)
+    tflm = None
+    rows = []
+    for n, e in enumerate(events, 1):
+        seg = pcm[int(round(e["start"] * SR)):int(round(e["end"] * SR))]
+        if len(seg) < win:
+            seg = np.concatenate([seg, np.zeros(win - len(seg), np.int16)])
+        starts = tile_starts(len(seg), win, hop)
+        f_npz = cache / f"e{n:02d}.npz"
+        if f_npz.exists():
+            with np.load(f_npz) as z:
+                main, extra = z["main"], z["extra"]
+        else:
+            tflm = tflm or TFLMFeatureModel(det.bundle / det.spec.feature_model, det.layout)
+            main, extra = tflm.stream(seg, starts, win)
+            np.savez(f_npz, main=main, extra=extra)
+        f = det.features(main, extra)
+        doc = model_document(det, [s / SR for s in starts], {s: det.run(f, s) for s in det.spec.sites}, "pc")
+        dur = e["end"] - e["start"]
+        rows.append({"event": n, "hazard": e["hazard"], "start": e["start"], "end": e["end"],
+                     "split": {env: detection_delays(doc, env, e["hazard"], 0.0, dur) for env in ENVS},
+                     "full": {env: detection_delays(full, env, e["hazard"], e["start"], e["end"]) for env in ENVS}})
+    summary = {"slug": slug, "model": model, "events": len(rows), "recall": {}}
+    for run in ("split", "full"):
+        for env in ENVS:
+            for case in ("aware", "any"):
+                for lim in DELAYS:
+                    hits = sum(r[run][env][case] is not None and r[run][env][case] <= lim for r in rows)
+                    summary["recall"][f"{run}/{env}/{case}@{lim:.0f}s"] = hits
+    summary["rows"] = rows
+    write_json(cache.with_suffix(".json"), summary)
+    return summary

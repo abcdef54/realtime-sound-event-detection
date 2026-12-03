@@ -1,6 +1,6 @@
 """Generate rsed_c/core/rsed_mel_tables.h from the Python front end (rsed.models.frontend).
 
-    PYTHONPATH=src .venv-export/bin/python rsed_c/host/gen_mel_tables.py
+    .venv-export/bin/python rsed_c/host/gen_mel_tables.py
 
 The Hann window and the Kaldi mel filter bank are copied as float32 constants, so the C front end
 uses bit-identical coefficients. The filter bank is stored sparsely: for each mel bin the first

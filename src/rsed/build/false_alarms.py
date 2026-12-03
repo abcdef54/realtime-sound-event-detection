@@ -1,0 +1,83 @@
+"""The background false alarms of a frozen detector, cut out for listening in the review app (user request 2026-12-03).
+
+Every site of the recipe (rsed.build.sites): its false-alarm background with that site's thresholds (e.g. CochlScene
+Val hospital-like with the hospital thresholds, the SINS test background with the home thresholds). Each alert episode (one stream per background row, as the evaluation counts them) becomes one recording of the
+store "false_alarm_review_<bundle>" (one store per detector: the recordings and labels of two detectors never mix): its background audio rendered as in the benchmark (SINS band-limited to 8 kHz), from
+PRE_S before the alert to POST_S after the episode, with the detector output of the full-row run at both sites
+(sliced, not re-run). Review: `rsed review false-alarms --model <bundle>`.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from ..detector import Decisions, Detector
+from ..recordings import RecordingStore, model_document, write_json
+from . import data
+from .freeze import system_of
+from .recipe import Recipe
+
+PRE_S, POST_S = 10.0, 4.0
+
+
+def store_name(bundle: str) -> str:
+    """The recording store of one detector's false alarms."""
+    return f"false_alarm_review_{bundle}"
+
+
+def cut(recipe: Recipe, det: Detector, store: RecordingStore | None = None) -> list[dict]:
+    import soundfile as sf
+
+    from ..hazards.mixtures import EVENT_ROOTS, EventAudio, band_limit, render
+    from ..memguard import start_memory_guard
+    from ..detector.features import FeatureLayout
+    from .heads import heads as train_heads
+    start_memory_guard(3500)
+    store = store or RecordingStore.named(store_name(recipe.name))
+    cache = data.FeatureCache(recipe.features_key, FeatureLayout.load(recipe.feature_metadata), recipe.window_features)
+    final = train_heads(recipe, cache)[0]["final"]
+    system = system_of(recipe, det.spec.relabelling)
+    events = EventAudio(EVENT_ROOTS)
+    audio_dir = store.root / "_audio"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    summary = []
+    for proto in recipe.sites:
+        part, site, tag, title = proto.background_part, proto.name, proto.review_tag, proto.review_title
+        scored = system.score(cache.part(part), final)
+        hw, man = scored.hw, data.manifest(part)
+        by_site = {}
+        for s in det.spec.sites:
+            probs = np.column_stack([system.probs(scored, det.site(s), k) for k in det.keys])
+            by_site[s] = det.decide(probs, hw.row, s)
+        d = by_site[site]
+        print(f"{part}: {int(d.onset.sum())} false alarms with the {site} thresholds", flush=True)
+        for n, i in enumerate(np.flatnonzero(d.onset), 1):
+            r, j = hw.row[i], i
+            while j + 1 < len(hw.row) and hw.row[j + 1] == r and d.fired[j + 1].any():
+                j += 1
+            row = hw.rows[r]
+            y, _, _ = render(row, events)
+            if man.meta.get("bandwidth") == "8k":
+                y = band_limit(y)
+            win = det.spec.window_seconds
+            a = max(0.0, float(hw.start_s[i]) + win - PRE_S)
+            b = min(len(y) / 32000, float(hw.start_s[j]) + win + POST_S)
+            hz = sorted({det.keys[q] for q in np.flatnonzero(d.fired[i:j + 1].any(0))})
+            slug = f"{tag}_{n:02d}_{'_'.join(hz)}"
+            wav = audio_dir / f"{slug}.wav"
+            sf.write(wav, y[int(a * 32000):int(b * 32000)], 32000, subtype="PCM_16")
+            store.prepare(wav, 1, slug)
+            idx = [q for q in np.flatnonzero(hw.row == r) if a - 1e-6 <= hw.start_s[q] and hw.start_s[q] + win <= b + 1e-6]
+            sliced = {s: Decisions(x.keys, x.scores[idx], x.primary[idx], x.fired[idx], x.onset[idx]) for s, x in by_site.items()}
+            doc = model_document(det, [round(float(hw.start_s[q]) - a, 3) for q in idx], sliced, "pc")
+            doc["benchmark"] = {"part": part, "row": int(r), "scene": row.scene, "background": row.bg_key,
+                                "excerpt_s": [round(a, 2), round(b, 2)], "counted_with": site}
+            write_json(store.model_file(slug, recipe.name), doc, indent=None)
+            meta = store.meta(slug)
+            meta["title"] = (f"Báo nhầm {n}/{int(d.onset.sum())} · {title.format(scene=row.scene)}"
+                             f" · mô hình báo: {', '.join(hz)}")
+            write_json(store.path(slug) / "meta.json", meta)
+            summary.append({"slug": slug, "set": site, "scene": row.scene, "background": row.bg_key, "hazards": hz,
+                            "alert_at_s_in_excerpt": round(float(hw.start_s[i]) + win - a, 2)})
+            print(f"  {slug}: {row.bg_key} {a:.0f}-{b:.0f} s", flush=True)
+    write_json(store.root / "summary.json", summary)
+    return summary

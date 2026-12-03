@@ -18,7 +18,6 @@ from __future__ import annotations
 from functools import partial
 from typing import Callable
 
-import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
 
@@ -179,7 +178,6 @@ class MobileNetV3(nn.Module):
         # channel count of every collected block output (component 0 is the input conv)
         self.block_feature_dims = tuple(layers[i].out_channels if i > 0 else setting[0].input_channels
                                         for i in self.collect_component_ids)
-        self.pooled_dim = lastconv_out  # 'clf1' in the HEAR wrapper
         self.num_classes = num_classes
 
     def forward(self, x: Tensor) -> tuple[Tensor, dict[str, list[Tensor]]]:

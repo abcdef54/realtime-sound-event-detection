@@ -69,7 +69,7 @@ def neutral_calibration_audio(n_windows: int, seconds: float, cochlscene_root: s
                               seed: int = 0) -> tuple[np.ndarray, dict]:
     """(n_windows, seconds*SR) float32 calibration audio and a description of what is in it."""
     from ..datasets import cochlscene
-    from ..hazard_mix import EventAudio
+    from ..hazards.mixtures import EventAudio
 
     rng = np.random.default_rng(seed)
     n = int(round(seconds * SR))

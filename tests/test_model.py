@@ -41,7 +41,8 @@ def test_long_audio_and_timestamps(mn01_cpu):
     x = torch.randn(2, 32000 * 23) * 0.1  # > 10 s -> windowed scene path
     out = mn01_cpu.scene(x)
     assert out["embedding"].shape == (2, 184) and out["logits"].shape == (2, 527)
-    emb, ts = mn01_cpu.get_timestamp_embeddings(torch.randn(1, 32000) * 0.1)
+    out, ts = mn01_cpu.timestamps(torch.randn(1, 32000) * 0.1)
+    emb = out["embedding"]
     assert emb.shape == (1, 21, 184) and ts.shape == (1, 21)  # 1 s / 50 ms hop, centred windows
     assert ts[0, 1].item() == 50.0
 

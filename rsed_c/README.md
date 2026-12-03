@@ -5,32 +5,48 @@ Separate from the Python pipeline in `src/rsed/`. Target board: ESP32-S3 N16R8
 
 ```
 rsed_c/
-├── core/       portable C (no ESP32 code): rsed_mel.c, the log-mel front end
-│               (rsed_mel_tables.h is generated from the Python front end); rsed_detector.c, heads,
-│               scores, k-of-n, fallback, alerts; models/<name>.h, frozen detectors (host/gen_detector.py)
-├── deployed/   metadata of the deployed int8 detectors (columns, hazards, thresholds, quantisation)
-├── firmware/   ESP-IDF project, two apps (idf.py -D RSED_APP=bench|serve):
-│   │             bench  times staged models, checks them against golden outputs (step 1)
-│   │             serve  audio over USB -> C mel -> models -> results back (step 2)
+├── core/       portable C (no ESP32 code): rsed_mel.c, the log-mel front end (rsed_mel_tables.h is generated from
+│               the Python front end); rsed_detector.c, the C port of rsed.detector (heads with context, calibrated
+│               OR, k-of-n, fallback, onsets, relabelling, every site); models/<bundle>.h, generated from a bundle
+│               (rsed build c-header)
+├── firmware/   ESP-IDF project, two apps (idf.py -D RSED_APP=bench|detect):
+│   │             bench   times staged models, checks them against golden outputs
+│   │             detect  the complete detector of a bundle (default strix_3_2), every site on every window; its
+│   │                     MEL and MODEL commands return the board's int8 mel input and the feature model's output
 │   ├── models/     staged .tflite + golden files (gitignored, made by host/stage_models.py)
 │   └── variants/   extra sdkconfig defaults (e.g. a 32 KB data cache)
 ├── host/       PC-side tools
 │   ├── stage_models.py     copy models into the firmware, make golden input/output pairs
 │   ├── collect_bench.py    capture one bench pass from the serial port
-│   ├── deployed_heads.py   Tyto 1 Refit / Strix 1 Folded heads as one linear form
-│   ├── export_deployed.py  export the deployed detectors to float32 / int8 TFLite
-│   ├── gen_mel_tables.py   generate core/rsed_mel_tables.h
-│   ├── make_testset.py     re-render 296 SINS test windows as int16 + FP32 references
-│   └── parity.py           stream the test set through the serve app and compare
-└── tests/      laptop tests: check_mel.py builds core/ with gcc and compares with Python
+│   └── gen_mel_tables.py   generate core/rsed_mel_tables.h
+└── tests/      laptop tests (gcc): check_mel.py (C vs Python mel), check_detector.py (C vs rsed.detector on every
+                window of the real-life corpus and the evaluation streams), detector_cli.c
 ```
 
-## Speed benchmark (step 1)
+The board runs a bundle of `src/rsed/metadata/detectors/` (spec.json, the int8 feature model and the heads); its PC
+runtime is `rsed.detector`, and the C detector decides every window of the real-life corpus and the evaluation streams
+exactly as it does (`rsed_c/tests/check_detector.py`).
+
+## Detector on the board
 
 ```bash
-E=exports/calib_neutral
-PYTHONPATH=src .venv-export/bin/python rsed_c/host/stage_models.py \
-    $E/mn02_w2s_backbone_int8.tflite $E/mn04_w2s_backbone_int8.tflite   # any .tflite files
+.venv/bin/python -m rsed build c-header strix_3.2      # rsed_c/core/models/strix_3_2.h
+.venv-export/bin/python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_3.2/features_int8.tflite
+. ~/esp/esp-idf/export.sh
+(cd rsed_c/firmware && idf.py -B build_detect -D SDKCONFIG=build_detect/sdkconfig -D RSED_APP=detect \
+    -D RSED_DETECTOR=strix_3_2 -p /dev/ttyACM0 flash)
+.venv/bin/python -m rsed real-life board all --model strix_3.2
+```
+
+The board checks at start that the staged model is the bundle's feature model (sha256), and the replay refuses a
+board that runs another bundle. Replay results: model_<bundle>_board.json per recording (a source of the review app,
+`rsed real-life eval --source board`) and research/benchmark_results/esp32s3_detector/replay_<bundle>.json.
+
+## Speed benchmark
+
+```bash
+.venv-export/bin/python rsed_c/host/stage_models.py \
+    src/rsed/metadata/detectors/strix_3.2/features_int8.tflite        # any .tflite files
 . ~/esp/esp-idf/export.sh
 (cd rsed_c/firmware && idf.py build && idf.py -p /dev/ttyACM0 flash)
 python rsed_c/host/collect_bench.py --label mylabel --out research/benchmark_results/esp32s3_latency
@@ -38,24 +54,11 @@ python rsed_c/host/collect_bench.py --label mylabel --out research/benchmark_res
 
 Results: [research/benchmark_results/esp32s3_latency](../research/benchmark_results/esp32s3_latency/README.md).
 
-## Same-answers check (step 2)
-
-See [research/benchmark_results/esp32s3_parity](../research/benchmark_results/esp32s3_parity/README.md)
-for the commands and results. The serve app is built in its own build folder:
-`idf.py -B build_serve -D SDKCONFIG=build_serve/sdkconfig -D RSED_APP=serve build`.
-
-## Complete detector (step 3)
+## Mel front end check
 
 ```bash
-PYTHONPATH=src .venv/bin/python rsed_c/host/gen_detector.py "Strix 2"      # -> core/models/strix_2.h
-PYTHONPATH=src .venv/bin/python rsed_c/tests/check_detector.py             # C vs Python on the laptop
-PYTHONPATH=src .venv-export/bin/python rsed_c/host/stage_models.py exports/features/strix_w2s_int8.tflite
-(cd rsed_c/firmware && idf.py -B build_detect -D SDKCONFIG=build_detect/sdkconfig \
-    -D RSED_APP=detect -D RSED_DETECTOR=strix_2 -p /dev/ttyACM0 flash)
-PYTHONPATH=src:<pyserial+pyloudnorm> .venv-export/bin/python rsed_c/host/replay.py
+.venv/bin/python rsed_c/tests/check_mel.py
 ```
-
-Results: [research/benchmark_results/esp32s3_detector](../research/benchmark_results/esp32s3_detector/README.md).
 
 ## Build and flash (WSL)
 

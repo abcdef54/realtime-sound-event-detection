@@ -78,13 +78,6 @@ def add_model_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--checkpoint-dir", default=None, help="default: $RSED_CHECKPOINT_DIR or ./checkpoints")
 
 
-def add_extract_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--batch-size", type=int, default=32)
-    p.add_argument("--workers", type=int, default=2, help="DataLoader workers for audio decoding")
-    p.add_argument("--overwrite", action="store_true", help="recompute even if the cache exists")
-    p.add_argument("--no-progress", action="store_true")
-
-
 def load_model(args):
     from ..models import EfficientATExtractor
     model = EfficientATExtractor.from_pretrained(args.model, device=args.device,

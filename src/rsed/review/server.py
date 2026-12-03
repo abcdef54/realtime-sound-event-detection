@@ -1,0 +1,134 @@
+"""Local listening / labelling apps (standard library HTTP server on 127.0.0.1).
+
+One server serves a static app (a folder of this package), the data folder it reviews (with byte ranges, so the
+browser can seek in audio and video) and the app's JSON API (RecordingsAPI: the prepared recordings of a
+RecordingStore, their list and labels).
+"""
+from __future__ import annotations
+
+import json
+import mimetypes
+import re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from ..recordings import SLUG, RecordingStore, write_json
+
+APPS = Path(__file__).resolve().parent
+CHUNK = 4 << 20  # an open range ("bytes=N-") is answered with at most this many bytes; the browser asks for more
+mimetypes.add_type("audio/mpeg", ".mp3")
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("video/mp4", ".mp4")
+
+
+class Reply(Exception):
+    def __init__(self, code: int, doc=None):
+        self.code, self.body = code, json.dumps({} if doc is None else doc).encode()
+
+
+class RecordingsAPI:
+    def __init__(self, store: RecordingStore):
+        self.store = store
+
+    def _progress(self, slug: str) -> dict:
+        d = self.store.labels_of(slug)
+        if d is None:
+            return {"labelled": False, "parts_done": 0, "events": 0}
+        return {"labelled": True, "parts_done": sum(bool(v.get("done")) for v in d.get("parts", {}).values()),
+                "events": len(d.get("events", []))}
+
+    def get(self, path: str):
+        if path == "recordings":
+            return [{**{k: m[k] for k in ("slug", "title", "duration", "parts")}, "sources": self.store.models(m["slug"]),
+                     **self._progress(m["slug"])} for m in map(self.store.meta, self.store.slugs())]
+        if (m := re.match(r"^labels/([^/]+)$", path)) and SLUG.match(m[1]):
+            return self.store.labels_of(m[1])
+        raise Reply(404)
+
+    def put(self, path: str, doc):
+        m = re.match(r"^labels/([^/]+)$", path)
+        if not m or not SLUG.match(slug := m[1]):
+            raise Reply(404)
+        if not (self.store.path(slug) / "meta.json").exists():  # never prepared: no labels
+            raise Reply(404, {"error": "no such recording"})
+        if not isinstance(doc, dict) or doc.get("slug") != slug:
+            raise Reply(400, {"error": "bad labels document"})
+        write_json(self.store.labels / f"{slug}.json", doc)
+        return {"ok": True}
+
+
+def make_handler(app: Path, data: Path, api) -> type[BaseHTTPRequestHandler]:
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):  # quiet: only errors
+            if args and str(args[1])[:1] in "45":
+                super().log_message(fmt, *args)
+
+        def send(self, code: int, body: bytes, ctype: str = "application/json; charset=utf-8", headers=None) -> None:
+            self.send_response(code)
+            for k, v in {"Content-Type": ctype, "Content-Length": str(len(body)), "Accept-Ranges": "bytes",
+                         "Cache-Control": "no-store", **(headers or {})}.items():
+                self.send_header(k, v)
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):  # the browser dropped a range it no longer needs
+                pass
+
+        def file(self, path: Path, base: Path) -> None:
+            try:
+                path = path.resolve()
+                path.relative_to(base.resolve())
+            except ValueError:
+                return self.send(403, b"{}")
+            if not path.is_file():
+                return self.send(404, b"{}")
+            ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+            if ctype.startswith("text/") or ctype.endswith(("javascript", "json")):
+                ctype += "; charset=utf-8"
+            rng = re.match(r"^bytes=(\d*)-(\d*)$", self.headers.get("Range", ""))
+            if not (rng and (rng[1] or rng[2])):
+                return self.send(200, path.read_bytes(), ctype)
+            size = path.stat().st_size
+            a, b = ((int(rng[1]), int(rng[2]) if rng[2] else min(size - 1, int(rng[1]) + CHUNK - 1)) if rng[1]
+                    else (max(0, size - int(rng[2])), size - 1))
+            b = min(b, size - 1)
+            if a > b:
+                return self.send(416, b"", ctype, {"Content-Range": f"bytes */{size}"})
+            with path.open("rb") as f:
+                f.seek(a)
+                body = f.read(b - a + 1)
+            self.send(206, body, ctype, {"Content-Range": f"bytes {a}-{b}/{size}"})
+
+        def api(self, method: str) -> None:
+            path = self.path.split("?")[0][len("/api/"):]
+            try:
+                if method == "get":
+                    doc = api.get(path)
+                else:
+                    n = int(self.headers.get("Content-Length", 0))
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"null")
+                    except ValueError:
+                        raise Reply(400, {"error": "bad JSON"}) from None
+                    doc = getattr(api, method)(path, body)
+                self.send(200, json.dumps(doc).encode())
+            except Reply as r:
+                self.send(r.code, r.body)
+
+        def do_GET(self) -> None:
+            p = self.path.split("?")[0]
+            if p.startswith("/api/"):
+                return self.api("get")
+            if p.startswith("/data/"):
+                return self.file(data / p[len("/data/"):], data)
+            return self.file(app / ("index.html" if p == "/" else p.lstrip("/")), app)
+
+        def do_PUT(self) -> None:
+            return self.api("put") if self.path.startswith("/api/") else self.send(404, b"{}")
+    return Handler
+
+
+def serve(app: str, data: Path, api, port: int) -> None:
+    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(APPS / app, data, api))
+    print(f"Review app: http://127.0.0.1:{port}  (data {data})", flush=True)
+    srv.serve_forever()

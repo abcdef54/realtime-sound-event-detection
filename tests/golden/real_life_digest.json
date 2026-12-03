@@ -1,0 +1,2554 @@
+{
+ "Strix 3.2": {
+  "2NgORaD-GQA": {
+   "home": {
+    "fired": "b214ecd33e9118a30500f63e9ec53f634b5bf39d7cfdadf687788e6a2d309ccf",
+    "onset": "bb8dcc0595c19819f74bfb066905588be27857b110a8cd1c7022fa8e83dbd8fe",
+    "scores": "6bd96c926e98b858a2c97a22eea49cd66bf6a4a3ef89b2dce7e6d5c474b20e9e"
+   },
+   "hospital": {
+    "fired": "a3e0ca30e7dc186ccee092f8b4bf5e7bd9075ca1a5d9113a6861161d2022e578",
+    "onset": "f5cb10ec8a4f18ae6b27f634b4aec96c7a2ef0a772a410a8052b496cc5c069d8",
+    "scores": "bbda185bc852f75b3408ee5978d030b93d618e9085bd3ccff84e89854edfca7f"
+   },
+   "windows": 58
+  },
+  "2fwJKCXApJU": {
+   "home": {
+    "fired": "c005cb5f81929382057e2936d7c245eba67b3adeed18bddfae77b56a1337097b",
+    "onset": "31db5e44b7558a94447335c6519162cc216b92b16e42ee1ef7fa2bd6807a2509",
+    "scores": "0a8990883e7675375f1e91d0fcf1f2227a2f8fb0a877eee0d87569e09fc9176d"
+   },
+   "hospital": {
+    "fired": "2e816768a9576dbabba9928921015043e78f34d4922a1f4e8ec3380455328856",
+    "onset": "8eb80b7b987a223aabfb6704e8e1ae1867d33ab0a87f337e24ffa2e04d0618b5",
+    "scores": "bb6edc9999728e47505f40bad3ea42a4df2104b592ca1e5c7602c4c3ab7e3533"
+   },
+   "windows": 1128
+  },
+  "4IFcUBtU3B8": {
+   "home": {
+    "fired": "6e8b22c436e048a1d1ab7d2f7331d8db9757d7c8a44e9416db58bee9840f958e",
+    "onset": "6c2f2b633e6a381d73237a20d57a3ec5f92e24c5d33fafd2d587d01764775ce5",
+    "scores": "8595b805c87b9c1712b7f5ea9e9eb3fc38515aea498e7998d327ceb9d359f540"
+   },
+   "hospital": {
+    "fired": "43689aeaa0ce6810b31440284aa46e9607ab4c2de10dcbf3b22809264320be8a",
+    "onset": "f41dc9032ed8508340c995795b56cd3c2b107aaa4620533e3c44eb302e0d286b",
+    "scores": "d6e7a15e934d9c5921bd831d5fe0d9f574e4bc5f1529427534a352f1d47fe241"
+   },
+   "windows": 48
+  },
+  "6yvckmOuexc": {
+   "home": {
+    "fired": "5f25e2cda604d49c6a928b7723e07c0bb60751b7ed332445197ea8071d59b7e4",
+    "onset": "aa8dacdf65ef3edb420fd10e5384c6613a44ec6544b84f784e4c7004aa274fb6",
+    "scores": "eacd45d6886af62f871312040a2e9d7f6159419d340e66bdfe31f9248a3d4eed"
+   },
+   "hospital": {
+    "fired": "a40c670705edaece66cce9c2f649222daa89dd11d666221c7337061ecea38e3f",
+    "onset": "cb5452bbbeb14948157b9ba90c6723b52f53e39cc8f5d30583942dc7572b1f44",
+    "scores": "0df5e8c09f0a07f55b346dfe6908b72827b69eb637badfaae9ea765fc9be15da"
+   },
+   "windows": 72
+  },
+  "AX9tVKNHmGU": {
+   "home": {
+    "fired": "81e16561309b23f92071c72d897b32279bff865b43c22b7acd3a879c6aeb0f0a",
+    "onset": "5c94949815327ab18bb29c760d6c627d9471b1bb5d62a7a28e9aee565d95984c",
+    "scores": "bc092a1e429d5afa73fd07cec9523e8c1fe96cb0c8f9173e6584e0c56965bdf1"
+   },
+   "hospital": {
+    "fired": "40e813aaf06ddc3f61998b1d14044b499e5b50089848a53c1d4032d23ee500ed",
+    "onset": "761a8ea84c8db51b80df05fb95c68cff5f7a630bf7928cb404265b2f9f9a7b5e",
+    "scores": "3cba2c452870d244643b521ff20ecd64d1bb3177b115ec43d6849a11cf675027"
+   },
+   "windows": 206
+  },
+  "Am_thanh_tieng_dam_dong_la_het_hoang_so-www_tiengdong_com": {
+   "home": {
+    "fired": "b083151c2ffe866938db693562cbfec348cb978edc3d6e119e3f898bad2395e2",
+    "onset": "8cae346d6bd97fe72925fef0849ae2efb8999d39c34ed0c9b2282def0b3449f6",
+    "scores": "dcd873e98b92ea830fb08500f4ef9bdae0629382f6547a0f7c449cbf16cc0ef7"
+   },
+   "hospital": {
+    "fired": "b083151c2ffe866938db693562cbfec348cb978edc3d6e119e3f898bad2395e2",
+    "onset": "8cae346d6bd97fe72925fef0849ae2efb8999d39c34ed0c9b2282def0b3449f6",
+    "scores": "1ac87d37503daf14ac3d1e873e3086828bd172101e511a72a433609e102da56c"
+   },
+   "windows": 13
+  },
+  "Angry_sheep_crying_baby": {
+   "home": {
+    "fired": "3721623eb953b325000139b9f288387a299ae85fefffc33651bd6921c7f6dcfc",
+    "onset": "d560aa3d0dd36a4c8df8413c621eaa8c3306d9a9e5ad4ea1d194a452edc0c997",
+    "scores": "19a189cd950fad713d1e7d6184884ffced3f889284ca703399b5296f69ce2512"
+   },
+   "hospital": {
+    "fired": "1feae2d4f8863d486a3a2067420e69d646f6fb714d988f03be51965e9dea1e68",
+    "onset": "d560aa3d0dd36a4c8df8413c621eaa8c3306d9a9e5ad4ea1d194a452edc0c997",
+    "scores": "19a189cd950fad713d1e7d6184884ffced3f889284ca703399b5296f69ce2512"
+   },
+   "windows": 11
+  },
+  "Anh_ln_Hunh_Phng_khng_thch_gin_vui_Hi_Team_shorts_faptv_comedy_hiteamshorts": {
+   "home": {
+    "fired": "4ef1395c4401f406a199ba42e2e90787bf34e7925d4e51c7ac8784cea581b923",
+    "onset": "58ac1cf71a9dbaba1f12df7dff081fbc33a69a8e3415eec041f3a41da0610f29",
+    "scores": "ec016af65d8a0acd50b74827df3216d929740ed5572c176ecddcbe595598494c"
+   },
+   "hospital": {
+    "fired": "eadedc8d57f9502efde433d5a4cf9961ee89ed6006c3ffc0425cf6587e74cc55",
+    "onset": "9bfb4a4a82b07e56306f856a40fc8042e3a3805d96e8debbb329fd9110bd998b",
+    "scores": "ec016af65d8a0acd50b74827df3216d929740ed5572c176ecddcbe595598494c"
+   },
+   "windows": 55
+  },
+  "B_lng_nc_i_HIEUTHUHAI_n_qut_n_shorts_2ngy1m": {
+   "home": {
+    "fired": "94b14cbdedaa740521809b5734e64a3df5b62a4783d7fe6cad252bb14065c557",
+    "onset": "7ba5cb853f0806546a9aea41319affc65c02b5f536ada3f514c6af001bdc8eda",
+    "scores": "9c244f87284092296f50eae91b4aef42a6e037968a3d8445956f4b04fe3bd5a4"
+   },
+   "hospital": {
+    "fired": "b9c540a759d763a5c65d210a1fff9f0bcc8a13fee404985440b3bf9961d872bf",
+    "onset": "fd6f1c53ce491416ec29abf4c1c8b12985018e32dd9c943b57994373aa57e313",
+    "scores": "9efbdb4fe132e84d28e96ac449766388feb4c0521b37e9cce26b39453df840b6"
+   },
+   "windows": 53
+  },
+  "Beirut_Explosion_Angle_918": {
+   "home": {
+    "fired": "a390dd97974ddbce0b05983888602840b095c8701c2d4ade7f926a62089a558a",
+    "onset": "c077c7b6fefd1c2be0feb6c1579973c6032568610be0bf19e85baaf3d030a798",
+    "scores": "f4310596afd30cf478d39d63f0cd3e7d6b037e845399d74ed7cf8be5f99fbd58"
+   },
+   "hospital": {
+    "fired": "5ae50ab5d270c523fff5b4370c51666a1bbb59c18315131b4d72ad71b56f04e4",
+    "onset": "e518b521c892a82d3fe63f8641dba1a250f0696be9e2f4250b487b52c9af27bb",
+    "scores": "49fe4ea8d86adc22b8e798f4a4c68e6ad3efe09230837d9b5d6db0a6d2d8f732"
+   },
+   "windows": 15
+  },
+  "Beirut_Lebanon_Explosion_August_42020_Close_up_I_am_the_Camera_Man_huge_explosio": {
+   "home": {
+    "fired": "65bf6b5b5baa20ffc09573189601358b26faf71e2204aff816542f9c3c3b5705",
+    "onset": "93a8eaf79354c84442ac0e10c2062c53887deb79944f89aef71d679fd7a88b07",
+    "scores": "9e80bec3c9e5e629ebe18e07a1d428991c11a736b27d914a5294d08836e439c6"
+   },
+   "hospital": {
+    "fired": "ea4870fb106b87c8745f460d5bcba5bc982a1fbe98e5859b87a02325c67fe226",
+    "onset": "be58233c8b1c33d2911eccf0f47364922b872acca2e95e4423bc21820b59ddf6",
+    "scores": "ad7370f604ef0f9246c9f4cbffd4259b6878d08fe286e041f667ba541e5f8014"
+   },
+   "windows": 8
+  },
+  "C_con_hng_ngon_ci_b_ginh_-_BIT_I_VE_CHAI_Garena_Delta_Force_x_Action_C": {
+   "home": {
+    "fired": "3eab4b5277fe383a3248f1453e8cf41122a1150d4b88c6b8a740c043d3102887",
+    "onset": "f3731b12a43725a2a71c3553d0b547ad26a928c0331c1f41671c5cc244560e43",
+    "scores": "caf70ace0e51827b99c349d6b8e335421c5ee04b50b04a102ac15dec09f810f2"
+   },
+   "hospital": {
+    "fired": "8424955d28c53df85d75179a0128aab51bb724153a217e7b6b9e94a7e3616023",
+    "onset": "ed5f6d8bb4b9325d4821d56f6135c7c7df5dcb93e592a11e10c8dc255e3efa2f",
+    "scores": "8c5e5b5a0b58108db45cf41fa4ab87e6269394a9d0b2613b432f9a4a981f745c"
+   },
+   "windows": 85
+  },
+  "C_gia_nh_ny_phi_tr_gi_t_cho_ti_c_tn_c_ca_mnh_Xem_Qu_Cu_trn_Galaxy_Play": {
+   "home": {
+    "fired": "740f38f88401ba24d913c1a4ed05ea48149d2ea548b54a3dd05af628f5f59619",
+    "onset": "32a7a83dff3ac3f64384f47afed2cb0653b8586500ecb17796e6866537fba30d",
+    "scores": "8abd639a71bf85c23c3d366f43959f96dc714f6178b04a89542915d71d70822c"
+   },
+   "hospital": {
+    "fired": "b53e81d29211861c5252745e2bbcccccff03b027f2208467519aa14327a4ba08",
+    "onset": "46a508edf9ba919bdf3047061a9b97cd8a3804fd6da542c200e12833c395a556",
+    "scores": "2066ae3f8e46fbeeac716601e8a61978ac34f769aeea370d33d8646fb1f94348"
+   },
+   "windows": 83
+  },
+  "Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV": {
+   "home": {
+    "fired": "79cab12f4e693a686a04dce876a3db336896569583d905e17c8b8f60b0b4d0f0",
+    "onset": "cbaf2aa1d9cec8bbd1851a2eb9fc2cea32a8fbffe419b76b19d030ce0f7df318",
+    "scores": "0b189874ff1bc78372e1b41efd1ef2aeccb1eafc3ef9a2136e11661ad356738a"
+   },
+   "hospital": {
+    "fired": "d6fbe323e0614b981db5352e1755e66ff5cc552ef5d1a33c7cfcc2953a6e27da",
+    "onset": "7fdcc2ac1f519a15b77e0b6d84231d5565eb12541b1acd35f3a4a45de5bb15f2",
+    "scores": "9e0ecfa6fae079a03f6f587c5a1bc25d41dd3ba36a0bd480d5260470a9830b52"
+   },
+   "windows": 613
+  },
+  "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": {
+   "home": {
+    "fired": "b55cfc0f435733bef98bd5a15e6bc434cb1e5b271e72063e0be6e04f3db7bafe",
+    "onset": "a38eeb0d62621d5812e40e2d3e6bc6708f3e0baddd91de65a21d6caa2721afed",
+    "scores": "0ae4a488732406f99b3501ef90fb43a9256d36453c226ab3e66a12b6d9524373"
+   },
+   "hospital": {
+    "fired": "ef2e534f0c3a7f5e89eae0dfa83f9b311eafc0566310d804b61e638bc3afd175",
+    "onset": "6e3541085c459326772458f3c1a12109544356d144258a64bc2cad865d9eeda3",
+    "scores": "0ae4a488732406f99b3501ef90fb43a9256d36453c226ab3e66a12b6d9524373"
+   },
+   "windows": 159
+  },
+  "D_v_phng_con_m_sao_d_la_to_d_d_Xem_Qu_Nhp_Trng_2_trn_Galaxy_Play": {
+   "home": {
+    "fired": "af5001dbbd5e3a5c9e953ebab3208b8db8c44c6f66061d5fef3fb7cdf900d129",
+    "onset": "30706c18a59b124e2374a5385617abecdad63a5723a1cbb5aa1596f060972493",
+    "scores": "e3b89a59751f8309fb1f09e115bc4156628362e2ff895db6581ee1289e2fa72d"
+   },
+   "hospital": {
+    "fired": "3d7c11302f9154aeeb4e722a03e8349f045c223fe0ab4e7c5abdc7f3ec68d1a9",
+    "onset": "6cb06bae95cd7efd60515d0bf8a4af2eb0b8b64d5a08ae9ca3d8f81d5d23a483",
+    "scores": "2dbf938231604e340f2b152ccebba072bb4e1efee6516ac18588bfce79fb01d8"
+   },
+   "windows": 58
+  },
+  "GLh0xFdNxms": {
+   "home": {
+    "fired": "7d7192b9fa11cfad6e54589c4ca04fd905fa897f3bc28b0deffe054c2097cbd9",
+    "onset": "00052d58136b7bf5f79772ae6fdc599a7e14a010a2dc53dc6c325345cb0ac4da",
+    "scores": "88c10b9028f8ab09c0ab698f0d096db8325d19ab5c7bbda2a1e8120b2952c151"
+   },
+   "hospital": {
+    "fired": "a7090a7dbca2672e73ae69b4ff25f6820e4cd5f21ec43c28d428b03a194fcdb4",
+    "onset": "4237438adbc484bc9880a0b62a9e16edcf16ad4367d01c061d992d6b6cc6385e",
+    "scores": "b88eb1992fb3d2f75436265d71d01546a0473b33d3f4af2c44f9347a1dc03c4f"
+   },
+   "windows": 46
+  },
+  "HUGE_EXPLOSIONS_COMPILATION": {
+   "home": {
+    "fired": "7bbb20d14100e78c2fcf680143e88fc31e68a420d4d91cc79c458c48e1db1598",
+    "onset": "717b9b3fa4f1ad1dc41554bbff4dc392928077dba21d532c0f2cd67f40ce8907",
+    "scores": "c8f9919cebda230b403a3a3e42fde9246632ab34b64e410120002e766a20cdc5"
+   },
+   "hospital": {
+    "fired": "67fc5b76e26c6e94ecb85ec628d2cd0de53e7fb27e021b8ff202f8c21de9f018",
+    "onset": "3cb3f8c5a6872c9421ada365094528c873985b55fc8a1686f31bc7741d91bb94",
+    "scores": "9d69c21fc76a753714dc1fddfd2d5428d06628baeb14331b072079f529cf294b"
+   },
+   "windows": 525
+  },
+  "Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play": {
+   "home": {
+    "fired": "d41ceb06666055dc7b3bed15d02adea4649e560cd96b8baf86eaf609bf885151",
+    "onset": "c58d78de0d9da35cce689a854ed755c1d31e1cc513dc326a8cba80bdb2f54891",
+    "scores": "758d374624374bf278f555d37e4f5e82e0c291c8dd3d54c4aa6188b4eff97427"
+   },
+   "hospital": {
+    "fired": "e996825deafb39a953114faf55b56831f476dbb04ec52ba4bc8e0981e5ce4f83",
+    "onset": "1f3654e4978dfa5b76a53f631f55181ce28b22765b406bf08fbd3d69f1a6644e",
+    "scores": "39142f179b0c60493bcdfe07139c951f15a3b007417cb6a6ad264d4fb440d76b"
+   },
+   "windows": 58
+  },
+  "IV50jWjGC3k": {
+   "home": {
+    "fired": "e1eb0aef97ae3772317e517d4c38d53c08d01b155277af76d9d9052c919aa607",
+    "onset": "2e22fd435060cd5d3cf5e3ef39f79e198b35bd2c4af31974db36601b3a2f4c91",
+    "scores": "e3e9775ee3cde6ffc382f92e101a2d57e4ed6f9919f4798026854b1cb2491f6e"
+   },
+   "hospital": {
+    "fired": "1da6df5d3404602310fb4565ebdac4d068504e015d88f5cdffe0ac1f31b8f1c0",
+    "onset": "41b8f24b79ae38bb5f3af44cf187d022c20517a6f576791e466d536517b68fb9",
+    "scores": "07a18858485b0b0430f7a1c068f2df057fb07841b0d55bbbf58fac80e8d5af65"
+   },
+   "windows": 8
+  },
+  "KzePEncUq1s": {
+   "home": {
+    "fired": "286f1239a72f34b82894a325b0af6e19b54fb6e1a2bd8945281afccadc0ee5f1",
+    "onset": "39c99e9ef517d1747af8f96281e6d8495b5e817d58796917dd68b53c03a28e7d",
+    "scores": "75cf4510765ef67b9e76a1b9f7e1e27a7c5bc03a5a66b229fe37ac8510bc94de"
+   },
+   "hospital": {
+    "fired": "f70e5a0ae8d47ad22e8a262ab7b45172fee5fcb5f8752ede8cff8f14eaf3ea59",
+    "onset": "3a970f56b7352193f9ae769b993b3abbef1a6de2ddf7679db5d050fdd3f0e0f8",
+    "scores": "75cf4510765ef67b9e76a1b9f7e1e27a7c5bc03a5a66b229fe37ac8510bc94de"
+   },
+   "windows": 10
+  },
+  "LbjCIBUA6v0": {
+   "home": {
+    "fired": "f5f7f16083721acd601f5ae28ddd6a2b0a650ddc27048acdbe3b47bb41db7cb4",
+    "onset": "a4a8d89d77e0b512040f5f5d7806a66ac3f82aafa7f0aa210a844a102bc9fe53",
+    "scores": "a8faa89fafdf5de096de5c15f08bd02be6f33f8d1578d417ca5de9ee85fcd5f5"
+   },
+   "hospital": {
+    "fired": "b86bc42baaace48a598013b0c19dba82a690c02944d43069b21018a2ec10ee43",
+    "onset": "a86743032c1a129b81482374407e2bb6795659881262dca2a9ab306af92a3883",
+    "scores": "a8faa89fafdf5de096de5c15f08bd02be6f33f8d1578d417ca5de9ee85fcd5f5"
+   },
+   "windows": 25
+  },
+  "Luyn_ging_pht_m_m_thanh_ca_ting_la_ht": {
+   "home": {
+    "fired": "a1e722725cac5488276d2d54f236da9933378f121c5f3341827d8c595f30af8e",
+    "onset": "17b837bf4383456d726bdee2c757903686c77451951319d6cdbcb0f52826e95e",
+    "scores": "56838bb39134d6f71d4bc3d4d2e17d61c77abbb74a95655681074c330dd44da3"
+   },
+   "hospital": {
+    "fired": "bf30903e95445c03bb0b70bc9c1ce33adfddd11b410840ebed699a62f89448b7",
+    "onset": "31190090408f837aa1dc44bf75404af354a0e5d5c965f1d407a97dd627554da5",
+    "scores": "56838bb39134d6f71d4bc3d4d2e17d61c77abbb74a95655681074c330dd44da3"
+   },
+   "windows": 12
+  },
+  "My_cn_thn_cch_ni_chuyn_nu_cn_mun_gp_li_con_gi_Xem_Mt_Tch_m_30_trn_Galaxy_Paly": {
+   "home": {
+    "fired": "b8fd4e9457fa672ade78530e277e954a976d3bdf307830ce7883528d25e1b2c1",
+    "onset": "032494238a20e25e1bf61fb4eb9434a7f9635033d915cd50ffcf6d7abd13ea9b",
+    "scores": "c1949a1635e5edecc49b67cf234267a47306034a54921832716c49d89dd74c50"
+   },
+   "hospital": {
+    "fired": "be4d528927857e32f0b202163c5daedd2e6f9a29b01978c9ea39aee0c1202aa9",
+    "onset": "b2a2e55a9317e37a4c618de4a98f314525fed87a42cfb103c788e125bf62f4fc",
+    "scores": "58e0c66ffe89ee9d3b741f242b55cc5d76916470360f0735fcee05dc5b015d76"
+   },
+   "windows": 37
+  },
+  "N_nhy_con_i_m_thy_n_nhy_con_i_Xem_Nh_Ma_X_trn_Galaxy_Play": {
+   "home": {
+    "fired": "b2b1ac7c93c47def62678e297c8c05b8d66b504d4fa1911ecce493508b790ed8",
+    "onset": "7cc7efa8812274dc119af1a9dac10ffa0c767e7152f7c55288cd09e49f44220b",
+    "scores": "0ceb06deb172cef293cbb57a1350c28768372a56dae7e51b88df32c470d4b55e"
+   },
+   "hospital": {
+    "fired": "a25d4f777d5c4faf52b13b7243542956a327d5216a0fa813258d12fdaca116eb",
+    "onset": "cfb1c64fc0332f64a7e5b3a702ee72923db55963297cc8010830cb06d178a5fb",
+    "scores": "4006c5949ffcf28d857554123c16c7dfecd43bb5dcbea76ed4121964f6848334"
+   },
+   "windows": 54
+  },
+  "Ngi_ph_n_MT_CON_ha_in_i_nhy_lu_c_ci_anh_lnh_cu_ha_GII_CU_kp_thi_La_m_VTV": {
+   "home": {
+    "fired": "66b89ea231a65cc9c35d456fe35850e535ceaf99ccfc7f25eb63491330f9f014",
+    "onset": "c218dd3e8a7ce907dc4b64ec4ca7e3702d13e6f336c4d79f515dcaa06d8e1e4b",
+    "scores": "e548ad67615e7fd3f25a130c9875d8260c75b00e431051e8fa0c7f030459a3ed"
+   },
+   "hospital": {
+    "fired": "2e4bbe77e0b2e718c1612a65351045aec470077bf4419e813d83f2ce7ad2e602",
+    "onset": "5e9fe0fe73d21d04ce60de815ff1019c0a4c7335a401a33e7b815f696660d345",
+    "scores": "4debc9631caa54ee4943404978ca3243d5f8ec63e320164f546a9c4e2c4da59f"
+   },
+   "windows": 719
+  },
+  "Nh_xy_ra_chuyn_khng_gii_quyt_phi_hi_AI_Xem_Nh_Ma_X_trn_Galaxy_Play": {
+   "home": {
+    "fired": "686117a32be2a071d013e37cd7dbd7c0803ab34e84cb84c1681ae804ea9bbce8",
+    "onset": "053381c3cd5645117b79f4484f27e63a2adcdfcc5021570cff00d733bba3bb42",
+    "scores": "7128729c703995d25c61e9c43a33b3f11648fa6ead38c5e488c7252773ffcd1a"
+   },
+   "hospital": {
+    "fired": "7df1d0d5bc571c838e7e00bb5860550316c213a127ef04f4ddcc8df82b151c1f",
+    "onset": "2caa035ec0f009a41be073f06fc0fe1f5e0d040ea5b9d4b0e589ed12b9f5bd68",
+    "scores": "abdc43b451ff2db0830765ab928dbaeee12c6bbaccc362c128a6df8dd1b958f9"
+   },
+   "windows": 82
+  },
+  "Ni_m_nh_khng_bao_gi_ngui_Xem_THT_CNG_trn_Galaxy_Play": {
+   "home": {
+    "fired": "09a6eec6c26f82f73bb5721d195e32b0b09a5ec41ef4f65a7a3f5c307f79017c",
+    "onset": "bde963c172547d8519b7d55ad061de15bb79a05fcf03268acf0f28183637fff5",
+    "scores": "b5409f0f08707ba64ed5db989d3839821dab105f6f60712b2fed8435249af669"
+   },
+   "hospital": {
+    "fired": "ae65bd9a6a2200b0a89b716ee6f6dfb41868b54a27c71de2b0c0992202df03ab",
+    "onset": "f67d1818a9fd379ad6377e9dacba2af419bb975d090188e473f7cf31583049c1",
+    "scores": "fbe8c7e74520e69115fafcd37affef0db5c78c8d7bb7ba8761518168298d84be"
+   },
+   "windows": 49
+  },
+  "Ny_th_thch_tui_h_my_ng_Xem_Lm_Giu_Vi_Ma_trn_Galaxy_Play": {
+   "home": {
+    "fired": "70a418b6b8b4e649cccedaf3307d5056c9a00d4a9712a225cba3924efe7eeddc",
+    "onset": "b9907f939ae4321e1ebea4d5cbe2c19c3cd316e03e880a97079d63486fe9914c",
+    "scores": "bb759a315de13c45a7b48bd8196de53b825ac6a562c024d6dbc894cb0cc813fa"
+   },
+   "hospital": {
+    "fired": "277a74ec76237727b3a88f50d1c0bbb27df6dd265fc5175902327623755853a4",
+    "onset": "bc1ef2e5d9d157dbc5f366547c8b6d15347c4edac47ebc993eed659a12870fde",
+    "scores": "7d5bdc25218802a5eb6a6e2d33aeac6acabaf4d4f6d052cfa28f0ea611d783b5"
+   },
+   "windows": 46
+  },
+  "Or0Zv57OvYI": {
+   "home": {
+    "fired": "fb8fa988f1d6ae8d917d8668e6170adf5c8d78711a96bcc0df88a7c85de5deb0",
+    "onset": "271a49d4373e6209266fa4b13bce33827fd0824edff408aa9a6eb33b2af9a91f",
+    "scores": "c5d171326d047fdfd58aa60279d95138fa65139c98dce9433053d10141f0b684"
+   },
+   "hospital": {
+    "fired": "e02e291d3c0fa47b8ddfe99c8cf34e5c9801aab39ee45bb760aa0332e527d07d",
+    "onset": "62b680bfbdb277aae7560978076dc2686a4cdac81062e98cb294a0bc0502d503",
+    "scores": "d57983629f621b69a41d77c1456ee8ce5da9dde0ddc34e6ec1e1aad5cd189470"
+   },
+   "windows": 76
+  },
+  "Pun_n_ly_nhm_o_c_ca_t_Vn_Ty_ri_banhbaobuchannel_faptv": {
+   "home": {
+    "fired": "13814667e44058313a83d9d08899559a1a29d59b1d50b4633f1d01f430c426a8",
+    "onset": "5ec040c6651c1ff252d0b917cde1a42f868bb30d64ee5e3a01c6cdb2f7f98c1d",
+    "scores": "be6d1146600c64ca30e77e2e81f144a4efa9a2da0c46986b94c7896b7f92ce7a"
+   },
+   "hospital": {
+    "fired": "95fe5fed6454980be771c4f283fd7940f4529709fc09dee739e2486a377a7fab",
+    "onset": "f4d810d42d44220c568c9f7dc7e636705451130d892669ecce7cca2da0ea49c7",
+    "scores": "be6d1146600c64ca30e77e2e81f144a4efa9a2da0c46986b94c7896b7f92ce7a"
+   },
+   "windows": 51
+  },
+  "Se_calma_con_mam": {
+   "home": {
+    "fired": "78fcac91eda6e143cc55dade9ddf7d5b16a338238f63114619a7d81b7453d493",
+    "onset": "81e7d40ddeab7176db2e6d7f22a98d542027caacf0e0c68f193a79c1481387da",
+    "scores": "c4d172a6f1fce18064774f8d0acb6662049b0f0fd6d1f17c0a5742c63cce72f5"
+   },
+   "hospital": {
+    "fired": "3205b4323f92ca687097a9dc6827e069004ed5995972b7cf14d66c205068c27f",
+    "onset": "6270fe07d43d24542885bd2fe54d144741a8a437df1fd37c86b9a7d009f93828",
+    "scores": "c4d172a6f1fce18064774f8d0acb6662049b0f0fd6d1f17c0a5742c63cce72f5"
+   },
+   "windows": 44
+  },
+  "TTVuugdFvuo": {
+   "home": {
+    "fired": "f2d28afb3c067d97af1241491152fe8bb4848fd3a72507521c4db613a254f3cb",
+    "onset": "91fdb8c347ea14b58dd24e5ac8f8b205dbed1217cecb8c3729b66865fd2622b2",
+    "scores": "40cc2ca33dfb494fc4e171fb91aa08ad16151ef76003dbc23d5fe3b9efee428a"
+   },
+   "hospital": {
+    "fired": "5907bc47b736c305a4243bdbc7ddb0b7ad1ab2381dbdff04a40ce0c49a729a85",
+    "onset": "30fbbf3b812e410df898810b573dd2d3f75f02e2afc5c50f1f905285ba834d31",
+    "scores": "e5eff7646579a04b30a19244d3baaea0f2fed5771110feefd0a38bd54bcbcd17"
+   },
+   "windows": 37
+  },
+  "Thng_con_nt_ru_UY_HIP_b_m_a_s_hoc_T_NH_ng_b_gi_La_m_VTV": {
+   "home": {
+    "fired": "4b640bd36e1b750cb20d576eeb132c565970b1c901ac1cbfd83bf8ba2f29df05",
+    "onset": "7ffae3e7d620dd399b0a7d5d16c93235be4bce227c21d2de6b4ac33e709a22e3",
+    "scores": "6fa53394419af330087bf20f46b59639d63ec832e220983a2cf7c44abc5a6325"
+   },
+   "hospital": {
+    "fired": "de01b5a11050552bd8c47847b0b354547eb9349c82eae2df67b361074257d677",
+    "onset": "a3877a5c08c39fa1386ef318857e7ba73955b991724f08aa2ad3f0dcab6673db",
+    "scores": "b89921c8ad05de2f61ee2eab854af365c8889ba568f77fa2642763e20fa0321f"
+   },
+   "windows": 283
+  },
+  "Wills_newborn_cry_-_3_weeks_old": {
+   "home": {
+    "fired": "d1f8e8f704b72df147eac78aa0368e37e71d586a92d74063e8d0589f462fde17",
+    "onset": "1c3ae80d01384ff187f17e1090add73627926b5ebaba04c9be2c8bcc3fd77b6e",
+    "scores": "11664e8904c9da7efdbf87d0a6c29c85a48fbecad1f88276999b2a4a5c2643cd"
+   },
+   "hospital": {
+    "fired": "19d838c67b6093cbdad8e9e7e75dfcfd518a5b23ce7c5a40d4d7fe8e952abb98",
+    "onset": "9fa0852f9c47f1c160eb88b8a17ad42792c72783fdea7bfbb638f10aafa47ce2",
+    "scores": "9091f101e47537ea1479aa787e618c3119e68936bb026ef5db38083232ae9ae3"
+   },
+   "windows": 49
+  },
+  "Xe_cu_ho_-_fire_truck_xecuuhoa": {
+   "home": {
+    "fired": "42d21886dd14a9517c3a191e092ed4e1758ccd2c4265d8f8efef74586e79ccc2",
+    "onset": "0e6ffd985bd42b400495843dadff72a301e2e7dfd6ba8e4953746e234bb6fe68",
+    "scores": "bf4b04b08af4f23449da4c8712703c2f061aff28054f8635a7b1be746d5de2e2"
+   },
+   "hospital": {
+    "fired": "2b15dc085cabca9464ec958fde442de0cb3fa169bfffec8a49326a1358cae1cb",
+    "onset": "f990db5aa7ff480d16c54c1133f8c51155d319a5776a837cc7f63fc919315943",
+    "scores": "667671d49eea64243fdd35d4d98417a97501b68ac6216c8e0ab2baa7fbd6f04a"
+   },
+   "windows": 36
+  },
+  "Xe_cu_ho_i_cha_chy": {
+   "home": {
+    "fired": "2dc2dd9a9888f87e3b4ae414de3f797352c4d66ee9d1824e0e2b9208c2189ff8",
+    "onset": "560c5456d460ad219e35d5ca6ff01d7e8dfc2865484990b339e09edf8edc9da8",
+    "scores": "ca0306f521c9e4e8b9e79ecd3f173e5e101a6f8ea0d4a796a133d7f4b60c4eed"
+   },
+   "hospital": {
+    "fired": "dfb419799815a6d9aceae3f6957421142902f2a8687350b49f3ca8a244c64542",
+    "onset": "d74191e3a5323f968fdb9f9df9b42553c47c66277619b0357d5aa8afd14f971c",
+    "scores": "ca0306f521c9e4e8b9e79ecd3f173e5e101a6f8ea0d4a796a133d7f4b60c4eed"
+   },
+   "windows": 11
+  },
+  "YouTube_Video": {
+   "home": {
+    "fired": "6e44aee5fb80c71a26408cbd1331c7cd8d4b23530b5d2e0d8b79ac4074b8bdf5",
+    "onset": "869f8ee35ac8aa61da3877018fb2226ee52f2c477dbd6b6c4981bb4d5ccbd317",
+    "scores": "3a036077234414bf4d5475f801af2ffbff9a350510072183681631fc6099e3d3"
+   },
+   "hospital": {
+    "fired": "b9f947b041d13090a90f6bdd5c4bf7cb538396e29a95f9954a7bb4f605cd9912",
+    "onset": "8c711eed7daaea425d5ca27b705fb2abe66fdb9d937a4c52a36509710212e7ee",
+    "scores": "3a036077234414bf4d5475f801af2ffbff9a350510072183681631fc6099e3d3"
+   },
+   "windows": 46
+  },
+  "basti_1month_and_a_half_colic_crying": {
+   "home": {
+    "fired": "52402fe08855f1a99430fe64034dcef16cf7632abcf7be396b6cd37a2213489a",
+    "onset": "3edfc07354600344f6a5257d9447599ec5323666c46dfb2fbda240bd1760a1f5",
+    "scores": "897d74ae1612590ffe60713826cbbdee2f2ba4982c72bb240be506a28c70aeb7"
+   },
+   "hospital": {
+    "fired": "c3b70a23287f7c83463f549509104447f0483b4568ed95595c692c8db3a2bd65",
+    "onset": "30786e538497a9c9144a7d7a79601c87580c424803f066fedd8523829a5e1330",
+    "scores": "aeb3e7b94e680eb274c741d6c7fc59da1b908d4f00f162862c482be88c4b6228"
+   },
+   "windows": 74
+  },
+  "chay_di_cac_chau_oi_no_roi8230_8211_ba_tan_vlog_ban_goc-www_tiengdong_com": {
+   "home": {
+    "fired": "344b3dc3542b53a7abcb02059ef8c19922a8265fa07541bd67d6b224dcbe24a0",
+    "onset": "67e997b734dd054ae36830ebf164469ca145e0d5add788d22e992460d6d923d3",
+    "scores": "285b7e0b72c3a072a501d4971d7d68e441669b48fde6474ee1b8503f119aa6ee"
+   },
+   "hospital": {
+    "fired": "3917d13b9330632b875f3a29ac341e2de12f87b47a3015e6e89673293ff9b20c",
+    "onset": "4154d397a1188cc1673527696b6e8570ae5f3bac6ff586adf1389f72795a31fd",
+    "scores": "66fda468ef659451aec44a916e0bd67db62bd3b24299ebe4a8302717db4968ca"
+   },
+   "windows": 25
+  },
+  "hieu_ung_am_thanh_tieng_het-www_tiengdong_com": {
+   "home": {
+    "fired": "970384f118d4fed6645f4f1c38d8b4257fe8b6bee80d9aec0df9709a44f4a8f1",
+    "onset": "13c6a7b85fcb0443c1d31dafe22561aac714fbaa99d3b9a56474d8dda0c9aee0",
+    "scores": "ad9098cf4442b79897d1ab696bf04a86293450c6bd139718e9b34ff0847f9176"
+   },
+   "hospital": {
+    "fired": "9b9f4fc487b236f62732fb0c7056f2a508a4a18ed03888bc375c1eee73bd87c7",
+    "onset": "13c6a7b85fcb0443c1d31dafe22561aac714fbaa99d3b9a56474d8dda0c9aee0",
+    "scores": "35ba34967a7495f4f7e09fd9b2e4e8e30d0a32c25234a2cdb70c0a6afcad10d2"
+   },
+   "windows": 10
+  },
+  "i_m_lm_c_ngy_gp_ma_thm_i_Xem_Qu_Cu_trn_Galaxy_Play": {
+   "home": {
+    "fired": "bd93bbaa2eb9f502b297fba1c3a84442ab000c4e910385e81d742bc98288436c",
+    "onset": "9984de2b54abcd110f6fc1316d6a52c253b2dddedc5bf26e3055367b5daa3c51",
+    "scores": "d81b87d8121d2da85d14ec5601c194328abd45565059d16e5b8fa871cb789f4f"
+   },
+   "hospital": {
+    "fired": "44d42dab7d0d48c7f58f48e4264df2287765ea7effbaf9551e2289e69c15c4e1",
+    "onset": "43bb454e3d3c7376fc20f1f81aa15e9bede4088077cd4c745917ee6f54894de2",
+    "scores": "338c25b8aff1fb7a0e2fd6ea7e7a3d361f748958799528f360f4afa4eea28afe"
+   },
+   "windows": 44
+  },
+  "lwlkGfTS5Q8": {
+   "home": {
+    "fired": "6709e7a1ac0ad76199829340ed2a0fd87ab77d8326d4d092a2d671b487d84d91",
+    "onset": "885e58b2c04da038bbd993907e1381c2956aa072235ee04613415bb7749e2b16",
+    "scores": "6d59ad4b65d12be7c241b3ac986e8d0f278ea142cb78f2f42bc9d3f4ffa6f9be"
+   },
+   "hospital": {
+    "fired": "df1ce2d7576d6c8c59324759937ea3632df0b6b8638b90861a640e1761a0a29e",
+    "onset": "8db7c67f7d3a893e7fe207aa30212425c693e0326ea3dd31001c0fc2be62cce9",
+    "scores": "e95dee218230b23569244769f5172cf5d985a08fd0a78d40623ea5b5576e0f7d"
+   },
+   "windows": 151
+  },
+  "m-K6Qpc6xgM": {
+   "home": {
+    "fired": "e526fe8809005f4823a2ab9bd11bf0390ee9e880c9a74cad8606e0cfa24a28fa",
+    "onset": "7813d556ac524c47f15e6bc6c5ae0a4f4132f7e0bae4d98dface6f65c5a90377",
+    "scores": "1012d9b8d02ab2255979a5b1ff8891b93d8c2503da220c43f944431e7596a3aa"
+   },
+   "hospital": {
+    "fired": "b393978842a0fa3d3e1470196f098f473f9678e72463cb65ec4ab5581856c2e4",
+    "onset": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
+    "scores": "265576ab503dd34898baeef8bc1c135a6948f318b7f9ab2784ecb189c39cfecb"
+   },
+   "windows": 20
+  },
+  "oPzAaB7LoqU": {
+   "home": {
+    "fired": "760a27ffd487dd791749f4dbeebd37f675ae114b07777b4ced1e6461eafb0abf",
+    "onset": "a61ce27f83dd23719fd01c6357fa5844ea202081ee35012d2d33ae0031223a6d",
+    "scores": "a1068a0d4fcfdfde3ff6de71650cd1669a5f2521804743309a9040075f551749"
+   },
+   "hospital": {
+    "fired": "9e29cf817f64440893dba711091b1763abee2defa92cfe91fb5502f33a7fd579",
+    "onset": "fc7362bfdaaaa62e9a64dd5a12d3331a97c3cd49fbb2b7b3aa29f2a2de346fff",
+    "scores": "a1068a0d4fcfdfde3ff6de71650cd1669a5f2521804743309a9040075f551749"
+   },
+   "windows": 103
+  },
+  "tieng_xe_cuu_hoa_chay_tren_duong-www_tiengdong_com": {
+   "home": {
+    "fired": "697072704672f4c4016590ba3f8aed16f3e65b30d74ae383ec95faf24c5dddd1",
+    "onset": "8150a65e854b9bbbd52eefd048eb025c76fe48f0475c0f942c9db9eda40a94c3",
+    "scores": "0ee31c2a824720ebf16bce392c63ce62b53b44aa81e964c68669a5b97b434330"
+   },
+   "hospital": {
+    "fired": "d564ef7d8d0533b450c2cda4987819e294e21acb1aae12c24afe122a74939f32",
+    "onset": "fab92954f87592faffc01fc6c0e83e69c1c529e8b27dfdaabee2e77ef38bbf75",
+    "scores": "a6f52bed582e52c1b8ccd363d75ac7fcc9122c76b11f46daad7e5b8946da3ee1"
+   },
+   "windows": 13
+  },
+  "y_l_hng_cao_cp_y_nhng_nay_ch_cho_free_Xem_Gi_Ngn_trn_Galaxy_Play": {
+   "home": {
+    "fired": "498ad83c386e366ce5987c623cbf9387719daca2efc6c568cc5d18306a892eb8",
+    "onset": "a6b93188b3c425bb017fb5159591775d56ca14d9e212cbb541cf0b03df6d7d1c",
+    "scores": "a972fd20e63b3f2b392c31cab4110fd2d0224d030553474d0f0a0e3a58b28743"
+   },
+   "hospital": {
+    "fired": "60ba6747542677a3bd3569efacc97388d0bd484f6b228a45d0c754bc75b1f66b",
+    "onset": "ad4ede7cb152bcb6cca6ffc6030da457813da8e8bc6f0bf67453f5b036ea9f57",
+    "scores": "64897b278205a623911b1256be7a2265c96cf166ad33048f9dff89422d7343ea"
+   },
+   "windows": 105
+  },
+  "yt_-q5c3DzVRG8__02m32s-02m37s": {
+   "home": {
+    "fired": "49293309d25cafc914c11063c2d1cd286a4500d519b11b4fc98500efb85f6d9c",
+    "onset": "bf5e8ffa51a9e748985800c1d3d7f1a2a6ae7435136593ca8d9637e3f87c699c",
+    "scores": "7f455a00ff222ee26b256c955e1e2cf74716179e3ec27a2881e33c788f7e3d33"
+   },
+   "hospital": {
+    "fired": "49293309d25cafc914c11063c2d1cd286a4500d519b11b4fc98500efb85f6d9c",
+    "onset": "bf5e8ffa51a9e748985800c1d3d7f1a2a6ae7435136593ca8d9637e3f87c699c",
+    "scores": "7f455a00ff222ee26b256c955e1e2cf74716179e3ec27a2881e33c788f7e3d33"
+   },
+   "windows": 4
+  },
+  "yt_-q5c3DzVRG8__10m07s-10m13s": {
+   "home": {
+    "fired": "08e00266fff0aacc64974f22a53622a7dc458ac1b5fd446ae7c99a4a99a564e6",
+    "onset": "15f2f1a4339f5f2a313b95015cad8124d054a171ac2f31cf529dda7cfb6a38b4",
+    "scores": "0259300a23b0614f23002975456cb60e4f23e37db65f807cc6d5ed5eaa086c31"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "12868951fed7c9f3a2def6de669ed51c9890208dd86e099e5663de3bc8f3d39c"
+   },
+   "windows": 5
+  },
+  "yt_-q5c3DzVRG8__17m39s-17m45s": {
+   "home": {
+    "fired": "26593df063b54008431d861c82783a001dae6b5a0a6165a482727a42c85bc2f2",
+    "onset": "cc6cd9b042500b2a1374d40ddfeb605aa5ebde2214067bbb761e85d4f0ab20b9",
+    "scores": "171052b1ae6e280621442bad05fd63ac9187018489b7581d739ebe26b3f444b5"
+   },
+   "hospital": {
+    "fired": "93d9f53734e583f276df5eb21b3af5501f63d6fb34fb633538bc991a8d9719f8",
+    "onset": "060dc63e5595dffbd161c9ec98bc06fcf67cb22e2e75ecdf0003821388aeee4d",
+    "scores": "7ba0804fa7e0d0029c1f3c9a58deac2ead25d9d08ed71fb58a10949bfa12df85"
+   },
+   "windows": 5
+  },
+  "yt_-q5c3DzVRG8__27m14s-27m20s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "8dd64c44d6de38447f3789e60c429bfd152f630e3e372ea25e7eb2e5b062655b"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "8dd64c44d6de38447f3789e60c429bfd152f630e3e372ea25e7eb2e5b062655b"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__02m51s-02m58s": {
+   "home": {
+    "fired": "655a1cb401870ba561fa43060fe0df986801a784e2c1a7740d3e81fa03388dfa",
+    "onset": "10487d86ce3584e156874ed9b2650e8d772a8d1fdbb1c9111bf7e2fbcab18ccb",
+    "scores": "5d55ff97b2c032f77fa70dfdcc4062c0a616ff66e09db3c5a8fb473e9f8c37a3"
+   },
+   "hospital": {
+    "fired": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+    "onset": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+    "scores": "5d55ff97b2c032f77fa70dfdcc4062c0a616ff66e09db3c5a8fb473e9f8c37a3"
+   },
+   "windows": 6
+  },
+  "yt_0dOMXaUwTcQ__03m10s-03m20s": {
+   "home": {
+    "fired": "1fa5b242086931e767519153168a74ed89f31e642061162b44b6e0b6c83308db",
+    "onset": "cdb032de4c6cb506da0606e0934e69ad1ae64773ffaa76f9d6e28192067c43cf",
+    "scores": "e69d41202f83a6da2f0762f98c23877957ba1ae6a374ba04aef2556abcebdd12"
+   },
+   "hospital": {
+    "fired": "d733bfc0bf3705970b3e59983d3f5163fdd532e38fad12393f21d3740c302b1b",
+    "onset": "cdb032de4c6cb506da0606e0934e69ad1ae64773ffaa76f9d6e28192067c43cf",
+    "scores": "adf518057bb10ea214167eb99b422ccfb739959b6936aa903e5db65e1b678275"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__03m25s-03m33s": {
+   "home": {
+    "fired": "cccf5b7df2da3ed20e9de86e90f50da64ac77a15f1e2df77f9f3fc00c89b17ef",
+    "onset": "7038169d3d9d2db474c01f04fe51cbd9f5f3ff97d8a6e5baefaf18400c57dcad",
+    "scores": "86fefc71a450387771f7b263bb52bc00c200ea09c592d63ee31ad02f1e189151"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "86fefc71a450387771f7b263bb52bc00c200ea09c592d63ee31ad02f1e189151"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__04m05s-04m18s": {
+   "home": {
+    "fired": "520ad7226bfe2102ac728249cedb1f3a62fe0c157776dfb4d0570da1f77ba187",
+    "onset": "82f794f57c8a954448672b791dddf7d8189e0dff6322336c713716678d06c0a9",
+    "scores": "e26064f0efc011790953925aafa521148af8441d8b25b13d761834174b2349c5"
+   },
+   "hospital": {
+    "fired": "59b7cf283862e1c54d180c5fbfc6e9de54f59f8de0180663c7ce42a1ea2ae954",
+    "onset": "3443ba65afa46b2391902a84d5faf9d27cff623d8ab652b5db1a288fae1db2fa",
+    "scores": "7352410ccf7263ab9802aa3e16429dd83d8f3138af8d4e4831a0ad522b43bcb5"
+   },
+   "windows": 12
+  },
+  "yt_0dOMXaUwTcQ__05m05s-05m15s": {
+   "home": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "b6dececfd4aee5e59891d098f50942d65cd81a1ab796218ad16065c4edbde9b2"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "f4d59c9cd100018d4cc704eb9af43f58fd4e187932655af465e05cb9d4c63171"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__05m15s-05m25s": {
+   "home": {
+    "fired": "4c6c986487d16dc4025911122e92ca6300f21c59f6754a79584ecd40da855754",
+    "onset": "cdb032de4c6cb506da0606e0934e69ad1ae64773ffaa76f9d6e28192067c43cf",
+    "scores": "9d076a1b710b7c0430fcc785bebef856c308469cdac87f713a73ea7029987ed3"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "957fc0a69c44b2fc38f19c922b53b9904e740e23a41c7fea7b633401d77e8313"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__05m50s-06m05s": {
+   "home": {
+    "fired": "b5fdab78d8947eacc864bfeecb4d2100780e5afe1cd8efafb124887913ac49fa",
+    "onset": "e7ecebbc590bc88b3761fa6cd03d749f87463dabb67021a5c6768c25ec68b3f2",
+    "scores": "957b3e9198e123c569944cf54e16f6276b0d3efc5e54812dc0ea29390579e9f4"
+   },
+   "hospital": {
+    "fired": "b5fdab78d8947eacc864bfeecb4d2100780e5afe1cd8efafb124887913ac49fa",
+    "onset": "e7ecebbc590bc88b3761fa6cd03d749f87463dabb67021a5c6768c25ec68b3f2",
+    "scores": "957b3e9198e123c569944cf54e16f6276b0d3efc5e54812dc0ea29390579e9f4"
+   },
+   "windows": 14
+  },
+  "yt_0dOMXaUwTcQ__06m30s-06m43s": {
+   "home": {
+    "fired": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4",
+    "onset": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+    "scores": "179176cd847b484fc40769c0ed4d8344a0953786ed6637ef782460ef043554ff"
+   },
+   "hospital": {
+    "fired": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4",
+    "onset": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+    "scores": "c1b483b04550c0c3fa7691e9a7a62fbb6ba4ea175502cada4d659ccbabf5e860"
+   },
+   "windows": 12
+  },
+  "yt_0dOMXaUwTcQ__06m44s-06m50s": {
+   "home": {
+    "fired": "19cda4a05c029f2a4b882efa7015d2fdda9f23e64f8fed543b713848bb904d57",
+    "onset": "86f9649499b0080656c014aa244f654864bad4145c8513e9c8409f437d4a2b3b",
+    "scores": "168a92a203f7a943827eb02a5e97970294ca0f8debe9d2c4d1b0787c9d5d278a"
+   },
+   "hospital": {
+    "fired": "19cda4a05c029f2a4b882efa7015d2fdda9f23e64f8fed543b713848bb904d57",
+    "onset": "86f9649499b0080656c014aa244f654864bad4145c8513e9c8409f437d4a2b3b",
+    "scores": "168a92a203f7a943827eb02a5e97970294ca0f8debe9d2c4d1b0787c9d5d278a"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__08m10s-08m20s": {
+   "home": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "9de81e8333945f1af0a227baad12557ae9ffed855bb30001ac4203ce8e953e13"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "382acf6387e30f3d19ef22ab26af7602ba03d283879e13af8279aac3574aab61"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__08m41s-08m47s": {
+   "home": {
+    "fired": "e42b7a9b363feb9b87c20d8851867de7bc0a17995b19523f39874eaa753ccead",
+    "onset": "15f2f1a4339f5f2a313b95015cad8124d054a171ac2f31cf529dda7cfb6a38b4",
+    "scores": "51ff317048c67f9f5ecb06fc51729846fc8c9ec85717bc39bac2dc00f2316211"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "f5e4e17c69be6e5afc63d080d4c4ff73b922b55dd7846759f231088f9cf6d3c3"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__11m04s-11m10s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "64082ff7457063ddbdbf9b753949382b26a3d679dc14770f83dcbec8bcf6f901"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "64082ff7457063ddbdbf9b753949382b26a3d679dc14770f83dcbec8bcf6f901"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__11m12s-11m20s": {
+   "home": {
+    "fired": "af6d84adff1c64a616d3da27cba948d3418b9dd6cd2732ede76d9e5ea95a7ef8",
+    "onset": "7038169d3d9d2db474c01f04fe51cbd9f5f3ff97d8a6e5baefaf18400c57dcad",
+    "scores": "07b6f874e196667a29b93ce9da45550c67291ab5158ccf81bfe1a968fbf94993"
+   },
+   "hospital": {
+    "fired": "1ca507b89aefdf85b554ca53312a6abcd27a5d1f588795b011f982816874dbb2",
+    "onset": "775c289a33950216a75d18dfa06fa12239e3cca498e8de7e71ab51117fd09938",
+    "scores": "335efe06f30667742372856279467cab232173bc101402c64bd1a8f465e0d304"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__11m21s-11m30s": {
+   "home": {
+    "fired": "326ba21d910151a51af3941b01e8d681e9379052c3d537b6fdcf87bb3dd1f60a",
+    "onset": "d4591cb6ac4aec034ec1ffa1cabfbeab608a54a1d4de06bde427fe7ff7ff7e47",
+    "scores": "7348c6af2e847ed331e90c54be47be4d51c6608bd1d6f89210264bb3ad5b293a"
+   },
+   "hospital": {
+    "fired": "bedd017de61ec423e73f513bbd114019b4c0dc31c9c9a7d94e0aa0bc9913bb4b",
+    "onset": "d4591cb6ac4aec034ec1ffa1cabfbeab608a54a1d4de06bde427fe7ff7ff7e47",
+    "scores": "7348c6af2e847ed331e90c54be47be4d51c6608bd1d6f89210264bb3ad5b293a"
+   },
+   "windows": 8
+  },
+  "yt_0dOMXaUwTcQ__11m37s-11m46s": {
+   "home": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "a2278dcdec16cfe54aa723ab768a95b5d09c9611d8e1724123655b05482c860e"
+   },
+   "hospital": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "a2278dcdec16cfe54aa723ab768a95b5d09c9611d8e1724123655b05482c860e"
+   },
+   "windows": 8
+  },
+  "yt_0dOMXaUwTcQ__12m50s-12m55s": {
+   "home": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "e88a1bb69e7d259eb059ba8650898081cb8630805e9a3d0b8c9cc8a67a4ec614"
+   },
+   "hospital": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "3c31251172ddf16cdbe4bf5767b4e39194be3522c9be633d199105a79d801bc7"
+   },
+   "windows": 4
+  },
+  "yt_0dOMXaUwTcQ__13m42s-13m50s": {
+   "home": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "4968da56909a31eff10bd98a3563f1a96a90e25535a433f6a851be5f57921ee3"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "4968da56909a31eff10bd98a3563f1a96a90e25535a433f6a851be5f57921ee3"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__14m38s-14m47s": {
+   "home": {
+    "fired": "9e1322b03d745a440ec29bffa49119615b8384ff2dee969e7c76d10dfae3d696",
+    "onset": "be58233c8b1c33d2911eccf0f47364922b872acca2e95e4423bc21820b59ddf6",
+    "scores": "03a5a1397eae99a09666bda10d26320a7e721bfa64ca89146fb6220d732d9ed6"
+   },
+   "hospital": {
+    "fired": "5dc2a2ea1e4e89d746c303f4149853aaa366b6bd6d139d6fc2034fc22803673f",
+    "onset": "30e06038fb18a7cfda688d7bfe8de1ca8fee6002c5b4a498e6993a3592e88893",
+    "scores": "38bde45bc568d598f2340b3de34217bd0669acd82c41664882faba6cff602d17"
+   },
+   "windows": 8
+  },
+  "yt_0dOMXaUwTcQ__15m32s-15m58s": {
+   "home": {
+    "fired": "b5909febbe72a9bcdbd89bc4623a47bbcebae8337149590702d9b8c5a7c0a46b",
+    "onset": "9f52063c1cff30954232ca95c18a2d127050041c5e230bbf1010d0bca21dce1f",
+    "scores": "ca9e0329c3c9878cc4f0ba5fc2d1fdebc1ca744a455a390cb2b94ce58ab4c596"
+   },
+   "hospital": {
+    "fired": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+    "onset": "61126de1b795b976f3ac878f48e88fa77a87d7308ba57c7642b9e1068403a496",
+    "scores": "90b075675dd060d9430c66ddfa01c10a845d31f77e907c1ab4628b18118705ea"
+   },
+   "windows": 25
+  },
+  "yt_0dOMXaUwTcQ__16m19s-16m28s": {
+   "home": {
+    "fired": "ffe885f1c9a512412f324ac7fcd4d8d925b7f509ca3ec03c9b8d9c2606aa63ac",
+    "onset": "6192e6ba8849ddb446c1d9d704988c537ff7ff21258de4016a62ef39e1286435",
+    "scores": "37e242e9c9082ff2c9de0d9d31cc69b9af61e1c1ad33084b4b32c70bdeab154b"
+   },
+   "hospital": {
+    "fired": "ffe885f1c9a512412f324ac7fcd4d8d925b7f509ca3ec03c9b8d9c2606aa63ac",
+    "onset": "6192e6ba8849ddb446c1d9d704988c537ff7ff21258de4016a62ef39e1286435",
+    "scores": "37e242e9c9082ff2c9de0d9d31cc69b9af61e1c1ad33084b4b32c70bdeab154b"
+   },
+   "windows": 8
+  },
+  "yt_0dOMXaUwTcQ__17m17s-17m25s": {
+   "home": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "54589f03390bccfb0ecf1fcf2dfb577975111027c11e8a00b97aa76abf3367ac"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "54589f03390bccfb0ecf1fcf2dfb577975111027c11e8a00b97aa76abf3367ac"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__18m53s-18m59s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "9ce87b3674f05ffc7f302ffde664f93ded9076cc382ced56f39791091742e34a"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "9ce87b3674f05ffc7f302ffde664f93ded9076cc382ced56f39791091742e34a"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__19m16s-19m22s": {
+   "home": {
+    "fired": "4e46f18e96841957b766d15f1aa6981fd325f49fbd5a77cdb89d6de65bc67e90",
+    "onset": "060dc63e5595dffbd161c9ec98bc06fcf67cb22e2e75ecdf0003821388aeee4d",
+    "scores": "0f447e02cb5377f3a8eafe7534f98fa8dce92c9c9773831bdda25ac203a5ee58"
+   },
+   "hospital": {
+    "fired": "4e46f18e96841957b766d15f1aa6981fd325f49fbd5a77cdb89d6de65bc67e90",
+    "onset": "060dc63e5595dffbd161c9ec98bc06fcf67cb22e2e75ecdf0003821388aeee4d",
+    "scores": "0f447e02cb5377f3a8eafe7534f98fa8dce92c9c9773831bdda25ac203a5ee58"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__19m39s-19m49s": {
+   "home": {
+    "fired": "556ba65f593cd21e1a12309d9e3bc5155691b2fc1090d4e1d126c0258e36ec68",
+    "onset": "e64cf59bfbcf3c5743ccd9eda3a811a7966689717a8499e5b1ef0cb1f33bf4b6",
+    "scores": "33f25e3689eebba896289a0da87adc6290f1a04e9a13ffe7d606c18d87052630"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "4c9d2022b480a3433220215dfdf55d794ebb0af287f2dd9bc188d5037803d74e"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__19m50s-19m58s": {
+   "home": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "0a9623863c24b4df817adc98c9c41bccb9a9a61cf608aca4c489b196291093f6"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "e65fef3464986d69bea97b92920b29be4cab6df45d4afce43b176c79bc6d0389"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__20m10s-20m15s": {
+   "home": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "ed8d301f5290a5e65d75192e9a115ab79f91cd765503e2e7639ea035c4cce75d"
+   },
+   "hospital": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "7503d21d76ca13507774f9242a0328cd3686aa4804c98c9f5e203350a70328e1"
+   },
+   "windows": 4
+  },
+  "yt_0dOMXaUwTcQ__20m54s-21m05s": {
+   "home": {
+    "fired": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+    "onset": "01d448afd928065458cf670b60f5a594d735af0172c8d67f22a81680132681ca",
+    "scores": "fe020a736aeaf88a1509238abe04eb01c1a295158efc093956e6c199a3e32934"
+   },
+   "hospital": {
+    "fired": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+    "onset": "01d448afd928065458cf670b60f5a594d735af0172c8d67f22a81680132681ca",
+    "scores": "fe020a736aeaf88a1509238abe04eb01c1a295158efc093956e6c199a3e32934"
+   },
+   "windows": 10
+  },
+  "yt_0dOMXaUwTcQ__22m25s-22m35s": {
+   "home": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "282dbf72d7ccfb490bdf8998f24851e475a1974f769bd1341b1aec865b330949"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "692a0c47aab420075bd16ccc3e9649fa1f0c4dfce6f3c83285ab2dd5c982cc28"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__25m03s-25m07s": {
+   "home": {
+    "fired": "87d82d155685fda42f606911efa50ac195bef4be188fcd1ecdb773d60e88ae5f",
+    "onset": "faee935763044f124d7526755a5058a33f9402a595994d59eddd4be8546ff201",
+    "scores": "65738f90bf186dbaa74e070f95369d9b40a8e97a28a1f48ff26a505f4a5b462e"
+   },
+   "hospital": {
+    "fired": "87d82d155685fda42f606911efa50ac195bef4be188fcd1ecdb773d60e88ae5f",
+    "onset": "faee935763044f124d7526755a5058a33f9402a595994d59eddd4be8546ff201",
+    "scores": "394e928c20421d981357624d9ff4507fa9d88b108d6e17689d578904159b5919"
+   },
+   "windows": 3
+  },
+  "yt_0dOMXaUwTcQ__26m33s-26m39s": {
+   "home": {
+    "fired": "174c34cc57b8b6919edc809c434d881572e57c2e79010c31546ecf7d7ba6a713",
+    "onset": "86f9649499b0080656c014aa244f654864bad4145c8513e9c8409f437d4a2b3b",
+    "scores": "291c4e509ec1e8b6ea2f7cdf6e58d8b8da510917079623fc9538680682a305d8"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "f30f1ea3ea9d39ebd7e343709e0d15fd8ed2c7eccbaeb0334184680df386ae5d"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__26m43s-26m51s": {
+   "home": {
+    "fired": "a97b892b2909434600d7943f4090a36facf8b2217ec0f2c54db8a35b3f7b5b70",
+    "onset": "ac82e3cd5011c942105aa13776bd49aa98bde66665a3e1228801ae7f5f60aafa",
+    "scores": "e4d5d1e8f478d8fc2dc6410dcf7424a6e61a5747676630b46984aed0fab0ec5e"
+   },
+   "hospital": {
+    "fired": "a97b892b2909434600d7943f4090a36facf8b2217ec0f2c54db8a35b3f7b5b70",
+    "onset": "ac82e3cd5011c942105aa13776bd49aa98bde66665a3e1228801ae7f5f60aafa",
+    "scores": "e4d5d1e8f478d8fc2dc6410dcf7424a6e61a5747676630b46984aed0fab0ec5e"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__26m58s-27m04s": {
+   "home": {
+    "fired": "6598ec09c0b8943e4a2c0d4584d44fca70cf295bc81f749bb066244709490ebb",
+    "onset": "060dc63e5595dffbd161c9ec98bc06fcf67cb22e2e75ecdf0003821388aeee4d",
+    "scores": "882dedab799a1a2a372c849089d788ef58bb19c2a65d090f42201aa215e14176"
+   },
+   "hospital": {
+    "fired": "6598ec09c0b8943e4a2c0d4584d44fca70cf295bc81f749bb066244709490ebb",
+    "onset": "060dc63e5595dffbd161c9ec98bc06fcf67cb22e2e75ecdf0003821388aeee4d",
+    "scores": "882dedab799a1a2a372c849089d788ef58bb19c2a65d090f42201aa215e14176"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__27m51s-27m55s": {
+   "home": {
+    "fired": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "onset": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    "scores": "7c064a5c8c8c60a3954a0ca3ed41dc81ec4e477406cf4cfa355c5297bafac0c6"
+   },
+   "hospital": {
+    "fired": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "onset": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    "scores": "7c064a5c8c8c60a3954a0ca3ed41dc81ec4e477406cf4cfa355c5297bafac0c6"
+   },
+   "windows": 3
+  },
+  "yt_JPWIU4trJMA__00m23s-00m30s": {
+   "home": {
+    "fired": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+    "onset": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+    "scores": "b5325a5f50eeef602804c2db549192f032d1f861041bcb0e541486aa5571b9e7"
+   },
+   "hospital": {
+    "fired": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+    "onset": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+    "scores": "b5325a5f50eeef602804c2db549192f032d1f861041bcb0e541486aa5571b9e7"
+   },
+   "windows": 6
+  },
+  "yt_JPWIU4trJMA__01m08s-01m15s": {
+   "home": {
+    "fired": "f3e01f87f3d414eeec6be8ae8a408558cb8aa98554ffdffe6bc27b9cbf337261",
+    "onset": "025fc246f13759c192cbbae2a68f2b59b6478f21b31a05d77483a87e417906dd",
+    "scores": "0aa0e87e081be3a87ef3f8bccf86d99723df616a734c93f4d360989f19c83e5c"
+   },
+   "hospital": {
+    "fired": "f3e01f87f3d414eeec6be8ae8a408558cb8aa98554ffdffe6bc27b9cbf337261",
+    "onset": "025fc246f13759c192cbbae2a68f2b59b6478f21b31a05d77483a87e417906dd",
+    "scores": "0aa0e87e081be3a87ef3f8bccf86d99723df616a734c93f4d360989f19c83e5c"
+   },
+   "windows": 6
+  },
+  "yt_JPWIU4trJMA__01m20s-01m26s": {
+   "home": {
+    "fired": "e42b7a9b363feb9b87c20d8851867de7bc0a17995b19523f39874eaa753ccead",
+    "onset": "15f2f1a4339f5f2a313b95015cad8124d054a171ac2f31cf529dda7cfb6a38b4",
+    "scores": "d833ae218df4ad7f461c0148d79fd9b2b5308c24d59f217f7b5ab5d2cfe0ea30"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "f27028b3f7a03c2c3e5b792db8bb811f2508c0b193158fdc94fb20f50f3fb07f"
+   },
+   "windows": 5
+  },
+  "yt_JPWIU4trJMA__06m24s-06m34s": {
+   "home": {
+    "fired": "090c8650338f63727cac956e6efc67f8ac1f75dbeb49d490cd96158d9509190f",
+    "onset": "cdb032de4c6cb506da0606e0934e69ad1ae64773ffaa76f9d6e28192067c43cf",
+    "scores": "4c0616bb1f2cc2031d4cd6a267dc1c7606fd3de8aef5ab6bd654266ce5e26d2e"
+   },
+   "hospital": {
+    "fired": "231ffd9729aae8b6c00eea4b754c3eb86fea668b67d424592a105e8569dee852",
+    "onset": "cdb032de4c6cb506da0606e0934e69ad1ae64773ffaa76f9d6e28192067c43cf",
+    "scores": "4c0616bb1f2cc2031d4cd6a267dc1c7606fd3de8aef5ab6bd654266ce5e26d2e"
+   },
+   "windows": 9
+  },
+  "yt_mEohcczEg4U__15m34s-15m43s": {
+   "home": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "1fff0fe6157355bd8e226f477edc20c9fdabc758439b03fb33bf3feebd09a0a4"
+   },
+   "hospital": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "1fff0fe6157355bd8e226f477edc20c9fdabc758439b03fb33bf3feebd09a0a4"
+   },
+   "windows": 8
+  },
+  "yt_mEohcczEg4U__16m19s-16m30s": {
+   "home": {
+    "fired": "698232b22952713dbadb9a3d18f5084285b3dab7c75ca2c45eb1c24b28d78fef",
+    "onset": "7a86217857729195482f6d4acb93f28c73aa1cbdf884f0a90514f6b560e006be",
+    "scores": "84e8cb3ce7de66c0c72a23573fdb226887f27d8370f02a8c67fe15141423cec6"
+   },
+   "hospital": {
+    "fired": "e1d10dc18f55422a1d3caa49a81ba781406c462baee9bcb9c5e8d96940848a13",
+    "onset": "ff6129bd54f99a6d982918b30e5bf69f1a9e9540351df0dcebf6f58eccf66cf0",
+    "scores": "84e8cb3ce7de66c0c72a23573fdb226887f27d8370f02a8c67fe15141423cec6"
+   },
+   "windows": 10
+  },
+  "yt_mEohcczEg4U__23m46s-23m58s": {
+   "home": {
+    "fired": "df4b974b64330855120e15f6d5db3941230d8391e6c36e4fbb793d1863580dd1",
+    "onset": "d560aa3d0dd36a4c8df8413c621eaa8c3306d9a9e5ad4ea1d194a452edc0c997",
+    "scores": "e4ddf7d336c51b064c7d040c40c99ea811791b249df274c215de74d6b2955265"
+   },
+   "hospital": {
+    "fired": "df4b974b64330855120e15f6d5db3941230d8391e6c36e4fbb793d1863580dd1",
+    "onset": "d560aa3d0dd36a4c8df8413c621eaa8c3306d9a9e5ad4ea1d194a452edc0c997",
+    "scores": "e4ddf7d336c51b064c7d040c40c99ea811791b249df274c215de74d6b2955265"
+   },
+   "windows": 11
+  },
+  "yt_oqkzXS_iHBw__00m52s-00m57s": {
+   "home": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "ba6d0006ead1723d1fcde9573d84bab50392249c2dace871f733237dc2dadaa8"
+   },
+   "hospital": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "8ec84da4cb9100e2df583d8e5cacd37a02eb15a8b787bd9c2e539e4f53dcfd72"
+   },
+   "windows": 4
+  },
+  "yt_zgyFRoKRs5M__00m03s-00m12s": {
+   "home": {
+    "fired": "bda3d6d1078107000e0f91d65c38bedc6212a555b6ce944722f6883db40f6c13",
+    "onset": "30e06038fb18a7cfda688d7bfe8de1ca8fee6002c5b4a498e6993a3592e88893",
+    "scores": "b111357c9359b6182bcc081a328691ec6bc9cc8a570b207b5fc8cb4081264bde"
+   },
+   "hospital": {
+    "fired": "879862687a9bc468c06b4f2dd555f1b045df21e13f6b995c8d6b0858c93d944e",
+    "onset": "30e06038fb18a7cfda688d7bfe8de1ca8fee6002c5b4a498e6993a3592e88893",
+    "scores": "b111357c9359b6182bcc081a328691ec6bc9cc8a570b207b5fc8cb4081264bde"
+   },
+   "windows": 8
+  },
+  "yt_zgyFRoKRs5M__04m04s-04m11s": {
+   "home": {
+    "fired": "86f77354f38f799c3e3d853dec927db2d921a6d80cc206b01b9d0cf485324fce",
+    "onset": "186128bf8a4d60eb4b51102ae2a2cb6a0b80011977582480395a454454bec7e1",
+    "scores": "fdc2003affd1796f9808bcef09213c11e0da316d565b9c20dfcbd2b2b1aed82e"
+   },
+   "hospital": {
+    "fired": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+    "onset": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+    "scores": "fdc2003affd1796f9808bcef09213c11e0da316d565b9c20dfcbd2b2b1aed82e"
+   },
+   "windows": 6
+  },
+  "yt_zgyFRoKRs5M__04m43s-04m51s": {
+   "home": {
+    "fired": "dc79601fabb32b4ed845ca92fe62d152fe86d1880001e0ab479fc0152b3bb420",
+    "onset": "5de16aef7fb6985446959d10ab9984ed7c1d9d05db7277410184084add4518d6",
+    "scores": "f4b48db56fb6db6cb8a87ceb7b1a524fd05566ddae0d56cab60f70797af220ab"
+   },
+   "hospital": {
+    "fired": "6f03070f79bef4b81f7137ae568c8ed806d3f2c05bb66af6844f2a366b915ec8",
+    "onset": "989a3b81f32a10a894875458073b7cc37fa249561b81434978854054133bb7b6",
+    "scores": "1bf28a6f820ad22d6f38cb2e9a902a79cb3688dd22a34690309407052d7b769e"
+   },
+   "windows": 7
+  },
+  "yt_zgyFRoKRs5M__06m56s-07m00s": {
+   "home": {
+    "fired": "87d82d155685fda42f606911efa50ac195bef4be188fcd1ecdb773d60e88ae5f",
+    "onset": "faee935763044f124d7526755a5058a33f9402a595994d59eddd4be8546ff201",
+    "scores": "c46e0b133a289d2568a9e9c52e1ff8a45a24b9ec5f8d8823b5238768d7b1e43d"
+   },
+   "hospital": {
+    "fired": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "onset": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    "scores": "09b3a54504974d5d8f5f3bc0abd87f6bc351819afc19128122ac42b54fb9b7a3"
+   },
+   "windows": 3
+  },
+  "yt_zgyFRoKRs5M__08m44s-08m57s": {
+   "home": {
+    "fired": "4c81d03b3b168ba181b4810548da3ada533c3da63540431821ba8fca98ef0ee2",
+    "onset": "c3e42245ffdff31c980d63b232de1414ca2461a08c6efccca2af96737ef4d068",
+    "scores": "4730e2468ec452e31e139e8572163db517880b5f168ffda75e63fb8be8ea9030"
+   },
+   "hospital": {
+    "fired": "547757f93d7a2a2736ecc8752e6130759f49ee3f6e413f558cab1021962fadb6",
+    "onset": "c3e42245ffdff31c980d63b232de1414ca2461a08c6efccca2af96737ef4d068",
+    "scores": "507903ace27c4f981b164470a27edb862cb76a5f941fa8a27ae6f448bedadda2"
+   },
+   "windows": 12
+  },
+  "zbuhajPB4zY": {
+   "home": {
+    "fired": "16a0e0829173af0e3acaea019d099509a0f5e7f59a14aaeac3281864bc4d3d3a",
+    "onset": "1bc7b22cdbb4267be30ae278bfc6002edfb718fb494582f7ac56bc7958b20f93",
+    "scores": "0e0e0413053ac63c6b2411203b4533bbe323bd512c99472d5971d4740df78910"
+   },
+   "hospital": {
+    "fired": "e6f06ed4d2c6a4f7287ab1ef069bc8ac0802eb4f941afc24535b223975be44a3",
+    "onset": "1bc7b22cdbb4267be30ae278bfc6002edfb718fb494582f7ac56bc7958b20f93",
+    "scores": "d6201e07b8ce67da8f27c957aca550902403a553781ad0566d0136808e32a810"
+   },
+   "windows": 25
+  }
+ },
+ "Tyto 3.2": {
+  "2NgORaD-GQA": {
+   "home": {
+    "fired": "5d2ca9b7c73fe2d3f7acf045ced5a9a0c6eba88b81a84fcbd7df5832a5864b8d",
+    "onset": "bb8dcc0595c19819f74bfb066905588be27857b110a8cd1c7022fa8e83dbd8fe",
+    "scores": "7da1c6cc42c67da89db778d14cf47d6e54ce5fa9c64a8fb59046a82077404a4e"
+   },
+   "hospital": {
+    "fired": "b336cc2681ddd379fd36a83fb1318d2dc33e33cbc59f9ff9aa89a1df7703310f",
+    "onset": "06478fcd8f109fb69d9ddafdca10847aea6a7532c6dadc3cd9ab54924433e467",
+    "scores": "d08feb7dd6d6959276cb5489f14d36a12369c0a4398fec66a10f6876bf0c1faa"
+   },
+   "windows": 58
+  },
+  "2fwJKCXApJU": {
+   "home": {
+    "fired": "0a70388765d1d687f2730712d6e3ef72fe463caf4f1e8741ae224befc3e3ab85",
+    "onset": "fac8face6d4de9a06ca43e4dd7445bc944b14e91d029724d5d57a9753beca792",
+    "scores": "a689b8a0c9df887900d46364aebdf67f8cef52dc7f5bed2e578824f3d334d276"
+   },
+   "hospital": {
+    "fired": "76398c68b187f2d00d87f69dcd7793b33e4a42a8c57705534b1c65673f76adb8",
+    "onset": "7727ed0984861560175a78b9ca28bc7e0d9babc953d1e13745253c50ce226e79",
+    "scores": "4b2a2d212579c0969ff120ebc79a2ef8cc762b59938b0309b8f5843ca59d558e"
+   },
+   "windows": 1128
+  },
+  "4IFcUBtU3B8": {
+   "home": {
+    "fired": "99224bc642c377d2a68e3e1a433e4c9235591d1a3193235da6265fdba548cd07",
+    "onset": "3e070e9f0a4f14f815bb8b451ea53c028ce47ecf7e9d23c60117e019511f6a21",
+    "scores": "b150a12866211d7a0ba9799fbbd595dd06ca1245a5f6f579c070d34200dda9a3"
+   },
+   "hospital": {
+    "fired": "2f7214a1254e54ee3db2f5a977e8a775b9e4628a7ab296ecaa299aabaf89a5ee",
+    "onset": "31c3ede106779b0f8422113b82d235005973e8258ec63db02c0370186f64db4e",
+    "scores": "2c390a775ec27b2a92c715f8573360326a00dea0b299ae4e219f7392578ae5b7"
+   },
+   "windows": 48
+  },
+  "6yvckmOuexc": {
+   "home": {
+    "fired": "58034dd280e8639c50cfaf2ba7ec6df945763c038b8e5cfaf3fec5d6c6d6853d",
+    "onset": "706b9579291fa4e4d55d947a2c96ae287943a50a34546a756284a318dbdbeaaa",
+    "scores": "045254bd23fce9bb8247761c9349e7bba237149f4a4c1f36434930560b2e34a3"
+   },
+   "hospital": {
+    "fired": "1f2ce7ff9cf84df7c45d8953aa5d4754de28694e48138ac6b32fa4e5b6fd9599",
+    "onset": "3a884ff56210eaf4df7a1ebbe6006c5d2db8f756d1d89125d14039ee2d03ecb3",
+    "scores": "b38061ebd0792c821663140f6d07d2c331aaf0fe143e709b252ab48f738fa90a"
+   },
+   "windows": 72
+  },
+  "AX9tVKNHmGU": {
+   "home": {
+    "fired": "752dc80d2652992e7fc6abdd6b1357d9da00f571c1e1c39c145f8a70bd1f5e79",
+    "onset": "a2b6993e8144b56d58819dfaf24c51595f114d1a2ba7ba5553127817493c594a",
+    "scores": "5710870fab919f89eddcd81a43b31bf6c9debb8100264ee98924b8ac5ffb7707"
+   },
+   "hospital": {
+    "fired": "349366d6157f5d4704acddd2f6e3adb6b817082ac12c7b7823a94e95e4640c7b",
+    "onset": "71d391b3629c87597a9aa483e540b8a183d15258ced599206074dce00f5170d4",
+    "scores": "f1fecaeda70808ef60f8d5c2b2aec41d7645835c9291eb0f76f8d7ee308d759e"
+   },
+   "windows": 206
+  },
+  "Am_thanh_tieng_dam_dong_la_het_hoang_so-www_tiengdong_com": {
+   "home": {
+    "fired": "94fb1ca65b4628f9a2e709303e374a1c3c211626621a5575bddec6243c23b8cf",
+    "onset": "8cae346d6bd97fe72925fef0849ae2efb8999d39c34ed0c9b2282def0b3449f6",
+    "scores": "601c0a94976b9342c644d01c46081b2ca51749fe2caaa87d3269efb6139cc2fd"
+   },
+   "hospital": {
+    "fired": "40f87a9654426c0a874aa888245a2857e75f77e724131124ad1b7a58121ed7c9",
+    "onset": "8cae346d6bd97fe72925fef0849ae2efb8999d39c34ed0c9b2282def0b3449f6",
+    "scores": "31b1fbd756b55036b42e664fade5d307a62dc029e05285ec758f5a29563cac2a"
+   },
+   "windows": 13
+  },
+  "Angry_sheep_crying_baby": {
+   "home": {
+    "fired": "31d70cd5f1180e755470fdcdc60cad02de105115b02108419ee49407aa03b09d",
+    "onset": "d560aa3d0dd36a4c8df8413c621eaa8c3306d9a9e5ad4ea1d194a452edc0c997",
+    "scores": "114655a62132e1c612165690eca039d83c94bd77fd29eec7d2543b221786f6de"
+   },
+   "hospital": {
+    "fired": "1e826fbe435776deb4af9ffdbf557e6511c28ba6ccd947e5e3caabe94eb24efa",
+    "onset": "d560aa3d0dd36a4c8df8413c621eaa8c3306d9a9e5ad4ea1d194a452edc0c997",
+    "scores": "d994cf56e23141bd7c38dd055623b2e1e6c413de41c5aeb79c50d4a160cd7525"
+   },
+   "windows": 11
+  },
+  "Anh_ln_Hunh_Phng_khng_thch_gin_vui_Hi_Team_shorts_faptv_comedy_hiteamshorts": {
+   "home": {
+    "fired": "706d30379b601ac68e50f2091e1fb241e805ad9f88d7b67be879ff1811774d15",
+    "onset": "2610f2356d59b399a1d9de377ddc6fe1900f71240c8f1531cab9448147338ada",
+    "scores": "65d0f5e0f9bfc9a460ebbf6ba1604ad96abb6fc0a837ba92e632743d2de50760"
+   },
+   "hospital": {
+    "fired": "b8338de679c5848358a416db6f7da71db830cd7868cd73c55505cd00e7f5c381",
+    "onset": "a4d5b7c8921abfd78ba5119fe82acffed676f04dec704c1988e2ffd2650bd08b",
+    "scores": "e9d5c1f47c864e7bf0b78eb0e435863248840f2a2acac201343f9e92660111c4"
+   },
+   "windows": 55
+  },
+  "B_lng_nc_i_HIEUTHUHAI_n_qut_n_shorts_2ngy1m": {
+   "home": {
+    "fired": "2fb84873bcb9b6e29ebb4e5651864531c35a2e7bc7c10ddf0825b62b8edb5f98",
+    "onset": "5085d76ff3bbd313253cc06c9fc0dc8a1d1a74d11460aff57b80752063524c34",
+    "scores": "cbcd0e2249ac29c8b3dabbe9f943856b5c0bc026533cc238102743830b9f8134"
+   },
+   "hospital": {
+    "fired": "5034bb318a595c4d01b4474d096d5409de8a42161889141b3add9ebdbac76b77",
+    "onset": "1e73ba7a35c45512e3f4fd187fbee324a08a17028d615c3cee374a748d0031ae",
+    "scores": "493c286e6261e36b7af87e79f8e8fbfe8a66c4ca473d92c34e299c76b9684301"
+   },
+   "windows": 53
+  },
+  "Beirut_Explosion_Angle_918": {
+   "home": {
+    "fired": "6edd9f6f9cc92cded36e6c4a580933f9c9f1b90562b46903b806f21902a1a54f",
+    "onset": "5322fecfc92a5e3248a297a3df3eddfb9bd9049504272e4f572b87fa36d4b3bd",
+    "scores": "a7e48da0dcb913761aa4f1a8d36b6b818477fdc0684693d306bfa61454dcf194"
+   },
+   "hospital": {
+    "fired": "6edd9f6f9cc92cded36e6c4a580933f9c9f1b90562b46903b806f21902a1a54f",
+    "onset": "5322fecfc92a5e3248a297a3df3eddfb9bd9049504272e4f572b87fa36d4b3bd",
+    "scores": "7a067d3c60791bc36d9a297cc7a4ea0f0ba25c5c9ec1691b77a832c8eec6b51d"
+   },
+   "windows": 15
+  },
+  "Beirut_Lebanon_Explosion_August_42020_Close_up_I_am_the_Camera_Man_huge_explosio": {
+   "home": {
+    "fired": "1919c892cf10178dde4a38102271b31bd490ec4b40f35edb9fd80e8e1671b0f1",
+    "onset": "be58233c8b1c33d2911eccf0f47364922b872acca2e95e4423bc21820b59ddf6",
+    "scores": "bffd2b553ab417c2567fc6fff1b01b5b10a6fda7960e2019df75dc0828f4ea0c"
+   },
+   "hospital": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "4099b6cd13e33a7f891df6fbf6b837ac129317a339687d2a1948d048508eb213"
+   },
+   "windows": 8
+  },
+  "C_con_hng_ngon_ci_b_ginh_-_BIT_I_VE_CHAI_Garena_Delta_Force_x_Action_C": {
+   "home": {
+    "fired": "14a3bcb72116d9cb0dc85db42571b92c9ff7262bc60774d4ceb5d681eca39bc3",
+    "onset": "ae26d963c6c6e56e7c8e8c0ebbbe8d0656ddcab03c3da584f8e791bf8e0e8cd9",
+    "scores": "08f1986f5dc8bd84a0258a55076c68b0faa8f2d020e353f7c7d58a54069ec708"
+   },
+   "hospital": {
+    "fired": "ff410c259ab9959190c6488fcd1d760db36ddd0bd91c8d5764c47241f73521dc",
+    "onset": "0fb97259d3f155d5a5260909621a512666052ecdcb65a5875fe8b7110be5edc0",
+    "scores": "a90139bb38444c0ddf80071f29438649c245ac37a6be67ed74f4727e6dd8944c"
+   },
+   "windows": 85
+  },
+  "C_gia_nh_ny_phi_tr_gi_t_cho_ti_c_tn_c_ca_mnh_Xem_Qu_Cu_trn_Galaxy_Play": {
+   "home": {
+    "fired": "0c4ce317cb137278101e5a579518fb7b2f691e2c4706d85da45601b043552af2",
+    "onset": "16fb46ee9b6fa856a24d3cf5043ebe9ca88e0dcfcec7168de1fbb2be79a7eabd",
+    "scores": "a3109c28cd183a0cbd969c7cdabf59830af1046a9e45f7a2a344621edcc092c6"
+   },
+   "hospital": {
+    "fired": "bb0a42e97f67e61adf3cc73bb7d28cf86bae6736cc3ed86ed5f4f463607d92b2",
+    "onset": "976d0d9a234799794dde939459c1d00e59a9749ce357e8cf9b8c99128588db32",
+    "scores": "56995b7ae0777d2beea72f01beadf366a974c16e3d16e1e3159d33f74864afa1"
+   },
+   "windows": 83
+  },
+  "Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV": {
+   "home": {
+    "fired": "4979a49d4ac6300aead5d9c5257702a27b830cc2305ff4aa98796fbbf13ddad4",
+    "onset": "2f150d9f272a393160ca9eadacffa516f3eadca514852a588f7ad4ae8d634157",
+    "scores": "af359ba64cf3c71d29e1292d91792f41cc9a18d2e89faf0d72232c05f3e3ab45"
+   },
+   "hospital": {
+    "fired": "e7a4464966224bbae1d6d97e5aca86f2b2d108ebbdb638613e89cc54844802ab",
+    "onset": "0d00369527ff1106a328f23e6056192b17ddd4068bed89cf0132504461b463dd",
+    "scores": "2ad06729f7d03aed103960ba3239e2a48594ac2a16c7444c288d9c2e4123af37"
+   },
+   "windows": 613
+  },
+  "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": {
+   "home": {
+    "fired": "6cd1bf05fd08d7c1ae7d291e771f0865ba4a1db05a9bed2d89d2b328a68a482f",
+    "onset": "baa06a97f18fdafcdf8288b277257f8054139a9ca9a0e166d577c2b6997d7475",
+    "scores": "1a38f99316f9b2a852e71a4a1e54a0acf7c7683e8d03bb133520a0dc30238c1a"
+   },
+   "hospital": {
+    "fired": "3e123de6f9b7dfa10a2ebcd1627620c8cf0393a1a9ffb99d67950635cdc5e007",
+    "onset": "79953b144ec0e008a262aacf488fbd1cf5d6fd581fb3cfcf494e8ea978d75762",
+    "scores": "aa1c050a07e13e016818383bfd924c8426f62fa13a866c3adeef8ca9ea606e27"
+   },
+   "windows": 159
+  },
+  "D_v_phng_con_m_sao_d_la_to_d_d_Xem_Qu_Nhp_Trng_2_trn_Galaxy_Play": {
+   "home": {
+    "fired": "20fb3141f92fdcc088921d0c5aad590d3331b9e43f1ed54c95f88f873d27531f",
+    "onset": "11b2b240f4a716489fd9c6dffae076a299cacc4ac125f71cce83390827a41bac",
+    "scores": "a41f42f75b3c2686dcc4f6d34875aea332db337947d166366a7c55c1bdfe623b"
+   },
+   "hospital": {
+    "fired": "bfa207129c573e23458017b755b21dbe3902747ddec5a1b481d18c0bd5f9e9c9",
+    "onset": "ad72ed791e83c59d8467ab8f02ba62585606dc16723c49c844b3acfa1eecc77b",
+    "scores": "dc06731d1653068620a1807ee132899b6a52c94b6fa99018bb9f0eda1c43b30a"
+   },
+   "windows": 58
+  },
+  "GLh0xFdNxms": {
+   "home": {
+    "fired": "523d0a644efcd38abb54866692af3dc888489c1442365e2fa292ccf72595c277",
+    "onset": "a8d8f1ce2fe1596b9fc54dd49dd9d627fd324f62d161c261837b65d1a94ef07b",
+    "scores": "305ce87cb5bd1f1d9c0208982325f83244b8467b921b9a566721fa02bbebc6e9"
+   },
+   "hospital": {
+    "fired": "7f9474430c0cbe2b54638a49a44f2459eeaf9bd79511fca98e5c529eacced557",
+    "onset": "00ee0fb54520067f18ebd81823e9a6a1a8057f40e0450cf8860211cecc655c55",
+    "scores": "7957046702c243d6c326ee815367ffe885fb4263bc9b5e6121905ae1c839cf27"
+   },
+   "windows": 46
+  },
+  "HUGE_EXPLOSIONS_COMPILATION": {
+   "home": {
+    "fired": "842aba47c3a0cfe98546afdf49ff7ec0aa06ee6df6ce32e40be1422283ff37eb",
+    "onset": "8ee401a2aba17dab10a111b2dc9307440673c89b758e70f746e1f95c747c2efd",
+    "scores": "d1712f24fb6a9d5a6088a4ac14539cda0b878fb9240204472713d587dcd4fb41"
+   },
+   "hospital": {
+    "fired": "ef420d36acc7cdef2f0ce96572831e3313d50c9a6b1c7e438e8f1bc06463dd90",
+    "onset": "cec177924e21e6607d36476ea8a7c19cc9a24353a8ce29a6630c875eb0002d5a",
+    "scores": "045b9d9dd6a06a60a7a25bd622984525b617b82e407b5cc1973b95756996eacc"
+   },
+   "windows": 525
+  },
+  "Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play": {
+   "home": {
+    "fired": "94331ebefa0ac5502e5edd89a84c44aa04da9a21404831ddb1233b2fdcca81fc",
+    "onset": "483fcb9fe0760337600ac82a98e683f1d0c7b911d57598ad93d63acd161a9833",
+    "scores": "fc75eb637142932d530ea7b52028578f0b3d880c56c9e6844750e9eedceda5fe"
+   },
+   "hospital": {
+    "fired": "52735760c476d5f447fc3045f42dfb99e0dc8e55fff597550f01f80909de4639",
+    "onset": "8eb047fb919e786c1eec6ae2393d1d9f21171f526017d01f445183b2ffa1fe81",
+    "scores": "cac9404379f6ad5b11450bc0f7acc2e689f97837efae9e6004c470892c96a037"
+   },
+   "windows": 58
+  },
+  "IV50jWjGC3k": {
+   "home": {
+    "fired": "d9aedb2f9f909992613285922857da05d2b0bbd4553482ad08a680bf43419b0a",
+    "onset": "2e22fd435060cd5d3cf5e3ef39f79e198b35bd2c4af31974db36601b3a2f4c91",
+    "scores": "3a70d6b4972e78f771bd795283f444d9b8f0000daf4d114e9f3d4c0d47c1c7fb"
+   },
+   "hospital": {
+    "fired": "1b726e770b345874c83936137329846cd8e3265296867d7a46998490861f3977",
+    "onset": "cbbc48750debb8535093b3deaf88ac7f4cff87425576a58de2bac754acdb4616",
+    "scores": "bbd9c8250d83e4d8f19364fb3e63e6a56cf9b92f4a58345ec9a2a9a214a3c192"
+   },
+   "windows": 8
+  },
+  "KzePEncUq1s": {
+   "home": {
+    "fired": "22f8818332356e478e05520d00765eebe0c5a2ba34e109a2f68bdb29e54797ad",
+    "onset": "13c6a7b85fcb0443c1d31dafe22561aac714fbaa99d3b9a56474d8dda0c9aee0",
+    "scores": "5ccd4a510ec0727997dfb5f333c231bc2536bbf1ccc0209fa98830ffc3c41a39"
+   },
+   "hospital": {
+    "fired": "d708941237e87a4f7b6b0811d0a0beb0ffe46f9bad81edcdbe66b0404cadb9e7",
+    "onset": "e202003c21453eea30f11c7965878b7d9230ba068543cd60e07cfc3b0080b08b",
+    "scores": "23a606e1fa0a724017b81e73d74f228025a4c02cc5b7584ccf53619a9c887760"
+   },
+   "windows": 10
+  },
+  "LbjCIBUA6v0": {
+   "home": {
+    "fired": "b59cbcd7de05e4aef2143df7f5596837629466ad71e7192cea20a530fafc8aa3",
+    "onset": "a4a8d89d77e0b512040f5f5d7806a66ac3f82aafa7f0aa210a844a102bc9fe53",
+    "scores": "20e057a486781a4b9ebf2e4de6c5d68b384d2ed7cee7af03a8cc34165f74d7cc"
+   },
+   "hospital": {
+    "fired": "17eecf68c4c543bb3e756f5df476a19b7d1f7c8b24737bba49f3e7efa924fd29",
+    "onset": "a86743032c1a129b81482374407e2bb6795659881262dca2a9ab306af92a3883",
+    "scores": "17ebfae2f1c80ca21702b3d02e998df55fae416ea210875f2c80ae708495d1ca"
+   },
+   "windows": 25
+  },
+  "Luyn_ging_pht_m_m_thanh_ca_ting_la_ht": {
+   "home": {
+    "fired": "bf30903e95445c03bb0b70bc9c1ce33adfddd11b410840ebed699a62f89448b7",
+    "onset": "31190090408f837aa1dc44bf75404af354a0e5d5c965f1d407a97dd627554da5",
+    "scores": "26496e3f3fe84281a0f101ad39d8fddf4dd1d5b15bc2f431c7700d304350927e"
+   },
+   "hospital": {
+    "fired": "bf30903e95445c03bb0b70bc9c1ce33adfddd11b410840ebed699a62f89448b7",
+    "onset": "31190090408f837aa1dc44bf75404af354a0e5d5c965f1d407a97dd627554da5",
+    "scores": "1ed93d054b7887943e1e32e80e6d6bea77681171e1bdecf97c98cce40b4f8f35"
+   },
+   "windows": 12
+  },
+  "My_cn_thn_cch_ni_chuyn_nu_cn_mun_gp_li_con_gi_Xem_Mt_Tch_m_30_trn_Galaxy_Paly": {
+   "home": {
+    "fired": "016e02448a4f992af05ced15a35fcb85a18aa9ae5c89914db2516b0dc2b214e5",
+    "onset": "1f623024d8a9b2b804975d2432ed15fca426f1eb83ffb5df44c2cce0f82d79db",
+    "scores": "0cfc4fe736f8d97713e6f9b15e39a40609fb8ccd7eed86417181c2409140cbd4"
+   },
+   "hospital": {
+    "fired": "c16534987b8afaaf7b6e37c4b97a9c0cd2f873ce81db6db0a1f661ca97e2db6a",
+    "onset": "af2849ba1ca9cc1fd45b442b9e5e9fa7c74b63b17196d19ded2f430881197543",
+    "scores": "217c389d6c137893bbf1d2101d5f2a7c0a4948399a3f9163f29ffcc78299fbba"
+   },
+   "windows": 37
+  },
+  "N_nhy_con_i_m_thy_n_nhy_con_i_Xem_Nh_Ma_X_trn_Galaxy_Play": {
+   "home": {
+    "fired": "9d4fd5ebc38bd61d3874b5e3896fa42de7911c1fb45e4e787006e1583d2be689",
+    "onset": "40270a389331c77381636c40cced2b66b08c8bc68d938106fd55d505be3d1257",
+    "scores": "8ecfac0d3f633039a35171e3bb57fba4289b26fb3f953dcac556cab5e185f8bb"
+   },
+   "hospital": {
+    "fired": "57142dd1df0568b23c7c0a2d1884f8265c425aa3898505c779eae0fa5b88ba69",
+    "onset": "1cf00e4f1f5574eb5586672a7d9171433354ce806d47b9f9abdabc3605130f25",
+    "scores": "3e3fb08838b2b07ceaebf3abf9f741fc3ff39c287dcbac993e7b8bc6d74781f5"
+   },
+   "windows": 54
+  },
+  "Ngi_ph_n_MT_CON_ha_in_i_nhy_lu_c_ci_anh_lnh_cu_ha_GII_CU_kp_thi_La_m_VTV": {
+   "home": {
+    "fired": "3990a3e6cfd11faff65a56293389f7aaed472f5a0f3fa974f3e5c9e45cbc5027",
+    "onset": "089a0c1f4e53d1c27fa2b3e9b6ca192dd8f678c1be8c7c83a24286c45b5c606f",
+    "scores": "b07e166d21fa1ea2e5be3d727c36bc1d019edb66ed5e48bb64cc99cec15107e6"
+   },
+   "hospital": {
+    "fired": "7418e0f4dffaa97a16069128d0cdb0dd35a6afa6dc9281c7ea842f7f0625c6ca",
+    "onset": "81ac63a999b904fbc28d29282fbc6355b23f51f98e88105213d6e72a18fcce74",
+    "scores": "48e5673d2e4489ec7e5dc1fee96f626ba91af2e09b62c27bbacfc0dd6e01d7df"
+   },
+   "windows": 719
+  },
+  "Nh_xy_ra_chuyn_khng_gii_quyt_phi_hi_AI_Xem_Nh_Ma_X_trn_Galaxy_Play": {
+   "home": {
+    "fired": "15ab9f9253b33c9f2db5343039a6c413b8ec2bfed6919e7c6afd62f8534445ce",
+    "onset": "a4fdb3170771592b973e25e0434435e3557e61a3d8f81a915a7c2a1248875135",
+    "scores": "a925dd437275a47d4f7fff83ca4c1e12399a9425046575dbe951b73ac4e624cf"
+   },
+   "hospital": {
+    "fired": "3a87ea14f2259f076180cf8fb36010947ad83aaef8c0926747f4a4dc524d9c52",
+    "onset": "001816b7f776927e02a3152b82f60bcb3e25b198ced78d871abd0b5020a06da8",
+    "scores": "3b32e1345ce3a2660a7aa9ba097158a7fc45f189fbc4aaf9f19fe4ed1a9822d4"
+   },
+   "windows": 82
+  },
+  "Ni_m_nh_khng_bao_gi_ngui_Xem_THT_CNG_trn_Galaxy_Play": {
+   "home": {
+    "fired": "6b3289c9a965d453cd0d0c9cea2c39ac9dacc48a004c06d7171e3654b478b2da",
+    "onset": "4b40f4aae7f49d717aca3b7495e07a17bfef2b41603d1dc63cb189ec01f02f1c",
+    "scores": "e1bb071b233a79ed246e83a2453384a71b24d26d2f424630f9927d836fee0e22"
+   },
+   "hospital": {
+    "fired": "9ef2211c3e7662a45c5ff516d51d73321dc111636cb968c173718ab9d4d99091",
+    "onset": "f67d1818a9fd379ad6377e9dacba2af419bb975d090188e473f7cf31583049c1",
+    "scores": "b70ffb622b7a91a87592b29c65148be29a9331861b029af228084e35b2621864"
+   },
+   "windows": 49
+  },
+  "Ny_th_thch_tui_h_my_ng_Xem_Lm_Giu_Vi_Ma_trn_Galaxy_Play": {
+   "home": {
+    "fired": "1c71b662642f10e01d6318ca885cf3c7609baf99f0d56625a96a50b21008f765",
+    "onset": "8e5fa346286db2c15a022defb06b5c6e25d1128881f52c8d172018312578a0e6",
+    "scores": "667afcafe826ae56cd990d30632fad4e5f75a657d9f76336a59bbc987750f6f5"
+   },
+   "hospital": {
+    "fired": "55fd57c4851e28513ebab7f944b999cdcdaf4917d4495e1640853491f2549f21",
+    "onset": "067737a46ae2f5e11de541c2e15aabc39948c8c1d382f1ec1aa1970cc978ba01",
+    "scores": "5d58249e204837fb2a32669d3f94afdfc14d1eb9144204f491ce813e5b1ccfd1"
+   },
+   "windows": 46
+  },
+  "Or0Zv57OvYI": {
+   "home": {
+    "fired": "631ffac7d7ea02203a8b65fe74e5206d37e23b33a83fcbbfff9e2cd991d33314",
+    "onset": "bf8df570c5947b5ceddfba23dd26453569bec4e835bf87e129e53ffc9bc294ea",
+    "scores": "e63895cea5a8079fe2d82d63d0c5c0829241cba900517f4b8ac361c323f51a0e"
+   },
+   "hospital": {
+    "fired": "0a51edb4bcfb135b0db9a35dce188edb950e3954a35679566e7686f98dbcbb60",
+    "onset": "1d42727a086d65588ad656676d851b77e321950679a7877657acf12b5e25790c",
+    "scores": "89576b06456eb9e29c22e6a7210d311cf58a66f4fa0b4b2f376b45a8592220d7"
+   },
+   "windows": 76
+  },
+  "Pun_n_ly_nhm_o_c_ca_t_Vn_Ty_ri_banhbaobuchannel_faptv": {
+   "home": {
+    "fired": "72d6107ff1d8a9b8e1969957f15a22a88f2f7a171ddc70734f60176c4e22596c",
+    "onset": "c5aa4fbce89b678346fc4c2646481a1bcce7989ecd6697cd1350d5daa3faf249",
+    "scores": "ce7f36d2f62a49330e96f314c530827d349e5dd7f8aec120340c3c9a760b2b1c"
+   },
+   "hospital": {
+    "fired": "193e3d3e2a5811cb3de410f375f2246c873b2ca497f2b7b4df9178a1db6a7420",
+    "onset": "a958cd5e80316beeff744ddd35eccd2dbe9423955eeec1cdce517fca0c995775",
+    "scores": "ff50a46869c9cc7e598984b0e296c964cf19a21f50c88bd63e66a1e8976c9b57"
+   },
+   "windows": 51
+  },
+  "Se_calma_con_mam": {
+   "home": {
+    "fired": "9c4ab7f2412d570a4addca49bbedfae69a494317127d2c4bbc35d09bc5875d5f",
+    "onset": "81e7d40ddeab7176db2e6d7f22a98d542027caacf0e0c68f193a79c1481387da",
+    "scores": "aebdec7f709a385a18e8624a84e136f4e58f86dc1c10f502b21c74daba76f209"
+   },
+   "hospital": {
+    "fired": "b10d420ae8723a5451733dff8f44c1df4db1420ab38d78be8c7a9a637bb751e4",
+    "onset": "ccefd46b06d64da4f591e5f1038f307f8aea285ca9b55b19834aa966ded9cf01",
+    "scores": "a15cb74f48d3c0d7b9bc8718a6dfaa0adcb2ce61d7d59caf77a743f4bbbcd196"
+   },
+   "windows": 44
+  },
+  "TTVuugdFvuo": {
+   "home": {
+    "fired": "5d4fcae7eed969e31a6308824a0227751684989dccbea992f24879e10a7dec2b",
+    "onset": "91fdb8c347ea14b58dd24e5ac8f8b205dbed1217cecb8c3729b66865fd2622b2",
+    "scores": "d41893b877d58eeb066af6749d303eba7648a9131d236a895b9b8e1fed580523"
+   },
+   "hospital": {
+    "fired": "7dd5954a1e7877f428c1c9a02f096c9aee602328b3356a753efc5a1fe61b4376",
+    "onset": "816b1fa9169dca27131d173c2955446ffd82dbd8b2371f92dccb57caf0db8abb",
+    "scores": "21b4487e86d52b692f8192f3f34a965fb2b8b8eae5adbae59e5bc524479ba89e"
+   },
+   "windows": 37
+  },
+  "Thng_con_nt_ru_UY_HIP_b_m_a_s_hoc_T_NH_ng_b_gi_La_m_VTV": {
+   "home": {
+    "fired": "d001030197733e50580d6a5f09bfefa77dce68dd62eccfa3853d87f6fb474182",
+    "onset": "14e1808317ee4fcaddde671b60621c56b64b7e73793fe742929cb93d90c2a47d",
+    "scores": "fd320ce9cefba155776f297a80cdc2756474d717670876d5948bf4349cf67cc0"
+   },
+   "hospital": {
+    "fired": "9663f8bf6a236d1fd9c022d19c677a2456706c52ba1623cead7693af5bfa9167",
+    "onset": "7de5f437a24860034eaeccb42fecb5b657cc6b11e33bc8d626672b7f707d9f69",
+    "scores": "aa393f04d0dcbdca171510f4da7aaaf23e9507388aa76457872e859c8fbd37f7"
+   },
+   "windows": 283
+  },
+  "Wills_newborn_cry_-_3_weeks_old": {
+   "home": {
+    "fired": "d4f368272d06072fbafe885d327b673a61e1aee2d285b9516a661ab1c08c8392",
+    "onset": "041d584b6046d258059b1f0a431f0fbf6feb61822a29162c9620d373d72cb1a2",
+    "scores": "4038ca3737aa2a58579168ee1f4f11a5e98afbb2380dc3956a3ecba95de03866"
+   },
+   "hospital": {
+    "fired": "ec9a4d7a005ccabfca24c8c4b345cfc30257ede7375e7d130c9d0ef335646f41",
+    "onset": "61e386d9718bdb167a841abe5277a4437178cbfdb8c26a83079614f5296f8226",
+    "scores": "29b8e36fb9306f54603fc1bb06f106a86c9a3f899e8858bb838452fc948eb288"
+   },
+   "windows": 49
+  },
+  "Xe_cu_ho_-_fire_truck_xecuuhoa": {
+   "home": {
+    "fired": "f8eddf0b6ca038b7f4582d3084cee5461255518a7246a8c350bedca2b1ec1d98",
+    "onset": "6b28d197b3640ff336a967a1082aaebcbeb52bb1d56834a91d8c76a27e545ad8",
+    "scores": "d8a3c8c0d551994818b5b52309d52ef10013af37d0a02452b4bbd8634a97bc52"
+   },
+   "hospital": {
+    "fired": "d444c8d27a86ac37a487f055ae4aed22995e8689a4a4371181172d5e77fac5e5",
+    "onset": "2361f691f45f79af2528d2c7deee1a5df11d3482098c57b503832ba442cddb70",
+    "scores": "de21edc018910899ce00a1274a961a881018c81131b8d877322616e70d12b6b5"
+   },
+   "windows": 36
+  },
+  "Xe_cu_ho_i_cha_chy": {
+   "home": {
+    "fired": "b3c88d5c478f6fcbea0c439eb3dd49e24568a88a7f21115454a2da0af38aa9b6",
+    "onset": "d86a665e460d8579e6efff0602563351c46ccd820732c195c75db4820e1f6f21",
+    "scores": "63f1106c435fd1c601d41eb9636479790839ba5b71e97935d4f9d90807249594"
+   },
+   "hospital": {
+    "fired": "8f18ab16ed2259c5db2420acde9c1f37407bd533377dca8e5ad4832771f56013",
+    "onset": "48fc2ea12d47df40af2a6a8a3b8338ef2f4697b4b9dea6e34fed0032d3f2e4b7",
+    "scores": "798a899c3de21c816ab2a88139991fd773244f66893bdaba96932637bbc62b88"
+   },
+   "windows": 11
+  },
+  "YouTube_Video": {
+   "home": {
+    "fired": "026d250b00be179682f97c29f8cc38fdab0e7dce81ce42b2457ca2c634c3ce47",
+    "onset": "8142fff9be44bad1a7fdd088e6744cddfe9c4aa486fc84cfb21584d63d640608",
+    "scores": "dd4df6891f4790e6d4f7684fcbc5b40fd2bfbc894a850621f88276527ffaa3c0"
+   },
+   "hospital": {
+    "fired": "5ab9a5d63648563fa0376a94ddbdaefd91605c2786fd4215a5d758522a2efd8e",
+    "onset": "526d12c9d064f07e61ac02da54de994820da52ebd1b7710dc85d99c6eb927984",
+    "scores": "b56d15e5b5f16cf2ce61d249a2863fe2225f37b1e38c2ebb2558cbe52399a634"
+   },
+   "windows": 46
+  },
+  "basti_1month_and_a_half_colic_crying": {
+   "home": {
+    "fired": "4e11ccdb73859e12d35ccb76a1ec011f56442a564d9817bad1a36c46bbf7700c",
+    "onset": "dcbaca196c0eeb785ed76dc6e334ea640d6260995d77b7c5e745f3aa1db2a1dc",
+    "scores": "4bae7c859c077e355e949046de559f4754eaec8a469e55e23f7459ff625d6929"
+   },
+   "hospital": {
+    "fired": "24f65d13dcbf44bc33617563033022313b4d723b762dfd1a763697a925458c58",
+    "onset": "6d905e618fece2ae7c8112ae4a22e9387c6dd4da798322b6e1d1e32c180f7cae",
+    "scores": "2d0e34a530f9f9c1554f82e3768118e1f8c542b5bf4340820aa4baf8a95f7af8"
+   },
+   "windows": 74
+  },
+  "chay_di_cac_chau_oi_no_roi8230_8211_ba_tan_vlog_ban_goc-www_tiengdong_com": {
+   "home": {
+    "fired": "ace2f3de9cc477b48c2dd429cee12ecc29b46e4475046a1a0ae626a0e4d20563",
+    "onset": "1a5f9d601ce4558498a01a9eaa4fa869f29d9f04f7c26612b4bd046ff7564f12",
+    "scores": "1663ecbbe22839a2b905e5825853ab7ca61dd3305c2a193bc625c9ea3cac15ff"
+   },
+   "hospital": {
+    "fired": "df3f7b1af5840bb4acd11b8202980b754759d562ac041b5a5af85887fad585e5",
+    "onset": "64b974e187920856f33d5ab654fe57cb07aa168582222ff724b41554dd26427f",
+    "scores": "0b9f1dc77a6382210a7b046ff15ed0f2072cf4dace6ef2f9802c55249269976d"
+   },
+   "windows": 25
+  },
+  "hieu_ung_am_thanh_tieng_het-www_tiengdong_com": {
+   "home": {
+    "fired": "d91828078b1b7e445fd6ce26e64572405d2f8d34db73d9ca1f42d956be3320bf",
+    "onset": "13c6a7b85fcb0443c1d31dafe22561aac714fbaa99d3b9a56474d8dda0c9aee0",
+    "scores": "d18a26cbb5e8168fc49a21d13069c9d9824f10feb9798043c830cbc048dc74a5"
+   },
+   "hospital": {
+    "fired": "619784565493f813005766661bbade3af7e61d99a0c0b218b17739e8fb67082d",
+    "onset": "13c6a7b85fcb0443c1d31dafe22561aac714fbaa99d3b9a56474d8dda0c9aee0",
+    "scores": "55d22dd6c6028ea5bccbf41e824a6c48a235a5db9ec20ade3a2ecd3f96faed50"
+   },
+   "windows": 10
+  },
+  "i_m_lm_c_ngy_gp_ma_thm_i_Xem_Qu_Cu_trn_Galaxy_Play": {
+   "home": {
+    "fired": "f201d6a28a8903efd6424095ceff4e063d5ff5d2eb240b6847c5f4d351b46fa2",
+    "onset": "ebcd7303d08b01be3b13570328a9dd588a3b57b8e0466d8125ad53dbf39cd980",
+    "scores": "65bef4c1d0913b708d6d728ebd679c2265aa871f790c9b8ecb6e9dac690b408f"
+   },
+   "hospital": {
+    "fired": "430f17bd7330525e52b7847cb3b5713abb57286f0156c59a36a6292834a7b3d5",
+    "onset": "0ebb1b3f57b6213d62af6c89e765fbc3b24af1cc873f7ea9597451295f8cc8f2",
+    "scores": "ba31e93a8699114c7579de7c2697ec9e25cf17914af410a86125a9f76ac1bb59"
+   },
+   "windows": 44
+  },
+  "lwlkGfTS5Q8": {
+   "home": {
+    "fired": "041c635d04dd91924092eef87f467a3ffd04691f3a58fe243dde74852380ada9",
+    "onset": "7a78a0cf28bf643f1a291d483a06688f143f57a851fad8386a5e62da76263ff6",
+    "scores": "512f219d37d38a23ee21af296bf0d655efbf0ed38ebbc7556b7a18fb29dc41e3"
+   },
+   "hospital": {
+    "fired": "c1dd29ef4c7a8c197a27fa597a4aa11cf3e873cc14eec62f726933f3b8ae191f",
+    "onset": "dbb14430403d9a834bde877c87d224a5d2483cebffa9f30165d4380938e7c09e",
+    "scores": "9c53127f502bb7c1f17d479cc5ff0df38028150cecbc645cef9a6690fabfeb66"
+   },
+   "windows": 151
+  },
+  "m-K6Qpc6xgM": {
+   "home": {
+    "fired": "e2270624fa44ab1fcd3996fa89c536772a6390d7fcd41e0f3ea6b6098bde9c85",
+    "onset": "69b823db808bf21ad273d293834d0e2d7142c8c7c1c7d0a18ee930e22429ccee",
+    "scores": "984ea55237257cbcd23cfe58b5233a951933fd68d5055ced62383b05e522b5c4"
+   },
+   "hospital": {
+    "fired": "0c45754df6c47fe11af80a7093eea79fdb31dc861fe4e73e3e0b465af3c2cc3b",
+    "onset": "e5d5ec4f20c24cda9cfde44078f782ea531872cc108bd63b47e216404095af5e",
+    "scores": "30f90a17676deb5e04a91d9bc4469e7be412e572f443b2ec08849bded94ed3a2"
+   },
+   "windows": 20
+  },
+  "oPzAaB7LoqU": {
+   "home": {
+    "fired": "e7056bed072763a452765b7e69a56e00083c8f4a97478e207071d04c2d746fc7",
+    "onset": "d7f90a2e0299a055d5589d3d0495f5e35eb9ece1b9d44d57065994c31bd2a132",
+    "scores": "fc76ec15af4419dbc43bf9a8bfc9bbd36207dcb1e931f7464141e317850358c1"
+   },
+   "hospital": {
+    "fired": "e60897cd4dfc25055a8654760da2aaffe4487764af0097ff9df63b88c3341b37",
+    "onset": "b91a1a7203cfe2f644d29d673910c300d38b2490c16baef4f0d56f36501543db",
+    "scores": "aee3c44f307f6ed093fc3042a9c2759a5ca306f57667e132b68c6852f8dc33e7"
+   },
+   "windows": 103
+  },
+  "tieng_xe_cuu_hoa_chay_tren_duong-www_tiengdong_com": {
+   "home": {
+    "fired": "b083151c2ffe866938db693562cbfec348cb978edc3d6e119e3f898bad2395e2",
+    "onset": "8cae346d6bd97fe72925fef0849ae2efb8999d39c34ed0c9b2282def0b3449f6",
+    "scores": "c0e4148396f120c18463586444f1cdd56c884550282703b467d03d23727f7649"
+   },
+   "hospital": {
+    "fired": "b05a59172858cbb62e35d28cf7cf19d466bb4f5ad2814af3fc63222beb021aa9",
+    "onset": "57f6475582bcaf412876ab6b18a105827c7013545f778d480b6d3db447a6b068",
+    "scores": "9f64e09a72b5db8217ad696f5bf50d20e78378b7b069004a300ea3b8cd5a8932"
+   },
+   "windows": 13
+  },
+  "y_l_hng_cao_cp_y_nhng_nay_ch_cho_free_Xem_Gi_Ngn_trn_Galaxy_Play": {
+   "home": {
+    "fired": "9ed713de0d7fd752588ec6e673e45d17858c47f270d95085ebd67733e56a4e05",
+    "onset": "55b7d0e7f65035dc4f7fbe921c8d73c9c2d77be13ba3d256070cee250f3f9289",
+    "scores": "19249dfddbc50d7724ee0461e8556ff047b4324d65bc78734e3f8751c22d2282"
+   },
+   "hospital": {
+    "fired": "9d50f931559286987a466267cabaf2183052dd2be1d3adfbdbec7b7a42d6d670",
+    "onset": "eeb68daa4b1138f4b98a4a102658dd9c650467d9287bca66b82e334f4465f228",
+    "scores": "bfc9da2694e01aa703c076028b859298516388f3e943aa57dbe9fc36e6e267fc"
+   },
+   "windows": 105
+  },
+  "yt_-q5c3DzVRG8__02m32s-02m37s": {
+   "home": {
+    "fired": "ffd4927e8c35afd614a39aec5654a8cef3cfb47b737bcd55342bfda0b9d81e53",
+    "onset": "6b1e73a0094b7b812d3b9e22cffb4f8239319847522c4fa103753b6950020f93",
+    "scores": "ad132fbe00e7b26f80e3a0719231ea4e4a6f5e2c83f661c5c064ae476df0ad0c"
+   },
+   "hospital": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "b5620f0a503159e289788b7e999d38f61eb655b9beb83dd7e2965a881bce2a59"
+   },
+   "windows": 4
+  },
+  "yt_-q5c3DzVRG8__10m07s-10m13s": {
+   "home": {
+    "fired": "08e00266fff0aacc64974f22a53622a7dc458ac1b5fd446ae7c99a4a99a564e6",
+    "onset": "15f2f1a4339f5f2a313b95015cad8124d054a171ac2f31cf529dda7cfb6a38b4",
+    "scores": "733ab29eb55cb592b14476f275840204e6aa47a121d35e8ec33ff3864e609806"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "205ad8935593c6aa00b75b0c5afb927873553ad1c727c354f3b896908b425f1c"
+   },
+   "windows": 5
+  },
+  "yt_-q5c3DzVRG8__17m39s-17m45s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "f33b478ad641a36e637a3b62673023614eedbb145f7612edbf237f99a5c77032"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "141bd6da5f54b1ad73499da253e04661f42da49c1c63347c7750add805da2656"
+   },
+   "windows": 5
+  },
+  "yt_-q5c3DzVRG8__27m14s-27m20s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "d96b0336b92bcc6123046b4ac31f18a99a918ef3b3cb5e4e19d5e611c96a813d"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "58365bf574a4f4c341e109f5fd7d9408a5b067f107657703a3bd1491f8c90d09"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__02m51s-02m58s": {
+   "home": {
+    "fired": "0d37f34e50e965b2d21d045115e5e833aebe186ab8dc07aafc63b5f48605eac6",
+    "onset": "10487d86ce3584e156874ed9b2650e8d772a8d1fdbb1c9111bf7e2fbcab18ccb",
+    "scores": "c301112ef7e05ea15df6302a114d41c8794c5dc4a96604592b51f766a1789e65"
+   },
+   "hospital": {
+    "fired": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+    "onset": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+    "scores": "246c99cce42c1c9c3ce7171709701bc4f4d7c8f1e4b82e1a6ca581b3f693be89"
+   },
+   "windows": 6
+  },
+  "yt_0dOMXaUwTcQ__03m10s-03m20s": {
+   "home": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "f721287bfb2f9715b032d74c22674741784b3aba43a4f0135b99ab6de779cc95"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "a284c9047952b84ded541b4a2a261199afecd836ec8d4f92aac5c90676159bd7"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__03m25s-03m33s": {
+   "home": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "1ff5d4c90c6515da800d06e9850ac11e5d3d1d36ab706e10ef6d8d047d64c8bb"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "571c0856682fd31538fd8b8079e1b51a0878a623f8ea7122e89c212cfa055586"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__04m05s-04m18s": {
+   "home": {
+    "fired": "d198784fe3e673205ed0df75a4afdc8d1c046e88d8f50a610c717d8377a4540e",
+    "onset": "07a447078a3c4e6c4b713b31623ca8789562ded7e11fcc2b8e4d7df5cc6c577a",
+    "scores": "0566eeab708cbcc54bb7291a1610490ebb5396b819fcf3d0f9b759539d1079c4"
+   },
+   "hospital": {
+    "fired": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4",
+    "onset": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+    "scores": "ca6caf9df273f1793a9a0915fed55c814bf718b57a0fccb53b84ad3873e2b9a8"
+   },
+   "windows": 12
+  },
+  "yt_0dOMXaUwTcQ__05m05s-05m15s": {
+   "home": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "c921954cc23bd1d6c0c22745e72cf99c4959ae3fd9ba68c11f3003e0b68be115"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "a2dd3bd05fba86e9b04d424fec10afcbf522c6668d2a3a04e29f36a358fbc7f5"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__05m15s-05m25s": {
+   "home": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "cc9c54949d128785f9c3cc3ce0788c3a320660b2d870e7e88fbc5819ae8b1b9a"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "e96f538906a8a94aea773add6ef75ea74aeff6484fd302632d607e5e734446a8"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__05m50s-06m05s": {
+   "home": {
+    "fired": "b5fdab78d8947eacc864bfeecb4d2100780e5afe1cd8efafb124887913ac49fa",
+    "onset": "e7ecebbc590bc88b3761fa6cd03d749f87463dabb67021a5c6768c25ec68b3f2",
+    "scores": "4b069d3fabb03dd8e2b6c42620b4b3a2b453167b20dd115045f98fa3bf808353"
+   },
+   "hospital": {
+    "fired": "b5fdab78d8947eacc864bfeecb4d2100780e5afe1cd8efafb124887913ac49fa",
+    "onset": "e7ecebbc590bc88b3761fa6cd03d749f87463dabb67021a5c6768c25ec68b3f2",
+    "scores": "f3e8a0572cf19cbdee73d802ef825e35caba534755cc48daa140c035689a4b7d"
+   },
+   "windows": 14
+  },
+  "yt_0dOMXaUwTcQ__06m30s-06m43s": {
+   "home": {
+    "fired": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4",
+    "onset": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+    "scores": "2ab484928e7b5c10f39bc3b0df84d5e922169fdeee9dd3e5b72dd25949ad60c7"
+   },
+   "hospital": {
+    "fired": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4",
+    "onset": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+    "scores": "e60b42c1b10b99c98ae5b27b817afffd9384ab51b646e3a383ce6d8f7fa44dbd"
+   },
+   "windows": 12
+  },
+  "yt_0dOMXaUwTcQ__06m44s-06m50s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "8fa2d9af9266bdb6db6e24cf55689e26643ad816334c8adf987dbcaa8e4d3980"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "965d60889daaa5d1024b39464aafa9c4c476b8289576e2e0e90d61ccfb561bd3"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__08m10s-08m20s": {
+   "home": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "c67a27b1895df2350a4e86a459b87158b67c9065f89944b36ca030a2702333ed"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "34ce67547f53a6d38c8300ef811f69172785be402763c45bffc4143e21a73a17"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__08m41s-08m47s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "d9d6e3a98ed98c0b2cf09da0dd2f409c78c53d8a53cbdca6d2eada9111eb4e6c"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "f512a89eee9c4a56abcbde2b6fb034975b602472d6ed6f18f7e7662ee8d938c0"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__11m04s-11m10s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "ea797b6bdafe7f812910c1fcc20b0d42e760a7fcfba498aa719a61b44b126464"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "3aa3ee6b4f09ee53d53901fe05f922511bf5018e0eedbf96d3b0395b7624a493"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__11m12s-11m20s": {
+   "home": {
+    "fired": "af6d84adff1c64a616d3da27cba948d3418b9dd6cd2732ede76d9e5ea95a7ef8",
+    "onset": "7038169d3d9d2db474c01f04fe51cbd9f5f3ff97d8a6e5baefaf18400c57dcad",
+    "scores": "f046b6bb6aa782c99cd725725c19a1a8c596fa86f54be034244401eca5d26bd3"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "2258124569bae3a4d6b067796936e60e9fc11a2472beb2d6b8d8d1db73829d3c"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__11m21s-11m30s": {
+   "home": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "1bf67e1e563b6c6fb03fda89923a5577620e74e3487e2a296e962403b4c107b4"
+   },
+   "hospital": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "16ab96238f5e8076116b41a88ffefbdd15f3d8fa13a47cab4f3ecdb97c4f7340"
+   },
+   "windows": 8
+  },
+  "yt_0dOMXaUwTcQ__11m37s-11m46s": {
+   "home": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "6cb9462fd1fb103ad8621281d0ba4464a31505c115fd7c831f8ea51d635306dd"
+   },
+   "hospital": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "9a5b00e9d22b633159f13bed920c9d37594b7b1397ad5fa3db2f0a5ec966db8d"
+   },
+   "windows": 8
+  },
+  "yt_0dOMXaUwTcQ__12m50s-12m55s": {
+   "home": {
+    "fired": "bd5ecece8b8cbc564a91294968c3be209b15730cf7594d2b79bee0d44391be7e",
+    "onset": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "scores": "c90a26b190cf590de959765a6ad55c9e991007d902c760fd557bb959c80c7711"
+   },
+   "hospital": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "15a3579c103336d1191f296f11d8bc9d6d100016df1964aaafda7a4b34e259da"
+   },
+   "windows": 4
+  },
+  "yt_0dOMXaUwTcQ__13m42s-13m50s": {
+   "home": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "8edc536ec7a1b2601cb2ea152596397563c1a67b2956f531e83dd00304aa3c44"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "86d4528efcde87e1d1041114db1afcf4ec68355c4254ecc63926b3d01b78cc19"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__14m38s-14m47s": {
+   "home": {
+    "fired": "5dc2a2ea1e4e89d746c303f4149853aaa366b6bd6d139d6fc2034fc22803673f",
+    "onset": "30e06038fb18a7cfda688d7bfe8de1ca8fee6002c5b4a498e6993a3592e88893",
+    "scores": "eeb811cb3c6cbd4b83afc6471b5d7a70ca2f811e9ec06ac89c6f14b66f8744d7"
+   },
+   "hospital": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "fa7a848e72cb40f51bd9f0947cbaade584026e4addd0184f6025ce68b20ef47f"
+   },
+   "windows": 8
+  },
+  "yt_0dOMXaUwTcQ__15m32s-15m58s": {
+   "home": {
+    "fired": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+    "onset": "61126de1b795b976f3ac878f48e88fa77a87d7308ba57c7642b9e1068403a496",
+    "scores": "3f9d4db9c33bee8a9ac32106bbc958963827c015615be0ed0bd90d3f511a85fa"
+   },
+   "hospital": {
+    "fired": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+    "onset": "61126de1b795b976f3ac878f48e88fa77a87d7308ba57c7642b9e1068403a496",
+    "scores": "6e8ee01c4acc94d1e432b22b47e3eca897848882280c8ea35c3d019ad0f4bc7c"
+   },
+   "windows": 25
+  },
+  "yt_0dOMXaUwTcQ__16m19s-16m28s": {
+   "home": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "a8ca11e5e3889331cae211933fc4c9835ec22ae8e7eb11f414417eb2bf4057b8"
+   },
+   "hospital": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "9eda7f5f1f19d2006baf68e990d838b25f7abb5ca1e0ba6d526bb7d84be83233"
+   },
+   "windows": 8
+  },
+  "yt_0dOMXaUwTcQ__17m17s-17m25s": {
+   "home": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "7882ccbdbcec7fb36fd1e06a51d890695cc1731fc37a8a67e6c6beb5d7e623ad"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "d712fb50344b9ab23b4ab0738843c42e662e33bbe431c436263b5652749ccd26"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__18m53s-18m59s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "1ffac5df63f80c92667b0b7453378c8c670525f893e932d531c43044dd1eaaaf"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "06f24e87a386588ae3a5e9078e13ffda64a0c7bc647c9a2c551ea7b5507eca7c"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__19m16s-19m22s": {
+   "home": {
+    "fired": "e42b7a9b363feb9b87c20d8851867de7bc0a17995b19523f39874eaa753ccead",
+    "onset": "15f2f1a4339f5f2a313b95015cad8124d054a171ac2f31cf529dda7cfb6a38b4",
+    "scores": "721fb3987ba7e1ce93287325f8f9433b887191f2b08014f04038fa4b32716b75"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "a6fb38d960cd81c37ec0d2639e70c23b38263a5ecd90e9de63f708e58d98e0a4"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__19m39s-19m49s": {
+   "home": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "06d6661a82b389428514fd0e9b8f2d306a3c8a423ef2ca5af31743383e9f5b82"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "2e5d33a9b7813e08ca5515156568779b797c0caa7ed9d282af51ca205bac543d"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__19m50s-19m58s": {
+   "home": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "e7e793363ae677e25cf75b3edeef0a226647daf551d51105f26e5d4684c27f0b"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "4d8beb5d2fa027bb6ba3f843684b759d53d2bfe5dad66387e76c84bc4c036c8f"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__20m10s-20m15s": {
+   "home": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "17bdc028fd9662ad5fa1395ee62ee04855b649f57ed71b4acacd83414bb9c4ed"
+   },
+   "hospital": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "9c0aca4581a48f14536fe893494c3ff76e9ee9552ed4e4511299a13117960c32"
+   },
+   "windows": 4
+  },
+  "yt_0dOMXaUwTcQ__20m54s-21m05s": {
+   "home": {
+    "fired": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+    "onset": "01d448afd928065458cf670b60f5a594d735af0172c8d67f22a81680132681ca",
+    "scores": "ccca3ecdb4e0f51bb26f8905818fb5ce5e29b58004611a91a69b45b6e5c06b81"
+   },
+   "hospital": {
+    "fired": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+    "onset": "01d448afd928065458cf670b60f5a594d735af0172c8d67f22a81680132681ca",
+    "scores": "fec9352eb7ac7f0f4f8b2e6fb017a48946fb787bfa0ff607f2f584f473c91eb4"
+   },
+   "windows": 10
+  },
+  "yt_0dOMXaUwTcQ__22m25s-22m35s": {
+   "home": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "336b13035150ef10581424a1c317e1d68c262fb250421f98a1aa1807b3251186"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "32b6b457c90d75195e6f46b6d1475399f295f75b6d1d7d7b7f6308610a578c5e"
+   },
+   "windows": 9
+  },
+  "yt_0dOMXaUwTcQ__25m03s-25m07s": {
+   "home": {
+    "fired": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "onset": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    "scores": "263b7477bd819eee7ece7fa5f44ac6410c7336f60984a9b2dfb1968d46a35f42"
+   },
+   "hospital": {
+    "fired": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "onset": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    "scores": "ef1d8c3cc6c10beac34186e4d0f1d81b9a36f661569eb443acbbd6eb874f9944"
+   },
+   "windows": 3
+  },
+  "yt_0dOMXaUwTcQ__26m33s-26m39s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "1bfb0a830930001752813ee6a445f7c654973c2c2aa2ad1d802230a03bb60934"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "4cd515a12724b70bc775ed507a1b4f4eaeac611e17b2726543c1d3cd332af8e9"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__26m43s-26m51s": {
+   "home": {
+    "fired": "fb012c77f1f7ddb85eb6ec737735a3cf9d01fcf91af3bf0a765eb3e084ae95fe",
+    "onset": "926bd18700e14d0a029dbd3fdd2c5b8d94b62a757027152869a1170225cbbaa5",
+    "scores": "0f609cb6a8218346ec687f2af3a8ff84566f6ec072a8d1e74b4087dd116b25b4"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "d73af158ae40f67e6205e44aac4a7c7ceac33428eec11941b6c15999c90c2c54"
+   },
+   "windows": 7
+  },
+  "yt_0dOMXaUwTcQ__26m58s-27m04s": {
+   "home": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "e1e09d2d1d2184f97030c249f7256d1f9a3fbe56346930dfc6278233124d8295"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "e5c64ae1d35a17cd3f003e80b270597c208d8026c3eb2275ac2eeed81a5c554c"
+   },
+   "windows": 5
+  },
+  "yt_0dOMXaUwTcQ__27m51s-27m55s": {
+   "home": {
+    "fired": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "onset": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    "scores": "86531ea903e366b65b34a0bd26840413161f816a93b18fff37add56bef449362"
+   },
+   "hospital": {
+    "fired": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "onset": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    "scores": "76965ea29117afe537d29494a47550a5d1749af7cd3f9252496c7a3a667470f7"
+   },
+   "windows": 3
+  },
+  "yt_JPWIU4trJMA__00m23s-00m30s": {
+   "home": {
+    "fired": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+    "onset": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+    "scores": "5da57eecc8ebe937d6c41f57d594ae2e104651e9264b4d35c191eb7b418f7698"
+   },
+   "hospital": {
+    "fired": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1",
+    "onset": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+    "scores": "3302c4b0c1dbcd3093adce591b974cdf24c5dc04921cddf0efa0414a801d24a5"
+   },
+   "windows": 6
+  },
+  "yt_JPWIU4trJMA__01m08s-01m15s": {
+   "home": {
+    "fired": "7170502eede17e81555f6519535ec2e674b38ffbe10894175ec9e3882280e9e8",
+    "onset": "10487d86ce3584e156874ed9b2650e8d772a8d1fdbb1c9111bf7e2fbcab18ccb",
+    "scores": "1758c3c2af517823a11ea48f396a210f93c62c72ab312026c7b1357132f2db49"
+   },
+   "hospital": {
+    "fired": "052232173d1544ef3a2ecdfd63d754d30df64263a374fd30f283d0fba2751482",
+    "onset": "10487d86ce3584e156874ed9b2650e8d772a8d1fdbb1c9111bf7e2fbcab18ccb",
+    "scores": "841e9f8e093d38b62fa92c676219b02cf810da60231e266862442bf7f7e044d4"
+   },
+   "windows": 6
+  },
+  "yt_JPWIU4trJMA__01m20s-01m26s": {
+   "home": {
+    "fired": "6addeeb80d6185b54006255adbb1713874ec2aab940f027b5c12ab16871c7a17",
+    "onset": "15f2f1a4339f5f2a313b95015cad8124d054a171ac2f31cf529dda7cfb6a38b4",
+    "scores": "21914f38dc79dd21a1cfa7eca27547606ca0ff609def0035e852e4b2cdcc19f8"
+   },
+   "hospital": {
+    "fired": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+    "onset": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+    "scores": "b0f93c7223865d8def0da4725dd64ff1aac6a52a5b7ba5675ba96f1b55e1be9f"
+   },
+   "windows": 5
+  },
+  "yt_JPWIU4trJMA__06m24s-06m34s": {
+   "home": {
+    "fired": "090c8650338f63727cac956e6efc67f8ac1f75dbeb49d490cd96158d9509190f",
+    "onset": "cdb032de4c6cb506da0606e0934e69ad1ae64773ffaa76f9d6e28192067c43cf",
+    "scores": "7d57f17f6413d5b7a212e88d57280e54e3364274477200c5c4eb98088d4a6b0f"
+   },
+   "hospital": {
+    "fired": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+    "onset": "3e7077fd2f66d689e0cee6a7cf5b37bf2dca7c979af356d0a31cbc5c85605c7d",
+    "scores": "bca78c15c6535d12c8777d0f2598e35692cc392e1ff929112324b934945bbcd6"
+   },
+   "windows": 9
+  },
+  "yt_mEohcczEg4U__15m34s-15m43s": {
+   "home": {
+    "fired": "f8d6bc806828b0690eed66c4f18cf974697837e58753b4dccbd92cc945c780d9",
+    "onset": "cbbc48750debb8535093b3deaf88ac7f4cff87425576a58de2bac754acdb4616",
+    "scores": "e509b9af85c09adf053929342e58923e4a7b1bd29536ab9522db33c54b597909"
+   },
+   "hospital": {
+    "fired": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+    "onset": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "scores": "653df01b2f32fb84566e035b863717cbbacecaa852441845f3a71a70a923fbe5"
+   },
+   "windows": 8
+  },
+  "yt_mEohcczEg4U__16m19s-16m30s": {
+   "home": {
+    "fired": "4e299b03aa9593668383f3429d221fc819ec53d9cdd27995fc0b951119c1586f",
+    "onset": "a71d0d88dd8ac64b4b36cbadb41a32021a933ab650d211836a73500a8f99fa7a",
+    "scores": "4fa848260f0a44a4739993b1e0aeb20f7abec3651e66dbf672214e9b897555d1"
+   },
+   "hospital": {
+    "fired": "e1a99989ccbf8e0e44af5e2179bbc144738cd17bee9cf3103de75c21d254d3a0",
+    "onset": "36dd3485b6affcd5d59600c58aca5c1cdc2c01bb0a2956bfaa690d157bc9b2be",
+    "scores": "1e7acd9c0aa37522820bb1f76538c815951e3e5bed1d084d00dab27470340be4"
+   },
+   "windows": 10
+  },
+  "yt_mEohcczEg4U__23m46s-23m58s": {
+   "home": {
+    "fired": "b8165eb347ed42e2f10bce35b54da52fba67348bf9d5c9212436c07eb1b8ce54",
+    "onset": "d86a665e460d8579e6efff0602563351c46ccd820732c195c75db4820e1f6f21",
+    "scores": "201fd684ee44e547fb81eb824bc72d00164eb5d70270612b0c292a1fbc794e6c"
+   },
+   "hospital": {
+    "fired": "d1ac1ec16de0d594aefda8a5416cca0ef273fce4429b0de992c368eb800dd581",
+    "onset": "d86a665e460d8579e6efff0602563351c46ccd820732c195c75db4820e1f6f21",
+    "scores": "de973f466418a54db68739d5e9032a99ded8ae534a71f8f33ab3c56433c3999f"
+   },
+   "windows": 11
+  },
+  "yt_oqkzXS_iHBw__00m52s-00m57s": {
+   "home": {
+    "fired": "49293309d25cafc914c11063c2d1cd286a4500d519b11b4fc98500efb85f6d9c",
+    "onset": "bf5e8ffa51a9e748985800c1d3d7f1a2a6ae7435136593ca8d9637e3f87c699c",
+    "scores": "62b60920582f826c25f310cbbe13f1fc26a199f364673b88461b59e3a7171cec"
+   },
+   "hospital": {
+    "fired": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+    "onset": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "scores": "584a7a1f63141f79a88d56c709ad6e1cd5d8929d0d9e7c87f7de19ebb29c9d01"
+   },
+   "windows": 4
+  },
+  "yt_zgyFRoKRs5M__00m03s-00m12s": {
+   "home": {
+    "fired": "957329cb69dd4616da9b2483fc83afea169c0b95939a930e68e913b98de4b392",
+    "onset": "cd2662154e6d76b2b2b92e70c0cac3ccf534f9b74eb5b89819ec509083d00a50",
+    "scores": "bf2e0cfb0bbe77fe4a4b671d44d776191d700ff4e90c3b5bc493980ffaaef942"
+   },
+   "hospital": {
+    "fired": "957329cb69dd4616da9b2483fc83afea169c0b95939a930e68e913b98de4b392",
+    "onset": "cd2662154e6d76b2b2b92e70c0cac3ccf534f9b74eb5b89819ec509083d00a50",
+    "scores": "6ff8f67653e8665668348bbaa5dcda1fbf896f253e05546c6d404e66dd45df0e"
+   },
+   "windows": 8
+  },
+  "yt_zgyFRoKRs5M__04m04s-04m11s": {
+   "home": {
+    "fired": "84c9aa60e406f9b932f9b52b930ebd3faa8ecc4c869f39531e60dd481eeffbe0",
+    "onset": "186128bf8a4d60eb4b51102ae2a2cb6a0b80011977582480395a454454bec7e1",
+    "scores": "bb035048c56203fd8544720fcf896c5cf509676d0cefce95d357773078581a66"
+   },
+   "hospital": {
+    "fired": "84c9aa60e406f9b932f9b52b930ebd3faa8ecc4c869f39531e60dd481eeffbe0",
+    "onset": "186128bf8a4d60eb4b51102ae2a2cb6a0b80011977582480395a454454bec7e1",
+    "scores": "8c4c75a27f2d82c278ab76174cbeae95f348dd6f7a8597592ff09f8021ab7c93"
+   },
+   "windows": 6
+  },
+  "yt_zgyFRoKRs5M__04m43s-04m51s": {
+   "home": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "5b04045263411dd15894e2e7bd395458c94c10f6007528c564514b6bea9e1356"
+   },
+   "hospital": {
+    "fired": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+    "onset": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+    "scores": "9d2ba14d7ee6da93b2f89a29c4e0cd6491a8d1384707675f97163549c9dfbd3e"
+   },
+   "windows": 7
+  },
+  "yt_zgyFRoKRs5M__06m56s-07m00s": {
+   "home": {
+    "fired": "87d82d155685fda42f606911efa50ac195bef4be188fcd1ecdb773d60e88ae5f",
+    "onset": "faee935763044f124d7526755a5058a33f9402a595994d59eddd4be8546ff201",
+    "scores": "4d498419fec5fef7ef58411d1cd0dc78391277ea1020e1fed32fd834507518ad"
+   },
+   "hospital": {
+    "fired": "87d82d155685fda42f606911efa50ac195bef4be188fcd1ecdb773d60e88ae5f",
+    "onset": "faee935763044f124d7526755a5058a33f9402a595994d59eddd4be8546ff201",
+    "scores": "fd430745f3cabcfb661934bf5eba346e900ae312237ab57209fe07b4864f4148"
+   },
+   "windows": 3
+  },
+  "yt_zgyFRoKRs5M__08m44s-08m57s": {
+   "home": {
+    "fired": "2fcfd8891f18bb6adfd48e93bf8e4b9e885871954dd69b62d67f33e137ec7c37",
+    "onset": "4b1c0213cf21e64487840347cafaed38aa7aeb38d420c78b2f527011c4e224ce",
+    "scores": "7d92cea495d73ca0e7e3a9a993f07e997cc530be21d0b8a1716bc2201564d4ea"
+   },
+   "hospital": {
+    "fired": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4",
+    "onset": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+    "scores": "9e21f59d4f1834dda03fa898889144eb75de3bebcb0ba2b79187fb3d6bf93958"
+   },
+   "windows": 12
+  },
+  "zbuhajPB4zY": {
+   "home": {
+    "fired": "74be8d5fe82f5a5eddf571ae3370f4ed3d45725f12f5a3ccdf8d5fa8c0f43a9d",
+    "onset": "d2ff4a46394023b1af62b8b7024212031b6bbca448332040c47d70485e7424a1",
+    "scores": "d711681c2e4d944b2115523b1a07fce5bab6e4700d0262c4423ad4ba3f4a0faa"
+   },
+   "hospital": {
+    "fired": "848f7721cc2a6b12eedc612693acc4e37c148cce5256fdc84c3f6f732bd140dd",
+    "onset": "e9be14192d9a52139ea4c421068119cfb88dc1ae11491833c21cba6f3dbce7df",
+    "scores": "5c93e33a160ba1ab476c3bc0559f3037d6db62cd152b33bb885237690b99968e"
+   },
+   "windows": 25
+  }
+ }
+}

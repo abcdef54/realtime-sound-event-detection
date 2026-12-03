@@ -6,7 +6,7 @@ The split ZIP volumes are kept as downloaded (CochlScene.z01..z05 + CochlScene.z
 and members are read directly (scripts/anomaly_datasets/split_zip.py); nothing is extracted.
 Member names: CochlScene/<Train|Val|Test>/<Scene>/<Scene>_user<id>_<recording>_<segment>.wav
 
-Scene groups (decided after listening to 8 Train clips per scene, metadata/cochlscene_scene_review.csv):
+Scene groups (decided after listening to 8 Train clips per scene, research/listening_reviews/cochlscene_scene_review.csv):
     hospital_approx  CrowdedIndoor, Restaurant (like a hospital canteen), Elevator, Cafe
     home_approx      Kitchen (one person cooking: low diversity), Restroom
     outdoor          Park, ResidentialArea (outdoor), Street
@@ -17,8 +17,8 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import re
-import sys
 from dataclasses import dataclass, fields
 from pathlib import Path
 
@@ -31,8 +31,15 @@ GROUPS = {
     "outdoor": ("Park", "ResidentialArea", "Street"),
     "hard_negative": ("Bus", "Subway", "SubwayStation", "Car"),
 }
-CLIP_SECONDS = 10.0
 SAMPLE_RATE = 44100
+# Where the split ZIP volumes are. The rendered mixture parts record this folder in their rows (and so in their
+# hashes), so it stays the default for every machine; RSED_COCHLSCENE reads the volumes from another folder.
+ROOT = "/mnt/e/datasets/cochlscene"
+
+
+def volumes_root(recorded: str | Path = ROOT) -> Path:
+    """The folder to read the volumes from: RSED_COCHLSCENE if set, else the recorded folder."""
+    return Path(os.environ.get("RSED_COCHLSCENE") or recorded)
 _NAME = re.compile(r"^CochlScene/(Train|Val|Test)/([A-Za-z]+)/\2_user(\d+)_(\d+)_(\d+)\.wav$")
 
 
@@ -68,8 +75,7 @@ def volumes(root: str | Path) -> list[Path]:
 
 
 def _split_zip():
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts" / "anomaly_datasets"))
-    from split_zip import SplitZip, VolumeReader
+    from .zipvolumes import SplitZip, VolumeReader
     return SplitZip, VolumeReader
 
 
@@ -85,7 +91,7 @@ class CochlAudio:
     """Reads clip audio from the split ZIPs; open one per process (DataLoader workers)."""
 
     def __init__(self, root: str | Path):
-        self.root, self._zip = Path(root), None
+        self.root, self._zip = volumes_root(root), None
 
     def read(self, clip: CochlClip, sample_rate: int = 32000):
         import numpy as np

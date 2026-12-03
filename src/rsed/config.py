@@ -15,7 +15,6 @@ RELEASE_URL = "https://github.com/fschmid56/EfficientAT/releases/download/v0.0.1
 
 SAMPLE_RATE = 32000
 N_MELS = 128
-NUM_AUDIOSET_CLASSES = 527
 
 
 @dataclass(frozen=True)
@@ -86,37 +85,6 @@ MODEL_SPECS: dict[str, ModelSpec] = {
 }
 
 DEFAULT_MODEL = "mn01"
-
-
-@dataclass(frozen=True)
-class DyMNSpec:
-    """An offline *teacher* tagger (Dynamic MobileNet, EfficientAT/models/dymn/model.py).
-
-    Kept out of `MODEL_SPECS` on purpose: those models feed the HEAR-embedding / anomaly / TFLite
-    pipelines, while DyMN only provides AudioSet logits on the PC (`rsed.taggers`).
-    """
-
-    name: str
-    pretrained_name: str
-    width_mult: float
-    checkpoint_file: str
-    sha256: str
-    audioset_map: float  # from the checkpoint file name (the EfficientAT README table lists 49.1 for dymn20_as)
-    temperature: float = 1.0  # Dy-Conv temperature of the released AudioSet checkpoints (`pretrain_final_temp`)
-    frontend: FrontendConfig = field(default_factory=FrontendConfig)
-
-    @property
-    def checkpoint_url(self) -> str:
-        return RELEASE_URL + self.checkpoint_file
-
-
-DYMN_SPECS: dict[str, DyMNSpec] = {
-    s.name: s
-    for s in [
-        DyMNSpec("dymn20", "dymn20_as", 2.0, "dymn20_as_mAP_493.pt",
-                 "bd95c4cd78bbb7281999d36a9d296a687dc7be3aa533df1e8beedd2f274c6324", 0.493),
-    ]
-}
 
 
 def get_spec(name: str) -> ModelSpec:
