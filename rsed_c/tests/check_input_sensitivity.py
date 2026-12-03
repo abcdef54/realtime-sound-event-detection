@@ -1,6 +1,6 @@
 """How much one input step moves the int8 feature model: why board and PC features can differ.
 
-    PYTHONPATH=src:<dir with pyloudnorm> .venv-export/bin/python rsed_c/tests/check_input_sensitivity.py [strix_3.2 ...]
+    .venv-export/bin/python rsed_c/tests/check_input_sensitivity.py [strix_3.2 ...]
 
 For windows of the prepared real-life recordings, raises one random int8 model input (a quantised mel value) by one
 step and runs the bundle's feature model (TFLite Micro reference kernels, as the PC pipeline). Reports how many of the
@@ -28,7 +28,6 @@ def main() -> None:
     for bundle in sys.argv[1:] or bundle_names():
         det = Detector.load(bundle_path(bundle))
         m = TFLMFeatureModel(det.bundle / det.spec.feature_model, det.layout)
-        s, zp = np.float32(det.layout.input_scale), det.layout.input_zero_point
 
         def run(x):
             m.interp.set_input(x.reshape(1, 128, 200, 1), 0)
@@ -43,7 +42,7 @@ def main() -> None:
             for st in rng.choice(tile_starts(len(pcm), 64000, 32000), 5):
                 with torch.inference_mode():
                     mel = m.frontend(torch.from_numpy(pcm[st:st + 64000].astype(np.float32) / 32768.0)[None]).numpy()[0]
-                x = np.clip(np.round(mel / s) + zp, -128, 127).astype(np.int8)
+                x = det.layout.quantise_input(mel)
                 ref = run(x)
                 for _ in range(4):
                     y = x.copy()

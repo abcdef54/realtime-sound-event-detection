@@ -12,7 +12,7 @@
 
 The dataset parts themselves (cache/v6) are rendered by `rsed hazards extract`. `export` needs TensorFlow and
 `features` needs tflite-micro: run them in the export environment,
-    PYTHONPATH=src:<dir with pyloudnorm> .venv-export/bin/python -m rsed build features --recipe strix_3.2
+    .venv-export/bin/python -m rsed build features --recipe strix_3.2
 """
 from __future__ import annotations
 

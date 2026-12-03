@@ -1,6 +1,6 @@
 """The C detector (gcc on the laptop) against rsed.detector on the same int8 features: every decision, both sites.
 
-    PYTHONPATH=src .venv/bin/python rsed_c/tests/check_detector.py [strix_3.2 tyto_3.2]
+    .venv/bin/python rsed_c/tests/check_detector.py [strix_3.2 tyto_3.2]
 
 Streams: every prepared real-life recording (results/real_life) and the dataset streams of the evaluation (SINS
 test background and mixtures, the adult crying test mixtures, CochlScene Val hospital-like), one stream per row.

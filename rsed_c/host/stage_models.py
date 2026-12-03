@@ -1,6 +1,6 @@
 """Copy exported .tflite models into the firmware and make a golden input/output pair for each.
 
-    PYTHONPATH=src .venv-export/bin/python rsed_c/host/stage_models.py \
+    .venv-export/bin/python rsed_c/host/stage_models.py \
         src/rsed/metadata/detectors/strix_3.2/features_int8.tflite [more.tflite ...]
 
 For every model this writes to rsed_c/firmware/models/ (gitignored):

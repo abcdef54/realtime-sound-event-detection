@@ -30,12 +30,12 @@ exactly as it does (`rsed_c/tests/check_detector.py`).
 ## Detector on the board
 
 ```bash
-PYTHONPATH=src .venv/bin/python -m rsed build c-header strix_3.2      # rsed_c/core/models/strix_3_2.h
-PYTHONPATH=src .venv-export/bin/python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_3.2/features_int8.tflite
+.venv/bin/python -m rsed build c-header strix_3.2      # rsed_c/core/models/strix_3_2.h
+.venv-export/bin/python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_3.2/features_int8.tflite
 . ~/esp/esp-idf/export.sh
 (cd rsed_c/firmware && idf.py -B build_detect -D SDKCONFIG=build_detect/sdkconfig -D RSED_APP=detect \
     -D RSED_DETECTOR=strix_3_2 -p /dev/ttyACM0 flash)
-PYTHONPATH=src:<dir with pyserial> .venv/bin/python -m rsed real-life board all --model strix_3.2
+.venv/bin/python -m rsed real-life board all --model strix_3.2
 ```
 
 The board checks at start that the staged model is the bundle's feature model (sha256), and the replay refuses a
@@ -45,7 +45,7 @@ board that runs another bundle. Replay results: model_<bundle>_board.json per re
 ## Speed benchmark
 
 ```bash
-PYTHONPATH=src .venv-export/bin/python rsed_c/host/stage_models.py \
+.venv-export/bin/python rsed_c/host/stage_models.py \
     src/rsed/metadata/detectors/strix_3.2/features_int8.tflite        # any .tflite files
 . ~/esp/esp-idf/export.sh
 (cd rsed_c/firmware && idf.py build && idf.py -p /dev/ttyACM0 flash)
@@ -57,7 +57,7 @@ Results: [research/benchmark_results/esp32s3_latency](../research/benchmark_resu
 ## Mel front end check
 
 ```bash
-PYTHONPATH=src .venv/bin/python rsed_c/tests/check_mel.py
+.venv/bin/python rsed_c/tests/check_mel.py
 ```
 
 ## Build and flash (WSL)

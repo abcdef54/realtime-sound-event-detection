@@ -1,6 +1,6 @@
 """Compare the C mel front end (built with gcc on the laptop) with the Python front end.
 
-    PYTHONPATH=src .venv/bin/python rsed_c/tests/check_mel.py
+    .venv/bin/python rsed_c/tests/check_mel.py
 
 Builds rsed_c/tests/mel_cli and runs it on test windows of int16 audio: windows of the prepared real-life recordings
 (results/real_life, when present) and synthetic ones (tones, noise bursts, silence, full-scale clipping). Reports the
@@ -47,10 +47,6 @@ def test_audio(n_real: int = 300, n_synthetic: int = 60, seed: int = 0) -> np.nd
     return np.stack([np.pad(a, (0, WIN - len(a))) for a in out]).astype(np.int16)
 
 
-def quantize(x: np.ndarray, scale: float, zero_point: int) -> np.ndarray:
-    return np.clip(np.round(x / np.float32(scale)) + zero_point, -128, 127).astype(np.int8)
-
-
 def main() -> None:
     exe = ROOT / "rsed_c/tests/mel_cli"
     subprocess.run(["gcc", "-O2", "-std=c99", "-Wall", "-Wextra", "-I", str(ROOT / "rsed_c/core"),
@@ -72,7 +68,7 @@ def main() -> None:
           f"(mel range {ref.min():.2f} .. {ref.max():.2f})")
     for name in bundle_names():
         layout = Detector.load(bundle_path(name)).layout
-        a, b = (quantize(x, layout.input_scale, layout.input_zero_point) for x in (mel, ref))
+        a, b = layout.quantise_input(mel), layout.quantise_input(ref)
         n = int(np.count_nonzero(a != b))
         print(f"{name} int8 input (scale {layout.input_scale:.5f}): {n} of {a.size} values differ ({n / a.size:.2e}), "
               f"max {int(np.abs(a.astype(int) - b.astype(int)).max())} step")

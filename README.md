@@ -42,14 +42,13 @@ tests/         unit tests and the golden snapshot of Strix 3.2 / Tyto 3.2
 ```bash
 python -m venv .venv && source .venv/bin/activate          # Python 3.14, torch 2.11 (cu128)
 pip install torch --index-url https://download.pytorch.org/whl/cu128   # or the CPU wheel
-pip install -e '.[dev]'
+pip install -e '.[dev,board]'                              # board: pyserial, for the ESP32-S3
 ```
 
 TensorFlow and TFLite Micro have no Python 3.14 wheels: feature-model export (`rsed build export`) and TFLite Micro
-feature extraction (`rsed build features`, `rsed real-life run` on new audio) run in the Python 3.12 environment
-`.venv-export` (tensorflow, tflite-micro), which has neither pip nor rsed installed. Run them from the repository root
-as `PYTHONPATH=src:<dir with pyloudnorm> .venv-export/bin/python -m rsed ...`, where the directory holds pyloudnorm
-(e.g. `.venv/bin/python -m pip install --no-deps --target <dir> pyloudnorm`). Checkpoints download to `./checkpoints`
+feature extraction (`rsed build features`, `rsed real-life run` on new audio) run in a second, Python 3.12 environment
+`.venv-export` with rsed installed the same way plus the export extra (`pip install -e '.[export,board]'`: tensorflow,
+tflite-micro). Run them as `.venv-export/bin/python -m rsed ...` from the repository root. Checkpoints download to `./checkpoints`
 (`RSED_CHECKPOINT_DIR`), each checked against a pinned SHA-256. Data (`data/`), caches (`cache/`), outputs
 (`results/`) and exports (`exports/`) are git-ignored. Run every command from the repository root.
 

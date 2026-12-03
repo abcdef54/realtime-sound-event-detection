@@ -10,7 +10,7 @@
     rsed real-life eval --model strix_3.2 --source board          # evaluate the board's decisions
 
 Feature extraction (run on audio without cached features) needs tflite-micro: the export environment,
-    PYTHONPATH=src:<dir with pyloudnorm> .venv-export/bin/python -m rsed real-life run all --model strix_3.2
+    .venv-export/bin/python -m rsed real-life run all --model strix_3.2
 """
 from __future__ import annotations
 

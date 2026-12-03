@@ -4,6 +4,7 @@ The feature model (TFLite, int8) has named outputs. The detector reads two group
   main   the pooled backbone blocks (`block_order`), then the `direct` AudioSet logits (`direct_audioset_classes`)
   extra  further one-value AudioSet outputs (`extra_outputs`, e.g. crying / whimper / wail / groan)
 Both are stored per window as int8, in that column order, and dequantised as (q - zero_point) * scale in float32.
+The model's input, the log-mel image, is quantised by `quantise_input` (the board's C code does the same).
 """
 from __future__ import annotations
 
@@ -49,6 +50,12 @@ class FeatureLayout:
     @classmethod
     def load(cls, path: str | Path) -> "FeatureLayout":
         return cls.from_metadata(json.loads(Path(path).read_text()))
+
+    def quantise_input(self, mel: np.ndarray) -> np.ndarray:
+        """The model's int8 input of a float32 log-mel image: round(mel / scale) + zero_point, saturated. (Not
+        round(mel / scale + zero_point): with a non-integer quotient the two can differ by one step.)"""
+        q = np.round(np.asarray(mel, np.float32) / np.float32(self.input_scale)) + self.input_zero_point
+        return np.clip(q, -128, 127).astype(np.int8)
 
     @property
     def main_outputs(self) -> tuple[str, ...]:

@@ -1,6 +1,6 @@
 """The ESP32-S3 running the detect firmware (rsed_c/firmware, RSED_APP=detect), over its USB serial port.
 
-Needs pyserial (`pip install -e '.[board]'`, or a directory with pyserial on PYTHONPATH). Protocol: see
+Needs pyserial (`pip install -e '.[board]'`). Protocol: see
 rsed_c/firmware/main/detect.cc. The board keeps the last 2 s of audio; every full 1 s chunk (once 2 s are buffered)
 gives one window, a shorter final chunk ends the clip with one window on its last 2 s.
 """

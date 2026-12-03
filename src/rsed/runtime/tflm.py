@@ -1,8 +1,7 @@
 """The int8 feature model under TensorFlow Lite Micro, the interpreter the ESP32 firmware runs.
 
 Needs the `tflite-micro` Python package (the export environment, Python 3.12: see the README). One window of int16
-audio -> the PC log-mel front end -> int8 input (round(mel / scale) + zero_point, saturated) -> the model's int8
-outputs, split into the detector's main features (blocks + direct logits) and extra outputs.
+audio -> the PC log-mel front end -> int8 input (FeatureLayout.quantise_input) -> the model's int8 outputs, split into the detector's main features (blocks + direct logits) and extra outputs.
 """
 from __future__ import annotations
 
@@ -35,8 +34,7 @@ class TFLMFeatureModel:
             mel = self.frontend(self._torch.from_numpy(np.ascontiguousarray(segs, np.float32))).numpy()
         main, extra = [], []
         for x in mel:
-            q = np.round(x / np.float32(self.layout.input_scale)) + self.layout.input_zero_point
-            self.interp.set_input(np.clip(q, -128, 127).astype(np.int8)[None, ..., None], 0)
+            self.interp.set_input(self.layout.quantise_input(x)[None, ..., None], 0)
             self.interp.invoke()
             main.append(np.concatenate([self.interp.get_output(k).ravel() for k in self.main_idx]))
             extra.append(np.concatenate([self.interp.get_output(k).ravel() for k in self.extra_idx])
