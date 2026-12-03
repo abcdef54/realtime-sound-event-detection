@@ -10,6 +10,8 @@ const PROB_TICKS = [0.001, 0.01, 0.1, 0.5, 0.9, 0.99, 0.999, 0.9999];
 const L = 150, R = 14, SPEC_H = 150, ROW_H = 18, CH_H = 160, CH_TOP = 12, CH_PLOT = 118;
 const logit = p => Math.log(Math.max(p, 1e-6) / Math.max(1 - p, 1e-6));
 const sec = s => `${s.toFixed(1).replace(".", ",")} s`;
+// scores of a window for a threshold set (Strix 3.2: the merged explosion score depends on the site's calibration)
+const sc = (w, set) => (Array.isArray(w.s) ? w.s : w.s[set]);
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 // Same rule as scripts/real_life_event_eval.py: earliest class-aware / class-agnostic detection of the event.
@@ -22,7 +24,7 @@ export function outcome(ex, hazards, set, swap, bothHigh) {
     if (!(w.t < ex.event.end + 2 && ex.event.start < w.t + 2)) continue;
     const f = w.f[set], d = w.t + 2 - ex.event.start;
     if (f.includes("1") && any === null) any = d;
-    const hit = f[k] === "1" || (mate >= 0 && f[mate] === "1" && w.s[k] >= bothHigh);
+    const hit = f[k] === "1" || (mate >= 0 && f[mate] === "1" && sc(w, set)[k] >= bothHigh);
     if (hit && aware === null) aware = d;
   }
   if (aware !== null && aware <= 5) return { kind: "hit", text: `Phát hiện đúng loại sau ${sec(aware)}` };
@@ -84,8 +86,8 @@ export function RealLifePlayer({ ex, hazards, names, thresholds, set, audioUrl, 
     const w = win[i], j = row ?? h, k = hazards[j];
     const r = box.current.getBoundingClientRect();
     setTip({ x: ev.clientX - r.left + 12, y: ev.clientY - r.top + 12,
-      html: <>cửa sổ {sec(Math.max(0, w.t))}–{sec(end(w))}<br /><b>{names[k]}</b>: {w.s[j].toFixed(4)} (ngưỡng {thr(k).toFixed(4)})
-        {fired(w, j) ? <><br />→ quyết định: có nguy hiểm</> : w.s[j] >= thr(k) ? <><br />vượt ngưỡng, chưa đủ luật k trong N</> : null}</> });
+      html: <>cửa sổ {sec(Math.max(0, w.t))}–{sec(end(w))}<br /><b>{names[k]}</b>: {sc(w, set)[j].toFixed(4)} (ngưỡng {thr(k).toFixed(4)})
+        {fired(w, j) ? <><br />→ quyết định: có nguy hiểm</> : sc(w, set)[j] >= thr(k) ? <><br />vượt ngưỡng, chưa đủ luật k trong N</> : null}</> });
   };
 
   // score chart (logit axis)
@@ -120,7 +122,7 @@ export function RealLifePlayer({ ex, hazards, names, thresholds, set, audioUrl, 
                   onClick={ev => { ev.stopPropagation(); setHz(k); }}>{k === hz ? "▸ " : ""}{names[k].split(" / ")[0]}</text>
                 <rect x={L} y={y0 + 2} width={PW} height={ROW_H - 4} rx="3" fill={k === hz ? C.laneCur : C.lane} />
                 {win.map((w, i) => {
-                  const f = fired(w, j), above = w.s[j] >= thr(k);
+                  const f = fired(w, j), above = sc(w, set)[j] >= thr(k);
                   if (!f && !above) return null;
                   const x0 = x(Math.max(0, end(w) - 1)), x1 = x(Math.min(D, end(w)));
                   return x1 > x0 ? <rect key={i} x={x0 + 0.5} y={y0 + 3} width={Math.max(1, x1 - x0 - 1)} height={ROW_H - 6} rx="2" fill={f ? C.critical : C.pink} /> : null;
@@ -147,10 +149,10 @@ export function RealLifePlayer({ ex, hazards, names, thresholds, set, audioUrl, 
           <line x1={L} x2={width - R} y1={y(thr(hz))} y2={y(thr(hz))} stroke={C.ink} strokeWidth="1.5" />
           <text x={width - R - 4} y={y(thr(hz)) + 13} textAnchor="end" className="rl-ref">ngưỡng {names[hz]} ({thr(hz).toFixed(4)})</text>
           {win.length > 1 && <polyline fill="none" stroke={C.s1} strokeWidth="2" strokeLinejoin="round"
-            points={win.map(w => `${x(end(w))},${y(w.s[h])}`).join(" ")} />}
+            points={win.map(w => `${x(end(w))},${y(sc(w, set)[h])}`).join(" ")} />}
           {win.map((w, i) => {
             const f = fired(w, h);
-            return <circle key={i} cx={x(end(w))} cy={y(w.s[h])} r={f ? 4.5 : 2.6} fill={f ? C.critical : C.s1} stroke={C.surface} strokeWidth={f ? 1.5 : 1} />;
+            return <circle key={i} cx={x(end(w))} cy={y(sc(w, set)[h])} r={f ? 4.5 : 2.6} fill={f ? C.critical : C.s1} stroke={C.surface} strokeWidth={f ? 1.5 : 1} />;
           })}
           {onsets.map((w, i) => {
             const xe = x(end(w)), flip = xe > width - 110, next = onsets[i + 1] ? x(end(onsets[i + 1])) : Infinity;

@@ -31,13 +31,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "results/real_life"
 LABELS = ROOT / "research/real_life_labels"
-MODEL_FILE = ROOT / "src/rsed/metadata/hazard_models/strix31_int8_site24h.json"
+MODEL_FILE = ROOT / "src/rsed/metadata/hazard_models/strix32_int8_site24h.json"  # Strix 3.2 (strix31_… for Strix 3.1)
 OUT = ROOT / "research/benchmark_results/real_life_review"
 MAX_DELAY_S = 5.0
 DELAYS = (5.0, 10.0)
 LAG_S = 2.0
 BOTH_HIGH = 0.9
 SWAP = {"alarm": "siren", "siren": "alarm", "scream": "adult_cry", "adult_cry": "scream"}
+MERGED = {"fireworks": "explosion"}  # labels of a class the model merged into another (Strix 3.2)
 ENVS = ("hospital", "home")
 
 
@@ -58,7 +59,7 @@ def episodes(m: dict, d: dict) -> list[dict]:
     return [{"tOn": st[e["i0"]] + w, "span": (st[e["i0"]], st[e["i1"]] + w), "hz": e["hz"]} for e in out]
 
 
-def detection_delays(m: dict, d: dict, ev: dict) -> dict:
+def detection_delays(m: dict, d: dict, ev: dict, env: str = "hospital") -> dict:
     """Earliest delay (s) of a class-aware ("aware") and of a class-agnostic ("any") detection, or None."""
     hz, w = m["hazards"], m["window_seconds"]
     k = ev["hazard"]
@@ -71,7 +72,8 @@ def detection_delays(m: dict, d: dict, ev: dict) -> dict:
             out["any"] = st + w - ev["start"]
         hit = fired[hz.index(k)]
         if not hit and k in SWAP:
-            hit = fired[hz.index(SWAP[k])] and m["scores"][i][hz.index(k)] >= BOTH_HIGH
+            sc = (m.get("scores_by_set") or {}).get(env, m["scores"])  # Strix 3.2: per threshold set
+            hit = fired[hz.index(SWAP[k])] and sc[i][hz.index(k)] >= BOTH_HIGH
         if hit and out["aware"] is None:
             out["aware"] = st + w - ev["start"]
     return out
@@ -91,7 +93,7 @@ def match_verdicts(env: str, eps: list[dict], verdicts: dict) -> list[str | None
         if out[n] is not None:
             continue
         cand = [(abs(v["time"] - e["tOn"]), k) for k, v in pool.items() if k not in used
-                and set(v.get("hazards") or []) & e["hz"]
+                and {MERGED.get(h, h) for h in v.get("hazards") or []} & e["hz"]
                 and (abs(v["time"] - e["tOn"]) <= 3 or e["span"][0] <= v["time"] <= e["span"][1] + LAG_S)]
         if cand:
             k = min(cand)[1]
@@ -124,7 +126,9 @@ def evaluate() -> dict:
             d = m["decisions"][env]
             for ev in lab["events"]:
                 if ev["hazard"] != "other":
-                    det[env][ev["hazard"]].append(detection_delays(m, d, ev))
+                    if ev["hazard"] not in m["hazards"]:
+                        ev = {**ev, "hazard": MERGED[ev["hazard"]]}
+                    det[env][ev["hazard"]].append(detection_delays(m, d, ev, env))
             eps = episodes(m, d)
             for e, v in zip(eps, match_verdicts(env, eps, lab["verdicts"])):
                 v = v or "unjudged"
@@ -156,10 +160,11 @@ def evaluate() -> dict:
         res["env"][env] = {
             "event_recall": {"all": recall([x for v in det[env].values() for x in v]), "per_hazard": per},
             "alert_verdicts": {"all": dict(totals[env]), "per_hazard": {k: dict(c) for k, c in prec[env].items()}}}
-    r = model["results"]["strix31"]
+    r = next(v for k, v in model["results"].items() if k.replace(".", "") == name.lower().replace(" ", "").replace(".", ""))
+    pick = lambda d, stem: next(v for k, v in d.items() if k.startswith(stem) and k.endswith("_per_hour"))  # noqa: E731
     res["background_false_alarms_per_hour"] = {
-        "hospital_cochlscene_val": r["hospital_like"]["cochlscene_val_false_alarms_9_per_hour"],
-        "home_sins_test": r["home_sins_test"]["false_alarms_9_per_hour"]}
+        "hospital_cochlscene_val": pick(r["hospital_like"], "cochlscene_val_false_alarms_"),
+        "home_sins_test": pick(r["home_sins_test"], "false_alarms_")}
     res["recording_slugs"] = recs
     res["unlabelled_recordings"] = unlabelled
     return res

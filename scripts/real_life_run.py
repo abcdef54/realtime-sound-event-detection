@@ -37,10 +37,11 @@ FROZEN_FILES = {"Strix 2": ROOT / "src/rsed/metadata/hazard_models/gen2_int8_sit
                 "Strix 2.1": ROOT / "src/rsed/metadata/hazard_models/strix21_int8_site24h.json",
                 "Strix 2.2": ROOT / "src/rsed/metadata/hazard_models/strix22_int8_site24h.json",
                 "Strix 3": ROOT / "src/rsed/metadata/hazard_models/strix3_int8_site24h.json",
-                "Strix 3.1": ROOT / "src/rsed/metadata/hazard_models/strix31_int8_site24h.json"}
+                "Strix 3.1": ROOT / "src/rsed/metadata/hazard_models/strix31_int8_site24h.json",
+                "Strix 3.2": ROOT / "src/rsed/metadata/hazard_models/strix32_int8_site24h.json"}
 EXAMPLES = ROOT / "research/model_timeline/web-reports/2026-11-30/examples.json"
 VIDS = ROOT / "research/real_vids.txt"
-MODEL = "Strix 3.1"  # --model; Strix 3.1 = Strix 3 with a 3-window log-odds evidence-accumulation fallback (2026-12-01, PC only)
+MODEL = "Strix 3.2"  # --model; Strix 3.2 = Strix 3.1 with explosion and fireworks merged (calibrated OR; 2026-12-03, PC only)
 SR, WIN, HOP = 32000, 64000, 32000
 
 
@@ -191,6 +192,18 @@ def add_crying(scores: np.ndarray, raw: np.ndarray, rules: dict, sets: dict) -> 
     return np.column_stack([scores, 1 / (1 + np.exp(-z))]), ["adult_cry"]
 
 
+def calibrated_or(raw: np.ndarray, spec: dict, name: str) -> np.ndarray:
+    """Strix 3.2 explosion score with the offsets of threshold set `name`: sigmoid(max(z_e - c_e, z_f - c_f))."""
+    import hazard_heads_int8_experiment as E
+    h = spec["hazards"]["explosion"]
+    off = h["offsets"] if name == "home" else spec["hospital_like_draw2_offsets"]["explosion"]
+    _, scale, zp = E.columns(E.meta("strix"))
+    x = (raw.astype(np.float32) - zp) * scale
+    tags = spec["direct_audioset_classes"]
+    z = [x[:, [len(x[0]) - len(tags) + tags.index(int(c.split(":")[1])) for c in h["parts"][p]]].max(1) for p in ("explosion", "fireworks")]
+    return 1 / (1 + np.exp(-np.maximum(z[0] - off[0], z[1] - off[1])))
+
+
 def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np.ndarray | None = None) -> None:
     from rsed.context.windows import tile_starts
     spec = spec_of()
@@ -209,13 +222,21 @@ def write_model(slug: str, source: str, scores: np.ndarray, extra: dict, raw: np
         if added:
             extra = {**extra, "add_on": {k: "scripts/adult_cry_head.py (computed on the PC from the int8 features)"
                                          for k in added}}
+    by_set = {name: scores for name in sets}
+    if spec["hazards"].get("explosion", {}).get("source") == "calibrated_or":  # Strix 3.2: the score depends on the site
+        by_set = {name: np.column_stack([calibrated_or(raw, spec, name), scores]) for name in sets}
+        keys = ["explosion"] + keys
     out = OUT / slug
     starts = [s / SR for s in tile_starts(len(np.load(out / "pcm.npy", mmap_mode="r")), WIN, HOP)][:len(scores)]
+    rnd = lambda m: [[round(float(v), 6) for v in r] for r in m]  # noqa: E731
     doc = {"model": f"{MODEL} (int8)", "source": source, "hazards": keys,
            "rules": rules, "thresholds": sets,
            "window_seconds": WIN / SR, "hop_seconds": HOP / SR, "window_starts": starts,
-           "scores": [[round(float(v), 6) for v in r] for r in scores], "decisions": {}, **extra}
+           "scores": rnd(by_set["hospital"]), "decisions": {}, **extra}
+    if any(by_set[a] is not by_set[b] for a in sets for b in sets):
+        doc["scores_by_set"] = {name: rnd(m) for name, m in by_set.items()}
     for name, thr in sets.items():
+        scores = by_set[name]
         d = decide(scores, keys, rules, thr, spec.get("fallback_rule"))
         arbs = spec.get("arbitration") or []
         for arb in ([arbs] if isinstance(arbs, dict) else arbs):

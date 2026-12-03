@@ -36,6 +36,7 @@ const S = { recs: [], slug: null, meta: null, models: {}, source: null, set: "ho
 // ------------------------------------------------------------------------------------------ data access
 const M = () => S.models[S.source];
 const D = () => M().decisions[S.set];
+const SC = () => M().scores_by_set?.[S.set] ?? M().scores;  // Strix 3.2: the merged explosion score depends on the threshold set
 const thr = k => M().thresholds[S.set][k][0];
 const part = () => S.meta.parts[S.part];
 const winEnd = i => M().window_starts[i] + M().window_seconds;
@@ -57,8 +58,10 @@ const overlaps = (a0, a1, b0, b1) => a0 < b1 && b0 < a1;
 
 // a labelled event of hazard k is detected if a window decided "k" overlaps [start, end + 2 s]
 // (2 s for the k-of-N delay), the same tolerance as one extra window of the benchmark's event matching
+const MERGED = { fireworks: "explosion" };  // labels of a class the model merged into another (Strix 3.2)
+const asModel = k => (M().hazards.includes(k) ? k : MERGED[k] ?? k);
 function firedDuring(ev, k) {
-  const m = M(), d = D(), j = m.hazards.indexOf(k);
+  const m = M(), d = D(), j = m.hazards.indexOf(asModel(k));
   return m.window_starts.some((s, i) => d.fired[i][j] && overlaps(s, s + m.window_seconds, ev.start, ev.end + 2));
 }
 function hazardsDuring(ev) { return M().hazards.filter(k => firedDuring(ev, k)); }
@@ -247,7 +250,7 @@ function autoHazard() {
   const counts = m.hazards.map((_, j) => idx.filter(i => d.fired[i][j]).length);
   const best = Math.max(...counts);
   if (best > 0) return m.hazards[counts.indexOf(best)];
-  const margin = m.hazards.map((k, j) => Math.max(...idx.map(i => logit(m.scores[i][j]) - logit(thr(k)))));
+  const margin = m.hazards.map((k, j) => Math.max(...idx.map(i => logit(SC()[i][j]) - logit(thr(k)))));
   return m.hazards[margin.indexOf(Math.max(...margin))];
 }
 
@@ -283,7 +286,7 @@ function renderPlot() {
     lanes += `<text x="${L - 8}" y="${y0 + 13}" text-anchor="end" class="lane-label${k === S.hz ? " cur" : ""}" data-hz="${k}">${k === S.hz ? "▸ " : ""}${NAMES[k]}</text>
       <rect x="${L}" y="${y0 + 2}" width="${PW}" height="${ROW_H - 4}" rx="3" fill="${k === S.hz ? "#e6eefa" : C.lane}"/>`;
     for (const i of idx) {
-      const f = d.fired[i][j], above = m.scores[i][j] >= thr(k);
+      const f = d.fired[i][j], above = SC()[i][j] >= thr(k);
       if (!f && !above) continue;
       const x0 = x(Math.max(a, winEnd(i) - m.hop_seconds)), x1 = x(Math.min(b, winEnd(i)));
       if (x1 <= x0) continue;
@@ -307,10 +310,10 @@ function renderPlot() {
   ch += `<line x1="${L}" x2="${width - R}" y1="${y(t0)}" y2="${y(t0)}" stroke="${C.ink}" stroke-width="1.5"/>
     <text x="${width - R - 4}" y="${y(t0) + 13}" text-anchor="end" class="ref">ngưỡng ${NAMES[S.hz]} (${t0.toFixed(4)})</text>`;
   const shown = idx.filter(i => winEnd(i) >= a && winEnd(i) <= b);
-  if (shown.length > 1) ch += `<polyline fill="none" stroke="${C.s1}" stroke-width="2" stroke-linejoin="round" points="${shown.map(i => `${x(winEnd(i))},${y(m.scores[i][h])}`).join(" ")}"/>`;
+  if (shown.length > 1) ch += `<polyline fill="none" stroke="${C.s1}" stroke-width="2" stroke-linejoin="round" points="${shown.map(i => `${x(winEnd(i))},${y(SC()[i][h])}`).join(" ")}"/>`;
   for (const i of shown) {
     const f = d.fired[i][h];
-    ch += `<circle cx="${x(winEnd(i))}" cy="${y(m.scores[i][h])}" r="${f ? 4.5 : 2.6}" fill="${f ? C.critical : C.s1}" stroke="${C.surface}" stroke-width="${f ? 1.5 : 1}"/>`;
+    ch += `<circle cx="${x(winEnd(i))}" cy="${y(SC()[i][h])}" r="${f ? 4.5 : 2.6}" fill="${f ? C.critical : C.s1}" stroke="${C.surface}" stroke-width="${f ? 1.5 : 1}"/>`;
   }
   eps.forEach((e, n) => {  // full "⚠ cảnh báo" text only where it does not run into the next alert
     const xe = x(e.tOn), flip = xe > width - 110, next = eps[n + 1] ? x(eps[n + 1].tOn) : Infinity;
@@ -400,7 +403,7 @@ function bindPlot() {
         const r = el.getBoundingClientRect();
         j = Math.min(m.hazards.length - 1, Math.max(0, Math.floor((ev.clientY - r.top - 2) / ROW_H)));
       }
-      const k = m.hazards[j], sc = m.scores[i][j];
+      const k = m.hazards[j], sc = SC()[i][j];
       tip(ev, `cửa sổ ${fmt(m.window_starts[i])}–${fmt(winEnd(i))}<br><b>${NAMES[k]}</b>: ${sc.toFixed(4)} (ngưỡng ${thr(k).toFixed(4)})`
         + (d.fired[i][j] ? "<br>→ quyết định: có nguy hiểm" : sc >= thr(k) ? "<br>vượt ngưỡng, chưa đủ luật k-of-N" : ""));
     };
@@ -414,11 +417,11 @@ function chips(list, cls = "") { return list.length ? list.map(k => `<span class
 function renderLabels() {
   const p = part();
   const evs = S.labels.events.filter(e => overlaps(e.start, e.end, p.start, p.end) || partOf(e.start) === S.part).sort((u, v) => u.start - v.start);
-  const opts = k => [...M().hazards, "other"].map(h => `<option value="${h}"${h === k ? " selected" : ""}>${NAMES[h]}</option>`).join("");
+  const opts = k => [...new Set([...M().hazards, ...S.labels.events.map(e => e.hazard), "other"])].map(h => `<option value="${h}"${h === k ? " selected" : ""}>${NAMES[h]}</option>`).join("");
   $("labels").innerHTML = `<thead><tr><th></th><th>Bắt đầu</th><th>Kết thúc</th><th>Loại</th><th>Ghi chú</th><th>Mô hình báo</th><th></th></tr></thead><tbody>`
     + (evs.length ? evs.map(e => {
       const fired = hazardsDuring(e);
-      const verdict = e.hazard === "other" ? chips(fired) : fired.includes(e.hazard) ? `<span class="chip" style="background:#e3f4e6;color:#116b24">✓ phát hiện</span>${chips(fired.filter(k => k !== e.hazard))}` : `<span class="chip" style="background:#fdecd9;color:#8a4410">○ bỏ sót</span>${fired.length ? chips(fired) : ""}`;
+      const verdict = e.hazard === "other" ? chips(fired) : fired.includes(asModel(e.hazard)) ? `<span class="chip" style="background:#e3f4e6;color:#116b24">✓ phát hiện</span>${chips(fired.filter(k => k !== asModel(e.hazard)))}` : `<span class="chip" style="background:#fdecd9;color:#8a4410">○ bỏ sót</span>${fired.length ? chips(fired) : ""}`;
       return `<tr data-id="${e.id}"><td><button data-act="play" title="Nghe đoạn này">▶</button></td>
         <td><input class="t" type="text" data-f="start" value="${fmt(e.start)}"></td>
         <td><input class="t" type="text" data-f="end" value="${fmt(e.end)}"></td>
@@ -454,11 +457,11 @@ function renderSummary() {
   $("summary-note").textContent = (nDone ? `Tính trên ${nDone}/${S.meta.parts.length} phần đã đánh dấu "xong".` : `Chưa phần nào được đánh dấu "xong", nên đang tính trên toàn bộ ${S.meta.parts.length} phần.`)
     + ` Một nhãn được coi là phát hiện nếu có một cửa sổ được quyết định đúng loại đó chồng lên đoạn nhãn (cho phép trễ 2 giây vì luật k-of-N). Ngưỡng: ${$("set").selectedOptions[0].text}; chạy trên: ${SOURCE[S.source]}.`;
   const rows = [...M().hazards, "other"].map(k => {
-    const lab = evs.filter(e => e.hazard === k);
+    const lab = evs.filter(e => asModel(e.hazard) === k);
     const hit = k === "other" ? null : lab.filter(e => firedDuring(e, k)).length;
     const al = eps.filter(e => e.hazards.includes(k));
     const vv = al.map(e => S.labels.verdicts[e.key]?.verdict);
-    const unmatched = al.filter(e => !evs.some(l => l.hazard === k && overlaps(l.start, l.end + 2, e.span[0], e.span[1]))).length;
+    const unmatched = al.filter(e => !evs.some(l => asModel(l.hazard) === k && overlaps(l.start, l.end + 2, e.span[0], e.span[1]))).length;
     return { k, lab: lab.length, hit, al: al.length, ok: vv.filter(v => v === "ok").length, bad: vv.filter(v => v === "bad").length,
       unsure: vv.filter(v => v === "unsure").length, todo: vv.filter(v => !v).length, unmatched };
   }).filter(r => r.lab || r.al);

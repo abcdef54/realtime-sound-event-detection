@@ -1,4 +1,4 @@
-// Báo cáo tiến độ 02/12/2026 (tương tác): Strix 3.1 trên âm thanh thực tế. Every number comes from data.json or
+// Báo cáo tiến độ 02/12/2026 (tương tác): Strix 3.2 trên âm thanh thực tế. Every number comes from data.json or
 // examples.json (scripts/report_2026_12_02_real_life.py) or, for the ESP32 checks of Strix 2, from ../2026-11-30/data.json.
 // The listening media (YouTube audio and video excerpts) live in ./media, which is not committed.
 import { useEffect, useState } from "react";
@@ -15,11 +15,11 @@ const ID = "2026-12-02";
 export const REPORT_DATE = "02/12/2026";
 
 const NAMES = {
-  explosion: "tiếng nổ", glass_break: "kính vỡ", scream: "tiếng hét", alarm: "chuông báo động",
+  explosion: "tiếng nổ / pháo", glass_break: "kính vỡ", scream: "tiếng hét", alarm: "chuông báo động",
   baby_cry: "trẻ khóc", siren: "còi hú", fireworks: "pháo", dog_bark: "chó sủa",
   adult_cry: "người lớn đau đớn / khóc / rên", other: "âm khác",
 };
-const ORDER = ["explosion", "glass_break", "scream", "adult_cry", "alarm", "siren", "baby_cry", "fireworks", "dog_bark"];
+const ORDER = ["explosion", "glass_break", "scream", "adult_cry", "alarm", "siren", "baby_cry", "dog_bark"];
 const SOURCE_ROWS = [
   ["video", "Video YouTube: video gia đình quay trẻ khóc, video tổng hợp tiếng nổ, tiếng chó sủa…"],
   ["excerpt", `Đoạn ngắn có âm thanh nguy hiểm, cắt từ ${data.real_life.excerpt_source_videos} video YouTube dài`],
@@ -31,7 +31,8 @@ const SOURCE_ROWS = [
 const QUIET = "Bệnh viện yên tĩnh", CROWD = "Bệnh viện đông người";
 const SETS = { hospital: `Ngưỡng ${CROWD.toLowerCase()} (CochlScene)`, home: `Ngưỡng ${QUIET.toLowerCase()} (SINS)` };
 const SOURCE_OF = { head: "head tuyến tính", audioset: "điểm AudioSet", baby_head: "head trẻ khóc riêng",
-  head_context: "head người lớn khóc (2 cửa sổ liên tiếp + 4 điểm AudioSet về tiếng khóc)" };
+  head_context: "head người lớn khóc (2 cửa sổ liên tiếp + 4 điểm AudioSet về tiếng khóc)",
+  calibrated_or: "điểm AudioSet của tiếng nổ và của pháo, mỗi điểm so với ngưỡng riêng tại nơi lắp đặt, lấy giá trị lớn hơn" };
 const KIND = { hit: "Phát hiện đúng", late: "Phát hiện muộn", other: "Báo khác loại", miss: "Bỏ sót", false_alarm: "Báo nhầm", quiet: "Không cảnh báo" };
 
 const rl = data.real_life, ds = data.dataset;
@@ -113,10 +114,9 @@ export default function Report() {
     const real = (r, key) => [`${key === "hospital" ? "Đông người" : "Yên tĩnh"} · thực tế (${r.events} sự kiện)`,
       ...["at_5s", "at_10s", "any"].map(l => frac(r[`class_${c}_${l}`], r.events)),
       sec(r[`class_${c}_any_median_delay_s`]), sec(r[`class_${c}_any_max_delay_s`])];
-    const set = (name, x) => [name, ...["5s", "10s", "any"].map(l => pct(x[c][l])), sec(x[c].delay_any.median_s), sec(x[c].delay_any.max_s)];
-    return [set("Đông người · CochlScene (Lớn, 9 loại)", DL.crowded9), real(hAll, "hospital"),
-      set("Yên tĩnh · SINS (Lớn, 8 loại)", DL.quiet8), set("Yên tĩnh · SINS (Lớn, 9 loại, thêm người lớn khóc)", DL.quiet9),
-      real(oAll, "home")];
+    const set = (name, x) => [name, ...["5s", "10s", "any"].map(l => pct(x[c][l])), sec(x[c].median_delay_s), sec(x[c].max_delay_s)];
+    return [set("Đông người · CochlScene (Lớn, 8 loại)", DL.crowded), real(hAll, "hospital"),
+      set("Yên tĩnh · SINS (Lớn, 8 loại)", DL.quiet), real(oAll, "home")];
   };
 
   return (
@@ -125,7 +125,7 @@ export default function Report() {
         <div className="wr-kicker">Báo cáo tiến độ • {REPORT_DATE}</div>
         <h1>Bộ phát hiện âm thanh nguy hiểm: kiểm tra trên âm thanh thực tế</h1>
         <p className="wr-lede">
-          Mô hình Strix 3.1 (EfficientAT MN04, INT8) được chạy trên {rl.recordings} bản ghi âm thanh thực tế lấy từ YouTube, phim và
+          Mô hình Strix 3.2 (EfficientAT MN04, INT8) được chạy trên {rl.recordings} bản ghi âm thanh thực tế lấy từ YouTube, phim và
           truyền hình, tổng cộng {num(rl.minutes, 1)} phút, với {rl.events} sự kiện nguy hiểm do người nghe gán nhãn. Báo cáo có phần nghe
           thử: mỗi ví dụ kèm âm thanh, video, phổ âm, điểm số, ngưỡng và quyết định của mô hình cho từng loại.
         </p>
@@ -147,10 +147,10 @@ export default function Report() {
             note: `${CROWD.toLowerCase()} · ${QUIET.toLowerCase()}` },
         ]} />
         <p>Dữ liệu thực tế gồm {rl.recordings} bản ghi ({num(rl.minutes, 1)} phút, {num(rl.windows, 0)} cửa sổ 2 giây) với {rl.events} sự
-          kiện thuộc 9 loại. Một sự kiện được tính là phát hiện nếu mô hình cảnh báo trong vòng 5 giây (hoặc 10 giây) kể từ khi âm thanh bắt
+          kiện thuộc {ORDER.length} loại. Một sự kiện được tính là phát hiện nếu mô hình cảnh báo trong vòng 5 giây (hoặc 10 giây) kể từ khi âm thanh bắt
           đầu. Các video có nhiều nhạc nền, lời thoại và tiếng ồn hơn môi trường bệnh viện thật, nên đây là một phép thử khó (mục 3).</p>
-        <Figure n={1} title="Strix 3.1 · tỉ lệ sự kiện thực tế được báo đúng loại trong 5 giây (class-aware recall@5s)"
-          caption={`Theo từng loại, với hai bộ ngưỡng. Số sự kiện mỗi loại: ${ORDER.map((k, i) => `${NAMES[k]} ${events[i]}`).join(", ")}. Các loại có ít sự kiện (chuông báo động, còi hú, pháo) dao động mạnh.`}
+        <Figure n={1} title="Strix 3.2 · tỉ lệ sự kiện thực tế được báo đúng loại trong 5 giây (class-aware recall@5s)"
+          caption={`Theo từng loại, với hai bộ ngưỡng. Số sự kiện mỗi loại: ${ORDER.map((k, i) => `${NAMES[k]} ${events[i]}`).join(", ")}. Các loại có ít sự kiện (chuông báo động, còi hú) dao động mạnh.`}
           table={{ head: ["Loại", "Số sự kiện", CROWD, QUIET], rows: ORDER.map(k => [NAMES[k], R.hospital.per_hazard[k].events,
             frac(R.hospital.per_hazard[k].class_aware_at_5s, R.hospital.per_hazard[k].events), frac(R.home.per_hazard[k].class_aware_at_5s, R.home.per_hazard[k].events)]) }}>
           <HBars rows={ORDER.map(k => ({ label: NAMES[k].split(" / ")[0], values: [R.hospital.per_hazard[k].class_aware_at_5s / R.hospital.per_hazard[k].events,
@@ -159,11 +159,12 @@ export default function Report() {
         </Figure>
       </section>
 
-      <Section n={1} id="mo-hinh" title="Mô hình Strix 3.1">
-        <p>Mô hình hiện tại là <strong>Strix 3.1</strong>, đóng băng ngày 01/12/2026: backbone EfficientAT <strong>MN04</strong> lượng tử hóa
+      <Section n={1} id="mo-hinh" title="Mô hình Strix 3.2">
+        <p>Mô hình hiện tại là <strong>Strix 3.2</strong>, đóng băng ngày 03/12/2026: backbone EfficientAT <strong>MN04</strong> lượng tử hóa
           INT8 (chạy bằng TensorFlow Lite Micro), các head tuyến tính nhỏ tính điểm cho từng loại, rồi luật cảnh báo. Mỗi giây mô hình xét
-          2 giây âm thanh gần nhất (cửa sổ 2 giây, bước 1 giây). So với báo cáo 30/11, có thêm một loại mới:
-          <strong> người lớn đau đớn, khóc, rên</strong>. Mô hình nhận diện 9 loại:</p>
+          2 giây âm thanh gần nhất (cửa sổ 2 giây, bước 1 giây). So với báo cáo 30/11 có hai thay đổi về danh sách loại: thêm loại mới
+          <strong> người lớn đau đớn, khóc, rên</strong>, và <strong>gộp tiếng nổ và pháo thành một loại "tiếng nổ"</strong>. Mô hình nhận
+          diện {ORDER.length} loại:</p>
         <Table text head={["Loại", "Điểm tính bằng", "Luật xác nhận"]}
           rows={ORDER.map(k => [NAMES[k], SOURCE_OF[data.model.hazards[k].source], `${data.model.hazards[k].rule[0]} trong ${data.model.hazards[k].rule[1]} cửa sổ`])}
           highlight={r => r[0] === NAMES.adult_cry} />
@@ -172,6 +173,13 @@ export default function Report() {
           vượt một ngưỡng riêng. Hai luật đổi nhãn tránh nhầm lẫn giữa các loại gần nhau: một cửa sổ chó sủa được báo là người lớn khóc khi
           điểm khóc ≥ 0,9, và tiếng hét được báo là trẻ khóc khi điểm trẻ khóc ≥ 0,99. Mọi ngưỡng được chọn khi hiệu chuẩn bằng 24 giờ âm nền
           của môi trường lắp đặt.</p>
+        <p><strong>Vì sao gộp tiếng nổ và pháo.</strong> Ngoài đời hai âm này rất giống nhau, kể cả với người nghe khi gán nhãn, và người
+          trực phản ứng giống nhau với cả hai. Loại gộp có một điểm, một ngưỡng và một phần ngân sách báo nhầm như mọi loại khác. Điểm được
+          chọn bằng so sánh bốn cách trên bộ dữ liệu, ở mọi mức ngân sách từ 1 đến 32 lần báo nhầm/ngày: lấy điểm lớn nhất của 4 lớp AudioSet,
+          hai cách dùng head tuyến tính, và "hoặc" có hiệu chỉnh. Cách được chọn là "hoặc" có hiệu chỉnh: điểm tiếng nổ và điểm pháo được quy về
+          mức vượt ngưỡng riêng của mỗi loại (ngưỡng này cũng hiệu chuẩn bằng 24 giờ âm nền của nơi lắp đặt), rồi lấy giá trị lớn hơn. Ở mức
+          vận hành, cách này đạt gần bằng hai bộ phát hiện riêng cũ (vốn dùng hai phần ngân sách) và tốt nhất trong bốn cách ở cả hai
+          môi trường, rõ rệt nhất ở môi trường đông người. Bảy loại còn lại giữ nguyên như trước.</p>
       </Section>
 
       <Section n={2} id="bo-du-lieu" title="Kết quả trên bộ dữ liệu và số lần báo nhầm mỗi giờ">
@@ -180,10 +188,9 @@ export default function Report() {
           chuẩn ngưỡng, {num(q.hours, 1)} giờ sau để kiểm tra. Môi trường đông người dùng các cảnh giống bệnh viện của CochlScene: phần Train để
           hiệu chuẩn, sự kiện và người ghi âm chưa dùng khi huấn luyện để đo tỉ lệ phát hiện, và phần Val ({num(c.hours, 1)} giờ) để đếm báo
           nhầm. Phần Test của CochlScene được giữ lại, chưa dùng.</p>
-        <Table head={["Strix 3.1", "Lớn", "Vừa", "Báo nhầm/giờ"]} rows={[
-          [`${CROWD} (CochlScene) · 9 loại`, pct(c.recall9_loud_mid[0]), pct(c.recall9_loud_mid[1]), num(c.false_alarms_per_hour, 2)],
-          [`${QUIET} (SINS) · 8 loại`, pct(q.recall8_loud_mid_0db[0]), pct(q.recall8_loud_mid_0db[1]), num(q.false_alarms_per_hour, 2)],
-          [`${QUIET} (SINS) · người lớn đau đớn / khóc / rên`, pct(q.per_hazard_loud_mid_0db.adult_cry[0]), pct(q.per_hazard_loud_mid_0db.adult_cry[1]), "(tính chung ở dòng trên)"],
+        <Table head={["Strix 3.2 · 8 loại", "Lớn", "Vừa", "Báo nhầm/giờ"]} rows={[
+          [`${CROWD} (CochlScene)`, pct(c.recall8_loud_mid_0db[0]), pct(c.recall8_loud_mid_0db[1]), num(c.false_alarms_per_hour, 2)],
+          [`${QUIET} (SINS)`, pct(q.recall8_loud_mid_0db[0]), pct(q.recall8_loud_mid_0db[1]), num(q.false_alarms_per_hour, 2)],
         ]} />
         <Figure n={2} title="Tỉ lệ phát hiện mức Lớn theo từng loại · bộ dữ liệu"
           caption={`Ở môi trường đông người, số sự kiện thử của còi hú rất ít (${c.events_loud_mid_0db.siren[0]} ở mức Lớn, ${c.events_loud_mid_0db.siren[1]} ở mức Vừa) và của chuông báo động ít (${c.events_loud_mid_0db.alarm[0]}), nên các con số này dao động mạnh.`}
@@ -193,10 +200,10 @@ export default function Report() {
             series={[{ name: CROWD, color: C.s2 }, { name: QUIET, color: C.s1 }]} max={1} format={x => pct(x, 0)} />
         </Figure>
         <h3 id="bao-nham">Báo nhầm mỗi giờ</h3>
-        <p>Báo nhầm là số lần mô hình cảnh báo khi chỉ có âm nền bình thường (không có âm thanh nguy hiểm), tính cho cả 9 loại cộng lại.
+        <p>Báo nhầm là số lần mô hình cảnh báo khi chỉ có âm nền bình thường (không có âm thanh nguy hiểm), tính cho cả {ORDER.length} loại cộng lại.
           Con số này được đo trên âm nền của hai môi trường bệnh viện, không đo trên dữ liệu YouTube: các video được chọn vì có âm thanh nguy
           hiểm, nên gần như không có những giờ âm nền bình thường để đếm.</p>
-        <Figure n={3} title="Strix 3.1 · số lần báo nhầm mỗi giờ trên âm nền bệnh viện"
+        <Figure n={3} title="Strix 3.2 · số lần báo nhầm mỗi giờ trên âm nền bệnh viện"
           caption="Mỗi môi trường dùng ngưỡng hiệu chuẩn bằng 24 giờ âm nền của chính nó; dữ liệu đếm báo nhầm khác với dữ liệu hiệu chuẩn. Số lần báo nhầm đếm được nhỏ, nên sai số thống kê lớn."
           table={{ head: ["Môi trường", "Âm nền kiểm tra", "Báo nhầm", "Số giờ", "Báo nhầm/giờ", "Khoảng mỗi ngày"],
             rows: faRows.map(r => [r[0], r[1], num(r[2], 0), num(r[3], 1), num(r[4], 2), num(r[4] * 24, 0)]) }}>
@@ -209,7 +216,7 @@ export default function Report() {
         <p>Dữ liệu thực tế gồm <strong>{rl.recordings} bản ghi</strong>, tổng thời lượng <strong>{num(rl.minutes, 1)} phút</strong>, tức
           {` ${num(rl.windows, 0)}`} cửa sổ 2 giây mà mô hình đã xét. Mỗi bản ghi được chạy liên tục từ đầu đến cuối như một luồng âm thanh,
           giống khi thiết bị nghe liên tục. Người nghe đã nghe toàn bộ, xem video kèm theo, đánh dấu thời điểm bắt đầu và kết thúc của từng
-          âm thanh nguy hiểm, được <strong>{rl.events} sự kiện</strong> thuộc 9 loại.</p>
+          âm thanh nguy hiểm, được <strong>{rl.events} sự kiện</strong> thuộc {ORDER.length} loại (nhãn pháo được tính vào loại tiếng nổ).</p>
         <Table text head={["Nguồn", "Bản ghi", "Thời lượng", "Sự kiện"]}
           rows={SOURCE_ROWS.filter(([k]) => rl.sources[k]).map(([k, t]) => [t, rl.sources[k].recordings, `${num(rl.sources[k].minutes, 1)} phút`, rl.sources[k].events])
             .concat([["Tổng", rl.recordings, `${num(rl.minutes, 1)} phút`, rl.events]])} highlight={r => r[0] === "Tổng"} />
@@ -237,8 +244,8 @@ export default function Report() {
           ["Class-aware recall (báo đúng loại)", "Cửa sổ báo động được quyết định đúng loại đã gán nhãn. Riêng hai cặp chưa đủ dữ liệu để tách (chuông báo động / còi hú, tiếng hét / người lớn khóc): báo loại kia của cặp cũng được tính nếu điểm của loại đúng cũng ≥ 0,9 ở cửa sổ đó.", "Hệ thống có báo đúng là chuyện gì đang xảy ra không?"],
           ["Class-agnostic recall (có cảnh báo)", "Có cảnh báo, của bất kỳ loại nào.", "Hệ thống có báo cho người trực biết là có chuyện không?"],
         ]} />
-        <p><strong>Vì sao dùng cả hai.</strong> Với người trực, điều quan trọng nhất là có cảnh báo để đến kiểm tra: tiếng pháo bị báo
-          là tiếng nổ vẫn khiến người trực đến xem. Class-agnostic đo điều đó. Class-aware khắt khe hơn: nó đo mô hình có hiểu đúng loại âm
+        <p><strong>Vì sao dùng cả hai.</strong> Với người trực, điều quan trọng nhất là có cảnh báo để đến kiểm tra: tiếng trẻ khóc bị báo
+          là người lớn khóc vẫn khiến người trực đến xem. Class-agnostic đo điều đó. Class-aware khắt khe hơn: nó đo mô hình có hiểu đúng loại âm
           thanh hay không, điều cần để ưu tiên mức độ khẩn cấp và để cải thiện mô hình. Khoảng cách giữa hai chỉ số cho biết bao nhiêu sự
           kiện được phát hiện nhưng bị gọi sai tên.</p>
       </Section>
@@ -261,7 +268,7 @@ export default function Report() {
           highlight={r => r[0].includes("thực tế")} />
         <ul className="wr-points">
           <li>So cùng giới hạn thời gian, kết quả trên âm thanh thực tế <strong>gần với bộ dữ liệu ở mức Lớn</strong>: ở {CROWD.toLowerCase()} kém
-            {` ${num(100 * (DL.crowded9.aware["5s"] - hAll.class_aware_at_5s / hAll.events), 0)}`} điểm ở @5s và gần như bằng nhau ở @any; ở {QUIET.toLowerCase()} bằng
+            {` ${num(100 * (DL.crowded.aware["5s"] - hAll.class_aware_at_5s / hAll.events), 0)}`} điểm ở @5s và gần như bằng nhau ở @any; ở {QUIET.toLowerCase()} bằng
             hoặc cao hơn từ @10s. Mô hình không bị sụp đổ khi chuyển từ dữ liệu trộn sang âm thanh thực tế.</li>
           <li>Trên bộ dữ liệu, @10s bằng @any và độ trễ tối đa dưới 10 giây, vì các sự kiện trộn vào đều ngắn. Ngoài thực tế, từ @5s lên @any
             tăng thêm khoảng {num(100 * (hAll.class_aware_any - hAll.class_aware_at_5s) / hAll.events, 0)} điểm (đúng loại, cả hai bộ ngưỡng):
@@ -284,7 +291,7 @@ export default function Report() {
           <li><strong>{good.map(k => NAMES[k]).join(", ")}</strong> được phát hiện tốt ({pct(Math.min(...good.map(rate)), 0)}–{pct(Math.max(...good.map(rate)), 0)} đúng
             loại trong 5 giây ở ngưỡng bệnh viện đông người), độ trễ trung vị dưới {num(Math.ceil(Math.max(...good.map(k => R.hospital.per_hazard[k].median_delay_s))), 0)} giây.</li>
           <li><strong>Báo khác loại.</strong> Một số sự kiện có cảnh báo trong 5 giây nhưng sai loại; loại được báo thay:
-            {" "}{["baby_cry", "fireworks", "glass_break"].map(k => `${NAMES[k]} ${confusion(k)}`).join("; ")}. Một sự kiện có thể bị báo nhiều loại.</li>
+            {" "}{Object.entries(rl.other_class_only_at_5s.hospital).filter(([, v]) => v.events >= 5).sort((a, b) => b[1].events - a[1].events).map(([k]) => `${NAMES[k].split(" / ")[0]} ${confusion(k)}`).join("; ")}. Một sự kiện có thể bị báo nhiều loại.</li>
           <li><strong>Kính vỡ</strong> yếu nhất ({pct(rate("glass_break"), 0)}) và không tăng khi nới lên 10 giây
             ({pct(R.hospital.per_hazard.glass_break.class_aware_at_10s / R.hospital.per_hazard.glass_break.events, 0)}): mô hình gần như không nhận ra phần
             lớn tiếng kính vỡ thực tế, chứ không phải nhận ra chậm. Dữ liệu huấn luyện kính vỡ hiện chỉ có 232 đoạn "Shatter" của FSD50K.</li>
@@ -309,7 +316,8 @@ export default function Report() {
             cho đúng từng quyết định như bản Python trên {num(cvp.windows, 0)} cửa sổ kiểm tra. Tính cả độ lệch phổ mel ở trên, khi phát lại
             âm thanh qua bo mạch, {num(replay.windows - replay.windows_with_different_decision, 0)}/{num(replay.windows, 0)} cửa sổ có quyết định
             giống hệt máy tính; {replay.windows_with_different_decision} cửa sổ khác đều có điểm số sát ngưỡng.</li>
-          <li>Các phần mới của Strix 3.1 (head trẻ khóc, head người lớn khóc, luật tích lũy dạng log-odds, hai luật đổi nhãn) chưa được viết
+          <li>Các phần mới của Strix 3.1 và 3.2 (head trẻ khóc, head người lớn khóc, luật tích lũy dạng log-odds, hai luật đổi nhãn, điểm
+            của loại tiếng nổ gộp) chưa được viết
             bằng C. Khi chuyển lên ESP32, chúng sẽ được kiểm tra khớp với Python theo cùng cách.</li>
         </ul>
       </Section>
