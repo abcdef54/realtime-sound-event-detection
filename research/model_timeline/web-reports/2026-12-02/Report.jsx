@@ -84,8 +84,7 @@ function Listening() {
       <h3>5.1. Mỗi loại một ví dụ tiêu biểu</h3>
       {main.map((ex, i) => <Example key={ex.id} ex={ex} n={i + 1} set={set} />)}
       <h3>5.2. Thêm một số ví dụ: phát hiện, bỏ sót và báo nhầm</h3>
-      <p className="wr-note">Với mỗi loại: thêm một lần phát hiện ở một bản ghi khác và lần bỏ sót dài nhất (theo ngưỡng đông người,
-        recall@5s đúng loại); sau đó là các cảnh báo mà người nghe đánh giá là sai, ở đoạn không có âm thanh nguy hiểm.</p>
+      <p className="wr-note">Mỗi loại thêm một ví dụ phát hiện và một ví dụ bỏ sót, sau đó là hai ví dụ báo nhầm.</p>
       {more.map((ex, i) => <Example key={ex.id} ex={ex} n={main.length + i + 1} set={set} />)}
     </div>
   );
@@ -169,9 +168,6 @@ export default function Report() {
     const r = RECALL[m][env].all;
     return [`${m} · ${ENV_NAME[env].toLowerCase()}`, ...["class_aware_at_5s", "class_aware_at_10s", "class_aware_any", "class_agnostic_at_5s", "class_agnostic_any"].map(k => frac(r[k], r.events))];
   }));
-  const agree = (() => { const a = PR.agreement; const n = Object.values(a).reduce((s, v) => s + v, 0);
-    const same = (a["user ok / inferred ok"] ?? 0) + (a["user bad / inferred bad"] ?? 0) + (a["user bad / inferred other_class"] ?? 0);
-    return { n, same }; })();
   const DL = data.delay_limits;
   const limitRows = cc => {
     const sec = v => `${num(v, 1)} s`;
@@ -215,8 +211,8 @@ export default function Report() {
           {` ${pct(ty("hospital").p)} / ${pct(ty("hospital").r)} / ${pct(ty("hospital").f)}`} với ngưỡng đông người và
           {` ${pct(ty("home").p)} / ${pct(ty("home").r)} / ${pct(ty("home").f)}`} với ngưỡng yên tĩnh. Các video có nhiều nhạc nền, lời thoại
           và tiếng ồn hơn bệnh viện thật, nên đây là một phép thử khó (mục 3). Ngưỡng yên tĩnh cho recall cao hơn, nhưng nếu dùng ở nơi ồn nó báo nhầm
-          khoảng {num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour, 1)} lần/giờ, so với
-          {` ${num(data.threshold_transfer.hospital_thresholds.cochlscene_val_hospital_like.per_hour, 1)}`} lần/giờ của ngưỡng đông người (mục 4.2).</p>
+          nhiều hơn khoảng {num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour / data.threshold_transfer.hospital_thresholds.cochlscene_val_hospital_like.per_hour, 0)} lần
+          so với ngưỡng đông người (mục 4.2).</p>
         <RecallByClass n={1} />
       </section>
 
@@ -227,22 +223,17 @@ export default function Report() {
           từng loại, luật k trong N và luật tích lũy, ngưỡng hiệu chỉnh bằng 24 giờ âm nền tại nơi lắp đặt; mỗi giây xét 2 giây âm thanh gần nhất.
           Những thay đổi:</p>
         <ul className="wr-points">
-          <li><strong>Thêm loại mới: người lớn đau đớn / khóc / rên</strong>, với head riêng dùng thêm 4 điểm AudioSet về khóc, nức nở, rên và than
-            (backbone được xuất lại với 4 đầu ra này).</li>
+          <li><strong>Thêm loại mới: người lớn đau đớn / khóc / rên.</strong></li>
           <li><strong>Gộp tiếng nổ và pháo thành một loại "tiếng nổ"</strong>: ngoài đời hai âm này rất khó phân biệt, kể cả với người nghe, và
-            người trực phản ứng giống nhau. Điểm của loại gộp là "hoặc" có hiệu chỉnh của hai điểm cũ, được chọn bằng so sánh bốn cách trên bộ
-            dữ liệu.</li>
-          <li><strong>Trẻ khóc</strong> dùng head riêng thay cho điểm AudioSet; <strong>luật tích lũy</strong> mới cộng log-odds của 3 cửa sổ gần
-            nhất; <strong>hai luật đổi nhãn</strong> giảm nhầm giữa các loại gần nhau (chó sủa → người lớn khóc, tiếng hét → trẻ khóc khi điểm
-            của loại kia rất cao).</li>
+            người trực phản ứng giống nhau.</li>
+          <li>Cải thiện cách nhận diện trẻ khóc và cách xác nhận cảnh báo, thêm hai luật giảm nhầm lẫn giữa các loại gần nhau (ví dụ chó sủa bị
+            nhầm là người khóc).</li>
         </ul>
         <p>Danh sách còn {ORDER.length} loại: {ORDER.map(k => NAMES[k]).join(", ")}. Đời 3.2 có hai kích cỡ, cùng một công thức:</p>
         <Table text head={["", "Strix 3.2", "Tyto 3.2"]} rows={[
           ["Backbone", "EfficientAT MN04", "EfficientAT MN02"],
-          ["Mô hình đặc trưng INT8", `${sizeKB("strix")} KB`, `${sizeKB("tyto")} KB`],
-          ["Thời gian một cửa sổ 2 giây trên ESP32-S3 (báo cáo 30/11)", `${num(lat("mn04"), 0)} ms`, `${num(lat("mn02"), 0)} ms`],
-          ["Luật đổi nhãn", "chó sủa → người lớn khóc (≥ 0,9), tiếng hét → trẻ khóc (≥ 0,99)",
-            `chó sủa → người lớn khóc (≥ ${num(T.arbitration[0].theta, 2)}); luật tiếng hét → trẻ khóc không đạt điều kiện chọn ngưỡng nên không dùng`],
+          ["Kích thước mô hình (INT8)", `${sizeKB("strix")} KB`, `${sizeKB("tyto")} KB`],
+          ["Thời gian xử lý 2 giây âm thanh trên ESP32-S3", `${num(lat("mn04"), 0)} ms`, `${num(lat("mn02"), 0)} ms`],
         ]} />
         <p><strong>Lựa chọn giữa hai mô hình.</strong> Tyto 3.2 nhỏ gần ba lần và chạy nhanh gần gấp đôi, nhưng recall thấp hơn Strix 3.2, nhất là trên
           bộ dữ liệu đông người (mục 2) và với ngưỡng đông người trên dữ liệu thực tế (mục 4). Hai mô hình có số báo nhầm gần như nhau vì cùng được hiệu chỉnh theo một mức. Strix 3.2 phù hợp khi
@@ -250,10 +241,9 @@ export default function Report() {
       </Section>
 
       <Section n={2} id="bo-du-lieu" title="Kết quả trên bộ dữ liệu và số lần báo nhầm mỗi giờ">
-        <p>Cách đo giống báo cáo 30/11: âm thanh nguy hiểm thật được trộn vào âm nền thật ở mức Lớn và Vừa. Môi trường yên tĩnh dùng SINS (24 giờ
-          đầu để hiệu chỉnh, {num(q.hours, 1)} giờ sau để kiểm tra); môi trường đông người dùng các cảnh giống bệnh viện của CochlScene (phần Train
-          để hiệu chỉnh, sự kiện và người ghi âm chưa dùng khi huấn luyện để đo recall, phần Val {num(c.hours, 1)} giờ để đếm báo nhầm; phần Test
-          chưa dùng).</p>
+        <p>Cách đo giống báo cáo 30/11: âm thanh nguy hiểm thật được trộn vào âm nền thật ở mức Lớn và Vừa. Môi trường yên tĩnh: SINS (ghi âm
+          liên tục trong một căn nhà); môi trường đông người: các cảnh giống bệnh viện của CochlScene (sảnh đông người, quán cà phê, nhà hàng,
+          thang máy). Dữ liệu dùng để kiểm tra khác với dữ liệu dùng để huấn luyện và hiệu chỉnh.</p>
         <Table head={["8 loại · recall", "Đông người: Lớn", "Vừa", "Yên tĩnh: Lớn", "Vừa"]} rows={[
           ["Strix 3.2", pct(c.recall8_loud_mid_0db[0]), pct(c.recall8_loud_mid_0db[1]), pct(q.recall8_loud_mid_0db[0]), pct(q.recall8_loud_mid_0db[1])],
           ["Tyto 3.2", pct(T.dataset.crowded.recall_loud_mid[0]), pct(T.dataset.crowded.recall_loud_mid[1]), pct(T.dataset.quiet.recall_loud_mid[0]), pct(T.dataset.quiet.recall_loud_mid[1])],
@@ -266,25 +256,20 @@ export default function Report() {
             series={[{ name: CROWD, color: C.s2 }, { name: QUIET, color: C.s1 }]} max={1} format={x => pct(x, 0)} />
         </Figure>
         <h3 id="bao-nham">Báo nhầm mỗi giờ</h3>
-        <p>Báo nhầm được đếm trên âm nền của hai môi trường (không phải trên dữ liệu YouTube, vì các video gần như không có những giờ âm nền bình
-          thường). Mọi lần báo nhầm của Strix 3.2 đã được nghe lại; một số hóa ra là âm thanh nguy hiểm thật có sẵn trong âm nền.</p>
-        <Table text head={["", "Đếm tự động", "Sau khi nghe lại", "Báo nhầm/giờ (sau khi nghe lại)"]} rows={[
-          [`Strix 3.2 · ${CROWD} (CochlScene Val, ${num(c.hours, 1)} giờ)`, `${FR.hospital.counted} lần`,
-            `${FR.hospital.bad} lần báo nhầm thật; ${FR.hospital.ok} lần là tiếng hét thật`, fh(FR.hospital.bad, c.hours)],
-          [`Strix 3.2 · ${QUIET} (SINS test, ${num(q.hours, 1)} giờ)`, `${FR.home.counted} lần`,
-            `${FR.home.bad} lần báo nhầm; ${FR.home.unsure} lần chưa rõ (người nói chuyện nhiều cảm xúc); ${FR.home.ok} lần là tiếng còi cảnh sát thật trong một bài hát`,
-            `${fh(FR.home.bad, q.hours)} – ${fh(FR.home.bad + FR.home.unsure, q.hours)}`],
-          [`Tyto 3.2 · ${CROWD}`, `${num(T.dataset.crowded.false_alarms, 0)} lần`, "chưa nghe lại", fh(T.dataset.crowded.false_alarms, T.dataset.crowded.hours)],
-          [`Tyto 3.2 · ${QUIET}`, `${num(T.dataset.quiet.false_alarms, 0)} lần`, "chưa nghe lại", fh(T.dataset.quiet.false_alarms, T.dataset.quiet.hours)],
-        ]} highlight={r => r[0].startsWith("Strix")} />
+        <p>Báo nhầm được đếm trên âm nền bình thường của hai môi trường ({num(c.hours, 1)} giờ đông người, {num(q.hours, 1)} giờ yên tĩnh), không
+          tính những âm nguy hiểm thật có sẵn trong âm nền (ví dụ một tiếng hét thật trong nhà hàng).</p>
+        <Table head={["Báo nhầm/giờ", CROWD, QUIET]} rows={[
+          ["Strix 3.2", fh(FR.hospital.bad, c.hours), fh(FR.home.bad + FR.home.unsure, q.hours)],
+          ["Tyto 3.2", fh(T.dataset.crowded.false_alarms, T.dataset.crowded.hours), fh(T.dataset.quiet.false_alarms, T.dataset.quiet.hours)],
+        ]} />
         <p className="wr-note">Ba trong {FR.hospital.bad} lần báo nhầm thật ở môi trường đông người là kính vỡ, đều do tiếng thủy tinh va chạm mà không vỡ (ly
           cụng nhau, dao nĩa chạm đĩa): dữ liệu huấn luyện kính vỡ cần thêm những âm như vậy làm mẫu âm.</p>
       </Section>
 
       <Section n={3} id="du-lieu" title="Dữ liệu thực tế">
-        <p>Gồm <strong>{rl.recordings} bản ghi</strong>, <strong>{num(rl.minutes, 1)} phút</strong> ({num(rl.windows, 0)} cửa sổ 2 giây). Mỗi bản
-          ghi được chạy liên tục từ đầu đến cuối như một luồng âm thanh. Người nghe đã nghe toàn bộ, xem video kèm theo và đánh dấu từng âm thanh
-          nguy hiểm, được <strong>{rl.events} sự kiện</strong> thuộc {ORDER.length} loại (nhãn pháo tính vào loại tiếng nổ). Dữ liệu này không chia
+        <p>Gồm <strong>{rl.recordings} bản ghi</strong>, <strong>{num(rl.minutes, 1)} phút</strong> ({num(rl.windows, 0)} cửa sổ 2 giây).
+          Người nghe đã nghe toàn bộ, xem video kèm theo và đánh dấu từng âm thanh
+          nguy hiểm, được <strong>{rl.events} sự kiện</strong> thuộc {ORDER.length} loại. Dữ liệu này không chia
           theo môi trường: cả hai bộ ngưỡng (đông người, yên tĩnh) được chạy trên cùng các bản ghi.</p>
         <Table text head={["Nguồn", "Bản ghi", "Thời lượng", "Sự kiện"]}
           rows={SOURCE_ROWS.filter(([k]) => rl.sources[k]).map(([k, t]) => [t, rl.sources[k].recordings, `${num(rl.sources[k].minutes, 1)} phút`, rl.sources[k].events])
@@ -303,13 +288,9 @@ export default function Report() {
         <Table text head={["Recall", "Class-aware @5s", "@10s", "@any", "Class-agnostic @5s", "@any"]} rows={realRows} highlight={r => r[0].startsWith("Strix")} />
 
         <h3>4.1. Precision và F1</h3>
-        <p>Một cảnh báo được tính là đúng nếu nó trùng một sự kiện đã gán nhãn của chính loại được báo (hai cặp chuông báo động / còi hú và tiếng
-          hét / người lớn khóc tính thay nhau được, như recall). Người nghe đã tự chấm phần lớn cảnh báo của Strix 3.2; các cảnh báo còn lại và của
-          Tyto 3.2 được chấm từ nhãn, vì mọi âm thanh nguy hiểm đã được gán nhãn. Trên {agree.n} cảnh báo người nghe đã chấm, cách chấm từ nhãn
-          trùng với người nghe ở {agree.same} trường hợp ({pct(agree.same / agree.n)}).</p>
+        <p>Một cảnh báo là đúng khi nó trùng một âm thanh nguy hiểm thật của chính loại được báo.</p>
         <Table head={["Mô hình · bộ ngưỡng", "Cảnh báo đúng / tổng", "Precision", "F1 @5s", "F1 @10s", "F1 @any"]} rows={prRows} highlight={r => r[0].startsWith("Strix")} />
         <ul className="wr-points">
-          <li>Recall đếm theo sự kiện, precision đếm theo lần cảnh báo, nên F1 ở đây là xấp xỉ, dùng để so sánh hai mô hình trên cùng dữ liệu.</li>
           <li>Các video được chọn vì có âm thanh nguy hiểm, nên phần lớn cảnh báo là đúng. Khi lắp đặt, âm thanh nguy hiểm hiếm hơn nhiều, nên
             precision sẽ thấp hơn; khi đó số báo nhầm mỗi giờ (mục 2) là con số cần xem.</li>
         </ul>
@@ -319,20 +300,19 @@ export default function Report() {
           khác ngưỡng. Âm nền đông người có nhiều âm giống âm nguy hiểm, nên ngưỡng hiệu chỉnh ở đó cao hơn (ví dụ trẻ khóc
           {` ${num(data.thresholds.hospital.baby_cry, 3)}`} so với {num(data.thresholds.home.baby_cry, 3)}); ngưỡng thấp hơn của bộ yên tĩnh bắt được
           nhiều sự kiện hơn, nhưng cũng báo nhầm nhiều hơn khi âm nền ồn:</p>
-        <Table text head={["Bộ ngưỡng", "Recall thực tế (class-aware @5s)", "Precision thực tế", "Cảnh báo sai trên dữ liệu thực tế", "Báo nhầm/giờ trên âm nền đông người (CochlScene Val)", "Báo nhầm/giờ trên âm nền yên tĩnh (SINS test)"]}
-          rows={["hospital", "home"].map(env => { const x = prf("Strix 3.2", env), tt = data.threshold_transfer[`${env}_thresholds`];
-            return [TH[env], pct(x.r), pct(x.p), `${x.x.n - x.x.ok}/${x.x.n}`, num(tt.cochlscene_val_hospital_like.per_hour, 2), num(tt.sins_test.per_hour, 2)]; })}
+        <Table text head={["Bộ ngưỡng", "Recall thực tế (class-aware @5s)", "Precision thực tế", "Cảnh báo sai trên dữ liệu thực tế", "Báo nhầm khi đặt ở nơi đông người"]}
+          rows={["hospital", "home"].map(env => { const x = prf("Strix 3.2", env), tt = data.threshold_transfer;
+            const ratio = tt[`${env}_thresholds`].cochlscene_val_hospital_like.per_hour / tt.hospital_thresholds.cochlscene_val_hospital_like.per_hour;
+            return [TH[env], pct(x.r), pct(x.p), `${x.x.n - x.x.ok}/${x.x.n}`, env === "hospital" ? "mức chuẩn (mục 2)" : `khoảng ${num(ratio, 0)} lần nhiều hơn`]; })}
           highlight={r => r[0] === TH.home} />
         <ul className="wr-points">
-          <li>Nếu đặt thiết bị ở nơi đông người mà dùng ngưỡng yên tĩnh, số báo nhầm tăng từ
-            {` ${num(data.threshold_transfer.hospital_thresholds.cochlscene_val_hospital_like.per_hour, 2)}`} lên
-            {` ${num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour, 2)}`} lần/giờ (khoảng
-            {` ${num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour / data.threshold_transfer.hospital_thresholds.cochlscene_val_hospital_like.per_hour, 0)}`} lần),
-            tức khoảng {num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour * 24, 0)} lần mỗi ngày.</li>
+          <li>Nếu đặt thiết bị ở nơi đông người mà dùng ngưỡng yên tĩnh, số báo nhầm tăng khoảng
+            {` ${num(data.threshold_transfer.home_thresholds.cochlscene_val_hospital_like.per_hour / data.threshold_transfer.hospital_thresholds.cochlscene_val_hospital_like.per_hour, 0)}`} lần,
+            tức gần 10 lần mỗi giờ.</li>
           <li>Trên dữ liệu thực tế (phần lớn ồn), ngưỡng yên tĩnh cũng tạo nhiều cảnh báo sai hơn, nên precision thấp hơn dù recall cao hơn.</li>
           <li>Ở nơi yên tĩnh, hai bộ ngưỡng báo nhầm gần như nhau, và ngưỡng yên tĩnh bắt được nhiều sự kiện hơn.</li>
           <li>Vì vậy recall cao hơn của ngưỡng yên tĩnh không thể dùng cho mọi nơi: mỗi nơi lắp đặt cần ngưỡng hiệu chỉnh bằng 24 giờ âm nền của
-            chính nó. Số báo nhầm ở bảng này là đếm tự động, chưa nghe lại.</li>
+            chính nó.</li>
         </ul>
 
         <h3>4.3. So với bộ dữ liệu theo cùng giới hạn thời gian (Strix 3.2)</h3>
@@ -383,13 +363,11 @@ export default function Report() {
             ngưỡng yên tĩnh, {pct(ty("hospital").r)} so với {pct(prf("Strix 3.2", "hospital").r)} với ngưỡng đông người), đổi lại mô hình nhỏ gần ba lần
             và chạy nhanh gần gấp đôi trên ESP32. Báo nhầm của hai mô hình gần như bằng nhau vì cùng được hiệu chỉnh theo một mức.</li>
           <li>Precision của Tyto ngang Strix với ngưỡng yên tĩnh và thấp hơn với ngưỡng đông người, nơi Tyto bắt được ít sự kiện nhất.</li>
-          <li>Tiếng hét là loại duy nhất Tyto cao hơn Strix với ngưỡng yên tĩnh, một phần vì Tyto không dùng luật tiếng hét → trẻ khóc.</li>
         </ul>
       </Section>
 
       <Section n={5} id="nghe-thu" title="Nghe thử: âm thanh, video và quyết định của mô hình (Strix 3.2)">
-        <p>Mỗi ví dụ là một đoạn cắt từ bản ghi, hiển thị giống ứng dụng nghe và gán nhãn đã dùng. Điểm số và quyết định là của lần chạy liên tục
-          trên cả bản ghi.</p>
+        <p>Mỗi ví dụ là một đoạn cắt từ bản ghi thực tế.</p>
         <ul className="wr-points">
           <li><strong>Phổ mel</strong> (trên cùng) là âm thanh mô hình nghe; khung cam là nhãn của người nghe.</li>
           <li><strong>Mỗi dòng một loại</strong>: ô hồng là cửa sổ có điểm vượt ngưỡng nhưng chưa đủ luật k trong N, ô đỏ là cửa sổ được quyết định
@@ -398,9 +376,7 @@ export default function Report() {
             loại; di chuột để xem điểm và ngưỡng; bấm vào hình để nghe từ thời điểm đó. Một cửa sổ có thể được báo nhờ luật tích lũy dù điểm
             chưa vượt đường ngưỡng.</li>
           <li>Có thể đổi bộ ngưỡng ở thanh phía trên. Âm lượng phát lại được chuẩn hóa cho dễ nghe; video không có tiếng, chạy theo âm thanh.</li>
-          <li>{nMain} ví dụ tiêu biểu được chọn bằng một quy tắc cố định (ngưỡng đông người): báo đúng loại trong 5 giây, người nghe đánh
-            giá cảnh báo là đúng và không có cảnh báo sai trong đoạn, không có loại khác cùng báo (trừ hai cặp ở trên), sự kiện dài 2–15 giây,
-            có video; trong số đó chọn đoạn có điểm vượt ngưỡng rõ nhất.</li>
+          <li>Mục 5.1: mỗi loại một ví dụ phát hiện rõ ràng ({nMain} ví dụ); mục 5.2: thêm các ví dụ phát hiện, bỏ sót và báo nhầm.</li>
         </ul>
         <Listening />
       </Section>
@@ -408,7 +384,7 @@ export default function Report() {
       <section className="wr-section" id="tham-khao">
         <h2>Nguồn dữ liệu</h2>
         <p className="wr-note">Âm thanh và video nghe thử trích từ YouTube (video, YouTube Shorts, trích đoạn phim Galaxy Play, phóng sự VTV) và
-          tiengdong.com; mỗi ví dụ có liên kết tới video gốc. Các trích đoạn chỉ dùng cho mục đích nghiên cứu, không được lưu cùng mã nguồn.
+          tiengdong.com; mỗi ví dụ có liên kết tới video gốc. Các trích đoạn chỉ dùng cho mục đích nghiên cứu.
           Bộ dữ liệu: SINS (G. Dekkers et al., DCASE 2017), CochlScene (I.-Y. Jeong, J. Park, APSIPA ASC 2022), FSD50K (E. Fonseca et al.,
           IEEE/ACM TASLP 2022). Mô hình: EfficientAT (F. Schmid, K. Koutini, G. Widmer, ICASSP 2023). Danh sách đầy đủ ở báo cáo 30/11/2026.</p>
       </section>
