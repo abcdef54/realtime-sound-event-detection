@@ -92,3 +92,49 @@ def test_verdicts_api_round_trip(tmp_path):
     assert api.get("verdicts") == {}
     api.put("verdicts", {"b": 1, "a": 2})
     assert api.get("verdicts") == {"a": 2, "b": 1}
+
+
+class _FakeSerial:
+    """Replies like the detect firmware: INFO text, RESET, and one window per full 1 s chunk once 2 s are held."""
+
+    def __init__(self, n_sites=2, n_hazards=3, n_features=5):
+        import struct
+        self.struct, self.buf, self.have = struct, b"", 0
+        self.S, self.H, self.D = n_sites, n_hazards, n_features
+
+    def write(self, b):
+        st = self.struct
+        cmd, n, _ = st.unpack("<III", b[4:16])
+        if cmd == 1:
+            text = b"detector X\nmodel_ok 1\nhazard 0 a\nhazard 1 b\nhazard 2 c\nsite 0 home\nsite 1 hospital\n"
+            self.buf += b"RSIF" + st.pack("<I", len(text)) + text
+        elif cmd == 4:
+            self.have = 0
+            self.buf += b"RSOK"
+        else:
+            self.have = min(2, self.have + 1)
+            if self.have < 2:
+                self.buf += b"RSDT" + st.pack("<I", 0)
+                return
+            out = b"RSDT" + st.pack("<IIIII", 1, 40000, 320000, 50, self.S)
+            for s in range(self.S):
+                out += st.pack("<IIII", s, 0b101, 0b001, self.H) + np.arange(self.H, dtype="<f4").tobytes()
+            self.buf += out + st.pack("<I", self.D) + np.arange(self.D, dtype=np.int8).tobytes()
+
+    def read(self, n):
+        b, self.buf = self.buf[:n], self.buf[n:]
+        return b
+
+
+def test_board_client_decodes_info_and_windows():
+    from rsed.runtime.board import DetectBoard
+    b = DetectBoard.__new__(DetectBoard)
+    b.s = _FakeSerial()
+    info = b.info()
+    assert info["hazards"] == ["a", "b", "c"] and info["sites"] == ["home", "hospital"] and info["model_ok"] == "1"
+    wins = b.stream(np.zeros(32000 * 3, np.int16))
+    assert len(wins) == 2  # windows end at 2 s and 3 s
+    w = wins[0]
+    assert w.onset.tolist() == [False, True] and w.fired.tolist() == [[True, False, True]] * 2
+    assert w.primary[0].tolist() == [True, False, False] and w.features.tolist() == [0, 1, 2, 3, 4]
+    assert (w.mel_us, w.invoke_us, w.detector_us) == (40000, 320000, 50)

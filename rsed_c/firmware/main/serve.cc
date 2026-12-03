@@ -35,6 +35,7 @@
 struct ModelEntry {
     const char* name;
     const uint8_t* model;
+    size_t model_len;
     const uint8_t* golden_in;
     size_t golden_in_len;
     const uint8_t* golden_out;

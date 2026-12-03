@@ -93,7 +93,7 @@ def main() -> None:
     lines += ["", "static const ModelEntry kModels[] = {"]
     for stem in rows:
         m, i, o = (symbol(f"{stem}.{e}") for e in ("tflite", "in.bin", "out.bin"))
-        lines.append(f'    {{"{stem}", {m}_start, {i}_start, (size_t)({i}_end - {i}_start), '
+        lines.append(f'    {{"{stem}", {m}_start, (size_t)({m}_end - {m}_start), {i}_start, (size_t)({i}_end - {i}_start), '
                      f"{o}_start, (size_t)({o}_end - {o}_start)}},")
     lines += ["};", ""]
     (FW / "main" / "model_table.inc").write_text("\n".join(lines))

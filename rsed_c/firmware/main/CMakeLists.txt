@@ -1,11 +1,11 @@
 # Three apps share this component; pick one with  idf.py -D RSED_APP=serve ...  (default: bench).
 #   bench   times every staged model and checks it against its golden output (step 1)
 #   serve   receives audio over USB, runs the C mel front end and the staged models, returns the results (step 2)
-#   detect  the complete detector on a continuous audio stream (step 3); the detector configuration is
-#           rsed_c/core/models/<RSED_DETECTOR>.h (default strix_2), the staged model must be its feature model
+#   detect  the complete detector on a continuous audio stream; the detector configuration is
+#           rsed_c/core/models/<RSED_DETECTOR>.h (rsed build c-header), the staged model must be its feature model
 # Models and golden files are staged into ../models by rsed_c/host/stage_models.py.
 set(RSED_APP "bench" CACHE STRING "Firmware app: bench, serve or detect")
-set(RSED_DETECTOR "strix_2" CACHE STRING "Detector configuration for the detect app (rsed_c/core/models/<name>.h)")
+set(RSED_DETECTOR "strix_3_2" CACHE STRING "Detector configuration for the detect app (rsed_c/core/models/<name>.h)")
 file(GLOB RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/*.tflite"
                            "${CMAKE_CURRENT_LIST_DIR}/../models/*.bin")
 set(RSED_CORE "${CMAKE_CURRENT_LIST_DIR}/../../core")
@@ -18,7 +18,7 @@ else()
 endif()
 idf_component_register(SRCS ${RSED_SRCS}
                        INCLUDE_DIRS "." "${RSED_CORE}"
-                       REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag
+                       REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag mbedtls
                                 espressif__esp-tflite-micro espressif__esp-nn espressif__esp-dsp
                        EMBED_FILES ${RSED_MODEL_FILES})
 # The C mel front end uses esp-dsp's optimised FFT on the board (portable FFT elsewhere).

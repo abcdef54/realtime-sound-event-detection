@@ -6,25 +6,41 @@ Separate from the Python pipeline in `src/rsed/`. Target board: ESP32-S3 N16R8
 ```
 rsed_c/
 ├── core/       portable C (no ESP32 code): rsed_mel.c, the log-mel front end (rsed_mel_tables.h is generated from
-│               the Python front end); rsed_detector.c, linear heads, scores, k-of-n, fallback and alert onsets of
-│               the generation 2 decision chain, the base for the generation 3.2 port
+│               the Python front end); rsed_detector.c, the C port of rsed.detector (heads with context, calibrated
+│               OR, k-of-n, fallback, onsets, relabelling, every site); models/<bundle>.h, generated from a bundle
+│               (rsed build c-header)
 ├── firmware/   ESP-IDF project, three apps (idf.py -D RSED_APP=bench|serve|detect):
 │   │             bench   times staged models, checks them against golden outputs
 │   │             serve   audio over USB -> C mel -> models -> results back
-│   │             detect  the complete detector (waits for the 3.2 port: its generated detector header is gone)
+│   │             detect  the complete detector of a bundle (default strix_3_2), every site on every window
 │   ├── models/     staged .tflite + golden files (gitignored, made by host/stage_models.py)
 │   └── variants/   extra sdkconfig defaults (e.g. a 32 KB data cache)
 ├── host/       PC-side tools
 │   ├── stage_models.py     copy models into the firmware, make golden input/output pairs
 │   ├── collect_bench.py    capture one bench pass from the serial port
 │   └── gen_mel_tables.py   generate core/rsed_mel_tables.h
-└── tests/      laptop tests: check_mel.py builds core/ with gcc and compares with the Python front end
+└── tests/      laptop tests (gcc): check_mel.py (C vs Python mel), check_detector.py (C vs rsed.detector on every
+                window of the real-life corpus and the evaluation streams), detector_cli.c
 ```
 
-The detector the board will run is a bundle of `src/rsed/metadata/detectors/` (spec.json, the int8 feature model and
-the heads); its PC runtime is `rsed.detector`. Generation 3.2 needs on top of the generation 2 chain: the adult
-crying head on [features, 4 extra outputs] with a 2-window mean, the baby cry head, the calibrated-OR explosion score
-with per-site offsets, the log-odds fallback with equal weights, and the relabelling rules.
+The board runs a bundle of `src/rsed/metadata/detectors/` (spec.json, the int8 feature model and the heads); its PC
+runtime is `rsed.detector`, and the C detector decides every window of the real-life corpus and the evaluation streams
+exactly as it does (`rsed_c/tests/check_detector.py`).
+
+## Detector on the board
+
+```bash
+PYTHONPATH=src .venv/bin/python -m rsed build c-header strix_3.2      # rsed_c/core/models/strix_3_2.h
+PYTHONPATH=src .venv-export/bin/python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_3.2/features_int8.tflite
+. ~/esp/esp-idf/export.sh
+(cd rsed_c/firmware && idf.py -B build_detect -D SDKCONFIG=build_detect/sdkconfig -D RSED_APP=detect \
+    -D RSED_DETECTOR=strix_3_2 -p /dev/ttyACM0 flash)
+PYTHONPATH=src:<dir with pyserial> .venv/bin/python -m rsed real-life board all --model strix_3.2
+```
+
+The board checks at start that the staged model is the bundle's feature model (sha256), and the replay refuses a
+board that runs another bundle. Replay results: model_<bundle>_board.json per recording (a source of the review app,
+`rsed real-life eval --source board`) and research/benchmark_results/esp32s3_detector/replay_<bundle>.json.
 
 ## Speed benchmark
 

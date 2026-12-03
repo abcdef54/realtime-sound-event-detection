@@ -1,0 +1,71 @@
+"""A prepared recording streamed through the detect firmware on the ESP32-S3, as the board would hear it.
+
+The int16 audio the PC model heard (pcm.npy) goes to the board in 1 s chunks, one stream per recording. The board's
+decisions at every site are written as model_<bundle>_board.json (a source of the review app and of the evaluation),
+with a comparison against the PC at each stage:
+  features   the board's int8 feature-model outputs vs the PC's (TFLite Micro on the PC mel; the board computes the
+             mel in C with the esp-dsp FFT, which can move an int8 model input by one step)
+  detector   the board's decisions vs rsed.detector on the board's own features (the C detector on the board)
+  decisions  the board's decisions vs the PC run of the recording
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from ..detector import Decisions, Detector
+from ..runtime.board import DetectBoard
+from .run import features as pc_features
+from .run import model_document
+from .store import SR, RecordingStore, write_json
+
+
+def board_model(model: str) -> str:
+    return f"{model}_board"
+
+
+def check_board(board: DetectBoard, det: Detector) -> dict:
+    """The board runs this detector with its own feature model (else a comparison would mean nothing)."""
+    info = board.info()
+    from ..detector.spec import SPEC_FILE, sha256
+    want = {"bundle_sha256": sha256(det.bundle / SPEC_FILE), "feature_model_sha256": det.spec.files_sha256[det.spec.feature_model]}
+    bad = {k: (info.get(k), v) for k, v in want.items() if info.get(k) != v}
+    if bad or info.get("model_ok") != "1" or info.get("model_sha256") != want["feature_model_sha256"]:
+        raise RuntimeError(f"the board does not run {det.spec.name} with its feature model: {bad or info}")
+    if info["hazards"] != det.keys or info["sites"] != list(det.spec.sites):
+        raise RuntimeError(f"hazards / sites differ: {info['hazards']} {info['sites']}")
+    return info
+
+
+def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard) -> dict:
+    pcm = store.pcm(slug)
+    got = board.stream(pcm, int(det.spec.hop_seconds * SR))
+    starts = store.window_starts(slug, det.spec.window_seconds, det.spec.hop_seconds)
+    if len(got) != len(starts):
+        raise RuntimeError(f"{slug}: {len(got)} board windows, {len(starts)} expected")
+    sites = list(det.spec.sites)
+    n_main = len(det.layout.main_scale)
+    feats = np.stack([w.features for w in got])
+    by_site = {s: Decisions(det.keys, np.stack([w.score[i] for w in got]), np.stack([w.primary[i] for w in got]),
+                            np.stack([w.fired[i] for w in got]), np.array([w.onset[i] for w in got]))
+               for i, s in enumerate(sites)}
+    doc = model_document(det, starts, by_site, "board")
+    # comparisons
+    f_board = det.features(feats[:, :n_main], feats[:, n_main:])
+    pc_main, pc_extra = pc_features(store, slug, det, model, extract=False)
+    f_pc = det.features(pc_main, pc_extra)
+    pc_raw = np.hstack([pc_main, pc_extra])
+    cmp = {"windows": len(got), "features_windows_differ": int((feats != pc_raw).any(1).sum()),
+           "features_values_differ": int((feats != pc_raw).sum()), "features_max_step": int(np.abs(feats.astype(int) - pc_raw).max())}
+    for s in sites:
+        on_board_feats, on_pc = det.run(f_board, s), det.run(f_pc, s)
+        b = by_site[s]
+        cmp[s] = {"detector_fired_differ": int((b.fired != on_board_feats.fired).sum()),
+                  "detector_onsets_differ": int((b.onset != on_board_feats.onset).sum()),
+                  "vs_pc_fired_differ": int((b.fired != on_pc.fired).sum()),
+                  "vs_pc_onsets_differ": int((b.onset != on_pc.onset).sum()),
+                  "vs_pc_max_score_diff": float(np.abs(b.scores - on_pc.scores).max())}
+    t = {k: np.array([getattr(w, k) for w in got]) / 1000 for k in ("mel_us", "invoke_us", "detector_us")}
+    doc["board"] = {"comparison": cmp, "ms_median": {k[:-3]: float(np.median(v)) for k, v in t.items()},
+                    "ms_max": {k[:-3]: float(v.max()) for k, v in t.items()}}
+    write_json(store.model_file(slug, board_model(model)), doc, indent=None)
+    return doc
