@@ -101,7 +101,7 @@ const lat = m => Math.min(...prev.latency.filter(r => r.model === `${m}_w2s_back
 
 // Figure 1: recall per class, the reader picks the metric
 function RecallByClass({ n }) {
-  const [metric, setMetric] = useState(METRICS[0][0]);
+  const [metric, setMetric] = useState("class_aware_any");
   const R = rl.recall;
   const label = Object.fromEntries(METRICS)[metric];
   const v = (env, k) => R[env].per_hazard[k][metric] / R[env].per_hazard[k].events;
