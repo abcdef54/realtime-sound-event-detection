@@ -11,7 +11,9 @@ tests/golden/freeze.json
 
 The snapshot was produced by running scripts/real_life_run.py (Strix 3.2) and scripts/tyto32.py real (Tyto 3.2) and
 checking that their outputs equal results/real_life*/<slug>/model_pc.json for every recording. A refactor must
-reproduce these values bit for bit; a deliberate behaviour change updates them in its own commit.
+reproduce these values bit for bit; a deliberate behaviour change updates them in its own commit. Changes so far:
+  - Tyto 3.2 scores: float32 sigmoid, as used at calibration (the old run used float64; differences of a few ulp,
+    no decision changed on any recording).
 """
 from __future__ import annotations
 
@@ -60,15 +62,11 @@ def test_fixture_exercises_every_decision_path(fixture):
 
 # ------------------------------------------------------------------------------------------- the detector runtime
 MODELS = {"strix": ("Strix 3.2", "strix_3.2"), "tyto": ("Tyto 3.2", "tyto_3.2")}
-ULP_ONLY = {"tyto"}  # the pre-refactor Tyto 3.2 run computed the sigmoid in float64 (calibration used float32)
 
 
-def _check(det, d, want, keys, tag):
+def _check(det, d, want, keys):
     perm = [det.keys.index(k) for k in keys]
-    if tag in ULP_ONLY:
-        np.testing.assert_array_max_ulp(d.scores[:, perm], want["scores"], maxulp=4)
-    else:
-        assert np.array_equal(d.scores[:, perm], want["scores"])
+    assert np.array_equal(d.scores[:, perm], want["scores"])
     assert np.array_equal(d.fired[:, perm], want["fired"])
     assert np.array_equal(d.onset, want["onset"])
 
@@ -82,7 +80,7 @@ def test_detector_reproduces_the_fixture(fixture, tag):
         f = det.features(arrays[f"{i}/{tag}/raw"], arrays[f"{i}/{tag}/cry4"])
         for env in meta["envs"]:
             want = {p: arrays[f"{i}/{tag}/{env}/{p}"] for p in ("scores", "fired", "onset")}
-            _check(det, det.run(f, env), want, meta["keys"], tag)
+            _check(det, det.run(f, env), want, meta["keys"])
 
 
 REAL = Path(__file__).resolve().parents[1] / "results"
@@ -111,6 +109,6 @@ def test_detector_reproduces_the_whole_corpus(tag):
         assert len(f) == want["windows"], slug
         for env in ("home", "hospital"):
             d = det.run(f, env)
-            parts = {"fired": d.fired[:, perm], "onset": d.onset} | ({} if tag in ULP_ONLY else {"scores": d.scores[:, perm]})
+            parts = {"scores": d.scores[:, perm], "fired": d.fired[:, perm], "onset": d.onset}
             for p, a in parts.items():
                 assert _sha(a) == want[env][p], (slug, env, p)
