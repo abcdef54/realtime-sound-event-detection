@@ -20,7 +20,7 @@ background (primary and fallback each, as Strix 3.1; 1 per day = the frozen 0.06
                    refitted without the hold-out; mean over draws), false alarms on Val hospital-like (6.5 h,
                    final heads, median of the draws). CochlScene Test is not used.
 
-    PYTHONPATH=src .venv/bin/python scripts/explosion_merge_experiment.py
+    PYTHONPATH=src .venv/bin/python scripts/explosion_merge_experiment.py [real]   # real: the real-life illustration
 """
 from __future__ import annotations
 
@@ -197,5 +197,87 @@ def main() -> None:
     print(f"done in {time.time() - t0:.0f} s")
 
 
+
+
+# ------------------------------------------------------------------------------------- real life (illustration)
+def real_life() -> dict:
+    """Every candidate at 1 per day on the reviewed real-life recordings (full-stream runs; home = SINS 24 h, hospital =
+    calibration draw 2 with the final heads, as the frozen hospital thresholds). Not used to choose: the real-life set
+    is the final test. Events: the user's explosion and fireworks labels; detected = the merged class fires in a window
+    overlapping the event or the 2 s after it (as scripts/real_life_event_eval.py); delay = end of that window minus the
+    label start. Alerts away from these labels = alert episodes of the merged class that overlap no explosion /
+    fireworks label (+2 s)."""
+    import real_life_event_eval as ev
+    from rsed.context.alerts import episode_starts
+    import adult_cry_head as A
+    FL.use((3, "equal", "logit"))
+    D = load()
+    cals = {"home": D["home_cal"], "hospital": D["cal_final"][A.HOSPITAL_DRAW]}
+    names = CANDIDATES + ["or31"]
+    sig = lambda z: (1 / (1 + np.exp(-z))).astype(np.float32)  # noqa: E731
+    lg = lambda t: float(np.log(t / (1 - t)))  # noqa: E731
+    thr = {}
+    for env, cal in cals.items():
+        for n in names:
+            if n == "or31":
+                thr[env, n] = [calibrate(cal, COLS.index(c), 1) for c in ("e31", "f31")]
+            elif n == "cor":
+                off = [lg(calibrate(cal, COLS.index(c), 1)[0]) for c in ("e31", "f31")]
+                z = cal.logits
+                c2 = replace(cal, logits=np.column_stack([z, np.maximum(z[:, 3] - off[0], z[:, 4] - off[1])]))
+                thr[env, n] = [off, calibrate(c2, len(COLS), 1)]
+            else:
+                thr[env, n] = [calibrate(cal, COLS.index(n), 1)]
+    res = {n: {env: {"events": 0, "delays": [], "alerts": 0, "alerts_off_label": 0} for env in cals} for n in names}
+    slugs = ev.evaluate()["recording_slugs"]
+    for slug in slugs:
+        d = ev.RUNS / slug
+        m = json.loads((d / "model_pc.json").read_text())
+        lab = json.loads((ev.LABELS / f"{slug}.json").read_text())
+        evs = [e for e in lab["events"] if e["hazard"] in MERGED]
+
+        class P:  # columns() only needs x211
+            x211 = G.D211(np.load(d / "features_pc.npy"))
+        z = columns(P, held=False)
+        row = np.zeros(len(z), np.int64)
+        st = np.asarray(m["window_starts"])
+        assert len(st) == len(z), slug
+        for n in names:
+            for env in cals:
+                t = thr[env, n]
+                if n == "or31":
+                    f = G.decide(sig(z[:, 3]), row, RULE, *t[0]) | G.decide(sig(z[:, 4]), row, RULE, *t[1])
+                elif n == "cor":
+                    f = G.decide(sig(np.maximum(z[:, 3] - t[0][0], z[:, 4] - t[0][1])), row, RULE, *t[1])
+                else:
+                    f = G.decide(sig(z[:, COLS.index(n)]), row, RULE, *t[0])
+                r = res[n][env]
+                for e in evs:
+                    hit = [s + 2 - e["start"] for s, ff in zip(st, f) if ff and s < e["end"] + 2 and e["start"] < s + 2]
+                    r["events"] += 1
+                    r["delays"].append(float(min(hit)) if hit else None)
+                on = np.flatnonzero(episode_starts(f, row))
+                r["alerts"] += len(on)
+                for i in on:  # the episode: from its onset while windows keep firing
+                    j = i
+                    while j + 1 < len(f) and f[j + 1]:
+                        j += 1
+                    if not any(st[i] < e["end"] + 2 and e["start"] < st[j] + 2 for e in evs):
+                        r["alerts_off_label"] += 1
+    for n in names:
+        for env in cals:
+            r = res[n][env]
+            dl = r.pop("delays")
+            for lim in (5, 10):
+                r[f"at_{lim}s"] = sum(x is not None and x <= lim for x in dl)
+            r["any"] = sum(x is not None for x in dl)
+            got = [x for x in dl if x is not None]
+            r["median_delay_s"] = round(float(np.median(got)), 2) if got else None
+            print(f"{n:8s} {env:8s} events {r['events']}: @5s {r['at_5s']} @10s {r['at_10s']} @any {r['any']} "
+                  f"(median {r['median_delay_s']} s) | alerts {r['alerts']}, away from explosion/fireworks labels {r['alerts_off_label']}", flush=True)
+    (OUT / "real_life.json").write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
 if __name__ == "__main__":
-    main()
+    real_life() if sys.argv[1:] == ["real"] else main()
