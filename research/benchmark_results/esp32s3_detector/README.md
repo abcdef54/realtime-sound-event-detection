@@ -108,3 +108,54 @@ Event recall and alert precision of the board run: `../real_life_review/strix_3.
 | **Total** | **363.2 ms** | **402.5 ms** |
 
 About 36% of one core in real time, as for Strix 2.
+
+# Tyto 3.2 on the ESP32-S3 · 2026-12-03
+
+The same firmware and replay as for Strix 3.2, with the **Tyto 3.2** bundle (MN02 backbone): header
+`rsed build c-header tyto_3.2`, firmware `idf.py -B build_detect_tyto -D RSED_APP=detect -D RSED_DETECTOR=tyto_3_2`.
+On the PC, the C detector already decides every window exactly like `rsed.detector` (section 1 above covers both
+detectors).
+
+## 1. The 98 real-life recordings through the board
+
+`rsed real-life board all --model tyto_3.2`: 5,909 windows, 99.8 min of audio, 34 min of replay.
+
+| | Home thresholds | Hospital thresholds |
+|---|---:|---:|
+| Board decisions vs `rsed.detector` on the board's own features | 0 differ | 0 differ |
+| Windows with a different decision than the PC run | 197 (3.3%) | 131 (2.2%) |
+| Alert onsets, board / PC | 318 / 318 | 254 / 253 |
+| Board alerts also raised on the PC / board only / PC only | 300 / 18 / 18 | 237 / 17 / 16 |
+| Hazard score difference, max | 0.45 | 0.45 |
+
+The board's features differ from the PC's in 1,948 of 5,909 windows (33%), by up to 36 steps: the same one-step
+mel differences and int8 sensitivity as for Strix 3.2 (Tyto 3.2: 96 of 118 outputs move for one input step).
+
+Precision, recall and F1 on the 353 labelled events (precision with the inferred verdicts for alerts the listener did
+not judge, as for Strix 3.2):
+
+| Thresholds | Run | Precision | Recall @5 s | F1 @5 s | Recall @10 s | F1 @10 s |
+|---|---|---:|---:|---:|---:|---:|
+| Home | PC | 73.0% | 58.9% | 65.2% | 64.6% | 68.5% |
+| | Board | 71.1% | 59.5% | 64.8% | 64.6% | 67.7% |
+| Hospital | PC | 68.4% | 33.1% | 44.6% | 41.4% | 51.5% |
+| | Board | 69.7% | 34.8% | 46.5% | 42.8% | 53.0% |
+
+- Events found by one run only (exact McNemar test): home 3 PC-only vs 5 board-only at 5 s (p = 0.73), 4 vs 4 at
+  10 s; hospital 0 vs 6 at 5 s (p = 0.03), 0 vs 5 at 10 s (p = 0.06). The hospital difference is in the board's
+  favour and small (6 of 353 events); with four such tests, one p of 0.03 is not evidence of a real effect.
+- As for Strix 3.2, this is the known, accepted int8 sensitivity: the board's features carry another error of the
+  same kind as the PC's, so decisions move in both directions and the event-level results stay within a few events.
+- Event recall and alert verdicts: `../real_life_review/tyto_3.2_board/results.json`; per recording:
+  `replay_tyto_3.2.json`.
+
+## 2. Timing on the board (per 1 s of audio, Tyto 3.2)
+
+| Stage | Median | Max |
+|---|---:|---:|
+| Mel (streaming; a stream's first window computes all 200 frames) | 41.4 ms | 80.6 ms |
+| int8 feature model (MN02 + 4 extra outputs, arena 261 KB) | 181.9 ms | 182.2 ms |
+| Detector: 3 heads, both sites, rules, relabelling | 0.88 ms | 0.92 ms |
+| **Total** | **224.2 ms** | **263.7 ms** |
+
+About 22% of one core in real time, against 36% for Strix 3.2.
