@@ -1,0 +1,52 @@
+/* 02/12/2026 report: the 30/11 styles (imported in Report.jsx) plus the listening view of the review app. */
+.wr-wide { width: min(1150px, 92vw); position: relative; left: 50%; transform: translateX(-50%); }
+.wr-switch { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; font-size: .9rem; margin: .8rem 0; position: sticky; top: 0; z-index: 5; background: #f3f5f2ee; padding: .5rem .2rem; }
+.wr-switch button { border: 1px solid #d7ddd7; background: #fff; border-radius: 6px; padding: .25rem .7rem; cursor: pointer; font: inherit; }
+.wr-switch button.on { background: #365a45; color: #fff; border-color: #365a45; }
+.wr-badge-late { background: #e8f1fb; color: #1d5ea8; }
+.wr-badge-other { background: #fff3cc; color: #7a5a00; }
+.wr-badge-late::before { content: "✓ "; }
+.wr-badge-other::before { content: "~ "; }
+.wr-example-card .wr-src { display: block; color: #525d55; font-size: .8rem; margin-top: .15rem; }
+.wr-pill { display: inline-block; font-size: .75rem; font-weight: 600; border-radius: 999px; padding: .05rem .5rem; background: #edf0ed; color: #3b433d; margin-right: .3rem; }
+
+.rl-view { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: start; }
+.rl-view.rl-novideo { grid-template-columns: minmax(0, 1fr); }
+.rl-main { position: relative; min-width: 0; user-select: none; }
+.rl-svg { display: block; overflow: visible; cursor: pointer; }
+.rl-svg text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+.rl-spec { position: relative; overflow: hidden; cursor: pointer; }
+.rl-spec img { position: absolute; top: 0; height: 100%; border-radius: 4px; border: 1px solid #e4e8e4; }
+.rl-yl { position: absolute; left: 0; font-size: 11px; line-height: 1.25; color: #525d55; text-align: right; }
+.rl-lab { position: absolute; top: 0; bottom: 0; border: 2px solid #f47230; border-radius: 4px; background: rgba(244,114,48,.08); pointer-events: none; }
+.rl-lab span { position: absolute; top: 2px; left: 2px; font-size: .7rem; font-weight: 700; color: #8a4410; background: rgba(255,255,255,.88); border-radius: 3px; padding: 0 .25rem; white-space: nowrap; }
+.rl-lab.other { border-style: dashed; border-color: #7b857d; background: rgba(120,130,120,.08); }
+.rl-lab.other span { color: #3b433d; }
+.rl-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #242925; pointer-events: none; }
+.rl-tick { font-size: 11px; fill: #525d55; font-variant-numeric: tabular-nums; }
+.rl-lane-label { font-size: 12px; fill: #242925; cursor: pointer; }
+.rl-lane-label.cur { font-weight: 700; }
+.rl-ref { font-size: 11px; fill: #242925; font-weight: 600; }
+.rl-alert { font-size: 11px; font-weight: 700; fill: #b52a2b; }
+.rl-legend { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .8rem; color: #3b433d; margin: .4rem 0; line-height: 1.4; }
+.rl-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+.rl-legend i.line { height: 2px; vertical-align: 3px; }
+.rl-legend i.box { border: 2px solid #f47230; background: rgba(244,114,48,.08); }
+.rl-audio { width: 100%; height: 36px; margin-top: .2rem; }
+.rl-tip { position: absolute; pointer-events: none; background: #242925; color: #fff; font-size: .78rem; line-height: 1.35; padding: .3rem .5rem; border-radius: 4px; z-index: 20; max-width: 320px; }
+.rl-video { margin: 0; }
+.rl-video video { display: block; max-height: 360px; max-width: min(30vw, 420px); background: #000; border-radius: 6px; cursor: pointer; }
+.rl-video figcaption { width: 0; min-width: 100%; font-size: .78rem; color: #525d55; margin-top: .3rem; line-height: 1.35; }
+@media (max-width: 900px) {
+  .rl-view { grid-template-columns: minmax(0, 1fr); }
+  .rl-video { order: -1; }
+  .rl-video video { max-width: 100%; max-height: 280px; margin: 0 auto; }
+}
+.wr-tiles-3 .wr-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 700px) { .wr-tiles-3 .wr-tiles { grid-template-columns: 1fr; } }
+.wr-switch-inline { position: static; background: none; padding: 0; margin: .2rem 0 .6rem; }
+.wr-glossary { display: grid; gap: .35rem; margin: .6rem 0; }
+.wr-glossary > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #e4e8e4; }
+.wr-glossary dt { font-weight: 700; }
+.wr-glossary dd { margin: 0; color: #3b433d; }
+@media (max-width: 700px) { .wr-glossary > div { grid-template-columns: 1fr; gap: .1rem; } }

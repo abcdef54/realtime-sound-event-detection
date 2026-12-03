@@ -1,0 +1,129 @@
+{
+ "slug": "2NgORaD-GQA",
+ "title": "2NgORaD-GQA",
+ "youtube": "https://www.youtube.com/watch?v=2NgORaD-GQA",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5u5jdgeofb",
+   "start": 39.9,
+   "end": 44.5,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5u5pcnn76o",
+   "start": 45.3,
+   "end": 50.7,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5u67x0e8qi",
+   "start": 52.7,
+   "end": 57.9,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5u6scjw7az",
+   "start": 0,
+   "end": 37.7,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@54.00": {
+   "verdict": "bad",
+   "time": 54,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@49.00": {
+   "verdict": "bad",
+   "time": 49,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@57.00": {
+   "verdict": "ok",
+   "time": 57,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "hospital@42.00": {
+   "verdict": "ok",
+   "time": 42,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "hospital@9.00": {
+   "verdict": "ok",
+   "time": 9,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "hospital@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@42.00": {
+   "verdict": "ok",
+   "time": 42,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry",
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T08:02:12.945Z"
+}

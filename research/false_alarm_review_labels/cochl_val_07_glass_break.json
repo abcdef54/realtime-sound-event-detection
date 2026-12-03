@@ -1,0 +1,35 @@
+{
+ "slug": "cochl_val_07_glass_break",
+ "title": "Báo nhầm 7/8 · CochlScene Val, Restaurant · ngưỡng bệnh viện đông người · mô hình báo: glass_break",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [],
+ "verdicts": {
+  "hospital@7.00": {
+   "verdict": "bad",
+   "time": 7,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@7.00": {
+   "verdict": "bad",
+   "time": 7,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "sound of utensil hitting a glass plate at a restaurant, not glass breaking.\nThis is what i meant when i said that the glass break data use to tune model is not diverse enough."
+  }
+ },
+ "updated": "2026-12-03T02:47:06.479Z"
+}

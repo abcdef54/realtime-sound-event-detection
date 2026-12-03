@@ -1,0 +1,463 @@
+{
+ "slug": "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn",
+ "title": "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn",
+ "youtube": "https://www.youtube.com/shorts/e9ddSNkin14",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx4a074afsc8",
+   "start": 0,
+   "end": 1.9,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx4a0tes436p",
+   "start": 0,
+   "end": 9,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rrl6ce00g",
+   "start": 28.7,
+   "end": 29.8,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx5rrw70ns2c",
+   "start": 29.5,
+   "end": 31.1,
+   "hazard": "glass_break",
+   "note": ""
+  },
+  {
+   "id": "mx5rs7jyq8fj",
+   "start": 34.2,
+   "end": 36.9,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rssvof49d",
+   "start": 38.5,
+   "end": 52.2,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rtcbnugew",
+   "start": 57.3,
+   "end": 62.2,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5ru29uqe0o",
+   "start": 74.1,
+   "end": 86.2,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rukp5f2uo",
+   "start": 95.7,
+   "end": 101.3,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rv70rg2sz",
+   "start": 64.8,
+   "end": 69.6,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rxb6y7ew0",
+   "start": 24.2,
+   "end": 27.7,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rypk12h56",
+   "start": 111.9,
+   "end": 120.5,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rzcuno4yq",
+   "start": 123.5,
+   "end": 139.2,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5rzi39dix3",
+   "start": 139.2,
+   "end": 141.4,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx5s1ij9appt",
+   "start": 150.3,
+   "end": 155.2,
+   "hazard": "adult_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@98.00": {
+   "verdict": "ok",
+   "time": 98,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@84.00": {
+   "verdict": "ok",
+   "time": 84,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@78.00": {
+   "verdict": "ok",
+   "time": 78,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@61.00": {
+   "verdict": "ok",
+   "time": 61,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@55.00": {
+   "verdict": "bad",
+   "time": 55,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "home@98.00": {
+   "verdict": "ok",
+   "time": 98,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@92.00": {
+   "verdict": "ok",
+   "time": 92,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "home@78.00": {
+   "verdict": "ok",
+   "time": 78,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "home@70.00": {
+   "verdict": "ok",
+   "time": 70,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@61.00": {
+   "verdict": "ok",
+   "time": 61,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@58.00": {
+   "verdict": "ok",
+   "time": 58,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@6.00": {
+   "verdict": "ok",
+   "time": 6,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "home@26.00": {
+   "verdict": "ok",
+   "time": 26,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "home@32.00": {
+   "verdict": "ok",
+   "time": 32,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break",
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@41.00": {
+   "verdict": "ok",
+   "time": 41,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@47.00": {
+   "verdict": "ok",
+   "time": 47,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "home@52.00": {
+   "verdict": "ok",
+   "time": 52,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "hospital@7.00": {
+   "verdict": "ok",
+   "time": 7,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@32.00": {
+   "verdict": "ok",
+   "time": 32,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "hospital@36.00": {
+   "verdict": "ok",
+   "time": 36,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@43.00": {
+   "verdict": "ok",
+   "time": 43,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@47.00": {
+   "verdict": "ok",
+   "time": 47,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@128.00": {
+   "verdict": "ok",
+   "time": 128,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@133.00": {
+   "verdict": "ok",
+   "time": 133,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@141.00": {
+   "verdict": "ok",
+   "time": 141,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@146.00": {
+   "verdict": "bad",
+   "time": 146,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@153.00": {
+   "verdict": "ok",
+   "time": 153,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@156.00": {
+   "verdict": "bad",
+   "time": 156,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "home@109.00": {
+   "note": "emotional speech, verge of crying",
+   "time": 109,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "verdict": "unsure"
+  },
+  "home@159.00": {
+   "verdict": "bad",
+   "time": 159,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "home@146.00": {
+   "verdict": "ok",
+   "time": 146,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion",
+    "adult_cry"
+   ]
+  },
+  "home@140.00": {
+   "verdict": "ok",
+   "time": 140,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "home@125.00": {
+   "verdict": "ok",
+   "time": 125,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@119.00": {
+   "verdict": "ok",
+   "time": 119,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@114.00": {
+   "verdict": "ok",
+   "time": 114,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  },
+  "2": {
+   "done": true,
+   "note": ""
+  },
+  "3": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T07:01:47.547Z"
+}

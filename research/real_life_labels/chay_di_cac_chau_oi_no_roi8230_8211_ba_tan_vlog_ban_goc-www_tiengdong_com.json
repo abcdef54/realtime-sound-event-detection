@@ -1,0 +1,102 @@
+{
+ "slug": "chay_di_cac_chau_oi_no_roi8230_8211_ba_tan_vlog_ban_goc-www_tiengdong_com",
+ "title": "chay_di_cac_chau_oi_no_roi8230_8211_ba_tan_vlog_ban_goc-www_tiengdong_com",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx441160y36t",
+   "start": 0.7,
+   "end": 1.8,
+   "hazard": "explosion",
+   "note": ""
+  },
+  {
+   "id": "mx441l7nvfx3",
+   "start": 1.2,
+   "end": 6.3,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx4423iq6pi2",
+   "start": 12.3,
+   "end": 14,
+   "hazard": "explosion",
+   "note": ""
+  },
+  {
+   "id": "mx442an6dwhs",
+   "start": 12.7,
+   "end": 13.3,
+   "hazard": "adult_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@2.00": {
+   "verdict": "ok",
+   "time": 2,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion",
+    "fireworks",
+    "adult_cry"
+   ]
+  },
+  "home@14.00": {
+   "verdict": "bad",
+   "time": 14,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "home@21.00": {
+   "verdict": "bad",
+   "time": 21,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@22.00": {
+   "verdict": "bad",
+   "time": 22,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@2.00": {
+   "verdict": "ok",
+   "time": 2,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T03:02:36.376Z"
+}

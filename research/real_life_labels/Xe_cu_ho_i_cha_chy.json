@@ -1,0 +1,64 @@
+{
+ "slug": "Xe_cu_ho_i_cha_chy",
+ "title": "Xe_cu_ho_i_cha_chy",
+ "youtube": "https://www.youtube.com/shorts/7uzRouMcsfU",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx43zwef5xiv",
+   "start": 0,
+   "end": 12.1,
+   "hazard": "siren",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@9.00": {
+   "verdict": "ok",
+   "time": 9,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "hospital@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ]
+  },
+  "home@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ]
+  },
+  "home@11.00": {
+   "verdict": "ok",
+   "time": 11,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "alarm"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T03:00:16.977Z"
+}

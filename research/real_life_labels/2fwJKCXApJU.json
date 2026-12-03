@@ -1,0 +1,529 @@
+{
+ "slug": "2fwJKCXApJU",
+ "title": "2fwJKCXApJU",
+ "youtube": "https://www.youtube.com/watch?v=2fwJKCXApJU",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5u90g68u7d",
+   "start": 1,
+   "end": 9.1,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5u9bpobu2e",
+   "start": 10.6,
+   "end": 13.1,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5u9l68vs4r",
+   "start": 14.9,
+   "end": 17.3,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5u9xuw1y48",
+   "start": 17.3,
+   "end": 27.5,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ua6subrtn",
+   "start": 28.1,
+   "end": 34,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uaj4hpva7",
+   "start": 35.1,
+   "end": 40.5,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uawrvvat2",
+   "start": 44.1,
+   "end": 60.4,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ub7zg5ks3",
+   "start": 60.9,
+   "end": 63.3,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ubggqlf0w",
+   "start": 65,
+   "end": 69.1,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ubrlbkn0t",
+   "start": 70.1,
+   "end": 77.7,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uc520w4bd",
+   "start": 77.9,
+   "end": 93,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uchndi0zy",
+   "start": 93.5,
+   "end": 97.9,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ucv9mm49d",
+   "start": 99.3,
+   "end": 109.6,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ud75eqw95",
+   "start": 109.8,
+   "end": 117.2,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5udp4xgf5g",
+   "start": 117.3,
+   "end": 124.4,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5udx5u6tpq",
+   "start": 127.7,
+   "end": 128.6,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uebm3ui8s",
+   "start": 130.1,
+   "end": 131.1,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uev0p3h8d",
+   "start": 134.3,
+   "end": 148.3,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uf7lrppnf",
+   "start": 152.1,
+   "end": 171.4,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ufhhuehc6",
+   "start": 172.2,
+   "end": 181.5,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ufs8iadn0",
+   "start": 182,
+   "end": 197.3,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ug0cpknys",
+   "start": 197.3,
+   "end": 204.2,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ug5rrruhz",
+   "start": 204.2,
+   "end": 215.7,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ugaxbxfrl",
+   "start": 215.7,
+   "end": 225.6,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uh2hh5bfi",
+   "start": 235,
+   "end": 236.1,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uhbw4ya2x",
+   "start": 243.8,
+   "end": 264.3,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uhsbst2s9",
+   "start": 264.9,
+   "end": 290.9,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ui0vbn9z5",
+   "start": 291.3,
+   "end": 294.8,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uitcuhx4k",
+   "start": 295.5,
+   "end": 322.9,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ujbjuvcfj",
+   "start": 323.4,
+   "end": 340,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ujk6emwxv",
+   "start": 340.1,
+   "end": 344.8,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ukadzzkdp",
+   "start": 361.1,
+   "end": 387.3,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ukoaaz3c5",
+   "start": 387.3,
+   "end": 409.9,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uledpt8ai",
+   "start": 412.5,
+   "end": 441.5,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ulu8u6nnv",
+   "start": 441.4,
+   "end": 448.1,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5um2zjcaxp",
+   "start": 453,
+   "end": 454.4,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ume3jo1ce",
+   "start": 458,
+   "end": 474.1,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5umln8bx4f",
+   "start": 475,
+   "end": 489.2,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5umta70htm",
+   "start": 489.2,
+   "end": 521.5,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5un7rleqvh",
+   "start": 521.9,
+   "end": 528.3,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5unn44pz9r",
+   "start": 529.8,
+   "end": 539.3,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uo5c7c0lt",
+   "start": 544,
+   "end": 588.9,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uoiwsmwcb",
+   "start": 596.3,
+   "end": 621.9,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5updgkzq0n",
+   "start": 736.6,
+   "end": 761,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5upxfz4fx5",
+   "start": 831.6,
+   "end": 834.9,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5uqbf1h5bu",
+   "start": 840,
+   "end": 847.2,
+   "hazard": "dog_bark",
+   "note": ""
+  },
+  {
+   "id": "mx5ur03d64fk",
+   "start": 1102.7,
+   "end": 1109.9,
+   "hazard": "dog_bark",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@46.00": {
+   "verdict": "ok",
+   "time": 46,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark",
+    "adult_cry"
+   ]
+  },
+  "home@37.00": {
+   "verdict": "ok",
+   "time": 37,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@46.00": {
+   "verdict": "ok",
+   "time": 46,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark",
+    "adult_cry"
+   ]
+  },
+  "hospital@37.00": {
+   "verdict": "ok",
+   "time": 37,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@163.00": {
+   "verdict": "ok",
+   "time": 163,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@155.00": {
+   "verdict": "ok",
+   "time": 155,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@124.00": {
+   "verdict": "ok",
+   "time": 124,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@164.00": {
+   "verdict": "ok",
+   "time": 164,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@155.00": {
+   "verdict": "ok",
+   "time": 155,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@124.00": {
+   "verdict": "ok",
+   "time": 124,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  },
+  "2": {
+   "done": true,
+   "note": ""
+  },
+  "3": {
+   "done": true,
+   "note": ""
+  },
+  "4": {
+   "done": false,
+   "note": ""
+  },
+  "5": {
+   "done": false,
+   "note": ""
+  },
+  "6": {
+   "done": false,
+   "note": ""
+  },
+  "7": {
+   "done": false,
+   "note": ""
+  },
+  "8": {
+   "done": false,
+   "note": ""
+  },
+  "9": {
+   "done": false,
+   "note": ""
+  },
+  "10": {
+   "done": false,
+   "note": ""
+  },
+  "11": {
+   "done": false,
+   "note": ""
+  },
+  "12": {
+   "done": false,
+   "note": ""
+  },
+  "13": {
+   "done": false,
+   "note": ""
+  },
+  "14": {
+   "done": false,
+   "note": ""
+  },
+  "15": {
+   "done": false,
+   "note": ""
+  },
+  "16": {
+   "done": false,
+   "note": ""
+  },
+  "17": {
+   "done": false,
+   "note": ""
+  },
+  "18": {
+   "done": false,
+   "note": ""
+  },
+  "19": {
+   "done": false,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T09:03:01.007Z"
+}

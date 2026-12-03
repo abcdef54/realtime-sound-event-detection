@@ -1,0 +1,35 @@
+{
+ "slug": "cochl_val_02_explosion",
+ "title": "Báo nhầm 2/8 · CochlScene Val, Cafe · ngưỡng bệnh viện đông người · mô hình báo: explosion",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [],
+ "verdicts": {
+  "home@3.00": {
+   "verdict": "bad",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@3.00": {
+   "verdict": "bad",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "yeah i dont know what this is but it is not an explosion"
+  }
+ },
+ "updated": "2026-12-03T02:43:27.398Z"
+}

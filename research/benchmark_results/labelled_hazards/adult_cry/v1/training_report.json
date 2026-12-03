@@ -1,0 +1,48 @@
+{
+  "strix": {
+    "windows": 224673,
+    "train_windows": 171378,
+    "val_windows": 53295,
+    "positives": 4762,
+    "val_positives": 1554,
+    "train_events": 33,
+    "val_events": 5,
+    "weight_decay": 0.0,
+    "ap_head_val": 0.5843263232552334,
+    "ap_head_val_unseen_clips": 0.4818725965402856,
+    "ap_audioset_fp32_val_unseen_clips": 0.3376235804896934,
+    "ap_audioset_fp32_val": {
+      "crying_sobbing": 0.3059684249788749,
+      "max_crying_whimper_wail": 0.41089865603021647
+    },
+    "sources": [
+      "crying mixtures",
+      "cochl_full_tune_mix_w2_h1_r3 (68823 windows, 81 left out)",
+      "cochl_full_tune_stream_w2_h1 (150000 windows, 0 left out)"
+    ],
+    "seconds": 68
+  },
+  "tyto": {
+    "windows": 224673,
+    "train_windows": 171378,
+    "val_windows": 53295,
+    "positives": 4762,
+    "val_positives": 1554,
+    "train_events": 33,
+    "val_events": 5,
+    "weight_decay": 0.01,
+    "ap_head_val": 0.5074331772219454,
+    "ap_head_val_unseen_clips": 0.3957233824275414,
+    "ap_audioset_fp32_val_unseen_clips": 0.3376235804896934,
+    "ap_audioset_fp32_val": {
+      "crying_sobbing": 0.3059684249788749,
+      "max_crying_whimper_wail": 0.41089865603021647
+    },
+    "sources": [
+      "crying mixtures",
+      "cochl_full_tune_mix_w2_h1_r3 (68823 windows, 81 left out)",
+      "cochl_full_tune_stream_w2_h1 (150000 windows, 0 left out)"
+    ],
+    "seconds": 69
+  }
+}

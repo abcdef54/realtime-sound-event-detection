@@ -1,0 +1,53 @@
+{
+ "slug": "yt_-q5c3DzVRG8__17m39s-17m45s",
+ "title": "-q5c3DzVRG8 · 17:39–17:45",
+ "youtube": "https://www.youtube.com/watch?v=-q5c3DzVRG8&t=1059s",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx4f0u148gz2",
+   "start": 0.8,
+   "end": 4.7,
+   "hazard": "explosion",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion",
+    "fireworks"
+   ]
+  },
+  "home@6.00": {
+   "verdict": "ok",
+   "time": 6,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T08:09:25.535Z"
+}

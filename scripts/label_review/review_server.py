@@ -51,6 +51,11 @@ NAMES = {  # display names (Vietnamese) for known option keys; unknown keys are 
     "correct_label": "Đúng loại (đúng là tiếng lửa / tiếng la hét)",
     "wrong_label": "Sai nhãn (không phải loại này)",
     "ambiguous": "Có nhưng lẫn / không rõ ràng",
+    "adult_cry": "Người lớn khóc (loại nguy hiểm mới)",
+    "baby_cry": "Trẻ em / trẻ sơ sinh khóc (dữ liệu cho baby cry)",
+    "not_crying": "Không phải tiếng khóc",
+    "scream": "Tiếng hét (không khóc)",
+    "speech_distress": "Nói / kêu hoảng loạn (không khóc, không hét)",
 }
 
 PAGE = r"""<!doctype html>

@@ -1,0 +1,237 @@
+{
+ "slug": "y_l_hng_cao_cp_y_nhng_nay_ch_cho_free_Xem_Gi_Ngn_trn_Galaxy_Play",
+ "title": "y_l_hng_cao_cp_y_nhng_nay_ch_cho_free_Xem_Gi_Ngn_trn_Galaxy_Play",
+ "youtube": "https://www.youtube.com/shorts/D4uV3CeLrpo",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx44dyl8258p",
+   "start": 1,
+   "end": 34.5,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx44eciva76c",
+   "start": 39.4,
+   "end": 44.2,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx44f15sbzzo",
+   "start": 45.5,
+   "end": 52.8,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx44fjcinobr",
+   "start": 54.9,
+   "end": 61.5,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx44fx3bm3hd",
+   "start": 64.5,
+   "end": 68.9,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx44gtt0y2wh",
+   "start": 70.1,
+   "end": 99.7,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx44h97syysn",
+   "start": 89.3,
+   "end": 98.1,
+   "hazard": "scream",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@22.00": {
+   "verdict": "ok",
+   "time": 22,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@30.00": {
+   "verdict": "ok",
+   "time": 30,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@53.00": {
+   "verdict": "ok",
+   "time": 53,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@56.00": {
+   "verdict": "ok",
+   "time": 56,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "hospital@84.00": {
+   "verdict": "ok",
+   "time": 84,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@91.00": {
+   "verdict": "ok",
+   "time": 91,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@93.00": {
+   "verdict": "ok",
+   "time": 93,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@99.00": {
+   "verdict": "ok",
+   "time": 99,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@89.00": {
+   "verdict": "ok",
+   "time": 89,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "home@80.00": {
+   "verdict": "ok",
+   "time": 80,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@83.00": {
+   "verdict": "ok",
+   "time": 83,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "home@66.00": {
+   "verdict": "ok",
+   "time": 66,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "home@55.00": {
+   "verdict": "ok",
+   "time": 55,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry",
+    "adult_cry"
+   ]
+  },
+  "home@48.00": {
+   "verdict": "ok",
+   "time": 48,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "home@30.00": {
+   "verdict": "ok",
+   "time": 30,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@15.00": {
+   "verdict": "ok",
+   "time": 15,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  },
+  "2": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T03:14:44.846Z"
+}

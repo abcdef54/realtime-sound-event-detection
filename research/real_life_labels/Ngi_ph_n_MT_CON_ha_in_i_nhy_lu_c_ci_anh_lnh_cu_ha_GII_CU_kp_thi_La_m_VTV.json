@@ -1,0 +1,312 @@
+{
+ "slug": "Ngi_ph_n_MT_CON_ha_in_i_nhy_lu_c_ci_anh_lnh_cu_ha_GII_CU_kp_thi_La_m_VTV",
+ "title": "Ngi_ph_n_MT_CON_ha_in_i_nhy_lu_c_ci_anh_lnh_cu_ha_GII_CU_kp_thi_La_m_VTV",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx393wlepf6p",
+   "start": 8.1,
+   "end": 29.6,
+   "hazard": "alarm",
+   "note": ""
+  },
+  {
+   "id": "mx394fnvjxen",
+   "start": 27.7,
+   "end": 32.4,
+   "hazard": "siren",
+   "note": "còi xe cứu thương, cảnh sát"
+  },
+  {
+   "id": "mx39590rnww8",
+   "start": 57.2,
+   "end": 64.9,
+   "hazard": "siren",
+   "note": ""
+  },
+  {
+   "id": "mx396nd01wxj",
+   "start": 69.4,
+   "end": 72.1,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx39chjcl7rv",
+   "start": 139,
+   "end": 142.7,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx39d4zz2mgk",
+   "start": 156.9,
+   "end": 159.5,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx39dh12sptf",
+   "start": 163.4,
+   "end": 165.5,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx39ec0outao",
+   "start": 191.1,
+   "end": 191.8,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx39gp7jeprf",
+   "start": 470.6,
+   "end": 475.1,
+   "hazard": "siren",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@73.00": {
+   "verdict": "ok",
+   "time": 73,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "hospital@60.00": {
+   "verdict": "ok",
+   "time": 60,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ]
+  },
+  "hospital@25.00": {
+   "verdict": "ok",
+   "time": 25,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ]
+  },
+  "home@25.00": {
+   "verdict": "ok",
+   "time": 25,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ]
+  },
+  "home@58.00": {
+   "verdict": "ok",
+   "time": 58,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren",
+    "alarm"
+   ]
+  },
+  "home@160.00": {
+   "verdict": "ok",
+   "time": 160,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@220.00": {
+   "verdict": "bad",
+   "time": 220,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ]
+  },
+  "hospital@472.00": {
+   "verdict": "bad",
+   "time": 472,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "alarm",
+    "siren"
+   ],
+   "note": "nhạc nền"
+  },
+  "hospital@475.00": {
+   "verdict": "ok",
+   "time": 475,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "hospital@467.00": {
+   "verdict": "bad",
+   "time": 467,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "alarm"
+   ],
+   "note": "nhạc nền"
+  },
+  "home@472.00": {
+   "verdict": "ok",
+   "time": 472,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "home@475.00": {
+   "verdict": "ok",
+   "time": 475,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "siren"
+   ]
+  },
+  "home@484.00": {
+   "verdict": "bad",
+   "time": 484,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "âm thanh nền bệnh viện"
+  },
+  "home@500.00": {
+   "verdict": "bad",
+   "time": 500,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "âm thanh nền bệnh viện"
+  },
+  "home@505.00": {
+   "verdict": "bad",
+   "time": 505,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "âm thanh nền bệnh viện"
+  },
+  "home@508.00": {
+   "verdict": "bad",
+   "time": 508,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "âm thanh nền bệnh viện"
+  },
+  "home@512.00": {
+   "verdict": "bad",
+   "time": 512,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "glass_break"
+   ],
+   "note": "âm thanh nền bệnh viện"
+  },
+  "home@159.00": {
+   "note": "người lớn đau đớn / khóc / rên",
+   "time": 159,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ],
+   "verdict": "ok"
+  },
+  "home@166.00": {
+   "note": "người lớn đau đớn / khóc / rên",
+   "time": 166,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "verdict": "ok"
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  },
+  "2": {
+   "done": true,
+   "note": ""
+  },
+  "3": {
+   "done": true,
+   "note": ""
+  },
+  "4": {
+   "done": true,
+   "note": ""
+  },
+  "5": {
+   "done": true,
+   "note": ""
+  },
+  "6": {
+   "done": true,
+   "note": ""
+  },
+  "7": {
+   "done": true,
+   "note": ""
+  },
+  "8": {
+   "done": true,
+   "note": ""
+  },
+  "9": {
+   "done": true,
+   "note": ""
+  },
+  "10": {
+   "done": true,
+   "note": ""
+  },
+  "11": {
+   "done": true,
+   "note": ""
+  },
+  "12": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T07:12:52.915Z"
+}

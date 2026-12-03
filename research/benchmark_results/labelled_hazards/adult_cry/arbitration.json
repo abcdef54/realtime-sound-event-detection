@@ -1,0 +1,592 @@
+{
+ "quiet (SINS test, home thresholds)": {
+  "0.5": {
+   "crying_events_with_voice_alert": 14,
+   "of_them_relabelled_crying": 13,
+   "dog_bark_events_detected": 217,
+   "dog_bark_detections_relabelled": 6,
+   "scream_events_detected": 306,
+   "scream_detections_relabelled": 50
+  },
+  "0.8": {
+   "crying_events_with_voice_alert": 14,
+   "of_them_relabelled_crying": 11,
+   "dog_bark_events_detected": 217,
+   "dog_bark_detections_relabelled": 2,
+   "scream_events_detected": 306,
+   "scream_detections_relabelled": 22
+  },
+  "0.9": {
+   "crying_events_with_voice_alert": 14,
+   "of_them_relabelled_crying": 10,
+   "dog_bark_events_detected": 217,
+   "dog_bark_detections_relabelled": 1,
+   "scream_events_detected": 306,
+   "scream_detections_relabelled": 13
+  },
+  "0.95": {
+   "crying_events_with_voice_alert": 14,
+   "of_them_relabelled_crying": 9,
+   "dog_bark_events_detected": 217,
+   "dog_bark_detections_relabelled": 1,
+   "scream_events_detected": 306,
+   "scream_detections_relabelled": 7
+  }
+ },
+ "crowded (CochlScene Test, hospital draw 2)": {
+  "0.5": {
+   "crying_events_with_voice_alert": 7,
+   "of_them_relabelled_crying": 6,
+   "dog_bark_events_detected": 61,
+   "dog_bark_detections_relabelled": 9,
+   "scream_events_detected": 72,
+   "scream_detections_relabelled": 30
+  },
+  "0.8": {
+   "crying_events_with_voice_alert": 7,
+   "of_them_relabelled_crying": 5,
+   "dog_bark_events_detected": 61,
+   "dog_bark_detections_relabelled": 4,
+   "scream_events_detected": 72,
+   "scream_detections_relabelled": 17
+  },
+  "0.9": {
+   "crying_events_with_voice_alert": 7,
+   "of_them_relabelled_crying": 5,
+   "dog_bark_events_detected": 61,
+   "dog_bark_detections_relabelled": 3,
+   "scream_events_detected": 72,
+   "scream_detections_relabelled": 13
+  },
+  "0.95": {
+   "crying_events_with_voice_alert": 7,
+   "of_them_relabelled_crying": 4,
+   "dog_bark_events_detected": 61,
+   "dog_bark_detections_relabelled": 1,
+   "scream_events_detected": 72,
+   "scream_detections_relabelled": 8
+  }
+ },
+ "vtv": {
+  "hospital 0.5": {
+   "voice_windows": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     353,
+     "scream"
+    ]
+   ],
+   "relabelled": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     353,
+     "scream"
+    ]
+   ]
+  },
+  "hospital 0.8": {
+   "voice_windows": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     353,
+     "scream"
+    ]
+   ],
+   "relabelled": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     353,
+     "scream"
+    ]
+   ]
+  },
+  "hospital 0.9": {
+   "voice_windows": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     353,
+     "scream"
+    ]
+   ],
+   "relabelled": [
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     353,
+     "scream"
+    ]
+   ]
+  },
+  "hospital 0.95": {
+   "voice_windows": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     353,
+     "scream"
+    ]
+   ],
+   "relabelled": [
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     353,
+     "scream"
+    ]
+   ]
+  },
+  "home 0.5": {
+   "voice_windows": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     365,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     538,
+     "dog_bark"
+    ],
+    [
+     352,
+     "scream"
+    ],
+    [
+     353,
+     "scream"
+    ],
+    [
+     354,
+     "scream"
+    ],
+    [
+     384,
+     "scream"
+    ],
+    [
+     440,
+     "scream"
+    ],
+    [
+     563,
+     "scream"
+    ],
+    [
+     564,
+     "scream"
+    ]
+   ],
+   "relabelled": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     538,
+     "dog_bark"
+    ],
+    [
+     352,
+     "scream"
+    ],
+    [
+     353,
+     "scream"
+    ],
+    [
+     354,
+     "scream"
+    ],
+    [
+     384,
+     "scream"
+    ],
+    [
+     440,
+     "scream"
+    ],
+    [
+     563,
+     "scream"
+    ],
+    [
+     564,
+     "scream"
+    ]
+   ]
+  },
+  "home 0.8": {
+   "voice_windows": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     365,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     538,
+     "dog_bark"
+    ],
+    [
+     352,
+     "scream"
+    ],
+    [
+     353,
+     "scream"
+    ],
+    [
+     354,
+     "scream"
+    ],
+    [
+     384,
+     "scream"
+    ],
+    [
+     440,
+     "scream"
+    ],
+    [
+     563,
+     "scream"
+    ],
+    [
+     564,
+     "scream"
+    ]
+   ],
+   "relabelled": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     538,
+     "dog_bark"
+    ],
+    [
+     352,
+     "scream"
+    ],
+    [
+     353,
+     "scream"
+    ],
+    [
+     354,
+     "scream"
+    ],
+    [
+     384,
+     "scream"
+    ],
+    [
+     440,
+     "scream"
+    ],
+    [
+     563,
+     "scream"
+    ],
+    [
+     564,
+     "scream"
+    ]
+   ]
+  },
+  "home 0.9": {
+   "voice_windows": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     365,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     538,
+     "dog_bark"
+    ],
+    [
+     352,
+     "scream"
+    ],
+    [
+     353,
+     "scream"
+    ],
+    [
+     354,
+     "scream"
+    ],
+    [
+     384,
+     "scream"
+    ],
+    [
+     440,
+     "scream"
+    ],
+    [
+     563,
+     "scream"
+    ],
+    [
+     564,
+     "scream"
+    ]
+   ],
+   "relabelled": [
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     538,
+     "dog_bark"
+    ],
+    [
+     352,
+     "scream"
+    ],
+    [
+     353,
+     "scream"
+    ],
+    [
+     354,
+     "scream"
+    ],
+    [
+     384,
+     "scream"
+    ],
+    [
+     440,
+     "scream"
+    ],
+    [
+     563,
+     "scream"
+    ]
+   ]
+  },
+  "home 0.95": {
+   "voice_windows": [
+    [
+     364,
+     "dog_bark"
+    ],
+    [
+     365,
+     "dog_bark"
+    ],
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     538,
+     "dog_bark"
+    ],
+    [
+     352,
+     "scream"
+    ],
+    [
+     353,
+     "scream"
+    ],
+    [
+     354,
+     "scream"
+    ],
+    [
+     384,
+     "scream"
+    ],
+    [
+     440,
+     "scream"
+    ],
+    [
+     563,
+     "scream"
+    ],
+    [
+     564,
+     "scream"
+    ]
+   ],
+   "relabelled": [
+    [
+     384,
+     "dog_bark"
+    ],
+    [
+     385,
+     "dog_bark"
+    ],
+    [
+     538,
+     "dog_bark"
+    ],
+    [
+     352,
+     "scream"
+    ],
+    [
+     353,
+     "scream"
+    ],
+    [
+     354,
+     "scream"
+    ],
+    [
+     384,
+     "scream"
+    ],
+    [
+     440,
+     "scream"
+    ],
+    [
+     563,
+     "scream"
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "slug": "zbuhajPB4zY",
+ "title": "zbuhajPB4zY",
+ "youtube": "https://www.youtube.com/watch?v=zbuhajPB4zY",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5vw5in3xwr",
+   "start": 13.8,
+   "end": 23.2,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@17.00": {
+   "verdict": "bad",
+   "time": 17,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "alarm",
+    "adult_cry"
+   ]
+  },
+  "home@17.00": {
+   "verdict": "ok",
+   "time": 17,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "alarm",
+    "baby_cry",
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T08:49:00.499Z"
+}

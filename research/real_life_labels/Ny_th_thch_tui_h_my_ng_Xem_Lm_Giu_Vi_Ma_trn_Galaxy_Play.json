@@ -1,0 +1,52 @@
+{
+ "slug": "Ny_th_thch_tui_h_my_ng_Xem_Lm_Giu_Vi_Ma_trn_Galaxy_Play",
+ "title": "Ny_th_thch_tui_h_my_ng_Xem_Lm_Giu_Vi_Ma_trn_Galaxy_Play",
+ "youtube": "https://www.youtube.com/shorts/Kmk1G-wryS0",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx43fsa7yjtc",
+   "start": 35.8,
+   "end": 40,
+   "hazard": "dog_bark",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@38.00": {
+   "verdict": "ok",
+   "time": 38,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@15.00": {
+   "verdict": "bad",
+   "time": 15,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@38.00": {
+   "verdict": "ok",
+   "time": 38,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-01T02:44:41.565Z"
+}

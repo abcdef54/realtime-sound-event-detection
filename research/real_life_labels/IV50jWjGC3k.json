@@ -1,0 +1,47 @@
+{
+ "slug": "IV50jWjGC3k",
+ "title": "IV50jWjGC3k",
+ "youtube": "https://www.youtube.com/watch?v=IV50jWjGC3k",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5vlhb0o7yf",
+   "start": 2.9,
+   "end": 8.4,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@4.00": {
+   "verdict": "ok",
+   "time": 4,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry",
+    "scream"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T08:40:35.540Z"
+}

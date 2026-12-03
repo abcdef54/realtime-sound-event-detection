@@ -95,9 +95,22 @@ HAZARDS: tuple[Hazard, ...] = (
            note="smoke, fire and security alarms are often indistinguishable by ear (manual review 2026-11-26), "
                 "so they form one hazard; FSD50K only has the mixed parent label 'Alarm'"),
     Hazard("baby_cry", "Baby crying", 1, ((23, "Baby cry, infant cry"),),
-           audioset_optional=((22, "Crying, sobbing"), (24, "Whimper")),
            esc50=("crying_baby",), tut_rare="babycry", ebrs=(0.0, 6.0, 10.0, 20.0), alert_min_ebr=0.0,
-           note="the tagger often calls it Cat / Meow; FSD50K has no baby-cry label"),
+           note="the tagger often calls it Cat / Meow; FSD50K has no baby-cry label (its baby cries sit under "
+                "Crying_and_sobbing: 96 of them were found by ear on 2026-11-30, review label 'baby_cry' in "
+                "metadata/fsd50k_crying_review.csv, kept for a future baby-cry head). 'Crying, sobbing' and "
+                "'Whimper' were optional candidates here until 2026-11-30 (never chosen: the deployed models use "
+                "class 23 only) and now belong to adult_cry"),
+    Hazard("adult_cry", "Adult crying", 1, ((22, "Crying, sobbing"),),
+           audioset_optional=((24, "Whimper"), (25, "Wail, moan")),
+           fsd50k_review=("adult_cry",), enabled=False,
+           note="added 2026-11-30 after a real recording (VTV news clip) where a woman crying was called scream / dog "
+                "bark. Data: by-ear review of every FSD50K Crying_and_sobbing clip (metadata/fsd50k_crying_review.csv; "
+                "crying while speaking counts, emotional speech without crying does not). The raw AudioSet "
+                "outputs do not rank it (fp32 MN04 on the VTV clip: AP 0.42 for 'Crying, sobbing'), so it needs a "
+                "trained head. enabled=False keeps the frozen 8-hazard Strix 2 pipeline (orders, false-alarm budget "
+                "split) unchanged: the add-on variant selects it explicitly and gets its own budget share "
+                "(user decision 2026-11-30)"),
     # ------------------------------------------------------------------ tier 2
     Hazard("siren", "Siren", 2,
            ((396, "Siren"), (397, "Civil defense siren"), (322, "Emergency vehicle"), (323, "Police car (siren)"),

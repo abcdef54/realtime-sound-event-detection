@@ -1,0 +1,126 @@
+{
+ "slug": "basti_1month_and_a_half_colic_crying",
+ "title": "basti_1month_and_a_half_colic_crying",
+ "youtube": "https://www.youtube.com/watch?v=016GlBakChs&list=PLpd6w68oAYLL41wHOxUFPt_zVS5sxgpUA&index=25",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5pjy6ohwt7",
+   "start": 0.1,
+   "end": 74.9,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@73.00": {
+   "verdict": "ok",
+   "time": 73,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "hospital@49.00": {
+   "verdict": "ok",
+   "time": 49,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "hospital@53.00": {
+   "verdict": "ok",
+   "time": 53,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "hospital@69.00": {
+   "verdict": "ok",
+   "time": 69,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "hospital@74.00": {
+   "verdict": "ok",
+   "time": 74,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "hospital@37.00": {
+   "verdict": "ok",
+   "time": 37,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "hospital@23.00": {
+   "verdict": "ok",
+   "time": 23,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  },
+  "hospital@18.00": {
+   "verdict": "ok",
+   "time": 18,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "baby_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  },
+  "2": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T07:14:13.834Z"
+}

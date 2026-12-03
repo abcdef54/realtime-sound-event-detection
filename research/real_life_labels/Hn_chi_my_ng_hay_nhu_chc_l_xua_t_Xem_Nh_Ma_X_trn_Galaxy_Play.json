@@ -1,0 +1,225 @@
+{
+ "slug": "Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play",
+ "title": "Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx38etyx6xpm",
+   "start": 8.2,
+   "end": 37.6,
+   "hazard": "adult_cry",
+   "note": ""
+  },
+  {
+   "id": "mx38f8nlq82t",
+   "start": 2.6,
+   "end": 7.8,
+   "hazard": "scream",
+   "note": ""
+  },
+  {
+   "id": "mx38fy53x1yq",
+   "start": 50.1,
+   "end": 51.8,
+   "hazard": "explosion",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@51.00": {
+   "verdict": "ok",
+   "time": 51,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@41.00": {
+   "verdict": "ok",
+   "time": 41,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@32.00": {
+   "verdict": "ok",
+   "time": 32,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@30.00": {
+   "verdict": "ok",
+   "time": 30,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@19.00": {
+   "verdict": "ok",
+   "time": 19,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@5.00": {
+   "verdict": "ok",
+   "time": 5,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry",
+    "explosion"
+   ],
+   "note": "tiếng người lớn rên la đau đớn, khóc, hét"
+  },
+  "home@11.00": {
+   "verdict": "ok",
+   "time": 11,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@18.00": {
+   "verdict": "ok",
+   "time": 18,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "home@25.00": {
+   "verdict": "ok",
+   "time": 25,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "home@29.00": {
+   "verdict": "ok",
+   "time": 29,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry"
+   ]
+  },
+  "home@40.00": {
+   "verdict": "ok",
+   "time": 40,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ],
+   "note": "tiếng người lớn rên la đau đớn, khóc, hét"
+  },
+  "home@51.00": {
+   "verdict": "ok",
+   "time": 51,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "home@17.00": {
+   "note": "tiếng người lớn rên la đau đớn, khóc, hét",
+   "time": 17,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry",
+    "scream"
+   ],
+   "verdict": "ok"
+  },
+  "home@24.00": {
+   "note": "tiếng người lớn rên la đau đớn, khóc, hét",
+   "time": 24,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ],
+   "verdict": "ok"
+  },
+  "home@28.00": {
+   "verdict": "ok",
+   "time": 28,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "scream",
+    "adult_cry"
+   ],
+   "note": "tiếng người lớn rên la đau đớn, khóc, hét"
+  },
+  "hospital@29.00": {
+   "verdict": "ok",
+   "time": 29,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "hospital@18.00": {
+   "verdict": "ok",
+   "time": 18,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@10.00": {
+   "verdict": "ok",
+   "time": 10,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@6.00": {
+   "verdict": "ok",
+   "time": 6,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "video lấy từ một movie"
+  }
+ },
+ "updated": "2026-12-01T02:03:38.798Z"
+}

@@ -1,0 +1,121 @@
+{
+ "slug": "YouTube_Video",
+ "title": "YouTube_Video",
+ "youtube": "https://www.youtube.com/watch?v=j2FRgvpWGKg&list=PLpd6w68oAYLL41wHOxUFPt_zVS5sxgpUA&index=62",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5phahsy4bt",
+   "start": 0.4,
+   "end": 4,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5phjlhvz83",
+   "start": 4,
+   "end": 8.8,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5phrqlimlp",
+   "start": 10.5,
+   "end": 14.7,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5pi3knse4b",
+   "start": 15.6,
+   "end": 31.7,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5pifsy9axs",
+   "start": 39,
+   "end": 40.6,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5pisn3cgk7",
+   "start": 32.4,
+   "end": 38.4,
+   "hazard": "baby_cry",
+   "note": ""
+  },
+  {
+   "id": "mx5pj2iovxoz",
+   "start": 41.2,
+   "end": 46.3,
+   "hazard": "baby_cry",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "hospital@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "hospital@12.00": {
+   "verdict": "ok",
+   "time": 12,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "baby_cry",
+    "adult_cry",
+    "scream"
+   ]
+  },
+  "hospital@40.00": {
+   "verdict": "ok",
+   "time": 40,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry",
+    "scream"
+   ]
+  },
+  "hospital@45.00": {
+   "verdict": "ok",
+   "time": 45,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry",
+    "baby_cry"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "scream",
+    "adult_cry",
+    "baby_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T05:50:47.799Z"
+}

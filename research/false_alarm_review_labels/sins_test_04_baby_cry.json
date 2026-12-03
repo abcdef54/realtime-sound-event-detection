@@ -1,0 +1,44 @@
+{
+ "slug": "sins_test_04_baby_cry",
+ "title": "Báo nhầm 4/4 · SINS test · ngưỡng nhà yên tĩnh · mô hình báo: baby_cry",
+ "youtube": null,
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [],
+ "verdicts": {
+  "home@10.00": {
+   "verdict": "bad",
+   "time": 10,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "baby_cry"
+   ]
+  },
+  "home@4.00": {
+   "verdict": "unsure",
+   "time": 4,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@4.00": {
+   "verdict": "unsure",
+   "time": 4,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "adult_cry"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": "people speaking EMOTIONALLY, so i dont know"
+  }
+ },
+ "updated": "2026-12-03T02:51:03.226Z"
+}

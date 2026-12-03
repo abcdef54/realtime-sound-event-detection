@@ -1,0 +1,490 @@
+{
+ "1": {
+  "repeats": 1,
+  "home": {
+   "threshold": [
+    0.8918336629867554,
+    7.065073013305664
+   ],
+   "baby_recall": [
+    0.925,
+    0.7125,
+    0.25
+   ],
+   "baby_false_alarms": 1,
+   "hours": 13.581072822146947,
+   "fires_on_adult_crying": 0.12222222222222222,
+   "fires_on_scream": 0.15604395604395604,
+   "adult_crying_events": 90,
+   "scream_events": 455
+  },
+  "hospital_held_out": {
+   "baby_recall": [
+    0.5507246376811594,
+    0.4804270462633452,
+    0.2204724409448819
+   ],
+   "fires_on_adult_crying": 0.06074766355140186,
+   "fires_on_scream": 0.028708133971291867,
+   "scream_label_taken": 0.007518796992481203,
+   "events": {
+    "baby_cry": 546,
+    "adult_cry": 214,
+    "scream": 209
+   }
+  },
+  "hospital_val": {
+   "baby_false_alarms": 0.0,
+   "draws": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hours": 6.486111111111111,
+   "thresholds_draws": [
+    [
+     0.9977492690086365,
+     13.673393249511719
+    ],
+    [
+     0.9977492690086365,
+     13.673393249511719
+    ],
+    [
+     0.9977492690086365,
+     13.673393249511719
+    ],
+    [
+     0.9977492690086365,
+     13.673393249511719
+    ],
+    [
+     0.9977492690086365,
+     13.673393249511719
+    ]
+   ]
+  },
+  "real_life": {
+   "baby_fired_windows_by_label": {
+    "home": {
+     "adult_cry": [
+      68,
+      300
+     ],
+     "scream": [
+      41,
+      120
+     ],
+     "baby_cry": [
+      3,
+      4
+     ],
+     "other": [
+      33,
+      83
+     ],
+     "": [
+      73,
+      2583
+     ]
+    },
+    "hospital": {
+     "adult_cry": [
+      4,
+      300
+     ],
+     "scream": [
+      2,
+      120
+     ],
+     "baby_cry": [
+      0,
+      4
+     ],
+     "other": [
+      0,
+      83
+     ],
+     "": [
+      0,
+      2583
+     ]
+    }
+   },
+   "baby_alerts": {
+    "home": 68,
+    "hospital": 2
+   },
+   "recordings": 24,
+   "note": "baby cry head alone, without the scream -> baby cry relabelling"
+  }
+ },
+ "5": {
+  "repeats": 5,
+  "home": {
+   "threshold": [
+    0.833858072757721,
+    4.06312370300293
+   ],
+   "baby_recall": [
+    0.9,
+    0.6375,
+    0.2
+   ],
+   "baby_false_alarms": 0,
+   "hours": 13.581072822146947,
+   "fires_on_adult_crying": 0.03333333333333333,
+   "fires_on_scream": 0.017582417582417582,
+   "adult_crying_events": 90,
+   "scream_events": 455
+  },
+  "hospital_held_out": {
+   "baby_recall": [
+    0.43478260869565216,
+    0.46619217081850534,
+    0.2755905511811024
+   ],
+   "fires_on_adult_crying": 0.009345794392523364,
+   "fires_on_scream": 0.009569377990430622,
+   "scream_label_taken": 0.0,
+   "events": {
+    "baby_cry": 546,
+    "adult_cry": 214,
+    "scream": 209
+   }
+  },
+  "hospital_val": {
+   "baby_false_alarms": 0.0,
+   "draws": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hours": 6.486111111111111,
+   "thresholds_draws": [
+    [
+     0.997076153755188,
+     13.780725479125977
+    ],
+    [
+     0.997076153755188,
+     13.780725479125977
+    ],
+    [
+     0.997076153755188,
+     13.780725479125977
+    ],
+    [
+     0.997076153755188,
+     13.780725479125977
+    ],
+    [
+     0.997076153755188,
+     13.780725479125977
+    ]
+   ]
+  },
+  "real_life": {
+   "baby_fired_windows_by_label": {
+    "home": {
+     "adult_cry": [
+      33,
+      300
+     ],
+     "scream": [
+      12,
+      120
+     ],
+     "baby_cry": [
+      0,
+      4
+     ],
+     "other": [
+      32,
+      83
+     ],
+     "": [
+      71,
+      2583
+     ]
+    },
+    "hospital": {
+     "adult_cry": [
+      0,
+      300
+     ],
+     "scream": [
+      0,
+      120
+     ],
+     "baby_cry": [
+      0,
+      4
+     ],
+     "other": [
+      0,
+      83
+     ],
+     "": [
+      0,
+      2583
+     ]
+    }
+   },
+   "baby_alerts": {
+    "home": 50,
+    "hospital": 0
+   },
+   "recordings": 24,
+   "note": "baby cry head alone, without the scream -> baby cry relabelling"
+  }
+ },
+ "10": {
+  "repeats": 10,
+  "home": {
+   "threshold": [
+    0.8847196102142334,
+    5.2731428146362305
+   ],
+   "baby_recall": [
+    0.9,
+    0.675,
+    0.2
+   ],
+   "baby_false_alarms": 0,
+   "hours": 13.581072822146947,
+   "fires_on_adult_crying": 0.011111111111111112,
+   "fires_on_scream": 0.013186813186813187,
+   "adult_crying_events": 90,
+   "scream_events": 455
+  },
+  "hospital_held_out": {
+   "baby_recall": [
+    0.4130434782608695,
+    0.4270462633451958,
+    0.25196850393700787
+   ],
+   "fires_on_adult_crying": 0.004672897196261682,
+   "fires_on_scream": 0.004784688995215311,
+   "scream_label_taken": 0.0,
+   "events": {
+    "baby_cry": 546,
+    "adult_cry": 214,
+    "scream": 209
+   }
+  },
+  "hospital_val": {
+   "baby_false_alarms": 0.0,
+   "draws": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hours": 6.486111111111111,
+   "thresholds_draws": [
+    [
+     0.9905722737312317,
+     12.618158340454102
+    ],
+    [
+     0.9905722737312317,
+     12.618158340454102
+    ],
+    [
+     0.9905722737312317,
+     12.618158340454102
+    ],
+    [
+     0.9905722737312317,
+     12.618158340454102
+    ],
+    [
+     0.9905722737312317,
+     12.618158340454102
+    ]
+   ]
+  },
+  "real_life": {
+   "baby_fired_windows_by_label": {
+    "home": {
+     "adult_cry": [
+      19,
+      300
+     ],
+     "scream": [
+      3,
+      120
+     ],
+     "baby_cry": [
+      0,
+      4
+     ],
+     "other": [
+      10,
+      83
+     ],
+     "": [
+      14,
+      2583
+     ]
+    },
+    "hospital": {
+     "adult_cry": [
+      0,
+      300
+     ],
+     "scream": [
+      0,
+      120
+     ],
+     "baby_cry": [
+      0,
+      4
+     ],
+     "other": [
+      0,
+      83
+     ],
+     "": [
+      0,
+      2583
+     ]
+    }
+   },
+   "baby_alerts": {
+    "home": 22,
+    "hospital": 0
+   },
+   "recordings": 24,
+   "note": "baby cry head alone, without the scream -> baby cry relabelling"
+  }
+ },
+ "20": {
+  "repeats": 20,
+  "home": {
+   "threshold": [
+    0.7862750291824341,
+    4.023759841918945
+   ],
+   "baby_recall": [
+    0.75,
+    0.5375,
+    0.225
+   ],
+   "baby_false_alarms": 0,
+   "hours": 13.581072822146947,
+   "fires_on_adult_crying": 0.0,
+   "fires_on_scream": 0.01098901098901099,
+   "adult_crying_events": 90,
+   "scream_events": 455
+  },
+  "hospital_held_out": {
+   "baby_recall": [
+    0.427536231884058,
+    0.4377224199288256,
+    0.25196850393700787
+   ],
+   "fires_on_adult_crying": 0.004672897196261682,
+   "fires_on_scream": 0.009569377990430622,
+   "scream_label_taken": 0.0,
+   "events": {
+    "baby_cry": 546,
+    "adult_cry": 214,
+    "scream": 209
+   }
+  },
+  "hospital_val": {
+   "baby_false_alarms": 0.0,
+   "draws": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hours": 6.486111111111111,
+   "thresholds_draws": [
+    [
+     0.9827412962913513,
+     12.266838073730469
+    ],
+    [
+     0.9827412962913513,
+     10.083876609802246
+    ],
+    [
+     0.9827412962913513,
+     12.266838073730469
+    ],
+    [
+     0.9827412962913513,
+     10.083876609802246
+    ],
+    [
+     0.9827412962913513,
+     12.266838073730469
+    ]
+   ]
+  },
+  "real_life": {
+   "baby_fired_windows_by_label": {
+    "home": {
+     "adult_cry": [
+      8,
+      300
+     ],
+     "scream": [
+      0,
+      120
+     ],
+     "baby_cry": [
+      0,
+      4
+     ],
+     "other": [
+      10,
+      83
+     ],
+     "": [
+      36,
+      2583
+     ]
+    },
+    "hospital": {
+     "adult_cry": [
+      0,
+      300
+     ],
+     "scream": [
+      0,
+      120
+     ],
+     "baby_cry": [
+      0,
+      4
+     ],
+     "other": [
+      0,
+      83
+     ],
+     "": [
+      0,
+      2583
+     ]
+    }
+   },
+   "baby_alerts": {
+    "home": 21,
+    "hospital": 0
+   },
+   "recordings": 24,
+   "note": "baby cry head alone, without the scream -> baby cry relabelling"
+  }
+ }
+}

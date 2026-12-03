@@ -1,0 +1,44 @@
+{
+ "slug": "m-K6Qpc6xgM",
+ "title": "m-K6Qpc6xgM",
+ "youtube": "https://www.youtube.com/watch?v=m-K6Qpc6xgM",
+ "model": "Strix 2 (int8)",
+ "time_unit": "seconds from the start of the recording",
+ "events": [
+  {
+   "id": "mx5w2ednj385",
+   "start": 13.9,
+   "end": 20.7,
+   "hazard": "fireworks",
+   "note": ""
+  }
+ ],
+ "verdicts": {
+  "home@18.00": {
+   "verdict": "ok",
+   "time": 18,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "fireworks",
+    "glass_break"
+   ]
+  },
+  "hospital@20.00": {
+   "verdict": "ok",
+   "time": 20,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "fireworks"
+   ]
+  }
+ },
+ "parts": {
+  "1": {
+   "done": true,
+   "note": ""
+  }
+ },
+ "updated": "2026-12-02T08:53:43.699Z"
+}
