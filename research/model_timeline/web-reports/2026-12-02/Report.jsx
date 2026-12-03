@@ -29,7 +29,9 @@ const SOURCE_ROWS = [
   ["sfx", "Hiệu ứng âm thanh (tiengdong.com)"],
 ];
 const QUIET = "Bệnh viện yên tĩnh", CROWD = "Bệnh viện đông người";
-const SETS = { hospital: `Ngưỡng ${CROWD.toLowerCase()} (CochlScene)`, home: `Ngưỡng ${QUIET.toLowerCase()} (SINS)` };
+// threshold sets: named after where they were calibrated; on the real-life recordings both run on the same audio
+const TH = { hospital: "Ngưỡng đông người", home: "Ngưỡng yên tĩnh" };
+const SETS = { hospital: "Ngưỡng đông người (hiệu chỉnh trên CochlScene)", home: "Ngưỡng yên tĩnh (hiệu chỉnh trên SINS)" };
 const SOURCE_OF = { head: "head tuyến tính", audioset: "điểm AudioSet", baby_head: "head trẻ khóc riêng",
   head_context: "head người lớn khóc (2 cửa sổ liên tiếp + 4 điểm AudioSet về tiếng khóc)",
   calibrated_or: "điểm AudioSet của tiếng nổ và của pháo, mỗi điểm so với ngưỡng riêng tại nơi lắp đặt, lấy giá trị lớn hơn" };
@@ -82,8 +84,8 @@ function Listening() {
       <h3>5.1. Mỗi loại một ví dụ tiêu biểu</h3>
       {main.map((ex, i) => <Example key={ex.id} ex={ex} n={i + 1} set={set} />)}
       <h3>5.2. Thêm một số ví dụ: phát hiện, bỏ sót và báo nhầm</h3>
-      <p className="wr-note">Với mỗi loại: thêm một lần phát hiện ở một bản ghi khác và lần bỏ sót dài nhất (theo ngưỡng bệnh viện đông
-        người, recall@5s đúng loại); sau đó là các cảnh báo mà người nghe đánh giá là sai, ở đoạn không có âm thanh nguy hiểm.</p>
+      <p className="wr-note">Với mỗi loại: thêm một lần phát hiện ở một bản ghi khác và lần bỏ sót dài nhất (theo ngưỡng đông người,
+        recall@5s đúng loại); sau đó là các cảnh báo mà người nghe đánh giá là sai, ở đoạn không có âm thanh nguy hiểm.</p>
       {more.map((ex, i) => <Example key={ex.id} ex={ex} n={main.length + i + 1} set={set} />)}
     </div>
   );
@@ -91,7 +93,7 @@ function Listening() {
 
 const METRICS = [["class_aware_at_5s", "Class-aware @5s"], ["class_aware_any", "Class-aware @any"],
   ["class_agnostic_at_5s", "Class-agnostic @5s"], ["class_agnostic_any", "Class-agnostic @any"]];
-const ENV_NAME = { hospital: CROWD, home: QUIET };
+const ENV_NAME = TH;
 const f1 = (p, r) => (2 * p * r) / (p + r);
 const PR = data.precision, T = data.tyto;
 const RECALL = { "Strix 3.2": rl.recall, "Tyto 3.2": T.real_life };
@@ -113,7 +115,7 @@ function RecallByClass({ n }) {
         {METRICS.map(([m, t]) => <button key={m} type="button" className={m === metric ? "on" : ""} onClick={() => setMetric(m)}>{t}</button>)}
       </div>
       <HBars rows={ORDER.map(k => ({ label: NAMES[k].split(" / ")[0], values: [v("hospital", k), v("home", k)] }))}
-        series={[{ name: `Ngưỡng ${CROWD.toLowerCase()}`, color: C.s2 }, { name: `Ngưỡng ${QUIET.toLowerCase()}`, color: C.s1 }]} max={1} format={x => pct(x, 0)} />
+        series={[{ name: TH.hospital, color: C.s2 }, { name: TH.home, color: C.s1 }]} max={1} format={x => pct(x, 0)} />
     </Figure>
   );
 }
@@ -127,8 +129,9 @@ function Glossary() {
     ["Class-agnostic", "Tính là phát hiện khi mô hình có cảnh báo, bất kể báo loại nào: người trực vẫn được báo để đến kiểm tra."],
     ["@5s, @10s", "Cảnh báo phải đến trong vòng 5 (hoặc 10) giây kể từ khi âm thanh nguy hiểm bắt đầu."],
     ["@any", "Không giới hạn thời gian: chỉ cần cảnh báo đến trong lúc âm thanh còn diễn ra (hoặc ngay sau đó)."],
-    ["Bộ ngưỡng bệnh viện đông người", "Mô hình đã được hiệu chỉnh (tune) bằng 24 giờ âm thanh của môi trường đông người, ồn ào, nhiều tiếng động (sảnh, quán cà phê, nhà hàng, thang máy) để làm quen với môi trường. Các kết quả được tính sau khi hiệu chỉnh; việc hiệu chỉnh giúp giảm đáng kể số lần báo nhầm."],
-    ["Bộ ngưỡng bệnh viện yên tĩnh", "Tương tự, nhưng hiệu chỉnh bằng 24 giờ âm thanh của một nơi yên tĩnh (ghi âm liên tục trong một căn nhà, giống phòng bệnh)."],
+    ["Ngưỡng đông người", "Bộ ngưỡng của mô hình sau khi được hiệu chỉnh (tune) bằng 24 giờ âm thanh của môi trường đông người, ồn ào, nhiều tiếng động (sảnh, quán cà phê, nhà hàng, thang máy) để làm quen với môi trường. Các kết quả được tính sau khi hiệu chỉnh; việc hiệu chỉnh giúp giảm đáng kể số lần báo nhầm."],
+    ["Ngưỡng yên tĩnh", "Tương tự, nhưng hiệu chỉnh bằng 24 giờ âm thanh của một nơi yên tĩnh (ghi âm liên tục trong một căn nhà, giống phòng bệnh)."],
+    ["Hai bộ ngưỡng trên dữ liệu thực tế", "Trên bộ dữ liệu (mục 2), mỗi bộ ngưỡng được thử trong đúng môi trường của nó: ngưỡng đông người trên CochlScene, ngưỡng yên tĩnh trên SINS. Dữ liệu thực tế (YouTube, phim, truyền hình) không chia theo môi trường và phần lớn đều ồn; cả hai bộ ngưỡng được chạy trên cùng các bản ghi đó. Tên bộ ngưỡng chỉ cho biết ngưỡng được hiệu chỉnh ở đâu, không phải âm thanh được thử thuộc môi trường nào."],
     ["Báo nhầm mỗi giờ", "Số lần mô hình cảnh báo khi chỉ có âm nền bình thường, không có âm thanh nguy hiểm."],
     ["Mức Lớn, Vừa", "Trên bộ dữ liệu, âm nguy hiểm được trộn vào âm nền ở mức to (nguồn âm gần, khoảng 0–15 m) hoặc vừa (xa hơn, khoảng 20 m trở lên)."],
   ];
@@ -172,12 +175,12 @@ export default function Report() {
   const DL = data.delay_limits;
   const limitRows = cc => {
     const sec = v => `${num(v, 1)} s`;
-    const real = (r, key) => [`${key === "hospital" ? "Đông người" : "Yên tĩnh"} · thực tế (${r.events} sự kiện)`,
+    const real = (r, key) => [`Thực tế · ${TH[key].toLowerCase()} (${r.events} sự kiện)`,
       ...["at_5s", "at_10s", "any"].map(l => frac(r[`class_${cc}_${l}`], r.events)),
       sec(r[`class_${cc}_any_median_delay_s`]), sec(r[`class_${cc}_any_max_delay_s`])];
     const set = (name, x) => [name, ...["5s", "10s", "any"].map(l => pct(x[cc][l])), sec(x[cc].median_delay_s), sec(x[cc].max_delay_s)];
-    return [set("Đông người · CochlScene (Lớn, 8 loại)", DL.crowded), real(hAll, "hospital"),
-      set("Yên tĩnh · SINS (Lớn, 8 loại)", DL.quiet), real(oAll, "home")];
+    return [set("Bộ dữ liệu CochlScene (đông người, Lớn, 8 loại)", DL.crowded), real(hAll, "hospital"),
+      set("Bộ dữ liệu SINS (yên tĩnh, Lớn, 8 loại)", DL.quiet), real(oAll, "home")];
   };
   const fh = (n, h) => `${num(n / h, 2)}/giờ`;
   const tiles = env => { const x = prf("Strix 3.2", env); return [
@@ -206,11 +209,11 @@ export default function Report() {
 
       <section className="wr-section" id="tom-tat">
         <h2>Tóm tắt</h2>
-        <p className="wr-note">Strix 3.2 trên {rl.events} sự kiện thực tế:</p>
+        <p className="wr-note">Strix 3.2 trên {rl.events} sự kiện thực tế, chạy với hai bộ ngưỡng trên cùng dữ liệu (xem Thuật ngữ):</p>
         <div className="wr-tiles-3"><StatTiles tiles={[...tiles("hospital"), ...tiles("home")]} /></div>
         <p>Tyto 3.2, mô hình nhỏ hơn ({sizeKB("tyto")} KB so với {sizeKB("strix")} KB, nhanh gần gấp đôi trên ESP32): precision / recall / F1 là
-          {` ${pct(ty("hospital").p)} / ${pct(ty("hospital").r)} / ${pct(ty("hospital").f)}`} ở {CROWD.toLowerCase()} và
-          {` ${pct(ty("home").p)} / ${pct(ty("home").r)} / ${pct(ty("home").f)}`} ở {QUIET.toLowerCase()}. Các video có nhiều nhạc nền, lời thoại
+          {` ${pct(ty("hospital").p)} / ${pct(ty("hospital").r)} / ${pct(ty("hospital").f)}`} với ngưỡng đông người và
+          {` ${pct(ty("home").p)} / ${pct(ty("home").r)} / ${pct(ty("home").f)}`} với ngưỡng yên tĩnh. Các video có nhiều nhạc nền, lời thoại
           và tiếng ồn hơn bệnh viện thật, nên đây là một phép thử khó (mục 3).</p>
         <RecallByClass n={1} />
       </section>
@@ -239,8 +242,8 @@ export default function Report() {
           ["Luật đổi nhãn", "chó sủa → người lớn khóc (≥ 0,9), tiếng hét → trẻ khóc (≥ 0,99)",
             `chó sủa → người lớn khóc (≥ ${num(T.arbitration[0].theta, 2)}); luật tiếng hét → trẻ khóc không đạt điều kiện chọn ngưỡng nên không dùng`],
         ]} />
-        <p><strong>Lựa chọn giữa hai mô hình.</strong> Tyto 3.2 nhỏ gần ba lần và chạy nhanh gần gấp đôi, nhưng recall thấp hơn Strix 3.2, nhất là ở
-          môi trường đông người (mục 2 và 4). Hai mô hình có số báo nhầm gần như nhau vì cùng được hiệu chỉnh theo một mức. Strix 3.2 phù hợp khi
+        <p><strong>Lựa chọn giữa hai mô hình.</strong> Tyto 3.2 nhỏ gần ba lần và chạy nhanh gần gấp đôi, nhưng recall thấp hơn Strix 3.2, nhất là trên
+          bộ dữ liệu đông người (mục 2) và với ngưỡng đông người trên dữ liệu thực tế (mục 4). Hai mô hình có số báo nhầm gần như nhau vì cùng được hiệu chỉnh theo một mức. Strix 3.2 phù hợp khi
           cần bắt được nhiều sự kiện nhất; Tyto 3.2 phù hợp khi cần tiết kiệm tài nguyên trên thiết bị.</p>
       </Section>
 
@@ -279,7 +282,8 @@ export default function Report() {
       <Section n={3} id="du-lieu" title="Dữ liệu thực tế">
         <p>Gồm <strong>{rl.recordings} bản ghi</strong>, <strong>{num(rl.minutes, 1)} phút</strong> ({num(rl.windows, 0)} cửa sổ 2 giây). Mỗi bản
           ghi được chạy liên tục từ đầu đến cuối như một luồng âm thanh. Người nghe đã nghe toàn bộ, xem video kèm theo và đánh dấu từng âm thanh
-          nguy hiểm, được <strong>{rl.events} sự kiện</strong> thuộc {ORDER.length} loại (nhãn pháo tính vào loại tiếng nổ).</p>
+          nguy hiểm, được <strong>{rl.events} sự kiện</strong> thuộc {ORDER.length} loại (nhãn pháo tính vào loại tiếng nổ). Dữ liệu này không chia
+          theo môi trường: cả hai bộ ngưỡng (đông người, yên tĩnh) được chạy trên cùng các bản ghi.</p>
         <Table text head={["Nguồn", "Bản ghi", "Thời lượng", "Sự kiện"]}
           rows={SOURCE_ROWS.filter(([k]) => rl.sources[k]).map(([k, t]) => [t, rl.sources[k].recordings, `${num(rl.sources[k].minutes, 1)} phút`, rl.sources[k].events])
             .concat([["Tổng", rl.recordings, `${num(rl.minutes, 1)} phút`, rl.events]])} highlight={r => r[0] === "Tổng"} />
@@ -318,17 +322,17 @@ export default function Report() {
         <p><strong>Bảng 2. Class-agnostic.</strong></p>
         <Table text head={["Môi trường · dữ liệu", "@5s", "@10s", "@any", "Trễ trung vị", "Trễ tối đa"]} rows={limitRows("agnostic")} highlight={r => r[0].includes("thực tế")} />
         <ul className="wr-points">
-          <li>So cùng giới hạn thời gian, kết quả thực tế <strong>gần với bộ dữ liệu ở mức Lớn</strong>: ở {CROWD.toLowerCase()} kém
-            {` ${num(100 * (DL.crowded.aware["5s"] - hAll.class_aware_at_5s / hAll.events), 0)}`} điểm ở @5s và gần như bằng nhau ở @any; ở {QUIET.toLowerCase()} bằng
+          <li>So cùng giới hạn thời gian, kết quả thực tế <strong>gần với bộ dữ liệu ở mức Lớn</strong>: với ngưỡng đông người (so với CochlScene) kém
+            {` ${num(100 * (DL.crowded.aware["5s"] - hAll.class_aware_at_5s / hAll.events), 0)}`} điểm ở @5s và gần như bằng nhau ở @any; với ngưỡng yên tĩnh (so với SINS) bằng
             hoặc cao hơn từ @10s. Mô hình không bị sụp đổ khi chuyển từ dữ liệu trộn sang âm thanh thực tế.</li>
           <li>Độ trễ trung vị ở hai bên gần như nhau, khoảng 2 giây. Ngoài thực tế có những sự kiện dài 20–50 giây, âm nguy hiểm thường to dần,
             nên một phần được báo muộn hơn 5 giây và độ trễ tối đa cao hơn.</li>
         </ul>
 
         <h3>4.3. Theo từng loại (Strix 3.2)</h3>
-        <Figure n={3} title="Recall theo từng loại · ngưỡng bệnh viện đông người"
-          caption="Thanh cam: class-aware @5s. Thanh xanh: class-agnostic @5s. Bảng số liệu có thêm @10s và ngưỡng bệnh viện yên tĩnh."
-          table={{ head: ["Loại", "Sự kiện", "Đông người · aware @5s", "@10s", "agnostic @5s", "@10s", "Yên tĩnh · aware @5s", "@10s", "agnostic @5s", "@10s"],
+        <Figure n={3} title="Recall theo từng loại · ngưỡng đông người"
+          caption="Thanh cam: class-aware @5s. Thanh xanh: class-agnostic @5s. Bảng số liệu có thêm @10s và ngưỡng yên tĩnh."
+          table={{ head: ["Loại", "Sự kiện", "Ngưỡng đông người · aware @5s", "@10s", "agnostic @5s", "@10s", "Ngưỡng yên tĩnh · aware @5s", "@10s", "agnostic @5s", "@10s"],
             rows: ORDER.map(k => { const a = R.hospital.per_hazard[k], b = R.home.per_hazard[k];
               return [NAMES[k], a.events, ...[a, b].flatMap(x => [x.class_aware_at_5s, x.class_aware_at_10s, x.class_agnostic_at_5s, x.class_agnostic_at_10s].map(v => pct(v / x.events, 0)))]; }) }}>
           <HBars rows={ORDER.map((k, i) => ({ label: NAMES[k].split(" / ")[0], values: [per("hospital")[i].class_aware_at_5s / events[i], per("hospital")[i].class_agnostic_at_5s / events[i]] }))}
@@ -336,20 +340,20 @@ export default function Report() {
         </Figure>
         <ul className="wr-points">
           <li><strong>{good.map(k => NAMES[k]).join(", ")}</strong> được phát hiện tốt ({pct(Math.min(...good.map(rate)), 0)}–{pct(Math.max(...good.map(rate)), 0)} đúng
-            loại trong 5 giây ở ngưỡng bệnh viện đông người).</li>
+            loại trong 5 giây với ngưỡng đông người).</li>
           <li><strong>Báo khác loại.</strong> Một số sự kiện có cảnh báo trong 5 giây nhưng sai loại; loại được báo thay:
             {" "}{Object.entries(rl.other_class_only_at_5s.hospital).filter(([, v]) => v.events >= 5).sort((a, b) => b[1].events - a[1].events).map(([k]) => `${NAMES[k].split(" / ")[0]} ${confusion(k)}`).join("; ")}.</li>
           <li><strong>Kính vỡ</strong> yếu nhất ({pct(rate("glass_break"), 0)}) và không tăng khi nới lên 10 giây: mô hình gần như không nhận ra phần lớn tiếng
             kính vỡ thực tế. Dữ liệu huấn luyện kính vỡ hiện chỉ có 232 đoạn "Shatter" của FSD50K.</li>
-          <li><strong>Ngưỡng bệnh viện yên tĩnh cho recall cao hơn</strong>: hai bộ ngưỡng dùng chung một mô hình, chỉ khác ngưỡng. Âm nền đông người có
+          <li><strong>Ngưỡng yên tĩnh cho recall cao hơn</strong> trên cùng dữ liệu: hai bộ ngưỡng dùng chung một mô hình, chỉ khác ngưỡng. Âm nền đông người có
             nhiều âm giống âm nguy hiểm, nên ngưỡng hiệu chỉnh ở đó cao hơn để giữ báo nhầm thấp (ví dụ trẻ khóc {num(data.thresholds.hospital.baby_cry, 3)} so
             với {num(data.thresholds.home.baby_cry, 3)}); đổi lại recall thấp hơn.</li>
         </ul>
 
         <h3>4.4. Strix 3.2 hay Tyto 3.2</h3>
-        <Figure n={4} title="Class-aware @5s trên dữ liệu thực tế · Strix 3.2 và Tyto 3.2, ngưỡng bệnh viện yên tĩnh"
-          caption="Cùng 352 sự kiện. Bảng số liệu có thêm ngưỡng bệnh viện đông người."
-          table={{ head: ["Loại", "Sự kiện", "Strix · yên tĩnh", "Tyto · yên tĩnh", "Strix · đông người", "Tyto · đông người"],
+        <Figure n={4} title="Class-aware @5s trên dữ liệu thực tế · Strix 3.2 và Tyto 3.2, ngưỡng yên tĩnh"
+          caption="Cùng 352 sự kiện. Bảng số liệu có thêm ngưỡng đông người."
+          table={{ head: ["Loại", "Sự kiện", "Strix · ngưỡng yên tĩnh", "Tyto · ngưỡng yên tĩnh", "Strix · ngưỡng đông người", "Tyto · ngưỡng đông người"],
             rows: ORDER.map(k => { const ev = R.hospital.per_hazard[k].events, r = (x, e) => pct(x[e].per_hazard[k].class_aware_at_5s / ev, 0);
               return [NAMES[k], ev, r(R, "home"), r(T.real_life, "home"), r(R, "hospital"), r(T.real_life, "hospital")]; }) }}>
           <HBars rows={ORDER.map(k => ({ label: NAMES[k].split(" / ")[0], values: [R.home.per_hazard[k].class_aware_at_5s / R.home.per_hazard[k].events,
@@ -357,11 +361,11 @@ export default function Report() {
             series={[{ name: "Strix 3.2 (MN04)", color: C.s1 }, { name: "Tyto 3.2 (MN02)", color: C.s2 }]} max={1} format={x => pct(x, 0)} />
         </Figure>
         <ul className="wr-points">
-          <li><strong>Tyto 3.2 có recall thấp hơn Strix 3.2</strong> (class-aware @5s: {pct(ty("home").r)} so với {pct(prf("Strix 3.2", "home").r)} ở
-            {` ${QUIET.toLowerCase()}`}, {pct(ty("hospital").r)} so với {pct(prf("Strix 3.2", "hospital").r)} ở {CROWD.toLowerCase()}), đổi lại mô hình nhỏ gần ba lần
+          <li><strong>Tyto 3.2 có recall thấp hơn Strix 3.2</strong> (class-aware @5s: {pct(ty("home").r)} so với {pct(prf("Strix 3.2", "home").r)} với
+            ngưỡng yên tĩnh, {pct(ty("hospital").r)} so với {pct(prf("Strix 3.2", "hospital").r)} với ngưỡng đông người), đổi lại mô hình nhỏ gần ba lần
             và chạy nhanh gần gấp đôi trên ESP32. Báo nhầm của hai mô hình gần như bằng nhau vì cùng được hiệu chỉnh theo một mức.</li>
-          <li>Precision của Tyto ngang Strix ở ngưỡng yên tĩnh và thấp hơn ở ngưỡng đông người, nơi Tyto bắt được ít sự kiện nhất.</li>
-          <li>Tiếng hét là loại duy nhất Tyto cao hơn Strix ở ngưỡng yên tĩnh, một phần vì Tyto không dùng luật tiếng hét → trẻ khóc.</li>
+          <li>Precision của Tyto ngang Strix với ngưỡng yên tĩnh và thấp hơn với ngưỡng đông người, nơi Tyto bắt được ít sự kiện nhất.</li>
+          <li>Tiếng hét là loại duy nhất Tyto cao hơn Strix với ngưỡng yên tĩnh, một phần vì Tyto không dùng luật tiếng hét → trẻ khóc.</li>
         </ul>
       </Section>
 
@@ -376,7 +380,7 @@ export default function Report() {
             loại; di chuột để xem điểm và ngưỡng; bấm vào hình để nghe từ thời điểm đó. Một cửa sổ có thể được báo nhờ luật tích lũy dù điểm
             chưa vượt đường ngưỡng.</li>
           <li>Có thể đổi bộ ngưỡng ở thanh phía trên. Âm lượng phát lại được chuẩn hóa cho dễ nghe; video không có tiếng, chạy theo âm thanh.</li>
-          <li>{nMain} ví dụ tiêu biểu được chọn bằng một quy tắc cố định (ngưỡng bệnh viện đông người): báo đúng loại trong 5 giây, người nghe đánh
+          <li>{nMain} ví dụ tiêu biểu được chọn bằng một quy tắc cố định (ngưỡng đông người): báo đúng loại trong 5 giây, người nghe đánh
             giá cảnh báo là đúng và không có cảnh báo sai trong đoạn, không có loại khác cùng báo (trừ hai cặp ở trên), sự kiện dài 2–15 giây,
             có video; trong số đó chọn đoạn có điểm vượt ngưỡng rõ nhất.</li>
         </ul>
