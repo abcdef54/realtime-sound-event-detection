@@ -335,18 +335,129 @@
    "note": ""
   }
  ],
- "verdicts": {},
+ "verdicts": {
+  "home@46.00": {
+   "verdict": "ok",
+   "time": 46,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark",
+    "adult_cry"
+   ]
+  },
+  "home@37.00": {
+   "verdict": "ok",
+   "time": 37,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@46.00": {
+   "verdict": "ok",
+   "time": 46,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark",
+    "adult_cry"
+   ]
+  },
+  "hospital@37.00": {
+   "verdict": "ok",
+   "time": 37,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@3.00": {
+   "verdict": "ok",
+   "time": 3,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@163.00": {
+   "verdict": "ok",
+   "time": 163,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@155.00": {
+   "verdict": "ok",
+   "time": 155,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "home@124.00": {
+   "verdict": "ok",
+   "time": 124,
+   "thresholds": "home",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@164.00": {
+   "verdict": "ok",
+   "time": 164,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@155.00": {
+   "verdict": "ok",
+   "time": 155,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  },
+  "hospital@124.00": {
+   "verdict": "ok",
+   "time": 124,
+   "thresholds": "hospital",
+   "source": "pc",
+   "hazards": [
+    "dog_bark"
+   ]
+  }
+ },
  "parts": {
   "1": {
-   "done": false,
+   "done": true,
    "note": ""
   },
   "2": {
-   "done": false,
+   "done": true,
    "note": ""
   },
   "3": {
-   "done": false,
+   "done": true,
    "note": ""
   },
   "4": {
@@ -414,5 +525,5 @@
    "note": ""
   }
  },
- "updated": "2026-12-02T08:16:46.393Z"
+ "updated": "2026-12-02T09:03:01.007Z"
 }
