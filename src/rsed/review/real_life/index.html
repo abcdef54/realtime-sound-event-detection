@@ -20,7 +20,6 @@
           <label>Bản ghi <select id="recording"></select></label>
           <button id="next-rec" class="primary" title="Bản ghi tiếp theo (N)">Tiếp ›</button>
           <span id="rec-pos" class="muted small"></span>
-          <button id="remove-rec" class="danger" title="Không dùng bản ghi này nữa (quá nhiễu, …). Có thể khôi phục.">🗑 Loại bỏ</button>
         </div>
         <label>Ngưỡng <select id="set">
           <option value="hospital">Bệnh viện đông người (hiệu chuẩn CochlScene 24 h)</option>
@@ -95,13 +94,6 @@
       <table class="list" id="summary"></table>
     </section>
 
-    <section class="panel">
-      <h3>Bản ghi đã loại bỏ</h3>
-      <p class="muted small">Loại bỏ không xóa hẳn: thư mục kết quả, file âm thanh gốc, đặc trưng và nhãn của bản ghi được chuyển vào
-        <code>results/real_life_removed/&lt;tên&gt;/</code>, lý do được ghi trong <code>research/real_life_removed.json</code>.
-        App, <code>real_life_run.py … all</code> và các script đọc bản ghi thực tế sẽ không thấy nó nữa. Bấm "Khôi phục" để đưa về như cũ.</p>
-      <table class="list" id="removed"></table>
-    </section>
   </main>
   <div id="tip" class="tip" hidden></div>
   <dialog id="dlg" class="dlg"></dialog>

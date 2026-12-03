@@ -1,14 +1,10 @@
-"""Video for the real-life review app, and short clips cut from long videos (user request 2026-12-01).
+"""Video for the real-life review app.
 
-cut:    research/real_vids.txt lines "url - (8:44 - 8:52) (15:34 - 15:43) - <file>.mp4" mean: run the model on these
-        clips of data/real_life/<file>.mp4 only. Each clip becomes its own recording (the model's history starts at
-        the clip start, as in a fresh deployment): data/real_life/clips/yt_<id>__08m44s-08m52s.wav (the original
-        audio track) and a .json sidecar with the source video, start and end.
-attach: gives a prepared recording a silent H.264 video.mp4 on the timeline of the audio the model heard (the app's
-        sound still comes from the part MP3s). Video source: the clip sidecar, else data/real_life/<same name>.mp4,
-        else any other unused .mp4 there. The alignment is checked, not assumed: the video's audio track is
-        cross-correlated with the recording (8 kHz) and accepted at a normalised correlation >= MIN_CORR; the
-        measured offset is used to cut the video.
+A prepared recording gets a silent H.264 video.mp4 on the timeline of the audio the model heard (the app's sound still
+comes from the part MP3s). Video source: the clip's .json sidecar (a clip of a long video: source video, start, end),
+else data/real_life/<same name>.mp4, else any other unused .mp4 there. The alignment is checked, not assumed: the
+video's audio track is cross-correlated with the recording (8 kHz) and accepted at a normalised correlation >=
+MIN_CORR; the measured offset is used to cut the video.
 
 ffmpeg: $RSED_FFMPEG, else ffmpeg on PATH, else the Windows build at C:\\ffmpeg\\bin (WSL interop; paths are passed as
 Windows paths).
@@ -24,10 +20,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .store import RecordingStore, listed_videos, write_json
+from .store import RecordingStore, write_json
 
 DATA = Path("data/real_life")
-CLIPS = DATA / "clips"
 CORR_SR = 8000
 MIN_CORR = 0.6
 VIDEO_SIDE = 480  # shorter side of the app video, in pixels
@@ -60,42 +55,6 @@ class FFmpeg:
         raw = subprocess.run(args + ["-vn", "-ac", "1", "-ar", str(CORR_SR), "-f", "s16le", "-"], check=True,
                              capture_output=True).stdout
         return np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
-
-
-def fmt(s: float) -> str:
-    return f"{int(s // 60)}:{int(s % 60):02d}"
-
-
-def tag(s: int) -> str:
-    return f"{s // 60:02d}m{s % 60:02d}s"
-
-
-def cut(ff: FFmpeg) -> list[Path]:
-    """Cuts every listed clip that does not exist yet; returns the clip audio files."""
-    CLIPS.mkdir(parents=True, exist_ok=True)
-    out = []
-    for v in listed_videos():
-        if not v["ranges"]:
-            continue
-        src = DATA / v["name"]
-        if not src.exists() and (DATA / f"{v['name']}.mp4").exists():  # name given without its extension
-            src = DATA / f"{v['name']}.mp4"
-        if not src.exists():
-            print(f"missing {src}; skipped", flush=True)
-            continue
-        for a, b in v["ranges"]:
-            if b <= a:
-                raise ValueError(f"{v['name']}: clip {a}-{b} s ends before it starts")
-            stem = f"yt_{v['id']}__{tag(a)}-{tag(b)}"
-            wav = CLIPS / f"{stem}.wav"
-            if not wav.exists():
-                ff("-ss", str(a), "-i", ff.host(src), "-t", str(b - a), "-vn", "-c:a", "pcm_s16le", ff.host(wav))
-            sep = "&" if "?" in v["url"] else "?"
-            write_json(CLIPS / f"{stem}.json", {"video": str(src), "start": a, "end": b, "youtube_id": v["id"],
-                                                "youtube": f"{v['url']}{sep}t={a}s", "title": f"{v['id']} · {fmt(a)}–{fmt(b)}"})
-            out.append(wav)
-            print(f"{wav}  ({fmt(a)}-{fmt(b)} of {v['name'][:40]})", flush=True)
-    return out
 
 
 def align(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
@@ -139,21 +98,10 @@ class VideoAttacher:
         c = self.candidates(meta)
         return bool(c) and (c[0][1] > 0 or c[0][0].stem.startswith(Path(meta["source_file"]).stem))
 
-    @staticmethod
-    def fill_youtube(meta: dict, video: Path) -> bool:
-        """The YouTube link of a recording whose video is listed in research/real_vids.txt."""
-        if meta.get("youtube"):
-            return False
-        meta["youtube"] = next((v["url"] for v in listed_videos() if v["name"] in (video.name, video.stem)
-                                or (v["id"] and v["id"] == video.stem)), None)
-        return bool(meta["youtube"])
-
     def attach(self, slug: str, redo: bool = False) -> bool:
         d = self.store.path(slug)
         meta = self.store.meta(slug)
         if meta.get("video") and (d / "video.mp4").exists() and not redo:
-            if self.fill_youtube(meta, Path(meta["video"]["source"])):
-                write_json(d / "meta.json", meta)
             return True
         x = self.recording_audio(slug)
         dur = meta["duration"]
@@ -179,8 +127,6 @@ class VideoAttacher:
                 s = json.loads(side.read_text())
                 meta.update(title=s["title"], youtube=s["youtube"],
                             clip={"video": s["video"], "start": s["start"], "end": s["end"]})
-            else:
-                self.fill_youtube(meta, p)
             write_json(d / "meta.json", meta)
             self.used.add(str(p))
             print(f"{slug[:50]}: {p.name[:45]} at {v0:+.2f} s (r={corr:.2f})", flush=True)

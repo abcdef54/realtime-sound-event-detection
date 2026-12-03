@@ -10,7 +10,7 @@ from rsed.detector import Decisions
 from rsed.reallife import RecordingStore, episodes
 from rsed.reallife.evaluate import detection_delays, match_verdicts
 from rsed.reallife.verdicts import inferred
-from rsed.review.server import RecordingsAPI, Reply, VerdictsAPI
+from rsed.review.server import RecordingsAPI, Reply
 
 KEYS = ["alarm", "siren", "scream"]
 
@@ -66,17 +66,15 @@ def store(tmp_path, monkeypatch):
     return s
 
 
-def test_recordings_api_labels_and_remove_restore(store):
+def test_recordings_api_labels(store):
     api = RecordingsAPI(store)
     assert api.get("recordings")[0]["sources"] == ["strix_3.2"]
     with pytest.raises(Reply):
         api.put("labels/rec1", {"slug": "other"})
+    with pytest.raises(Reply):
+        api.put("labels/rec2", {"slug": "rec2"})  # not a prepared recording
     api.put("labels/rec1", {"slug": "rec1", "events": [{"hazard": "siren"}]})
-    assert api.get("recordings")[0]["events"] == 1
-    api.post("remove/rec1", {"reason": "noisy"})
-    assert store.slugs() == [] and api.get("removed")[0]["reason"] == "noisy"
-    api.post("restore/rec1", None)
-    assert store.slugs() == ["rec1"] and store.labels_of("rec1")["slug"] == "rec1"
+    assert api.get("recordings")[0]["events"] == 1 and store.labels_of("rec1")["slug"] == "rec1"
     with pytest.raises(Reply):
         api.get("labels/../x")
 
@@ -84,14 +82,7 @@ def test_recordings_api_labels_and_remove_restore(store):
 def test_each_detector_gets_its_own_false_alarm_store():
     from rsed.build.false_alarms import store_name
     a, b = RecordingStore.named(store_name("strix_3.2")), RecordingStore.named(store_name("tyto_3.2"))
-    assert len({a.root, b.root}) == 2 and len({a.labels, b.labels}) == 2 and len({a.removed_log, b.removed_log}) == 2
-
-
-def test_verdicts_api_round_trip(tmp_path):
-    api = VerdictsAPI(tmp_path / "v.json")
-    assert api.get("verdicts") == {}
-    api.put("verdicts", {"b": 1, "a": 2})
-    assert api.get("verdicts") == {"a": 2, "b": 1}
+    assert len({a.root, b.root}) == 2 and len({a.labels, b.labels}) == 2
 
 
 class _FakeSerial:

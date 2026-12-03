@@ -129,30 +129,6 @@ async function stepRecording(d) {
   if (i < 0 || i >= S.recs.length) return;
   await openRecording(S.recs[i].slug);
 }
-async function removeRecording() {
-  const title = S.meta.title.replace(/_/g, " ");
-  const reason = await dialog({ title: `Loại bỏ bản ghi "${title}"?`,
-    text: "Bản ghi sẽ biến mất khỏi app và khỏi các script phân tích. Không có gì bị xóa hẳn: mọi file được chuyển vào results/real_life_removed/ và có thể khôi phục ở cuối trang.",
-    input: "quá nhiễu", inputLabel: "Lý do (ví dụ: quá nhiễu, không có âm thanh nguy hiểm, trùng)", ok: "🗑 Loại bỏ", danger: true });
-  if (reason === null) return;
-  if (!(await flush())) { await dialog({ text: "Chưa lưu được nhãn của bản ghi này, nên chưa loại bỏ. Hãy thử lại.", cancel: false }); return; }
-  audio.pause();
-  const i = recIndex(), slug = S.slug;
-  const r = await fetch(`/api/remove/${slug}`, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ reason: reason.trim() }) });
-  if (!r.ok) { await dialog({ text: "Không loại bỏ được: " + ((await r.json().catch(() => ({}))).error ?? r.status), cancel: false }); return; }
-  S.recs.splice(i, 1);
-  await renderRemoved();
-  if (!S.recs.length) { location.reload(); return; }
-  await openRecording(S.recs[Math.min(i, S.recs.length - 1)].slug);
-}
-async function renderRemoved() {
-  const list = await fetch("/api/removed", { cache: "no-store" }).then(r => r.json());
-  $("removed").innerHTML = `<thead><tr><th>Bản ghi</th><th>Lý do</th><th>Lúc</th><th></th></tr></thead><tbody>`
-    + (list.length ? list.map(e => `<tr data-slug="${esc(e.slug)}"><td>${esc(e.title.replace(/_/g, " "))}</td><td>${esc(e.reason) || "–"}</td>
-      <td class="num">${esc(new Date(e.removed_at).toLocaleString("vi-VN"))}</td><td><button data-act="restore">↺ Khôi phục</button></td></tr>`).join("")
-      : `<tr><td colspan="4" class="empty">Chưa loại bỏ bản ghi nào.</td></tr>`) + "</tbody>";
-}
 const partState = i => (S.labels.parts[String(i + 1)] ??= { done: false, note: "" });
 
 // ---------------------------------------------------------------------------------------------- audio
@@ -509,16 +485,6 @@ $("parts").onclick = ev => { const b = ev.target.closest("button[data-part]"); i
 $("recording").onchange = ev => openRecording(ev.target.value);
 $("prev-rec").onclick = () => stepRecording(-1);
 $("next-rec").onclick = () => stepRecording(1);
-$("remove-rec").onclick = removeRecording;
-$("removed").onclick = async ev => {
-  const tr = ev.target.closest("tr[data-slug]");
-  if (!tr || ev.target.dataset.act !== "restore") return;
-  const r = await fetch(`/api/restore/${tr.dataset.slug}`, { method: "POST" });
-  if (!r.ok) { await dialog({ text: "Không khôi phục được: " + ((await r.json().catch(() => ({}))).error ?? r.status), cancel: false }); return; }
-  S.recs = await fetch("/api/recordings", { cache: "no-store" }).then(x => x.json());
-  renderRecList();
-  renderRemoved();
-};
 $("set").onchange = ev => { S.set = ev.target.value; renderHeader(); renderAll(); };
 $("source").onchange = ev => { S.source = ev.target.value; renderHeader(); renderAll(); };
 $("rate").onchange = ev => { audio.playbackRate = Number(ev.target.value); };
@@ -600,7 +566,6 @@ new ResizeObserver(() => { const w = $("plot").clientWidth; if (S.meta && w !== 
 
 (async () => {
   S.recs = await fetch("/api/recordings").then(r => r.json());
-  renderRemoved();
   if (!S.recs.length) { $("title").textContent = "Chưa có bản ghi nào (chạy rsed real-life prepare và rsed real-life run trước)"; return; }
   const [slug, p] = decodeURIComponent(location.hash.slice(1)).split("/");
   const rec = S.recs.find(r => r.slug === slug) ?? S.recs[0];

@@ -12,8 +12,8 @@ EXPECTED = {
     "build heads": ["--recipe", "strix_3.2"], "build freeze": ["--recipe", "strix_3.2"],
     "build false-alarms": ["--recipe", "strix_3.2"], "build c-header": ["strix_3.2"],
     "real-life prepare": ["x.wav"], "real-life run": ["all"], "real-life eval": [], "real-life verdicts": [],
-    "real-life video": ["cut"], "real-life split": ["slug"], "real-life board": ["all"],
-    "review real-life": [], "review false-alarms": [], "review training": [],
+    "real-life video": [], "real-life split": ["slug"], "real-life board": ["all"],
+    "review real-life": [], "review false-alarms": [],
 }
 
 

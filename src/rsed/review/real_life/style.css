@@ -84,8 +84,6 @@ table.list .empty { color: var(--muted); font-style: italic; }
 .tip { position: fixed; pointer-events: none; background: #242925; color: #fff; font-size: .78rem; padding: .3rem .5rem; border-radius: 4px; z-index: 20; max-width: 320px; }
 
 .recnav { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
-button.danger { color: #a32020; border-color: #e7b4b4; background: #fff; }
-button.danger:hover { background: #fdeeee; border-color: #c95a5a; }
 button:disabled { opacity: .45; cursor: default; }
 
 .dlg { border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; max-width: 520px; width: calc(100% - 2rem); }

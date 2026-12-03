@@ -5,8 +5,6 @@ A store is a set of folders, relative to the repository root:
                                     features_<model>.npz (int8 feature-model outputs), model_<model>.json (detector
                                     output for the review app), video.mp4 (optional)
     research/<name>_labels/<slug>.json      the user's labels and alert verdicts (review app)
-    results/<name>_removed/<slug>/          recordings the user removed, with everything that belonged to them
-    research/<name>_removed.json            why and when they were removed
 "real_life" holds the YouTube recordings; "false_alarm_review_<bundle>" the false alarms of one detector, cut from the
 dataset backgrounds.
 """
@@ -15,10 +13,8 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -28,7 +24,6 @@ from .spectrogram import spectrogram_png
 
 SR = 32000
 SLUG = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
-VIDEO_LIST = Path("research/real_vids.txt")  # "url - name" lines (the user's list of YouTube videos)
 
 
 def slug_of(path: Path) -> str:
@@ -44,42 +39,15 @@ def write_json(path: Path, doc, indent: int | None = 1, sort_keys: bool = False)
     os.replace(f.name, path)
 
 
-def listed_videos() -> list[dict]:
-    """research/real_vids.txt, one video per line: "url - name" (also "url = name"), or with clips to cut,
-    "url - (m:ss - m:ss) (m:ss - m:ss) - file.mp4". ranges: [(start s, end s)]."""
-    out = []
-    for line in (VIDEO_LIST.read_text().splitlines() if VIDEO_LIST.exists() else []):
-        if not line.startswith("http"):
-            continue
-        fields = [f.strip() for f in re.split(r"\s+[-=](?=\s)", line)]
-        ranges = [(int(a) * 60 + int(b), int(c) * 60 + int(d))
-                  for a, b, c, d in re.findall(r"\(\s*(\d+):(\d+)\s*[-:]\s*(\d+):(\d+)\s*\)", line)]
-        vid = re.search(r"(?:v=|shorts/)([A-Za-z0-9_-]{11})", fields[0])
-        out.append({"url": fields[0], "id": vid[1] if vid else None, "name": fields[-1] if len(fields) > 1 else "",
-                    "ranges": ranges})
-    return out
-
-
-def youtube_url(stem: str) -> str | None:
-    for v in listed_videos():
-        name = v["name"]
-        if name == stem or Path(name).stem == stem or name.startswith(stem + "."):
-            return v["url"]
-    return None
-
-
 @dataclass(frozen=True)
 class RecordingStore:
     name: str
     root: Path
     labels: Path
-    removed: Path
-    removed_log: Path
 
     @classmethod
     def named(cls, name: str = "real_life") -> "RecordingStore":
-        return cls(name, Path("results") / name, Path("research") / f"{name}_labels", Path("results") / f"{name}_removed",
-                   Path("research") / f"{name}_removed.json")
+        return cls(name, Path("results") / name, Path("research") / f"{name}_labels")
 
     # ------------------------------------------------------------------------------------------- recordings
     def slugs(self) -> list[str]:
@@ -146,55 +114,7 @@ class RecordingStore:
         source = src.resolve()
         here = Path.cwd().resolve()
         meta = {"slug": slug, "source_file": str(source.relative_to(here)) if source.is_relative_to(here) else str(source),
-                "title": title or src.stem, "youtube": youtube_url(src.stem), "duration": dur, "sample_rate": SR,
+                "title": title or src.stem, "duration": dur, "sample_rate": SR,
                 "listening_gain": gain, "parts": meta_parts}
         write_json(out / "meta.json", meta)
         return slug
-
-    # ----------------------------------------------------------------------------------------- remove / restore
-    def _removed_entries(self) -> list:
-        return json.loads(self.removed_log.read_text()) if self.removed_log.exists() else []
-
-    def removed_list(self) -> list[dict]:
-        return self._removed_entries()
-
-    def _belongings(self, slug: str) -> list[tuple[Path, str]]:
-        """(path, name inside <removed>/<slug>/) of everything that belongs to one recording."""
-        out = [(self.path(slug), "results"), (self.labels / f"{slug}.json", "labels.json")]
-        meta = self.path(slug) / "meta.json"
-        if meta.exists():
-            src = Path(json.loads(meta.read_text())["source_file"])
-            out += [(src, "source/" + src.name),
-                    (src.with_name(src.name + ":Zone.Identifier"), "source/" + src.name + ":Zone.Identifier")]
-            if src.parent.name == "clips":  # a clip of a long video: its sidecar (source video, start, end)
-                out.append((src.with_suffix(".json"), "source/" + src.with_suffix(".json").name))
-        return out
-
-    def remove(self, slug: str, reason: str) -> dict:
-        """Moves the recording, its labels and its source audio out of the way (nothing is deleted)."""
-        meta = self.meta(slug)
-        dest = self.removed / slug
-        if dest.exists():
-            raise FileExistsError(f"{dest} already exists")
-        moved = []
-        for src, name in self._belongings(slug):
-            if src.exists():
-                (dest / name).parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(src), str(dest / name))
-                moved.append({"from": str(src), "to": str(dest / name)})
-        entry = {"slug": slug, "title": meta["title"], "youtube": meta.get("youtube"), "reason": reason,
-                 "removed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "moved": moved}
-        write_json(self.removed_log, [e for e in self._removed_entries() if e["slug"] != slug] + [entry])
-        return entry
-
-    def restore(self, slug: str) -> None:
-        log = self._removed_entries()
-        entry = next(e for e in log if e["slug"] == slug)
-        for m in entry["moved"]:
-            if Path(m["from"]).exists():
-                raise FileExistsError(f"{m['from']} exists again; restore by hand")
-        for m in entry["moved"]:
-            Path(m["from"]).parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(m["to"], m["from"])
-        shutil.rmtree(self.removed / slug, ignore_errors=True)  # only empty folders are left
-        write_json(self.removed_log, [e for e in log if e["slug"] != slug])

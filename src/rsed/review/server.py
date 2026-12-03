@@ -1,9 +1,8 @@
 """Local listening / labelling apps (standard library HTTP server on 127.0.0.1).
 
 One server serves a static app (a folder of this package), the data folder it reviews (with byte ranges, so the
-browser can seek in audio and video) and the app's JSON API. The API is a strategy object:
-  RecordingsAPI  prepared recordings of a RecordingStore: list, labels (GET / PUT), remove / restore
-  VerdictsAPI    one JSON document of verdicts (GET / PUT)
+browser can seek in audio and video) and the app's JSON API (RecordingsAPI: the prepared recordings of a
+RecordingStore, their list and labels).
 """
 from __future__ import annotations
 
@@ -42,8 +41,6 @@ class RecordingsAPI:
         if path == "recordings":
             return [{**{k: m[k] for k in ("slug", "title", "duration", "parts")}, "sources": self.store.models(m["slug"]),
                      **self._progress(m["slug"])} for m in map(self.store.meta, self.store.slugs())]
-        if path == "removed":
-            return [{k: e[k] for k in ("slug", "title", "reason", "removed_at")} for e in self.store.removed_list()]
         if (m := re.match(r"^labels/([^/]+)$", path)) and SLUG.match(m[1]):
             return self.store.labels_of(m[1])
         raise Reply(404)
@@ -52,50 +49,12 @@ class RecordingsAPI:
         m = re.match(r"^labels/([^/]+)$", path)
         if not m or not SLUG.match(slug := m[1]):
             raise Reply(404)
-        if not (self.store.path(slug) / "meta.json").exists():  # removed (or never prepared): no labels
+        if not (self.store.path(slug) / "meta.json").exists():  # never prepared: no labels
             raise Reply(404, {"error": "no such recording"})
         if not isinstance(doc, dict) or doc.get("slug") != slug:
             raise Reply(400, {"error": "bad labels document"})
         write_json(self.store.labels / f"{slug}.json", doc)
         return {"ok": True}
-
-    def post(self, path: str, doc):
-        m = re.match(r"^(remove|restore)/([^/]+)$", path)
-        if not m or not SLUG.match(slug := m[2]):
-            raise Reply(404)
-        try:
-            if m[1] == "remove":
-                if not (self.store.path(slug) / "meta.json").exists():
-                    raise Reply(404, {"error": "no such recording"})
-                entry = self.store.remove(slug, str((doc or {}).get("reason", "")).strip())
-                print(f"removed {slug}: {entry['reason'] or '(no reason)'}", flush=True)
-            else:
-                if not any(e["slug"] == slug for e in self.store.removed_list()):
-                    raise Reply(404, {"error": "not removed"})
-                self.store.restore(slug)
-                print(f"restored {slug}", flush=True)
-        except (OSError, ValueError, StopIteration) as e:
-            raise Reply(409, {"error": str(e)}) from None
-        return {"ok": True}
-
-
-class VerdictsAPI:
-    def __init__(self, file: Path):
-        self.file = file
-
-    def get(self, path: str):
-        if path != "verdicts":
-            raise Reply(404)
-        return json.loads(self.file.read_text()) if self.file.exists() else {}
-
-    def put(self, path: str, doc):
-        if path != "verdicts" or not isinstance(doc, dict):
-            raise Reply(404 if path != "verdicts" else 400)
-        write_json(self.file, doc, sort_keys=True)
-        return {"ok": True}
-
-    def post(self, path: str, doc):
-        raise Reply(404)
 
 
 def make_handler(app: Path, data: Path, api) -> type[BaseHTTPRequestHandler]:
@@ -166,9 +125,6 @@ def make_handler(app: Path, data: Path, api) -> type[BaseHTTPRequestHandler]:
 
         def do_PUT(self) -> None:
             return self.api("put") if self.path.startswith("/api/") else self.send(404, b"{}")
-
-        def do_POST(self) -> None:
-            return self.api("post") if self.path.startswith("/api/") else self.send(404, b"{}")
     return Handler
 
 

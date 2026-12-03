@@ -4,7 +4,7 @@
     rsed real-life run all --model strix_3.2                      # int8 features (TFLite Micro) + detector
     rsed real-life eval --model strix_3.2                         # event recall, alert precision
     rsed real-life verdicts --models strix_3.2 tyto_3.2           # inferred vs the user's alert verdicts
-    rsed real-life video cut | attach [slug | all]                # clips of long videos, video for the app
+    rsed real-life video [slug | all]                             # aligned video for the review app
     rsed real-life split <slug> --model strix_3.2                 # each labelled event as its own stream
     rsed real-life board all --model strix_3.2                    # the same recordings through the ESP32-S3
     rsed real-life eval --model strix_3.2 --source board          # evaluate the board's decisions
@@ -121,23 +121,18 @@ class RealLifeVerdicts(Command):
 @command
 class RealLifeVideo(Command):
     path = ("real-life", "video")
-    help = "cut the clips listed in research/real_vids.txt, or attach an aligned video to recordings"
+    help = "attach a video aligned with the recording's audio, for the review app"
 
     def add_arguments(self, p):
-        p.add_argument("stage", choices=["cut", "attach"])
-        p.add_argument("target", nargs="?", default="all", help="attach: a slug or 'all'")
-        p.add_argument("--redo", action="store_true", help="attach: make the video again")
-        p.add_argument("--min-corr", type=float, default=None, help="attach: lowest accepted alignment correlation")
+        p.add_argument("target", nargs="?", default="all", help="a recording slug, or 'all'")
+        p.add_argument("--redo", action="store_true", help="make the video again")
+        p.add_argument("--min-corr", type=float, default=None, help="lowest accepted alignment correlation")
         p.add_argument("--store", default=STORE)
 
     def run(self, args):
-        from ..reallife.video import MIN_CORR, FFmpeg, VideoAttacher, cut
-        ff = FFmpeg()
-        if args.stage == "cut":
-            cut(ff)
-            return
+        from ..reallife.video import MIN_CORR, FFmpeg, VideoAttacher
         store = _store(args)
-        att = VideoAttacher(store, ff, args.min_corr or MIN_CORR)
+        att = VideoAttacher(store, FFmpeg(), args.min_corr or MIN_CORR)
         att.attach_all(store.slugs() if args.target == "all" else [args.target], args.redo)
 
 
