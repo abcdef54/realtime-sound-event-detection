@@ -87,30 +87,33 @@ def collect(system: System, groups: list[Events], site: Site, relabel: bool) -> 
     return recs
 
 
+def _at_level(r: dict, levels: tuple) -> bool:
+    return r["level"] in levels
+
+
+def _recall_with_delays(rs: list[dict], c: str) -> dict:
+    """Recall within each delay limit, median / max delay and the event count of records `rs` (c: aware or any)."""
+    got = [r[c] for r in rs if not math.isnan(r[c])]
+    return {**{lim: float(np.mean([r[c] <= x for r in rs])) for lim, x in LIMITS.items()},
+            "median_delay_s": float(np.median(got)) if got else None,
+            "max_delay_s": float(np.max(got)) if got else None, "events": len(rs)}
+
+
 def summarise(recs: list[dict], keys: list[str]) -> dict:
-
-    def lv(r, b):
-        return r["level"] in b
-
+    """Per hazard: recall (class-aware, no delay limit) and event count per level; pooled over the hazards (and
+    over all but adult crying): class-aware and class-agnostic recall per level and delay limit."""
     out = {"per_hazard_loud_mid_0db": {}, "events_loud_mid_0db": {}}
     for k in keys:
         rs = [r for r in recs if r["hazard"] == k]
-        out["per_hazard_loud_mid_0db"][k] = [float(np.mean([not math.isnan(r["aware"]) for r in rs if lv(r, b)]))
-                                             if any(lv(r, b) for r in rs) else None for b in LEVELS.values()]
-        out["events_loud_mid_0db"][k] = [sum(lv(r, b) for r in rs) for b in LEVELS.values()]
+        out["per_hazard_loud_mid_0db"][k] = [
+            float(np.mean([not math.isnan(r["aware"]) for r in rs if _at_level(r, b)]))
+            if any(_at_level(r, b) for r in rs) else None for b in LEVELS.values()]
+        out["events_loud_mid_0db"][k] = [sum(_at_level(r, b) for r in rs) for b in LEVELS.values()]
     pools = ((f"pooled{len(keys)}", keys),
              (f"pooled{len(keys) - 1}_without_adult_cry", [k for k in keys if k != "adult_cry"]))
     for name, ks in pools:
-        out[name] = {}
-        for c in ("aware", "any"):
-            out[name][c] = {}
-            for ln, b in LEVELS.items():
-                rs = [r for r in recs if r["hazard"] in ks and lv(r, b)]
-                out[name][c][ln] = {lim: float(np.mean([r[c] <= x for r in rs])) for lim, x in LIMITS.items()}
-                got = [r[c] for r in rs if not math.isnan(r[c])]
-                out[name][c][ln]["median_delay_s"] = float(np.median(got)) if got else None
-                out[name][c][ln]["max_delay_s"] = float(np.max(got)) if got else None
-                out[name][c][ln]["events"] = len(rs)
+        out[name] = {c: {ln: _recall_with_delays([r for r in recs if r["hazard"] in ks and _at_level(r, b)], c)
+                         for ln, b in LEVELS.items()} for c in ("aware", "any")}
     return out
 
 

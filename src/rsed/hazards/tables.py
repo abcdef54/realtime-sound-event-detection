@@ -74,37 +74,48 @@ def render_tables(job: TableJob) -> list[Path]:
         source, bw = CONDITIONS[cond]
         by_source.setdefault(source, []).append((cond, bw))
     checkpoints = {n: MODEL_SPECS[n].sha256 for n in job.taggers}
-    loaded, written = {}, []
+    loaded: dict = {}
+
+    def tagger(name: str):
+        if name not in loaded:
+            loaded[name] = load_tagger(name, job.device, job.checkpoint_dir, "fp32")
+        return loaded[name]
+    written = []
     for source, conds in by_source.items():
         for split in job.splits:
             bgs = _backgrounds(job, source, split)
             for kind in job.kinds:
                 rows = _rows(job, events, bgs, source, split, kind)
-                paths = {(tag, bw): _path(job, tag, cond, split, kind) for tag in job.taggers for cond, bw in conds}
-                todo = [(tag, bw) for tag in job.taggers for _, bw in conds
-                        if job.overwrite or not cache_matches(paths[(tag, bw)], tag, checkpoints[tag], rows,
-                                                              job.window_seconds, job.hop_seconds, bw)]
-                if not todo:
-                    print(f"cached: {source}/{split}/{kind}")
-                    continue
-                for name in sorted({tag for tag, _ in todo}):
-                    if name not in loaded:
-                        loaded[name] = load_tagger(name, job.device, job.checkpoint_dir, "fp32")
-                hws = extract([loaded[n] for n in sorted({tag for tag, _ in todo})], rows, job.roots or EVENT_ROOTS,
-                              bandwidths=[bw for _, bw in conds if any(b == bw for _, b in todo)],
-                              window_seconds=job.window_seconds, hop_seconds=job.hop_seconds,
-                              batch_size=job.batch_size, max_windows=job.max_windows, num_workers=job.workers,
-                              progress=job.progress, extra_meta={"source": source, "split": split, "kind": kind},
-                              embeddings=job.embeddings)
-                for (tag, bw), hw in hws.items():
-                    if (tag, bw) not in paths:
-                        continue
-                    hw.meta["condition"] = next(c for c, b in conds if b == bw)
-                    hw.save(paths[(tag, bw)])
-                    written.append(paths[(tag, bw)])
-                    print(f"Saved {len(hw.row)} windows of {len(rows)} rows -> {paths[(tag, bw)]} "
-                          f"({hw.meta['extract_seconds']} s)", flush=True)
-                errs = next(iter(hws.values())).meta.get("errors")
-                if errs:
-                    print(f"WARNING: {len(errs)} rows failed to render: {list(errs.items())[:3]}", flush=True)
+                written += _render(job, rows, conds, (source, split, kind), checkpoints, tagger)
+    return written
+
+
+def _render(job: TableJob, rows: list[MixRow], conds: list[tuple[str, str]], where: tuple[str, str, str],
+            checkpoints: dict[str, str], tagger) -> list[Path]:
+    """The tables of one (source, split, kind) whose cache is missing or stale; every condition shares the rendering."""
+    source, split, kind = where
+    paths = {(tag, bw): _path(job, tag, cond, split, kind) for tag in job.taggers for cond, bw in conds}
+    todo = [(tag, bw) for tag in job.taggers for _, bw in conds
+            if job.overwrite or not cache_matches(paths[(tag, bw)], tag, checkpoints[tag], rows,
+                                                  job.window_seconds, job.hop_seconds, bw)]
+    if not todo:
+        print(f"cached: {source}/{split}/{kind}")
+        return []
+    hws = extract([tagger(n) for n in sorted({tag for tag, _ in todo})], rows, job.roots or EVENT_ROOTS,
+                  bandwidths=[bw for _, bw in conds if any(b == bw for _, b in todo)],
+                  window_seconds=job.window_seconds, hop_seconds=job.hop_seconds, batch_size=job.batch_size,
+                  max_windows=job.max_windows, num_workers=job.workers, progress=job.progress,
+                  extra_meta={"source": source, "split": split, "kind": kind}, embeddings=job.embeddings)
+    written = []
+    for (tag, bw), hw in hws.items():
+        if (tag, bw) not in paths:
+            continue
+        hw.meta["condition"] = next(c for c, b in conds if b == bw)
+        hw.save(paths[(tag, bw)])
+        written.append(paths[(tag, bw)])
+        print(f"Saved {len(hw.row)} windows of {len(rows)} rows -> {paths[(tag, bw)]} ({hw.meta['extract_seconds']} s)",
+              flush=True)
+    errs = next(iter(hws.values())).meta.get("errors")
+    if errs:
+        print(f"WARNING: {len(errs)} rows failed to render: {list(errs.items())[:3]}", flush=True)
     return written

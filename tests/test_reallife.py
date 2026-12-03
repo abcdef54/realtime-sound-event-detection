@@ -86,7 +86,8 @@ def test_each_detector_gets_its_own_false_alarm_store():
 
 
 class _FakeSerial:
-    """Replies like the detect firmware: INFO text, RESET, and one window per full 1 s chunk once 2 s are held."""
+    """Replies like the detect firmware: INFO text, RESET, one window per full 1 s chunk once 2 s are held, and the
+    MEL / MODEL diagnostics (here: the first bytes of the request, negated)."""
 
     def __init__(self, n_sites=2, n_hazards=3, n_features=5):
         import struct
@@ -102,6 +103,9 @@ class _FakeSerial:
         elif cmd == 4:
             self.have = 0
             self.buf += b"RSOK"
+        elif cmd in (6, 7):
+            body = (-np.frombuffer(b[16:16 + (2 * n if cmd == 6 else n)], "<i2" if cmd == 6 else np.int8)[:4]).astype(np.int8)
+            self.buf += (b"RSIN" if cmd == 6 else b"RSMO") + st.pack("<I", len(body)) + body.tobytes()
         else:
             self.have = min(2, self.have + 1)
             if self.have < 2:
@@ -129,3 +133,5 @@ def test_board_client_decodes_info_and_windows():
     assert w.onset.tolist() == [False, True] and w.fired.tolist() == [[True, False, True]] * 2
     assert w.primary[0].tolist() == [True, False, False] and w.features.tolist() == [0, 1, 2, 3, 4]
     assert (w.mel_us, w.invoke_us, w.detector_us) == (40000, 320000, 50)
+    assert b.mel_input(np.array([1, 2, 3, 4, 5], np.int16)).tolist() == [-1, -2, -3, -4]
+    assert b.model(np.array([5, 6, 7, 8, 9], np.int8)).tolist() == [-5, -6, -7, -8]
