@@ -161,48 +161,48 @@
    },
    "alert_verdicts": {
     "all": {
-     "ok": 119,
      "bad": 14,
+     "ok": 119,
      "unjudged": 117,
      "unsure": 3
     },
     "per_hazard": {
      "adult_cry": {
-      "ok": 61,
       "bad": 10,
+      "ok": 61,
       "unjudged": 44,
       "unsure": 2
      },
-     "scream": {
-      "ok": 52,
-      "bad": 9,
-      "unjudged": 17,
-      "unsure": 1
+     "alarm": {
+      "bad": 2,
+      "ok": 4,
+      "unjudged": 3
      },
      "baby_cry": {
-      "ok": 25,
       "bad": 6,
+      "ok": 25,
       "unjudged": 4
      },
      "dog_bark": {
       "ok": 6,
       "unjudged": 48
      },
-     "alarm": {
-      "unjudged": 3,
-      "bad": 2,
-      "ok": 4
+     "explosion": {
+      "bad": 3,
+      "ok": 24,
+      "unjudged": 6
      },
-     "siren": {
-      "unjudged": 26,
-      "bad": 2,
-      "ok": 17,
+     "scream": {
+      "bad": 9,
+      "ok": 52,
+      "unjudged": 17,
       "unsure": 1
      },
-     "explosion": {
-      "ok": 24,
-      "unjudged": 6,
-      "bad": 3
+     "siren": {
+      "bad": 2,
+      "ok": 17,
+      "unjudged": 26,
+      "unsure": 1
      }
     }
    }
@@ -358,60 +358,60 @@
    },
    "alert_verdicts": {
     "all": {
+     "bad": 15,
      "ok": 162,
      "unjudged": 139,
-     "bad": 15,
      "unsure": 2
     },
     "per_hazard": {
      "adult_cry": {
+      "bad": 9,
       "ok": 75,
-      "unjudged": 54,
-      "bad": 9
+      "unjudged": 54
      },
-     "scream": {
-      "ok": 92,
-      "unjudged": 49,
-      "bad": 8,
-      "unsure": 1
+     "alarm": {
+      "bad": 1,
+      "ok": 4,
+      "unjudged": 1
      },
      "baby_cry": {
+      "bad": 4,
       "ok": 45,
-      "unjudged": 15,
-      "bad": 4
+      "unjudged": 15
      },
      "dog_bark": {
       "ok": 10,
       "unjudged": 53,
       "unsure": 1
      },
-     "siren": {
-      "ok": 12,
-      "bad": 1,
-      "unjudged": 8
+     "explosion": {
+      "bad": 3,
+      "ok": 49,
+      "unjudged": 14
      },
      "glass_break": {
-      "unjudged": 8,
-      "ok": 8,
-      "bad": 1
-     },
-     "alarm": {
-      "unjudged": 1,
       "bad": 1,
-      "ok": 4
+      "ok": 8,
+      "unjudged": 8
      },
-     "explosion": {
-      "ok": 49,
-      "unjudged": 14,
-      "bad": 3
+     "scream": {
+      "bad": 8,
+      "ok": 92,
+      "unjudged": 49,
+      "unsure": 1
+     },
+     "siren": {
+      "bad": 1,
+      "ok": 12,
+      "unjudged": 8
      }
     }
    }
   }
  },
  "background_false_alarms_per_hour": {
-  "hospital_cochlscene_val": 1.2334047109207709,
-  "home_sins_test": 0.36815942786540345
+  "home": 0.36815942786540345,
+  "hospital": 1.2334047109207709
  },
  "recording_slugs": [
   "2NgORaD-GQA",

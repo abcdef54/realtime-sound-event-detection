@@ -74,6 +74,10 @@ class ScoreSource(ABC):
         """Names of the heads this source reads."""
         return ()
 
+    def merged_classes(self) -> tuple[str, ...]:
+        """Classes this source merges into its hazard (their labelled events count as the hazard)."""
+        return ()
+
     def to_json(self) -> dict:
         return {"type": self.type, **asdict(self)}
 
@@ -139,6 +143,9 @@ class CalibratedOr(ScoreSource):
     """
     part_names: tuple[str, ...]
     part_classes: tuple[tuple[int, ...], ...]
+
+    def merged_classes(self):
+        return self.part_names
 
     def logits(self, ctx, params):
         off = params["offsets"]

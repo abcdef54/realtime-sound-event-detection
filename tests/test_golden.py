@@ -87,15 +87,11 @@ REAL = Path(__file__).resolve().parents[1] / "results"
 
 
 def _corpus_inputs(tag: str, slug: str):
-    if tag == "strix":
-        d = REAL / "real_life" / slug
-        return np.load(d / "features_pc.npy"), np.load(d / "features_cry4_pc.npy")
-    with np.load(REAL / "gen3_tyto" / f"feat_real_life__{slug}.npz") as z:
-        return z["tyto"], z["cry4"]
+    with np.load(REAL / "real_life" / slug / f"features_{MODELS[tag][1]}.npz") as z:
+        return z["main"], z["extra"]
 
 
-@pytest.mark.skipif(not (REAL / "real_life").exists() or not (REAL / "gen3_tyto").exists(),
-                    reason="needs the real-life features in results/")
+@pytest.mark.skipif(not list((REAL / "real_life").glob("*/features_*.npz")), reason="needs results/real_life")
 @pytest.mark.parametrize("tag", sorted(MODELS))
 def test_detector_reproduces_the_whole_corpus(tag):
     from rsed.detector import Detector, bundle_path

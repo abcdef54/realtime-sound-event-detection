@@ -45,12 +45,15 @@ def test_builtin_registrations():
 def test_cli_exposes_every_command():
     expected = {"models", "download-model", "infer", "embed", "esc50 download", "esc50 mapping", "esc50 embed",
                 "esc50 eval", "dcase extract", "dcase eval", "aob mapping", "aob eval",
-                "context extract", "context matrix", "context asc-cv", "context quality", "context alerts", "context vocab-normality", "hazards list", "hazards select", "hazards exclude-list", "hazards extract", "hazards eval", "hazards eval-windows", "hazards freeze", "context rare-eval", "context all"}
+                "context extract", "context matrix", "context asc-cv", "context quality", "context alerts", "context vocab-normality", "hazards list", "hazards select", "hazards exclude-list", "hazards extract", "hazards eval", "hazards eval-windows", "hazards freeze", "context rare-eval", "context all",
+                "real-life prepare", "real-life run", "real-life eval", "real-life verdicts", "real-life video",
+                "real-life split", "review real-life", "review false-alarms", "review training"}
     assert set(COMMANDS.names()) == expected
     ap = build_parser()
     for path in expected:  # every path parses to its own command's run()
-        argv = path.split() + (["x.wav"] if path in ("infer",) else []) + \
-            (["x.wav", "--out", "o.npz"] if path == "embed" else [])
+        extra = {"infer": ["x.wav"], "embed": ["x.wav", "--out", "o.npz"], "real-life prepare": ["x.wav"],
+                 "real-life run": ["all"], "real-life video": ["cut"], "real-life split": ["slug"]}
+        argv = path.split() + extra.get(path, [])
         args = ap.parse_args(argv)
         assert args.func.__self__.path == tuple(path.split())
 

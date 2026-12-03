@@ -1,4 +1,4 @@
-// Review app for real-world recordings (served by server.py). Plain JS, no build step.
+// Review app for real-world recordings (served by rsed.review.server). Plain JS, no build step.
 // Chart conventions follow section 9 of the 30/11 report: blue score line on a logit axis, black threshold line,
 // red dots for windows decided "hazard", red vertical line + "⚠ cảnh báo" at each alert onset.
 "use strict";
@@ -12,7 +12,6 @@ const SET_NOTE = {
   hospital: "Ngưỡng bệnh viện đông người: hiệu chuẩn trên 24 h âm nền CochlScene giống bệnh viện (lần rút 2), như mục 9.2 của báo cáo. Nên dùng ngưỡng này: âm thanh YouTube là âm toàn dải, còn ngưỡng nhà được hiệu chuẩn trên SINS giới hạn 8 kHz.",
   home: "Ngưỡng nhà yên tĩnh: hiệu chuẩn trên 24 h âm nền SINS (giới hạn 8 kHz), như mục 9.1 của báo cáo. Âm thanh YouTube là âm toàn dải nên các ngưỡng này ít phù hợp hơn ngưỡng bệnh viện.",
 };
-const SOURCE = { board: "ESP32-S3", pc: "Máy tính (cùng mô hình int8 và cùng chuỗi quyết định)" };
 const C = { s1: "#257de0", ink: "#242925", muted: "#525d55", grid: "#e4e8e4", axis: "#c2c8c2", surface: "#fafbf9",
   critical: "#dc3c3d", pink: "#f4b9b9", lane: "#f3f5f2" };
 const PROB_TICKS = [0.001, 0.01, 0.1, 0.5, 0.9, 0.99, 0.999, 0.9999];
@@ -36,30 +35,22 @@ const S = { recs: [], slug: null, meta: null, models: {}, source: null, set: "ho
 // ------------------------------------------------------------------------------------------ data access
 const M = () => S.models[S.source];
 const D = () => M().decisions[S.set];
-const SC = () => M().scores_by_set?.[S.set] ?? M().scores;  // Strix 3.2: the merged explosion score depends on the threshold set
+const SC = () => M().scores_by_set[S.set];  // a source with site parameters (calibrated OR) makes scores depend on the site
 const thr = k => M().thresholds[S.set][k][0];
 const part = () => S.meta.parts[S.part];
 const winEnd = i => M().window_starts[i] + M().window_seconds;
 
+// alert episodes come with the model output (rsed.reallife.run.episodes), the same ones the evaluation scores
 function episodes() {
-  const m = M(), d = D(), out = [];
-  let cur = null;
-  for (let i = 0; i < m.window_starts.length; i++) {
-    const any = d.fired[i].some(Boolean);
-    if (d.onset[i]) { cur = { i0: i, i1: i, hz: new Set() }; out.push(cur); }
-    if (cur && any) { cur.i1 = i; d.fired[i].forEach((f, j) => f && cur.hz.add(m.hazards[j])); }
-    if (!any) cur = null;
-  }
-  return out.map(e => ({ ...e, tOn: winEnd(e.i0), tOff: winEnd(e.i1), span: [m.window_starts[e.i0], winEnd(e.i1)],
-    hazards: [...e.hz], key: `${S.set}@${winEnd(e.i0).toFixed(2)}` }));
+  return M().episodes[S.set].map(e => ({ i0: e.i0, i1: e.i1, tOn: e.t_on, tOff: winEnd(e.i1), span: e.span,
+    hazards: e.hazards, hz: new Set(e.hazards), key: `${S.set}@${e.t_on.toFixed(2)}` }));
 }
 const partOf = t => { const i = S.meta.parts.findIndex(p => t >= p.start && t < p.end); return i >= 0 ? i : t <= 0 ? 0 : S.meta.parts.length - 1; };
 const overlaps = (a0, a1, b0, b1) => a0 < b1 && b0 < a1;
 
 // a labelled event of hazard k is detected if a window decided "k" overlaps [start, end + 2 s]
 // (2 s for the k-of-N delay), the same tolerance as one extra window of the benchmark's event matching
-const MERGED = { fireworks: "explosion" };  // labels of a class the model merged into another (Strix 3.2)
-const asModel = k => (M().hazards.includes(k) ? k : MERGED[k] ?? k);
+const asModel = k => (M().hazards.includes(k) ? k : M().label_map?.[k] ?? k);  // classes the model merged into another
 function firedDuring(ev, k) {
   const m = M(), d = D(), j = m.hazards.indexOf(asModel(k));
   return m.window_starts.some((s, i) => d.fired[i][j] && overlaps(s, s + m.window_seconds, ev.start, ev.end + 2));
@@ -68,7 +59,7 @@ function hazardsDuring(ev) { return M().hazards.filter(k => firedDuring(ev, k));
 
 // --------------------------------------------------------------------------------------------- labels
 function emptyLabels() {
-  return { slug: S.slug, title: S.meta.title, youtube: S.meta.youtube, model: "Strix 2 (int8)",
+  return { slug: S.slug, title: S.meta.title, youtube: S.meta.youtube, model: M()?.model,
     time_unit: "seconds from the start of the recording", events: [], verdicts: {}, parts: {} };
 }
 // the pending save is bound to its recording, so switching recordings cannot lose or misplace it
@@ -175,7 +166,7 @@ async function loadAudio(i) {
 }
 const now = () => part().start + (audio.currentTime || 0);
 
-// video: silent, on the recording's timeline (scripts/real_life_video.py); it follows the audio, never the reverse
+// video: silent, on the recording's timeline (rsed real-life video attach); it follows the audio, never the reverse
 const video = $("video");
 const showVideo = () => localStorage.getItem("rl.showVideo") !== "0";
 function setupVideo() {
@@ -227,7 +218,7 @@ function renderHeader() {
   $("links").innerHTML = (S.meta.youtube ? `<a href="${esc(S.meta.youtube)}" target="_blank" rel="noopener">Video YouTube</a> · ` : "")
     + `${fmt0(S.meta.duration)} · ${S.meta.parts.length} phần · mô hình ${esc(M().model)}`;
   renderRecList();
-  $("source").innerHTML = Object.keys(S.models).map(s => `<option value="${s}"${s === S.source ? " selected" : ""}>${SOURCE[s]}</option>`).join("");
+  $("source").innerHTML = Object.keys(S.models).map(s => `<option value="${s}"${s === S.source ? " selected" : ""}>${esc(S.models[s].model)}</option>`).join("");
   $("set").value = S.set;
   $("setnote").textContent = SET_NOTE[S.set];
   $("l-hazard").innerHTML = [...M().hazards, "other"].map(k => `<option value="${k}">${NAMES[k]}</option>`).join("");
@@ -455,7 +446,7 @@ function renderSummary() {
   const evs = S.labels.events.filter(e => use(partOf(e.start)));
   const hours = S.meta.parts.reduce((s, p, i) => s + (use(i) ? p.end - p.start : 0), 0) / 3600;
   $("summary-note").textContent = (nDone ? `Tính trên ${nDone}/${S.meta.parts.length} phần đã đánh dấu "xong".` : `Chưa phần nào được đánh dấu "xong", nên đang tính trên toàn bộ ${S.meta.parts.length} phần.`)
-    + ` Một nhãn được coi là phát hiện nếu có một cửa sổ được quyết định đúng loại đó chồng lên đoạn nhãn (cho phép trễ 2 giây vì luật k-of-N). Ngưỡng: ${$("set").selectedOptions[0].text}; chạy trên: ${SOURCE[S.source]}.`;
+    + ` Một nhãn được coi là phát hiện nếu có một cửa sổ được quyết định đúng loại đó chồng lên đoạn nhãn (cho phép trễ 2 giây vì luật k-of-N). Ngưỡng: ${$("set").selectedOptions[0].text}; mô hình: ${esc(M().model)}.`;
   const rows = [...M().hazards, "other"].map(k => {
     const lab = evs.filter(e => asModel(e.hazard) === k);
     const hit = k === "other" ? null : lab.filter(e => firedDuring(e, k)).length;
@@ -494,7 +485,8 @@ async function openRecording(slug, partNo = 1) {
   S.slug = slug; S.models = {}; S.audioCache.clear();
   const get = u => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : null);
   S.meta = await get(`/data/${slug}/meta.json`);
-  for (const s of ["board", "pc"]) { const m = await get(`/data/${slug}/model_${s}.json`); if (m) S.models[s] = m; }
+  const rec = S.recs.find(r => r.slug === slug);
+  for (const s of rec?.sources ?? []) { const m = await get(`/data/${slug}/model_${s}.json`); if (m) S.models[s] = m; }
   S.source = Object.keys(S.models)[0];
   S.labels = (await get(`/api/labels/${slug}`)) ?? emptyLabels();
   renderHeader();
@@ -609,7 +601,7 @@ new ResizeObserver(() => { const w = $("plot").clientWidth; if (S.meta && w !== 
 (async () => {
   S.recs = await fetch("/api/recordings").then(r => r.json());
   renderRemoved();
-  if (!S.recs.length) { $("title").textContent = "Chưa có bản ghi nào (chạy scripts/real_life_run.py trước)"; return; }
+  if (!S.recs.length) { $("title").textContent = "Chưa có bản ghi nào (chạy rsed real-life prepare và rsed real-life run trước)"; return; }
   const [slug, p] = decodeURIComponent(location.hash.slice(1)).split("/");
   const rec = S.recs.find(r => r.slug === slug) ?? S.recs[0];
   await openRecording(rec.slug, Number(p) || 1);

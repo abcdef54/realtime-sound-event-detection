@@ -1,6 +1,6 @@
 # Real-life review: event-level results (Strix 3.2)
 
-Produced by `scripts/real_life_event_eval.py`. Data: 98 YouTube recordings (99.8 min, 5909 windows of 2 s, hop 1 s), labelled and judged by the user in `tools/real_life_review`. Recordings the user removed are not included, nor the 0 prepared but not yet labelled. Labels: `research/real_life_labels/`.
+Produced by `rsed real-life eval`. Data: 98 YouTube recordings (99.8 min, 5909 windows of 2 s, hop 1 s), labelled and judged by the user in the review app (`rsed review real-life`). Recordings the user removed are not included, nor the 0 prepared but not yet labelled. Labels: `research/real_life_labels/`.
 
 Rules (user decisions, 2026-12-01):
 - A labelled hazard event counts as detected within D s (D = 5 s and 10 s) if a 2 s window that overlaps the event (or the 2 s after it) fires within D s of the label start. Delay = end of the first firing window minus the label start.
@@ -41,6 +41,6 @@ An alert can carry several hazards, so the per-hazard rows add up to more than t
 
 ## How to read these numbers
 
-- The recordings are film, TV and game clips chosen because they contain hazards, with background music and acted voices. Precision here says how often an alert on this kind of audio is right. It is not a false-alarm rate on ordinary background. For that, use the frozen numbers: 1.23 false alarms per hour on CochlScene Val hospital-like (hospital thresholds), 0.29 per hour on SINS test (home thresholds).
+- The recordings are film, TV and game clips chosen because they contain hazards, with background music and acted voices. Precision here says how often an alert on this kind of audio is right. It is not a false-alarm rate on ordinary background. For that, use the dataset numbers of the frozen model: 1.23 false alarms per hour on CochlScene Val hospital-like (hospital thresholds), 0.29 per hour on SINS test (home thresholds).
 - There are few events per hazard (1 to 66), so per-hazard percentages move a lot with one event.
 - Some clips (the VTV ones) were also used while developing the model, so they are not a clean test set.

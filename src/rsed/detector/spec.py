@@ -86,6 +86,10 @@ class DetectorSpec:
     def rule(self, key: str) -> HazardRule:
         return HazardRule(self.hazard(key).rule, self.fallback)
 
+    def label_map(self) -> dict[str, str]:
+        """Labelled class -> hazard, for classes a hazard absorbed (e.g. fireworks -> explosion)."""
+        return {c: h.key for h in self.hazards for c in h.source.merged_classes() if c != h.key}
+
     @property
     def files(self) -> list[str]:
         return [self.feature_model, self.feature_metadata, *self.heads.values()]

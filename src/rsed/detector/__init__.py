@@ -16,15 +16,19 @@ from .spec import DetectorSpec, HazardSpec, Site
 BUNDLES = Path(__file__).resolve().parents[1] / "metadata" / "detectors"
 
 
+def bundle_names() -> list[str]:
+    """Detector bundles shipped with the package."""
+    return sorted(p.parent.name for p in BUNDLES.glob("*/spec.json"))
+
+
 def bundle_path(name: str) -> Path:
     """Directory of a detector bundle shipped with the package (e.g. "strix_3.2")."""
     path = BUNDLES / name
     if not (path / "spec.json").exists():
-        have = sorted(p.name for p in BUNDLES.iterdir() if (p / "spec.json").exists()) if BUNDLES.exists() else []
-        raise FileNotFoundError(f"no detector bundle '{name}' (have: {', '.join(have) or 'none'})")
+        raise FileNotFoundError(f"no detector bundle '{name}' (have: {', '.join(bundle_names()) or 'none'})")
     return path
 
 
 __all__ = ["BUNDLES", "SOURCES", "Decisions", "Detector", "DetectorSpec", "EvidenceFallback", "FeatureLayout",
-           "Features", "HazardRule", "HazardSpec", "KofN", "Relabel", "ScoreSource", "Site", "bundle_path",
+           "Features", "HazardRule", "HazardSpec", "KofN", "Relabel", "ScoreSource", "Site", "bundle_names", "bundle_path",
            "episode_starts"]

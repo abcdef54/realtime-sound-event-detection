@@ -36,3 +36,19 @@ def find_audio_files(root: str | Path) -> list[Path]:
     if root.is_file():
         return [root]
     return sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in AUDIO_EXTENSIONS)
+
+
+def tile_starts(total: int, win: int, hop: int) -> list[int]:
+    """Window starts (samples) covering [0, total): every `hop`, plus one window ending exactly at
+    `total` if the hops leave a remainder. A clip shorter than one window gives [0] (zero-padded)."""
+    if win >= total:
+        return [0]
+    starts = list(range(0, total - win + 1, hop))
+    if starts[-1] + win < total:
+        starts.append(total - win)
+    return starts
+
+
+def to_int16(y: np.ndarray) -> np.ndarray:
+    """Float audio in [-1, 1] -> int16 PCM, as the board's microphone path delivers it."""
+    return np.clip(np.round(y * 32768.0), -32768, 32767).astype(np.int16)

@@ -1,4 +1,4 @@
-// Listening app for the scream / adult crying training clips (served by server.py). Plain JS, no build step.
+// Listening app for the scream / adult crying training clips (served by rsed.review.server). Plain JS, no build step.
 "use strict";
 
 const NAMES = { scream: "Tiếng hét", adult_cry: "Người lớn khóc" };
