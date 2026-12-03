@@ -16,8 +16,7 @@ import numpy as np
 from ..audio import tile_starts
 from ..detector import Detector
 from .evaluate import DELAYS, ENVS, detection_delays, labelled_events
-from .run import model_document
-from .store import SR, RecordingStore, write_json
+from ..recordings import SR, RecordingStore, model_document, write_json
 
 OUT = Path("results/real_life_split")
 

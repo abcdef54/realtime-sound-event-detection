@@ -51,7 +51,7 @@ RENDER_VERSION = 4  # bump when the rendering changes: caches built by another v
 #   event-to-background ratio and every SINS mixture wrong: events ended 25-50 dB above the real background)
 # 4 (2026-11-27): event-to-background ratio in perceived loudness (BS.1770 K-weighting): loudest 0.4 s of the
 #   event against the gated loudness of the background segment, instead of plain RMS over the event span
-EBRS = (-6.0, 0.0, 6.0)  # the DCASE / TUT Rare levels; mixtures now use each hazard's own levels (Hazard.ebrs)
+EVENT_ROOTS = {"fsd50k": "data/fsd50k", "esc50": "data/ESC-50-master", "aob": "data/aob"}  # event clip datasets
 CONDITIONS = {"sins_8k": ("sins", "8k"), "cochl_full": ("cochl", "full"), "cochl_8k": ("cochl", "8k")}
 COCHL_PREFIX = "cochlscene:"  # background path "cochlscene:<root of the split ZIP volumes>::<member>"
 TRIM_DB = 35.0  # frames more than this below the loudest frame count as silence when trimming

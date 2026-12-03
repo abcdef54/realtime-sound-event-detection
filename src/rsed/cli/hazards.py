@@ -10,6 +10,13 @@ from pathlib import Path
 
 from .base import Command, command, group
 
+
+def _event_roots(p) -> None:
+    """Where the event clip datasets are (FSD50K, ESC-50, AOB)."""
+    from ..hazards.mixtures import EVENT_ROOTS
+    for name, flag in (("fsd50k", "--fsd50k-root"), ("esc50", "--esc50-root"), ("aob", "--aob-root")):
+        p.add_argument(flag, default=EVENT_ROOTS[name])
+
 group("hazards", "hazard event classes, example clips and rendered dataset parts")
 
 
@@ -35,9 +42,7 @@ class HazardsSelect(Command):
     help = "pick isolated example clips of every enabled hazard (tune / test split, Freesound de-duplication)"
 
     def add_arguments(self, p):
-        p.add_argument("--fsd50k-root", default="data/fsd50k")
-        p.add_argument("--esc50-root", default="data/ESC-50-master")
-        p.add_argument("--aob-root", default="data/aob")
+        _event_roots(p)
         p.add_argument("--out", default="results/hazards/events.csv")
 
     def run(self, args):
@@ -57,6 +62,7 @@ class HazardsExtract(Command):
     help = "render event mixtures and background streams per condition and cache the tagger logits"
 
     def add_arguments(self, p):
+        from ..datasets import cochlscene
         from ..hazards.mixtures import CONDITIONS
         from ..taggers import tagger_names
         p.add_argument("--taggers", nargs="+", default=["mn02", "mn04"], choices=tagger_names())
@@ -74,11 +80,9 @@ class HazardsExtract(Command):
                        help="also store the fp32 backbone embeddings (blocks, clf1) of every window")
         p.add_argument("--repeats-tune", type=int, default=1,
                        help="mixtures per tune/val event (each at a random level and background), e.g. for training a head")
-        p.add_argument("--cochl-root", default="/mnt/e/datasets/cochlscene")
+        p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
         p.add_argument("--cochl-group", default="all", help="CochlScene scenes: all, or a group such as hospital_approx")
-        p.add_argument("--fsd50k-root", default="data/fsd50k")
-        p.add_argument("--esc50-root", default="data/ESC-50-master")
-        p.add_argument("--aob-root", default="data/aob")
+        _event_roots(p)
         p.add_argument("--window-seconds", type=float, default=1.0)
         p.add_argument("--hop-seconds", type=float, default=0.5)
         p.add_argument("--limit", type=int, default=None, help="only the first n rows of each set (smoke test)")

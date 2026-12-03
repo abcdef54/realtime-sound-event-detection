@@ -14,7 +14,7 @@ import json
 from collections import Counter
 
 from .evaluate import ENVS, LAG_S, labelled_events, match_verdicts
-from .store import RecordingStore
+from ..recordings import RecordingStore
 
 PAIRS = {"alarm": {"siren"}, "siren": {"alarm"}, "scream": {"adult_cry"}, "adult_cry": {"scream"}}
 

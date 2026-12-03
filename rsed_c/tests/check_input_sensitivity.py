@@ -17,7 +17,7 @@ import torch
 
 from rsed.audio import tile_starts
 from rsed.detector import Detector, bundle_names, bundle_path
-from rsed.reallife import RecordingStore
+from rsed.recordings import RecordingStore
 from rsed.runtime.tflm import TFLMFeatureModel
 
 

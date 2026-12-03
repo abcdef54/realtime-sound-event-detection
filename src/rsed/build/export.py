@@ -19,15 +19,16 @@ from pathlib import Path
 
 import numpy as np
 
+from . import data
+
 SR, WIN = 32000, 64000
 EXTRA_RANGE = (-18.0, 6.0)  # logits; FP32 MN04 crying-like logits over all build parts reach -17.5 .. +1.7
-CALIBRATION_HAZARD_PART = "cache/v6/hazards_mn04_cochl_full_tune_mix_w2_h1_r3.npz"
+CALIBRATION_HAZARD_PART = str(data.window_table(data.TRAIN_MIX))  # the head-training mixtures
 
 
 def hazard_windows(n: int, seed: int = 0) -> np.ndarray:
     """n windows of head-training mixtures (one per row), each the window that overlaps its event most."""
-    from ..build.extract import EVENT_ROOTS
-    from ..hazards.mixtures import EventAudio, HazardWindows, render
+    from ..hazards.mixtures import EVENT_ROOTS, EventAudio, HazardWindows, render
     hw = HazardWindows.load(CALIBRATION_HAZARD_PART)
     rows = [i for i, r in enumerate(hw.rows) if r.hazard]
     rng = np.random.default_rng(seed)
@@ -48,7 +49,7 @@ def io_details(model_bytes: bytes) -> dict:
     """Input / output quantisation and the subgraph output order (what TFLite Micro sees)."""
     import tensorflow as tf
 
-    from .tflite import TFLiteRunner
+    from ..export.tflite import TFLiteRunner
     r = TFLiteRunner(model_bytes, num_threads=1)
     plain = tf.lite.Interpreter(model_content=model_bytes, experimental_op_resolver_type=
                                 tf.lite.experimental.OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES)
@@ -82,7 +83,7 @@ def patch_extra_ranges(model: bytes, extra: list[int]) -> bytes:
 def _tf_model(net, direct: list[int], extra: list[int]):
     import tensorflow as tf
 
-    from .tflite import TFMobileNetV3, dense_1x1
+    from ..export.tflite import TFMobileNetV3, dense_1x1
 
     fc2 = net.classifier[5]
     W, b = fc2.weight.detach().double().numpy(), fc2.bias.detach().double().numpy()
@@ -114,8 +115,8 @@ def export(recipe, cochlscene_root: str, events_csv: str = "results/hazards/even
     import torch
 
     from ..models import EfficientATExtractor
-    from .calibration import neutral_calibration_audio
-    from .tflite import TFLiteRunner, convert
+    from ..export.calibration import neutral_calibration_audio
+    from ..export.tflite import TFLiteRunner, convert
     torch.set_num_threads(4)
     neutral, info = neutral_calibration_audio(400, recipe.window_seconds, cochlscene_root, fsd50k_root, events_csv)
     hazard = hazard_windows(200)

@@ -1,4 +1,4 @@
-"""Real-world recordings: prepare them, run a frozen detector over them, review and evaluate the alerts.
+"""Real-world recordings (a rsed.recordings store): run a frozen detector over them, evaluate the alerts.
 
     store = RecordingStore.named("real_life")
     slug = store.prepare(Path("data/real_life/clip.wav"))
@@ -6,7 +6,6 @@
     evaluate(store, "strix_3.2")
 """
 from .evaluate import evaluate
-from .run import episodes, model_document, run
-from .store import RecordingStore
+from .run import run
 
-__all__ = ["RecordingStore", "episodes", "evaluate", "model_document", "run"]
+__all__ = ["evaluate", "run"]

@@ -20,7 +20,7 @@ class ReviewRecordings(Command):
         p.add_argument("--port", type=int, default=8765)
 
     def run(self, args):
-        from ..reallife import RecordingStore
+        from ..recordings import RecordingStore
         from ..review.server import RecordingsAPI, serve
         store = RecordingStore.named(args.store)
         serve("real_life", store.root, RecordingsAPI(store), args.port)
@@ -38,7 +38,7 @@ class ReviewFalseAlarms(Command):
 
     def run(self, args):
         from ..build.false_alarms import store_name
-        from ..reallife import RecordingStore
+        from ..recordings import RecordingStore
         from ..review.server import RecordingsAPI, serve
         store = RecordingStore.named(store_name(args.model))
         serve("real_life", store.root, RecordingsAPI(store), args.port)

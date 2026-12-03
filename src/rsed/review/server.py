@@ -12,7 +12,7 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ..reallife.store import SLUG, RecordingStore, write_json
+from ..recordings import SLUG, RecordingStore, write_json
 
 APPS = Path(__file__).resolve().parent
 CHUNK = 4 << 20  # an open range ("bytes=N-") is answered with at most this many bytes; the browser asks for more

@@ -23,14 +23,13 @@ from .recipe import Recipe
 
 SR = 32000
 EIGHT_K_CRYING = {"sins_test"}  # crying parts on the SINS home background: band-limited like the SINS mixtures
-EVENT_ROOTS = {"fsd50k": "data/fsd50k", "esc50": "data/ESC-50-master", "aob": "data/aob"}
 _WORKER: dict = {}  # per-process state of the extraction workers
 
 
 def _init(tflite: str, metadata: str, win: int, hop: int) -> None:
     import torch
 
-    from ..hazards.mixtures import EventAudio
+    from ..hazards.mixtures import EVENT_ROOTS, EventAudio
     from ..memguard import start_memory_guard
     from ..runtime.tflm import TFLMFeatureModel
     start_memory_guard(1200)

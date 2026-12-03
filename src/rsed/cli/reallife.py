@@ -24,7 +24,7 @@ STORE = "real_life"
 
 
 def _store(args):
-    from ..reallife import RecordingStore
+    from ..recordings import RecordingStore
     return RecordingStore.named(args.store)
 
 

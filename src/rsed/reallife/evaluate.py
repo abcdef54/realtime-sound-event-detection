@@ -20,7 +20,7 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .store import RecordingStore
+from ..recordings import RecordingStore
 
 MAX_DELAY_S = 5.0
 DELAYS = (5.0, 10.0)

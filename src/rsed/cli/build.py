@@ -49,10 +49,11 @@ class BuildExport(Command):
 
     def add_arguments(self, p):
         _recipe_arg(p)
-        p.add_argument("--cochl-root", default="/mnt/e/datasets/cochlscene", help="folder of the CochlScene ZIP volumes")
+        from ..datasets import cochlscene
+        p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
 
     def run(self, args):
-        from ..export.features import export
+        from ..build.export import export
         model, meta = export(_recipe(args), args.cochl_root)
         print(f"wrote {model} and {meta}")
 
@@ -63,9 +64,10 @@ class BuildMixtures(Command):
     help = "write the mixture lists of the crying, laughter and baby crying parts"
 
     def add_arguments(self, p):
-        from ..build import data, mixtures
+        from ..build import data
+        from ..datasets import cochlscene
         p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.CRYING_PARTS)
-        p.add_argument("--cochl-root", default=mixtures.COCHL_ROOT, help="folder of the CochlScene ZIP volumes")
+        p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
 
     def run(self, args):
         from ..build import mixtures

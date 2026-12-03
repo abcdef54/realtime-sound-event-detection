@@ -17,17 +17,19 @@ bark and adult crying / distress, for hospital-like places. A frozen detector is
 | **Tyto 3.2** | MN02 | `src/rsed/metadata/detectors/tyto_3.2/` |
 
 Model families are named after owl genera by backbone size: Micrathene (MN01), Tyto (MN02), Strix (MN04).
-Both detectors run on the PC; the C port of generation 3.2 for the board is the next step (`rsed_c/`).
+Both run on the PC (`rsed.detector`) and on the ESP32-S3 (`rsed_c/`: the same decisions from the same features).
 
 ## Layout
 
 ```
 src/rsed/
   detector/    the runtime: spec bundles (versioned schema, sha256-checked), score sources, decision rules, Detector
-  build/       recipes -> bundles: mixtures, int8 features, heads, calibration, relabelling, dataset evaluation
-  reallife/    real-world recordings: prepare, run a detector, event-level evaluation, inferred verdicts, video
+  build/       recipes -> bundles: feature-model export, mixtures, int8 features, heads, sites (calibration and
+               evaluation per kind of place), relabelling
+  recordings/  recordings prepared for listening: the store, and the detector-run document the apps read
+  reallife/    real-world recordings: run a detector, event-level evaluation, inferred verdicts, video, the board
   review/      local listening / labelling apps (one server, static apps)
-  export/      TensorFlow / TFLite conversion of the feature model
+  export/      TensorFlow / TFLite conversion of the MobileNetV3 and its int8 calibration audio
   runtime/     TFLite Micro runner (bit-exact with the board)
   models/      EfficientAT MobileNetV3 and the log-mel front end
   datasets/    CochlScene and SINS backgrounds, split-ZIP volumes, ESC-50 / FSD50K / SINS download

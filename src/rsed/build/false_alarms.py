@@ -11,10 +11,8 @@ from __future__ import annotations
 import numpy as np
 
 from ..detector import Decisions, Detector
-from ..reallife.run import model_document
-from ..reallife.store import RecordingStore, write_json
+from ..recordings import RecordingStore, model_document, write_json
 from . import data
-from .extract import EVENT_ROOTS
 from .freeze import system_of
 from .recipe import Recipe
 
@@ -29,7 +27,7 @@ def store_name(bundle: str) -> str:
 def cut(recipe: Recipe, det: Detector, store: RecordingStore | None = None) -> list[dict]:
     import soundfile as sf
 
-    from ..hazards.mixtures import EventAudio, band_limit, render
+    from ..hazards.mixtures import EVENT_ROOTS, EventAudio, band_limit, render
     from ..memguard import start_memory_guard
     from ..detector.features import FeatureLayout
     from .heads import heads as train_heads

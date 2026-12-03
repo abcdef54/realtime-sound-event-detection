@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from rsed.detector import Decisions
-from rsed.reallife import RecordingStore, episodes
+from rsed.recordings import RecordingStore, episodes
 from rsed.reallife.evaluate import detection_delays, match_verdicts
 from rsed.reallife.verdicts import inferred
 from rsed.review.server import RecordingsAPI, Reply

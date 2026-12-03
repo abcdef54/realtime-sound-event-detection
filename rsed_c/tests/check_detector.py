@@ -18,7 +18,7 @@ from rsed.build import data
 from rsed.build.recipe import RECIPES
 from rsed.detector import Detector, bundle_path
 from rsed.detector.features import FeatureLayout
-from rsed.reallife import RecordingStore
+from rsed.recordings import RecordingStore
 from rsed.runtime.cdetector import build_cli, run
 
 PARTS = ("sins_8k_test_stream_w2_h1", "sins_8k_test_mix_w2_h1", "sins_test", "cochl_full_val_stream_w2_h1")

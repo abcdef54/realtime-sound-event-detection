@@ -15,12 +15,12 @@ from pathlib import Path
 
 import numpy as np
 
+from ..datasets import cochlscene
 from ..hazards.events import HazardEvent, select_events
 from ..hazards.mixtures import MixRow, _offset, _rng, build_mixtures, cochl_backgrounds, sins_backgrounds
 from ..hazards import by_key
 from . import data
 
-COCHL_ROOT = "/mnt/e/datasets/cochlscene"
 SINS_ROOT = "data/sins"
 FSD50K = Path("data/fsd50k")
 REPEATS = 20  # mixtures per training event (the generation 2 hazards had 10x more clips and used 3)
@@ -71,7 +71,7 @@ def negative_rows(events, backgrounds, split: str, source: str) -> list[MixRow]:
     return rows
 
 
-def part_rows(part: str, cochl_root: str = COCHL_ROOT) -> list[MixRow]:
+def part_rows(part: str, cochl_root: str = cochlscene.ROOT) -> list[MixRow]:
     if part == "train":
         events = select_events(hazards=(by_key()["adult_cry"],))[0]
         return [r for r in build_mixtures(events, cochl_backgrounds(cochl_root, "tune", "all"), "tune", "cochl",
@@ -94,7 +94,7 @@ def part_rows(part: str, cochl_root: str = COCHL_ROOT) -> list[MixRow]:
     raise ValueError(f"unknown crying part {part}")
 
 
-def write(parts=data.CRYING_PARTS, cochl_root: str = COCHL_ROOT, out_dir: Path = data.CRYING) -> None:
+def write(parts=data.CRYING_PARTS, cochl_root: str = cochlscene.ROOT, out_dir: Path = data.CRYING) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for part in parts:
         rows = part_rows(part, cochl_root)
