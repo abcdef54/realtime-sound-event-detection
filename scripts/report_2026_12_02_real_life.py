@@ -260,7 +260,8 @@ def candidates() -> list[dict]:
 
 
 MAIN_COUNT = {"adult_cry": 3, "scream": 3}
-FORCED = [("Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV", "adult_cry", 333, 363)]  # 5:33-6:03
+FORCED = [("Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV", "adult_cry", 333, 363),  # 5:33-6:03
+          ("Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn", "adult_cry", 28.8, 52.8)]  # the user's choices
 
 
 def pick_examples() -> list[dict]:
