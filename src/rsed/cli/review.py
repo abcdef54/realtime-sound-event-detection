@@ -2,7 +2,8 @@
 
     rsed review real-life                   # real-world recordings, labels and alert verdicts (port 8765)
     rsed review false-alarms --port 8767    # the dataset false alarms cut out for listening
-    rsed review training                    # training clips of scream / adult crying (port 8766)
+    rsed review training --prepare          # once: extract the training clips of scream / adult crying
+    rsed review training                    # listen to them and mark noisy or mislabelled clips (port 8766)
 """
 from __future__ import annotations
 
@@ -53,9 +54,15 @@ class ReviewTraining(Command):
         p.add_argument("--data", type=Path, default=Path("results/training_audio_review"))
         p.add_argument("--verdicts", type=Path, default=Path("research/training_clip_review.json"))
         p.add_argument("--port", type=int, default=8766)
+        p.add_argument("--prepare", action="store_true", help="extract the clips (FSD50K audio, MP3 + image) and exit")
 
     def run(self, args):
         from ..review.server import VerdictsAPI, serve
+        if args.prepare:
+            from ..review.training_clips import prepare
+            items = prepare(args.data)
+            print(f"wrote {args.data / 'manifest.json'} ({len(items)} clips)")
+            return
         if not (args.data / "manifest.json").exists():
-            raise SystemExit(f"{args.data / 'manifest.json'} is missing: prepare the clips first")
+            raise SystemExit(f"{args.data / 'manifest.json'} is missing: run with --prepare first")
         serve("training", args.data, VerdictsAPI(args.verdicts), args.port)

@@ -68,7 +68,7 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
     t0 = time.time()
 
     def progress(n, total):
-        if n % 50 == 0 or n == total:
+        if n % 320 == 0 or n == total:
             el = time.time() - t0
             print(f"  {n}/{total} windows, {el:.0f} s (about {el / n * total / 60:.1f} min in all)", flush=True)
     main, extra = TFLMFeatureModel(tflite, det.layout).stream(audio, starts, win, progress)

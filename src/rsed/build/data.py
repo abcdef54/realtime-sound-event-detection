@@ -1,0 +1,141 @@
+"""The cached windows a detector is built from, and their int8 feature-model outputs.
+
+Windows (2 s, hop 1 s) and what they contain come from two places:
+  cache/v6/hazards_mn04_<part>.npz      rendered dataset parts (`rsed hazards extract`): rows (MixRow), row,
+                                        start_s, event onset / offset per row
+  results/adult_cry/<part>.npz (+ _rows.json)   the crying, laughter and baby crying mixtures
+The int8 outputs of the feature model (TFLite Micro, as on the board) for those windows:
+  <recipe.window_features>/feat_<part>.npz      main outputs (blocks + direct logits) under the backbone's key and
+                                                the extra one-value outputs under "cry4"; `windows` = indices into
+                                                the part (every window; CochlScene Val only its hospital-like scenes)
+"""
+from __future__ import annotations
+
+import csv
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+
+from ..detector.features import Features, FeatureLayout
+from ..hazard_mix import HazardWindows, MixRow
+
+CACHE = Path("cache/v6")
+CRYING = Path("results/adult_cry")
+SINS_PARTS = {"home_cal": "sins_8k_tune_stream_w2_h1_first24h", "home_bg": "sins_8k_test_stream_w2_h1",
+              "home_mix": "sins_8k_test_mix_w2_h1"}
+TRAIN_MIX, TRAIN_STREAM = "cochl_full_tune_mix_w2_h1_r3", "cochl_full_tune_stream_w2_h1"
+VAL_STREAM = "cochl_full_val_stream_w2_h1"
+CRYING_PARTS = ("train", "laughter_train", "baby_train", "sins_test")
+N_BACKGROUND = 150000  # background windows sampled (seed 0) from TRAIN_STREAM for head training
+CRYING_REVIEW = Path(__file__).resolve().parents[1] / "metadata" / "fsd50k_crying_review.csv"
+LABEL_OVERLAP_S = 0.2  # a window is positive when it overlaps the event by at least this much
+
+
+@dataclass
+class Part:
+    """Windows of one part in time order within each row: hw (rows, row, start_s, onset, offset) and features."""
+    hw: HazardWindows
+    features: Features
+
+    def select_rows(self, keep_rows: np.ndarray) -> "Part":
+        w = np.asarray(keep_rows, bool)[self.hw.row]
+        hw = self.hw.select_rows(keep_rows)
+        f = self.features
+        return Part(hw, Features(f.layout, f.main[w], f.extra[w], hw.row))
+
+    @property
+    def rows(self) -> list:
+        return self.hw.rows
+
+
+def manifest(part: str) -> SimpleNamespace:
+    """Rows, window rows, window starts and meta of a rendered part, without its (large) feature arrays."""
+    with np.load(CACHE / f"hazards_mn04_{part}.npz", allow_pickle=False) as z:
+        return SimpleNamespace(rows=[MixRow(**r) for r in json.loads(str(z["rows_json"]))], row=z["row"],
+                               start_s=z["start_s"], meta=json.loads(str(z["meta_json"])))
+
+
+def _windows_of(part: str) -> HazardWindows:
+    """The window table of a part (no features: logits are a placeholder column)."""
+    if part in CRYING_PARTS:
+        rows = json.loads((CRYING / f"{part}_rows.json").read_text())
+        with np.load(CRYING / f"{part}.npz") as z:
+            return HazardWindows(np.zeros((len(z["row"]), 1), np.float32), z["row"], z["start_s"], z["onset"], z["offset"],
+                                 [MixRow(**r) for r in rows], {"window_seconds": 2.0, "hop_seconds": 1.0})
+    with np.load(CACHE / f"hazards_mn04_{part}.npz", allow_pickle=False) as z:
+        meta = json.loads(str(z["meta_json"]))
+        return HazardWindows(np.zeros((len(z["row"]), 1), np.float32), z["row"], z["start_s"], z["onset"], z["offset"],
+                             [MixRow(**r) for r in json.loads(str(z["rows_json"]))], meta)
+
+
+class FeatureCache:
+    """The cached int8 outputs of one feature model (a backbone) over the parts."""
+
+    def __init__(self, key: str, layout: FeatureLayout, directory: Path):
+        self.key, self.layout, self.directory = key, layout, Path(directory)
+
+    def _file(self, part: str) -> Path:
+        return self.directory / f"feat_{part.replace('/', '__')}.npz"
+
+    def part(self, part: str) -> Part:
+        """All windows of a part that were extracted, with main and extra features."""
+        with np.load(self._file(part)) as z:
+            main, extra, windows, sha = z[self.key], z["cry4"], z["windows"], str(z["manifest_sha256"])
+        hw = _windows_of(part)
+        if part not in CRYING_PARTS:
+            if hw.meta["manifest_sha256"] != sha:
+                raise ValueError(f"{part}: features extracted from another rendering of the part")
+            keep = np.zeros(len(hw.rows), bool)
+            keep[np.unique(hw.row[windows])] = True
+            hw = hw.select_rows(keep)
+        if len(hw.row) != len(main):
+            raise ValueError(f"{part}: {len(hw.row)} windows but {len(main)} feature rows")
+        return Part(hw, self.layout.dequantise(main, extra, hw.row))
+
+    def windows(self, part: str, windows: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """Dequantised (main, extra) features of the given window indices of a part (all if None)."""
+        with np.load(self._file(part)) as z:
+            main, extra, w3 = z[self.key], z["cry4"], z["windows"]
+        if windows is None:
+            if not np.array_equal(w3, np.arange(len(w3))):
+                raise ValueError(f"{part}: not every window was extracted")
+            pos = slice(None)
+        else:
+            pos = np.searchsorted(w3, windows)
+            if not np.array_equal(w3[np.minimum(pos, len(w3) - 1)], windows):
+                raise ValueError(f"{part}: windows without extracted features")
+        return self.layout.dequantise(main[pos]).main, self.layout.dequantise_extra(extra[pos])
+
+    def crying_part(self, part: str) -> tuple[list[dict], dict, np.ndarray]:
+        """(rows, window table, main features) of a crying / laughter / baby crying part."""
+        rows = json.loads((CRYING / f"{part}_rows.json").read_text())
+        with np.load(CRYING / f"{part}.npz") as z:
+            w = {k: z[k] for k in ("row", "start_s", "onset", "offset")}
+        return rows, w, self.windows(part)[0]
+
+
+def crying_labels(w: dict) -> tuple[np.ndarray, np.ndarray]:
+    """(y, use): y = the window overlaps the event by >= 0.2 s; windows touching it by less are ambiguous."""
+    on, off = w["onset"][w["row"]], w["offset"][w["row"]]
+    ov = np.minimum(w["start_s"] + 2.0, off) - np.maximum(w["start_s"], on)
+    return (ov >= LABEL_OVERLAP_S).astype(np.uint8), ~((ov > 0) & (ov < LABEL_OVERLAP_S))
+
+
+def reviewed_crying_clips() -> set[str]:
+    """FSD50K dev clips reviewed as adult crying (the crying training events)."""
+    with open(CRYING_REVIEW) as f:
+        return {f"dev/{r['fname']}" for r in csv.DictReader(f) if r["label"] == "adult_cry"}
+
+
+def background_sample(n_windows: int) -> np.ndarray:
+    """The fixed N_BACKGROUND windows of TRAIN_STREAM used for head training (sorted)."""
+    return np.sort(np.random.default_rng(0).choice(n_windows, N_BACKGROUND, replace=False))
+
+
+def hospital_windows(m: SimpleNamespace) -> np.ndarray:
+    """Windows of a part's rows recorded in the hospital-like scenes."""
+    from .splits import HOSPITAL_SCENES
+    return np.flatnonzero(np.array([r.scene in HOSPITAL_SCENES for r in m.rows])[m.row])

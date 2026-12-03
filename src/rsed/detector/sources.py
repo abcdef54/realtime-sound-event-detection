@@ -11,6 +11,7 @@ score is a new class registered here: the detector, the spec format and the buil
 """
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, fields
 from typing import Mapping
@@ -62,13 +63,25 @@ class ScoringContext:
 
 
 class ScoreSource(ABC):
-    """One hazard's logit per window. Subclasses are frozen dataclasses of their spec parameters."""
+    """One hazard's logit per window, in two steps: site-independent raw logits (W, k) from the features, then a
+    combination with the site's calibrated parameters. Subclasses are frozen dataclasses of their spec parameters."""
 
     type: str  # set by `register_source`
 
     @abstractmethod
+    def raw(self, ctx: ScoringContext) -> np.ndarray:
+        """(W, k) float32 logits that do not depend on the site."""
+
+    def combine(self, raw: np.ndarray, params: Mapping) -> np.ndarray:
+        """(W,) the hazard's logits from the raw logits and the site's parameters of this source."""
+        return raw[:, 0]
+
+    def site_params(self, raw: np.ndarray, row: np.ndarray, hours: float, budget: float) -> dict:
+        """The site's parameters of this source, calibrated on the raw logits of its background recording."""
+        return {}
+
     def logits(self, ctx: ScoringContext, params: Mapping) -> np.ndarray:
-        """(W,) float32 logits. `params`: the site's calibrated parameters of this source (may be empty)."""
+        return self.combine(self.raw(ctx), params)
 
     def heads(self) -> tuple[str, ...]:
         """Names of the heads this source reads."""
@@ -113,8 +126,9 @@ class HeadOutput(ScoreSource):
     def heads(self):
         return (self.head,)
 
-    def logits(self, ctx, params):
-        return ctx.head_logits(self.head)[:, list(ctx.heads[self.head].keys).index(self.output)]
+    def raw(self, ctx):
+        j = list(ctx.heads[self.head].keys).index(self.output)
+        return ctx.head_logits(self.head)[:, j:j + 1]
 
 
 @register_source("context_head")
@@ -129,8 +143,8 @@ class ContextHeadOutput(ScoreSource):
     def heads(self):
         return (self.head,)
 
-    def logits(self, ctx, params):
-        return ctx.head_logits(self.head, self.with_extra, self.context_windows)[:, 0]
+    def raw(self, ctx):
+        return ctx.head_logits(self.head, self.with_extra, self.context_windows)[:, :1]
 
 
 @register_source("calibrated_or")
@@ -139,7 +153,8 @@ class CalibratedOr(ScoreSource):
     """Several parts merged into one class: max over parts of (max of the part's direct AudioSet logits - offset).
 
     The offsets (one per part, in `part_names` order) are site parameters: each is the logit of the threshold the
-    part alone would get on the site's calibration background, so every part is measured from its own threshold.
+    part alone would get as a one-window rule on the site's background under the same budget, so every part is
+    measured from its own threshold.
     """
     part_names: tuple[str, ...]
     part_classes: tuple[tuple[int, ...], ...]
@@ -147,13 +162,19 @@ class CalibratedOr(ScoreSource):
     def merged_classes(self):
         return self.part_names
 
-    def logits(self, ctx, params):
-        off = params["offsets"]
-        if len(off) != len(self.part_classes):
-            raise ValueError(f"{len(self.part_classes)} parts but {len(off)} offsets")
-        return np.maximum.reduce([ctx.features.direct(c).max(1) - o for c, o in zip(self.part_classes, off)])
-
-    def part_logits(self, ctx) -> np.ndarray:
-        """(W, parts) the uncalibrated part logits (to calibrate the offsets)."""
+    def raw(self, ctx):
         return np.column_stack([ctx.features.direct(c).max(1) for c in self.part_classes])
 
+    def combine(self, raw, params):
+        off = params["offsets"]
+        if len(off) != raw.shape[1]:
+            raise ValueError(f"{raw.shape[1]} parts but {len(off)} offsets")
+        return np.maximum.reduce([raw[:, i] - o for i, o in enumerate(off)])
+
+    def site_params(self, raw, row, hours, budget):
+        from .calibration import one_window_threshold
+        offsets = []
+        for i in range(raw.shape[1]):
+            t = one_window_threshold(sigmoid(raw[:, i]), row, hours, budget)
+            offsets.append(math.log(t / (1 - t)))
+        return {"offsets": offsets}

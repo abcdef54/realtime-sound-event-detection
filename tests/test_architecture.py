@@ -47,12 +47,15 @@ def test_cli_exposes_every_command():
                 "esc50 eval", "dcase extract", "dcase eval", "aob mapping", "aob eval",
                 "context extract", "context matrix", "context asc-cv", "context quality", "context alerts", "context vocab-normality", "hazards list", "hazards select", "hazards exclude-list", "hazards extract", "hazards eval", "hazards eval-windows", "hazards freeze", "context rare-eval", "context all",
                 "real-life prepare", "real-life run", "real-life eval", "real-life verdicts", "real-life video",
-                "real-life split", "review real-life", "review false-alarms", "review training"}
+                "real-life split", "review real-life", "review false-alarms", "review training", "data download", "data verify",
+                "build recipes", "build mixtures", "build features", "build heads", "build freeze", "build false-alarms"}
     assert set(COMMANDS.names()) == expected
     ap = build_parser()
     for path in expected:  # every path parses to its own command's run()
         extra = {"infer": ["x.wav"], "embed": ["x.wav", "--out", "o.npz"], "real-life prepare": ["x.wav"],
-                 "real-life run": ["all"], "real-life video": ["cut"], "real-life split": ["slug"]}
+                 "real-life run": ["all"], "real-life video": ["cut"], "real-life split": ["slug"],
+                 "build features": ["--recipe", "strix_3.2"], "build heads": ["--recipe", "strix_3.2"],
+                 "build freeze": ["--recipe", "strix_3.2"], "build false-alarms": ["--recipe", "strix_3.2"]}
         argv = path.split() + extra.get(path, [])
         args = ap.parse_args(argv)
         assert args.func.__self__.path == tuple(path.split())

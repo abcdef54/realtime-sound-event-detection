@@ -58,10 +58,12 @@ class FeatureLayout:
         """Column of an AudioSet class in the main features (the direct logits are the last columns)."""
         return len(self.main_scale) - len(self.direct_classes) + self.direct_classes.index(audioset_class)
 
+    def dequantise_extra(self, extra: np.ndarray) -> np.ndarray:
+        return (extra.astype(np.float32) - self.extra_zero_point) * self.extra_scale
+
     def dequantise(self, main: np.ndarray, extra: np.ndarray | None = None, row: np.ndarray | None = None) -> "Features":
         x = (main.astype(np.float32) - self.main_zero_point) * self.main_scale
-        e = (np.zeros((len(x), 0), np.float32) if extra is None
-             else (extra.astype(np.float32) - self.extra_zero_point) * self.extra_scale)
+        e = np.zeros((len(x), 0), np.float32) if extra is None else self.dequantise_extra(extra)
         return Features(self, x, e, np.zeros(len(x), np.int64) if row is None else np.asarray(row, np.int64))
 
 

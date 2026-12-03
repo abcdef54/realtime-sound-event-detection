@@ -29,24 +29,29 @@ class TFLMFeatureModel:
         self.main_idx = [order.index(n) for n in layout.main_outputs]
         self.extra_idx = [order.index(n) for n in layout.extra_outputs]
 
-    def window(self, pcm: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """int16 samples of one window -> (main, extra) int8 outputs."""
+    def segments(self, segs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """(n, window) float audio in [-1, 1] -> (n, D) main and (n, E) extra int8 outputs."""
         with self._torch.inference_mode():
-            mel = self.frontend(self._torch.from_numpy(pcm.astype(np.float32) / 32768.0)[None]).numpy()[0]
-        q = np.round(mel / np.float32(self.layout.input_scale)) + self.layout.input_zero_point
-        self.interp.set_input(np.clip(q, -128, 127).astype(np.int8)[None, ..., None], 0)
-        self.interp.invoke()
-        out = [self.interp.get_output(k).ravel() for k in self.main_idx + self.extra_idx]
-        n = len(self.main_idx)
-        return np.concatenate(out[:n]), (np.concatenate(out[n:]) if out[n:] else np.zeros(0, np.int8))
-
-    def stream(self, pcm: np.ndarray, starts: list[int], win: int, progress=None) -> tuple[np.ndarray, np.ndarray]:
-        """(W, D) main and (W, E) extra int8 outputs of the windows pcm[s:s + win] (s in starts)."""
+            mel = self.frontend(self._torch.from_numpy(np.ascontiguousarray(segs, np.float32))).numpy()
         main, extra = [], []
-        for n, s in enumerate(starts):
-            m, e = self.window(pcm[s:s + win])
+        for x in mel:
+            q = np.round(x / np.float32(self.layout.input_scale)) + self.layout.input_zero_point
+            self.interp.set_input(np.clip(q, -128, 127).astype(np.int8)[None, ..., None], 0)
+            self.interp.invoke()
+            main.append(np.concatenate([self.interp.get_output(k).ravel() for k in self.main_idx]))
+            extra.append(np.concatenate([self.interp.get_output(k).ravel() for k in self.extra_idx])
+                         if self.extra_idx else np.zeros(0, np.int8))
+        return np.stack(main), np.stack(extra)
+
+    def stream(self, pcm: np.ndarray, starts: list[int], win: int, progress=None,
+               chunk: int = 32) -> tuple[np.ndarray, np.ndarray]:
+        """(W, D) main and (W, E) extra int8 outputs of the windows pcm[s:s + win] (s in starts) of int16 audio."""
+        main, extra = [], []
+        for i in range(0, len(starts), chunk):
+            segs = np.stack([pcm[s:s + win] for s in starts[i:i + chunk]]).astype(np.float32) / 32768.0
+            m, e = self.segments(segs)
             main.append(m)
             extra.append(e)
             if progress:
-                progress(n + 1, len(starts))
-        return np.stack(main), np.stack(extra)
+                progress(min(i + chunk, len(starts)), len(starts))
+        return np.concatenate(main), np.concatenate(extra)

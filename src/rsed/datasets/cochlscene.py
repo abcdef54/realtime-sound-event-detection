@@ -18,7 +18,6 @@ from __future__ import annotations
 import csv
 import io
 import re
-import sys
 from dataclasses import dataclass, fields
 from pathlib import Path
 
@@ -68,8 +67,7 @@ def volumes(root: str | Path) -> list[Path]:
 
 
 def _split_zip():
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts" / "anomaly_datasets"))
-    from split_zip import SplitZip, VolumeReader
+    from .zipvolumes import SplitZip, VolumeReader
     return SplitZip, VolumeReader
 
 

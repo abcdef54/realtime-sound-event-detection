@@ -201,6 +201,10 @@
    "hours": 13.581072822146947,
    "false_alarms_8_per_hour": 0.29452754229232275,
    "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -4.556605339050293
+    ],
     "glass_break": [
      0.9615314602851868,
      8.491033554077148
@@ -228,10 +232,6 @@
     "adult_cry": [
      0.9821240305900574,
      12.077698707580566
-    ],
-    "explosion": [
-     0.5000000596046448,
-     -4.556605339050293
     ]
    },
    "explosion_offsets": [
@@ -445,6 +445,10 @@
    "cochlscene_val_false_alarms_8_per_hour": 1.2334047109207709,
    "thresholds_draws": [
     {
+     "explosion": [
+      0.5000000596046448,
+      -3.120962619781494
+     ],
      "glass_break": [
       0.9932438731193542,
       14.227984428405762
@@ -472,13 +476,13 @@
      "adult_cry": [
       0.9959439635276794,
       16.335880279541016
-     ],
-     "explosion": [
-      0.5000000596046448,
-      -3.120962619781494
      ]
     },
     {
+     "explosion": [
+      0.5000000596046448,
+      -3.120962619781494
+     ],
      "glass_break": [
       0.9932438731193542,
       14.227984428405762
@@ -506,13 +510,13 @@
      "adult_cry": [
       0.9959439635276794,
       16.335880279541016
-     ],
-     "explosion": [
-      0.5000000596046448,
-      -3.120962619781494
      ]
     },
     {
+     "explosion": [
+      0.5000000596046448,
+      -3.120962619781494
+     ],
      "glass_break": [
       0.9932438731193542,
       14.227984428405762
@@ -540,13 +544,13 @@
      "adult_cry": [
       0.9959439635276794,
       16.335880279541016
-     ],
-     "explosion": [
-      0.5000000596046448,
-      -3.120962619781494
      ]
     },
     {
+     "explosion": [
+      0.5000000596046448,
+      -3.120962619781494
+     ],
      "glass_break": [
       0.9932438731193542,
       14.227984428405762
@@ -574,13 +578,13 @@
      "adult_cry": [
       0.9959439635276794,
       16.335880279541016
-     ],
-     "explosion": [
-      0.5000000596046448,
-      -3.120962619781494
      ]
     },
     {
+     "explosion": [
+      0.5000000596046448,
+      -3.120962619781494
+     ],
      "glass_break": [
       0.9932438731193542,
       14.227984428405762
@@ -608,10 +612,6 @@
      "adult_cry": [
       0.9959439635276794,
       16.335880279541016
-     ],
-     "explosion": [
-      0.5000000596046448,
-      -3.120962619781494
      ]
     }
    ],
@@ -637,6 +637,146 @@
      0.7490310606421524
     ]
    ]
+  },
+  "relabelling": {
+   "dog_bark_to_adult_cry": {
+    "theta": 0.9,
+    "by_theta": {
+     "0.5": {
+      "home_dog_bark_relabelled": 0.13114754098360656,
+      "home_adult_cry_labels_taken_back": 0.0,
+      "hospital_dog_bark_relabelled": 0.05263157894736842,
+      "hospital_adult_cry_labels_taken_back": 1.0
+     },
+     "0.6": {
+      "home_dog_bark_relabelled": 0.06557377049180328,
+      "home_adult_cry_labels_taken_back": 0.0,
+      "hospital_dog_bark_relabelled": 0.02631578947368421,
+      "hospital_adult_cry_labels_taken_back": 1.0
+     },
+     "0.7": {
+      "home_dog_bark_relabelled": 0.04918032786885246,
+      "home_adult_cry_labels_taken_back": 0.0,
+      "hospital_dog_bark_relabelled": 0.013157894736842105,
+      "hospital_adult_cry_labels_taken_back": 1.0
+     },
+     "0.8": {
+      "home_dog_bark_relabelled": 0.01639344262295082,
+      "home_adult_cry_labels_taken_back": 0.0,
+      "hospital_dog_bark_relabelled": 0.013157894736842105,
+      "hospital_adult_cry_labels_taken_back": 1.0
+     },
+     "0.9": {
+      "home_dog_bark_relabelled": 0.01639344262295082,
+      "home_adult_cry_labels_taken_back": 0.0,
+      "hospital_dog_bark_relabelled": 0.0,
+      "hospital_adult_cry_labels_taken_back": 1.0
+     },
+     "0.95": {
+      "home_dog_bark_relabelled": 0.01639344262295082,
+      "home_adult_cry_labels_taken_back": 0.0,
+      "hospital_dog_bark_relabelled": 0.0,
+      "hospital_adult_cry_labels_taken_back": 1.0
+     },
+     "0.99": {
+      "home_dog_bark_relabelled": 0.0,
+      "home_adult_cry_labels_taken_back": 0.0,
+      "hospital_dog_bark_relabelled": 0.0,
+      "hospital_adult_cry_labels_taken_back": 0.0
+     }
+    },
+    "choice": "most_gain",
+    "max_lost": 0.02
+   },
+   "scream_to_baby_cry": {
+    "theta": 0.99,
+    "by_theta": {
+     "0.5": {
+      "home_scream_relabelled": 0.31446540880503143,
+      "home_baby_cry_labels_taken_back": 0.788546255506608,
+      "hospital_scream_relabelled": 0.3383458646616541,
+      "hospital_baby_cry_labels_taken_back": 0.7165354330708661
+     },
+     "0.6": {
+      "home_scream_relabelled": 0.27044025157232704,
+      "home_baby_cry_labels_taken_back": 0.7665198237885462,
+      "hospital_scream_relabelled": 0.2932330827067669,
+      "hospital_baby_cry_labels_taken_back": 0.7007874015748031
+     },
+     "0.7": {
+      "home_scream_relabelled": 0.22012578616352202,
+      "home_baby_cry_labels_taken_back": 0.748898678414097,
+      "hospital_scream_relabelled": 0.22556390977443608,
+      "hospital_baby_cry_labels_taken_back": 0.6929133858267716
+     },
+     "0.8": {
+      "home_scream_relabelled": 0.1761006289308176,
+      "home_baby_cry_labels_taken_back": 0.6740088105726872,
+      "hospital_scream_relabelled": 0.17293233082706766,
+      "hospital_baby_cry_labels_taken_back": 0.6220472440944882
+     },
+     "0.9": {
+      "home_scream_relabelled": 0.11949685534591195,
+      "home_baby_cry_labels_taken_back": 0.5947136563876652,
+      "hospital_scream_relabelled": 0.12030075187969924,
+      "hospital_baby_cry_labels_taken_back": 0.5826771653543307
+     },
+     "0.95": {
+      "home_scream_relabelled": 0.06918238993710692,
+      "home_baby_cry_labels_taken_back": 0.4801762114537445,
+      "hospital_scream_relabelled": 0.06015037593984962,
+      "hospital_baby_cry_labels_taken_back": 0.4566929133858268
+     },
+     "0.99": {
+      "home_scream_relabelled": 0.006289308176100629,
+      "home_baby_cry_labels_taken_back": 0.29955947136563876,
+      "hospital_scream_relabelled": 0.007518796992481203,
+      "hospital_baby_cry_labels_taken_back": 0.25196850393700787
+     }
+    },
+    "choice": "smallest",
+    "max_lost": 0.02
+   }
+  },
+  "relabelling_in_evaluation": false,
+  "threshold_transfer": {
+   "home_thresholds": {
+    "sins_test": {
+     "false_alarms": 4,
+     "hours": 13.581072822146947,
+     "per_hour": 0.29452754229232275
+    },
+    "cochlscene_val_hospital_like": {
+     "false_alarms": 62,
+     "hours": 6.486111111111111,
+     "per_hour": 9.558886509635975
+    }
+   },
+   "hospital_thresholds": {
+    "sins_test": {
+     "false_alarms": 3,
+     "hours": 13.581072822146947,
+     "per_hour": 0.22089565671924208
+    },
+    "cochlscene_val_hospital_like": {
+     "false_alarms": 8,
+     "hours": 6.486111111111111,
+     "per_hour": 1.2334047109207709
+    }
+   }
+  }
+ },
+ "heads": {
+  "inputs_key": "fd73ffe522dad950e217460e1fa0b0af59ec93f16d18cf6de2fc19e97b293e6e",
+  "main_and_baby_cry": {
+   "weight_decay": 0.01,
+   "windows_main": 218419,
+   "windows_baby_cry": 230593
+  },
+  "adult_cry": {
+   "weight_decay": 0.01,
+   "hold_out_ap": 0.5187392306944797,
+   "windows": 254646
   }
  }
 }

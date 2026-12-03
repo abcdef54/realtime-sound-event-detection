@@ -1,0 +1,126 @@
+"""`rsed build ...`: a frozen detector from a recipe (rsed.build.recipe).
+
+    rsed build recipes                              # the registered recipes
+    rsed build mixtures                             # mixture lists of the crying, laughter and baby crying parts
+    rsed build features --recipe strix_3.2          # int8 feature model over every window (TFLite Micro)
+    rsed build features --recipe strix_3.2 --check  # re-extract a few rows per part, compare with the cache
+    rsed build heads --recipe strix_3.2             # train (or reuse) the main, baby cry and adult crying heads
+    rsed build freeze --recipe strix_3.2            # heads + calibration + relabelling + evaluation -> bundle
+    rsed build false-alarms --recipe strix_3.2      # cut the bundle's background false alarms for listening
+
+The dataset parts themselves (cache/v6) are rendered by `rsed hazards extract`. Feature extraction needs the
+tflite-micro package (the export environment, .venv-export).
+"""
+from __future__ import annotations
+
+from .base import Command, command, group
+
+group("build", "build frozen detectors from recipes (heads, calibration, evaluation, bundle)")
+
+
+def _recipe_arg(p):
+    from ..build.recipe import RECIPES
+    p.add_argument("--recipe", required=True, choices=RECIPES.names())
+
+
+def _recipe(args):
+    from ..build.recipe import RECIPES
+    return RECIPES.get(args.recipe)
+
+
+@command
+class BuildRecipes(Command):
+    path = ("build", "recipes")
+    help = "list the recipes"
+
+    def run(self, args):
+        from ..build.recipe import RECIPES
+        for name, r in RECIPES.items():
+            print(f"{name:12s} {r.title} ({r.backbone}): {r.description}")
+
+
+@command
+class BuildMixtures(Command):
+    path = ("build", "mixtures")
+    help = "write the mixture lists of the crying, laughter and baby crying parts"
+
+    def add_arguments(self, p):
+        from ..build import data, mixtures
+        p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.CRYING_PARTS)
+        p.add_argument("--cochl-root", default=mixtures.COCHL_ROOT, help="folder of the CochlScene ZIP volumes")
+
+    def run(self, args):
+        from ..build import mixtures
+        mixtures.write(args.parts, args.cochl_root)
+
+
+@command
+class BuildFeatures(Command):
+    path = ("build", "features")
+    help = "run the recipe's int8 feature model over every window of the build parts (cached per part)"
+
+    def add_arguments(self, p):
+        _recipe_arg(p)
+        p.add_argument("--parts", nargs="+", default=None, help="default: every build part")
+        p.add_argument("--workers", type=int, default=12)
+        p.add_argument("--check", type=int, nargs="?", const=40, default=None, metavar="ROWS",
+                       help="instead: re-extract the first ROWS rows of every cached part and compare")
+
+    def run(self, args):
+        from ..build import extract
+        if args.check is not None:
+            raise SystemExit(0 if extract.check(_recipe(args), args.check, args.workers) else 1)
+        extract.extract(_recipe(args), args.parts, args.workers)
+
+
+@command
+class BuildHeads(Command):
+    path = ("build", "heads")
+    help = "train the heads of a recipe (final and held-out); reused when nothing they depend on changed"
+
+    def add_arguments(self, p):
+        _recipe_arg(p)
+        p.add_argument("--retrain", action="store_true", help="train even if the cached heads are up to date")
+
+    def run(self, args):
+        import json
+
+        from ..build import data
+        from ..build.heads import heads
+        from ..detector.features import FeatureLayout
+        r = _recipe(args)
+        cache = data.FeatureCache(r.features_key, FeatureLayout.load(r.feature_metadata), r.window_features)
+        _, report = heads(r, cache, args.retrain)
+        print(json.dumps(report, indent=1))
+
+
+@command
+class BuildFreeze(Command):
+    path = ("build", "freeze")
+    help = "freeze a recipe into a detector bundle and write its dataset evaluation"
+
+    def add_arguments(self, p):
+        _recipe_arg(p)
+        p.add_argument("--retrain", action="store_true", help="retrain the heads")
+        p.add_argument("--frozen", default=None, help="freeze date written into the spec (default: today)")
+
+    def run(self, args):
+        from ..build.freeze import freeze
+        out = freeze(_recipe(args), retrain=args.retrain, frozen=args.frozen)
+        print(f"wrote {out}")
+
+
+@command
+class BuildFalseAlarms(Command):
+    path = ("build", "false-alarms")
+    help = "cut the frozen bundle's background false alarms out for listening (rsed review false-alarms)"
+
+    def add_arguments(self, p):
+        _recipe_arg(p)
+
+    def run(self, args):
+        from ..build.false_alarms import cut
+        from ..detector import Detector, bundle_path
+        r = _recipe(args)
+        summary = cut(r, Detector.load(bundle_path(r.name)))
+        print(f"{len(summary)} false alarms cut")

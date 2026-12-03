@@ -188,9 +188,7 @@ class EventAudio:
 
     def _zip(self, split: str):
         if split not in self._zips:
-            import sys
-            sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "anomaly_datasets"))
-            from split_zip import SplitZip, VolumeReader
+            from .datasets.zipvolumes import SplitZip, VolumeReader
             stem = self.roots["fsd50k"] / "downloads" / f"FSD50K.{split}_audio"
             n = len(list(stem.parent.glob(f"{stem.name}.z[0-9][0-9]")))
             vols = [Path(f"{stem}.z{i:02d}") for i in range(1, n + 1)] + [Path(f"{stem}.zip")]
@@ -206,24 +204,33 @@ class EventAudio:
         return load_audio(self.roots[source] / ref, SR)
 
 
+def event_bounds(y: np.ndarray, start: float | None = None, end: float | None = None,
+                 max_seconds: float = MAX_EVENT_SECONDS) -> tuple[int, int]:
+    """[a, b) samples of y that prepare_event keeps: the reviewed segment, leading / trailing silence trimmed, cropped
+    to the loudest `max_seconds`."""
+    o = int((start or 0) * SR) if start is not None or end is not None else 0
+    z = y[o: None if end is None else int(end * SR)] if start is not None or end is not None else y
+    frame, hop = int(0.02 * SR), int(0.01 * SR)
+    a1, b1 = 0, len(z)
+    if len(z) > frame:
+        n = 1 + (len(z) - frame) // hop
+        e = np.array([np.mean(z[i * hop:i * hop + frame] ** 2) for i in range(n)]) + 1e-12
+        act = np.flatnonzero(10 * np.log10(e / e.max()) > -TRIM_DB)
+        a1, b1 = max(act[0] * hop - hop, 0), min(act[-1] * hop + frame + hop, len(z))
+    m = int(max_seconds * SR)
+    s = 0
+    if b1 - a1 > m:
+        c = np.concatenate([[0.0], np.cumsum(z[a1:b1].astype(np.float64) ** 2)])
+        s = int(np.argmax(c[m:] - c[:-m]))
+    a = o + a1 + s
+    return a, a + min(b1 - a1, m)
+
+
 def prepare_event(y: np.ndarray, start: float | None = None, end: float | None = None,
                   max_seconds: float = MAX_EVENT_SECONDS) -> np.ndarray:
     """Cut the reviewed segment, trim leading/trailing silence, crop to the loudest `max_seconds`."""
-    if start is not None or end is not None:
-        y = y[int((start or 0) * SR): None if end is None else int(end * SR)]
-    frame, hop = int(0.02 * SR), int(0.01 * SR)
-    if len(y) > frame:
-        n = 1 + (len(y) - frame) // hop
-        e = np.array([np.mean(y[i * hop:i * hop + frame] ** 2) for i in range(n)]) + 1e-12
-        db = 10 * np.log10(e / e.max())
-        act = np.flatnonzero(db > -TRIM_DB)
-        y = y[max(act[0] * hop - hop, 0): min(act[-1] * hop + frame + hop, len(y))]
-    m = int(max_seconds * SR)
-    if len(y) > m:
-        c = np.concatenate([[0.0], np.cumsum(y.astype(np.float64) ** 2)])
-        s = int(np.argmax(c[m:] - c[:-m]))
-        y = y[s:s + m]
-    return np.ascontiguousarray(y, dtype=np.float32)
+    a, b = event_bounds(y, start, end, max_seconds)
+    return np.ascontiguousarray(y[a:b], dtype=np.float32)
 
 
 def band_limit(y: np.ndarray) -> np.ndarray:

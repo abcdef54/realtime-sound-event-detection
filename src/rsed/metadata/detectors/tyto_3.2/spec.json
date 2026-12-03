@@ -229,13 +229,15 @@
  "budget_per_hour": 0.0625,
  "info": {
   "frozen": "2026-12-03",
+  "recipe": "tyto_3.2",
+  "description": "the Strix 3.2 recipe on the MN02 backbone",
   "deployed": "PC only (not on the ESP32 yet)"
  },
  "files_sha256": {
   "features_int8.tflite": "c1045835a63c69e7984803a88ed3956bbfa94d8be984cda840b14f5baf56abdb",
   "features.json": "50960ddcdb553ab8bbbcb826727436ba6918ded8205d8b6c1a1794e9b8f52bc7",
-  "head_main.npz": "138f4df8065bf089235f9385b025200375eadf79be2b3f94ec0c45a5332acc2d",
-  "head_baby_cry.npz": "07cca4354726672547e4c521af0174bc54c10cf5b61b63e561e5d56b9ee07199",
-  "head_adult_cry.npz": "7557845e567e1061553a98d261afb0b9ec987740a3bfa36b2b4df00bf642b0d6"
+  "head_main.npz": "ea6bf008fdca9ec17a010e3a0b388e9a32fe7de11d467e2eba55d5b871556a1e",
+  "head_baby_cry.npz": "73c43e7bedac52a14315ffbcce9a790e9763d34625c66247872bc186b9bf40aa",
+  "head_adult_cry.npz": "58673348bf0fab9fb80f748e46732f529597704409b474378b0ed21f92cc6807"
  }
 }
