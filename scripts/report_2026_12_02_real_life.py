@@ -261,7 +261,9 @@ def candidates() -> list[dict]:
 
 MAIN_COUNT = {"adult_cry": 3, "scream": 3}
 FORCED = [("Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV", "adult_cry", 333, 363),  # 5:33-6:03
-          ("Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn", "adult_cry", 28.8, 52.8)]  # the user's choices
+          ("Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn", "adult_cry", 28.8, 52.8),
+          ("Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play", "adult_cry", 1.0, 24.0)]  # the user's choices
+EXCLUDED = {"Luyn_ging_pht_m_m_thanh_ca_ting_la_ht"}  # replaced at the user's request (2026-12-03)
 
 
 def pick_examples() -> list[dict]:
@@ -271,7 +273,7 @@ def pick_examples() -> list[dict]:
     (compilations); event 2-15 s; with video; then the clearest score above the threshold.
     more: per class a second detection from another recording (same rule) and the longest class-aware miss
     (@5 s) with video; and alerts the user judged "bad" with no labelled event near them (false alerts)."""
-    cand = [c for c in candidates() if c["video"]]
+    cand = [c for c in candidates() if c["video"] and c["slug"] not in EXCLUDED]
     picks, used = [], set()
 
     def good(c):
