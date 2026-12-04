@@ -82,7 +82,7 @@ def test_relabel_choice_takes_the_smallest_theta_that_loses_few_labels():
 
 
 # ---------------------------------------------------------------------------------------- golden freeze
-GOLDEN = {"strix_3.2": "Strix 3.2", "tyto_3.2": "Tyto 3.2"}
+GOLDEN = {"strix_3.3": "Strix 3.3", "tyto_3.3": "Tyto 3.3"}
 
 
 def _ready(name: str) -> bool:
@@ -116,7 +116,8 @@ def test_freeze_reproduces_the_golden_snapshot(name, tmp_path, monkeypatch):
     assert spec.sites["hospital"].params["explosion"]["offsets"] == g["hospital_offsets"]["explosion"]
     assert [(r.rename, r.to, r.theta) for r in spec.relabelling] == [(a["rename"], a["to"], a["theta"]) for a in g["arbitration"]]
     res = json.loads((tmp_path / "r" / name / "results.json").read_text())
-    want = g["dataset_results"] if not res["relabelling_in_evaluation"] else g["dataset_results_relabelled"]
+    assert res["relabelling_in_evaluation"]
+    want = g["dataset_results_relabelled"]
     for part in ("home_sins_test", "hospital_like"):
         assert _norm(res[part]) == _norm(want[part]), part
 
@@ -124,7 +125,7 @@ def test_freeze_reproduces_the_golden_snapshot(name, tmp_path, monkeypatch):
 # ---------------------------------------------------------------------------------------- recipe structure
 def _toy_recipe(**kw):
     from dataclasses import replace
-    return replace(RECIPES.get("strix_3.2"), name="toy", **kw)
+    return replace(RECIPES.get("strix_3.3"), name="toy", **kw)
 
 
 def test_a_recipe_extends_with_a_hazard_and_a_site_without_build_code_changes():
@@ -134,7 +135,7 @@ def test_a_recipe_extends_with_a_hazard_and_a_site_without_build_code_changes():
     from rsed.build.sites import SITES, RecordedSite
     from rsed.build.training_sets import HazardMixtures
     from rsed.detector.sources import HeadOutput
-    base = RECIPES.get("strix_3.2")
+    base = RECIPES.get("strix_3.3")
     ward = RecordedSite("ward", "a recorded hospital ward", "ward_first24h", "ward_test_stream", "ward_test_mix",
                         result_key="ward", background_key="ward_test", review_tag="ward", review_title="ward")
     r = _toy_recipe(heads=base.heads + (HeadRecipe("gunshot", ("gunshot",), HazardMixtures(), (0.01,)),),
@@ -150,7 +151,7 @@ def test_recipe_validation():
     from dataclasses import replace
     from rsed.build.sites import HOME
     from rsed.detector.sources import ContextHeadOutput
-    base = RECIPES.get("strix_3.2")
+    base = RECIPES.get("strix_3.3")
     with pytest.raises(ValueError, match="listed once"):
         _toy_recipe(sites=(HOME, HOME))
     with pytest.raises(ValueError, match="relabelling"):
@@ -161,6 +162,6 @@ def test_recipe_validation():
         _toy_recipe(heads=base.heads[:2])  # adult crying reads a head that is gone
     with pytest.raises(ValueError, match="later / unknown head"):
         _toy_recipe(heads=base.heads[1:])  # baby crying trains on the main head's set
-    cry = replace(base.hazard("adult_cry"), source=ContextHeadOutput("adult_cry", 3, True))
+    cry = replace(base.hazard("adult_cry"), source=ContextHeadOutput("adult_cry", 3))
     with pytest.raises(ValueError, match="context windows"):
         _toy_recipe(hazards=tuple(cry if h.key == "adult_cry" else h for h in base.hazards))

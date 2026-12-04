@@ -6,8 +6,9 @@ Windows (2 s, hop 1 s) and what they contain come from two places:
   results/adult_cry/<part>.npz (+ _rows.json)   the crying, laughter and baby crying mixtures
 The int8 outputs of the feature model (TFLite Micro, as on the board) for those windows:
   <recipe.window_features>/feat_<part>.npz      main outputs (blocks + direct logits) under the backbone's key and
-                                                the extra one-value outputs under "cry4"; `windows` = indices into
-                                                the part (every window; CochlScene Val only its hospital-like scenes)
+                                                the extra one-value outputs under "cry4", read as one feature vector
+                                                (rsed.detector.features); `windows` = indices into the part (every
+                                                window; CochlScene Val only its hospital-like scenes)
 """
 from __future__ import annotations
 
@@ -56,7 +57,7 @@ class Part:
         w = np.asarray(keep_rows, bool)[self.hw.row]
         hw = self.hw.select_rows(keep_rows)
         f = self.features
-        return Part(hw, Features(f.layout, f.main[w], f.extra[w], hw.row))
+        return Part(hw, Features(f.layout, f.x[w], hw.row))
 
     @property
     def rows(self) -> list:
@@ -136,8 +137,8 @@ class FeatureCache:
             raise ValueError(f"{part}: {len(hw.row)} windows but {len(main)} feature rows")
         return Part(hw, self.layout.dequantise(main, extra, hw.row))
 
-    def windows(self, part: str, windows: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
-        """Dequantised (main, extra) features of the given window indices of a part (all if None)."""
+    def windows(self, part: str, windows: np.ndarray | None = None) -> np.ndarray:
+        """Feature vectors of the given window indices of a part (all if None)."""
         with np.load(self.file(part)) as z:
             main, extra, w3 = z[self.key], z["cry4"], z["windows"]
         if windows is None:
@@ -148,17 +149,15 @@ class FeatureCache:
             pos = np.searchsorted(w3, windows)
             if not np.array_equal(w3[np.minimum(pos, len(w3) - 1)], windows):
                 raise ValueError(f"{part}: windows without extracted features")
-        return self.layout.dequantise(main[pos]).main, self.layout.dequantise_extra(extra[pos])
+        return self.layout.dequantise(main[pos], extra[pos]).x
 
-    def crying_part(self, part: str, with_extra: bool = False) -> tuple[list[dict], dict, np.ndarray]:
-        """(rows, window table, features) of a crying / laughter / baby crying part: the main features, followed by
-        the extra outputs when `with_extra`."""
+    def crying_part(self, part: str) -> tuple[list[dict], dict, np.ndarray]:
+        """(rows, window table, feature vectors) of a crying / laughter / baby crying part."""
         rows = json.loads((rows_dir(part) / f"{part}_rows.json").read_text())
         with np.load(rows_dir(part) / f"{part}.npz") as z:
             _check_table(part, rows, z)
             w = {k: z[k] for k in ("row", "start_s", "onset", "offset")}
-        x, e = self.windows(part)
-        return rows, w, np.hstack([x, e]) if with_extra else x
+        return rows, w, self.windows(part)
 
 
 def crying_labels(w: dict) -> tuple[np.ndarray, np.ndarray]:

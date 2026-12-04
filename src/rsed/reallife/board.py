@@ -42,7 +42,7 @@ def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board
     if len(got) != len(starts):
         raise RuntimeError(f"{slug}: {len(got)} board windows, {len(starts)} expected")
     sites = list(det.spec.sites)
-    n_main = len(det.layout.main_scale)
+    n_main = det.layout.n_main
     feats = np.stack([w.features for w in got])
     by_site = {s: Decisions(det.keys, np.stack([w.score[i] for w in got]), np.stack([w.primary[i] for w in got]),
                             np.stack([w.fired[i] for w in got]), np.array([w.onset[i] for w in got]))

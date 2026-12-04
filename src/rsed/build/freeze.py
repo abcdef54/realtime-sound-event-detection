@@ -1,6 +1,6 @@
 """Recipe -> frozen detector bundle: heads, site calibration, relabelling thresholds, dataset evaluation.
 
-    bundle = freeze(STRIX_32)     # src/rsed/metadata/detectors/strix_3.2/ + research/.../labelled_hazards/strix_3.2/results.json
+    bundle = freeze(STRIX_33)     # src/rsed/metadata/detectors/strix_3.3/ + research/.../labelled_hazards/strix_3.3/results.json
 
 The heads, hazards, sites and relabelling protocols all come from the recipe; every site is a strategy
 (rsed.build.sites), every head's training set too (rsed.build.training_sets).

@@ -1,18 +1,18 @@
 """`rsed build ...`: a frozen detector from a recipe (rsed.build.recipe).
 
     rsed build recipes                              # the registered recipes
-    rsed build export --recipe strix_3.2            # the int8 feature model (TensorFlow, .venv-export)
+    rsed build export --recipe strix_3.3            # the int8 feature model (TensorFlow, .venv-export)
     rsed build mixtures                             # mixture lists of the crying, laughter and baby crying parts
-    rsed build features --recipe strix_3.2          # int8 feature model over every window (TFLite Micro)
-    rsed build features --recipe strix_3.2 --check  # re-extract a few rows per part, compare with the cache
-    rsed build heads --recipe strix_3.2             # train (or reuse) the main, baby cry and adult crying heads
-    rsed build freeze --recipe strix_3.2            # heads + calibration + relabelling + evaluation -> bundle
-    rsed build false-alarms --recipe strix_3.2      # cut the bundle's background false alarms for listening
-    rsed build c-header strix_3.2                   # the bundle as a C header for the board (rsed_c/core/models/)
+    rsed build features --recipe strix_3.3          # int8 feature model over every window (TFLite Micro)
+    rsed build features --recipe strix_3.3 --check  # re-extract a few rows per part, compare with the cache
+    rsed build heads --recipe strix_3.3             # train (or reuse) the main, baby cry and adult crying heads
+    rsed build freeze --recipe strix_3.3            # heads + calibration + relabelling + evaluation -> bundle
+    rsed build false-alarms --recipe strix_3.3      # cut the bundle's background false alarms for listening
+    rsed build c-header strix_3.3                   # the bundle as a C header for the board (rsed_c/core/models/)
 
 The dataset parts themselves (cache/v6) are rendered by `rsed hazards extract`. `export` needs TensorFlow and
 `features` needs tflite-micro: run them in the export environment,
-    .venv-export/bin/python -m rsed build features --recipe strix_3.2
+    .venv-export/bin/python -m rsed build features --recipe strix_3.3
 """
 from __future__ import annotations
 

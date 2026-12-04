@@ -27,6 +27,12 @@ class Detector:
     def __init__(self, spec: DetectorSpec, layout: FeatureLayout, heads: dict[str, LinearHead],
                  bundle: Path | None = None):
         spec.validate()
+        for h in spec.hazards:  # a head reads the feature vector, followed by its mean over the context if any
+            width = layout.width * (2 if h.source.head_context() > 1 else 1)
+            for name in h.source.heads():
+                if len(heads[name].mean) != width:
+                    raise ValueError(f"{spec.name}: head {name} takes {len(heads[name].mean)} inputs, hazard {h.key} "
+                                     f"gives it {width}")
         self.spec, self.layout, self.heads, self.bundle = spec, layout, heads, bundle
 
     @classmethod
@@ -43,8 +49,8 @@ class Detector:
     def site(self, name: str) -> Site:
         return self.spec.sites[name]
 
-    def features(self, main: np.ndarray, extra: np.ndarray | None = None, row: np.ndarray | None = None) -> Features:
-        """Dequantised features of int8 model outputs (main: blocks + direct logits, extra: one-value outputs)."""
+    def features(self, main: np.ndarray, extra: np.ndarray, row: np.ndarray | None = None) -> Features:
+        """Feature vectors of int8 model outputs (main: blocks + direct logits, extra: one-value outputs)."""
         return self.layout.dequantise(main, extra, row)
 
     def scores(self, features: Features, site: str | Site) -> np.ndarray:

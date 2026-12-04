@@ -1,7 +1,7 @@
 {
- "schema_version": 1,
- "name": "Strix 3.2",
- "backbone": "mn04",
+ "schema_version": 2,
+ "name": "Tyto 3.3",
+ "backbone": "mn02",
  "window_seconds": 2.0,
  "hop_seconds": 1.0,
  "feature_model": "features_int8.tflite",
@@ -113,8 +113,7 @@
    "source": {
     "type": "context_head",
     "head": "adult_cry",
-    "context_windows": 2,
-    "with_extra": true
+    "context_windows": 2
    },
    "rule": [
     2,
@@ -131,7 +130,7 @@
   {
    "rename": "dog_bark",
    "to": "adult_cry",
-   "theta": 0.9
+   "theta": 0.95
   },
   {
    "rename": "scream",
@@ -145,42 +144,42 @@
    "thresholds": {
     "explosion": [
      0.5000000596046448,
-     -4.556605339050293
+     -3.946077823638916
     ],
     "glass_break": [
-     0.9615314602851868,
-     8.491033554077148
+     0.9673709869384766,
+     9.454489707946777
     ],
     "scream": [
-     0.984235405921936,
-     10.697702407836914
+     0.9225082993507385,
+     7.382127285003662
     ],
     "alarm": [
-     0.9971401691436768,
-     21.12594223022461
+     0.9953699707984924,
+     18.568696975708008
     ],
     "baby_cry": [
-     0.8918336629867554,
-     7.065073013305664
+     0.9482110738754272,
+     8.38623046875
     ],
     "siren": [
-     0.9960551261901855,
-     10.696069717407227
+     0.9993581175804138,
+     12.946098327636719
     ],
     "dog_bark": [
-     0.9919499158859253,
-     16.014141082763672
+     0.960421085357666,
+     14.069689750671387
     ],
     "adult_cry": [
-     0.9821240305900574,
-     12.077698707580566
+     0.991709291934967,
+     11.618618965148926
     ]
    },
    "params": {
     "explosion": {
      "offsets": [
-      -2.996124061731488,
-      -1.9974159957072648
+      -1.9343518031095115,
+      -1.5474814343288306
      ]
     }
    }
@@ -190,42 +189,42 @@
    "thresholds": {
     "explosion": [
      0.5000000596046448,
-     -3.120962619781494
+     -3.8687033653259277
     ],
     "glass_break": [
-     0.9932438731193542,
-     14.227984428405762
+     0.9965241551399231,
+     16.69997787475586
     ],
     "scream": [
-     0.991075873374939,
-     12.64356803894043
+     0.9943992495536804,
+     14.651949882507324
     ],
     "alarm": [
-     0.9924742579460144,
-     21.20232582092285
+     0.994726836681366,
+     17.86465835571289
     ],
     "baby_cry": [
-     0.9977492690086365,
-     13.673393249511719
+     0.9964105486869812,
+     15.731852531433105
     ],
     "siren": [
-     0.9996033310890198,
-     8.513381004333496
+     0.9965031147003174,
+     9.870011329650879
     ],
     "dog_bark": [
-     0.9898451566696167,
-     18.64856719970703
+     0.9921478629112244,
+     18.076641082763672
     ],
     "adult_cry": [
-     0.9959439635276794,
-     16.335880279541016
+     0.9958257675170898,
+     16.230575561523438
     ]
    },
    "params": {
     "explosion": {
      "offsets": [
-      -2.996124061731488,
-      0.7490310606421524
+      -1.7796035596982556,
+      1.1606110835104284
      ]
     }
    }
@@ -233,16 +232,15 @@
  },
  "budget_per_hour": 0.0625,
  "info": {
-  "frozen": "2026-12-03",
-  "recipe": "strix_3.2",
-  "description": "MN04 int8 features; 7-output linear head (adult crying mixtures as negatives), baby cry head, adult crying head on [features, 4 crying-like AudioSet outputs] with 2-window context; explosion and fireworks merged by a calibrated OR",
-  "deployed": "PC only (not on the ESP32 yet)"
+  "frozen": "2026-12-04",
+  "recipe": "tyto_3.3",
+  "description": "the Strix 3.3 recipe on the MN02 backbone (118 feature values)"
  },
  "files_sha256": {
-  "features_int8.tflite": "35ab73f9b1f4a2a9ea7e2605fa30ff27017340d847ee248e94b51024ef8c6550",
-  "features.json": "2e93214a2c6cc109638657634ed19df2826e4c420cc63da98bdc2008817a9e84",
-  "head_main.npz": "0737131f1a841dee3338c258842d40b29f68dc413d1bd13f33730274e196f48a",
-  "head_baby_cry.npz": "7f16a4f21d1f19fe3f016d859bf11e7d55c00a480a9129644bbb88cfdc961dad",
-  "head_adult_cry.npz": "32a2be9899a1907256353bc80446219a4ab9c2f08eb244b3db05d949d0e8fd2e"
+  "features_int8.tflite": "c1045835a63c69e7984803a88ed3956bbfa94d8be984cda840b14f5baf56abdb",
+  "features.json": "50960ddcdb553ab8bbbcb826727436ba6918ded8205d8b6c1a1794e9b8f52bc7",
+  "head_main.npz": "3972c3b610908aeeed3c7be8ff87911fe7ed6b421e158bd59ff9c5a849c3ee6b",
+  "head_baby_cry.npz": "926ede6df868da15126950c27a09c31aa244686a478349fa140ec96e21556a93",
+  "head_adult_cry.npz": "92f4e75a70a84590fffb3864ae7fbd1766fd2c1db82a2b1650aa395303e1e04c"
  }
 }

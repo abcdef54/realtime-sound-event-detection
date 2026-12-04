@@ -88,11 +88,6 @@ def _no_context(head: "HeadRecipe") -> None:
         raise ValueError(f"head {head.name}: this training set has no context windows")
 
 
-def _inputs(x: np.ndarray, e: np.ndarray, head: "HeadRecipe") -> np.ndarray:
-    """A head's input features: the main features, followed by the extra outputs if the head reads them."""
-    return np.hstack([x, e]) if head.with_extra else x
-
-
 @dataclass(frozen=True)
 class HazardMixtures(TrainingSet):
     glass_review: bool = False  # apply the glass break review (data.GLASS_REVIEW)
@@ -111,9 +106,9 @@ class HazardMixtures(TrainingSet):
         pick = data.background_sample(len(stream.row))
         val = np.r_[[held_row(mix.rows[i]) for i in mix.row[use]], [held(user_of(stream.rows[i])) for i in stream.row[pick]]]
         labels = np.concatenate([y[use], np.zeros((len(pick), len(keys)), np.uint8)])
-        x_mix = _inputs(*cache.windows(data.TRAIN_MIX), head)
-        x_st = _inputs(*cache.windows(data.TRAIN_STREAM, pick), head)
-        rows, w, xc = cache.crying_part("train", head.with_extra)  # adult crying: a negative for every output
+        x_mix = cache.windows(data.TRAIN_MIX)
+        x_st = cache.windows(data.TRAIN_STREAM, pick)
+        rows, w, xc = cache.crying_part("train")  # adult crying: a negative for every output
         vc = np.array([_held_mixture(r) for r in rows])[w["row"]]
         xs, ys = [x_mix[use], x_st, xc], [labels, np.zeros((len(xc), len(keys)), np.uint8)]
         vs, aug = [val.astype(bool), vc], [np.zeros(len(val) + len(vc), bool)]
@@ -129,7 +124,7 @@ class HazardMixtures(TrainingSet):
             else:  # look-alikes: negatives for every output, every window
                 y_a, use_a = np.zeros((len(hw.row), len(keys)), np.uint8), np.ones(len(hw.row), bool)
             sel = use_a & np.isin(kind, kinds)
-            xs.append(_inputs(*cache.windows(part, np.flatnonzero(sel)), head))
+            xs.append(cache.windows(part, np.flatnonzero(sel)))
             ys.append(y_a[sel])
             vs.append(np.array([held_row(r) for r in hw.rows])[hw.row][sel])
             aug.append(np.ones(int(sel.sum()), bool))
@@ -166,10 +161,7 @@ class ExtraPositives(TrainingSet):
             keep = ~base.augmented
             base = TrainingData(base.x[keep], base.y[keep], base.val[keep])
         _no_context(head)
-        rows, w, x_new = cache.crying_part(self.part, head.with_extra)
-        if x_new.shape[1] != base.x.shape[1]:
-            raise ValueError(f"head {head.name}: its inputs ({x_new.shape[1]} values) differ from those of head "
-                             f"{self.negatives_of} ({base.x.shape[1]}), whose training set it reuses")
+        rows, w, x_new = cache.crying_part(self.part)
         y, use = data.crying_labels(w)
         v = np.array([_held_mixture(r) for r in rows])[w["row"]]
         return TrainingData(np.concatenate([base.x, x_new[use]]),
@@ -189,25 +181,25 @@ class AdultCrying(TrainingSet):
         blocks = []
         rows, w, x = cache.crying_part("train")
         y, use = data.crying_labels(w)
-        blocks.append((x, cache.windows("train")[1], y, np.array([_held_mixture(r) for r in rows])[w["row"]], w["row"], use))
+        blocks.append((x, y, np.array([_held_mixture(r) for r in rows])[w["row"]], w["row"], use))
         rows, w, x = cache.crying_part("laughter_train")
         n = len(w["row"])
-        blocks.append((x, cache.windows("laughter_train")[1], np.zeros(n, np.uint8),
-                       np.array([_held_mixture(r) for r in rows])[w["row"]], w["row"], np.ones(n, bool)))
+        blocks.append((x, np.zeros(n, np.uint8), np.array([_held_mixture(r) for r in rows])[w["row"]], w["row"],
+                       np.ones(n, bool)))
         review = data.reviewed_crying_clips()  # other hazards: every mixture except those of a crying clip
         hw = data.manifest(data.TRAIN_MIX)
-        x, e = cache.windows(data.TRAIN_MIX)
+        x = cache.windows(data.TRAIN_MIX)
         r = [hw.rows[i] for i in hw.row]
         keep = np.array([not (q.hazard and q.event_clip in review) for q in r])
-        blocks.append((x, e, np.zeros(len(r), np.uint8), np.array([held_row(q) for q in r]), hw.row, keep))
+        blocks.append((x, np.zeros(len(r), np.uint8), np.array([held_row(q) for q in r]), hw.row, keep))
         hw = data.manifest(data.TRAIN_STREAM)  # hospital-like background
         win = np.flatnonzero(self.parts()[data.TRAIN_STREAM].mask(hw))
-        x, e = cache.windows(data.TRAIN_STREAM, win)
-        blocks.append((x, e, np.zeros(len(win), np.uint8), np.array([held(user_of(hw.rows[i])) for i in hw.row[win]]),
+        x = cache.windows(data.TRAIN_STREAM, win)
+        blocks.append((x, np.zeros(len(win), np.uint8), np.array([held(user_of(hw.rows[i])) for i in hw.row[win]]),
                        hw.row[win], np.ones(len(win), bool)))
         xs, ys, vs = [], [], []
-        for x, e, y, val, row, use in blocks:
-            xs.append(with_context(np.hstack([x, e]) if head.with_extra else x, row, head.context_windows)[use])
+        for x, y, val, row, use in blocks:
+            xs.append(with_context(x, row, head.context_windows)[use])
             ys.append(y[use])
             vs.append(val[use])
         return TrainingData(np.concatenate(xs), np.concatenate(ys)[:, None], np.concatenate(vs))

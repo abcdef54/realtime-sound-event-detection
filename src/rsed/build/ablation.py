@@ -1,5 +1,5 @@
 """Ablation studies: a recipe's detector rebuilt in several ways (arms), each calibrated over a range of false-alarm
-budgets, and measured the way the frozen detectors are (`rsed build ablation --study augmentation --recipe strix_3.2`).
+budgets, and measured the way the frozen detectors are (`rsed build ablation --study augmentation --recipe strix_3.3`).
 
 Study "augmentation": the main head's training set (every arm, the baseline included, is evaluated on the held-out
 mixtures without the glass break clips heard as not breaking):
@@ -14,12 +14,6 @@ mixtures without the glass break clips heard as not breaking):
   every              review + every kind of augmented and glass-like mixture
 The baby crying head keeps the main head's set as negatives without its augmented windows (its positives are not
 augmented: augmented negatives alone would teach "a room, a television or another microphone means no baby").
-
-Study "shared_features": what the heads read (training sets, weight decays, rules and protocol as in the recipe):
-  base               the recipe itself (its trained heads are reused)
-  shared             every head reads the same vector, the main features followed by the extra outputs (215 values
-                     on MN04, 118 on MN02); adult crying keeps its context (that vector and its mean over 2 windows)
-  shared_noctx       shared without context: three linear heads on one vector
 
 Budgets: false alarms per 24 h calibration day for each hazard (a calibration day admits whole false alarms only: a
 budget of n per day allows n false alarms in the calibration day, see budget_per_hour). The default operating point of
@@ -48,7 +42,6 @@ from typing import Callable, Mapping
 import numpy as np
 
 from ..detector import episode_starts
-from ..detector.sources import ContextHeadOutput, HeadOutput
 from ..hazards.augment import KINDS
 from .evaluate import LEVELS, delays
 from .freeze import Prepared, calibrate, prepare, write_bundle
@@ -89,29 +82,6 @@ def arm_recipe(base: Recipe, arm: str) -> Recipe:
                    held_out_glass_review=True, description=f"augmentation ablation arm {arm} of {base.name}")
 
 
-def shared_input(base: Recipe, context: bool = True) -> Recipe:
-    """Every head reads the same vector, the main features followed by the extra outputs; without `context` no head
-    keeps its context (a context head's hazard becomes a plain output of that head)."""
-    heads = {h.name: replace(h, with_extra=True, context_windows=h.context_windows if context else 1)
-             for h in base.heads}
-
-    def source(s):
-        if isinstance(s, HeadOutput):
-            return replace(s, with_extra=True)
-        if isinstance(s, ContextHeadOutput):
-            return replace(s, with_extra=True) if context else HeadOutput(s.head, heads[s.head].outputs[0], True)
-        return s
-    arm = "shared" if context else "shared_noctx"
-    return replace(base, name=f"{base.name}_{arm}", title=f"{base.title} {arm}", heads=tuple(heads.values()),
-                   hazards=tuple(replace(h, source=source(h.source)) for h in base.hazards),
-                   description=f"{base.name} with every head on [main features, extra outputs]"
-                               + ("" if context else ", without context"))
-
-
-def _same(base: Recipe) -> Recipe:
-    return base
-
-
 @dataclass(frozen=True)
 class Study:
     """Arms (name -> the arm's recipe from the base recipe) and where their results go."""
@@ -124,8 +94,6 @@ class Study:
 STUDIES: dict[str, Study] = {s.name: s for s in (
     Study("augmentation", {a: partial(arm_recipe, arm=a) for a in ARMS},
           Path("research/benchmark_results/augmentation_ablation"), Path("results/ablation")),
-    Study("shared_features", {"base": _same, "shared": shared_input, "shared_noctx": partial(shared_input, context=False)},
-          Path("research/benchmark_results/shared_head_features"), Path("results/shared_head_features")),
 )}
 
 
@@ -399,4 +367,4 @@ def write_table(study: Study, recipes: list[str]) -> Path:
 
 
 __all__ = ["ARMS", "BUDGETS_PER_DAY", "STUDIES", "Study", "arm_recipe", "budget_per_hour", "crying_confusion",
-           "false_alarms_per_hazard", "glass_by_source", "real_life", "run", "shared_input", "table", "write_table"]
+           "false_alarms_per_hazard", "glass_by_source", "real_life", "run", "table", "write_table"]
