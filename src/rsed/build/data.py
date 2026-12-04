@@ -40,6 +40,9 @@ TRAINING_PARTS = (TRAIN_MIX, TRAIN_STREAM)  # dataset parts the heads train on (
 HELD_OUT_PARTS = ((TRAIN_MIX, None), ("baby_train", ("baby_cry",)), ("train", ("adult_cry",)))
 N_BACKGROUND = 150000  # background windows sampled (seed 0) from TRAIN_STREAM for head training
 CRYING_REVIEW = Path(__file__).resolve().parents[1] / "metadata" / "fsd50k_crying_review.csv"
+# The 232 FSD50K Shatter clips of the hazard mixtures, heard (rsed review training): glass_break, negative (glass or
+# other objects that do not break) or drop
+GLASS_REVIEW = Path(__file__).resolve().parents[1] / "metadata" / "fsd50k_glass_break_review.csv"
 LABEL_OVERLAP_S = 0.2  # a window is positive when it overlaps the event by at least this much
 
 
@@ -161,6 +164,17 @@ def crying_labels(w: dict) -> tuple[np.ndarray, np.ndarray]:
     on, off = w["onset"][w["row"]], w["offset"][w["row"]]
     ov = np.minimum(w["start_s"] + 2.0, off) - np.maximum(w["start_s"], on)
     return (ov >= LABEL_OVERLAP_S).astype(np.uint8), ~((ov > 0) & (ov < LABEL_OVERLAP_S))
+
+
+def glass_verdicts() -> dict[str, str]:
+    """{event clip ("dev/<fname>"): verdict} of the glass break review."""
+    with open(GLASS_REVIEW) as f:
+        return {f"dev/{r['fname']}": r["label"] for r in csv.DictReader(f) if r["label"]}
+
+
+def not_glass_clips() -> set[str]:
+    """Event clips of the glass break hazard heard as not breaking (negative) or unusable (drop)."""
+    return {c for c, v in glass_verdicts().items() if v != "glass_break"}
 
 
 def reviewed_crying_clips() -> set[str]:

@@ -185,3 +185,20 @@ class BuildCHeader(Command):
         from ..runtime.cdetector import write_header
         for b in args.bundles:
             print(f"wrote {write_header(b)}")
+
+
+@command
+class BuildAblation(Command):
+    path = ("build", "ablation")
+    help = "rebuild a recipe's detector with other main-head training sets (augmentation arms) over many budgets"
+
+    def add_arguments(self, p):
+        from ..build.ablation import ARMS, BUDGETS_PER_DAY
+        _recipe_arg(p)
+        p.add_argument("--arms", nargs="+", default=list(ARMS), choices=list(ARMS))
+        p.add_argument("--budgets", nargs="+", type=int, default=list(BUDGETS_PER_DAY),
+                       help="false alarms per 24 h calibration day, per hazard")
+
+    def run(self, args):
+        from ..build import ablation
+        ablation.run(_recipe(args), args.arms, tuple(args.budgets))

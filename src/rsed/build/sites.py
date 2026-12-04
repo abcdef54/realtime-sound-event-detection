@@ -49,15 +49,18 @@ class BuildContext:
         return Events(scored, own.astype(str), np.array([r.ebr for r in scored.hw.rows]))
 
 
-def held_out_events(ctx: BuildContext, parts: tuple[tuple[str, tuple[str, ...] | None], ...]) -> list[Events]:
+def held_out_events(ctx: BuildContext, parts: tuple[tuple[str, tuple[str, ...] | None], ...],
+                    not_events: frozenset[str] = frozenset()) -> list[Events]:
     """The held-out event mixtures (user or event clip held out), scored with the held-out heads. parts: (part,
-    hazards counted there); None = every hazard of the system that no other part lists."""
+    hazards counted there); None = every hazard of the system that no other part lists. `not_events`: event clips
+    heard as not being their hazard (their mixtures are left out)."""
     listed = {k for _, ks in parts if ks for k in ks}
     out = []
     for part, ks in parts:
         hazards = set(ks) if ks else set(ctx.system.keys) - listed
         q = ctx.cache.part(part)
-        q = q.select_rows(np.array([bool(r.hazard) and (held(user_of(r)) or held(r.event_clip)) for r in q.rows]))
+        q = q.select_rows(np.array([bool(r.hazard) and (held(user_of(r)) or held(r.event_clip))
+                                    and r.event_clip not in not_events for r in q.rows]))
         out.append(ctx.events(ctx.system.score(q, ctx.held), hazards & set(ctx.system.keys)))
     return out
 
