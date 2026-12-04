@@ -12,6 +12,7 @@ The int8 outputs of the feature model (TFLite Micro, as on the board) for those 
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,7 +21,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from ..detector.features import Features, FeatureLayout
-from ..hazards.mixtures import HazardWindows, MixRow
+from ..hazards.mixtures import RENDER_VERSION, HazardWindows, MixRow
 
 CACHE = Path("cache/v6")
 CRYING = Path("results/adult_cry")
@@ -32,6 +33,7 @@ CRYING_PARTS = ("train", "laughter_train", "baby_train", "sins_test")
 AUGMENTED = Path("results/augmented")
 AUG_PARTS = ("aug_train", "glass_like_train")  # rsed.build.augmented
 ROW_PARTS = CRYING_PARTS + AUG_PARTS  # parts listed as rows JSON, whose windows tile each mixture (extracted whole)
+EIGHT_K_ROW_PARTS = frozenset({"sins_test"})  # on the SINS home background: band-limited like the SINS mixtures
 TRAINING_PARTS = (TRAIN_MIX, TRAIN_STREAM)  # dataset parts the heads train on (besides the crying parts)
 # Where the held-out events of each hazard are (part, hazards; None = every other hazard): the hold-out of the parts
 # the heads train on.
@@ -72,6 +74,19 @@ def manifest(part: str) -> SimpleNamespace:
                                start_s=z["start_s"], meta=json.loads(str(z["meta_json"])))
 
 
+def row_keys(dicts: list[dict], eight_k: bool) -> list[bytes]:
+    """16-byte key of each row as rendered: its dict, bandwidth and the render version."""
+    return [hashlib.blake2b(json.dumps([d, eight_k, RENDER_VERSION], sort_keys=True).encode(), digest_size=16).digest()
+            for d in dicts]
+
+
+def _check_table(part: str, rows: list[dict], z) -> None:
+    """A rows-JSON part's window table must be the one of its current rows (written with row keys)."""
+    keys = np.array(row_keys(rows, part in EIGHT_K_ROW_PARTS), "S16")
+    if "row_keys" in z.files and not np.array_equal(z["row_keys"], keys):
+        raise ValueError(f"{part}: the window table is from other rows; `rsed build features` renders it again")
+
+
 def rows_dir(part: str) -> Path:
     """The folder of a rows-JSON part: <part>_rows.json and, once extracted, its window table <part>.npz."""
     return AUGMENTED if part in AUG_PARTS else CRYING
@@ -82,6 +97,7 @@ def _windows_of(part: str) -> HazardWindows:
     if part in ROW_PARTS:
         rows = json.loads((rows_dir(part) / f"{part}_rows.json").read_text())
         with np.load(rows_dir(part) / f"{part}.npz") as z:
+            _check_table(part, rows, z)
             return HazardWindows(np.zeros((len(z["row"]), 1), np.float32), z["row"], z["start_s"], z["onset"], z["offset"],
                                  [MixRow(**r) for r in rows], {"window_seconds": 2.0, "hop_seconds": 1.0})
     with np.load(window_table(part), allow_pickle=False) as z:
@@ -135,6 +151,7 @@ class FeatureCache:
         """(rows, window table, main features) of a crying / laughter / baby crying part."""
         rows = json.loads((rows_dir(part) / f"{part}_rows.json").read_text())
         with np.load(rows_dir(part) / f"{part}.npz") as z:
+            _check_table(part, rows, z)
             w = {k: z[k] for k in ("row", "start_s", "onset", "offset")}
         return rows, w, self.windows(part)[0]
 

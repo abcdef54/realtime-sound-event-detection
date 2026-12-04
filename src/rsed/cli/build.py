@@ -69,6 +69,8 @@ class BuildMixtures(Command):
         p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.ROW_PARTS)
         p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
         p.add_argument("--rir-bank", help="the augmented parts: room impulse responses under data/rir/<bank>")
+        p.add_argument("--new-pools", action="store_true",
+                       help="the augmented parts: draw the impulse responses and overlay clips again from the data")
 
     def run(self, args):
         from ..build import augmented, data, mixtures
@@ -79,7 +81,7 @@ class BuildMixtures(Command):
         if crying:
             mixtures.write(crying, args.cochl_root)
         if aug:
-            augmented.write(args.rir_bank, aug, args.cochl_root)
+            augmented.write(args.rir_bank, aug, args.cochl_root, new_pools=args.new_pools)
 
 
 @command

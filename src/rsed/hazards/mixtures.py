@@ -355,7 +355,7 @@ def _render_augmented(row: MixRow, events: "EventAudio", bg: np.ndarray, limit_p
         ov = spec["overlay"]
         src, ref = ov["ref"].split(":", 1)
         y = A.overlay_signal(events.load(src, ref), n, ov["u"], ov["tv"])
-        out += 10 ** ((ov["db"] - (background_loudness(y) - bg_loud)) / 20) * y
+        out += 10 ** ((ov["db"] - (max(background_loudness(y), A.OVERLAY_FLOOR) - bg_loud)) / 20) * y
     if "mic" in spec:
         out = A.microphone(out, spec["mic"])
     peak = float(np.abs(out).max())

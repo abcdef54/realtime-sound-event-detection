@@ -9,8 +9,10 @@
                     hazard label or music), once per augmentation kind: hard negatives for glass breaking
 
 Every random choice (background, onset, level, augmentation spec) is hashed from the row's identity, so a part is the
-same whenever it is rebuilt, and a row's augmentation is stored in the row (MixRow.aug).
-Room impulse responses come from a bank under rsed.hazards.augment.RIR_ROOT (every .wav, as "<bank>/<path>").
+same whenever it is rebuilt, and a row's augmentation is stored in the row (MixRow.aug). The spec has its own random
+generator, so changing what a spec draws never moves a row's background. What the specs draw from (the room impulse
+responses of a bank under rsed.hazards.augment.RIR_ROOT, and the overlay clips) is frozen in POOLS_FILE when the parts
+are first written: a new review file or a new impulse response does not reshuffle the rows (`--new-pools` redraws).
 """
 from __future__ import annotations
 
@@ -37,7 +39,15 @@ HAZARD_LABELS = frozenset({"Alarm", "Bark", "Boom", "Explosion", "Fireworks", "G
 SPEECH = frozenset({"Speech", "Male_speech_and_man_speaking", "Female_speech_and_woman_speaking",
                     "Child_speech_and_kid_speaking", "Conversation", "Chatter"})
 MUSIC = frozenset({"Music", "Musical_instrument"})
-BACKGROUND_KINDS = ("overlay", "mic", "all")  # kinds whose augmentation reaches a background-only row
+# kinds with one background-only row per event row: those whose augmentation reaches the background, and the remix
+# control, so that every arm adds the same mixtures
+BACKGROUND_KINDS = ("remix", "overlay", "mic", "all")
+POOLS_FILE = METADATA / "augment_pools.json"
+
+
+def kind_of(mix_id: str) -> str:
+    """The augmentation kind of an augmented part's row ("remix": none)."""
+    return mix_id.split("/")[3]
 
 
 def _dev_clips() -> list[tuple[str, set[str]]]:
@@ -113,12 +123,12 @@ def aug_rows(pools: A.Pools, bgs) -> list[MixRow]:
             ident = ("cochl", "tune", "aug", kind, e["hazard"], e["source"], e["clip"])
             rng = _rng(*ident)
             ebr = float(rng.choice(hz[e["hazard"]].ebrs))
-            spec = A.draw(kind, rng, pools, event=True, pitch_ok=pitch_ok)
+            spec = A.draw(kind, _rng(*ident, "aug"), pools, event=True, pitch_ok=pitch_ok)
             rows.append(_row("/".join(ident), bgs, rng, e["hazard"], e, ebr, spec))
             if kind in BACKGROUND_KINDS:
-                rng = _rng(*ident, "background")
-                spec = A.draw(kind, rng, pools, event=False, pitch_ok=False)
-                rows.append(_row("/".join(ident) + "/background", bgs, rng, "", None, None, spec))
+                spec = A.draw(kind, _rng(*ident, "background", "aug"), pools, event=False, pitch_ok=False)
+                rows.append(_row("/".join(ident) + "/background", bgs, _rng(*ident, "background"), "", None, None,
+                                 spec))
     return rows
 
 
@@ -129,24 +139,38 @@ def glass_like_rows(pools: A.Pools, bgs) -> list[MixRow]:
             ident = ("cochl", "tune", GLASS_LIKE_TAG, kind, "fsd50k", f"dev/{fname}")
             rng = _rng(*ident)
             ebr = float(rng.choice(levels))
-            spec = A.draw(kind, rng, pools, event=True, pitch_ok=True)
+            spec = A.draw(kind, _rng(*ident, "aug"), pools, event=True, pitch_ok=True)
             ev = {"source": "fsd50k", "clip": f"dev/{fname}", "ref": _ref(fname)}
             rows.append(_row("/".join(ident), bgs, rng, GLASS_LIKE_TAG, ev, ebr, spec))
     return rows
 
 
-def write(rir_bank: str, parts=AUG_PARTS, cochl_root: str = cochlscene.ROOT, out_dir: Path | None = None) -> None:
-    pools = A.Pools(rir_pool(rir_bank), overlay_pool())
+def pools(rir_bank: str, new: bool = False, file: Path | None = None) -> A.Pools:
+    """The frozen pools (POOLS_FILE), written from the current data the first time, when the bank changes or `new`."""
+    file = file or POOLS_FILE
+    if file.exists() and not new:
+        doc = json.loads(file.read_text())
+        if doc["rir_bank"] == rir_bank:
+            return A.Pools(tuple(doc["rirs"]), tuple(doc["overlays"]))
+    p = A.Pools(rir_pool(rir_bank), overlay_pool())
+    file.write_text(json.dumps({"rir_bank": rir_bank, "rirs": list(p.rirs), "overlays": list(p.overlays)}, indent=0)
+                    + "\n")
+    return p
+
+
+def write(rir_bank: str, parts=AUG_PARTS, cochl_root: str = cochlscene.ROOT, out_dir: Path | None = None,
+          new_pools: bool = False) -> None:
+    pools_ = pools(rir_bank, new_pools)
     bgs = cochl_backgrounds(cochl_root, "tune", "all")
     out_dir = out_dir or data.AUGMENTED
     out_dir.mkdir(parents=True, exist_ok=True)
     for part in parts:
-        rows = {"aug_train": aug_rows, "glass_like_train": glass_like_rows}[part](pools, bgs)
+        rows = {"aug_train": aug_rows, "glass_like_train": glass_like_rows}[part](pools_, bgs)
         (out_dir / f"{part}_rows.json").write_text(json.dumps([row_dict(r) for r in rows]) + "\n")
-        kinds = {k: sum(json.loads(r.aug or '{"kind": "remix"}')["kind"] == k for r in rows) for k in A.KINDS}
+        kinds = {k: sum(kind_of(r.mix_id) == k for r in rows) for k in A.KINDS}
         print(f"{part}: {len(rows)} mixtures ({sum(bool(r.hazard) for r in rows)} with an event) by kind {kinds}",
               flush=True)
 
 
-__all__ = ["AUG_PARTS", "GLASS_LIKE", "GLASS_LIKE_TAG", "aug_rows", "glass_like_clips", "glass_like_rows",
-           "overlay_pool", "rir_pool", "write"]
+__all__ = ["AUG_PARTS", "GLASS_LIKE", "GLASS_LIKE_TAG", "POOLS_FILE", "aug_rows", "glass_like_clips",
+           "glass_like_rows", "kind_of", "overlay_pool", "pools", "rir_pool", "write"]

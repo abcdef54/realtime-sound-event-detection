@@ -37,6 +37,7 @@ DIRECT_S = 0.0025  # the direct sound: up to 2.5 ms after the impulse response's
 LABEL_TAIL_S = 0.1  # the label of a reverberant event ends at most this long after the dry event
 DRR_DB = (-6.0, 10.0)
 OVERLAY_DB = (-5.0, 10.0)  # overlay loudness above the background's
+OVERLAY_FLOOR = -40.0  # LUFS: an overlay stretch measured quieter counts as this loud (its hiss is not raised)
 TV_BAND = (150.0, 7000.0)
 
 
