@@ -30,17 +30,25 @@ def sigmoid(z: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-z))
 
 
-def with_context(x: np.ndarray, row: np.ndarray, k: int) -> np.ndarray:
-    """[x_t, mean of x over the last k windows of the same row]; at the start of a row the mean is over fewer
-    windows. Rows contiguous and in time order."""
+def with_context(x: np.ndarray, row: np.ndarray, k: int, stride: int = 1) -> np.ndarray:
+    """[x_t, mean of x over k windows of the same row: t, t - stride, ..., t - (k - 1) stride]; at the start of a row
+    the mean is over the windows there are. Rows contiguous and in time order."""
     if k == 1:
         return x
-    c = np.cumsum(np.vstack([np.zeros((1, x.shape[1]), np.float64), x.astype(np.float64)]), 0)
     idx = np.arange(len(x))
     first = np.r_[0, np.flatnonzero(row[1:] != row[:-1]) + 1]
     start_of = np.repeat(first, np.diff(np.r_[first, len(x)]))
-    lo = np.maximum(idx - k + 1, start_of)
-    mean = (c[idx + 1] - c[lo]) / (idx + 1 - lo)[:, None]
+    if stride == 1:
+        c = np.cumsum(np.vstack([np.zeros((1, x.shape[1]), np.float64), x.astype(np.float64)]), 0)
+        lo = np.maximum(idx - k + 1, start_of)
+        mean = (c[idx + 1] - c[lo]) / (idx + 1 - lo)[:, None]
+    else:
+        total, n = x.astype(np.float64), np.ones(len(x))
+        for j in range(1, k):
+            ok = idx - j * stride >= start_of
+            total[ok] += x[idx[ok] - j * stride]
+            n[ok] += 1
+        mean = total / n[:, None]
     return np.hstack([x, mean.astype(np.float32)])
 
 
@@ -52,12 +60,12 @@ class ScoringContext:
         self.heads = heads
         self._cache: dict[tuple, np.ndarray] = {}
 
-    def head_logits(self, head: str, context_windows: int = 1) -> np.ndarray:
-        """(W, K) logits of a head on the feature vectors, with `context_windows` of context."""
-        key = (head, context_windows)
+    def head_logits(self, head: str, context_windows: int = 1, stride: int = 1) -> np.ndarray:
+        """(W, K) logits of a head on the feature vectors, with `context_windows` of context `stride` apart."""
+        key = (head, context_windows, stride)
         if key not in self._cache:
             f = self.features
-            self._cache[key] = self.heads[head].logits(with_context(f.x, f.row, context_windows))
+            self._cache[key] = self.heads[head].logits(with_context(f.x, f.row, context_windows, stride))
         return self._cache[key]
 
 
@@ -86,9 +94,9 @@ class ScoreSource(ABC):
         """Names of the heads this source reads."""
         return ()
 
-    def head_context(self) -> int:
-        """Windows of context the heads it reads get (1: the window's feature vector only)."""
-        return 1
+    def head_context(self) -> tuple[int, int]:
+        """(windows, stride) of the context the heads it reads get ((1, 1): the window's feature vector only)."""
+        return 1, 1
 
     def merged_classes(self) -> tuple[str, ...]:
         """Classes this source merges into its hazard (their labelled events count as the hazard)."""
@@ -137,18 +145,26 @@ class HeadOutput(ScoreSource):
 @register_source("context_head")
 @dataclass(frozen=True)
 class ContextHeadOutput(ScoreSource):
-    """A one-output head on [x_t, mean of the feature vector over the last `context_windows` windows]."""
+    """A one-output head on [x_t, mean of the feature vector over `context_windows` windows `stride` apart, the
+    window itself included]."""
     head: str
     context_windows: int
+    stride: int = 1
 
     def heads(self):
         return (self.head,)
 
     def head_context(self):
-        return self.context_windows
+        return self.context_windows, self.stride
 
     def raw(self, ctx):
-        return ctx.head_logits(self.head, self.context_windows)[:, :1]
+        return ctx.head_logits(self.head, self.context_windows, self.stride)[:, :1]
+
+    def to_json(self) -> dict:
+        d = super().to_json()
+        if self.stride == 1:  # consecutive windows: written as before the option existed
+            del d["stride"]
+        return d
 
 
 @register_source("calibrated_or")

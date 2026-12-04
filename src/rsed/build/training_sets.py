@@ -199,7 +199,7 @@ class AdultCrying(TrainingSet):
                        hw.row[win], np.ones(len(win), bool)))
         xs, ys, vs = [], [], []
         for x, y, val, row, use in blocks:
-            xs.append(with_context(x, row, head.context_windows)[use])
+            xs.append(with_context(x, row, head.context_windows, head.context_stride)[use])
             ys.append(y[use])
             vs.append(val[use])
         return TrainingData(np.concatenate(xs), np.concatenate(ys)[:, None], np.concatenate(vs))

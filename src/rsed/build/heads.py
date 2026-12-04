@@ -50,10 +50,19 @@ def _training_key(t) -> str | list:
     return [type(t).__name__, params] if params else type(t).__name__
 
 
+def _head_fields(h: HeadRecipe) -> dict:
+    """A head recipe in the cache key; options added later are left out at their default, so heads trained before
+    the option existed keep their key."""
+    d = asdict(h)
+    if h.context_stride == 1:
+        del d["context_stride"]
+    return d
+
+
 def _inputs_key(recipe: Recipe, cache: data.FeatureCache) -> str:
     """Changes when the recipe's heads or any file their training sets read change (a stale cache is never reused)."""
     files = sorted({Path(recipe.feature_metadata), *(f for h in recipe.heads for f in h.training.inputs(cache))})
-    doc = {"features_key": recipe.features_key, "heads": [{**asdict(h), "training": _training_key(h.training)}
+    doc = {"features_key": recipe.features_key, "heads": [{**_head_fields(h), "training": _training_key(h.training)}
                                                          for h in recipe.heads],
            "files": [[str(f), f.stat().st_size, f.stat().st_mtime_ns] for f in files]}
     return hashlib.sha256(json.dumps(doc, sort_keys=True, default=str).encode()).hexdigest()

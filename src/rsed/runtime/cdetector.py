@@ -76,8 +76,11 @@ def _head_contexts(bundle: str, det: Detector) -> dict[str, int]:
             continue
         if not isinstance(src, (HeadOutput, ContextHeadOutput)):
             raise SystemExit(f"{bundle}: hazard {h.key}: score source '{src.type}' is not implemented in C")
+        windows, stride = src.head_context()
+        if stride != 1:
+            raise SystemExit(f"{bundle}: hazard {h.key}: context windows {stride} apart are not implemented in C")
         for name in src.heads():
-            if use.setdefault(name, src.head_context()) != src.head_context():
+            if use.setdefault(name, windows) != windows:
                 raise SystemExit(f"{bundle}: head {name} is read in two ways")
     return use
 

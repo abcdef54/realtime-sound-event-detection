@@ -38,3 +38,15 @@ def test_budgets_admit_that_many_false_alarms_in_a_calibration_day():
     for hours in (23.97, 24.0):  # the home calibration day and a hospital-like draw
         assert [int(hours * ablation.budget_per_hour(b)) for b in ablation.BUDGETS_PER_DAY] == list(ablation.BUDGETS_PER_DAY)
 
+
+
+def test_context_arms_change_only_the_adult_crying_head():
+    arms = ablation.STUDIES["adult_cry_context"].arms
+    assert arms["3s"](STRIX_33) is STRIX_33
+    for name, f in arms.items():
+        r = f(STRIX_33)
+        assert [h for h in r.heads if h.name != "adult_cry"] == [h for h in STRIX_33.heads if h.name != "adult_cry"]
+        assert [h for h in r.hazards if h.key != "adult_cry"] == [h for h in STRIX_33.hazards if h.key != "adult_cry"]
+        assert r.hazard("adult_cry").rule == STRIX_33.hazard("adult_cry").rule
+        assert name == "3s" or r.name == f"strix_3.3_adult_cry_{name}"
+    assert arms["6s_3win"](STRIX_33).hazard("adult_cry").source.head_context() == (3, 2)

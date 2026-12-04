@@ -15,11 +15,19 @@ mixtures without the glass break clips heard as not breaking):
 The baby crying head keeps the main head's set as negatives without its augmented windows (its positives are not
 augmented: augmented negatives alone would teach "a room, a television or another microphone means no baby").
 
+Study "adult_cry_context": how much audio the adult crying head hears (windows of 2 s, 1 s apart: a mean over k
+consecutive windows spans k + 1 s; windows 2 s apart do not overlap). Only that head and its source change:
+  2s                 no context (the window's feature vector)
+  3s                 the recipe itself: the window and the mean of it and the window before (its heads are reused)
+  4s, 5s, 6s         the mean over 3, 4, 5 consecutive windows
+  4s_2win, 6s_3win   the mean over 2, 3 windows 2 s apart (t, t - 2 s, t - 4 s)
+
 Budgets: false alarms per 24 h calibration day for each hazard (a calibration day admits whole false alarms only: a
 budget of n per day allows n false alarms in the calibration day, see budget_per_hour). The default operating point of
 the frozen detectors is 1.
 Per arm and budget: the dataset evaluation of freeze (home: SINS test mixtures and false alarms; hospital-like:
-held-out mixtures and CochlScene Val false alarms), the false-alarm episodes of each hazard on those backgrounds, how
+held-out mixtures and CochlScene Val false alarms), each hazard's recall within the delay limits and its median delay
+per level, the false-alarm episodes of each hazard on those backgrounds, how
 often the crying-like decisions fire on baby crying, adult crying and scream events (before and after relabelling),
 the SINS test glass break recall per event source (FSD50K eval clips have not been heard: about a third of them may not
 be breaking), and the user's labelled real-life recordings (event recall within the delay limits; alert verdicts: the
@@ -41,9 +49,10 @@ from typing import Callable, Mapping
 
 import numpy as np
 
-from ..detector import episode_starts
+from ..detector import HazardSpec, episode_starts
+from ..detector.sources import ContextHeadOutput, HeadOutput
 from ..hazards.augment import KINDS
-from .evaluate import LEVELS, delays
+from .evaluate import LEVELS, _recall_with_delays, collect, delays
 from .freeze import Prepared, calibrate, prepare, write_bundle
 from .recipe import Recipe
 from .sites import RecordedSite
@@ -82,6 +91,21 @@ def arm_recipe(base: Recipe, arm: str) -> Recipe:
                    held_out_glass_review=True, description=f"augmentation ablation arm {arm} of {base.name}")
 
 
+def crying_context(base: Recipe, windows: int, stride: int = 1, head: str = "adult_cry") -> Recipe:
+    """The recipe with the given context for one head (and the hazard reading it); (2, 1) is the recipe's own."""
+    h = replace(base.head(head), context_windows=windows, context_stride=stride)
+    if (windows, stride) == (base.head(head).context_windows, base.head(head).context_stride):
+        return base
+    source = ContextHeadOutput(head, windows, stride) if windows > 1 else HeadOutput(head, h.outputs[0])
+    span = base.window_seconds + (windows - 1) * stride * base.hop_seconds  # seconds of audio the head hears
+    arm = f"{span:g}s" + (f"_{windows}win" if stride > 1 else "")
+    return replace(base, name=f"{base.name}_{head}_{arm}", title=f"{base.title} {head} {arm}",
+                   heads=tuple(h if g.name == head else g for g in base.heads),
+                   hazards=tuple(HazardSpec(z.key, source, z.rule) if head in z.source.heads() else z
+                                 for z in base.hazards),
+                   description=f"{base.name} with {head} on a {arm} context")
+
+
 @dataclass(frozen=True)
 class Study:
     """Arms (name -> the arm's recipe from the base recipe) and where their results go."""
@@ -94,6 +118,12 @@ class Study:
 STUDIES: dict[str, Study] = {s.name: s for s in (
     Study("augmentation", {a: partial(arm_recipe, arm=a) for a in ARMS},
           Path("research/benchmark_results/augmentation_ablation"), Path("results/ablation")),
+    Study("adult_cry_context", {"2s": partial(crying_context, windows=1), "3s": partial(crying_context, windows=2),
+                                "4s": partial(crying_context, windows=3), "5s": partial(crying_context, windows=4),
+                                "6s": partial(crying_context, windows=5),
+                                "4s_2win": partial(crying_context, windows=2, stride=2),
+                                "6s_3win": partial(crying_context, windows=3, stride=2)},
+          Path("research/benchmark_results/adult_cry_context"), Path("results/adult_cry_context")),
 )}
 
 
@@ -131,17 +161,48 @@ def false_alarms_per_hazard(system: System, p: Prepared) -> dict:
     return out
 
 
+def _event_runs(p: Prepared):
+    """Per site: (name, event groups, calibrations) the recall is measured with: home, the SINS test mixtures with
+    the device thresholds; hospital-like, the held-out mixtures with every draw's held-out thresholds."""
+    for run in p.runs:
+        if isinstance(run.protocol, RecordedSite):
+            yield run.protocol.name, run.data.groups, [run.device]
+        else:
+            yield run.protocol.name, p.held_events, run.held_cals
+
+
+def _mean_ignoring_none(ds: list):
+    if isinstance(ds[0], dict):
+        return {k: _mean_ignoring_none([d[k] for d in ds]) for k in ds[0]}
+    vals = [d for d in ds if d is not None]
+    if not vals or isinstance(vals[0], int):
+        return vals[0] if vals else None
+    return float(np.mean(vals))
+
+
+def hazard_delays(system: System, p: Prepared, relabel: bool) -> dict:
+    """Per site, hazard and level: class-aware recall within 5 s, 10 s and with no limit, median / max delay and the
+    events (hospital-like: mean over the draws, a draw without detections leaves its delays out; a level without
+    events is left out)."""
+    out = {}
+    for site, groups, cals in _event_runs(p):
+        per = []
+        for c in cals:
+            recs = collect(system, groups, c, relabel)
+            per.append({k: {lv: _recall_with_delays(rs, "aware") for lv, b in LEVELS.items()
+                            if (rs := [r for r in recs if r["hazard"] == k and r["level"] in b])}
+                        for k in system.keys})
+        out[site] = _mean_ignoring_none(per)
+    return out
+
+
 def crying_confusion(system: System, p: Prepared) -> dict:
     """Per site, before and after relabelling: for the baby crying, adult crying and scream events at the loud and mid
     levels, the events and how many of them each crying-like decision fires on (an episode starting in a window that
     overlaps the event, no delay limit). Home: SINS test mixtures with the device thresholds; hospital-like: the
     held-out mixtures with the held-out heads' thresholds, mean over the draws (as the recall)."""
     out = {}
-    for run in p.runs:
-        if isinstance(run.protocol, RecordedSite):
-            groups, sites = run.data.groups, [run.device]
-        else:
-            groups, sites = p.held_events, run.held_cals
+    for name, groups, sites in _event_runs(p):
         res = {}
         for relabel in (False, True):
             tally = {ev: {lv: Counter() for lv in ("loud", "mid")} for ev in CRYING_EVENTS}
@@ -159,7 +220,7 @@ def crying_confusion(system: System, p: Prepared) -> dict:
             res["after_relabelling" if relabel else "before_relabelling"] = {
                 ev: {lv: {k: c[k] / len(sites) for k in ("events", *CRYING_LIKE)} for lv, c in t.items()}
                 for ev, t in tally.items()}
-        out[run.protocol.name] = res
+        out[name] = res
     return out
 
 
@@ -278,12 +339,13 @@ def run(study: Study, base: Recipe, arms: list[str], budgets: tuple[int, ...] = 
                 model = f"ablation_{recipe.name}_{b}"
                 bundle = write_bundle(replace(r, name=model), p, system, res, study.work / "bundles")
                 doc = {"arm": arm, "budget_per_day_per_hazard": b, "datasets": res,
+                       "hazard_delays": hazard_delays(system, p, r.relabel_in_evaluation),
                        "false_alarms_per_hazard": false_alarms_per_hazard(system, p),
                        "crying_confusion": crying_confusion(system, p),
                        "home_glass_break_by_source": glass_by_source(system, p, r.relabel_in_evaluation),
                        "real_life": real_life(base, bundle, model), "heads": p.head_report}
                 work.mkdir(parents=True, exist_ok=True)
-                (work / f"{b}_per_day.json").write_text(json.dumps(doc, default=float) + "\n")
+                (work / f"{b}_per_day.json").write_text(json.dumps(doc, default=float, allow_nan=False) + "\n")
                 print(f"{recipe.name} at {b} per day: done ({time.time() - t0:.0f} s)", flush=True)
             del p
         results[arm] = {b: _summary(json.loads((work / f"{b}_per_day.json").read_text())) for b in budgets}
@@ -367,4 +429,4 @@ def write_table(study: Study, recipes: list[str]) -> Path:
 
 
 __all__ = ["ARMS", "BUDGETS_PER_DAY", "STUDIES", "Study", "arm_recipe", "budget_per_hour", "crying_confusion",
-           "false_alarms_per_hazard", "glass_by_source", "real_life", "run", "table", "write_table"]
+           "crying_context", "false_alarms_per_hazard", "hazard_delays", "glass_by_source", "real_life", "run", "table", "write_table"]
