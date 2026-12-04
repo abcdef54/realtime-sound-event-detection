@@ -1,7 +1,12 @@
 """A hazard's FSD50K training clips, prepared for listening and sorting (`rsed review training --hazard glass_break`).
 
-Clips: the distinct FSD50K event clips of the hazard in the head-training mixtures (rsed.build.data.TRAIN_MIX). Per
-clip: the whole clip (peak-normalised MP3), its log-mel image and the segment the mixtures use
+Clips: the distinct FSD50K event clips of the hazard in the head-training mixtures (rsed.build.data.TRAIN_MIX), or a
+candidate set (`--set`):
+  glass_like  the glass-like negatives labelled only Glass and / or Dishes (rsed.build.augmented), which may hold
+              breaking FSD50K did not label: those the FP32 mn05 AudioSet tagger scores at least CANDIDATE_MIN_SCORE
+              for Shatter / Breaking / Smash in some 2 s window, highest first (at 0.01, 3 of the 155 clips heard as
+              real breaking score lower). Verdicts: glass_break (breaking: out of the negatives), negative (kept), drop
+Per clip: the whole clip (peak-normalised MP3), its log-mel image and the segment the mixtures use
 (rsed.hazards.mixtures.event_bounds), with FSD50K's labels and present-and-predominant ratings, the Freesound title,
 tags and licence, and whether the clip is in the hold-out. Written to results/training_audio_review/<hazard>/ (local
 only: some FSD50K licences are non-commercial).
@@ -36,7 +41,11 @@ VERDICT_TEXT = {
     "glass_break": {"name": "Kính vỡ", "keep": "Kính vỡ thật",
                     "negative": "Không vỡ: thủy tinh / cốc chén / dao nĩa va chạm",
                     "drop": "Bỏ: hiệu ứng, nhạc, không rõ"},
+    "glass_like": {"name": "Mẫu âm giống kính (có thể lẫn tiếng vỡ)", "keep": "Có tiếng vỡ thật",
+                   "negative": "Không vỡ: giữ làm mẫu âm", "drop": "Bỏ: không rõ, không dùng được"},
 }
+CANDIDATE_SETS = {"glass_like": "glass_break"}  # candidate set -> the hazard its clips may be
+CANDIDATE_TAGGER, CANDIDATE_CLASSES, CANDIDATE_MIN_SCORE = "mn05", (443, 470, 469), 0.01  # Shatter, Breaking, Smash
 DEFAULT_TEXT = {"keep": "Đúng loại", "negative": "Không phải, nhưng nghe giống (mẫu âm)", "drop": "Bỏ: không dùng được"}
 
 
@@ -60,8 +69,35 @@ def clips(hazard: str) -> list[dict]:
     return out
 
 
-def prepare(hazard: str, out: Path = OUT) -> dict:
-    """Writes the clips' audio, images and manifest.json under out/<hazard>/; returns the manifest."""
+def candidate_clips(name: str) -> list[dict]:
+    """The clips of a candidate set, highest score first (see the module doc)."""
+    import torch
+
+    from ..build import augmented
+    from ..build.splits import held
+    from ..hazards.mixtures import EVENT_ROOTS, EventAudio
+    from ..taggers import load_tagger
+    if name != "glass_like":
+        raise ValueError(f"unknown candidate set {name}")
+    pool = [f for f, labels in augmented.glass_like_clips(apply_review=False)
+            if set(labels) <= {"Glass", "Dishes_and_pots_and_pans"}]
+    tagger, events, out = load_tagger(CANDIDATE_TAGGER), EventAudio(EVENT_ROOTS), []
+    win, hop = 2 * SR, SR
+    for f in pool:
+        ref = f"FSD50K.dev_audio/{f}.wav"
+        y = events.load("fsd50k", ref)
+        y = np.pad(y, (0, max(0, win - len(y))))
+        x = torch.from_numpy(np.stack([y[s:s + win] for s in range(0, len(y) - win + 1, hop)]))
+        with torch.inference_mode():
+            score = float(torch.sigmoid(tagger.logits(x.to(tagger.device)))[:, list(CANDIDATE_CLASSES)].max())
+        if score >= CANDIDATE_MIN_SCORE:
+            out.append({"clip": f"dev/{f}", "ref": ref, "start": None, "end": None, "score": round(score, 4),
+                        "mixtures": len(augmented.A.KINDS), "hold_out": bool(held(f"dev/{f}"))})
+    return sorted(out, key=lambda c: -c["score"])
+
+
+def prepare(hazard: str, out: Path = OUT, candidates: str | None = None) -> dict:
+    """Writes the clips' audio, images and manifest.json under out/<hazard or candidate set>/; returns the manifest."""
     import soundfile as sf
     import torch
 
@@ -78,9 +114,10 @@ def prepare(hazard: str, out: Path = OUT) -> dict:
     pp = json.loads((FSD / "FSD50K.metadata/pp_pnp_ratings_FSD50K.json").read_text())
     events, fe = EventAudio({"fsd50k": str(FSD)}), LogMelFrontend().eval()
     cap = MAX_EVENT_SECONDS_CONTINUOUS if hz.kind == "continuous" else MAX_EVENT_SECONDS
-    d = out / hazard
+    d = out / (candidates or hazard)
     d.mkdir(parents=True, exist_ok=True)
-    items = clips(hazard)
+    items = candidate_clips(candidates) if candidates else clips(hazard)
+    watch = ["Glass", "Dishes_and_pots_and_pans"] if candidates else list(hz.fsd50k)  # labels the app highlights
     for c in items:
         fname = c["clip"].split("/")[1]
         y = events.load("fsd50k", c["ref"])
@@ -92,12 +129,12 @@ def prepare(hazard: str, out: Path = OUT) -> dict:
         meta = info.get(fname, {})
         c.update({"fname": fname, "duration": len(y) / SR, "used": [a / SR, b / SR], "audio": f"{fname}.mp3",
                   "image": f"{fname}.png", "labels": labels.get(fname, []),
-                  "ratings": {lab: pp.get(fname, {}).get(vocab[lab]) for lab in hz.fsd50k if lab in vocab},
+                  "ratings": {lab: pp.get(fname, {}).get(vocab[lab]) for lab in watch if lab in vocab},
                   "title": meta.get("title", ""), "tags": meta.get("tags", []),
                   "description": meta.get("description", ""), "license": meta.get("license", ""),
                   "uploader": meta.get("uploader", ""), "freesound": f"https://freesound.org/s/{fname}/"})
-    doc = {"hazard": hazard, "watch": list(hz.fsd50k), "cap_seconds": cap,
-           "text": {**DEFAULT_TEXT, "name": hz.name, **VERDICT_TEXT.get(hazard, {})}, "clips": items}
+    doc = {"hazard": hazard, "watch": watch, "cap_seconds": cap,
+           "text": {**DEFAULT_TEXT, "name": hz.name, **VERDICT_TEXT.get(candidates or hazard, {})}, "clips": items}
     (d / "manifest.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     return doc
 

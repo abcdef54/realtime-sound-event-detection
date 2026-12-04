@@ -68,6 +68,7 @@ function renderClip() {
   $("c-meta").innerHTML = `
     <dt>Đoạn mô hình học</dt><dd>${a.toFixed(1)}–${b.toFixed(1)} s (${(b - a).toFixed(1)} s), trộn vào ${c.mixtures} hỗn hợp với âm nền khác nhau</dd>
     <dt>Nhãn FSD50K</dt><dd>${c.labels.map(l => `<span class="chip ${S.doc.watch.includes(l) ? "own" : PARENT.has(l) ? "parent" : "other"}">${esc(l.replace(/_/g, " "))}</span>`).join(" ")}</dd>
+    ${c.score != null ? `<dt>Điểm "vỡ" của mô hình AudioSet</dt><dd>${c.score.toFixed(3)} (Shatter / Breaking / Smash, đoạn 2 s cao nhất)</dd>` : ""}
     <dt>Người chấm FSD50K</dt><dd>${esc(rating.join(" · ") || "không có")}</dd>
     <dt>Tag Freesound</dt><dd class="small">${esc(c.tags.join(", "))}</dd>
     <dt>Mô tả</dt><dd class="small desc">${esc(c.description.replace(/<[^>]+>/g, "")).slice(0, 600)}</dd>

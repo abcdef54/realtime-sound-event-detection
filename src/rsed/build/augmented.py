@@ -43,6 +43,9 @@ MUSIC = frozenset({"Music", "Musical_instrument"})
 # control, so that every arm adds the same mixtures
 BACKGROUND_KINDS = ("remix", "overlay", "mic", "all")
 POOLS_FILE = METADATA / "augment_pools.json"
+# Verdicts on the glass-like clips most likely to hold unlabelled breaking (rsed review training --set glass_like):
+# glass_break and drop take a clip out of the negatives
+GLASS_LIKE_REVIEW = METADATA / "fsd50k_glass_like_review.csv"
 
 
 def kind_of(mix_id: str) -> str:
@@ -60,6 +63,8 @@ def _taken() -> set[str]:
     out = {r.event_clip.split("/", 1)[1] for r in data.manifest(data.TRAIN_MIX).rows
            if r.hazard and r.event_source == "fsd50k" and r.event_clip.startswith("dev/")}
     for f in METADATA.glob("fsd50k_*_review.csv"):
+        if f == GLASS_LIKE_REVIEW:  # verdicts on the negatives themselves (glass_like_clips)
+            continue
         with open(f) as fh:
             out |= {r["fname"] for r in csv.DictReader(fh)}
     return out
@@ -84,9 +89,13 @@ def overlay_pool() -> tuple[str, ...]:
     return tuple(f"fsd50k:{_ref(f)}" for f in sorted(speech) + sorted(music))
 
 
-def glass_like_clips() -> list[tuple[str, tuple[str, ...]]]:
-    """(fname, its GLASS_LIKE labels) of the glass-like negatives."""
+def glass_like_clips(apply_review: bool = True) -> list[tuple[str, tuple[str, ...]]]:
+    """(fname, its GLASS_LIKE labels) of the glass-like negatives; `apply_review`: without the clips heard as breaking
+    or unusable (GLASS_LIKE_REVIEW)."""
     taken = _taken()
+    if apply_review and GLASS_LIKE_REVIEW.exists():
+        with open(GLASS_LIKE_REVIEW) as f:
+            taken |= {r["fname"] for r in csv.DictReader(f) if r["label"] in ("glass_break", "drop")}
     return [(f, tuple(sorted(labels & set(GLASS_LIKE)))) for f, labels in _dev_clips()
             if labels & set(GLASS_LIKE) and not labels & (HAZARD_LABELS | MUSIC) and f not in taken]
 
@@ -176,5 +185,5 @@ def write(rir_banks: tuple[str, ...], parts=AUG_PARTS, cochl_root: str = cochlsc
               flush=True)
 
 
-__all__ = ["AUG_PARTS", "GLASS_LIKE", "GLASS_LIKE_TAG", "POOLS_FILE", "aug_rows", "glass_like_clips",
-           "glass_like_rows", "kind_of", "overlay_pool", "pools", "rir_pool", "write"]
+__all__ = ["AUG_PARTS", "GLASS_LIKE", "GLASS_LIKE_REVIEW", "GLASS_LIKE_TAG", "POOLS_FILE", "aug_rows",
+           "glass_like_clips", "glass_like_rows", "kind_of", "overlay_pool", "pools", "rir_pool", "write"]
