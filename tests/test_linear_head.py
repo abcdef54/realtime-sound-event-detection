@@ -48,12 +48,18 @@ def test_mlp_head_and_embedding_inputs(tmp_path):
     lin, _ = train_linear_head(x[:16000], y[:16000], ["scream"], x[16000:], y[16000:], weight_decays=(0.0,),
                                min_steps=1500, device="cpu")
     mlp, rep = train_linear_head(x[:16000], y[:16000], ["scream"], x[16000:], y[16000:], weight_decays=(0.0,),
-                                 min_steps=1500, device="cpu", hidden=32, feature="blocks")
+                                 min_steps=1500, device="cpu", hidden=(32,), feature="blocks")
     from sklearn.metrics import average_precision_score as ap
     assert ap(y[16000:, 0], mlp.logits(x[16000:])[:, 0]) > ap(y[16000:, 0], lin.logits(x[16000:])[:, 0]) + 0.2
     assert rep["n_params"] == 40 * 32 + 32 + 32 + 1
     g = LinearHead.load(mlp.save(tmp_path / "m.npz"))
-    assert g.hidden_weight.shape == (40, 32) and np.allclose(g.logits(x[:5]), mlp.logits(x[:5]), atol=1e-5)
+    assert [w.shape for w, _ in g.hidden] == [(40, 32)] and np.allclose(g.logits(x[:5]), mlp.logits(x[:5]), atol=1e-5)
+    deep, rep = train_linear_head(x[:4000], y[:4000], ["scream"], weight_decays=(0.0,), min_steps=50, device="cpu",
+                                  hidden=(16, 8))
+    assert rep["n_params"] == 40 * 16 + 16 + 16 * 8 + 8 + 8 + 1
+    g = LinearHead.load(deep.save(tmp_path / "d.npz"))
+    assert [w.shape for w, _ in g.hidden] == [(40, 16), (16, 8)] and np.allclose(g.logits(x[:5]), deep.logits(x[:5]))
+    assert "hidden_weight_0" not in np.load(lin.save(tmp_path / "l.npz")).files
     hw = _hw()
     hw.extra["blocks"] = np.zeros((12, 40), np.float16)
     kept = hw.select_rows(np.array([True, False, True]))

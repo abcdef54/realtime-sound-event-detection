@@ -1,4 +1,5 @@
 """Ablation studies: arm recipes, head cache keys and the glass break review in the labels (no features)."""
+from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
@@ -50,3 +51,16 @@ def test_context_arms_change_only_the_adult_crying_head():
         assert r.hazard("adult_cry").rule == STRIX_33.hazard("adult_cry").rule
         assert name == "3s" or r.name == f"strix_3.3_adult_cry_{name}"
     assert arms["6s_3win"](STRIX_33).hazard("adult_cry").source.head_context() == (3, 2)
+
+
+def test_architecture_arms_change_only_the_heads_layers_decay_and_seed():
+    arms = ablation.STUDIES["head_architecture"].arms
+    assert arms["linear"](STRIX_33) is STRIX_33
+    for name in ("linear_tuned", "h256_64_16", "h64_s2"):
+        r = arms[name](STRIX_33)
+        assert r.hazards == STRIX_33.hazards and r.name == f"strix_3.3_heads_{name}"
+        for h, b in zip(r.heads, STRIX_33.heads):
+            assert replace(h, hidden=b.hidden, seed=b.seed, fit=b.fit, weight_decays=b.weight_decays) == b
+            assert h.fit == "hold_out_ap" and h.weight_decays == ablation.TUNED_DECAYS
+    assert arms["h256_64_16"](STRIX_33).head("main").hidden == (256, 64, 16)
+    assert arms["h64_s2"](STRIX_33).head("adult_cry").seed == 2 and arms["linear_tuned"](STRIX_33).head("main").hidden == ()

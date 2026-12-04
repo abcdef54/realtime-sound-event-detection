@@ -30,7 +30,8 @@ class HeadRecipe:
     fit "fixed": one weight decay; the frozen ("final") head trains on everything, the "held" head without the hold-out.
     fit "hold_out_ap": the weight decay with the best hold-out average precision; both heads train without the hold-out.
     The head reads the window's feature vector, with its mean over `context_windows` windows `context_stride` apart
-    (the window itself included) appended when that is more than 1."""
+    (the window itself included) appended when that is more than 1. `hidden`: widths of ReLU hidden layers before the
+    output layer (none: a linear head); `seed`: the training seed."""
     name: str
     outputs: tuple[str, ...]
     training: TrainingSet
@@ -38,6 +39,8 @@ class HeadRecipe:
     fit: str = "fixed"
     context_windows: int = 1
     context_stride: int = 1
+    hidden: tuple[int, ...] = ()
+    seed: int = 0
 
     def __post_init__(self):
         if self.fit not in FIT_MODES:

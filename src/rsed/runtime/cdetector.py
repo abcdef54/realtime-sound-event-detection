@@ -93,7 +93,9 @@ def _heads(det: Detector, use: dict, sg: _Segments, s: str) -> tuple[list[str], 
     for i, name in enumerate(names):
         hd, ctx, extra = det.heads[name], use[name], 1
         n_inputs = sg.n_main + sg.n_extra
-        assert hd.hidden_weight is None and len(hd.mean) == n_inputs * (2 if ctx > 1 else 1), name
+        if hd.hidden:
+            raise SystemExit(f"head {name}: hidden layers are not implemented in C")
+        assert len(hd.mean) == n_inputs * (2 if ctx > 1 else 1), name
         for part, a in (("mean", hd.mean), ("std", hd.std), ("w", hd.weight), ("b", hd.bias)):
             arrays.append(f"static const float rsed_{s}_h{i}_{part}[{np.asarray(a).size}] = {{\n{floats(a)}}};")
         lines.append(f"        {{{n_inputs}, {len(hd.keys)}, {extra}, {ctx}, rsed_{s}_h{i}_mean, rsed_{s}_h{i}_std, "

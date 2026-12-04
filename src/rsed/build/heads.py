@@ -29,17 +29,20 @@ def fit(head: HeadRecipe, d: TrainingData) -> tuple[dict[str, LinearHead], dict]
     x, y, val, keys = d.x, d.y, d.val, list(head.outputs)
     if head.fit == "fixed":
         wd = head.weight_decays[0]
-        out = {v: train_linear_head(x[keep], y[keep], keys, weight_decays=(wd,), feature=FEATURE)[0]
+        out = {v: train_linear_head(x[keep], y[keep], keys, weight_decays=(wd,), feature=FEATURE, hidden=head.hidden,
+                                    seed=head.seed)[0]
                for v, keep in (("final", np.ones(len(x), bool)), ("held", ~val))}
-        return out, {"weight_decay": wd, "windows": int(len(x))}
+        return out, {"weight_decay": wd, "windows": int(len(x)), "n_params": out["final"].n_params}
     from sklearn.metrics import average_precision_score as ap
     final, rep = train_linear_head(x[~val], y[~val], keys, x[val], y[val], weight_decays=head.weight_decays,
-                                   feature=FEATURE)
+                                   feature=FEATURE, hidden=head.hidden, seed=head.seed)
     wd = rep["weight_decay"]
-    held_head, _ = train_linear_head(x[~val], y[~val], keys, weight_decays=(wd,), feature=FEATURE)
+    held_head, _ = train_linear_head(x[~val], y[~val], keys, weight_decays=(wd,), feature=FEATURE, hidden=head.hidden,
+                                     seed=head.seed)
     z = held_head.logits(x[val])
     hold_out_ap = float(np.mean([ap(y[val, j], z[:, j]) for j in range(len(keys)) if y[val, j].any()]))
-    return {"final": final, "held": held_head}, {"weight_decay": wd, "hold_out_ap": hold_out_ap, "windows": int(len(x))}
+    return {"final": final, "held": held_head}, {"weight_decay": wd, "hold_out_ap": hold_out_ap, "windows": int(len(x)),
+                                                 "val_mean_ap": rep["val_mean_ap"], "n_params": final.n_params}
 
 
 def _training_key(t) -> str | list:
@@ -54,8 +57,9 @@ def _head_fields(h: HeadRecipe) -> dict:
     """A head recipe in the cache key; options added later are left out at their default, so heads trained before
     the option existed keep their key."""
     d = asdict(h)
-    if h.context_stride == 1:
-        del d["context_stride"]
+    for name, default in (("context_stride", 1), ("hidden", ()), ("seed", 0)):
+        if getattr(h, name) == default:
+            del d[name]
     return d
 
 

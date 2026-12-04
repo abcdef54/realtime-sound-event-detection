@@ -22,6 +22,16 @@ consecutive windows spans k + 1 s; windows 2 s apart do not overlap). Only that 
   4s, 5s, 6s         the mean over 3, 4, 5 consecutive windows
   4s_2win, 6s_3win   the mean over 2, 3 windows 2 s apart (t, t - 2 s, t - 4 s)
 
+Study "head_architecture": every head (main, baby crying, adult crying) with ReLU hidden layers before its output
+layer. Apart from "linear", every head's weight decay is chosen by hold-out average precision over TUNED_DECAYS, so a
+layered head is not held to the decay chosen for the linear one:
+  linear             the recipe itself (its heads are reused)
+  linear_tuned       linear heads, weight decay chosen as for the layered heads
+  h64, h256          one hidden layer of 64 / 256
+  h128_32            two: 128, 32
+  h256_64_16         three: 256, 64, 16
+  <arm>_s1, _s2      the same with training seeds 1 and 2 (layered heads depend on their initialisation)
+
 Budgets: false alarms per 24 h calibration day for each hazard (a calibration day admits whole false alarms only: a
 budget of n per day allows n false alarms in the calibration day, see budget_per_hour). The default operating point of
 the frozen detectors is 1.
@@ -106,6 +116,31 @@ def crying_context(base: Recipe, windows: int, stride: int = 1, head: str = "adu
                    description=f"{base.name} with {head} on a {arm} context")
 
 
+TUNED_DECAYS = (0.0, 1e-4, 1e-3, 1e-2, 1e-1, 0.3, 1.0)  # up to 1: layered heads still gained at 0.1
+LAYERS = {"linear_tuned": (), "h64": (64,), "h256": (256,), "h128_32": (128, 32), "h256_64_16": (256, 64, 16)}
+
+
+def head_architecture(base: Recipe, arm: str, seed: int = 0) -> Recipe:
+    """The recipe with every head of the arm's hidden layers (LAYERS), its weight decay chosen by hold-out average
+    precision over TUNED_DECAYS; "linear" is the recipe itself."""
+    if arm == "linear":
+        return base
+    tag = arm + (f"_s{seed}" if seed else "")
+    heads = tuple(replace(h, hidden=LAYERS[arm], seed=seed, fit="hold_out_ap", weight_decays=TUNED_DECAYS)
+                  for h in base.heads)
+    return replace(base, name=f"{base.name}_heads_{tag}", title=f"{base.title} heads {tag}", heads=heads,
+                   description=f"{base.name} with every head {LAYERS[arm] or 'linear'} (hidden widths), weight decay "
+                               f"by hold-out average precision, seed {seed}")
+
+
+def _architecture_arms() -> dict:
+    arms = {"linear": partial(head_architecture, arm="linear")}
+    arms.update({a: partial(head_architecture, arm=a) for a in LAYERS})
+    arms.update({f"{a}_s{s}": partial(head_architecture, arm=a, seed=s) for a in LAYERS if a != "linear_tuned"
+                 for s in (1, 2)})
+    return arms
+
+
 @dataclass(frozen=True)
 class Study:
     """Arms (name -> the arm's recipe from the base recipe) and where their results go."""
@@ -124,6 +159,8 @@ STUDIES: dict[str, Study] = {s.name: s for s in (
                                 "4s_2win": partial(crying_context, windows=2, stride=2),
                                 "6s_3win": partial(crying_context, windows=3, stride=2)},
           Path("research/benchmark_results/adult_cry_context"), Path("results/adult_cry_context")),
+    Study("head_architecture", _architecture_arms(), Path("research/benchmark_results/head_architecture"),
+          Path("results/head_architecture")),
 )}
 
 
@@ -429,4 +466,4 @@ def write_table(study: Study, recipes: list[str]) -> Path:
 
 
 __all__ = ["ARMS", "BUDGETS_PER_DAY", "STUDIES", "Study", "arm_recipe", "budget_per_hour", "crying_confusion",
-           "crying_context", "false_alarms_per_hazard", "hazard_delays", "glass_by_source", "real_life", "run", "table", "write_table"]
+           "crying_context", "false_alarms_per_hazard", "hazard_delays", "head_architecture", "glass_by_source", "real_life", "run", "table", "write_table"]
