@@ -142,7 +142,7 @@ class Recipe:
                 if isinstance(hz.source, HeadOutput) and hz.source.output not in head.outputs:
                     raise ValueError(f"{self.name}: {hz.key} reads output {hz.source.output} that head {name} lacks")
                 ctx = (hz.source.context_windows, hz.source.with_extra) if isinstance(hz.source, ContextHeadOutput) \
-                    else (1, False)
+                    else (1, hz.source.with_extra) if isinstance(hz.source, HeadOutput) else (1, False)
                 if ctx != (head.context_windows, head.with_extra):
                     raise ValueError(f"{self.name}: {hz.key} reads head {name} with (context windows, extra) {ctx}, "
                                      f"the head is trained with {(head.context_windows, head.with_extra)}")

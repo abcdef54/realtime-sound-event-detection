@@ -1,8 +1,8 @@
-"""Augmentation ablation: a recipe's detector rebuilt with other training sets for its main head, each calibrated over a
-range of false-alarm budgets, and measured the way the frozen detectors are (`rsed build ablation --recipe strix_3.2`).
+"""Ablation studies: a recipe's detector rebuilt in several ways (arms), each calibrated over a range of false-alarm
+budgets, and measured the way the frozen detectors are (`rsed build ablation --study augmentation --recipe strix_3.2`).
 
-Arms (the main head's training set; every arm, the baseline included, is evaluated on the held-out mixtures without the
-glass break clips heard as not breaking):
+Study "augmentation": the main head's training set (every arm, the baseline included, is evaluated on the held-out
+mixtures without the glass break clips heard as not breaking):
   base               the recipe's own training set (no review, no augmentation)
   review             the glass break review applied: the 77 clips heard as not breaking become negatives
   review_glass_like  review + the glass-like hard negatives (remix kind: no augmentation)
@@ -15,36 +15,48 @@ glass break clips heard as not breaking):
 The baby crying head keeps the main head's set as negatives without its augmented windows (its positives are not
 augmented: augmented negatives alone would teach "a room, a television or another microphone means no baby").
 
+Study "shared_features": what the heads read (training sets, weight decays, rules and protocol as in the recipe):
+  base               the recipe itself (its trained heads are reused)
+  shared             every head reads the same vector, the main features followed by the extra outputs (215 values
+                     on MN04, 118 on MN02); adult crying keeps its context (that vector and its mean over 2 windows)
+  shared_noctx       shared without context: three linear heads on one vector
+
 Budgets: false alarms per 24 h calibration day for each hazard (a calibration day admits whole false alarms only: a
 budget of n per day allows n false alarms in the calibration day, see budget_per_hour). The default operating point of
 the frozen detectors is 1.
 Per arm and budget: the dataset evaluation of freeze (home: SINS test mixtures and false alarms; hospital-like:
-held-out mixtures and CochlScene Val false alarms), the SINS test glass break recall per event source (FSD50K eval
-clips have not been heard: about a third of them may not be breaking), and the user's labelled real-life recordings
-(event recall within the delay limits; alert verdicts: the user's where one matches, else inferred from the
-exhaustive labels), run from the cached features of the recipe's own
-feature model. Results: research/benchmark_results/augmentation_ablation/<recipe>/results.json and one table of the
-headline numbers of every recipe run (results.csv); every arm and budget is cached under results/ablation/ and reused.
+held-out mixtures and CochlScene Val false alarms), the false-alarm episodes of each hazard on those backgrounds, how
+often the crying-like decisions fire on baby crying, adult crying and scream events (before and after relabelling),
+the SINS test glass break recall per event source (FSD50K eval clips have not been heard: about a third of them may not
+be breaking), and the user's labelled real-life recordings (event recall within the delay limits; alert verdicts: the
+user's where one matches, else inferred from the exhaustive labels, and inferred only, the same rule for every arm),
+run from the cached features of the recipe's own feature model. Results: <study out>/<recipe>/results.json and one
+table of the headline numbers of every recipe run (results.csv); every arm and budget is cached under <study work>/
+(with per-recording real-life counts, for paired bootstraps) and reused.
 """
 from __future__ import annotations
 
 import json
 import math
 import time
-from dataclasses import replace
+from collections import Counter
+from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
+from typing import Callable, Mapping
 
 import numpy as np
 
+from ..detector import episode_starts
+from ..detector.sources import ContextHeadOutput, HeadOutput
 from ..hazards.augment import KINDS
-from . import data
 from .evaluate import LEVELS, delays
-from .freeze import calibrate, prepare, write_bundle
+from .freeze import Prepared, calibrate, prepare, write_bundle
 from .recipe import Recipe
+from .sites import RecordedSite
+from .system import System
 from .training_sets import ExtraPositives, HazardMixtures
 
-OUT = Path("research/benchmark_results/augmentation_ablation")
-WORK = Path("results/ablation")
 BUDGETS_PER_DAY = (1, 2, 4, 8, 16, 32)
 ARMS: dict[str, HazardMixtures] = {
     "base": HazardMixtures(),
@@ -53,6 +65,8 @@ ARMS: dict[str, HazardMixtures] = {
     **{k: HazardMixtures(glass_review=True, augmented=(k,), glass_like=(k,)) for k in KINDS},
     "every": HazardMixtures(glass_review=True, augmented=KINDS, glass_like=KINDS),
 }
+CRYING_EVENTS = ("baby_cry", "adult_cry", "scream")  # events whose labels the crying-like decisions compete for
+CRYING_LIKE = ("scream", "baby_cry", "adult_cry", "dog_bark")
 
 
 def budget_per_hour(per_day: int) -> float:
@@ -63,6 +77,7 @@ def budget_per_hour(per_day: int) -> float:
 
 
 def arm_recipe(base: Recipe, arm: str) -> Recipe:
+    """An augmentation arm: the main head trained on ARMS[arm]."""
     heads = []
     for h in base.heads:
         if isinstance(h.training, HazardMixtures):
@@ -72,6 +87,46 @@ def arm_recipe(base: Recipe, arm: str) -> Recipe:
         heads.append(h)
     return replace(base, name=f"{base.name}_{arm}", title=f"{base.title} {arm}", heads=tuple(heads),
                    held_out_glass_review=True, description=f"augmentation ablation arm {arm} of {base.name}")
+
+
+def shared_input(base: Recipe, context: bool = True) -> Recipe:
+    """Every head reads the same vector, the main features followed by the extra outputs; without `context` no head
+    keeps its context (a context head's hazard becomes a plain output of that head)."""
+    heads = {h.name: replace(h, with_extra=True, context_windows=h.context_windows if context else 1)
+             for h in base.heads}
+
+    def source(s):
+        if isinstance(s, HeadOutput):
+            return replace(s, with_extra=True)
+        if isinstance(s, ContextHeadOutput):
+            return replace(s, with_extra=True) if context else HeadOutput(s.head, heads[s.head].outputs[0], True)
+        return s
+    arm = "shared" if context else "shared_noctx"
+    return replace(base, name=f"{base.name}_{arm}", title=f"{base.title} {arm}", heads=tuple(heads.values()),
+                   hazards=tuple(replace(h, source=source(h.source)) for h in base.hazards),
+                   description=f"{base.name} with every head on [main features, extra outputs]"
+                               + ("" if context else ", without context"))
+
+
+def _same(base: Recipe) -> Recipe:
+    return base
+
+
+@dataclass(frozen=True)
+class Study:
+    """Arms (name -> the arm's recipe from the base recipe) and where their results go."""
+    name: str
+    arms: Mapping[str, Callable[[Recipe], Recipe]]
+    out: Path  # final results: <recipe>/results.json and results.csv
+    work: Path  # every arm and budget (cached, reused) and their bundles
+
+
+STUDIES: dict[str, Study] = {s.name: s for s in (
+    Study("augmentation", {a: partial(arm_recipe, arm=a) for a in ARMS},
+          Path("research/benchmark_results/augmentation_ablation"), Path("results/ablation")),
+    Study("shared_features", {"base": _same, "shared": shared_input, "shared_noctx": partial(shared_input, context=False)},
+          Path("research/benchmark_results/shared_head_features"), Path("results/shared_head_features")),
+)}
 
 
 def glass_by_source(system, p, relabel: bool) -> dict:
@@ -91,11 +146,79 @@ def glass_by_source(system, p, relabel: bool) -> dict:
     return {s: {lv: [float(np.mean(v)), len(v)] for lv, v in d.items()} for s, d in out.items()}
 
 
+def false_alarms_per_hazard(system: System, p: Prepared) -> dict:
+    """Per site: the false-alarm episodes of each hazard on its false-alarm background, for each of its calibrations
+    (home: the device's; hospital-like: every draw), before relabelling (each hazard's own decisions) and after (the
+    hazard the alert reports). An alert of two hazards at once counts for both."""
+    out = {}
+    for run in p.runs:
+        bg = run.protocol.background(run.data)
+        out[run.protocol.name] = {}
+        for relabel in (False, True):
+            per_cal = []
+            for site in run.cals:
+                f = system.fired(bg, site, relabel)
+                per_cal.append({k: int(episode_starts(f[:, i], bg.row).sum()) for i, k in enumerate(system.keys)})
+            out[run.protocol.name]["after_relabelling" if relabel else "before_relabelling"] = per_cal
+    return out
+
+
+def crying_confusion(system: System, p: Prepared) -> dict:
+    """Per site, before and after relabelling: for the baby crying, adult crying and scream events at the loud and mid
+    levels, the events and how many of them each crying-like decision fires on (an episode starting in a window that
+    overlaps the event, no delay limit). Home: SINS test mixtures with the device thresholds; hospital-like: the
+    held-out mixtures with the held-out heads' thresholds, mean over the draws (as the recall)."""
+    out = {}
+    for run in p.runs:
+        if isinstance(run.protocol, RecordedSite):
+            groups, sites = run.data.groups, [run.device]
+        else:
+            groups, sites = p.held_events, run.held_cals
+        res = {}
+        for relabel in (False, True):
+            tally = {ev: {lv: Counter() for lv in ("loud", "mid")} for ev in CRYING_EVENTS}
+            for site in sites:
+                for g in groups:
+                    if not np.isin(g.hazard, CRYING_EVENTS).any():
+                        continue
+                    per = delays(system, g.scored, site, relabel)
+                    for ev in CRYING_EVENTS:
+                        for lv in ("loud", "mid"):
+                            sel = (g.hazard == ev) & np.isin(g.level, LEVELS[lv])
+                            tally[ev][lv]["events"] += int(sel.sum())
+                            for k in CRYING_LIKE:
+                                tally[ev][lv][k] += int((~np.isnan(per[k][sel])).sum())
+            res["after_relabelling" if relabel else "before_relabelling"] = {
+                ev: {lv: {k: c[k] / len(sites) for k in ("events", *CRYING_LIKE)} for lv, c in t.items()}
+                for ev, t in tally.items()}
+        out[run.protocol.name] = res
+    return out
+
+
+def _recording_counts(labels: dict, m: dict) -> dict:
+    """Per real-life site: events per hazard, those found class-aware within 5 s, and the alert episodes by inferred
+    verdict (all and per hazard)."""
+    from ..reallife.evaluate import ENVS, detection_delays, labelled_events
+    from ..reallife.verdicts import inferred
+    events, out = labelled_events(labels, m), {}
+    for env in ENVS:
+        found, total = Counter(), Counter()
+        for ev in events:
+            d = detection_delays(m, env, ev["hazard"], ev["start"], ev["end"])
+            total[ev["hazard"]] += 1
+            found[ev["hazard"]] += d["aware"] is not None and d["aware"] <= 5.0
+        verdicts: dict = {}
+        for e in m["episodes"][env]:
+            v = inferred(e, events)
+            for h in ("all", *e["hazards"]):
+                verdicts.setdefault(h, Counter())[v] += 1
+        out[env] = {"found": dict(found), "total": dict(total), "inferred": {h: dict(c) for h, c in verdicts.items()}}
+    return out
+
+
 def alert_verdicts(store, model: str) -> dict:
     """Per site: alert episodes counted by verdict (all hazards and per hazard): the user's verdict where one matches
     the alert, else the one inferred from the exhaustive labels (rsed.reallife.verdicts: ok, other_class, bad)."""
-    from collections import Counter
-
     from ..reallife.evaluate import ENVS, labelled_events, match_verdicts
     from ..reallife.verdicts import inferred
     out = {env: {"all": Counter(), "per_hazard": {}} for env in ENVS}
@@ -116,19 +239,32 @@ def alert_verdicts(store, model: str) -> dict:
             for env, d in out.items()}
 
 
+def _inferred_totals(per_recording: dict) -> dict:
+    """The inferred alert verdicts summed over the recordings, in alert_verdicts' layout."""
+    out: dict = {}
+    for rec in per_recording.values():
+        for env, d in rec.items():
+            o = out.setdefault(env, {"all": Counter(), "per_hazard": {}})
+            for h, c in d["inferred"].items():
+                (o["all"] if h == "all" else o["per_hazard"].setdefault(h, Counter())).update(c)
+    return {env: {"all": dict(d["all"]), "per_hazard": {h: dict(c) for h, c in sorted(d["per_hazard"].items())}}
+            for env, d in out.items()}
+
+
 def real_life(base: Recipe, bundle: Path, model: str) -> dict:
     """The labelled recordings through the bundle, from the base recipe's cached features (the arms share its
-    feature model): event recall (rsed real-life eval) and alert verdicts; the per-recording documents are removed
-    after the evaluation."""
+    feature model): event recall (rsed real-life eval), alert verdicts (user's else inferred; inferred only) and the
+    counts per recording; the per-recording documents are removed after the evaluation."""
     from ..detector import Detector
     from ..reallife.evaluate import evaluate
     from ..reallife.run import features
     from ..recordings import RecordingStore, model_document, write_json
     store, det = RecordingStore.named("real_life"), Detector.load(bundle)
-    written = []
+    written, per_recording = [], {}
     try:
         for slug in store.slugs():
-            if store.labels_of(slug) is None:
+            labels = store.labels_of(slug)
+            if labels is None:
                 continue
             main, extra = features(store, slug, det, base.name, extract=False)
             f = det.features(main, extra)
@@ -136,22 +272,34 @@ def real_life(base: Recipe, bundle: Path, model: str) -> dict:
             doc = model_document(det, starts, {s: det.run(f, s) for s in det.spec.sites}, "pc")
             written.append(store.model_file(slug, model))
             write_json(written[-1], doc, indent=None)
+            per_recording[slug] = _recording_counts(labels, json.loads(written[-1].read_text()))
         res = evaluate(store, model)
         verdicts = alert_verdicts(store, model)
     finally:  # the arms are not models of the review app
         for f in written:
             f.unlink(missing_ok=True)
     return {"event_recall": {env: e["event_recall"] for env, e in res["env"].items()}, "alert_verdicts": verdicts,
-            "recordings": res["recordings"], "minutes": res["minutes"]}
+            "alert_verdicts_inferred": _inferred_totals(per_recording), "recordings": res["recordings"],
+            "minutes": res["minutes"], "per_recording": per_recording}
 
 
-def run(base: Recipe, arms: list[str], budgets: tuple[int, ...] = BUDGETS_PER_DAY, max_rss_mb: float = 9000) -> dict:
+def _summary(doc: dict) -> dict:
+    """An arm and budget's cached document without its per-recording counts (results.json)."""
+    return {**doc, "real_life": {k: v for k, v in doc["real_life"].items() if k != "per_recording"}}
+
+
+def run(study: Study, base: Recipe, arms: list[str], budgets: tuple[int, ...] = BUDGETS_PER_DAY,
+        max_rss_mb: float = 9000) -> dict:
     from ..memguard import start_memory_guard
+    unknown = sorted(set(arms) - set(study.arms))
+    if unknown:
+        raise ValueError(f"study {study.name} has no arms {unknown}; its arms: {list(study.arms)}")
     start_memory_guard(max_rss_mb)
     results = {}
     for arm in arms:
-        recipe = arm_recipe(base, arm)
-        todo = [b for b in budgets if not (WORK / recipe.name / f"{b}_per_day.json").exists()]
+        recipe = study.arms[arm](base)
+        work = study.work / recipe.name
+        todo = [b for b in budgets if not (work / f"{b}_per_day.json").exists()]
         if todo:
             t0 = time.time()
             p = prepare(recipe)
@@ -160,20 +308,23 @@ def run(base: Recipe, arms: list[str], budgets: tuple[int, ...] = BUDGETS_PER_DA
                 r = replace(recipe, budget_per_hour=budget_per_hour(b))
                 system, res = calibrate(r, p)
                 model = f"ablation_{recipe.name}_{b}"
-                bundle = write_bundle(replace(r, name=model), p, system, res, WORK / "bundles")
+                bundle = write_bundle(replace(r, name=model), p, system, res, study.work / "bundles")
                 doc = {"arm": arm, "budget_per_day_per_hazard": b, "datasets": res,
+                       "false_alarms_per_hazard": false_alarms_per_hazard(system, p),
+                       "crying_confusion": crying_confusion(system, p),
                        "home_glass_break_by_source": glass_by_source(system, p, r.relabel_in_evaluation),
                        "real_life": real_life(base, bundle, model), "heads": p.head_report}
-                (WORK / recipe.name).mkdir(parents=True, exist_ok=True)
-                (WORK / recipe.name / f"{b}_per_day.json").write_text(json.dumps(doc, default=float) + "\n")
+                work.mkdir(parents=True, exist_ok=True)
+                (work / f"{b}_per_day.json").write_text(json.dumps(doc, default=float) + "\n")
                 print(f"{recipe.name} at {b} per day: done ({time.time() - t0:.0f} s)", flush=True)
             del p
-        results[arm] = {b: json.loads((WORK / recipe.name / f"{b}_per_day.json").read_text()) for b in budgets}
-    out = OUT / base.name
+        results[arm] = {b: _summary(json.loads((work / f"{b}_per_day.json").read_text())) for b in budgets}
+    out = study.out / base.name
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_text(json.dumps({"recipe": base.name, "budgets_per_day_per_hazard": list(budgets),
-                                                  "arms": results}, indent=1, default=float) + "\n")
-    write_table(sorted(p.name for p in OUT.iterdir() if (p / "results.json").exists()))
+    (out / "results.json").write_text(json.dumps({"study": study.name, "recipe": base.name,
+                                                  "budgets_per_day_per_hazard": list(budgets), "arms": results},
+                                                 indent=1, default=float) + "\n")
+    write_table(study, sorted(p.name for p in study.out.iterdir() if (p / "results.json").exists()))
     return results
 
 
@@ -191,11 +342,11 @@ def _glass_recall(by_source: dict, sources: tuple[str, ...], level: str) -> floa
     return hits / n if n else float("nan")
 
 
-def table(recipes: list[str]) -> list[dict]:
+def table(study: Study, recipes: list[str]) -> list[dict]:
     """One row per recipe, arm and budget: the headline numbers of each results.json."""
     rows = []
     for name in recipes:
-        doc = json.loads((OUT / name / "results.json").read_text())
+        doc = json.loads((study.out / name / "results.json").read_text())
         for arm, by_budget in doc["arms"].items():
             for b, d in by_budget.items():
                 home, hosp = d["datasets"]["home_sins_test"], d["datasets"]["hospital_like"]
@@ -206,8 +357,17 @@ def table(recipes: list[str]) -> list[dict]:
                 for key, res in (("sins", home), ("held_out", hosp)):
                     for lv in ("loud", "mid", "zero"):
                         row[f"{key}_recall_{lv}_5s"] = res[f"pooled{n}"]["aware"][lv]["5s"]
-                    gl = res["per_hazard_loud_mid_0db"]["glass_break"]
-                    row[f"{key}_glass_recall_loud"], row[f"{key}_glass_recall_mid"] = gl[0], gl[1]
+                    for k, rec in res["per_hazard_loud_mid_0db"].items():
+                        row[f"{key}_{k}_recall_loud"], row[f"{key}_{k}_recall_mid"] = rec[0], rec[1]
+                site_of = {"sins": "home", "held_out": "hospital"}
+                for key, site in site_of.items():
+                    for when in ("before", "after"):
+                        c = d.get("crying_confusion", {}).get(site, {}).get(f"{when}_relabelling")
+                        if c:
+                            for lv in ("loud", "mid"):
+                                e = c["baby_cry"][lv]
+                                row[f"{key}_scream_on_baby_{lv}_{when}_relabelling"] = (
+                                    e["scream"] / e["events"] if e["events"] else float("nan"))
                 g = d["home_glass_break_by_source"]
                 for lv in ("loud", "mid"):
                     row[f"sins_glass_recall_{lv}_esc50_aob"] = _glass_recall(g, ("esc50", "aob"), lv)
@@ -218,16 +378,19 @@ def table(recipes: list[str]) -> list[dict]:
                     r, p, f = _prf(rec["all"], ver["all"])
                     row |= {f"real_{env}_recall_5s": r, f"real_{env}_precision": p, f"real_{env}_f1": f,
                             f"real_{env}_bad_alerts": ver["all"].get("bad", 0)}
-                    r, p, f = _prf(rec["per_hazard"]["glass_break"], ver["per_hazard"].get("glass_break", {}))
-                    row |= {f"real_{env}_glass_recall_5s": r, f"real_{env}_glass_precision": p}
+                    if "alert_verdicts_inferred" in rl:
+                        _, p, f = _prf(rec["all"], rl["alert_verdicts_inferred"][env]["all"])
+                        row |= {f"real_{env}_precision_inferred": p, f"real_{env}_f1_inferred": f}
+                    for k, e in rec["per_hazard"].items():
+                        row[f"real_{env}_{k}_recall_5s"] = e["class_aware_at_5s"] / e["events"] if e["events"] else None
                 rows.append(row)
     return rows
 
 
-def write_table(recipes: list[str]) -> Path:
+def write_table(study: Study, recipes: list[str]) -> Path:
     import csv
-    rows = table(recipes)
-    path = OUT / "results.csv"
+    rows = table(study, recipes)
+    path = study.out / "results.csv"
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
@@ -235,4 +398,5 @@ def write_table(recipes: list[str]) -> Path:
     return path
 
 
-__all__ = ["ARMS", "BUDGETS_PER_DAY", "arm_recipe", "budget_per_hour", "glass_by_source", "real_life", "run", "table", "write_table"]
+__all__ = ["ARMS", "BUDGETS_PER_DAY", "STUDIES", "Study", "arm_recipe", "budget_per_hour", "crying_confusion",
+           "false_alarms_per_hazard", "glass_by_source", "real_life", "run", "shared_input", "table", "write_table"]

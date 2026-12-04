@@ -83,6 +83,16 @@ def _apply_glass_review(hw, y: np.ndarray, use: np.ndarray, keys: list[str]) -> 
     use[v == "drop"] = False
 
 
+def _no_context(head: "HeadRecipe") -> None:
+    if head.context_windows != 1:
+        raise ValueError(f"head {head.name}: this training set has no context windows")
+
+
+def _inputs(x: np.ndarray, e: np.ndarray, head: "HeadRecipe") -> np.ndarray:
+    """A head's input features: the main features, followed by the extra outputs if the head reads them."""
+    return np.hstack([x, e]) if head.with_extra else x
+
+
 @dataclass(frozen=True)
 class HazardMixtures(TrainingSet):
     glass_review: bool = False  # apply the glass break review (data.GLASS_REVIEW)
@@ -90,6 +100,7 @@ class HazardMixtures(TrainingSet):
     glass_like: tuple[str, ...] = ()  # kinds of glass_like_train rows added, as negatives for every output
 
     def build(self, cache, head, of):
+        _no_context(head)
         keys = list(head.outputs)
         mix, stream = data.manifest(data.TRAIN_MIX), data.manifest(data.TRAIN_STREAM)
         hwm = HazardWindows.load(data.window_table(data.TRAIN_MIX))
@@ -100,9 +111,9 @@ class HazardMixtures(TrainingSet):
         pick = data.background_sample(len(stream.row))
         val = np.r_[[held_row(mix.rows[i]) for i in mix.row[use]], [held(user_of(stream.rows[i])) for i in stream.row[pick]]]
         labels = np.concatenate([y[use], np.zeros((len(pick), len(keys)), np.uint8)])
-        x_mix, _ = cache.windows(data.TRAIN_MIX)
-        x_st, _ = cache.windows(data.TRAIN_STREAM, pick)
-        rows, w, xc = cache.crying_part("train")  # adult crying: every window is a negative for every output
+        x_mix = _inputs(*cache.windows(data.TRAIN_MIX), head)
+        x_st = _inputs(*cache.windows(data.TRAIN_STREAM, pick), head)
+        rows, w, xc = cache.crying_part("train", head.with_extra)  # adult crying: a negative for every output
         vc = np.array([_held_mixture(r) for r in rows])[w["row"]]
         xs, ys = [x_mix[use], x_st, xc], [labels, np.zeros((len(xc), len(keys)), np.uint8)]
         vs, aug = [val.astype(bool), vc], [np.zeros(len(val) + len(vc), bool)]
@@ -118,7 +129,7 @@ class HazardMixtures(TrainingSet):
             else:  # look-alikes: negatives for every output, every window
                 y_a, use_a = np.zeros((len(hw.row), len(keys)), np.uint8), np.ones(len(hw.row), bool)
             sel = use_a & np.isin(kind, kinds)
-            xs.append(cache.windows(part, np.flatnonzero(sel))[0])
+            xs.append(_inputs(*cache.windows(part, np.flatnonzero(sel)), head))
             ys.append(y_a[sel])
             vs.append(np.array([held_row(r) for r in hw.rows])[hw.row][sel])
             aug.append(np.ones(int(sel.sum()), bool))
@@ -154,7 +165,11 @@ class ExtraPositives(TrainingSet):
         if self.plain_negatives and base.augmented is not None:
             keep = ~base.augmented
             base = TrainingData(base.x[keep], base.y[keep], base.val[keep])
-        rows, w, x_new = cache.crying_part(self.part)
+        _no_context(head)
+        rows, w, x_new = cache.crying_part(self.part, head.with_extra)
+        if x_new.shape[1] != base.x.shape[1]:
+            raise ValueError(f"head {head.name}: its inputs ({x_new.shape[1]} values) differ from those of head "
+                             f"{self.negatives_of} ({base.x.shape[1]}), whose training set it reuses")
         y, use = data.crying_labels(w)
         v = np.array([_held_mixture(r) for r in rows])[w["row"]]
         return TrainingData(np.concatenate([base.x, x_new[use]]),

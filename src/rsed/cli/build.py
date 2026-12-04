@@ -190,12 +190,14 @@ class BuildCHeader(Command):
 @command
 class BuildAblation(Command):
     path = ("build", "ablation")
-    help = "rebuild a recipe's detector with other main-head training sets (augmentation arms) over many budgets"
+    help = "rebuild a recipe's detector in the ways of an ablation study (its arms) over many budgets"
 
     def add_arguments(self, p):
-        from ..build.ablation import ARMS, BUDGETS_PER_DAY
+        from ..build.ablation import BUDGETS_PER_DAY, STUDIES
         _recipe_arg(p)
-        p.add_argument("--arms", nargs="+", default=list(ARMS), choices=list(ARMS))
+        p.add_argument("--study", default="augmentation", choices=list(STUDIES),
+                       help="; ".join(f"{s.name}: arms {', '.join(s.arms)}" for s in STUDIES.values()))
+        p.add_argument("--arms", nargs="+", help="some of the study's arms (default: all)")
         p.add_argument("--budgets", nargs="+", type=int, default=list(BUDGETS_PER_DAY),
                        help="false alarms per 24 h calibration day, per hazard")
         p.add_argument("--max-rss-mb", type=float, default=9000,
@@ -203,4 +205,5 @@ class BuildAblation(Command):
 
     def run(self, args):
         from ..build import ablation
-        ablation.run(_recipe(args), args.arms, tuple(args.budgets), args.max_rss_mb)
+        study = ablation.STUDIES[args.study]
+        ablation.run(study, _recipe(args), args.arms or list(study.arms), tuple(args.budgets), args.max_rss_mb)

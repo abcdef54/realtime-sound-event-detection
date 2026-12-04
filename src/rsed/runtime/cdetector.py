@@ -75,7 +75,7 @@ def _head_modes(bundle: str, det: Detector) -> dict[str, tuple[int, int]]:
         if isinstance(src, ContextHeadOutput):
             mode = (src.context_windows, int(src.with_extra))
         elif isinstance(src, HeadOutput):
-            mode = (1, 0)
+            mode = (1, int(src.with_extra))
         elif isinstance(src, CalibratedOr):
             continue
         else:

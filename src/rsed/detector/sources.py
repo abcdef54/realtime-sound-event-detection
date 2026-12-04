@@ -119,16 +119,23 @@ def register_source(name: str):
 @register_source("head")
 @dataclass(frozen=True)
 class HeadOutput(ScoreSource):
-    """One output of a linear head on the window's main features."""
+    """One output of a linear head on the window's main features (followed by the extra outputs if `with_extra`)."""
     head: str
     output: str
+    with_extra: bool = False
 
     def heads(self):
         return (self.head,)
 
     def raw(self, ctx):
         j = list(ctx.heads[self.head].keys).index(self.output)
-        return ctx.head_logits(self.head)[:, j:j + 1]
+        return ctx.head_logits(self.head, self.with_extra)[:, j:j + 1]
+
+    def to_json(self) -> dict:
+        d = super().to_json()
+        if not self.with_extra:  # the main features only: the spec of a head output without the option
+            del d["with_extra"]
+        return d
 
 
 @register_source("context_head")

@@ -150,13 +150,15 @@ class FeatureCache:
                 raise ValueError(f"{part}: windows without extracted features")
         return self.layout.dequantise(main[pos]).main, self.layout.dequantise_extra(extra[pos])
 
-    def crying_part(self, part: str) -> tuple[list[dict], dict, np.ndarray]:
-        """(rows, window table, main features) of a crying / laughter / baby crying part."""
+    def crying_part(self, part: str, with_extra: bool = False) -> tuple[list[dict], dict, np.ndarray]:
+        """(rows, window table, features) of a crying / laughter / baby crying part: the main features, followed by
+        the extra outputs when `with_extra`."""
         rows = json.loads((rows_dir(part) / f"{part}_rows.json").read_text())
         with np.load(rows_dir(part) / f"{part}.npz") as z:
             _check_table(part, rows, z)
             w = {k: z[k] for k in ("row", "start_s", "onset", "offset")}
-        return rows, w, self.windows(part)[0]
+        x, e = self.windows(part)
+        return rows, w, np.hstack([x, e]) if with_extra else x
 
 
 def crying_labels(w: dict) -> tuple[np.ndarray, np.ndarray]:
