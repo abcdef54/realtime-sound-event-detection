@@ -22,8 +22,8 @@ held-out mixtures and CochlScene Val false alarms), the SINS test glass break re
 clips have not been heard: about a third of them may not be breaking), and the user's labelled real-life recordings
 (event recall within the delay limits; alert verdicts: the user's where one matches, else inferred from the
 exhaustive labels), run from the cached features of the recipe's own
-feature model. Results: research/benchmark_results/augmentation_ablation/<recipe>/results.json; every arm and budget
-is cached under results/ablation/ and reused.
+feature model. Results: research/benchmark_results/augmentation_ablation/<recipe>/results.json and one table of the
+headline numbers of every recipe run (results.csv); every arm and budget is cached under results/ablation/ and reused.
 """
 from __future__ import annotations
 
@@ -165,7 +165,66 @@ def run(base: Recipe, arms: list[str], budgets: tuple[int, ...] = BUDGETS_PER_DA
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps({"recipe": base.name, "budgets_per_day_per_hazard": list(budgets),
                                                   "arms": results}, indent=1, default=float) + "\n")
+    write_table(sorted(p.name for p in OUT.iterdir() if (p / "results.json").exists()))
     return results
 
 
-__all__ = ["ARMS", "BUDGETS_PER_DAY", "arm_recipe", "glass_by_source", "real_life", "run"]
+def _prf(rec: dict, verdicts: dict) -> tuple[float, float, float]:
+    """(recall within 5 s class-aware, alert precision, F1) of a real-life site; unsure verdicts do not count."""
+    r = rec["class_aware_at_5s"] / rec["events"] if rec["events"] else float("nan")
+    n = sum(verdicts.get(k, 0) for k in ("ok", "other_class", "bad"))
+    p = verdicts.get("ok", 0) / n if n else float("nan")
+    return r, p, (2 * p * r / (p + r) if p + r > 0 else float("nan"))
+
+
+def _glass_recall(by_source: dict, sources: tuple[str, ...], level: str) -> float:
+    hits = sum(by_source[s][level][0] * by_source[s][level][1] for s in sources if s in by_source)
+    n = sum(by_source[s][level][1] for s in sources if s in by_source)
+    return hits / n if n else float("nan")
+
+
+def table(recipes: list[str]) -> list[dict]:
+    """One row per recipe, arm and budget: the headline numbers of each results.json."""
+    rows = []
+    for name in recipes:
+        doc = json.loads((OUT / name / "results.json").read_text())
+        for arm, by_budget in doc["arms"].items():
+            for b, d in by_budget.items():
+                home, hosp = d["datasets"]["home_sins_test"], d["datasets"]["hospital_like"]
+                n = len(home["per_hazard_loud_mid_0db"])
+                row = {"model": name, "arm": arm, "fa_budget_per_day_per_hazard": int(b),
+                       "home_fa_per_hour": home[f"false_alarms_{n}_per_hour"],
+                       "hospital_val_fa_per_hour": hosp[f"cochlscene_val_false_alarms_{n}_per_hour"]}
+                for key, res in (("sins", home), ("held_out", hosp)):
+                    for lv in ("loud", "mid", "zero"):
+                        row[f"{key}_recall_{lv}_5s"] = res[f"pooled{n}"]["aware"][lv]["5s"]
+                    gl = res["per_hazard_loud_mid_0db"]["glass_break"]
+                    row[f"{key}_glass_recall_loud"], row[f"{key}_glass_recall_mid"] = gl[0], gl[1]
+                g = d["home_glass_break_by_source"]
+                for lv in ("loud", "mid"):
+                    row[f"sins_glass_recall_{lv}_esc50_aob"] = _glass_recall(g, ("esc50", "aob"), lv)
+                    row[f"sins_glass_recall_{lv}_fsd50k_eval"] = _glass_recall(g, ("fsd50k",), lv)
+                rl = d["real_life"]
+                for env in ("home", "hospital"):
+                    rec, ver = rl["event_recall"][env], rl["alert_verdicts"][env]
+                    r, p, f = _prf(rec["all"], ver["all"])
+                    row |= {f"real_{env}_recall_5s": r, f"real_{env}_precision": p, f"real_{env}_f1": f,
+                            f"real_{env}_bad_alerts": ver["all"].get("bad", 0)}
+                    r, p, f = _prf(rec["per_hazard"]["glass_break"], ver["per_hazard"].get("glass_break", {}))
+                    row |= {f"real_{env}_glass_recall_5s": r, f"real_{env}_glass_precision": p}
+                rows.append(row)
+    return rows
+
+
+def write_table(recipes: list[str]) -> Path:
+    import csv
+    rows = table(recipes)
+    path = OUT / "results.csv"
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, list(rows[0]))
+        w.writeheader()
+        w.writerows({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in rows)
+    return path
+
+
+__all__ = ["ARMS", "BUDGETS_PER_DAY", "arm_recipe", "glass_by_source", "real_life", "run", "table", "write_table"]
