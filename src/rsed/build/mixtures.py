@@ -10,14 +10,14 @@ from __future__ import annotations
 
 import csv
 import json
-from dataclasses import asdict, replace
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 
 from ..datasets import cochlscene
 from ..hazards.events import HazardEvent, select_events
-from ..hazards.mixtures import MixRow, _offset, _rng, build_mixtures, cochl_backgrounds, sins_backgrounds
+from ..hazards.mixtures import MixRow, _offset, _rng, build_mixtures, cochl_backgrounds, row_dict, sins_backgrounds
 from ..hazards import by_key
 from . import data
 
@@ -98,5 +98,5 @@ def write(parts=data.CRYING_PARTS, cochl_root: str = cochlscene.ROOT, out_dir: P
     out_dir.mkdir(parents=True, exist_ok=True)
     for part in parts:
         rows = part_rows(part, cochl_root)
-        (out_dir / f"{part}_rows.json").write_text(json.dumps([asdict(r) for r in rows]) + "\n")
+        (out_dir / f"{part}_rows.json").write_text(json.dumps([row_dict(r) for r in rows]) + "\n")
         print(f"{part}: {len(rows)} mixtures over {len({r.event_clip for r in rows})} clips", flush=True)

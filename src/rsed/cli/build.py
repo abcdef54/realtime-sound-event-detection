@@ -61,17 +61,25 @@ class BuildExport(Command):
 @command
 class BuildMixtures(Command):
     path = ("build", "mixtures")
-    help = "write the mixture lists of the crying, laughter and baby crying parts"
+    help = "write the mixture lists of the crying, laughter and baby crying parts and of the augmented parts"
 
     def add_arguments(self, p):
         from ..build import data
         from ..datasets import cochlscene
-        p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.CRYING_PARTS)
+        p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.ROW_PARTS)
         p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
+        p.add_argument("--rir-bank", help="the augmented parts: room impulse responses under data/rir/<bank>")
 
     def run(self, args):
-        from ..build import mixtures
-        mixtures.write(args.parts, args.cochl_root)
+        from ..build import augmented, data, mixtures
+        crying = [p for p in args.parts if p in data.CRYING_PARTS]
+        aug = [p for p in args.parts if p in data.AUG_PARTS]
+        if aug and not args.rir_bank:
+            raise SystemExit(f"{', '.join(aug)}: --rir-bank is required")
+        if crying:
+            mixtures.write(crying, args.cochl_root)
+        if aug:
+            augmented.write(args.rir_bank, aug, args.cochl_root)
 
 
 @command

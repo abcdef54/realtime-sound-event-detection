@@ -43,7 +43,7 @@ def _held_mixture(r: dict) -> bool:
 
 
 def _crying_files(cache: data.FeatureCache, part: str) -> list[Path]:
-    return [cache.file(part), data.CRYING / f"{part}.npz", data.CRYING / f"{part}_rows.json"]
+    return [cache.file(part), data.rows_dir(part) / f"{part}.npz", data.rows_dir(part) / f"{part}_rows.json"]
 
 
 class TrainingSet(ABC):

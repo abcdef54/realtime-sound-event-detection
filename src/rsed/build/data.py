@@ -29,6 +29,9 @@ SINS_PARTS = {"home_cal": "sins_8k_tune_stream_w2_h1_first24h", "home_bg": "sins
 TRAIN_MIX, TRAIN_STREAM = "cochl_full_tune_mix_w2_h1_r3", "cochl_full_tune_stream_w2_h1"
 VAL_STREAM = "cochl_full_val_stream_w2_h1"
 CRYING_PARTS = ("train", "laughter_train", "baby_train", "sins_test")
+AUGMENTED = Path("results/augmented")
+AUG_PARTS = ("aug_train", "glass_like_train")  # rsed.build.augmented
+ROW_PARTS = CRYING_PARTS + AUG_PARTS  # parts listed as rows JSON, whose windows tile each mixture (extracted whole)
 TRAINING_PARTS = (TRAIN_MIX, TRAIN_STREAM)  # dataset parts the heads train on (besides the crying parts)
 # Where the held-out events of each hazard are (part, hazards; None = every other hazard): the hold-out of the parts
 # the heads train on.
@@ -69,11 +72,16 @@ def manifest(part: str) -> SimpleNamespace:
                                start_s=z["start_s"], meta=json.loads(str(z["meta_json"])))
 
 
+def rows_dir(part: str) -> Path:
+    """The folder of a rows-JSON part: <part>_rows.json and, once extracted, its window table <part>.npz."""
+    return AUGMENTED if part in AUG_PARTS else CRYING
+
+
 def _windows_of(part: str) -> HazardWindows:
     """The window table of a part (no features: logits are a placeholder column)."""
-    if part in CRYING_PARTS:
-        rows = json.loads((CRYING / f"{part}_rows.json").read_text())
-        with np.load(CRYING / f"{part}.npz") as z:
+    if part in ROW_PARTS:
+        rows = json.loads((rows_dir(part) / f"{part}_rows.json").read_text())
+        with np.load(rows_dir(part) / f"{part}.npz") as z:
             return HazardWindows(np.zeros((len(z["row"]), 1), np.float32), z["row"], z["start_s"], z["onset"], z["offset"],
                                  [MixRow(**r) for r in rows], {"window_seconds": 2.0, "hop_seconds": 1.0})
     with np.load(window_table(part), allow_pickle=False) as z:
@@ -97,7 +105,7 @@ class FeatureCache:
         with np.load(self.file(part)) as z:
             main, extra, windows, sha = z[self.key], z["cry4"], z["windows"], str(z["manifest_sha256"])
         hw = _windows_of(part)
-        if part not in CRYING_PARTS:
+        if part not in ROW_PARTS:
             if hw.meta["manifest_sha256"] != sha:
                 raise ValueError(f"{part}: features extracted from another rendering of the part")
             n_all = np.bincount(hw.row, minlength=len(hw.rows))
@@ -125,8 +133,8 @@ class FeatureCache:
 
     def crying_part(self, part: str) -> tuple[list[dict], dict, np.ndarray]:
         """(rows, window table, main features) of a crying / laughter / baby crying part."""
-        rows = json.loads((CRYING / f"{part}_rows.json").read_text())
-        with np.load(CRYING / f"{part}.npz") as z:
+        rows = json.loads((rows_dir(part) / f"{part}_rows.json").read_text())
+        with np.load(rows_dir(part) / f"{part}.npz") as z:
             w = {k: z[k] for k in ("row", "start_s", "onset", "offset")}
         return rows, w, self.windows(part)[0]
 
