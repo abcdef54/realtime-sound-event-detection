@@ -69,12 +69,14 @@ def test_architecture_arms_change_only_the_heads_layers_decay_and_seed():
 def test_decay_arms_change_only_the_named_heads_decay():
     arms = ablation.STUDIES["head_weight_decay"].arms
     assert arms["linear"](STRIX_33) is STRIX_33
-    for name, named in (("main_wd0.1", {"main"}), ("baby_wd0.1", {"baby_cry"}), ("both_wd0.1", {"main", "baby_cry"})):
+    assert arms["both_wd0.01"](STRIX_33) is STRIX_33  # Strix 3.3 already trains both heads at 0.01
+    for name, named, decay in (("main_wd0.1", {"main"}, 0.1), ("baby_wd0.1", {"baby_cry"}, 0.1),
+                               ("both_wd0.1", {"main", "baby_cry"}, 0.1), ("both_wd3", {"main", "baby_cry"}, 3.0)):
         r = arms[name](STRIX_33)
         assert r.hazards == STRIX_33.hazards and r.name == f"strix_3.3_{name}"
         for h, b in zip(r.heads, STRIX_33.heads):
             if h.name in named:
-                assert h.weight_decays == (0.1,) and h.fit == "fixed"
+                assert h.weight_decays == (decay,) and h.fit == "fixed"
                 assert replace(h, weight_decays=b.weight_decays) == b
             else:
                 assert h == b

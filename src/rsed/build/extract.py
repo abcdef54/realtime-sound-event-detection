@@ -7,7 +7,8 @@ its windows and run through the model; the outputs go to <recipe.window_features
 the backbone's key, the extra outputs under "cry4", the window indices, one content key per window and the hash of the
 rendered part. Rendered dataset parts come from `rsed hazards extract` (cache/v6); for the rows-JSON parts (crying /
 laughter / baby crying mixtures, and the augmented parts of rsed.build.augmented) the window table (row, start_s, event
-onset / offset) is written here too, next to their rows (build.data.rows_dir). CochlScene Test is never extracted.
+onset / offset) is written here too, next to their rows (build.data.rows_dir). CochlScene Test (data.TEST_PARTS) is
+extracted only when named (`--parts`), for the ablation studies' test evaluation.
 
 Only what is missing is computed:
   - which windows: the union of what the recipe's training sets and sites declare they read (rsed.build.selection);

@@ -9,6 +9,8 @@ The int8 outputs of the feature model (TFLite Micro, as on the board) for those 
                                                 the extra one-value outputs under "cry4", read as one feature vector
                                                 (rsed.detector.features); `windows` = indices into the part (every
                                                 window; CochlScene Val only its hospital-like scenes)
+CochlScene Test (TEST_PARTS) is read only by the ablation studies' test evaluation (ablation.cochlscene_test): its
+hospital-like clips, the test hazard events mixed over them and the adult crying test events mixed over them.
 """
 from __future__ import annotations
 
@@ -33,7 +35,12 @@ VAL_STREAM = "cochl_full_val_stream_w2_h1"
 CRYING_PARTS = ("train", "laughter_train", "baby_train", "sins_test")
 AUGMENTED = Path("results/augmented")
 AUG_PARTS = ("aug_train", "glass_like_train")  # rsed.build.augmented
-ROW_PARTS = CRYING_PARTS + AUG_PARTS  # parts listed as rows JSON, whose windows tile each mixture (extracted whole)
+# CochlScene Test, hospital-like scenes (`rsed hazards extract --conditions cochl_full --splits test --cochl-group
+# hospital_approx --cache-suffix _hospital`, and the adult crying test mixtures over the same scenes)
+TEST_MIX, TEST_STREAM, TEST_CRYING = ("cochl_full_test_mix_w2_h1_hospital", "cochl_full_test_stream_w2_h1_hospital",
+                                      "cochl_test")
+TEST_PARTS = (TEST_MIX, TEST_STREAM, TEST_CRYING)
+ROW_PARTS = CRYING_PARTS + AUG_PARTS + (TEST_CRYING,)  # parts listed as rows JSON, whose windows tile each mixture
 EIGHT_K_ROW_PARTS = frozenset({"sins_test"})  # on the SINS home background: band-limited like the SINS mixtures
 TRAINING_PARTS = (TRAIN_MIX, TRAIN_STREAM)  # dataset parts the heads train on (besides the crying parts)
 # Where the held-out events of each hazard are (part, hazards; None = every other hazard): the hold-out of the parts
