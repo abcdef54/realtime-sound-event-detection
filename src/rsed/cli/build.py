@@ -198,7 +198,9 @@ class BuildAblation(Command):
         p.add_argument("--arms", nargs="+", default=list(ARMS), choices=list(ARMS))
         p.add_argument("--budgets", nargs="+", type=int, default=list(BUDGETS_PER_DAY),
                        help="false alarms per 24 h calibration day, per hazard")
+        p.add_argument("--max-rss-mb", type=float, default=9000,
+                       help="abort above this resident memory (the largest arm needs about 3500 MB)")
 
     def run(self, args):
         from ..build import ablation
-        ablation.run(_recipe(args), args.arms, tuple(args.budgets))
+        ablation.run(_recipe(args), args.arms, tuple(args.budgets), args.max_rss_mb)

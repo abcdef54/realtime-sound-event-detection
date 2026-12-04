@@ -20,7 +20,8 @@ budget of n per day allows n false alarms in 24 h). The default operating point 
 Per arm and budget: the dataset evaluation of freeze (home: SINS test mixtures and false alarms; hospital-like:
 held-out mixtures and CochlScene Val false alarms), the SINS test glass break recall per event source (FSD50K eval
 clips have not been heard: about a third of them may not be breaking), and the user's labelled real-life recordings
-(event recall within the delay limits and alerts on no label), run from the cached features of the recipe's own
+(event recall within the delay limits; alert verdicts: the user's where one matches, else inferred from the
+exhaustive labels), run from the cached features of the recipe's own
 feature model. Results: research/benchmark_results/augmentation_ablation/<recipe>/results.json; every arm and budget
 is cached under results/ablation/ and reused.
 """
@@ -82,9 +83,35 @@ def glass_by_source(system, p, relabel: bool) -> dict:
     return {s: {lv: [float(np.mean(v)), len(v)] for lv, v in d.items()} for s, d in out.items()}
 
 
+def alert_verdicts(store, model: str) -> dict:
+    """Per site: alert episodes counted by verdict (all hazards and per hazard): the user's verdict where one matches
+    the alert, else the one inferred from the exhaustive labels (rsed.reallife.verdicts: ok, other_class, bad)."""
+    from collections import Counter
+
+    from ..reallife.evaluate import ENVS, labelled_events, match_verdicts
+    from ..reallife.verdicts import inferred
+    out = {env: {"all": Counter(), "per_hazard": {}} for env in ENVS}
+    for slug in store.slugs():
+        lab, mf = store.labels_of(slug), store.model_file(slug, model)
+        if lab is None or not mf.exists():
+            continue
+        m = json.loads(mf.read_text())
+        events = labelled_events(lab, m)
+        for env in ENVS:
+            eps = m["episodes"][env]
+            for e, v in zip(eps, match_verdicts(env, eps, lab["verdicts"], m.get("label_map", {}))):
+                v = v or inferred(e, events)
+                out[env]["all"][v] += 1
+                for h in e["hazards"]:
+                    out[env]["per_hazard"].setdefault(h, Counter())[v] += 1
+    return {env: {"all": dict(d["all"]), "per_hazard": {h: dict(c) for h, c in sorted(d["per_hazard"].items())}}
+            for env, d in out.items()}
+
+
 def real_life(base: Recipe, bundle: Path, model: str) -> dict:
     """The labelled recordings through the bundle, from the base recipe's cached features (the arms share its
-    feature model); the per-recording documents are removed after the evaluation."""
+    feature model): event recall (rsed real-life eval) and alert verdicts; the per-recording documents are removed
+    after the evaluation."""
     from ..detector import Detector
     from ..reallife.evaluate import evaluate
     from ..reallife.run import features
@@ -102,20 +129,17 @@ def real_life(base: Recipe, bundle: Path, model: str) -> dict:
             written.append(store.model_file(slug, model))
             write_json(written[-1], doc, indent=None)
         res = evaluate(store, model)
+        verdicts = alert_verdicts(store, model)
     finally:  # the arms are not models of the review app
         for f in written:
             f.unlink(missing_ok=True)
-    alerts_off_label = {}
-    for env, e in res["env"].items():
-        v = e["alert_verdicts"]["all"]
-        alerts_off_label[env] = {"alerts": sum(v.values()), **v}
-    return {"event_recall": {env: e["event_recall"] for env, e in res["env"].items()}, "alerts": alerts_off_label,
-            "recordings": res["recordings"]}
+    return {"event_recall": {env: e["event_recall"] for env, e in res["env"].items()}, "alert_verdicts": verdicts,
+            "recordings": res["recordings"], "minutes": res["minutes"]}
 
 
-def run(base: Recipe, arms: list[str], budgets: tuple[int, ...] = BUDGETS_PER_DAY) -> dict:
+def run(base: Recipe, arms: list[str], budgets: tuple[int, ...] = BUDGETS_PER_DAY, max_rss_mb: float = 9000) -> dict:
     from ..memguard import start_memory_guard
-    start_memory_guard(9000)
+    start_memory_guard(max_rss_mb)
     results = {}
     for arm in arms:
         recipe = arm_recipe(base, arm)
