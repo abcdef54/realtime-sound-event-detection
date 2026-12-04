@@ -10,7 +10,6 @@ FSD50K selection: the hazard label must be rated present-and-predominant by ever
 and `FSD50K_EXCLUDE_ALWAYS`) are dropped. FSD50K has no usable label for alarms, so the alarm hazard (and part
 of the siren hazard) comes from the manual review in metadata/fsd50k_alarm_review.csv, with its segments; adult crying (and
 the baby cries hidden under Crying_and_sobbing) from metadata/fsd50k_crying_review.csv.
-TUT Rare Sound Events 2017 is not a source here: its events are only available already mixed.
 """
 from __future__ import annotations
 
@@ -183,13 +182,13 @@ def read_events(path: str | Path) -> list[HazardEvent]:
 def summary_table(events: list[HazardEvent], hazards: tuple[Hazard, ...] = HAZARDS) -> str:
     c = Counter((e.hazard, e.source, e.split) for e in events)
     cols = [("fsd50k", "tune"), ("fsd50k", "test"), ("esc50", "test"), ("aob", "test")]
-    lines = ["| hazard | tier | FSD50K tune | FSD50K test | ESC-50 test | AOB test | test total | TUT Rare |",
-             "|---|---|---|---|---|---|---|---|"]
+    lines = ["| hazard | tier | FSD50K tune | FSD50K test | ESC-50 test | AOB test | test total |",
+             "|---|---|---|---|---|---|---|"]
     for h in hazards:
         if not h.enabled:
             continue
         test = sum(c[(h.key, s, "test")] for s in TEST_PRIORITY)
         lines.append(f"| {h.key} | {h.tier} | " + " | ".join(str(c[(h.key, s, sp)]) for s, sp in cols)
-                     + f" | {test} | {h.tut_rare or ''} |")
+                     + f" | {test} |")
     return "\n".join(lines)
 
