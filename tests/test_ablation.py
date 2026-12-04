@@ -31,3 +31,9 @@ def test_glass_review_relabels_and_drops(monkeypatch):
     _apply_glass_review(hw, y, use, ["glass_break", "scream"])
     assert y[:, 0].tolist() == [1, 1, 0, 0, 0, 0, 1, 1]  # the negative clip (and the dropped one) carry no hazard
     assert use.tolist() == [True, False, True, True, False, False, True, False]
+
+
+def test_budgets_admit_that_many_false_alarms_in_a_calibration_day():
+    assert ablation.budget_per_hour(1) == STRIX_32.budget_per_hour
+    for hours in (23.97, 24.0):  # the home calibration day and a hospital-like draw
+        assert [int(hours * ablation.budget_per_hour(b)) for b in ablation.BUDGETS_PER_DAY] == list(ablation.BUDGETS_PER_DAY)

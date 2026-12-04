@@ -15,8 +15,9 @@ glass break clips heard as not breaking):
 The baby crying head keeps the main head's set as negatives without its augmented windows (its positives are not
 augmented: augmented negatives alone would teach "a room, a television or another microphone means no baby").
 
-Budgets: false alarms per 24 h calibration day for each hazard (a calibration day admits whole false alarms only, so a
-budget of n per day allows n false alarms in 24 h). The default operating point of the frozen detectors is 1.
+Budgets: false alarms per 24 h calibration day for each hazard (a calibration day admits whole false alarms only: a
+budget of n per day allows n false alarms in the calibration day, see budget_per_hour). The default operating point of
+the frozen detectors is 1.
 Per arm and budget: the dataset evaluation of freeze (home: SINS test mixtures and false alarms; hospital-like:
 held-out mixtures and CochlScene Val false alarms), the SINS test glass break recall per event source (FSD50K eval
 clips have not been heard: about a third of them may not be breaking), and the user's labelled real-life recordings
@@ -52,6 +53,13 @@ ARMS: dict[str, HazardMixtures] = {
     **{k: HazardMixtures(glass_review=True, augmented=(k,), glass_like=(k,)) for k in KINDS},
     "every": HazardMixtures(glass_review=True, augmented=KINDS, glass_like=KINDS),
 }
+
+
+def budget_per_hour(per_day: int) -> float:
+    """The recipe budget that admits `per_day` false alarms in a calibration day: half a false alarm more, since the
+    home calibration day is 23.97 h long (per_day / 24 would admit one fewer there). 1 per day gives the frozen
+    detectors' 0.0625 per hour."""
+    return (per_day + 0.5) / 24
 
 
 def arm_recipe(base: Recipe, arm: str) -> Recipe:
@@ -149,7 +157,7 @@ def run(base: Recipe, arms: list[str], budgets: tuple[int, ...] = BUDGETS_PER_DA
             p = prepare(recipe)
             print(f"{recipe.name}: heads and scores ready ({time.time() - t0:.0f} s)", flush=True)
             for b in todo:
-                r = replace(recipe, budget_per_hour=b / 24)
+                r = replace(recipe, budget_per_hour=budget_per_hour(b))
                 system, res = calibrate(r, p)
                 model = f"ablation_{recipe.name}_{b}"
                 bundle = write_bundle(replace(r, name=model), p, system, res, WORK / "bundles")
@@ -227,4 +235,4 @@ def write_table(recipes: list[str]) -> Path:
     return path
 
 
-__all__ = ["ARMS", "BUDGETS_PER_DAY", "arm_recipe", "glass_by_source", "real_life", "run", "table", "write_table"]
+__all__ = ["ARMS", "BUDGETS_PER_DAY", "arm_recipe", "budget_per_hour", "glass_by_source", "real_life", "run", "table", "write_table"]
