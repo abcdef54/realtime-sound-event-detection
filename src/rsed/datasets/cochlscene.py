@@ -80,9 +80,10 @@ def _split_zip():
 
 
 def list_clips(root: str | Path, splits=SPLITS, scenes=SCENES) -> list[CochlClip]:
-    """Clips of the given splits and scenes, read from the ZIP directory (no audio is touched)."""
+    """Clips of the given splits and scenes, read from the ZIP directory (no audio is touched). `root` is the recorded
+    folder; the volumes are read where volumes_root says (RSED_COCHLSCENE)."""
     SplitZip, VolumeReader = _split_zip()
-    with VolumeReader(volumes(root)) as joined, SplitZip(joined) as z:
+    with VolumeReader(volumes(volumes_root(root))) as joined, SplitZip(joined) as z:
         clips = [c for c in map(parse_member, z.namelist()) if c and c.split in splits and c.scene in scenes]
     return sorted(clips, key=lambda c: (SPLITS.index(c.split), c.scene, c.user, c.recording, c.segment))
 
