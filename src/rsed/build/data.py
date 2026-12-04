@@ -92,15 +92,18 @@ class FeatureCache:
         return self.directory / f"feat_{part.replace('/', '__')}.npz"
 
     def part(self, part: str) -> Part:
-        """All windows of a part that were extracted, with main and extra features."""
+        """The rows of a part whose windows were all extracted, with main and extra features (rows of which only some
+        windows were extracted, e.g. by the background sample, are left out: the decision rules need every window)."""
         with np.load(self.file(part)) as z:
             main, extra, windows, sha = z[self.key], z["cry4"], z["windows"], str(z["manifest_sha256"])
         hw = _windows_of(part)
         if part not in CRYING_PARTS:
             if hw.meta["manifest_sha256"] != sha:
                 raise ValueError(f"{part}: features extracted from another rendering of the part")
-            keep = np.zeros(len(hw.rows), bool)
-            keep[np.unique(hw.row[windows])] = True
+            n_all = np.bincount(hw.row, minlength=len(hw.rows))
+            keep = (np.bincount(hw.row[windows], minlength=len(hw.rows)) == n_all) & (n_all > 0)
+            pos = np.flatnonzero(keep[hw.row[windows]])
+            main, extra = main[pos], extra[pos]
             hw = hw.select_rows(keep)
         if len(hw.row) != len(main):
             raise ValueError(f"{part}: {len(hw.row)} windows but {len(main)} feature rows")
@@ -144,9 +147,3 @@ def reviewed_crying_clips() -> set[str]:
 def background_sample(n_windows: int) -> np.ndarray:
     """The fixed N_BACKGROUND windows of TRAIN_STREAM used for head training (sorted)."""
     return np.sort(np.random.default_rng(0).choice(n_windows, N_BACKGROUND, replace=False))
-
-
-def hospital_windows(m: SimpleNamespace) -> np.ndarray:
-    """Windows of a part's rows recorded in the hospital-like scenes."""
-    from .splits import HOSPITAL_SCENES
-    return np.flatnonzero(np.array([r.scene in HOSPITAL_SCENES for r in m.rows])[m.row])

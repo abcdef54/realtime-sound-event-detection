@@ -22,6 +22,7 @@ import numpy as np
 from ..detector.sources import with_context
 from ..hazards.mixtures import HazardWindows, MixRow
 from . import data
+from .selection import AllWindows, BackgroundSample, Scenes, WindowSelection
 from .splits import held, held_row, user_of
 from .training import window_labels
 
@@ -60,6 +61,11 @@ class TrainingSet(ABC):
         """Other heads whose training data this set reads."""
         return ()
 
+    def parts(self) -> dict[str, WindowSelection]:
+        """The rendered dataset parts this set reads and the windows it reads of each (crying-style parts are always
+        extracted whole and are not listed)."""
+        return {}
+
 
 @dataclass(frozen=True)
 class HazardMixtures(TrainingSet):
@@ -83,6 +89,9 @@ class HazardMixtures(TrainingSet):
     def inputs(self, cache):
         return ([cache.file(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)] + _crying_files(cache, "train")
                 + [data.window_table(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)])
+
+    def parts(self):
+        return {data.TRAIN_MIX: AllWindows(), data.TRAIN_STREAM: BackgroundSample()}
 
 
 @dataclass(frozen=True)
@@ -124,7 +133,7 @@ class AdultCrying(TrainingSet):
         keep = np.array([not (q.hazard and q.event_clip in review) for q in r])
         blocks.append((x, e, np.zeros(len(r), np.uint8), np.array([held_row(q) for q in r]), hw.row, keep))
         hw = data.manifest(data.TRAIN_STREAM)  # hospital-like background
-        win = data.hospital_windows(hw)
+        win = np.flatnonzero(self.parts()[data.TRAIN_STREAM].mask(hw))
         x, e = cache.windows(data.TRAIN_STREAM, win)
         blocks.append((x, e, np.zeros(len(win), np.uint8), np.array([held(user_of(hw.rows[i])) for i in hw.row[win]]),
                        hw.row[win], np.ones(len(win), bool)))
@@ -139,3 +148,7 @@ class AdultCrying(TrainingSet):
         return ([cache.file(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)] + _crying_files(cache, "train")
                 + _crying_files(cache, "laughter_train") + [data.window_table(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)]
                 + [data.CRYING_REVIEW])
+
+    def parts(self):
+        from .splits import HOSPITAL_SCENES
+        return {data.TRAIN_MIX: AllWindows(), data.TRAIN_STREAM: Scenes(HOSPITAL_SCENES)}

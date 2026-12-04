@@ -21,8 +21,9 @@ dependencies = [
 [project.optional-dependencies]
 # Tests (torchaudio Kaldi mel banks and librosa loader for the front-end parity tests).
 dev = ["pytest>=7", "torchaudio>=2.1", "librosa>=0.10"]
-# Feature-model export and TFLite Micro feature extraction (no Python 3.14 wheels yet: a Python 3.12 env, see README)
-export = ["tensorflow>=2.16", "tflite-micro", "pytest>=7"]
+# Feature-model export and feature extraction (LiteRT reference kernels, checked against TFLite Micro).
+# No Python 3.14 wheels yet: a Python 3.12 env, see README
+export = ["tensorflow>=2.16", "tflite-micro", "ai-edge-litert>=2.4", "pytest>=7"]
 # The ESP32-S3 over its USB serial port (rsed real-life board)
 board = ["pyserial>=3.5"]
 
