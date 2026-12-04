@@ -2,8 +2,11 @@
 
     rsed review real-life                   # real-world recordings, labels and alert verdicts (port 8765)
     rsed review false-alarms --model strix_3.2 --port 8767   # a detector's dataset false alarms, cut out for listening
+    rsed review training --hazard glass_break   # a hazard's FSD50K training clips: keep / hard negative / drop (8766)
 """
 from __future__ import annotations
+
+from pathlib import Path
 
 from .base import Command, command, group
 
@@ -42,3 +45,29 @@ class ReviewFalseAlarms(Command):
         from ..review.server import RecordingsAPI, serve
         store = RecordingStore.named(store_name(args.model))
         serve("real_life", store.root, RecordingsAPI(store), args.port)
+
+
+@command
+class ReviewTraining(Command):
+    path = ("review", "training")
+    help = "listen to a hazard's FSD50K training clips and sort them: the hazard, a hard negative, or drop"
+
+    def add_arguments(self, p):
+        from ..hazards import by_key
+        p.add_argument("--hazard", required=True, choices=sorted(by_key()))
+        p.add_argument("--data", type=Path, default=Path("results/training_audio_review"))
+        p.add_argument("--port", type=int, default=8766)
+        p.add_argument("--prepare", action="store_true", help="extract the clips again (MP3 + image + manifest)")
+
+    def run(self, args):
+        import json
+
+        from ..review.server import serve
+        from ..review.training_clips import ReviewCSVAPI, prepare, review_csv
+        manifest = args.data / args.hazard / "manifest.json"
+        if args.prepare or not manifest.exists():
+            doc = prepare(args.hazard, args.data)
+            print(f"wrote {manifest} ({len(doc['clips'])} clips)", flush=True)
+        doc = json.loads(manifest.read_text())
+        print(f"verdicts: {review_csv(args.hazard)}", flush=True)
+        serve("training", args.data / args.hazard, ReviewCSVAPI(args.hazard, doc), args.port)

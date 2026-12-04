@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dữ liệu huấn luyện</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <div class="kicker">Dữ liệu huấn luyện · FSD50K</div>
+      <h1 id="title"></h1>
+    </div>
+    <div class="filters">
+      <label>Trạng thái <select id="f-verdict"></select></label>
+      <span id="progress" class="muted small"></span>
+      <span id="save" class="muted small"></span>
+    </div>
+  </header>
+  <main>
+    <aside class="list" id="list"></aside>
+    <section class="panel" id="clip">
+      <div class="head">
+        <div>
+          <div class="kicker" id="c-kicker"></div>
+          <h2 id="c-title"></h2>
+          <div id="c-links" class="muted small"></div>
+        </div>
+        <div class="nav">
+          <button id="prev" title="Clip trước (P)">‹ Trước</button>
+          <span id="pos" class="muted small"></span>
+          <button id="next" class="primary" title="Clip tiếp (N)">Tiếp ›</button>
+        </div>
+      </div>
+      <div class="spec" id="spec">
+        <img id="c-img" alt="Phổ mel của clip">
+        <div class="used" id="c-used"><span>đoạn dùng để huấn luyện</span></div>
+        <div class="playhead" id="ph"></div>
+      </div>
+      <div class="axis" id="axis"></div>
+      <div class="player">
+        <button id="play-used" class="primary" title="Space">▶ Nghe đoạn dùng để huấn luyện</button>
+        <button id="play-full" title="F">▶ Nghe cả clip</button>
+        <span id="clock" class="clock">0:00.0</span>
+        <audio id="audio" preload="auto"></audio>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <input id="note" type="text" class="note" placeholder="Ghi chú (ví dụ: ly cụng nhau, có nhạc nền, hiệu ứng phim…)">
+      <dl class="meta" id="c-meta"></dl>
+      <p class="hint muted small" id="hint"></p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
