@@ -91,12 +91,15 @@ def glass_like_clips() -> list[tuple[str, tuple[str, ...]]]:
             if labels & set(GLASS_LIKE) and not labels & (HAZARD_LABELS | MUSIC) and f not in taken]
 
 
-def rir_pool(bank: str, root: Path | None = None) -> tuple[str, ...]:
-    root = root or A.RIR_ROOT
-    files = sorted((root / bank).rglob("*.wav"))
-    if not files:
-        raise FileNotFoundError(f"no room impulse responses under {root / bank}")
-    return tuple(str(p.relative_to(root).with_suffix("")) for p in files)
+def rir_pool(banks: tuple[str, ...], root: Path | None = None) -> tuple[str, ...]:
+    """Every impulse response of the banks, as "<bank>/<path without .wav>"."""
+    root, out = root or A.RIR_ROOT, []
+    for bank in banks:
+        files = sorted((root / bank).rglob("*.wav"))
+        if not files:
+            raise FileNotFoundError(f"no room impulse responses under {root / bank}")
+        out += [str(p.relative_to(root).with_suffix("")) for p in files]
+    return tuple(out)
 
 
 def _row(mix_id: str, bgs, rng, hazard: str, ev: dict | None, ebr: float | None, spec: str) -> MixRow:
@@ -145,22 +148,23 @@ def glass_like_rows(pools: A.Pools, bgs) -> list[MixRow]:
     return rows
 
 
-def pools(rir_bank: str, new: bool = False, file: Path | None = None) -> A.Pools:
+def pools(rir_banks: tuple[str, ...], new: bool = False, file: Path | None = None) -> A.Pools:
     """The frozen pools (POOLS_FILE), written from the current data the first time, when the bank changes or `new`."""
     file = file or POOLS_FILE
     if file.exists() and not new:
         doc = json.loads(file.read_text())
-        if doc["rir_bank"] == rir_bank:
+        if doc["rir_banks"] == list(rir_banks):
             return A.Pools(tuple(doc["rirs"]), tuple(doc["overlays"]))
-    p = A.Pools(rir_pool(rir_bank), overlay_pool())
-    file.write_text(json.dumps({"rir_bank": rir_bank, "rirs": list(p.rirs), "overlays": list(p.overlays)}, indent=0)
+    p = A.Pools(rir_pool(rir_banks), overlay_pool())
+    doc = {"rir_banks": list(rir_banks), "rirs": list(p.rirs), "overlays": list(p.overlays)}
+    file.write_text(json.dumps(doc, indent=0)
                     + "\n")
     return p
 
 
-def write(rir_bank: str, parts=AUG_PARTS, cochl_root: str = cochlscene.ROOT, out_dir: Path | None = None,
+def write(rir_banks: tuple[str, ...], parts=AUG_PARTS, cochl_root: str = cochlscene.ROOT, out_dir: Path | None = None,
           new_pools: bool = False) -> None:
-    pools_ = pools(rir_bank, new_pools)
+    pools_ = pools(tuple(rir_banks), new_pools)
     bgs = cochl_backgrounds(cochl_root, "tune", "all")
     out_dir = out_dir or data.AUGMENTED
     out_dir.mkdir(parents=True, exist_ok=True)

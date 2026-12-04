@@ -8,7 +8,7 @@ EXPECTED = {
     "models": [], "download-model": [], "infer": ["x.wav"],
     "data download": [], "data verify": [],
     "hazards list": [], "hazards select": [], "hazards extract": [],
-    "build recipes": [], "build export": ["--recipe", "strix_3.2"], "build mixtures": [], "build features": ["--recipe", "strix_3.2"],
+    "build recipes": [], "build export": ["--recipe", "strix_3.2"], "build mixtures": [], "build rooms": [], "build features": ["--recipe", "strix_3.2"],
     "build heads": ["--recipe", "strix_3.2"], "build freeze": ["--recipe", "strix_3.2"],
     "build false-alarms": ["--recipe", "strix_3.2"], "build c-header": ["strix_3.2"],
     "real-life prepare": ["x.wav"], "real-life run": ["all"], "real-life eval": [], "real-life verdicts": [],

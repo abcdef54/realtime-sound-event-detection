@@ -68,7 +68,8 @@ class BuildMixtures(Command):
         from ..datasets import cochlscene
         p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.ROW_PARTS)
         p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
-        p.add_argument("--rir-bank", help="the augmented parts: room impulse responses under data/rir/<bank>")
+        p.add_argument("--rir-banks", nargs="+",
+                       help="the augmented parts: room impulse responses under data/rir/<bank> (several: all of them)")
         p.add_argument("--new-pools", action="store_true",
                        help="the augmented parts: draw the impulse responses and overlay clips again from the data")
 
@@ -76,12 +77,27 @@ class BuildMixtures(Command):
         from ..build import augmented, data, mixtures
         crying = [p for p in args.parts if p in data.CRYING_PARTS]
         aug = [p for p in args.parts if p in data.AUG_PARTS]
-        if aug and not args.rir_bank:
-            raise SystemExit(f"{', '.join(aug)}: --rir-bank is required")
+        if aug and not args.rir_banks:
+            raise SystemExit(f"{', '.join(aug)}: --rir-banks is required")
         if crying:
             mixtures.write(crying, args.cochl_root)
         if aug:
-            augmented.write(args.rir_bank, aug, args.cochl_root, new_pools=args.new_pools)
+            augmented.write(args.rir_banks, aug, args.cochl_root, new_pools=args.new_pools)
+
+
+@command
+class BuildRooms(Command):
+    path = ("build", "rooms")
+    help = "simulate a bank of hospital and home room impulse responses (pyroomacoustics) for the augmented parts"
+
+    def add_arguments(self, p):
+        p.add_argument("--bank", default="sim_rooms", help="written to data/rir/<bank>")
+        p.add_argument("--per-type", type=int, default=80)
+
+    def run(self, args):
+        from ..hazards import augment, rooms
+        n = rooms.build(augment.RIR_ROOT / args.bank, args.per_type)
+        print(f"wrote {n} impulse responses to {augment.RIR_ROOT / args.bank}")
 
 
 @command
