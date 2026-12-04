@@ -32,6 +32,13 @@ layered head is not held to the decay chosen for the linear one:
   h256_64_16         three: 256, 64, 16
   <arm>_s1, _s2      the same with training seeds 1 and 2 (layered heads depend on their initialisation)
 
+Study "head_weight_decay": the linear heads, one weight decay each as in the recipe, larger on the named heads (the
+decay the hold-out average precision chose for Tyto's linear heads in "head_architecture"):
+  linear             the recipe itself (its heads are reused)
+  main_wd0.1         the main head with weight decay 0.1
+  baby_wd0.1         the baby crying head with weight decay 0.1
+  both_wd0.1         both
+
 Budgets: false alarms per 24 h calibration day for each hazard (a calibration day admits whole false alarms only: a
 budget of n per day allows n false alarms in the calibration day, see budget_per_hour). The default operating point of
 the frozen detectors is 1.
@@ -141,6 +148,19 @@ def _architecture_arms() -> dict:
     return arms
 
 
+DECAY_ARMS = {"linear": (), "main_wd0.1": ("main",), "baby_wd0.1": ("baby_cry",), "both_wd0.1": ("main", "baby_cry")}
+
+
+def head_decay(base: Recipe, arm: str, decay: float = 0.1) -> Recipe:
+    """The recipe with the arm's heads (DECAY_ARMS) trained at one larger weight decay, fit mode unchanged."""
+    named = DECAY_ARMS[arm]
+    if not named:
+        return base
+    heads = tuple(replace(h, weight_decays=(decay,)) if h.name in named else h for h in base.heads)
+    return replace(base, name=f"{base.name}_{arm}", title=f"{base.title} {arm}", heads=heads,
+                   description=f"{base.name} with weight decay {decay:g} on {', '.join(named)}")
+
+
 @dataclass(frozen=True)
 class Study:
     """Arms (name -> the arm's recipe from the base recipe) and where their results go."""
@@ -161,6 +181,8 @@ STUDIES: dict[str, Study] = {s.name: s for s in (
           Path("research/benchmark_results/adult_cry_context"), Path("results/adult_cry_context")),
     Study("head_architecture", _architecture_arms(), Path("research/benchmark_results/head_architecture"),
           Path("results/head_architecture")),
+    Study("head_weight_decay", {a: partial(head_decay, arm=a) for a in DECAY_ARMS},
+          Path("research/benchmark_results/head_weight_decay"), Path("results/head_weight_decay")),
 )}
 
 
@@ -465,5 +487,6 @@ def write_table(study: Study, recipes: list[str]) -> Path:
     return path
 
 
-__all__ = ["ARMS", "BUDGETS_PER_DAY", "STUDIES", "Study", "arm_recipe", "budget_per_hour", "crying_confusion",
-           "crying_context", "false_alarms_per_hazard", "hazard_delays", "head_architecture", "glass_by_source", "real_life", "run", "table", "write_table"]
+__all__ = ["ARMS", "BUDGETS_PER_DAY", "DECAY_ARMS", "STUDIES", "Study", "arm_recipe", "budget_per_hour",
+           "crying_confusion", "crying_context", "false_alarms_per_hazard", "glass_by_source", "hazard_delays",
+           "head_architecture", "head_decay", "real_life", "run", "table", "write_table"]
