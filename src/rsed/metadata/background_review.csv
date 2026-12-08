@@ -1,5 +1,6 @@
 bg_key,start,end,result,hazards,suspects,group,note,reviewed
 cochl/Train/Cafe_user0010_15519438_001,0,10,none,,siren,hospital_calibration,"tiếng nhạc nền quá lớn, không sử dụng",2026-12-08
+cochl/Train/Cafe_user0021_14890666_000,0,10,none,,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Cafe_user0021_14890673_003,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
 cochl/Train/Cafe_user0141_15311198_000,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
 cochl/Train/Cafe_user0184_14980351_000,0,10,unsure,,explosion,hospital_calibration,tiếng va đập,2026-12-08
@@ -10,9 +11,11 @@ cochl/Train/Cafe_user0237_14987160_002,0,10,hazard,scream,scream alarm,hospital_
 cochl/Train/Cafe_user0324_15053296_000,0,10,none,,glass_break,hospital_calibration,tiếng vang của âm thanh dao nĩa trên dĩa thủy tinh,2026-12-08
 cochl/Train/Cafe_user0361_15053468_000,0,10,none,,scream,hospital_calibration,"Không sử dụng, âm thanh nền quá ồn",2026-12-08
 cochl/Train/Cafe_user0361_15053468_002,0,10,unsure,,scream,hospital_calibration,"âm thanh rất ồn, bỏ",2026-12-08
+cochl/Train/Cafe_user0361_15311614_002,0,10,none,,scream,hospital_calibration,,2026-12-08
 cochl/Train/Cafe_user0361_15311910_005,0,10,none,,siren,hospital_calibration,,2026-12-08
 cochl/Train/Cafe_user0376_15053930_003,0,10,none,,alarm,hospital_calibration,tiếng nhạc nền,2026-12-08
 cochl/Train/Cafe_user0392_15359591_000,0,10,none,,explosion,hospital_calibration,,2026-12-08
+cochl/Train/Cafe_user0392_15359593_005,0,10,none,,scream,hospital_calibration,tiếng nhạc,2026-12-08
 cochl/Train/Cafe_user0406_14986755_000,0,10,none,,siren dog_bark,hospital_calibration,"tiếng máy khoang, âm thanh nền quá ồn",2026-12-08
 cochl/Train/Cafe_user0406_14986755_001,0,10,none,,siren alarm,hospital_calibration,"tiếng máy khoang, âm thanh nền quá ồn",2026-12-08
 cochl/Train/Cafe_user0406_14986761_001,0,10,none,,dog_bark siren,hospital_calibration,tiếng máy khoang,2026-12-08
@@ -25,6 +28,7 @@ cochl/Train/Cafe_user0481_14986758_000,0,10,none,,siren,hospital_calibration,"ti
 cochl/Train/Cafe_user0481_14986758_001,0,10,none,,dog_bark,hospital_calibration,máy khoang,2026-12-08
 cochl/Train/Cafe_user0481_14986758_002,0,10,none,,dog_bark,hospital_calibration,"tiếng máy khoang, máy hút bụi",2026-12-08
 cochl/Train/Cafe_user0481_14986758_003,0,10,none,,dog_bark,hospital_calibration,máy khoang,2026-12-08
+cochl/Train/Cafe_user0506_15053394_004,0,10,none,,adult_cry,hospital_calibration,,2026-12-08
 cochl/Train/Cafe_user0515_14977643_004,0,10,none,,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Cafe_user0617_14891024_002,0,10,hazard,baby_cry,scream baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/Cafe_user0617_14891024_004,0,10,hazard,baby_cry,scream,hospital_calibration,,2026-12-08
@@ -39,11 +43,15 @@ cochl/Train/Cafe_user0687_14980728_001,0,10,none,,alarm,hospital_calibration,"ti
 cochl/Train/Cafe_user0717_14895655_003,0,10,none,,dog_bark,hospital_calibration,tiếng chân ghế trượt trên sàn nhà,2026-12-08
 cochl/Train/Cafe_user0793_15519268_003,0,10,none,,scream,hospital_calibration,máy pha cà phê,2026-12-08
 cochl/Train/CrowdedIndoor_user0021_14890583_000,0,10,none,,explosion,hospital_calibration,,2026-12-08
+cochl/Train/CrowdedIndoor_user0093_14875206_002,0,10,none,,baby_cry,hospital_calibration,,2026-12-08
+cochl/Train/CrowdedIndoor_user0103_14872252_005,0,10,none,,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0103_14872273_003,0,10,none,,adult_cry,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0103_14879194_005,0,10,none,,adult_cry,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0156_14862220_004,0,10,unsure,,explosion,hospital_calibration,tiếng va đập,2026-12-08
 cochl/Train/CrowdedIndoor_user0184_14894344_000,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
+cochl/Train/CrowdedIndoor_user0190_14867993_001,0,10,none,,scream,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0312_14985887_004,0,10,hazard,baby_cry scream,scream,hospital_calibration,,2026-12-08
+cochl/Train/CrowdedIndoor_user0312_14985892_006,0,10,hazard,baby_cry,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0320_14865206_001,0,10,none,,adult_cry,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0327_14890214_000,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0327_14890242_005,0,10,none,,adult_cry,hospital_calibration,,2026-12-08
@@ -52,14 +60,18 @@ cochl/Train/CrowdedIndoor_user0329_14869480_002,0,10,none,,glass_break,hospital_
 cochl/Train/CrowdedIndoor_user0329_14869480_005,0,10,none,,glass_break,hospital_calibration,viên nước đã trong ly thủy tinh,2026-12-08
 cochl/Train/CrowdedIndoor_user0329_14869498_004,0,10,none,,adult_cry,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0412_14981643_000,0,10,hazard,alarm,alarm,hospital_calibration,,2026-12-08
+cochl/Train/CrowdedIndoor_user0440_14868426_003,0,10,hazard,scream,scream,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0440_14869795_000,0,10,none,,scream,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0457_14870310_000,0,10,none,,scream,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0457_14870310_003,0,10,hazard,scream,scream,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0457_14870314_000,0,10,hazard,scream,scream,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0457_14870314_002,0,10,hazard,scream,scream,hospital_calibration,,2026-12-08
+cochl/Train/CrowdedIndoor_user0457_14870318_000,0,10,hazard,scream,scream,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0457_14870318_001,0,10,hazard,scream,scream,hospital_calibration,"Không sử dụng, âm thanh nền quá ồn",2026-12-08
+cochl/Train/CrowdedIndoor_user0457_14870318_002,0,10,none,,scream,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0457_14870318_003,0,10,hazard,scream,scream,hospital_calibration,"Không sử dụng, âm thanh nền quá ồn",2026-12-08
 cochl/Train/CrowdedIndoor_user0478_14881494_002,0,10,hazard,scream,scream dog_bark,hospital_calibration,,2026-12-08
+cochl/Train/CrowdedIndoor_user0488_14983297_000,0,10,hazard,baby_cry,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0488_14983297_001,0,10,hazard,baby_cry,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/CrowdedIndoor_user0561_14895337_001,0,10,none,,dog_bark,hospital_calibration,opera,2026-12-08
 cochl/Train/CrowdedIndoor_user0683_14883647_002,0,10,hazard,scream,scream,hospital_calibration,,2026-12-08
@@ -71,13 +83,16 @@ cochl/Train/CrowdedIndoor_user0717_14894578_005,0,10,hazard,explosion,explosion,
 cochl/Train/CrowdedIndoor_user0748_14879652_002,0,10,none,,dog_bark,hospital_calibration,tiếng em bé,2026-12-08
 cochl/Train/CrowdedIndoor_user0748_14879817_003,0,10,none,,dog_bark,hospital_calibration,tiếng em bé nói chuyện,2026-12-08
 cochl/Train/CrowdedIndoor_user0790_14982589_000,0,10,none,,explosion,hospital_calibration,,2026-12-08
+cochl/Train/CrowdedIndoor_user0815_14984079_003,0,10,hazard,baby_cry,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0041_15023960_002,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0048_14981385_000,0,10,none,,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0048_14981385_006,0,10,none,,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0048_14981385_009,0,10,unsure,,explosion,hospital_calibration,không sử dụng sample nay,2026-12-08
 cochl/Train/Elevator_user0048_14981396_004,0,10,none,,siren,hospital_calibration,tiếng chuông thông báo,2026-12-08
 cochl/Train/Elevator_user0048_14981399_005,0,10,none,,siren,hospital_calibration,tiếng chuông thông báo,2026-12-08
+cochl/Train/Elevator_user0052_15519218_000,0,10,hazard,explosion,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0073_15519000_003,0,10,none,,dog_bark,hospital_calibration,chuông thông báo,2026-12-08
+cochl/Train/Elevator_user0084_15311753_000,0,10,none,,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0084_15311840_003,0,10,none,,dog_bark,hospital_calibration,giọng nói,2026-12-08
 cochl/Train/Elevator_user0103_14870219_001,0,10,none,,glass_break,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0189_15053135_001,0,10,none,,siren,hospital_calibration,chuông thông báo,2026-12-08
@@ -96,6 +111,7 @@ cochl/Train/Elevator_user0361_15053407_004,0,10,none,,scream,hospital_calibratio
 cochl/Train/Elevator_user0361_15053407_005,0,10,none,,scream,hospital_calibration,"giọng thông báo, âm nền ồn",2026-12-08
 cochl/Train/Elevator_user0361_15267790_005,0,10,none,,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0361_15267957_002,0,10,none,,glass_break,hospital_calibration,tiếng dây xích,2026-12-08
+cochl/Train/Elevator_user0361_15267957_006,0,10,none,,alarm,hospital_calibration,chuông thông báo,2026-12-08
 cochl/Train/Elevator_user0366_15359361_004,0,10,none,,alarm,hospital_calibration,tiếng beep,2026-12-08
 cochl/Train/Elevator_user0371_15311716_005,0,10,none,,glass_break,hospital_calibration,tiếng rớt 1 vật thể xuống sàn nhà,2026-12-08
 cochl/Train/Elevator_user0457_14875763_002,0,10,hazard,alarm,alarm,hospital_calibration,,2026-12-08
@@ -106,6 +122,7 @@ cochl/Train/Elevator_user0619_14980250_002,0,10,none,,siren,hospital_calibration
 cochl/Train/Elevator_user0619_14980251_002,0,10,unsure,,explosion,hospital_calibration,tiếng va đập,2026-12-08
 cochl/Train/Elevator_user0619_14980251_003,0,10,none,,siren,hospital_calibration,tiếng chuông thông báo,2026-12-08
 cochl/Train/Elevator_user0660_15441232_002,0,10,none,,alarm,hospital_calibration,chuông thông báo,2026-12-08
+cochl/Train/Elevator_user0669_15119066_001,0,10,none,,scream,hospital_calibration,tiếng mở cửa sắt,2026-12-08
 cochl/Train/Elevator_user0669_15119082_001,0,10,none,,siren,hospital_calibration,tiếng mở cửa sắt,2026-12-08
 cochl/Train/Elevator_user0669_15311941_002,0,10,none,,scream alarm,hospital_calibration,la hét: tiếng mở cửa sắt. Chuông báo động: Chuông thông báo.,2026-12-08
 cochl/Train/Elevator_user0683_14981983_005,0,10,none,,dog_bark,hospital_calibration,"giọng nói, chuông thông báo (thang máy)",2026-12-08
@@ -118,26 +135,39 @@ cochl/Train/Elevator_user0738_14870144_002,0,10,none,,alarm,hospital_calibration
 cochl/Train/Elevator_user0748_14878485_000,0,10,none,,glass_break,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0752_14977857_000,0,10,none,,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Elevator_user0763_14988023_003,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
+cochl/Train/Elevator_user0790_15519357_005,0,10,none,,alarm,hospital_calibration,chuông thông báo,2026-12-08
 cochl/Train/Restaurant_user0093_14985831_005,0,10,none,,adult_cry,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0189_14987171_000,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0233_14981761_003,0,10,none,,siren alarm,hospital_calibration,tiếng thông báo điện thoại,2026-12-08
 cochl/Train/Restaurant_user0233_14981762_004,0,10,none,,alarm,hospital_calibration,thông báo điện thoại,2026-12-08
+cochl/Train/Restaurant_user0233_14981762_005,0,10,none,,baby_cry,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0249_14986777_005,0,10,unsure,,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0278_15508227_005,0,10,none,,scream,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0278_15508239_002,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0278_15508251_001,0,10,none,,scream,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0278_15508253_003,0,10,none,,alarm,hospital_calibration,beep,2026-12-08
 cochl/Train/Restaurant_user0282_14987115_000,0,10,none,,alarm,hospital_calibration,beep (microwave),2026-12-08
+cochl/Train/Restaurant_user0350_14979028_008,0,10,none,,scream,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0412_15053985_002,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0427_15298424_005,0,10,none,,glass_break,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0427_15298510_000,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa inox,2026-12-08
 cochl/Train/Restaurant_user0427_15298612_004,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa inox,2026-12-08
 cochl/Train/Restaurant_user0427_15298816_005,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa inox,2026-12-08
 cochl/Train/Restaurant_user0437_14895598_000,0,10,hazard,baby_cry,baby_cry scream,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0437_14895598_001,0,10,hazard,baby_cry,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0437_14895598_002,0,10,hazard,baby_cry,baby_cry adult_cry,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0437_14895598_003,0,10,hazard,baby_cry,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0437_14895598_004,0,10,hazard,baby_cry,adult_cry baby_cry,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0437_14895609_000,0,10,none,,baby_cry,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0437_14895612_004,0,10,none,,dog_bark,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0437_14895612_006,0,10,hazard,baby_cry,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0437_14895619_000,0,10,hazard,baby_cry,adult_cry,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0437_14895622_004,0,10,none,,baby_cry,hospital_calibration,tiếng trẻ em nói chuyện,2026-12-08
+cochl/Train/Restaurant_user0437_14895622_006,0,10,none,,baby_cry,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0437_14895624_003,0,10,none,,baby_cry,hospital_calibration,tiếng trẻ em nói chuyện,2026-12-08
 cochl/Train/Restaurant_user0437_14895626_000,0,10,hazard,baby_cry,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0457_14890789_000,0,10,none,,glass_break dog_bark,hospital_calibration,tiếng dao nĩa inox,2026-12-08
+cochl/Train/Restaurant_user0478_14878618_000,0,10,none,,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0486_14986155_002,0,10,none,,alarm,hospital_calibration,tiếng nhạc hát,2026-12-08
 cochl/Train/Restaurant_user0523_15113533_004,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa dĩa thủy tinh,2026-12-08
 cochl/Train/Restaurant_user0523_15113551_002,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa inox,2026-12-08
@@ -149,10 +179,12 @@ cochl/Train/Restaurant_user0619_15016599_005,0,10,none,,glass_break,hospital_cal
 cochl/Train/Restaurant_user0717_14978716_001,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa inox,2026-12-08
 cochl/Train/Restaurant_user0721_15311107_001,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa inox,2026-12-08
 cochl/Train/Restaurant_user0736_14978957_002,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa inox,2026-12-08
+cochl/Train/Restaurant_user0748_14879468_002,0,10,none,,scream,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0748_14879507_004,0,10,none,,adult_cry,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0751_14984344_005,0,10,hazard,baby_cry,baby_cry adult_cry,hospital_calibration,nghe ngày 08/12 trước khi có app,2026-12-08
 cochl/Train/Restaurant_user0767_15489184_001,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa inox chén bát,2026-12-08
 cochl/Train/Restaurant_user0790_14885112_000,0,10,none,,siren,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0790_14885112_003,0,10,none,,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0790_14983399_000,0,10,none,,explosion,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0790_14983399_004,0,10,none,,alarm,hospital_calibration,beep (microvave,2026-12-08
 cochl/Train/Restaurant_user0790_14983399_005,0,10,none,,alarm,hospital_calibration,beep (microvave,2026-12-08
@@ -160,14 +192,20 @@ cochl/Train/Restaurant_user0790_14983400_004,0,10,none,,alarm,hospital_calibrati
 cochl/Train/Restaurant_user0793_14879645_000,0,10,none,,glass_break,hospital_calibration,tiếng dao nĩa inox,2026-12-08
 cochl/Train/Restaurant_user0794_14892052_003,0,10,none,,glass_break,hospital_calibration,"tiếng chén bát thủy tinh, dao nĩa.",2026-12-08
 cochl/Train/Restaurant_user0815_14984066_000,0,10,hazard,baby_cry,baby_cry adult_cry,hospital_calibration,,2026-12-08
+cochl/Train/Restaurant_user0815_14984066_001,0,10,none,,baby_cry,hospital_calibration,,2026-12-08
 cochl/Train/Restaurant_user0815_14984072_003,0,10,hazard,baby_cry,baby_cry adult_cry,hospital_calibration,nghe ngày 08/12 trước khi có app,2026-12-08
 cochl/Train/Restaurant_user0815_14984072_004,0,10,hazard,baby_cry,baby_cry adult_cry,hospital_calibration,nghe ngày 08/12 trước khi có app,2026-12-08
 cochl/Val/Cafe_user0027_15441317_003,0,10,none,,scream,hospital_false_alarms,giọng hát,2026-12-08
 cochl/Val/Cafe_user0027_15441317_004,0,10,none,,siren,hospital_false_alarms,tiếng nhạc nền,2026-12-08
+cochl/Val/Cafe_user0159_14987442_004,0,10,hazard,baby_cry,baby_cry,hospital_false_alarms,,2026-12-08
+cochl/Val/Cafe_user0266_15293521_004,0,10,unsure,,baby_cry,hospital_false_alarms,"tiếng trẻ em nói chuyện, la hét",2026-12-08
+cochl/Val/Cafe_user0346_14978601_003,0,10,none,,explosion,hospital_false_alarms,tiếng va đập,2026-12-08
 cochl/Val/Cafe_user0511_14985704_003,0,10,none,,scream,hospital_false_alarms,giọng hát,2026-12-08
 cochl/Val/Cafe_user0596_15519041_000,0,10,unsure,,glass_break,hospital_false_alarms,,2026-12-08
 cochl/Val/Cafe_user0803_14986252_000,0,10,none,,explosion,hospital_false_alarms,,2026-12-08
+cochl/Val/CrowdedIndoor_user0001_14876863_005,0,10,none,,scream,hospital_false_alarms,tiếng nhạc hát,2026-12-08
 cochl/Val/CrowdedIndoor_user0346_14888107_000,0,10,none,,dog_bark,hospital_false_alarms,giọng nói,2026-12-08
+cochl/Val/CrowdedIndoor_user0346_14888131_002,0,10,none,,explosion,hospital_false_alarms,,2026-12-08
 cochl/Val/CrowdedIndoor_user0595_14889712_000,0,10,none,,dog_bark,hospital_false_alarms,,2026-12-08
 cochl/Val/CrowdedIndoor_user0595_14889726_005,0,10,none,,dog_bark,hospital_false_alarms,,2026-12-08
 cochl/Val/CrowdedIndoor_user0811_14981841_005,0,10,none,,dog_bark,hospital_false_alarms,giọng nói,2026-12-08
@@ -175,9 +213,18 @@ cochl/Val/Elevator_user0066_14986529_003,0,10,none,,dog_bark,hospital_false_alar
 cochl/Val/Elevator_user0066_14986529_004,0,10,none,,dog_bark,hospital_false_alarms,giọng nói thông báo,2026-12-08
 cochl/Val/Elevator_user0099_15113473_001,0,10,none,,alarm,hospital_false_alarms,chuông thông báo,2026-12-08
 cochl/Val/Elevator_user0099_15113476_004,0,10,unsure,,explosion,hospital_false_alarms,không sử dụng sample nay,2026-12-08
+cochl/Val/Elevator_user0266_14980473_002,0,10,none,,dog_bark,hospital_false_alarms,chuông thông báo,2026-12-08
+cochl/Val/Elevator_user0266_14983348_002,0,10,hazard,scream,dog_bark scream,hospital_false_alarms,,2026-12-08
+cochl/Val/Elevator_user0277_15306452_000,0,10,hazard,explosion,explosion,hospital_false_alarms,,2026-12-08
 cochl/Val/Elevator_user0580_14893838_002,0,10,none,,dog_bark,hospital_false_alarms,tiếng em bé,2026-12-08
+cochl/Val/Restaurant_user0009_14985256_002,0,10,none,,scream,hospital_false_alarms,,2026-12-08
+cochl/Val/Restaurant_user0009_14985256_005,0,10,none,,scream,hospital_false_alarms,tiếng nhạc hát,2026-12-08
 cochl/Val/Restaurant_user0009_14985256_006,0,10,none,,alarm,hospital_false_alarms,tiếng beep,2026-12-08
+cochl/Val/Restaurant_user0334_15519021_000,0,10,none,,scream,hospital_false_alarms,,2026-12-08
+cochl/Val/Restaurant_user0334_15519022_001,0,10,none,,baby_cry,hospital_false_alarms,,2026-12-08
+cochl/Val/Restaurant_user0334_15519024_002,0,10,none,,adult_cry,hospital_false_alarms,,2026-12-08
 cochl/Val/Restaurant_user0334_15519024_005,0,10,hazard,scream,scream,hospital_false_alarms,,2026-12-08
+cochl/Val/Restaurant_user0334_15519025_001,0,10,none,,adult_cry,hospital_false_alarms,tiếng cười,2026-12-08
 cochl/Val/Restaurant_user0651_15357497_005,0,10,none,,glass_break,hospital_false_alarms,"tiếng chén bát thủy tinh, dao nĩa.",2026-12-08
 cochl/Val/Restaurant_user0799_15039676_003,0,10,none,,glass_break,hospital_false_alarms,"tiếng chén bát thủy tinh, dao nĩa.",2026-12-08
 cochl/Val/Restaurant_user0817_15020368_005,0,10,none,,glass_break,hospital_false_alarms,"tiếng chén bát thủy tinh, dao nĩa.",2026-12-08
@@ -201,6 +248,7 @@ sins/20170130_094644,8,18,none,,scream,home_calibration,,2026-12-08
 sins/20170130_094744,12,22,none,,glass_break,home_calibration,chén bát va đập,2026-12-08
 sins/20170130_095244,5,15,none,,glass_break,home_calibration,,2026-12-08
 sins/20170130_100745,37,47,none,,alarm siren,home_calibration,tiếng mic lỗi,2026-12-08
+sins/20170130_105546,4,14,none,,glass_break,home_calibration,,2026-12-08
 sins/20170130_105646,50,59.925,none,,glass_break,home_calibration,,2026-12-08
 sins/20170130_140051,50,59.9438,none,,dog_bark,home_calibration,,2026-12-08
 sins/20170130_141551,3,13,none,,alarm siren,home_calibration,tiếng mic lỗi,2026-12-08
@@ -245,18 +293,21 @@ sins/20170130_164255,50,59.925,unsure,,explosion,home_calibration,,2026-12-08
 sins/20170130_165656,34,44,none,,glass_break,home_calibration,,2026-12-08
 sins/20170130_165656,47,57,unsure,,explosion,home_calibration,,2026-12-08
 sins/20170130_173157,37,47,none,,dog_bark,home_calibration,,2026-12-08
+sins/20170130_174657,34,44,none,,alarm,home_calibration,TV,2026-12-08
 sins/20170130_174657,48,58,none,,alarm,home_calibration,,2026-12-08
 sins/20170130_175057,0,10,none,,adult_cry,home_calibration,,2026-12-08
 sins/20170130_175157,26,36,hazard,scream,scream,home_calibration,,2026-12-08
 sins/20170130_175257,0,10,none,,scream,home_calibration,,2026-12-08
 sins/20170130_175658,34,44,none,,adult_cry,home_calibration,,2026-12-08
 sins/20170130_180558,8,18,none,,adult_cry,home_calibration,,2026-12-08
+sins/20170130_180558,35,45,hazard,scream,scream,home_calibration,la hét (TV),2026-12-08
 sins/20170130_180758,37,47,hazard,scream,scream,home_calibration,,2026-12-08
 sins/20170130_181358,26,36,hazard,scream,scream,home_calibration,tiếng ca sĩ opera,2026-12-08
 sins/20170130_181858,8,18,none,,baby_cry adult_cry,home_calibration,tiếng giọng nói TV,2026-12-08
 sins/20170130_182158,2,12,none,,glass_break,home_calibration,,2026-12-08
 sins/20170130_182158,50,59.925,none,,dog_bark,home_calibration,,2026-12-08
 sins/20170130_182658,15,25,none,,scream,home_calibration,,2026-12-08
+sins/20170130_183959,45,55,none,,adult_cry,home_calibration,nhạc (TV),2026-12-08
 sins/20170130_185159,33,43,none,,adult_cry,home_calibration,,2026-12-08
 sins/20170130_185259,10,20,none,,scream,home_calibration,,2026-12-08
 sins/20170130_185559,17,27,none,,adult_cry,home_calibration,,2026-12-08
@@ -338,6 +389,7 @@ sins/20170130_232701,44,54,none,,alarm,home_calibration,máy hút bụi,2026-12-
 sins/20170130_232701,50,59.925,none,,alarm,home_calibration,máy hút bụi,2026-12-08
 sins/20170130_232801,36,46,none,,alarm,home_calibration,máy hút bụi,2026-12-08
 sins/20170130_232801,43,53,none,,explosion,home_calibration,máy hút bụi,2026-12-08
+sins/20170130_232801,50,59.925,none,,scream,home_calibration,máy hút bụi,2026-12-08
 sins/20170130_232901,0,10,none,,siren,home_calibration,máy hút bụi,2026-12-08
 sins/20170130_235101,12,22,unsure,,explosion,home_calibration,,2026-12-08
 sins/20170131_003701,29,39,none,,adult_cry,home_calibration,,2026-12-08
@@ -349,6 +401,7 @@ sins/20170131_010900,43,53,none,,dog_bark,home_calibration,,2026-12-08
 sins/20170131_011800,21,31,none,,baby_cry,home_calibration,,2026-12-08
 sins/20170131_012700,6,16,none,,scream,home_calibration,mèo,2026-12-08
 sins/20170202_000041,8,18,hazard,scream,scream,home_false_alarms,,2026-12-08
+sins/20170202_202432,19,29,none,,scream,home_false_alarms,TV,2026-12-08
 sins/20170202_211232,47,57,hazard,scream,scream,home_false_alarms,,2026-12-08
 sins/20170202_212432,18,28,none,,baby_cry,home_false_alarms,,2026-12-08
 sins/20170202_215432,29,39,none,,scream,home_false_alarms,,2026-12-08
@@ -357,17 +410,24 @@ sins/20170202_223631,48,58,none,,glass_break,home_false_alarms,,2026-12-08
 sins/20170203_110026,0,10,none,,glass_break,home_false_alarms,tiếng chén bát va đập,2026-12-08
 sins/20170203_182423,0,10,none,,glass_break,home_false_alarms,tiếng chén bát va đập,2026-12-08
 sins/20170203_190023,0,10,hazard,scream,scream,home_false_alarms,,2026-12-08
+sins/20170203_194822,25,35,none,,scream,home_false_alarms,"TV (women voice, ""weeee"")",2026-12-08
 sins/20170204_020610,50,59.925,none,,scream,home_false_alarms,tiếng máy hút bụi,2026-12-08
+sins/20170204_080607,50,59.9062,hazard,scream,scream baby_cry,home_false_alarms,tiếng TV,2026-12-08
 sins/20170204_120006,5,15,none,,glass_break,home_false_alarms,tiếng chén bát va đập,2026-12-08
 sins/20170204_121806,37,47,none,,alarm,home_false_alarms,máy hút bụi,2026-12-08
 sins/20170204_141205,2,12,none,,scream,home_false_alarms,,2026-12-08
 sins/20170204_151204,21,31,none,,glass_break,home_false_alarms,tiếng chén bát va đập,2026-12-08
 sins/20170204_191203,17,27,none,,dog_bark,home_false_alarms,,2026-12-08
+sins/20170204_193603,30,40,none,,alarm,home_false_alarms,opera (TV),2026-12-08
 sins/20170204_194203,7,17,hazard,glass_break,glass_break,home_false_alarms,,2026-12-08
 sins/20170204_200002,43,53,none,,alarm,home_false_alarms,âm thanh từ movie (TV),2026-12-08
 sins/20170204_223601,35,45,none,,glass_break,home_false_alarms,tiếng chén bát va đập,2026-12-08
 sins/20170204_224201,5,15,none,,glass_break,home_false_alarms,tiếng chén bát va đập,2026-12-08
 sins/20170205_003600,50,59.9062,hazard,siren,siren,home_false_alarms,,2026-12-08
+sins/20170205_010000,38,48,hazard,adult_cry scream,baby_cry,home_false_alarms,tiếng TV,2026-12-08
 sins/20170205_020000,12,22,none,,adult_cry,home_false_alarms,,2026-12-08
+sins/20170205_020600,25,35,hazard,scream,baby_cry,home_false_alarms,TV,2026-12-08
+sins/20170205_022400,13,23,none,,baby_cry,home_false_alarms,TV,2026-12-08
 sins/20170205_022400,35,45,unsure,,baby_cry adult_cry,home_false_alarms,không sử dụng sampe này,2026-12-08
 sins/20170205_022400,41,51,unsure,,baby_cry,home_false_alarms,,2026-12-08
+sins/20170205_024800,34,44,unsure,,baby_cry,home_false_alarms,"TV, nhạc hát, có tiếng hét (TV)",2026-12-08
