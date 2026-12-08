@@ -1,0 +1,61 @@
+site,false_alarms_per_day_per_hazard_budget,measure,events,tyto_3.4_mn02,strix_3.4_mn04,mn05,mn05_minus_mn04,mn05_minus_mn04_ci95_event_clips
+home,1,precision,,75.8,74.4,71.3,-3.1,
+home,1,F1,,51.5,61.5,62.6,1.1,
+home,1,recall all,2275,39.0,52.4,55.8,3.4,1.5 to 5.4
+home,1,recall loud,886,66.3,80.8,80.8,0.0,-2.6 to 2.5
+home,1,recall mid,1017,27.4,42.5,49.7,7.2,4.3 to 10.1
+home,1,recall zero,372,5.6,11.8,13.2,1.4,-1.4 to 4.2
+home,1,recall glass_break,465,14.2,31.8,40.0,8.2,3.9 to 12.2
+home,1,recall scream,455,62.2,72.7,80.0,7.3,2.8 to 11.9
+home,1,recall baby_cry,160,45.6,63.1,62.5,-0.6,-7.6 to 6.2
+home,1,recall adult_cry,90,24.4,38.9,43.3,4.4,-7.4 to 17.5
+home,1,recall siren,235,28.5,72.3,76.6,4.3,0.0 to 8.6
+home,1,recall alarm,85,32.9,50.6,58.8,8.2,-3.8 to 20.0
+home,1,recall dog_bark,405,57.5,57.8,54.6,-3.2,-6.8 to 0.6
+home,1,recall explosion,380,30.3,34.2,34.2,0.0,-4.1 to 4.2
+home,1,false alarms per hour,,0.368,0.368,0.295,-0.073,
+hospital,1,precision,,53.2,65.3,70.7,5.4,
+hospital,1,F1,,41.7,56.5,56.1,-0.4,
+hospital,1,recall all,1700,34.3,49.8,46.5,-3.3,-6.5 to -0.1
+hospital,1,recall loud,637,54.9,68.4,67.3,-1.1,-6.0 to 3.8
+hospital,1,recall mid,744,28.7,46.2,41.3,-4.9,-8.9 to -1.1
+hospital,1,recall zero,319,6.5,20.8,16.9,-3.9,-8.2 to 0.3
+hospital,1,recall glass_break,231,27.7,51.5,60.7,9.2,3.3 to 15.2
+hospital,1,recall scream,209,46.6,68.5,67.3,-1.2,-6.7 to 4.2
+hospital,1,recall baby_cry,546,35.0,51.9,40.8,-11.1,-19.1 to -3.1
+hospital,1,recall adult_cry,214,46.7,47.3,30.5,-16.8,-23.8 to -10.5
+hospital,1,recall siren,10,100.0,90.0,100.0,10.0,0.0 to 50.0
+hospital,1,recall alarm,40,38.5,60.5,65.0,4.5,-8.6 to 18.8
+hospital,1,recall dog_bark,167,27.9,45.1,48.1,3.0,-2.7 to 8.4
+hospital,1,recall explosion,283,20.8,32.2,37.0,4.8,0.6 to 9.1
+hospital,1,false alarms per hour,,1.079,0.771,0.308,-0.463,
+home,2,precision,,73.6,70.7,68.9,-1.8,
+home,2,F1,,52.8,62.1,63.9,1.8,
+home,2,recall all,2275,41.1,55.4,59.5,4.1,2.3 to 6.0
+home,2,recall loud,886,69.4,83.5,82.1,-1.4,-4.0 to 1.1
+home,2,recall mid,1017,29.0,46.3,55.5,9.2,6.5 to 12.1
+home,2,recall zero,372,7.0,13.2,16.9,3.7,0.8 to 6.9
+home,2,recall glass_break,465,15.9,35.1,43.4,8.3,4.0 to 12.9
+home,2,recall scream,455,62.9,77.4,84.4,7.0,2.9 to 11.2
+home,2,recall baby_cry,160,47.5,67.5,73.8,6.3,0.0 to 12.8
+home,2,recall adult_cry,90,25.6,38.9,45.6,6.7,-6.3 to 20.0
+home,2,recall siren,235,31.5,75.3,79.6,4.3,0.0 to 9.2
+home,2,recall alarm,85,45.9,67.1,65.9,-1.2,-12.7 to 10.8
+home,2,recall dog_bark,405,59.3,57.5,59.5,2.0,-2.2 to 6.2
+home,2,recall explosion,380,32.6,35.5,32.9,-2.6,-6.7 to 1.3
+home,2,false alarms per hour,,0.81,0.589,0.515,-0.074,
+hospital,2,precision,,55.8,63.2,68.9,5.7,
+hospital,2,F1,,48.4,58.5,59.9,1.4,
+hospital,2,recall all,1700,42.7,54.4,53.0,-1.4,-4.0 to 1.3
+hospital,2,recall loud,637,61.9,73.5,74.7,1.2,-2.5 to 5.1
+hospital,2,recall mid,744,37.6,50.6,48.3,-2.3,-5.8 to 1.3
+hospital,2,recall zero,319,16.0,24.8,20.8,-4.0,-8.2 to 0.2
+hospital,2,recall glass_break,231,33.3,51.9,62.6,10.7,5.1 to 16.8
+hospital,2,recall scream,209,50.0,73.6,70.3,-3.3,-8.8 to 2.0
+hospital,2,recall baby_cry,546,51.5,57.1,49.1,-8.0,-14.4 to -1.6
+hospital,2,recall adult_cry,214,50.1,50.0,44.9,-5.1,-12.3 to 1.5
+hospital,2,recall siren,10,100.0,100.0,100.0,0.0,0.0 to 0.0
+hospital,2,recall alarm,40,45.5,67.5,70.0,2.5,-8.8 to 14.3
+hospital,2,recall dog_bark,167,29.8,58.9,60.0,1.1,-4.0 to 6.4
+hospital,2,recall explosion,283,27.4,33.9,38.0,4.1,0.2 to 7.9
+hospital,2,false alarms per hour,,1.233,2.004,0.771,-1.233,
