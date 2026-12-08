@@ -58,7 +58,7 @@ static constexpr size_t kArenaMargin = 2 * 1024;
 // Profiler: records the cycle count of every op of one Invoke() while enabled.
 class OpProfiler : public tflite::MicroProfilerInterface {
 public:
-    static constexpr int kMax = 600;
+    static constexpr int kMax = 1500;
     bool enabled = false;
     int n = 0;
     const char* tag[kMax];
@@ -84,7 +84,7 @@ public:
 
 static OpProfiler g_profiler;
 
-using Resolver = tflite::MicroMutableOpResolver<20>;
+using Resolver = tflite::MicroMutableOpResolver<24>;
 
 static Resolver& resolver()
 {
@@ -109,6 +109,8 @@ static Resolver& resolver()
         r.AddRelu();
         r.AddRelu6();
         r.AddReshape();
+        r.AddSoftmax();
+        r.AddStridedSlice();
         r.AddSub();
         ready = true;
     }
