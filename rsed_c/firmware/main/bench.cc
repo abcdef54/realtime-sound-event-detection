@@ -32,8 +32,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "sdkconfig.h"
-#ifdef RSED_STEM_BENCH
-#include "stem_check.h"
+#if defined(RSED_STEM_BENCH) || defined(RSED_POINTWISE_BENCH)
+#include "conv_check.h"
 #endif
 #include "tensorflow/lite/micro/micro_interpreter.h"
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
@@ -217,15 +217,16 @@ static void print_profile(const char* name)
     }
 }
 
-#ifdef RSED_STEM_BENCH
-// Run outside the timed section. Compare the full stem tensor and every final
-// output on the real fixture, constant extremes, and deterministic noise.
-static void check_stem(tflite::MicroInterpreter& it, const ModelEntry& m)
+#if defined(RSED_STEM_BENCH) || defined(RSED_POINTWISE_BENCH)
+// Compare the changed layer and every final output outside the timed section.
+static void check_conv(tflite::MicroInterpreter& it, const ModelEntry& m, conv_layer tested)
 {
+    const bool stem = tested == RSED_CONV_STEM;
+    const int layer_bytes = stem ? RSED_STEM_OUTPUT_BYTES : RSED_POINTWISE_OUTPUT_BYTES;
     size_t bytes = 0;
     for (size_t k = 0; k < it.outputs_size(); ++k) bytes += it.output(k)->bytes;
     auto* saved = static_cast<uint8_t*>(heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM));
-    auto* layer = static_cast<int8_t*>(heap_caps_malloc(RSED_STEM_OUTPUT_BYTES, MALLOC_CAP_SPIRAM));
+    auto* layer = static_cast<int8_t*>(heap_caps_aligned_alloc(16, layer_bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     int checked = 0;
     bool ok = saved && layer;
     bool applicable = true;
@@ -245,7 +246,7 @@ static void check_stem(tflite::MicroInterpreter& it, const ModelEntry& m)
                     input[j] = (int8_t)(state >> 24);
                 }
             }
-            rsed_stem_check_mode(pass ? STEM_COMPARE : STEM_ORIGINAL, layer);
+            rsed_conv_check_mode(tested, pass ? RSED_CONV_COMPARE : RSED_CONV_ORIGINAL, layer);
             ok = it.Invoke() == kTfLiteOk;
             size_t offset = 0;
             for (size_t k = 0; k < it.outputs_size() && ok; ++k) {
@@ -255,17 +256,17 @@ static void check_stem(tflite::MicroInterpreter& it, const ModelEntry& m)
                 offset += out->bytes;
             }
             if (pass && ok) {
-                int n = rsed_stem_comparisons();
+                int n = rsed_conv_comparisons();
                 applicable = n != 0;
                 ok = n > 0;
                 if (ok) ++checked;
             }
         }
     }
-    rsed_stem_check_mode(STEM_FAST, nullptr);
+    rsed_conv_check_mode(tested, RSED_CONV_FAST, nullptr);
     heap_caps_free(saved);
     heap_caps_free(layer);
-    printf("STEM_CHECK %s %d/%d %s\n", m.name, checked, probes,
+    printf("%s %s %d/%d %s\n", stem ? "STEM_CHECK" : "POINTWISE_CHECK", m.name, checked, probes,
            ok ? "byte_exact" : (applicable ? "failed" : "no_matching_layer"));
 }
 #endif
@@ -324,9 +325,12 @@ static size_t run_config(const ModelEntry& m, uint8_t* arena, size_t size, const
         g_profiler.enabled = false;
         print_profile(m.name);
 #ifdef RSED_STEM_BENCH
-        if (!is_float) check_stem(it, m);
+        if (!is_float) check_conv(it, m, RSED_CONV_STEM);
 #endif
     }
+#ifdef RSED_POINTWISE_BENCH
+    if (cores == 2 && !is_float) check_conv(it, m, RSED_CONV_POINTWISE);
+#endif
     return used;
 }
 

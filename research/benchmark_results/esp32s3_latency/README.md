@@ -91,3 +91,37 @@ For each model, the real fixture produced the expected TFLite Micro output on on
 The largest remaining layer is depthwise convolution 8 on MN04 (25.39 ms) and convolution 6 on MN05 (30.78 ms). Convolution 6 is also expensive on MN04, making it a candidate for a follow-up across both models.
 
 Model SHA-256: Strix `35ab73f9b1f4a2a9ea7e2605fa30ff27017340d847ee248e94b51024ef8c6550`, MN05 `d215415c99294d5519a68d5eed3b9758de3b9b702bce881b9d993a5f39867271`. MN05 uses the archived speed-test export. To reproduce, stage those models and run the firmware benchmark with `-D RSED_S3_STEM=OFF` and `-D RSED_S3_STEM=ON`. [Stock serial log](input_conv_stock.log) · [Packed serial log](input_conv_packed.log)
+
+## Pointwise convolution and internal RAM on ESP32-S3 · 2026-12-08
+
+These experiments used the same ESP32-S3, 240 MHz clock, 64 KiB data cache, model files, golden input and PSRAM tensor arena as the input-convolution benchmark above. The optimized input convolution was enabled in every run. Each A/B mode timed 20 warm invocations. Mode 0 was repeated after the other modes in the same firmware and interpreter to check timing drift.
+
+### One-core memory experiments
+
+The ESP-NN workspace API accepted either 512 bytes in internal RAM, enough for layer 6, or 20 KiB, which also moved workspace for larger pointwise layers. Another experiment used the 512-byte workspace and wrote layer 6 into an internal output tile of 64 positions before copying it to PSRAM. The existing kernel writes individual bytes, so this tested whether fewer scattered PSRAM stores would outweigh additional copies and kernel calls.
+
+| Model | Mode | Layer 6 (ms) | Model median (ms) | p95 (ms) |
+|---|---|---:|---:|---:|
+| MN04 | PSRAM workspace | 22.970 | 288.149 | 288.161 |
+| MN04 | 512 B internal workspace | 22.958 | 288.127 | 288.133 |
+| MN04 | 20 KiB internal workspace | 22.958 | 287.612 | 287.619 |
+| MN04 | 512 B + internal output tile | 24.285 | 289.033 | 289.043 |
+| MN05 | PSRAM workspace | 30.771 | 372.481 | 372.492 |
+| MN05 | 512 B internal workspace | 30.756 | 372.436 | 372.442 |
+| MN05 | 20 KiB internal workspace | 30.762 | 371.240 | 371.249 |
+| MN05 | 512 B + internal output tile | 32.080 | 373.672 | 373.680 |
+
+The first three rows for each model use the workspace experiment. The tile rows come from a separate build with their own paired baseline of 287.712 ms for MN04 and 372.394 ms for MN05. Tiling added about 1.3 ms to each model and used a 2,048-byte stack tile. Moving 20 KiB of workspace saved 0.54–1.24 ms per model and saved at most 0.012 ms at layer 6. All eight output probes per mode matched. The firmware optimization uses spatial splitting with the existing ESP-NN worker.
+
+### Two-core spatial split
+
+Layer 6 expands eight input channels into 24 channels on MN04 or 32 on MN05 across 6,400 spatial positions. Stock ESP-NN's two-core pointwise path targets much larger filters, so this layer ran on the caller. The new path gives each core 3,200 contiguous positions and 192 bytes of aligned workspace on its task stack. Both cores call the same SIMD kernel. The tensor arena sizes in the final benchmark are 540 KiB for MN04 and 509 KiB for MN05.
+
+| Model | Layer 6, stock scheduling → split | Whole model median | Whole model p95 | Median reduction |
+|---|---:|---:|---:|---:|
+| MN04 | 22.965 → 13.322 ms | 271.885 → 262.349 ms | 272.020 → 262.579 ms | 3.5% |
+| MN05 | 30.769 → 18.087 ms | 345.252 → 332.461 ms | 345.400 → 332.771 ms | 3.7% |
+
+The paired benchmark matched each split layer tensor and all final outputs on the real fixture, three constant INT8 tensors and four seeded noise tensors. The final firmware passed `POINTWISE_CHECK` for the same probes and measured 263.1 ms for MN04 and 333.6 ms for MN05 with two cores. The Strix 3.4 detector reported two active cores. All 215 output bytes matched PC TFLite Micro for each of 32 quantized SINS inputs. Eleven windows from a USB audio stream also matched the individual model path on the board. Model inference including input quantization took a median of 275.8 ms across ten warm windows of that stream.
+
+The detector can opt into the ESP-NN worker with `-D RSED_DETECT_DUAL_CORE=ON`. This uses the second core during inference. For a two-core comparison, build `bench` with `-D RSED_S3_POINTWISE_SPLIT=OFF` and then `ON`, holding the staged models and other build settings fixed. [Experiment timings](pointwise_experiments.log) · [Final firmware benchmark](pointwise_split.log)
