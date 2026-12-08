@@ -5,7 +5,7 @@ share the front end, the input quantisation and the output split; only `_invoke`
   TFLMFeatureModel        `tflite-micro` Python package: bit-exact with the board (the reference for every check)
   TFLiteRefFeatureModel   LiteRT (`ai-edge-litert`), OpResolverType.BUILTIN_REF, one thread: byte-identical to TFLM
                           on every window compared; feature extraction uses it and re-checks a share of its windows
-                          under TFLM. Not XNNPACK or the optimised kernels: faster, but not bit-exact.
+                          under TFLM. RSED_INT8_DELEGATE enables the optional host convolution kernels.
 
 Both run in the export environment (Python 3.12, `tflite-micro` and `ai-edge-litert`: see the README). One window of
 audio -> the PC log-mel front end -> int8 input (FeatureLayout.quantise_input) -> the model's int8 outputs, split into
@@ -13,6 +13,7 @@ the detector's main features (blocks + direct logits) and extra outputs.
 """
 from __future__ import annotations
 
+import os
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -80,9 +81,18 @@ class TFLMFeatureModel(Int8FeatureModel):
 
 class TFLiteRefFeatureModel(Int8FeatureModel):
     def __init__(self, tflite: str | Path, layout: FeatureLayout):
-        from ai_edge_litert.interpreter import Interpreter, OpResolverType  # 30 MB per worker; TensorFlow takes 600
+        import ai_edge_litert
+        from ai_edge_litert.interpreter import Interpreter, OpResolverType, load_delegate
         super().__init__(layout)
+        delegates = []
+        library = os.environ.get("RSED_INT8_DELEGATE")
+        if library:
+            # The external delegate uses the classic LiteRT C structs, whose ABI is version-specific.
+            if ai_edge_litert.__version__ != "2.4.0":
+                raise RuntimeError("RSED_INT8_DELEGATE requires ai-edge-litert==2.4.0")
+            delegates.append(load_delegate(str(Path(library).resolve(strict=True))))
         self.interp = Interpreter(model_path=str(tflite), num_threads=1,
+                                  experimental_delegates=delegates,
                                   experimental_op_resolver_type=OpResolverType.BUILTIN_REF)
         self.interp.allocate_tensors()
         self._in = self.interp.get_input_details()[0]["index"]

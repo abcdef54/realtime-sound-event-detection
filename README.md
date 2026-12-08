@@ -56,6 +56,8 @@ TFLite Micro gives 1.7x faster; 1 % of every extraction is re-run under TFLite M
 (`RSED_CHECKPOINT_DIR`), each checked against a pinned SHA-256. Data (`data/`), caches (`cache/`), outputs
 (`results/`) and exports (`exports/`) are git-ignored. Run every command from the repository root.
 
+Linux x86-64 hosts with AVX2 and AVX-VNNI can accelerate INT8 feature extraction with the optional C++ delegate. [Build instructions and measured performance](rsed_c/host/int8/README.md)
+
 ## Running a detector
 
 ```python
