@@ -83,7 +83,7 @@ def test_sources_are_registered_and_round_trip():
         ScoreSource.from_json({"type": "head", "head": "main", "output": "x", "bogus": 1})
 
 
-@pytest.mark.parametrize("name", ["strix_3.3", "tyto_3.3"])
+@pytest.mark.parametrize("name", ["strix_3.4", "tyto_3.4"])
 def test_bundled_spec_round_trips_and_loads(name):
     spec = DetectorSpec.load(bundle_path(name))
     assert DetectorSpec.from_json(json.loads(json.dumps(spec.to_json()))) == spec
@@ -92,7 +92,7 @@ def test_bundled_spec_round_trips_and_loads(name):
 
 
 def test_spec_rejects_a_changed_file_and_an_incomplete_site(tmp_path):
-    shutil.copytree(bundle_path("tyto_3.3"), tmp_path / "b")
+    shutil.copytree(bundle_path("tyto_3.4"), tmp_path / "b")
     spec = DetectorSpec.load(tmp_path / "b")
     with open(tmp_path / "b" / spec.heads["main"], "ab") as f:
         f.write(b"x")
@@ -109,7 +109,7 @@ def test_spec_rejects_a_changed_file_and_an_incomplete_site(tmp_path):
 
 def test_detector_refuses_old_specs_and_heads_of_another_width():
     from dataclasses import replace
-    det = Detector.load(bundle_path("tyto_3.3"))
+    det = Detector.load(bundle_path("tyto_3.4"))
     with pytest.raises(ValueError, match="schema"):  # schema 1: heads read part of the feature vector
         DetectorSpec.from_json({**det.spec.to_json(), "schema_version": 1})
     h = det.heads["main"]

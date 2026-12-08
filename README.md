@@ -14,8 +14,8 @@ bark and adult crying / distress, for hospital-like places. A frozen detector is
 
 | Detector | Backbone | Bundle |
 |---|---|---|
-| **Strix 3.3** | MN04 | `src/rsed/metadata/detectors/strix_3.3/` |
-| **Tyto 3.3** | MN02 | `src/rsed/metadata/detectors/tyto_3.3/` |
+| **Strix 3.4** | MN04 | `src/rsed/metadata/detectors/strix_3.4/` |
+| **Tyto 3.4** | MN02 | `src/rsed/metadata/detectors/tyto_3.4/` |
 
 Model families are named after owl genera by backbone size: Micrathene (MN01), Tyto (MN02), Strix (MN04).
 Both run on the PC (`rsed.detector`) and on the ESP32-S3 (`rsed_c/`: the same decisions from the same features).
@@ -37,7 +37,7 @@ src/rsed/
   hazards/     the hazard event classes of the data, their example clips, mixtures and window tables
 rsed_c/        the on-device C port (mel front end, detector, ESP-IDF firmware, host tools)
 research/      benchmark results, reports, labels and listening reviews (not code)
-tests/         unit tests and the golden snapshot of Strix 3.3 / Tyto 3.3
+tests/         unit tests and the golden snapshot of Strix 3.4 / Tyto 3.4
 ```
 
 ## Setup
@@ -60,7 +60,7 @@ TFLite Micro gives 1.7x faster; 1 % of every extraction is re-run under TFLite M
 
 ```python
 from rsed.detector import Detector, bundle_path
-det = Detector.load(bundle_path("strix_3.3"))
+det = Detector.load(bundle_path("strix_3.4"))
 f = det.features(int8_main, int8_extra)        # int8 outputs of the feature model, one stream in time order
 d = det.run(f, "hospital")                     # scores, primary, fired (after relabelling), alert onsets
 ```
@@ -69,33 +69,35 @@ Real-world recordings (YouTube clips, `data/real_life/`):
 
 ```bash
 rsed real-life prepare data/real_life/clip.wav            # pcm.npy, display parts (MP3 + log-mel image)
-rsed real-life run all --model strix_3.3                  # TFLite Micro features (.venv-export, see Setup) + detector
+rsed real-life run all --model strix_3.4                  # TFLite Micro features (.venv-export, see Setup) + detector
 rsed review real-life                                     # http://127.0.0.1:8765: listen, label, judge alerts
-rsed real-life eval --model strix_3.3                     # -> research/benchmark_results/real_life_review/
+rsed real-life eval --model strix_3.4                     # -> research/benchmark_results/real_life_review/
 rsed real-life verdicts                                   # alert verdicts inferred from the labels
 ```
 
 ## Building a detector
 
-A recipe (`rsed.build.recipe`) holds everything that decides a detector; Strix 3.3 and Tyto 3.3 are the same recipe on
+A recipe (`rsed.build.recipe`) holds everything that decides a detector; Strix 3.4 and Tyto 3.4 are the same recipe on
 two backbones. Each step caches its output and is reused only when its inputs are unchanged.
 
 ```bash
 rsed data download all                         # SINS Node 1, FSD50K, ESC-50 (CochlScene: split ZIPs on disk)
 rsed hazards select                            # example clips per hazard -> results/hazards/events.csv
 rsed hazards extract ...                       # rendered dataset parts (window tables) -> cache/v6
-rsed build export --recipe strix_3.3           # int8 feature model -> exports/features/ (.venv-export)
+rsed build export --recipe strix_3.4           # int8 feature model -> exports/features/ (.venv-export)
 rsed build mixtures                            # crying, laughter and baby crying mixture lists
-rsed build features --recipe strix_3.3         # TFLite Micro over every window (.venv-export)
-rsed build heads --recipe strix_3.3            # main, baby cry and adult crying heads (final + held-out)
-rsed build freeze --recipe strix_3.3           # calibration, relabelling, evaluation -> bundle + results
-rsed build false-alarms --recipe strix_3.3     # cut the background false alarms; rsed review false-alarms
+rsed build features --recipe strix_3.4         # TFLite Micro over every window (.venv-export)
+rsed build heads --recipe strix_3.4            # main, baby cry and adult crying heads (final + held-out)
+rsed build freeze --recipe strix_3.4           # calibration, relabelling, evaluation -> bundle + results
+rsed build false-alarms --recipe strix_3.4     # cut the background false alarms; rsed review false-alarms
 ```
 
 Protocol (`rsed.build.evaluate`): quiet place = SINS Node1, thresholds from its first 24 h, recall on the SINS test
 mixtures, false alarms on the SINS test background; crowded hospital-like place = CochlScene, thresholds from 24 h of
-calibration users (5 draws), recall on held-out mixtures, false alarms on Val hospital-like scenes. **CochlScene Test
-is never used**: it is the final test set. Results: `research/benchmark_results/labelled_hazards/<bundle>/`.
+calibration users (5 draws), recall on held-out mixtures, false alarms on Val hospital-like scenes. **CochlScene Test**
+is the final test set and the build never reads it; the weight decay study behind 3.4 measured its arms on it once
+(`research/benchmark_results/head_weight_decay/`), so it is no longer unseen.
+Results: `research/benchmark_results/labelled_hazards/<bundle>/`.
 
 ## Tests
 
@@ -103,7 +105,7 @@ is never used**: it is the final test set. Results: `research/benchmark_results/
 pytest
 ```
 
-`tests/test_golden.py` and `tests/test_build.py` pin the outputs of Strix 3.3 and Tyto 3.3: real-life decisions bit
+`tests/test_golden.py` and `tests/test_build.py` pin the outputs of Strix 3.4 and Tyto 3.4: real-life decisions bit
 for bit (a fixture runs anywhere, the whole corpus needs `results/real_life`), and the freeze (thresholds, relabelling
 thresholds, dataset results). The freeze check loads several GB (memory guard 8 GB, about 15 s per detector) and
 runs only on request: `RSED_GOLDEN_FREEZE=1 pytest tests/test_build.py`. A refactor must keep all of them green; a

@@ -50,10 +50,11 @@ class HeadRecipe:
         return f"head_{self.name}.npz"
 
 
-def generation_3_heads(weight_decay: float, crying_context_windows: int = 2) -> tuple[HeadRecipe, ...]:
-    """The three heads of the generation 3.3 detectors, all on the feature vector: 7 hazard outputs (explosion and
+def generation_3_heads(weight_decay: float = 0.1, crying_context_windows: int = 2) -> tuple[HeadRecipe, ...]:
+    """The three heads of the generation 3.4 detectors, all on the feature vector: 7 hazard outputs (explosion and
     fireworks still apart: the detector merges them by a calibrated OR of their AudioSet logits), baby crying, adult
-    crying with context."""
+    crying with context. `weight_decay`: the main and baby crying heads (0.1: research/benchmark_results/
+    head_weight_decay); the adult crying head chooses its own by hold-out average precision."""
     main = ("explosion", "glass_break", "scream", "alarm", "siren", "fireworks", "dog_bark")
     return (HeadRecipe("main", main, HazardMixtures(), (weight_decay,)),
             HeadRecipe("baby_cry", ("baby_cry",), ExtraPositives("baby_train", negatives_of="main"), (weight_decay,)),
@@ -62,7 +63,7 @@ def generation_3_heads(weight_decay: float, crying_context_windows: int = 2) -> 
 
 
 def generation_3_hazards(crying_context_windows: int = 2) -> tuple[HazardSpec, ...]:
-    """The 8 hazards of the generation 3.3 detectors. Explosion and fireworks are one class: a calibrated OR of their
+    """The 8 hazards of the generation 3.4 detectors. Explosion and fireworks are one class: a calibrated OR of their
     direct AudioSet logits; baby crying and adult crying have heads of their own (adult crying with context)."""
     def main(k: str, rule: KofN) -> HazardSpec:
         return HazardSpec(k, HeadOutput("main", k), rule)
@@ -93,8 +94,8 @@ class RelabelProtocol:
 
 @dataclass(frozen=True)
 class Recipe:
-    name: str  # bundle name, e.g. "strix_3.3"
-    title: str  # e.g. "Strix 3.3"
+    name: str  # bundle name, e.g. "strix_3.4"
+    title: str  # e.g. "Strix 3.4"
     backbone: str  # EfficientAT model (mn04 = Strix, mn02 = Tyto)
     features_key: str  # key of this backbone's int8 outputs in the cached feature files
     feature_model: Path  # the int8 TFLite feature model (blocks, direct logits, extra outputs; rsed build export)
@@ -168,17 +169,17 @@ def register(recipe: Recipe) -> Recipe:
     return RECIPES.add(recipe.name, recipe)
 
 
-STRIX_33 = register(Recipe(
-    "strix_3.3", "Strix 3.3", "mn04", "strix", Path("exports/features/strix_w2s_int8_cry4.tflite"),
+STRIX_34 = register(Recipe(
+    "strix_3.4", "Strix 3.4", "mn04", "strix", Path("exports/features/strix_w2s_int8_cry4.tflite"),
     Path("exports/features/strix_w2s_int8_cry4.json"),
     (23, 74, 75, 77, 79, 310, 322, 323, 324, 325, 396, 397, 399, 400, 426, 432, 433, 436, 481),
-    Path("results/gen3"), generation_3_heads(weight_decay=0.01),
+    Path("results/gen3"), generation_3_heads(),
     description="MN04 int8 features (blocks, direct logits, 4 crying-like AudioSet outputs: 215 values) read by every "
                 "head: 7-output linear head (adult crying mixtures as negatives), baby cry head, adult crying head "
                 "with 2-window context; explosion and fireworks merged by a calibrated OR"))
-TYTO_33 = register(Recipe(
-    "tyto_3.3", "Tyto 3.3", "mn02", "tyto", Path("exports/features/tyto_w2s_int8_cry4.tflite"),
+TYTO_34 = register(Recipe(
+    "tyto_3.4", "Tyto 3.4", "mn02", "tyto", Path("exports/features/tyto_w2s_int8_cry4.tflite"),
     Path("exports/features/tyto_w2s_int8_cry4.json"),
     (23, 75, 77, 79, 310, 322, 323, 324, 325, 396, 397, 398, 399, 400, 426, 432, 433, 436),
-    Path("results/gen3_tyto"), generation_3_heads(weight_decay=0.001),
-    description="the Strix 3.3 recipe on the MN02 backbone (118 feature values)"))
+    Path("results/gen3_tyto"), generation_3_heads(),
+    description="the Strix 3.4 recipe on the MN02 backbone (118 feature values)"))

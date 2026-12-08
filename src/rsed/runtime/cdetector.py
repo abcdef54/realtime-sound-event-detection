@@ -1,7 +1,7 @@
 """The C detector (rsed_c/core/rsed_detector.c) on the PC: its configuration header from a bundle, and a runner.
 
-    rsed build c-header strix_3.3        # -> rsed_c/core/models/strix_3_3.h (the board build includes it)
-    run("strix_3.3", main, extra, row)   # gcc-built rsed_c/tests/detector_cli on int8 features -> per-site decisions
+    rsed build c-header strix_3.4        # -> rsed_c/core/models/strix_3_4.h (the board build includes it)
+    run("strix_3.4", main, extra, row)   # gcc-built rsed_c/tests/detector_cli on int8 features -> per-site decisions
 
 The header defines `rsed_cfg_<slug>`: the feature layout of the int8 model (output tensors, dequantisation), the
 heads, every hazard's score source and k-of-n rule, the fallback, the relabelling rules and every site (thresholds,

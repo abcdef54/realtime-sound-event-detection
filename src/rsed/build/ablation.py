@@ -1,5 +1,5 @@
 """Ablation studies: a recipe's detector rebuilt in several ways (arms), each calibrated over a range of false-alarm
-budgets, and measured the way the frozen detectors are (`rsed build ablation --study augmentation --recipe strix_3.3`).
+budgets, and measured the way the frozen detectors are (`rsed build ablation --study augmentation --recipe strix_3.4`).
 
 Study "augmentation": the main head's training set (every arm, the baseline included, is evaluated on the held-out
 mixtures without the glass break clips heard as not breaking):

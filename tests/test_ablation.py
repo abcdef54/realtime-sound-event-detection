@@ -5,16 +5,16 @@ import numpy as np
 
 from rsed.build import ablation, data
 from rsed.build.heads import _training_key
-from rsed.build.recipe import STRIX_33
+from rsed.build.recipe import STRIX_34
 from rsed.build.training_sets import ExtraPositives, HazardMixtures, _apply_glass_review
 
 
 def test_arms_change_only_the_main_set_and_the_baby_negatives():
-    r = ablation.STUDIES["augmentation"].arms["rir"](STRIX_33)
+    r = ablation.STUDIES["augmentation"].arms["rir"](STRIX_34)
     main, baby, adult = r.heads
     assert main.training == HazardMixtures(glass_review=True, augmented=("rir",), glass_like=("rir",))
     assert baby.training == ExtraPositives("baby_train", "main", plain_negatives=True)
-    assert adult == STRIX_33.heads[2] and r.held_out_glass_review and r.name == "strix_3.3_rir"
+    assert adult == STRIX_34.heads[2] and r.held_out_glass_review and r.name == "strix_3.4_rir"
     assert set(main.training.parts()) == {data.TRAIN_MIX, data.TRAIN_STREAM, "aug_train", "glass_like_train"}
     # the head cache tells the arms apart, and a set without parameters keeps its old key
     keys = {str(_training_key(ablation.ARMS[a])) for a in ablation.ARMS}
@@ -34,6 +34,6 @@ def test_glass_review_relabels_and_drops(monkeypatch):
 
 
 def test_budgets_admit_that_many_false_alarms_in_a_calibration_day():
-    assert ablation.budget_per_hour(1) == STRIX_33.budget_per_hour
+    assert ablation.budget_per_hour(1) == STRIX_34.budget_per_hour
     for hours in (23.97, 24.0):  # the home calibration day and a hospital-like draw
         assert [int(hours * ablation.budget_per_hour(b)) for b in ablation.BUDGETS_PER_DAY] == list(ablation.BUDGETS_PER_DAY)
