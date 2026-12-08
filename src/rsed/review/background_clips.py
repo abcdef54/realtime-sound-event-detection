@@ -28,8 +28,9 @@ GROUPS = {"hospital_calibration": "Bệnh viện: đặt ngưỡng", "hospital_f
           "home_calibration": "Nhà: đặt ngưỡng", "home_false_alarms": "Nhà: đếm báo nhầm"}
 
 
-def prepare(items: list[dict], out: Path = OUT) -> dict:
-    """items, in listening order: {row (MixRow fields), start (s), group, suspects {hazard: s from the clip start}}."""
+def prepare(items: list[dict], out: Path = OUT, first_id: int = 1) -> dict:
+    """items, in listening order: {row (MixRow fields), start (s), group, suspects {hazard: s from the clip start}}.
+    first_id: a later round, in a folder of its own, goes on counting where the last one stopped."""
     import soundfile as sf
     import torch
 
@@ -38,7 +39,7 @@ def prepare(items: list[dict], out: Path = OUT) -> dict:
     from ..recordings.spectrogram import spectrogram_png
     out.mkdir(parents=True, exist_ok=True)
     events, fe, clips = EventAudio(EVENT_ROOTS), LogMelFrontend().eval(), []
-    for i, q in enumerate(items, 1):
+    for i, q in enumerate(items, first_id):
         y, _, _ = render(MixRow(**q["row"]), events)
         a = round(q["start"] * SR)
         y = np.asarray(y[a:a + round(SECONDS * SR)], np.float32)
