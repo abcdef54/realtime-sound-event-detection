@@ -1,0 +1,17 @@
+false_alarms_per_day_per_hazard_budget,events,recall_mn04_mean,recall_mn05_mean,mn05_minus_mn04_ci95_calibration_users
+1,all,45.7,44.2,-11.6 to 11.1
+1,baby_cry,39.6,36.1,-18.9 to 34.4
+1,adult_cry,47.9,36.5,-27.6 to 20.1
+1,glass_break,50.4,57.5,-9.1 to 17.8
+1,scream,69.5,61.0,-47.4 to 8.2
+1,explosion,32.1,35.8,-6.7 to 11.7
+1,dog_bark,43.3,47.6,-25.1 to 28.8
+1,alarm,61.8,63.2,-10.0 to 15.1
+2,all,52.4,51.4,-7.8 to 9.7
+2,baby_cry,52.6,46.2,-18.9 to 34.4
+2,adult_cry,50.7,46.0,-24.8 to 21.5
+2,glass_break,53.4,61.3,-5.2 to 17.3
+2,scream,72.6,68.4,-44.0 to 8.6
+2,explosion,34.6,37.9,-5.0 to 11.3
+2,dog_bark,52.4,55.9,-26.4 to 29.3
+2,alarm,65.0,69.2,-10.0 to 17.5
