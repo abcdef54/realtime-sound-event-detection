@@ -2,8 +2,12 @@
 
     rsed review real-life                   # real-world recordings, labels and alert verdicts (port 8765)
     rsed review false-alarms --model strix_3.2 --port 8767   # a detector's dataset false alarms, cut out for listening
+    rsed review training --hazard glass_break   # a hazard's FSD50K training clips: keep / hard negative / drop (8766)
+    rsed review training --hazard glass_break --set glass_like   # glass-like negatives that may hold breaking
 """
 from __future__ import annotations
+
+from pathlib import Path
 
 from .base import Command, command, group
 
@@ -42,3 +46,32 @@ class ReviewFalseAlarms(Command):
         from ..review.server import RecordingsAPI, serve
         store = RecordingStore.named(store_name(args.model))
         serve("real_life", store.root, RecordingsAPI(store), args.port)
+
+
+@command
+class ReviewTraining(Command):
+    path = ("review", "training")
+    help = "listen to a hazard's FSD50K training clips and sort them: the hazard, a hard negative, or drop"
+
+    def add_arguments(self, p):
+        from ..hazards import by_key
+        p.add_argument("--hazard", required=True, choices=sorted(by_key()))
+        p.add_argument("--data", type=Path, default=Path("results/training_audio_review"))
+        p.add_argument("--port", type=int, default=8766)
+        p.add_argument("--set", choices=["glass_like"], help="instead: a candidate set (e.g. glass_like: glass-like "
+                       "negatives that may hold breaking); --hazard is the hazard its clips may be")
+        p.add_argument("--prepare", action="store_true", help="extract the clips again (MP3 + image + manifest)")
+
+    def run(self, args):
+        import json
+
+        from ..review.server import serve
+        from ..review.training_clips import ReviewCSVAPI, prepare, review_csv
+        name = args.set or args.hazard
+        manifest = args.data / name / "manifest.json"
+        if args.prepare or not manifest.exists():
+            doc = prepare(args.hazard, args.data, args.set)
+            print(f"wrote {manifest} ({len(doc['clips'])} clips)", flush=True)
+        doc = json.loads(manifest.read_text())
+        print(f"verdicts: {review_csv(name)}", flush=True)
+        serve("training", args.data / name, ReviewCSVAPI(args.hazard, doc, review_csv(name)), args.port)

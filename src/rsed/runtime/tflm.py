@@ -1,10 +1,19 @@
-"""The int8 feature model under TensorFlow Lite Micro, the interpreter the ESP32 firmware runs.
+"""The int8 feature model under TensorFlow Lite Micro, the interpreter the ESP32 firmware runs, or under TensorFlow
+Lite's reference kernels (LiteRT), which give the same bytes about 1.7x faster on the PC. Template Method: the two
+share the front end, the input quantisation and the output split; only `_invoke` differs.
 
-Needs the `tflite-micro` Python package (the export environment, Python 3.12: see the README). One window of int16
-audio -> the PC log-mel front end -> int8 input (FeatureLayout.quantise_input) -> the model's int8 outputs, split into the detector's main features (blocks + direct logits) and extra outputs.
+  TFLMFeatureModel        `tflite-micro` Python package: bit-exact with the board (the reference for every check)
+  TFLiteRefFeatureModel   LiteRT (`ai-edge-litert`), OpResolverType.BUILTIN_REF, one thread: byte-identical to TFLM
+                          on every window compared; feature extraction uses it and re-checks a share of its windows
+                          under TFLM. Not XNNPACK or the optimised kernels: faster, but not bit-exact.
+
+Both run in the export environment (Python 3.12, `tflite-micro` and `ai-edge-litert`: see the README). One window of
+audio -> the PC log-mel front end -> int8 input (FeatureLayout.quantise_input) -> the model's int8 outputs, split into
+the detector's main features (blocks + direct logits) and extra outputs.
 """
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from pathlib import Path
 
 import numpy as np
@@ -14,19 +23,21 @@ from ..detector.features import FeatureLayout
 ARENA_BYTES = 4 << 20
 
 
-class TFLMFeatureModel:
-    def __init__(self, tflite: str | Path, layout: FeatureLayout, arena_bytes: int = ARENA_BYTES):
+class Int8FeatureModel(ABC):
+    def __init__(self, layout: FeatureLayout):
         import torch
-        from tflite_micro import runtime
 
         from ..models.frontend import LogMelFrontend
         self._torch = torch
         self.layout = layout
-        self.interp = runtime.Interpreter.from_bytes(Path(tflite).read_bytes(), arena_size=arena_bytes)
         self.frontend = LogMelFrontend().eval()
         order = list(layout.output_order)
         self.main_idx = [order.index(n) for n in layout.main_outputs]
         self.extra_idx = [order.index(n) for n in layout.extra_outputs]
+
+    @abstractmethod
+    def _invoke(self, q: np.ndarray) -> list[np.ndarray]:
+        """One quantised input (1, mel, frames, 1) int8 -> the model's outputs in the model's output order."""
 
     def segments(self, segs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """(n, window) float audio in [-1, 1] -> (n, D) main and (n, E) extra int8 outputs."""
@@ -34,10 +45,9 @@ class TFLMFeatureModel:
             mel = self.frontend(self._torch.from_numpy(np.ascontiguousarray(segs, np.float32))).numpy()
         main, extra = [], []
         for x in mel:
-            self.interp.set_input(self.layout.quantise_input(x)[None, ..., None], 0)
-            self.interp.invoke()
-            main.append(np.concatenate([self.interp.get_output(k).ravel() for k in self.main_idx]))
-            extra.append(np.concatenate([self.interp.get_output(k).ravel() for k in self.extra_idx])
+            out = self._invoke(self.layout.quantise_input(x)[None, ..., None])
+            main.append(np.concatenate([out[k].ravel() for k in self.main_idx]))
+            extra.append(np.concatenate([out[k].ravel() for k in self.extra_idx])
                          if self.extra_idx else np.zeros(0, np.int8))
         return np.stack(main), np.stack(extra)
 
@@ -53,3 +63,37 @@ class TFLMFeatureModel:
             if progress:
                 progress(min(i + chunk, len(starts)), len(starts))
         return np.concatenate(main), np.concatenate(extra)
+
+
+class TFLMFeatureModel(Int8FeatureModel):
+    def __init__(self, tflite: str | Path, layout: FeatureLayout, arena_bytes: int = ARENA_BYTES):
+        from tflite_micro import runtime
+        super().__init__(layout)
+        self.interp = runtime.Interpreter.from_bytes(Path(tflite).read_bytes(), arena_size=arena_bytes)
+        self._n_out = len(layout.output_order)
+
+    def _invoke(self, q):
+        self.interp.set_input(q, 0)
+        self.interp.invoke()
+        return [self.interp.get_output(k) for k in range(self._n_out)]
+
+
+class TFLiteRefFeatureModel(Int8FeatureModel):
+    def __init__(self, tflite: str | Path, layout: FeatureLayout):
+        from ai_edge_litert.interpreter import Interpreter, OpResolverType  # 30 MB per worker; TensorFlow takes 600
+        super().__init__(layout)
+        self.interp = Interpreter(model_path=str(tflite), num_threads=1,
+                                  experimental_op_resolver_type=OpResolverType.BUILTIN_REF)
+        self.interp.allocate_tensors()
+        self._in = self.interp.get_input_details()[0]["index"]
+        self._out = [d["index"] for d in self.interp.get_output_details()]
+        if len(self._out) != len(layout.output_order):
+            raise ValueError(f"{tflite}: {len(self._out)} outputs, the layout names {len(layout.output_order)}")
+
+    def _invoke(self, q):
+        self.interp.set_tensor(self._in, q)
+        self.interp.invoke()
+        return [self.interp.get_tensor(k) for k in self._out]
+
+
+FEATURE_MODELS = {"tflm": TFLMFeatureModel, "ref": TFLiteRefFeatureModel}  # interpreter name -> class

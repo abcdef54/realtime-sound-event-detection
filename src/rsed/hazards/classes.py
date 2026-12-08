@@ -34,7 +34,6 @@ class Hazard:
     fsd50k_review: tuple[str, ...] = ()  # labels of the manual review (metadata/fsd50k_alarm_review.csv)
     esc50: tuple[str, ...] = ()
     aob: tuple[str, ...] = ()  # Dataset-AOB eval classes (only those that are not mixed with other sounds)
-    tut_rare: str | None = None  # TUT Rare Sound Events 2017 class (mixtures, evaluated separately)
     kind: str = "continuous"  # "impulsive": happens once (one-shot or two overlapping windows); "continuous": N-shots
     enabled: bool = True
     absorbs: tuple[str, ...] = ()  # former hazard keys merged into this one (events labelled with them count here)
@@ -66,7 +65,7 @@ HAZARDS: tuple[Hazard, ...] = (
            ((427, "Gunshot, gunfire"), (428, "Machine gun"), (429, "Fusillade"), (430, "Artillery fire")),
            audioset_optional=((431, "Cap gun"), (434, "Burst, pop")),
            fsd50k=("Gunshot_and_gunfire",), fsd50k_exclude=("Fireworks",),
-           aob=("gun_shot",), tut_rare="gunshot", kind="impulsive", enabled=False,
+           aob=("gun_shot",), kind="impulsive", enabled=False,
            note="disabled on 2026-11-27: the system targets Viet Nam, where gunshots are rare, and in a home the "
                 "gunshot classes fire on kitchen impacts (dishes, pots), so its 24 h site threshold ends far above "
                 "real gunshots. Merging it into explosion made explosion use the gunshot classes too (explosion at "
@@ -79,7 +78,7 @@ HAZARDS: tuple[Hazard, ...] = (
     Hazard("glass_break", "Glass breaking", 1,
            ((443, "Shatter"), (470, "Breaking"), (469, "Smash, crash")),
            audioset_optional=((441, "Glass"), (442, "Chink, clink")), context_gated=(441, 442),
-           fsd50k=("Shatter",), esc50=("glass_breaking",), aob=("glass_breaking",), tut_rare="glassbreak", kind="impulsive",
+           fsd50k=("Shatter",), esc50=("glass_breaking",), aob=("glass_breaking",), kind="impulsive",
            note="Glass / Chink, clink are what the tagger uses most for breaking glass, but they are ordinary "
                 "in kitchens and cafes"),
     Hazard("scream", "Scream", 1, ((14, "Screaming"),), audioset_optional=((12, "Battle cry"),),
@@ -92,7 +91,7 @@ HAZARDS: tuple[Hazard, ...] = (
            note="smoke, fire and security alarms are often indistinguishable by ear (manual review 2026-11-26), "
                 "so they form one hazard; FSD50K only has the mixed parent label 'Alarm'"),
     Hazard("baby_cry", "Baby crying", 1, ((23, "Baby cry, infant cry"),),
-           esc50=("crying_baby",), tut_rare="babycry", ebrs=(0.0, 6.0, 10.0, 20.0), alert_min_ebr=0.0,
+           esc50=("crying_baby",), ebrs=(0.0, 6.0, 10.0, 20.0), alert_min_ebr=0.0,
            note="the tagger often calls it Cat / Meow; FSD50K has no baby-cry label (its baby cries sit under "
                 "Crying_and_sobbing: 96 of them were found by ear on 2026-11-30, review label 'baby_cry' in "
                 "metadata/fsd50k_crying_review.csv, kept for a future baby-cry head). 'Crying, sobbing' and "

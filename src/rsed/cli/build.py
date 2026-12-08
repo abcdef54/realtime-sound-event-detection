@@ -61,17 +61,43 @@ class BuildExport(Command):
 @command
 class BuildMixtures(Command):
     path = ("build", "mixtures")
-    help = "write the mixture lists of the crying, laughter and baby crying parts"
+    help = "write the mixture lists of the crying, laughter and baby crying parts and of the augmented parts"
 
     def add_arguments(self, p):
         from ..build import data
         from ..datasets import cochlscene
-        p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.CRYING_PARTS)
+        p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.ROW_PARTS)
         p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
+        p.add_argument("--rir-banks", nargs="+",
+                       help="the augmented parts: room impulse responses under data/rir/<bank> (several: all of them)")
+        p.add_argument("--new-pools", action="store_true",
+                       help="the augmented parts: draw the impulse responses and overlay clips again from the data")
 
     def run(self, args):
-        from ..build import mixtures
-        mixtures.write(args.parts, args.cochl_root)
+        from ..build import augmented, data, mixtures
+        crying = [p for p in args.parts if p in data.CRYING_PARTS]
+        aug = [p for p in args.parts if p in data.AUG_PARTS]
+        if aug and not args.rir_banks:
+            raise SystemExit(f"{', '.join(aug)}: --rir-banks is required")
+        if crying:
+            mixtures.write(crying, args.cochl_root)
+        if aug:
+            augmented.write(args.rir_banks, aug, args.cochl_root, new_pools=args.new_pools)
+
+
+@command
+class BuildRooms(Command):
+    path = ("build", "rooms")
+    help = "simulate a bank of hospital and home room impulse responses (pyroomacoustics) for the augmented parts"
+
+    def add_arguments(self, p):
+        p.add_argument("--bank", default="sim_rooms", help="written to data/rir/<bank>")
+        p.add_argument("--per-type", type=int, default=80)
+
+    def run(self, args):
+        from ..hazards import augment, rooms
+        n = rooms.build(augment.RIR_ROOT / args.bank, args.per_type)
+        print(f"wrote {n} impulse responses to {augment.RIR_ROOT / args.bank}")
 
 
 @command
@@ -159,3 +185,22 @@ class BuildCHeader(Command):
         from ..runtime.cdetector import write_header
         for b in args.bundles:
             print(f"wrote {write_header(b)}")
+
+
+@command
+class BuildAblation(Command):
+    path = ("build", "ablation")
+    help = "rebuild a recipe's detector with other main-head training sets (augmentation arms) over many budgets"
+
+    def add_arguments(self, p):
+        from ..build.ablation import ARMS, BUDGETS_PER_DAY
+        _recipe_arg(p)
+        p.add_argument("--arms", nargs="+", default=list(ARMS), choices=list(ARMS))
+        p.add_argument("--budgets", nargs="+", type=int, default=list(BUDGETS_PER_DAY),
+                       help="false alarms per 24 h calibration day, per hazard")
+        p.add_argument("--max-rss-mb", type=float, default=9000,
+                       help="abort above this resident memory (the largest arm needs about 3500 MB)")
+
+    def run(self, args):
+        from ..build import ablation
+        ablation.run(_recipe(args), args.arms, tuple(args.budgets), args.max_rss_mb)

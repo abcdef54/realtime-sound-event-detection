@@ -50,7 +50,8 @@ pip install -e '.[dev,board]'                              # board: pyserial, fo
 TensorFlow and TFLite Micro have no Python 3.14 wheels: feature-model export (`rsed build export`) and TFLite Micro
 feature extraction (`rsed build features`, `rsed real-life run` on new audio) run in a second, Python 3.12 environment
 `.venv-export` with rsed installed the same way plus the export extra (`pip install -e '.[export,board]'`: tensorflow,
-tflite-micro). Run them as `.venv-export/bin/python -m rsed ...` from the repository root. Checkpoints download to `./checkpoints`
+tflite-micro, ai-edge-litert). Feature extraction runs the model under LiteRT's reference kernels, which give the bytes
+TFLite Micro gives 1.7x faster; 1 % of every extraction is re-run under TFLite Micro and must match. Run them as `.venv-export/bin/python -m rsed ...` from the repository root. Checkpoints download to `./checkpoints`
 (`RSED_CHECKPOINT_DIR`), each checked against a pinned SHA-256. Data (`data/`), caches (`cache/`), outputs
 (`results/`) and exports (`exports/`) are git-ignored. Run every command from the repository root.
 

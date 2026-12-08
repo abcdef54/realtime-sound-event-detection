@@ -1,6 +1,6 @@
 """CLI building blocks: `Command` classes in a registry, assembled into one argparse tree.
 
-A command is a class with a `path` (("models",) -> `rsed models`, ("dcase", "eval") -> `rsed dcase eval`),
+A command is a class with a `path` (("models",) -> `rsed models`, ("build", "heads") -> `rsed build heads`),
 a help string, `add_arguments(parser)` and `run(args)`. Registering it with `@command` is all that is
 needed for it to appear in `rsed --help`; `build_parser` never changes. Commands are thin: they parse
 options, call the library (datasets, backends, evaluators) and print / write results.

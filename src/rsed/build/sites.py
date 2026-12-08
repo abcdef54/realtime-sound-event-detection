@@ -24,6 +24,7 @@ from ..detector import Site
 from ..detector.head import LinearHead
 from . import data
 from .evaluate import Events, collect, mean_dicts, summarise
+from .selection import AllWindows, Scenes, WindowSelection
 from .splits import DRAW_WINDOWS_PER_SCENE, HOSPITAL_DRAW, HOSPITAL_SCENES, N_DRAWS, calibration_clip, held, \
     is_calibration_user, user_of
 from .system import Scored, System, stream_hours
@@ -48,15 +49,18 @@ class BuildContext:
         return Events(scored, own.astype(str), np.array([r.ebr for r in scored.hw.rows]))
 
 
-def held_out_events(ctx: BuildContext, parts: tuple[tuple[str, tuple[str, ...] | None], ...]) -> list[Events]:
+def held_out_events(ctx: BuildContext, parts: tuple[tuple[str, tuple[str, ...] | None], ...],
+                    not_events: frozenset[str] = frozenset()) -> list[Events]:
     """The held-out event mixtures (user or event clip held out), scored with the held-out heads. parts: (part,
-    hazards counted there); None = every hazard of the system that no other part lists."""
+    hazards counted there); None = every hazard of the system that no other part lists. `not_events`: event clips
+    heard as not being their hazard (their mixtures are left out)."""
     listed = {k for _, ks in parts if ks for k in ks}
     out = []
     for part, ks in parts:
         hazards = set(ks) if ks else set(ctx.system.keys) - listed
         q = ctx.cache.part(part)
-        q = q.select_rows(np.array([bool(r.hazard) and (held(user_of(r)) or held(r.event_clip)) for r in q.rows]))
+        q = q.select_rows(np.array([bool(r.hazard) and (held(user_of(r)) or held(r.event_clip))
+                                    and r.event_clip not in not_events for r in q.rows]))
         out.append(ctx.events(ctx.system.score(q, ctx.held), hazards & set(ctx.system.keys)))
     return out
 
@@ -72,8 +76,8 @@ class SiteProtocol(ABC):
     device_index: int  # which of `calibrate`'s calibrations is frozen into the bundle
 
     @abstractmethod
-    def parts(self) -> dict[str, tuple[str, ...] | None]:
-        """Dataset parts this site reads (part -> scenes whose windows are needed; None = all)."""
+    def parts(self) -> dict[str, WindowSelection]:
+        """The dataset parts this site reads and the windows it reads of each."""
 
     @abstractmethod
     def load(self, ctx: BuildContext) -> Any:
@@ -128,7 +132,7 @@ class RecordedSite(SiteProtocol):
     device_index: int = 0
 
     def parts(self):
-        return {self.calibration_part: None, self.background_part: None, self.mixture_part: None}
+        return {p: AllWindows() for p in (self.calibration_part, self.background_part, self.mixture_part)}
 
     def load(self, ctx):
         p = ctx.cache.part(self.calibration_part)
@@ -184,7 +188,7 @@ class CochlSceneSite(SiteProtocol):
     review_title: str = ""
 
     def parts(self):
-        return {self.calibration_part: None, self.background_part: self.scenes}
+        return {self.calibration_part: Scenes(self.scenes), self.background_part: Scenes(self.scenes)}
 
     def _draws(self, scored: Scored) -> list[Scored]:
         """24 h draws from the calibration users (windows_per_scene clips per scene, or all of a scene if fewer)."""
