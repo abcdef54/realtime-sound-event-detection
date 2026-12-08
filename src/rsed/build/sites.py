@@ -10,7 +10,7 @@ hour. A new kind of place is a new protocol class, or an existing one on other p
   CochlSceneSite   a kind of place given by CochlScene scenes (hospital-like): thresholds from 24 h draws of the
                    calibration users' clips; recall on the held-out mixtures with the held-out heads' thresholds of
                    every draw (mean); false alarms on CochlScene Val in the same scenes (median over the draws).
-                   CochlScene Test is not part of a site (only ablation studies are measured on it).
+                   CochlScene Test is never used.
 """
 from __future__ import annotations
 

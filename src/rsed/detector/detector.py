@@ -28,7 +28,7 @@ class Detector:
                  bundle: Path | None = None):
         spec.validate()
         for h in spec.hazards:  # a head reads the feature vector, followed by its mean over the context if any
-            width = layout.width * (2 if h.source.head_context()[0] > 1 else 1)
+            width = layout.width * (2 if h.source.head_context() > 1 else 1)
             for name in h.source.heads():
                 if len(heads[name].mean) != width:
                     raise ValueError(f"{spec.name}: head {name} takes {len(heads[name].mean)} inputs, hazard {h.key} "

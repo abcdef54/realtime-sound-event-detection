@@ -29,20 +29,17 @@ def fit(head: HeadRecipe, d: TrainingData) -> tuple[dict[str, LinearHead], dict]
     x, y, val, keys = d.x, d.y, d.val, list(head.outputs)
     if head.fit == "fixed":
         wd = head.weight_decays[0]
-        out = {v: train_linear_head(x[keep], y[keep], keys, weight_decays=(wd,), feature=FEATURE, hidden=head.hidden,
-                                    seed=head.seed)[0]
+        out = {v: train_linear_head(x[keep], y[keep], keys, weight_decays=(wd,), feature=FEATURE)[0]
                for v, keep in (("final", np.ones(len(x), bool)), ("held", ~val))}
-        return out, {"weight_decay": wd, "windows": int(len(x)), "n_params": out["final"].n_params}
+        return out, {"weight_decay": wd, "windows": int(len(x))}
     from sklearn.metrics import average_precision_score as ap
     final, rep = train_linear_head(x[~val], y[~val], keys, x[val], y[val], weight_decays=head.weight_decays,
-                                   feature=FEATURE, hidden=head.hidden, seed=head.seed)
+                                   feature=FEATURE)
     wd = rep["weight_decay"]
-    held_head, _ = train_linear_head(x[~val], y[~val], keys, weight_decays=(wd,), feature=FEATURE, hidden=head.hidden,
-                                     seed=head.seed)
+    held_head, _ = train_linear_head(x[~val], y[~val], keys, weight_decays=(wd,), feature=FEATURE)
     z = held_head.logits(x[val])
     hold_out_ap = float(np.mean([ap(y[val, j], z[:, j]) for j in range(len(keys)) if y[val, j].any()]))
-    return {"final": final, "held": held_head}, {"weight_decay": wd, "hold_out_ap": hold_out_ap, "windows": int(len(x)),
-                                                 "val_mean_ap": rep["val_mean_ap"], "n_params": final.n_params}
+    return {"final": final, "held": held_head}, {"weight_decay": wd, "hold_out_ap": hold_out_ap, "windows": int(len(x))}
 
 
 def _training_key(t) -> str | list:
@@ -53,20 +50,10 @@ def _training_key(t) -> str | list:
     return [type(t).__name__, params] if params else type(t).__name__
 
 
-def _head_fields(h: HeadRecipe) -> dict:
-    """A head recipe in the cache key; options added later are left out at their default, so heads trained before
-    the option existed keep their key."""
-    d = asdict(h)
-    for name, default in (("context_stride", 1), ("hidden", ()), ("seed", 0)):
-        if getattr(h, name) == default:
-            del d[name]
-    return d
-
-
 def _inputs_key(recipe: Recipe, cache: data.FeatureCache) -> str:
     """Changes when the recipe's heads or any file their training sets read change (a stale cache is never reused)."""
     files = sorted({Path(recipe.feature_metadata), *(f for h in recipe.heads for f in h.training.inputs(cache))})
-    doc = {"features_key": recipe.features_key, "heads": [{**_head_fields(h), "training": _training_key(h.training)}
+    doc = {"features_key": recipe.features_key, "heads": [{**asdict(h), "training": _training_key(h.training)}
                                                          for h in recipe.heads],
            "files": [[str(f), f.stat().st_size, f.stat().st_mtime_ns] for f in files]}
     return hashlib.sha256(json.dumps(doc, sort_keys=True, default=str).encode()).hexdigest()

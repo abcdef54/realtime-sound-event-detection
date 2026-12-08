@@ -20,8 +20,6 @@ import csv
 import json
 from pathlib import Path
 
-import numpy as np
-
 from ..datasets import cochlscene
 from ..hazards import by_key
 from ..hazards import augment as A

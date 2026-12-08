@@ -29,18 +29,14 @@ class HeadRecipe:
 
     fit "fixed": one weight decay; the frozen ("final") head trains on everything, the "held" head without the hold-out.
     fit "hold_out_ap": the weight decay with the best hold-out average precision; both heads train without the hold-out.
-    The head reads the window's feature vector, with its mean over `context_windows` windows `context_stride` apart
-    (the window itself included) appended when that is more than 1. `hidden`: widths of ReLU hidden layers before the
-    output layer (none: a linear head); `seed`: the training seed."""
+    The head reads the window's feature vector, with its mean over the last `context_windows` windows appended when
+    that is more than 1."""
     name: str
     outputs: tuple[str, ...]
     training: TrainingSet
     weight_decays: tuple[float, ...]
     fit: str = "fixed"
     context_windows: int = 1
-    context_stride: int = 1
-    hidden: tuple[int, ...] = ()
-    seed: int = 0
 
     def __post_init__(self):
         if self.fit not in FIT_MODES:
@@ -145,10 +141,9 @@ class Recipe:
                     raise ValueError(f"{self.name}: {hz.key} reads head {name}, which the recipe does not train")
                 if isinstance(hz.source, HeadOutput) and hz.source.output not in head.outputs:
                     raise ValueError(f"{self.name}: {hz.key} reads output {hz.source.output} that head {name} lacks")
-                ctx = (head.context_windows, head.context_stride)
-                if hz.source.head_context() != ctx:
-                    raise ValueError(f"{self.name}: {hz.key} reads head {name} with (context windows, stride) "
-                                     f"{hz.source.head_context()}, the head is trained with {ctx}")
+                if hz.source.head_context() != head.context_windows:
+                    raise ValueError(f"{self.name}: {hz.key} reads head {name} with {hz.source.head_context()} context "
+                                     f"windows, the head is trained with {head.context_windows}")
 
     def head(self, name: str) -> HeadRecipe:
         return next(h for h in self.heads if h.name == name)

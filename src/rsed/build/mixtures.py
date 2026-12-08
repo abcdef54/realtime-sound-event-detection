@@ -2,7 +2,6 @@
 
   train           adult crying events (reviewed FSD50K dev clips) over CochlScene Train, REPEATS per event
   sins_test       adult crying test events over the SINS test backgrounds of the SINS hazard mixtures (8 kHz)
-  cochl_test      adult crying test events over the CochlScene Test hospital-like clips (full band)
   laughter_train  laughter (hard negatives) over CochlScene Train, NEG_REPEATS per event at a random crying level
   baby_train      baby crying events (reviewed FSD50K clips) over CochlScene Train, REPEATS per event
 Every random choice is hashed from the row's identity (rsed.hazards.mixtures), so a part is the same whenever it is rebuilt.
@@ -85,10 +84,6 @@ def part_rows(part: str, cochl_root: str = cochlscene.ROOT) -> list[MixRow]:
         if not used <= {b.key for b in bgs}:
             raise ValueError("the SINS test backgrounds differ from those of the SINS hazard mixtures")
         return [r for r in build_mixtures(events, bgs, "test", "sins", repeats_tune=REPEATS) if r.hazard]
-    if part == "cochl_test":
-        events = select_events(hazards=(by_key()["adult_cry"],))[0]
-        return [r for r in build_mixtures(events, cochl_backgrounds(cochl_root, "test", "hospital_approx"), "test",
-                                          "cochl") if r.hazard]
     if part == "laughter_train":
         return negative_rows(laughter_events(), cochl_backgrounds(cochl_root, "tune", "all"), "tune", "cochl")
     if part == "baby_train":

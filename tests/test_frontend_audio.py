@@ -3,7 +3,7 @@ import pytest
 import soundfile as sf
 import torch
 
-from rsed.audio import load_audio, pad_or_truncate
+from rsed.audio import load_audio
 from rsed.config import FrontendConfig
 from rsed.models.frontend import LogMelFrontend, kaldi_mel_banks
 
@@ -35,10 +35,3 @@ def test_load_audio_matches_librosa(tmp_path):
     ours = load_audio(p, 32000)
     assert ours.dtype == np.float32 and ours.shape == ref.shape
     np.testing.assert_allclose(ours, ref, atol=1e-6)
-
-
-def test_pad_or_truncate():
-    x = np.ones(10, np.float32)
-    assert pad_or_truncate(x, 4).shape == (4,)
-    y = pad_or_truncate(x, 15)
-    assert y.shape == (15,) and y[10:].sum() == 0

@@ -76,11 +76,8 @@ def _head_contexts(bundle: str, det: Detector) -> dict[str, int]:
             continue
         if not isinstance(src, (HeadOutput, ContextHeadOutput)):
             raise SystemExit(f"{bundle}: hazard {h.key}: score source '{src.type}' is not implemented in C")
-        windows, stride = src.head_context()
-        if stride != 1:
-            raise SystemExit(f"{bundle}: hazard {h.key}: context windows {stride} apart are not implemented in C")
         for name in src.heads():
-            if use.setdefault(name, windows) != windows:
+            if use.setdefault(name, src.head_context()) != src.head_context():
                 raise SystemExit(f"{bundle}: head {name} is read in two ways")
     return use
 
@@ -93,8 +90,6 @@ def _heads(det: Detector, use: dict, sg: _Segments, s: str) -> tuple[list[str], 
     for i, name in enumerate(names):
         hd, ctx, extra = det.heads[name], use[name], 1
         n_inputs = sg.n_main + sg.n_extra
-        if hd.hidden:
-            raise SystemExit(f"head {name}: hidden layers are not implemented in C")
         assert len(hd.mean) == n_inputs * (2 if ctx > 1 else 1), name
         for part, a in (("mean", hd.mean), ("std", hd.std), ("w", hd.weight), ("b", hd.bias)):
             arrays.append(f"static const float rsed_{s}_h{i}_{part}[{np.asarray(a).size}] = {{\n{floats(a)}}};")

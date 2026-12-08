@@ -9,7 +9,7 @@ import pytest
 
 from rsed.detector import (Detector, DetectorSpec, EvidenceFallback, HazardSpec, KofN, Relabel, Site, bundle_path,
                            episode_starts)
-from rsed.detector.sources import SOURCES, CalibratedOr, ContextHeadOutput, ScoreSource, ScoringContext, with_context
+from rsed.detector.sources import SOURCES, CalibratedOr, ScoreSource, ScoringContext, with_context
 
 ROW0 = np.zeros(6, np.int64)
 
@@ -118,13 +118,3 @@ def test_detector_refuses_old_specs_and_heads_of_another_width():
         Detector(det.spec, det.layout, {**det.heads, "main": short})
     adult = det.heads["adult_cry"]
     assert len(h.mean) == det.layout.width and len(adult.mean) == 2 * det.layout.width  # context: [x_t, mean]
-
-
-def test_context_windows_apart_average_the_windows_there_are():
-    x = np.arange(6, dtype=np.float32)[:, None]
-    row = np.array([0, 0, 0, 0, 0, 1])
-    out = with_context(x, row, 3, stride=2)  # t, t - 2, t - 4 of the same row
-    assert out[:, 1].tolist() == [0.0, 1.0, 1.0, 2.0, 2.0, 5.0]
-    assert np.array_equal(with_context(x, row, 2, stride=1), with_context(x, row, 2))
-    src = ContextHeadOutput("adult_cry", 3, 2)
-    assert ScoreSource.from_json(src.to_json()) == src and "stride" not in ContextHeadOutput("adult_cry", 2).to_json()

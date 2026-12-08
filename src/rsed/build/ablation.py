@@ -15,45 +15,18 @@ mixtures without the glass break clips heard as not breaking):
 The baby crying head keeps the main head's set as negatives without its augmented windows (its positives are not
 augmented: augmented negatives alone would teach "a room, a television or another microphone means no baby").
 
-Study "adult_cry_context": how much audio the adult crying head hears (windows of 2 s, 1 s apart: a mean over k
-consecutive windows spans k + 1 s; windows 2 s apart do not overlap). Only that head and its source change:
-  2s                 no context (the window's feature vector)
-  3s                 the recipe itself: the window and the mean of it and the window before (its heads are reused)
-  4s, 5s, 6s         the mean over 3, 4, 5 consecutive windows
-  4s_2win, 6s_3win   the mean over 2, 3 windows 2 s apart (t, t - 2 s, t - 4 s)
-
-Study "head_architecture": every head (main, baby crying, adult crying) with ReLU hidden layers before its output
-layer. Apart from "linear", every head's weight decay is chosen by hold-out average precision over TUNED_DECAYS, so a
-layered head is not held to the decay chosen for the linear one:
-  linear             the recipe itself (its heads are reused)
-  linear_tuned       linear heads, weight decay chosen as for the layered heads
-  h64, h256          one hidden layer of 64 / 256
-  h128_32            two: 128, 32
-  h256_64_16         three: 256, 64, 16
-  <arm>_s1, _s2      the same with training seeds 1 and 2 (layered heads depend on their initialisation)
-
-Study "head_weight_decay": the linear heads, one fixed weight decay each, set on the named heads (0.1 is the decay
-the hold-out average precision chose for Tyto's linear heads in "head_architecture"):
-  linear             the recipe itself (its heads are reused)
-  main_wd0.1         the main head with weight decay 0.1
-  baby_wd0.1         the baby crying head with weight decay 0.1
-  both_wd<d>         both, at each decay d of DECAY_SWEEP (the recipe itself where it already uses d)
-
 Budgets: false alarms per 24 h calibration day for each hazard (a calibration day admits whole false alarms only: a
 budget of n per day allows n false alarms in the calibration day, see budget_per_hour). The default operating point of
 the frozen detectors is 1.
 Per arm and budget: the dataset evaluation of freeze (home: SINS test mixtures and false alarms; hospital-like:
 held-out mixtures and CochlScene Val false alarms), each hazard's recall within the delay limits and its median delay
-per level, the false-alarm episodes of each hazard on those backgrounds, how
-often the crying-like decisions fire on baby crying, adult crying and scream events (before and after relabelling),
-the SINS test glass break recall per event source (FSD50K eval clips have not been heard: about a third of them may not
+per level, the false-alarm episodes of each hazard on those backgrounds, how often the crying-like decisions fire on
+baby crying, adult crying and scream events (before and after relabelling), the SINS test glass break recall per event source (FSD50K eval clips have not been heard: about a third of them may not
 be breaking), and the user's labelled real-life recordings (event recall within the delay limits; alert verdicts: the
 user's where one matches, else inferred from the exhaustive labels, and inferred only, the same rule for every arm),
 run from the cached features of the recipe's own feature model. Results: <study out>/<recipe>/results.json and one
 table of the headline numbers of every recipe run (results.csv); every arm and budget is cached under <study work>/
 (with per-recording real-life counts, for paired bootstraps) and reused.
-A study with `cochl_test` is also measured on CochlScene Test (cochlscene_test; cached as <b>_cochl_test.json): its
-hospital-like clips were never trained or calibrated on.
 """
 from __future__ import annotations
 
@@ -68,15 +41,13 @@ from typing import Callable, Mapping
 
 import numpy as np
 
-from ..detector import HazardSpec, episode_starts
-from ..detector.sources import ContextHeadOutput, HeadOutput
+from ..detector import episode_starts
 from ..hazards.augment import KINDS
-from . import data
-from .evaluate import LEVELS, Events, _recall_with_delays, collect, delays, mean_dicts, summarise
+from .evaluate import LEVELS, _recall_with_delays, collect, delays
 from .freeze import Prepared, calibrate, prepare, write_bundle
 from .recipe import Recipe
 from .sites import RecordedSite
-from .system import System, stream_hours
+from .system import System
 from .training_sets import ExtraPositives, HazardMixtures
 
 BUDGETS_PER_DAY = (1, 2, 4, 8, 16, 32)
@@ -111,61 +82,6 @@ def arm_recipe(base: Recipe, arm: str) -> Recipe:
                    held_out_glass_review=True, description=f"augmentation ablation arm {arm} of {base.name}")
 
 
-def crying_context(base: Recipe, windows: int, stride: int = 1, head: str = "adult_cry") -> Recipe:
-    """The recipe with the given context for one head (and the hazard reading it); (2, 1) is the recipe's own."""
-    h = replace(base.head(head), context_windows=windows, context_stride=stride)
-    if (windows, stride) == (base.head(head).context_windows, base.head(head).context_stride):
-        return base
-    source = ContextHeadOutput(head, windows, stride) if windows > 1 else HeadOutput(head, h.outputs[0])
-    span = base.window_seconds + (windows - 1) * stride * base.hop_seconds  # seconds of audio the head hears
-    arm = f"{span:g}s" + (f"_{windows}win" if stride > 1 else "")
-    return replace(base, name=f"{base.name}_{head}_{arm}", title=f"{base.title} {head} {arm}",
-                   heads=tuple(h if g.name == head else g for g in base.heads),
-                   hazards=tuple(HazardSpec(z.key, source, z.rule) if head in z.source.heads() else z
-                                 for z in base.hazards),
-                   description=f"{base.name} with {head} on a {arm} context")
-
-
-TUNED_DECAYS = (0.0, 1e-4, 1e-3, 1e-2, 1e-1, 0.3, 1.0)  # up to 1: layered heads still gained at 0.1
-LAYERS = {"linear_tuned": (), "h64": (64,), "h256": (256,), "h128_32": (128, 32), "h256_64_16": (256, 64, 16)}
-
-
-def head_architecture(base: Recipe, arm: str, seed: int = 0) -> Recipe:
-    """The recipe with every head of the arm's hidden layers (LAYERS), its weight decay chosen by hold-out average
-    precision over TUNED_DECAYS; "linear" is the recipe itself."""
-    if arm == "linear":
-        return base
-    tag = arm + (f"_s{seed}" if seed else "")
-    heads = tuple(replace(h, hidden=LAYERS[arm], seed=seed, fit="hold_out_ap", weight_decays=TUNED_DECAYS)
-                  for h in base.heads)
-    return replace(base, name=f"{base.name}_heads_{tag}", title=f"{base.title} heads {tag}", heads=heads,
-                   description=f"{base.name} with every head {LAYERS[arm] or 'linear'} (hidden widths), weight decay "
-                               f"by hold-out average precision, seed {seed}")
-
-
-def _architecture_arms() -> dict:
-    arms = {"linear": partial(head_architecture, arm="linear")}
-    arms.update({a: partial(head_architecture, arm=a) for a in LAYERS})
-    arms.update({f"{a}_s{s}": partial(head_architecture, arm=a, seed=s) for a in LAYERS if a != "linear_tuned"
-                 for s in (1, 2)})
-    return arms
-
-
-DECAY_SWEEP = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0)
-DECAY_ARMS = {"linear": ((), 0.0), "main_wd0.1": (("main",), 0.1), "baby_wd0.1": (("baby_cry",), 0.1),
-              **{f"both_wd{d:g}": (("main", "baby_cry"), d) for d in DECAY_SWEEP}}
-
-
-def head_decay(base: Recipe, arm: str) -> Recipe:
-    """The recipe with the arm's heads (DECAY_ARMS) trained at the arm's weight decay, fit mode unchanged."""
-    named, decay = DECAY_ARMS[arm]
-    heads = tuple(replace(h, weight_decays=(decay,)) if h.name in named else h for h in base.heads)
-    if heads == base.heads:
-        return base
-    return replace(base, name=f"{base.name}_{arm}", title=f"{base.title} {arm}", heads=heads,
-                   description=f"{base.name} with weight decay {decay:g} on {', '.join(named)}")
-
-
 @dataclass(frozen=True)
 class Study:
     """Arms (name -> the arm's recipe from the base recipe) and where their results go."""
@@ -173,22 +89,11 @@ class Study:
     arms: Mapping[str, Callable[[Recipe], Recipe]]
     out: Path  # final results: <recipe>/results.json and results.csv
     work: Path  # every arm and budget (cached, reused) and their bundles
-    cochl_test: bool = False  # also measure every arm and budget on CochlScene Test (cochlscene_test)
 
 
 STUDIES: dict[str, Study] = {s.name: s for s in (
     Study("augmentation", {a: partial(arm_recipe, arm=a) for a in ARMS},
           Path("research/benchmark_results/augmentation_ablation"), Path("results/ablation")),
-    Study("adult_cry_context", {"2s": partial(crying_context, windows=1), "3s": partial(crying_context, windows=2),
-                                "4s": partial(crying_context, windows=3), "5s": partial(crying_context, windows=4),
-                                "6s": partial(crying_context, windows=5),
-                                "4s_2win": partial(crying_context, windows=2, stride=2),
-                                "6s_3win": partial(crying_context, windows=3, stride=2)},
-          Path("research/benchmark_results/adult_cry_context"), Path("results/adult_cry_context")),
-    Study("head_architecture", _architecture_arms(), Path("research/benchmark_results/head_architecture"),
-          Path("results/head_architecture")),
-    Study("head_weight_decay", {a: partial(head_decay, arm=a) for a in DECAY_ARMS},
-          Path("research/benchmark_results/head_weight_decay"), Path("results/head_weight_decay"), cochl_test=True),
 )}
 
 
@@ -345,26 +250,6 @@ def _inferred_totals(per_recording: dict) -> dict:
             for env, d in out.items()}
 
 
-def cochlscene_test(system: System, p: Prepared, relabel: bool) -> dict:
-    """CochlScene Test, hospital-like scenes, at the hospital thresholds (final heads; every calibration draw, as the
-    hospital site): recall on the test hazard events and the adult crying test events mixed over its clips (mean over
-    the draws) and false alarms on the clips themselves (median over the draws; per hazard for each draw, before
-    relabelling, an alert of two hazards at once counting for both)."""
-    run = next(r for r in p.runs if r.protocol.name == "hospital")
-    ctx = p.ctx
-    crying = ctx.score(data.TEST_CRYING)
-    groups = [ctx.events(ctx.score(data.TEST_MIX), set(system.keys) - {"adult_cry"}),
-              Events(crying, np.full(len(crying.hw.rows), "adult_cry"), np.array([r.ebr for r in crying.hw.rows]))]
-    stream = ctx.score(data.TEST_STREAM)
-    recall = mean_dicts([summarise(collect(system, groups, s, relabel), system.keys) for s in run.cals])
-    fa, hours, n = [system.false_alarms(stream, s) for s in run.cals], stream_hours(stream.hw), len(system.keys)
-    fired = [system.fired(stream, s, relabel=False) for s in run.cals]
-    per_hazard = [{k: int(episode_starts(f[:, i], stream.row).sum()) for i, k in enumerate(system.keys)} for f in fired]
-    return {**recall, "note": "recall: mean over the hospital calibration draws; false alarms: median",
-            f"false_alarms_{n}": float(np.median(fa)), "false_alarm_draws": fa, "false_alarms_per_hazard": per_hazard,
-            "hours": hours, f"false_alarms_{n}_per_hour": float(np.median(fa)) / hours}
-
-
 def real_life(base: Recipe, bundle: Path, model: str) -> dict:
     """The labelled recordings through the bundle, from the base recipe's cached features (the arms share its
     feature model): event recall (rsed real-life eval), alert verdicts (user's else inferred; inferred only) and the
@@ -397,19 +282,9 @@ def real_life(base: Recipe, bundle: Path, model: str) -> dict:
             "minutes": res["minutes"], "per_recording": per_recording}
 
 
-def _missing(work: Path, b: int, cochl_test: bool) -> list[str]:
-    """The cached documents of an arm and budget not written yet."""
-    names = [f"{b}_per_day.json"] + ([f"{b}_cochl_test.json"] if cochl_test else [])
-    return [f for f in names if not (work / f).exists()]
-
-
-def _summary(work: Path, b: int, cochl_test: bool) -> dict:
-    """An arm and budget's cached documents without the per-recording counts (results.json)."""
-    doc = json.loads((work / f"{b}_per_day.json").read_text())
-    out = {**doc, "real_life": {k: v for k, v in doc["real_life"].items() if k != "per_recording"}}
-    if cochl_test:
-        out["cochlscene_test"] = json.loads((work / f"{b}_cochl_test.json").read_text())
-    return out
+def _summary(doc: dict) -> dict:
+    """An arm and budget's cached document without its per-recording counts (results.json)."""
+    return {**doc, "real_life": {k: v for k, v in doc["real_life"].items() if k != "per_recording"}}
 
 
 def run(study: Study, base: Recipe, arms: list[str], budgets: tuple[int, ...] = BUDGETS_PER_DAY,
@@ -423,7 +298,7 @@ def run(study: Study, base: Recipe, arms: list[str], budgets: tuple[int, ...] = 
     for arm in arms:
         recipe = study.arms[arm](base)
         work = study.work / recipe.name
-        todo = [b for b in budgets if _missing(work, b, study.cochl_test)]
+        todo = [b for b in budgets if not (work / f"{b}_per_day.json").exists()]
         if todo:
             t0 = time.time()
             p = prepare(recipe)
@@ -431,14 +306,6 @@ def run(study: Study, base: Recipe, arms: list[str], budgets: tuple[int, ...] = 
             for b in todo:
                 r = replace(recipe, budget_per_hour=budget_per_hour(b))
                 system, res = calibrate(r, p)
-                miss = _missing(work, b, study.cochl_test)
-                work.mkdir(parents=True, exist_ok=True)
-                if f"{b}_cochl_test.json" in miss:
-                    test = cochlscene_test(system, p, r.relabel_in_evaluation)
-                    (work / f"{b}_cochl_test.json").write_text(json.dumps(test, default=float, allow_nan=False) + "\n")
-                if f"{b}_per_day.json" not in miss:
-                    print(f"{recipe.name} at {b} per day: CochlScene Test done ({time.time() - t0:.0f} s)", flush=True)
-                    continue
                 model = f"ablation_{recipe.name}_{b}"
                 bundle = write_bundle(replace(r, name=model), p, system, res, study.work / "bundles")
                 doc = {"arm": arm, "budget_per_day_per_hazard": b, "datasets": res,
@@ -447,10 +314,11 @@ def run(study: Study, base: Recipe, arms: list[str], budgets: tuple[int, ...] = 
                        "crying_confusion": crying_confusion(system, p),
                        "home_glass_break_by_source": glass_by_source(system, p, r.relabel_in_evaluation),
                        "real_life": real_life(base, bundle, model), "heads": p.head_report}
+                work.mkdir(parents=True, exist_ok=True)
                 (work / f"{b}_per_day.json").write_text(json.dumps(doc, default=float, allow_nan=False) + "\n")
                 print(f"{recipe.name} at {b} per day: done ({time.time() - t0:.0f} s)", flush=True)
             del p
-        results[arm] = {b: _summary(work, b, study.cochl_test) for b in budgets}
+        results[arm] = {b: _summary(json.loads((work / f"{b}_per_day.json").read_text())) for b in budgets}
     out = study.out / base.name
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps({"study": study.name, "recipe": base.name,
@@ -486,10 +354,7 @@ def table(study: Study, recipes: list[str]) -> list[dict]:
                 row = {"model": name, "arm": arm, "fa_budget_per_day_per_hazard": int(b),
                        "home_fa_per_hour": home[f"false_alarms_{n}_per_hour"],
                        "hospital_val_fa_per_hour": hosp[f"cochlscene_val_false_alarms_{n}_per_hour"]}
-                test = d.get("cochlscene_test")
-                if test:
-                    row["cochlscene_test_fa_per_hour"] = test[f"false_alarms_{n}_per_hour"]
-                for key, res in (("sins", home), ("held_out", hosp)) + ((("cochlscene_test", test),) if test else ()):
+                for key, res in (("sins", home), ("held_out", hosp)):
                     for lv in ("loud", "mid", "zero"):
                         row[f"{key}_recall_{lv}_5s"] = res[f"pooled{n}"]["aware"][lv]["5s"]
                     for k, rec in res["per_hazard_loud_mid_0db"].items():
@@ -533,7 +398,5 @@ def write_table(study: Study, recipes: list[str]) -> Path:
     return path
 
 
-__all__ = ["ARMS", "BUDGETS_PER_DAY", "DECAY_ARMS", "DECAY_SWEEP", "STUDIES", "Study", "arm_recipe",
-           "budget_per_hour", "cochlscene_test", "crying_confusion", "crying_context", "false_alarms_per_hazard",
-           "glass_by_source", "hazard_delays", "head_architecture", "head_decay", "real_life", "run", "table",
-           "write_table"]
+__all__ = ["ARMS", "BUDGETS_PER_DAY", "STUDIES", "Study", "arm_recipe", "budget_per_hour", "crying_confusion",
+           "false_alarms_per_hazard", "glass_by_source", "hazard_delays", "real_life", "run", "table", "write_table"]

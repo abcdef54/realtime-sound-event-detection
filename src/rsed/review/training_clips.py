@@ -44,7 +44,6 @@ VERDICT_TEXT = {
     "glass_like": {"name": "Mẫu âm giống kính (có thể lẫn tiếng vỡ)", "keep": "Có tiếng vỡ thật",
                    "negative": "Không vỡ: giữ làm mẫu âm", "drop": "Bỏ: không rõ, không dùng được"},
 }
-CANDIDATE_SETS = {"glass_like": "glass_break"}  # candidate set -> the hazard its clips may be
 CANDIDATE_TAGGER, CANDIDATE_CLASSES, CANDIDATE_MIN_SCORE = "mn05", (443, 470, 469), 0.01  # Shatter, Breaking, Smash
 DEFAULT_TEXT = {"keep": "Đúng loại", "negative": "Không phải, nhưng nghe giống (mẫu âm)", "drop": "Bỏ: không dùng được"}
 
