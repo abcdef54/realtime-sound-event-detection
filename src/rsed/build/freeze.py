@@ -73,8 +73,7 @@ def prepare(recipe: Recipe, retrain: bool = False) -> Prepared:
     system = system_of(recipe)
     ctx = BuildContext(system, cache, hd["final"], hd["held"])
     runs = [SiteRun(s, s.load(ctx)) for s in recipe.sites]
-    not_events = frozenset(data.not_glass_clips()) if recipe.held_out_glass_review else frozenset()
-    return Prepared(cache, hd, head_report, ctx, runs, held_out_events(ctx, recipe.held_out_parts, not_events))
+    return Prepared(cache, hd, head_report, ctx, runs, held_out_events(ctx, recipe.held_out_parts))
 
 
 def calibrate(recipe: Recipe, p: Prepared) -> tuple[System, dict]:

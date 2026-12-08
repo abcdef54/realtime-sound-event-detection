@@ -1,10 +1,7 @@
 """What each head trains on (Strategy): a head's recipe names a training set, the set builds (x, y, hold-out mask).
 
   HazardMixtures   one output per hazard: the hazard mixtures (TRAIN_MIX) + N_BACKGROUND CochlScene Train background
-                   windows + the adult crying mixtures as negatives for every output; optionally the glass break review
-                   applied (clips heard as not breaking become negatives, unusable ones are left out), augmented
-                   mixtures of the chosen kinds (rsed.build.augmented: aug_train) and glass-like hard negatives of the
-                   chosen kinds (glass_like_train)
+                   windows + the adult crying mixtures as negatives for every output
   ExtraPositives   another head's whole training set as negatives, plus the windows of one crying-style part as
                    positives (the baby crying head: the main head's set + the baby crying mixtures)
   AdultCrying      adult crying mixtures (positives), laughter mixtures, the other hazard mixtures (minus events whose
@@ -26,7 +23,6 @@ from ..detector.sources import with_context
 from ..hazards.mixtures import HazardWindows, MixRow
 from . import data
 from .selection import AllWindows, BackgroundSample, Scenes, WindowSelection
-from .augmented import kind_of
 from .splits import held, held_row, user_of
 from .training import window_labels
 
@@ -39,7 +35,6 @@ class TrainingData:
     x: np.ndarray  # (W, D) features (with context, when the head has context)
     y: np.ndarray  # (W, K) uint8 labels, one column per output
     val: np.ndarray  # (W,) bool: in the hold-out
-    augmented: np.ndarray | None = None  # (W,) bool: from the augmented parts (None: none is)
 
 
 def _held_mixture(r: dict) -> bool:
@@ -48,7 +43,7 @@ def _held_mixture(r: dict) -> bool:
 
 
 def _crying_files(cache: data.FeatureCache, part: str) -> list[Path]:
-    return [cache.file(part), data.rows_dir(part) / f"{part}.npz", data.rows_dir(part) / f"{part}_rows.json"]
+    return [cache.file(part), data.CRYING / f"{part}.npz", data.CRYING / f"{part}_rows.json"]
 
 
 class TrainingSet(ABC):
@@ -72,17 +67,6 @@ class TrainingSet(ABC):
         return {}
 
 
-def _apply_glass_review(hw, y: np.ndarray, use: np.ndarray, keys: list[str]) -> None:
-    """In place: windows of glass break mixtures whose clip was heard as not breaking are negatives for every output
-    (all of them, edges included); those of unusable clips are left out."""
-    verdict = data.glass_verdicts()
-    v = np.array([verdict.get(r.event_clip, "") if r.hazard == "glass_break" else "" for r in hw.rows])[hw.row]
-    neg = (v != "") & (v != "glass_break")
-    y[neg] = 0
-    use[neg] = True
-    use[v == "drop"] = False
-
-
 def _no_context(head: "HeadRecipe") -> None:
     if head.context_windows != 1:
         raise ValueError(f"head {head.name}: this training set has no context windows")
@@ -90,18 +74,12 @@ def _no_context(head: "HeadRecipe") -> None:
 
 @dataclass(frozen=True)
 class HazardMixtures(TrainingSet):
-    glass_review: bool = False  # apply the glass break review (data.GLASS_REVIEW)
-    augmented: tuple[str, ...] = ()  # kinds of aug_train rows added (rsed.hazards.augment.KINDS)
-    glass_like: tuple[str, ...] = ()  # kinds of glass_like_train rows added, as negatives for every output
-
     def build(self, cache, head, of):
         _no_context(head)
         keys = list(head.outputs)
         mix, stream = data.manifest(data.TRAIN_MIX), data.manifest(data.TRAIN_STREAM)
         hwm = HazardWindows.load(data.window_table(data.TRAIN_MIX))
         y, use = window_labels(replace(hwm, logits=hwm.logits[:, :1], extra={}), keys)
-        if self.glass_review:
-            _apply_glass_review(hwm, y, use, keys)
         del hwm
         pick = data.background_sample(len(stream.row))
         val = np.r_[[held_row(mix.rows[i]) for i in mix.row[use]], [held(user_of(stream.rows[i])) for i in stream.row[pick]]]
@@ -110,56 +88,25 @@ class HazardMixtures(TrainingSet):
         x_st = cache.windows(data.TRAIN_STREAM, pick)
         rows, w, xc = cache.crying_part("train")  # adult crying: a negative for every output
         vc = np.array([_held_mixture(r) for r in rows])[w["row"]]
-        xs, ys = [x_mix[use], x_st, xc], [labels, np.zeros((len(xc), len(keys)), np.uint8)]
-        vs, aug = [val.astype(bool), vc], [np.zeros(len(val) + len(vc), bool)]
-        for part, kinds in (("aug_train", self.augmented), ("glass_like_train", self.glass_like)):
-            if not kinds:
-                continue
-            hw = data._windows_of(part)
-            kind = np.array([kind_of(r.mix_id) for r in hw.rows])[hw.row]
-            if part == "aug_train":
-                y_a, use_a = window_labels(hw, keys)
-                if self.glass_review:
-                    _apply_glass_review(hw, y_a, use_a, keys)
-            else:  # look-alikes: negatives for every output, every window
-                y_a, use_a = np.zeros((len(hw.row), len(keys)), np.uint8), np.ones(len(hw.row), bool)
-            sel = use_a & np.isin(kind, kinds)
-            xs.append(cache.windows(part, np.flatnonzero(sel)))
-            ys.append(y_a[sel])
-            vs.append(np.array([held_row(r) for r in hw.rows])[hw.row][sel])
-            aug.append(np.ones(int(sel.sum()), bool))
-        return TrainingData(np.concatenate(xs), np.concatenate(ys), np.concatenate(vs), np.concatenate(aug))
+        return TrainingData(np.concatenate([x_mix[use], x_st, xc]),
+                            np.concatenate([labels, np.zeros((len(xc), len(keys)), np.uint8)]),
+                            np.concatenate([val.astype(bool), vc]))
 
     def inputs(self, cache):
-        files = ([cache.file(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)] + _crying_files(cache, "train")
-                 + [data.window_table(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)])
-        if self.glass_review:
-            files.append(data.GLASS_REVIEW)
-        for part, kinds in (("aug_train", self.augmented), ("glass_like_train", self.glass_like)):
-            if kinds:
-                files += _crying_files(cache, part)
-        return files
+        return ([cache.file(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)] + _crying_files(cache, "train")
+                + [data.window_table(p) for p in (data.TRAIN_MIX, data.TRAIN_STREAM)])
 
     def parts(self):
-        out = {data.TRAIN_MIX: AllWindows(), data.TRAIN_STREAM: BackgroundSample()}
-        added = (("aug_train", self.augmented), ("glass_like_train", self.glass_like))
-        out.update({p: AllWindows() for p, kinds in added if kinds})
-        return out
+        return {data.TRAIN_MIX: AllWindows(), data.TRAIN_STREAM: BackgroundSample()}
 
 
 @dataclass(frozen=True)
 class ExtraPositives(TrainingSet):
     part: str  # a crying-style part (rsed.build.data.CRYING_PARTS) whose event windows are the positives
     negatives_of: str  # the head whose whole training set is added as negatives (its files count via that head)
-    # Leave out that set's augmented windows: this set's positives are not augmented, so augmented negatives alone would
-    # teach "a room, a television or another microphone means no hazard"
-    plain_negatives: bool = False
 
     def build(self, cache, head, of):
         base = of(self.negatives_of)
-        if self.plain_negatives and base.augmented is not None:
-            keep = ~base.augmented
-            base = TrainingData(base.x[keep], base.y[keep], base.val[keep])
         _no_context(head)
         rows, w, x_new = cache.crying_part(self.part)
         y, use = data.crying_labels(w)

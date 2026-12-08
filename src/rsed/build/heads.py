@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import MISSING, asdict, fields
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -42,18 +42,10 @@ def fit(head: HeadRecipe, d: TrainingData) -> tuple[dict[str, LinearHead], dict]
     return {"final": final, "held": held_head}, {"weight_decay": wd, "hold_out_ap": hold_out_ap, "windows": int(len(x))}
 
 
-def _training_key(t) -> str | list:
-    """A training set in the cache key: its class and the options that differ from their defaults (required fields
-    are not in the key, as before options existed: a set with default options keeps its key and its cached heads)."""
-    params = {f.name: getattr(t, f.name) for f in fields(t)
-              if f.default is not MISSING and getattr(t, f.name) != f.default}
-    return [type(t).__name__, params] if params else type(t).__name__
-
-
 def _inputs_key(recipe: Recipe, cache: data.FeatureCache) -> str:
     """Changes when the recipe's heads or any file their training sets read change (a stale cache is never reused)."""
     files = sorted({Path(recipe.feature_metadata), *(f for h in recipe.heads for f in h.training.inputs(cache))})
-    doc = {"features_key": recipe.features_key, "heads": [{**asdict(h), "training": _training_key(h.training)}
+    doc = {"features_key": recipe.features_key, "heads": [{**asdict(h), "training": type(h.training).__name__}
                                                          for h in recipe.heads],
            "files": [[str(f), f.stat().st_size, f.stat().st_mtime_ns] for f in files]}
     return hashlib.sha256(json.dumps(doc, sort_keys=True, default=str).encode()).hexdigest()

@@ -113,8 +113,6 @@ class Recipe:
     relabel_in_evaluation: bool = True  # dataset recall counts decisions after relabelling, as the detector reports
     sites: tuple[SiteProtocol, ...] = SITES  # the places it is calibrated for, each frozen into the bundle
     held_out_parts: tuple[tuple[str, tuple[str, ...] | None], ...] = data.HELD_OUT_PARTS
-    # leave the glass break mixtures of clips heard as not breaking (data.GLASS_REVIEW) out of the held-out evaluation
-    held_out_glass_review: bool = False
     window_seconds: float = 2.0
     hop_seconds: float = 1.0
     description: str = ""

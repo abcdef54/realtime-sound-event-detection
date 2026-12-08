@@ -85,16 +85,6 @@ class MixRow:
     event_end: float | None = None
     onset_u: float = 0.0  # onset = 0.5 s + onset_u * (free room), resolved at rendering
     ebr: float | None = None
-    aug: str = ""  # augmentation spec (rsed.hazards.augment, compact JSON); "" = none
-
-
-def row_dict(r: MixRow) -> dict:
-    """The row as stored and hashed: `aug` only when set, so rows without augmentation keep the dicts (and so the
-    manifest hashes and window content keys) they had before augmentation existed."""
-    d = asdict(r)
-    if not d["aug"]:
-        del d["aug"]
-    return d
 
 
 def _rng(*parts) -> np.random.Generator:
@@ -283,7 +273,7 @@ def load_segment(path: str, offset: float, seconds: float) -> np.ndarray:
 
 
 # Event tags that are not hazards (hard negatives) and the hazard they are rendered like (duration cap)
-RENDER_AS = {"laughter": "adult_cry", "glass_like": "glass_break"}
+RENDER_AS = {"laughter": "adult_cry"}
 
 
 def event_cap(hazard: str) -> float:
@@ -305,8 +295,6 @@ def render(row: MixRow, events: EventAudio, *, limit_peak: bool = True) -> tuple
         bg = _read_background(row.bg_path, row.bg_offset, MIX_SECONDS)[:n]
         bg = bg - bg.mean()  # before padding and before the level of the background is measured
         bg = np.pad(bg, (0, n - len(bg))) if len(bg) < n else bg
-        if row.aug:
-            return _render_augmented(row, events, bg, limit_peak)
         if row.hazard:
             cap = event_cap(row.hazard)
             ev = prepare_event(events.load(row.event_source, row.event_ref), row.event_start, row.event_end, cap)
@@ -323,45 +311,6 @@ def render(row: MixRow, events: EventAudio, *, limit_peak: bool = True) -> tuple
             if limit_peak and peak > 0.99:
                 bg = bg * (0.99 / peak)
     return np.ascontiguousarray(bg, dtype=np.float32), onset, offset
-
-
-def _render_augmented(row: MixRow, events: "EventAudio", bg: np.ndarray, limit_peak: bool
-                      ) -> tuple[np.ndarray, float, float]:
-    """`render` of a row with an augmentation spec (rsed.hazards.augment), in the order of the physical chain:
-    the event (pitch, room) placed at its EBR over the background, the overlay at its level above the background,
-    then the microphone over everything."""
-    from . import augment as A
-    from .classes import by_key, canonical_key
-    spec, n, onset, offset = A.parse(row.aug), len(bg), float("nan"), float("nan")
-    bg_loud = background_loudness(bg)
-    out = bg.copy()
-    if row.hazard:
-        cap = event_cap(row.hazard)
-        ev = prepare_event(events.load(row.event_source, row.event_ref), row.event_start, row.event_end, cap)
-        if "pitch" in spec:
-            ev = A.pitch_shift(ev, spec["pitch"])
-        dry = min(len(ev), n - SR)
-        if "rir" in spec:
-            ev = A.reverberate(ev, A.set_drr(A.load_rir(spec["rir"]["id"]), spec["rir"]["drr_db"]))
-        ev = ev[:n - SR]
-        ev = ev - ev.mean()
-        room = n - dry - SR  # placed by its dry length, so the tail does not move the onset
-        o = int(0.5 * SR + row.onset_u * max(room, 0))
-        ev = ev[:n - o]
-        gain = 10 ** ((row.ebr - (event_loudness(ev) - bg_loud)) / 20)
-        out[o:o + len(ev)] += gain * ev
-        onset, offset = o / SR, (o + min(len(ev), dry + int(A.LABEL_TAIL_S * SR))) / SR
-    if "overlay" in spec:
-        ov = spec["overlay"]
-        src, ref = ov["ref"].split(":", 1)
-        y = A.overlay_signal(events.load(src, ref), n, ov["u"], ov["tv"])
-        out += 10 ** ((ov["db"] - (max(background_loudness(y), A.OVERLAY_FLOOR) - bg_loud)) / 20) * y
-    if "mic" in spec:
-        out = A.microphone(out, spec["mic"])
-    peak = float(np.abs(out).max())
-    if limit_peak and peak > 0.99:
-        out = out * (0.99 / peak)
-    return np.ascontiguousarray(out, dtype=np.float32), onset, offset
 
 
 class _RowDataset(Dataset):
@@ -424,7 +373,7 @@ class HazardWindows:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.stem + ".tmp.npz")
         np.savez(tmp, logits=self.logits, row=self.row, start_s=self.start_s, onset=self.onset,
-                 offset=self.offset, rows_json=np.array(json.dumps([row_dict(r) for r in self.rows])),
+                 offset=self.offset, rows_json=np.array(json.dumps([asdict(r) for r in self.rows])),
                  meta_json=np.array(json.dumps(self.meta)), **{f"x_{k}": v for k, v in self.extra.items()})
         tmp.replace(path)
         return path
@@ -443,7 +392,7 @@ class HazardWindows:
 
 
 def manifest_hash(rows: list[MixRow]) -> str:
-    return hashlib.sha256(json.dumps([row_dict(r) for r in rows]).encode()).hexdigest()
+    return hashlib.sha256(json.dumps([asdict(r) for r in rows]).encode()).hexdigest()
 
 
 def _cut_windows(y: torch.Tensor, win: int, hop: int, n_windows: int) -> torch.Tensor:
@@ -543,5 +492,5 @@ def cache_matches(path: str | Path, tagger_name: str, checkpoint_sha256: str, ro
 
 
 __all__ = ["CONDITIONS", "RENDER_AS", "RENDER_VERSION", "Background", "EventAudio", "HazardWindows", "MixRow",
-           "band_limit", "event_cap", "row_dict", "build_mixtures", "build_streams", "cache_matches", "cochl_backgrounds", "event_bounds", "extract",
+           "band_limit", "event_cap", "build_mixtures", "build_streams", "cache_matches", "cochl_backgrounds", "event_bounds", "extract",
            "load_segment", "prepare_event", "render", "sins_backgrounds"]

@@ -72,7 +72,7 @@ def test_rows_part_rebuild_renders_only_new_rows(tmp_path, monkeypatch):
     from dataclasses import asdict
 
     from rsed.build import data, extract
-    monkeypatch.setattr(data, "AUGMENTED", tmp_path)
+    monkeypatch.setattr(data, "CRYING", tmp_path)
     rendered = []
 
     def fake_run(recipe, part, windows, workers, table=None, interpreter="ref", tile_rows=None):
@@ -91,19 +91,19 @@ def test_rows_part_rebuild_renders_only_new_rows(tmp_path, monkeypatch):
     recipe = _recipe(tmp_path)
 
     def write(ids):
-        (tmp_path / "aug_train_rows.json").write_text(json.dumps([asdict(_row(i, "Cafe")) for i in ids]))
-        extract.extract_part(recipe, "aug_train", AllWindows(), 1)
+        (tmp_path / "train_rows.json").write_text(json.dumps([asdict(_row(i, "Cafe")) for i in ids]))
+        extract.extract_part(recipe, "train", AllWindows(), 1)
 
     write(["r1", "r2", "r3"])
     write(["r2", "r4", "r3"])  # r1 removed, r4 added between kept rows
     assert rendered == ["r1", "r2", "r3", "r4"]
-    assert [r.mix_id for r in data._windows_of("aug_train").rows] == ["r2", "r4", "r3"]  # the table matches the rows
-    with np.load(tmp_path / "aug_train.npz") as z:
+    assert [r.mix_id for r in data._windows_of("train").rows] == ["r2", "r4", "r3"]  # the table matches the rows
+    with np.load(tmp_path / "train.npz") as z:
         assert z["row"].tolist() == [0, 0, 1, 1, 2, 2] and z["onset"].tolist() == [2.0, 4.0, 3.0]
-    with np.load(extract.feature_file(recipe, "aug_train")) as z:
+    with np.load(extract.feature_file(recipe, "train")) as z:
         assert z["m"][:, 0].tolist() == [2, 2, 4, 4, 3, 3] and z["windows"].tolist() == list(range(6))
     write(["r2", "r4", "r3"])  # unchanged: nothing rendered
     assert len(rendered) == 4
-    (tmp_path / "aug_train_rows.json").write_text(json.dumps([asdict(_row(i, "Cafe")) for i in ["r2"]]))
+    (tmp_path / "train_rows.json").write_text(json.dumps([asdict(_row(i, "Cafe")) for i in ["r2"]]))
     with pytest.raises(ValueError):  # rows changed, table not rebuilt yet: refused
-        data._windows_of("aug_train")
+        data._windows_of("train")
