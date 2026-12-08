@@ -13,6 +13,12 @@ if(RSED_APP STREQUAL "detect")
 else()
     set(RSED_SRCS "bench.cc")
 endif()
+option(RSED_S3_STEM "Batch the ESP32-S3 single-channel input convolution" ON)
+if(RSED_S3_STEM AND CONFIG_IDF_TARGET_ESP32S3 AND CONFIG_NN_OPTIMIZED AND
+   CONFIG_ESP_TFLITE_MICRO_USE_ESP_NN AND NOT CONFIG_NN_SKIP_NUDGE)
+    set(build_s3_stem TRUE)
+    list(APPEND RSED_SRCS "stem_conv.c")
+endif()
 idf_component_register(SRCS ${RSED_SRCS}
                        INCLUDE_DIRS "." "${RSED_CORE}"
                        REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag mbedtls
@@ -29,4 +35,13 @@ if(RSED_APP STREQUAL "detect")
                                                         RSED_DETECTOR_CFG=rsed_cfg_${RSED_DETECTOR})
     # the detector's sums must round like Python (no fused multiply-add)
     set_source_files_properties("${RSED_CORE}/rsed_detector.c" PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+endif()
+
+if(build_s3_stem)
+    # Extract the wrapper object from libmain even when only TFLM references it.
+    target_link_options(${COMPONENT_LIB} INTERFACE "-Wl,-u,__wrap_esp_nn_conv_s8_esp32s3"
+        "-Wl,--wrap=esp_nn_conv_s8_esp32s3" "-Wl,--wrap=esp_nn_get_conv_scratch_size_esp32s3")
+    if(RSED_APP STREQUAL "bench")
+        target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_STEM_BENCH=1)
+    endif()
 endif()

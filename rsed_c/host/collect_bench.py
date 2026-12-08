@@ -55,7 +55,7 @@ def parse(block: list[str]) -> dict:
             continue
         if f[0] == "BOARD":
             out["board"] = dict(kv.split("=", 1) for kv in f[1:])
-        elif f[0] == "RESULT" and len(f) == 11:
+        elif f[0] == "RESULT" and len(f) in (11, 12):
             key = tuple(f[1:4])
             if key in seen:  # the profiled run repeats a configuration; keep the first
                 continue
@@ -63,6 +63,11 @@ def parse(block: list[str]) -> dict:
             out["results"].append({"model": f[1], "arena": f[2], "cores": int(f[3]), "arena_kb": int(f[4]),
                                    "first_ms": float(f[5]), "median_ms": float(f[6]), "min_ms": float(f[7]),
                                    "max_ms": float(f[8]), "runs": int(f[9]), "check": f[10]})
+            if len(f) == 12:
+                out["results"][-1]["p95_ms"] = float(f[11])
+        elif f[0] == "STEM_CHECK" and len(f) == 4:
+            passed, probes = map(int, f[2].split("/"))
+            out.setdefault("stem_checks", []).append({"model": f[1], "passed": passed, "probes": probes, "status": f[3]})
         elif f[0] == "SKIP":
             out["skips"].append({"model": f[1], "arena": f[2], "cores": int(f[3]), "reason": " ".join(f[4:])})
         elif f[0] == "OPTYPE":
