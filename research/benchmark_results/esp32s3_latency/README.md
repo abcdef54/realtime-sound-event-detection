@@ -72,3 +72,22 @@ Same board and settings, all models in one firmware. Every model is trimmed like
 - `dcache32.log`, `dcache32.json`: the same for the 32 KB data-cache build (`rsed_c/firmware/variants/dcache32.defaults`).
 
 To reproduce: export with `PYTHONPATH=src .venv-export/bin/python -m rsed.export --models mn01 mn02 mn04 --window-seconds 2 --hop-seconds 1 --calib-source neutral --quant int8 --out-dir exports/calib_neutral --report-dir results/tflite_w2s_neutral`. Then stage the nine models with `rsed_c/host/stage_models.py`, build and flash `rsed_c/firmware`, and capture the results with `rsed_c/host/collect_bench.py` (see `rsed_c/README.md`).
+
+## Batched input convolution on ESP32-S3 · 2026-12-08
+
+The stock and packed builds used the same ESP32-S3 at 240 MHz, 64 KiB data cache, PSRAM tensor arena, model bytes and glass-break input. Times are milliseconds per 2 s window for model inference. Each row summarizes 20 warm calls after a separate first call. p95 uses the nearest rank.
+
+| Model | Cores | Median, stock → packed | p95, stock → packed | Median latency reduction | Arena reported by both |
+|---|---:|---:|---:|---:|---:|
+| Strix 3.4 (MN04) | 1 | 307.2 → 288.1 | 307.2 → 288.1 | 6.2% | 540 KiB |
+| Strix 3.4 (MN04) | 2 | 291.2 → 273.1 | 291.3 → 273.3 | 6.2% | 540 KiB |
+| MN05 | 1 | 391.8 → 372.3 | 391.8 → 372.3 | 5.0% | 509 KiB |
+| MN05 | 2 | 364.2 → 345.6 | 364.3 → 345.6 | 5.1% | 509 KiB |
+
+On one core the first convolution fell from 31.46 to 12.37 ms for Strix and from 31.45 to 12.37 ms for MN05. ESP-NN 1.5.0 uses its general convolution path for this single-channel input. The firmware packs the nine taps into aligned 16-byte patches with zero weights in the unused lanes, and sends a row of 100 patches to the existing SIMD 1×1 implementation. The detector build reserves 1,856 stack bytes in the packing function. The comparison buffer for the 51,200-byte intermediate tensor is allocated in PSRAM during benchmark verification.
+
+For each model, the real fixture produced the expected TFLite Micro output on one and two cores. Eight paired, untimed probes also matched every intermediate byte of the replaced layer and every model output against the original ESP-NN path. The probes were the real fixture, three constant INT8 tensors and four seeded noise tensors. On the Strix 3.4 detector firmware, all 215 feature bytes on each of 32 SINS mixture windows matched PC TFLite Micro on identical quantized inputs.
+
+The largest remaining layer is depthwise convolution 8 on MN04 (25.39 ms) and convolution 6 on MN05 (30.78 ms). Convolution 6 is also expensive on MN04, making it a candidate for a follow-up across both models.
+
+Model SHA-256: Strix `35ab73f9b1f4a2a9ea7e2605fa30ff27017340d847ee248e94b51024ef8c6550`, MN05 `d215415c99294d5519a68d5eed3b9758de3b9b702bce881b9d993a5f39867271`. MN05 uses the archived speed-test export. To reproduce, stage those models and run the firmware benchmark with `-D RSED_S3_STEM=OFF` and `-D RSED_S3_STEM=ON`. [Stock serial log](input_conv_stock.log) · [Packed serial log](input_conv_packed.log)

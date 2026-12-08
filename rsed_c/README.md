@@ -52,6 +52,8 @@ board that runs another bundle. Replay results: model_<bundle>_board.json per re
 python rsed_c/host/collect_bench.py --label mylabel --out research/benchmark_results/esp32s3_latency
 ```
 
+The default optimized ESP32-S3 build batches the 3×3, stride-2 input convolution used by MN04 and MN05 into rows for ESP-NN's SIMD 1×1 kernel. This applies to both `bench` and `detect`. Set `-D RSED_S3_STEM=OFF` to benchmark the original ESP-NN path with the same staged models. The benchmark reports median and nearest-rank p95 over 20 warm INT8 invocations. With the packed kernel enabled, `STEM_CHECK` compares the intermediate layer and final model outputs outside the timed section.
+
 Results: [research/benchmark_results/esp32s3_latency](../research/benchmark_results/esp32s3_latency/README.md).
 
 ## Mel front end check

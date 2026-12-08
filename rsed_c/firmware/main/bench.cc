@@ -8,7 +8,7 @@
 // (rsed_c/host/collect_bench.py). Models are staged by rsed_c/host/stage_models.py.
 //
 // Output lines (space separated, parsed by the host):
-//   RESULT <model> <arena:psram|internal> <cores> <arena_kb> <first_ms> <median_ms> <min_ms> <max_ms> <runs> <check>
+//   RESULT <model> <arena:psram|internal> <cores> <arena_kb> <first_ms> <median_ms> <min_ms> <max_ms> <runs> <check> <p95_ms>
 //   SKIP   <model> <arena> <cores> <reason...>
 //   OPTYPE <model> <op> <count> <total_ms>
 //   LAYER  <model> <index> <op> <ms>
@@ -32,6 +32,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "sdkconfig.h"
+#ifdef RSED_STEM_BENCH
+#include "stem_check.h"
+#endif
 #include "tensorflow/lite/micro/micro_interpreter.h"
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
 #include "tensorflow/lite/micro/micro_profiler_interface.h"
@@ -49,7 +52,7 @@ struct ModelEntry {
 
 #include "model_table.inc"
 
-static constexpr int kRunsInt8 = 10;
+static constexpr int kRunsInt8 = 20;
 static constexpr int kRunsFloat = 3;
 static constexpr size_t kPsramArena = 6 * 1024 * 1024;
 static constexpr size_t kArenaMargin = 2 * 1024;
@@ -214,6 +217,59 @@ static void print_profile(const char* name)
     }
 }
 
+#ifdef RSED_STEM_BENCH
+// Run outside the timed section. Compare the full stem tensor and every final
+// output on the real fixture, constant extremes, and deterministic noise.
+static void check_stem(tflite::MicroInterpreter& it, const ModelEntry& m)
+{
+    size_t bytes = 0;
+    for (size_t k = 0; k < it.outputs_size(); ++k) bytes += it.output(k)->bytes;
+    auto* saved = static_cast<uint8_t*>(heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM));
+    auto* layer = static_cast<int8_t*>(heap_caps_malloc(RSED_STEM_OUTPUT_BYTES, MALLOC_CAP_SPIRAM));
+    int checked = 0;
+    bool ok = saved && layer;
+    bool applicable = true;
+    constexpr int probes = 8;
+    for (int probe = 0; probe < probes && ok; ++probe) {
+        for (int pass = 0; pass < 2 && ok; ++pass) {
+            int8_t* input = it.input(0)->data.int8;
+            if (probe == 0) {
+                memcpy(input, m.golden_in, m.golden_in_len);
+            } else if (probe <= 3) {
+                const int values[] = {-128, 0, 127};
+                memset(input, values[probe - 1], m.golden_in_len);
+            } else {
+                uint32_t state = probe;
+                for (size_t j = 0; j < m.golden_in_len; ++j) {
+                    state = state * 1664525u + 1013904223u;
+                    input[j] = (int8_t)(state >> 24);
+                }
+            }
+            rsed_stem_check_mode(pass ? STEM_COMPARE : STEM_ORIGINAL, layer);
+            ok = it.Invoke() == kTfLiteOk;
+            size_t offset = 0;
+            for (size_t k = 0; k < it.outputs_size() && ok; ++k) {
+                const auto* out = it.output(k);
+                if (pass) ok = memcmp(saved + offset, out->data.raw, out->bytes) == 0;
+                else memcpy(saved + offset, out->data.raw, out->bytes);
+                offset += out->bytes;
+            }
+            if (pass && ok) {
+                int n = rsed_stem_comparisons();
+                applicable = n != 0;
+                ok = n > 0;
+                if (ok) ++checked;
+            }
+        }
+    }
+    rsed_stem_check_mode(STEM_FAST, nullptr);
+    heap_caps_free(saved);
+    heap_caps_free(layer);
+    printf("STEM_CHECK %s %d/%d %s\n", m.name, checked, probes,
+           ok ? "byte_exact" : (applicable ? "failed" : "no_matching_layer"));
+}
+#endif
+
 // One configuration: build the interpreter in `arena`, check outputs, time `runs` Invoke() calls.
 // Returns arena_used_bytes (0 on failure).
 static size_t run_config(const ModelEntry& m, uint8_t* arena, size_t size, const char* where, int cores,
@@ -244,18 +300,22 @@ static size_t run_config(const ModelEntry& m, uint8_t* arena, size_t size, const
         printf("SKIP %s %s %d check_error_%s\n", m.name, where, cores, check);
         return 0;
     }
-    int64_t us[16];
+    int64_t us[std::max(kRunsInt8, kRunsFloat)];
     for (int r = 0; r < runs; r++) {
         memcpy(it.input(0)->data.raw, m.golden_in, m.golden_in_len);
         int64_t s = esp_timer_get_time();
-        it.Invoke();
+        if (it.Invoke() != kTfLiteOk) {
+            printf("SKIP %s %s %d timed_invoke_failed\n", m.name, where, cores);
+            return 0;
+        }
         us[r] = esp_timer_get_time() - s;
     }
     std::sort(us, us + runs);
     double med = runs % 2 ? us[runs / 2] : 0.5 * (us[runs / 2 - 1] + us[runs / 2]);
     size_t used = it.arena_used_bytes();
-    printf("RESULT %s %s %d %u %.1f %.1f %.1f %.1f %d %s\n", m.name, where, cores, (unsigned)(used / 1024),
-           first_us / 1000.0, med / 1000.0, us[0] / 1000.0, us[runs - 1] / 1000.0, runs, check);
+    const double p95 = us[(95 * runs + 99) / 100 - 1] / 1000.0;
+    printf("RESULT %s %s %d %u %.1f %.1f %.1f %.1f %d %s %.1f\n", m.name, where, cores, (unsigned)(used / 1024),
+           first_us / 1000.0, med / 1000.0, us[0] / 1000.0, us[runs - 1] / 1000.0, runs, check, p95);
     if (profile) {
         memcpy(it.input(0)->data.raw, m.golden_in, m.golden_in_len);
         g_profiler.n = 0;
@@ -263,6 +323,9 @@ static size_t run_config(const ModelEntry& m, uint8_t* arena, size_t size, const
         it.Invoke();
         g_profiler.enabled = false;
         print_profile(m.name);
+#ifdef RSED_STEM_BENCH
+        if (!is_float) check_stem(it, m);
+#endif
     }
     return used;
 }
