@@ -3,7 +3,7 @@
 This registry decides the training and test events (rsed.hazards.events) and the mixtures (rsed.hazards.mixtures): which
 datasets and labels give a hazard's clips, its mixing levels (`ebrs`) and its `kind` (continuous events are cropped
 to a longer span). A frozen detector's classes, score sources and rules come from its recipe (rsed.build.recipe):
-e.g. Strix 3.2 merges fireworks into explosion and trains its adult crying head on separate crying mixtures, while
+e.g. Strix 3.4 merges fireworks into explosion and trains its adult crying head on separate crying mixtures, while
 both stay separate event classes here.
 
 Each hazard also lists the AudioSet classes that name it (`audioset`, plus `audioset_optional` candidates and

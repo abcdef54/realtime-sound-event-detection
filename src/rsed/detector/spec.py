@@ -6,6 +6,7 @@
 `spec.json` lists the sha256 of every file; `DetectorSpec.load` checks them, the schema version and that the spec is
 complete (every hazard has thresholds at every site, sources point at existing heads, relabelling at existing
 hazards). Nothing is copied from older specs: a spec holds only what the detector runs on.
+Schema 2: every head reads the whole feature vector (rsed.detector.features); schema 1 heads read part of it.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from typing import Mapping
 from .decision import EvidenceFallback, HazardRule, KofN, Relabel
 from .sources import ScoreSource
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SPEC_FILE = "spec.json"
 
 

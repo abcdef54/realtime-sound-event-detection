@@ -31,8 +31,7 @@ def window_labels(hw, keys: list[str], min_overlap: float = 0.2) -> tuple[np.nda
 def train_linear_head(x: np.ndarray, y: np.ndarray, keys: list[str], x_val: np.ndarray | None = None,
                       y_val: np.ndarray | None = None, weight_decays=(0.0, 1e-4, 1e-3, 1e-2), epochs: int = 20,
                       batch: int = 4096, min_steps: int = 3000, lr: float = 1e-2, seed: int = 0,
-                      device: str = "auto", hidden: int = 0, feature: str = "audioset_logits"
-                      ) -> tuple[LinearHead, dict]:
+                      device: str = "auto", feature: str = "audioset_logits") -> tuple[LinearHead, dict]:
     """Multi-label logistic head (BCE, positives up-weighted per hazard). With a validation set the weight decay
     with the best mean validation average precision is kept; the returned head is refit on train (+ val)."""
     import torch
@@ -47,10 +46,8 @@ def train_linear_head(x: np.ndarray, y: np.ndarray, keys: list[str], x_val: np.n
         pos = yt.sum(0)
         pw = ((len(yt) - pos) / pos.clamp(min=1)).clamp(max=200.0).to(dev)
         torch.manual_seed(seed)
-        lin = (torch.nn.Linear(xt.shape[1], len(keys)) if not hidden else
-               torch.nn.Sequential(torch.nn.Linear(xt.shape[1], hidden), torch.nn.ReLU(), torch.nn.Linear(hidden, len(keys)))
-               ).to(dev)
-        opt = torch.optim.AdamW(lin.parameters(), lr=lr if not hidden else lr / 3, weight_decay=wd)
+        lin = torch.nn.Linear(xt.shape[1], len(keys)).to(dev)
+        opt = torch.optim.AdamW(lin.parameters(), lr=lr, weight_decay=wd)
         loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=pw)
         g = torch.Generator().manual_seed(seed)
         n_epochs = max(epochs, -(-min_steps // max(1, -(-len(xt) // batch))))  # enough optimiser steps on small sets
@@ -59,18 +56,13 @@ def train_linear_head(x: np.ndarray, y: np.ndarray, keys: list[str], x_val: np.n
                 opt.zero_grad()
                 loss_fn(lin(xt[idx].to(dev)), yt[idx].to(dev)).backward()
                 opt.step()
-        last = lin if not hidden else lin[2]
-        out = (last.weight.detach().cpu().numpy().T.copy(), last.bias.detach().cpu().numpy().copy())
-        if hidden:
-            out += (lin[0].weight.detach().cpu().numpy().T.copy(), lin[0].bias.detach().cpu().numpy().copy())
-        return out
+        return lin.weight.detach().cpu().numpy().T.copy(), lin.bias.detach().cpu().numpy().copy()
 
     def make(params, meta=None):
-        w, b, *hid = params
-        return LinearHead(list(keys), mean, std, w, b, feature, meta, *(hid or (None, None)))
+        return LinearHead(list(keys), mean, std, *params, feature, meta)
 
     report = {"n_train": int(len(x)), "positives_train": {k: int(y[:, j].sum()) for j, k in enumerate(keys)},
-              "feature": feature, "hidden": hidden}
+              "feature": feature}
     best_wd = weight_decays[0]
     if x_val is not None:
         scores = {}

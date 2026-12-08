@@ -29,15 +29,14 @@ class HeadRecipe:
 
     fit "fixed": one weight decay; the frozen ("final") head trains on everything, the "held" head without the hold-out.
     fit "hold_out_ap": the weight decay with the best hold-out average precision; both heads train without the hold-out.
-    The head reads the window's main features (then the extra outputs if `with_extra`), with the mean over the last
-    `context_windows` windows appended when that is more than 1."""
+    The head reads the window's feature vector, with its mean over the last `context_windows` windows appended when
+    that is more than 1."""
     name: str
     outputs: tuple[str, ...]
     training: TrainingSet
     weight_decays: tuple[float, ...]
     fit: str = "fixed"
     context_windows: int = 1
-    with_extra: bool = False
 
     def __post_init__(self):
         if self.fit not in FIT_MODES:
@@ -51,18 +50,20 @@ class HeadRecipe:
         return f"head_{self.name}.npz"
 
 
-def generation_3_heads(weight_decay: float, crying_context_windows: int = 2) -> tuple[HeadRecipe, ...]:
-    """The three heads of the generation 3.2 detectors: 7 hazard outputs (explosion and fireworks still apart: the
-    detector merges them by a calibrated OR of their AudioSet logits), baby crying, adult crying with context."""
+def generation_3_heads(weight_decay: float = 0.1, crying_context_windows: int = 2) -> tuple[HeadRecipe, ...]:
+    """The three heads of the generation 3.4 detectors, all on the feature vector: 7 hazard outputs (explosion and
+    fireworks still apart: the detector merges them by a calibrated OR of their AudioSet logits), baby crying, adult
+    crying with context. `weight_decay`: the main and baby crying heads (0.1: research/benchmark_results/
+    head_weight_decay); the adult crying head chooses its own by hold-out average precision."""
     main = ("explosion", "glass_break", "scream", "alarm", "siren", "fireworks", "dog_bark")
     return (HeadRecipe("main", main, HazardMixtures(), (weight_decay,)),
             HeadRecipe("baby_cry", ("baby_cry",), ExtraPositives("baby_train", negatives_of="main"), (weight_decay,)),
             HeadRecipe("adult_cry", ("adult_cry",), AdultCrying(), (0.0, 1e-4, 1e-3, 1e-2), fit="hold_out_ap",
-                       context_windows=crying_context_windows, with_extra=True))
+                       context_windows=crying_context_windows))
 
 
 def generation_3_hazards(crying_context_windows: int = 2) -> tuple[HazardSpec, ...]:
-    """The 8 hazards of the generation 3.2 detectors. Explosion and fireworks are one class: a calibrated OR of their
+    """The 8 hazards of the generation 3.4 detectors. Explosion and fireworks are one class: a calibrated OR of their
     direct AudioSet logits; baby crying and adult crying have heads of their own (adult crying with context)."""
     def main(k: str, rule: KofN) -> HazardSpec:
         return HazardSpec(k, HeadOutput("main", k), rule)
@@ -70,7 +71,7 @@ def generation_3_hazards(crying_context_windows: int = 2) -> tuple[HazardSpec, .
             main("glass_break", KofN(2, 3)), main("scream", KofN(2, 3)), main("alarm", KofN(3, 4)),
             HazardSpec("baby_cry", HeadOutput("baby_cry", "baby_cry"), KofN(2, 3)),
             main("siren", KofN(1, 1)), main("dog_bark", KofN(3, 4)),
-            HazardSpec("adult_cry", ContextHeadOutput("adult_cry", crying_context_windows, True), KofN(2, 2)))
+            HazardSpec("adult_cry", ContextHeadOutput("adult_cry", crying_context_windows), KofN(2, 2)))
 
 
 @dataclass(frozen=True)
@@ -93,14 +94,14 @@ class RelabelProtocol:
 
 @dataclass(frozen=True)
 class Recipe:
-    name: str  # bundle name, e.g. "strix_3.2"
-    title: str  # e.g. "Strix 3.2"
+    name: str  # bundle name, e.g. "strix_3.4"
+    title: str  # e.g. "Strix 3.4"
     backbone: str  # EfficientAT model (mn04 = Strix, mn02 = Tyto)
     features_key: str  # key of this backbone's int8 outputs in the cached feature files
     feature_model: Path  # the int8 TFLite feature model (blocks, direct logits, extra outputs; rsed build export)
     feature_metadata: Path  # its metadata (quantisation, output layout)
     direct_classes: tuple[int, ...]  # AudioSet classes whose logits the feature model outputs ("direct")
-    window_features: Path  # cached int8 outputs of every window (main + extra), see build.data
+    window_features: Path  # cached int8 outputs of every window, see build.data
     heads: tuple[HeadRecipe, ...]  # trained in this order (a head may train on an earlier head's set)
     extra_classes: tuple[int, ...] = (22, 24, 25, 38)  # one-value outputs: crying, whimper, wail / moan, groan
     hazards: tuple[HazardSpec, ...] = field(default_factory=generation_3_hazards)
@@ -112,8 +113,6 @@ class Recipe:
     relabel_in_evaluation: bool = True  # dataset recall counts decisions after relabelling, as the detector reports
     sites: tuple[SiteProtocol, ...] = SITES  # the places it is calibrated for, each frozen into the bundle
     held_out_parts: tuple[tuple[str, tuple[str, ...] | None], ...] = data.HELD_OUT_PARTS
-    # leave the glass break mixtures of clips heard as not breaking (data.GLASS_REVIEW) out of the held-out evaluation
-    held_out_glass_review: bool = False
     window_seconds: float = 2.0
     hop_seconds: float = 1.0
     description: str = ""
@@ -141,11 +140,9 @@ class Recipe:
                     raise ValueError(f"{self.name}: {hz.key} reads head {name}, which the recipe does not train")
                 if isinstance(hz.source, HeadOutput) and hz.source.output not in head.outputs:
                     raise ValueError(f"{self.name}: {hz.key} reads output {hz.source.output} that head {name} lacks")
-                ctx = (hz.source.context_windows, hz.source.with_extra) if isinstance(hz.source, ContextHeadOutput) \
-                    else (1, False)
-                if ctx != (head.context_windows, head.with_extra):
-                    raise ValueError(f"{self.name}: {hz.key} reads head {name} with (context windows, extra) {ctx}, "
-                                     f"the head is trained with {(head.context_windows, head.with_extra)}")
+                if hz.source.head_context() != head.context_windows:
+                    raise ValueError(f"{self.name}: {hz.key} reads head {name} with {hz.source.head_context()} context "
+                                     f"windows, the head is trained with {head.context_windows}")
 
     def head(self, name: str) -> HeadRecipe:
         return next(h for h in self.heads if h.name == name)
@@ -170,17 +167,17 @@ def register(recipe: Recipe) -> Recipe:
     return RECIPES.add(recipe.name, recipe)
 
 
-STRIX_32 = register(Recipe(
-    "strix_3.2", "Strix 3.2", "mn04", "strix", Path("exports/features/strix_w2s_int8_cry4.tflite"),
+STRIX_34 = register(Recipe(
+    "strix_3.4", "Strix 3.4", "mn04", "strix", Path("exports/features/strix_w2s_int8_cry4.tflite"),
     Path("exports/features/strix_w2s_int8_cry4.json"),
     (23, 74, 75, 77, 79, 310, 322, 323, 324, 325, 396, 397, 399, 400, 426, 432, 433, 436, 481),
-    Path("results/gen3"), generation_3_heads(weight_decay=0.01),
-    description="MN04 int8 features; 7-output linear head (adult crying mixtures as negatives), baby cry head, adult "
-                "crying head on [features, 4 crying-like AudioSet outputs] with 2-window context; explosion and "
-                "fireworks merged by a calibrated OR"))
-TYTO_32 = register(Recipe(
-    "tyto_3.2", "Tyto 3.2", "mn02", "tyto", Path("exports/features/tyto_w2s_int8_cry4.tflite"),
+    Path("results/gen3"), generation_3_heads(),
+    description="MN04 int8 features (blocks, direct logits, 4 crying-like AudioSet outputs: 215 values) read by every "
+                "head: 7-output linear head (adult crying mixtures as negatives), baby cry head, adult crying head "
+                "with 2-window context; explosion and fireworks merged by a calibrated OR"))
+TYTO_34 = register(Recipe(
+    "tyto_3.4", "Tyto 3.4", "mn02", "tyto", Path("exports/features/tyto_w2s_int8_cry4.tflite"),
     Path("exports/features/tyto_w2s_int8_cry4.json"),
     (23, 75, 77, 79, 310, 322, 323, 324, 325, 396, 397, 398, 399, 400, 426, 432, 433, 436),
-    Path("results/gen3_tyto"), generation_3_heads(weight_decay=0.001),
-    description="the Strix 3.2 recipe on the MN02 backbone"))
+    Path("results/gen3_tyto"), generation_3_heads(),
+    description="the Strix 3.4 recipe on the MN02 backbone (118 feature values)"))

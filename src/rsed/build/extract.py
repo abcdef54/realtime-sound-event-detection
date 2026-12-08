@@ -5,9 +5,9 @@ under TFLM and must match, and `check` compares under TFLM only.
 Each mixture row is rendered (rsed.hazards.mixtures.render; 8 kHz parts band-limited as the model heard them), cut into
 its windows and run through the model; the outputs go to <recipe.window_features>/feat_<part>.npz: the main outputs under
 the backbone's key, the extra outputs under "cry4", the window indices, one content key per window and the hash of the
-rendered part. Rendered dataset parts come from `rsed hazards extract` (cache/v6); for the rows-JSON parts (crying /
-laughter / baby crying mixtures, and the augmented parts of rsed.build.augmented) the window table (row, start_s, event
-onset / offset) is written here too, next to their rows (build.data.rows_dir). CochlScene Test is never extracted.
+rendered part. Rendered dataset parts come from `rsed hazards extract` (cache/v6); for the crying /
+laughter / baby crying parts (rows JSON, build.data.CRYING) the window table (row, start_s, event onset / offset) is
+written here too, next to their rows. CochlScene Test is never extracted.
 
 Only what is missing is computed:
   - which windows: the union of what the recipe's training sets and sites declare they read (rsed.build.selection);
@@ -21,7 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -29,14 +29,13 @@ import numpy as np
 
 from ..audio import tile_starts
 from ..detector.features import FeatureLayout
-from ..hazards.mixtures import RENDER_VERSION, MixRow, row_dict
+from ..hazards.mixtures import MixRow
 from . import data
 from .recipe import Recipe
 from .selection import AllWindows, WindowSelection, union
 
 SR = 32000
 SPOT_CHECK_SHARE = 0.01  # share of the newly extracted rows re-run under TFLM after every extraction
-EIGHT_K_CRYING = data.EIGHT_K_ROW_PARTS
 _WORKER: dict = {}  # per-process state of the extraction workers
 
 
@@ -83,7 +82,7 @@ def dataset_parts(recipe: Recipe) -> dict[str, WindowSelection]:
     evaluation and its sites declare (crying-style parts are listed apart, in data.CRYING_PARTS)."""
     wants: dict[str, list[WindowSelection]] = {}
     declared = [h.training.parts() for h in recipe.heads] + [site.parts() for site in recipe.sites]
-    declared.append({p: AllWindows() for p, _ in recipe.held_out_parts if p not in data.ROW_PARTS})
+    declared.append({p: AllWindows() for p, _ in recipe.held_out_parts if p not in data.CRYING_PARTS})
     for d in declared:
         for part, sel in d.items():
             wants.setdefault(part, []).append(sel)
@@ -110,19 +109,19 @@ class Table:
 
 def table_of(part: str) -> Table | None:
     """The part's window table; None for a rows-JSON part not rendered yet (its windows tile each mixture)."""
-    if part in data.ROW_PARTS:
-        dicts = json.loads((data.rows_dir(part) / f"{part}_rows.json").read_text())
-        path = data.rows_dir(part) / f"{part}.npz"
+    if part in data.CRYING_PARTS:
+        dicts = json.loads((data.CRYING / f"{part}_rows.json").read_text())
+        path = data.CRYING / f"{part}.npz"
         if not path.exists():
             return None
         with np.load(path) as z:
             row, start = z["row"], z["start_s"]
             if "row_keys" in z.files and not np.array_equal(
-                    z["row_keys"], np.array(data.row_keys(dicts, part in EIGHT_K_CRYING), "S16")):
+                    z["row_keys"], np.array(data.row_keys(dicts, part in data.EIGHT_K_PARTS), "S16")):
                 raise ValueError(f"{part}: the window table is from other rows; `rsed build features` renders it again")
-        return Table([MixRow(**d) for d in dicts], dicts, row, start, "", part in EIGHT_K_CRYING)
+        return Table([MixRow(**d) for d in dicts], dicts, row, start, "", part in data.EIGHT_K_PARTS)
     m = data.manifest(part)
-    return Table(m.rows, [row_dict(r) for r in m.rows], m.row, m.start_s, m.meta["manifest_sha256"],
+    return Table(m.rows, [asdict(r) for r in m.rows], m.row, m.start_s, m.meta["manifest_sha256"],
                  m.meta.get("bandwidth") == "8k")
 
 
@@ -159,7 +158,7 @@ def cached(recipe: Recipe, part: str, t: Table, keys: np.ndarray) -> tuple[np.nd
 def extract_part(recipe: Recipe, part: str, selection: WindowSelection, workers: int) -> None:
     """Extracts the windows of `selection` the cache lacks, merges them into the part's file."""
     path = feature_file(recipe, part)
-    fresh = refresh_row_table(recipe, part, workers) if part in data.ROW_PARTS else None
+    fresh = refresh_row_table(recipe, part, workers) if part in data.CRYING_PARTS else None
     t = table_of(part)
     keys = t.keys()
     have, main, extra = cached(recipe, part, t, keys)
@@ -195,9 +194,9 @@ def refresh_row_table(recipe: Recipe, part: str, workers: int) -> dict | None:
     date with its rows: rows already in the table (same key, rsed.build.data.row_keys) keep their windows and
     times; only the others are rendered, and run through the model on the way. Returns their features (window indices
     into the new table, spot-checked under TFLM) or None when the table was up to date."""
-    d = data.rows_dir(part)
+    d = data.CRYING
     dicts = json.loads((d / f"{part}_rows.json").read_text())
-    rk = np.array(data.row_keys(dicts, part in EIGHT_K_CRYING), dtype="S16")
+    rk = np.array(data.row_keys(dicts, part in data.EIGHT_K_PARTS), dtype="S16")
     npz = d / f"{part}.npz"
     old = None
     if npz.exists():
@@ -281,9 +280,9 @@ def run(recipe: Recipe, part: str, windows: np.ndarray | None, workers: int, tab
     from concurrent.futures import ProcessPoolExecutor
     t = None if tile_rows is not None else (table or table_of(part))
     if t is None:
-        dicts = json.loads((data.rows_dir(part) / f"{part}_rows.json").read_text())
+        dicts = json.loads((data.CRYING / f"{part}_rows.json").read_text())
         rows_of_task = np.arange(len(dicts)) if tile_rows is None else np.asarray(tile_rows, np.int64)
-        tasks = [(dicts[i], None, part in EIGHT_K_CRYING) for i in rows_of_task]
+        tasks = [(dicts[i], None, part in data.EIGHT_K_PARTS) for i in rows_of_task]
     else:
         w = np.asarray(windows)
         bounds = np.r_[0, np.flatnonzero(np.diff(t.row[w])) + 1, len(w)]
@@ -341,8 +340,8 @@ def check(recipe: Recipe, rows: int = 40, workers: int = 8) -> bool:
         pos = np.flatnonzero(np.isin(t.row[w], first))
         r = run(recipe, part, w[pos], workers, table=t, interpreter="tflm")
         same = keys_ok and np.array_equal(main[pos], r["main"]) and np.array_equal(extra[pos], r["extra"])
-        if part in data.ROW_PARTS:
-            with np.load(data.rows_dir(part) / f"{part}.npz") as z:
+        if part in data.CRYING_PARTS:
+            with np.load(data.CRYING / f"{part}.npz") as z:
                 same &= (np.array_equal(z["onset"][first], r["onset"][first])
                          and np.array_equal(z["offset"][first], r["offset"][first])
                          and np.array_equal(z["start_s"][w[pos]], r["start_s"]))

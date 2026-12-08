@@ -69,7 +69,7 @@ def test_calibrated_or_measures_each_part_from_its_offset():
     from rsed.detector.features import Features
     main = np.array([[0.0, 5.0, 1.0], [4.0, 0.0, 0.0]], np.float32)
     layout = type("L", (), {"direct_column": lambda self, c: [1, 2, 3].index(c)})()
-    f = Features(layout, main, np.zeros((2, 0), np.float32), np.zeros(2, np.int64))
+    f = Features(layout, main, np.zeros(2, np.int64))
     src = CalibratedOr(("a", "b"), ((1,), (2, 3)))
     z = src.logits(ScoringContext(f, {}), {"offsets": [1.0, 3.0]})
     assert z.tolist() == [2.0, 3.0]  # max(0 - 1, max(5, 1) - 3), max(4 - 1, 0 - 3)
@@ -83,7 +83,7 @@ def test_sources_are_registered_and_round_trip():
         ScoreSource.from_json({"type": "head", "head": "main", "output": "x", "bogus": 1})
 
 
-@pytest.mark.parametrize("name", ["strix_3.2", "tyto_3.2"])
+@pytest.mark.parametrize("name", ["strix_3.4", "tyto_3.4"])
 def test_bundled_spec_round_trips_and_loads(name):
     spec = DetectorSpec.load(bundle_path(name))
     assert DetectorSpec.from_json(json.loads(json.dumps(spec.to_json()))) == spec
@@ -92,7 +92,7 @@ def test_bundled_spec_round_trips_and_loads(name):
 
 
 def test_spec_rejects_a_changed_file_and_an_incomplete_site(tmp_path):
-    shutil.copytree(bundle_path("tyto_3.2"), tmp_path / "b")
+    shutil.copytree(bundle_path("tyto_3.4"), tmp_path / "b")
     spec = DetectorSpec.load(tmp_path / "b")
     with open(tmp_path / "b" / spec.heads["main"], "ab") as f:
         f.write(b"x")
@@ -105,3 +105,16 @@ def test_spec_rejects_a_changed_file_and_an_incomplete_site(tmp_path):
     with pytest.raises(ValueError, match="unknown heads"):
         bad = HazardSpec("fire", ScoreSource.from_json({"type": "head", "head": "nope", "output": "fire"}), KofN(1, 1))
         DetectorSpec(**{**spec.__dict__, "hazards": spec.hazards + (bad,)}).validate()
+
+
+def test_detector_refuses_old_specs_and_heads_of_another_width():
+    from dataclasses import replace
+    det = Detector.load(bundle_path("tyto_3.4"))
+    with pytest.raises(ValueError, match="schema"):  # schema 1: heads read part of the feature vector
+        DetectorSpec.from_json({**det.spec.to_json(), "schema_version": 1})
+    h = det.heads["main"]
+    short = replace(h, mean=h.mean[:-4], std=h.std[:-4], weight=h.weight[:-4])
+    with pytest.raises(ValueError, match="inputs"):
+        Detector(det.spec, det.layout, {**det.heads, "main": short})
+    adult = det.heads["adult_cry"]
+    assert len(h.mean) == det.layout.width and len(adult.mean) == 2 * det.layout.width  # context: [x_t, mean]

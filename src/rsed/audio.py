@@ -24,13 +24,6 @@ def load_audio(path: str | Path, sample_rate: int = 32000) -> np.ndarray:
     return np.ascontiguousarray(y, dtype=np.float32)
 
 
-def pad_or_truncate(x: np.ndarray, length: int) -> np.ndarray:
-    """Zero-pad at the end or cut to `length` (same as EfficientAT datasets/esc50.py)."""
-    if len(x) >= length:
-        return x[:length]
-    return np.concatenate([x, np.zeros(length - len(x), dtype=x.dtype)])
-
-
 def find_audio_files(root: str | Path) -> list[Path]:
     root = Path(root)
     if root.is_file():

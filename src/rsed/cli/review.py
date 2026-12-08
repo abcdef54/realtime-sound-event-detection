@@ -1,9 +1,8 @@
 """`rsed review ...`: local listening / labelling apps (open the printed http://127.0.0.1 address).
 
     rsed review real-life                   # real-world recordings, labels and alert verdicts (port 8765)
-    rsed review false-alarms --model strix_3.2 --port 8767   # a detector's dataset false alarms, cut out for listening
+    rsed review false-alarms --model strix_3.4 --port 8767   # a detector's dataset false alarms, cut out for listening
     rsed review training --hazard glass_break   # a hazard's FSD50K training clips: keep / hard negative / drop (8766)
-    rsed review training --hazard glass_break --set glass_like   # glass-like negatives that may hold breaking
 """
 from __future__ import annotations
 
@@ -58,8 +57,6 @@ class ReviewTraining(Command):
         p.add_argument("--hazard", required=True, choices=sorted(by_key()))
         p.add_argument("--data", type=Path, default=Path("results/training_audio_review"))
         p.add_argument("--port", type=int, default=8766)
-        p.add_argument("--set", choices=["glass_like"], help="instead: a candidate set (e.g. glass_like: glass-like "
-                       "negatives that may hold breaking); --hazard is the hazard its clips may be")
         p.add_argument("--prepare", action="store_true", help="extract the clips again (MP3 + image + manifest)")
 
     def run(self, args):
@@ -67,11 +64,10 @@ class ReviewTraining(Command):
 
         from ..review.server import serve
         from ..review.training_clips import ReviewCSVAPI, prepare, review_csv
-        name = args.set or args.hazard
-        manifest = args.data / name / "manifest.json"
+        manifest = args.data / args.hazard / "manifest.json"
         if args.prepare or not manifest.exists():
-            doc = prepare(args.hazard, args.data, args.set)
+            doc = prepare(args.hazard, args.data)
             print(f"wrote {manifest} ({len(doc['clips'])} clips)", flush=True)
         doc = json.loads(manifest.read_text())
-        print(f"verdicts: {review_csv(name)}", flush=True)
-        serve("training", args.data / name, ReviewCSVAPI(args.hazard, doc, review_csv(name)), args.port)
+        print(f"verdicts: {review_csv(args.hazard)}", flush=True)
+        serve("training", args.data / args.hazard, ReviewCSVAPI(args.hazard, doc), args.port)

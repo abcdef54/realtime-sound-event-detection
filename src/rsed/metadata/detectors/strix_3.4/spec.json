@@ -1,0 +1,246 @@
+{
+ "schema_version": 2,
+ "name": "Strix 3.4",
+ "backbone": "mn04",
+ "window_seconds": 2.0,
+ "hop_seconds": 1.0,
+ "feature_model": "features_int8.tflite",
+ "feature_metadata": "features.json",
+ "heads": {
+  "main": "head_main.npz",
+  "baby_cry": "head_baby_cry.npz",
+  "adult_cry": "head_adult_cry.npz"
+ },
+ "hazards": [
+  {
+   "key": "explosion",
+   "source": {
+    "type": "calibrated_or",
+    "part_names": [
+     "explosion",
+     "fireworks"
+    ],
+    "part_classes": [
+     [
+      426,
+      436
+     ],
+     [
+      432,
+      433
+     ]
+    ]
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "glass_break",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "glass_break"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "scream",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "scream"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "alarm",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "alarm"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "baby_cry",
+   "source": {
+    "type": "head",
+    "head": "baby_cry",
+    "output": "baby_cry"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "siren",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "siren"
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "dog_bark",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "dog_bark"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "adult_cry",
+   "source": {
+    "type": "context_head",
+    "head": "adult_cry",
+    "context_windows": 2
+   },
+   "rule": [
+    2,
+    2
+   ]
+  }
+ ],
+ "fallback": {
+  "windows": 3,
+  "weights": "equal",
+  "values": "logit"
+ },
+ "relabelling": [
+  {
+   "rename": "dog_bark",
+   "to": "adult_cry",
+   "theta": 0.99
+  },
+  {
+   "rename": "scream",
+   "to": "baby_cry",
+   "theta": 0.99
+  }
+ ],
+ "sites": {
+  "home": {
+   "description": "Quiet place (home, quiet hospital ward): SINS Node1, first 24 h of the site's recording",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -4.556605339050293
+    ],
+    "glass_break": [
+     0.9451146721839905,
+     8.009748458862305
+    ],
+    "scream": [
+     0.9684776663780212,
+     8.083725929260254
+    ],
+    "alarm": [
+     0.9941914677619934,
+     17.775917053222656
+    ],
+    "baby_cry": [
+     0.9216652512550354,
+     7.480687141418457
+    ],
+    "siren": [
+     0.9899196624755859,
+     8.929386138916016
+    ],
+    "dog_bark": [
+     0.9748693108558655,
+     13.709672927856445
+    ],
+    "adult_cry": [
+     0.9821240305900574,
+     12.077698707580566
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -2.996124061731488,
+      -1.9974159957072648
+     ]
+    }
+   }
+  },
+  "hospital": {
+   "description": "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, calibration users, 24 h draw 2 of 5",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -3.120962619781494
+    ],
+    "glass_break": [
+     0.9922911524772644,
+     13.616477966308594
+    ],
+    "scream": [
+     0.9832395911216736,
+     12.51858139038086
+    ],
+    "alarm": [
+     0.9843617677688599,
+     16.554777145385742
+    ],
+    "baby_cry": [
+     0.9969859719276428,
+     13.4136962890625
+    ],
+    "siren": [
+     0.9978996515274048,
+     7.988093376159668
+    ],
+    "dog_bark": [
+     0.9866275191307068,
+     17.311059951782227
+    ],
+    "adult_cry": [
+     0.9959439635276794,
+     16.335880279541016
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -2.996124061731488,
+      0.7490310606421524
+     ]
+    }
+   }
+  }
+ },
+ "budget_per_hour": 0.0625,
+ "info": {
+  "frozen": "2026-12-08",
+  "recipe": "strix_3.4",
+  "description": "MN04 int8 features (blocks, direct logits, 4 crying-like AudioSet outputs: 215 values) read by every head: 7-output linear head (adult crying mixtures as negatives), baby cry head, adult crying head with 2-window context; explosion and fireworks merged by a calibrated OR"
+ },
+ "files_sha256": {
+  "features_int8.tflite": "35ab73f9b1f4a2a9ea7e2605fa30ff27017340d847ee248e94b51024ef8c6550",
+  "features.json": "2e93214a2c6cc109638657634ed19df2826e4c420cc63da98bdc2008817a9e84",
+  "head_main.npz": "561b536400a796a676f5f3e4af39ec530b7205877d37f5673b600eb30a9f8ce7",
+  "head_baby_cry.npz": "58a4278f216188e9ccb59980e2e0a7d2495c200390009e3cbc7720c7a23f133d",
+  "head_adult_cry.npz": "257e74a23f64621071574e17b284013fd18593109fd6e8edcec8301a5525437f"
+ }
+}

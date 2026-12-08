@@ -52,13 +52,12 @@ class ScoringContext:
         self.heads = heads
         self._cache: dict[tuple, np.ndarray] = {}
 
-    def head_logits(self, head: str, with_extra: bool = False, context_windows: int = 1) -> np.ndarray:
-        """(W, K) logits of a head on [main(, extra)], with `context_windows` of context."""
-        key = (head, with_extra, context_windows)
+    def head_logits(self, head: str, context_windows: int = 1) -> np.ndarray:
+        """(W, K) logits of a head on the feature vectors, with `context_windows` of context."""
+        key = (head, context_windows)
         if key not in self._cache:
             f = self.features
-            x = np.hstack([f.main, f.extra]) if with_extra else f.main
-            self._cache[key] = self.heads[head].logits(with_context(x, f.row, context_windows))
+            self._cache[key] = self.heads[head].logits(with_context(f.x, f.row, context_windows))
         return self._cache[key]
 
 
@@ -86,6 +85,10 @@ class ScoreSource(ABC):
     def heads(self) -> tuple[str, ...]:
         """Names of the heads this source reads."""
         return ()
+
+    def head_context(self) -> int:
+        """Windows of context the heads it reads get (1: the window's feature vector only)."""
+        return 1
 
     def merged_classes(self) -> tuple[str, ...]:
         """Classes this source merges into its hazard (their labelled events count as the hazard)."""
@@ -119,7 +122,7 @@ def register_source(name: str):
 @register_source("head")
 @dataclass(frozen=True)
 class HeadOutput(ScoreSource):
-    """One output of a linear head on the window's main features."""
+    """One output of a linear head on the window's feature vector."""
     head: str
     output: str
 
@@ -134,17 +137,18 @@ class HeadOutput(ScoreSource):
 @register_source("context_head")
 @dataclass(frozen=True)
 class ContextHeadOutput(ScoreSource):
-    """A one-output head on [features_t, mean of the features over the last `context_windows` windows]; with
-    `with_extra` the features are the main features followed by the extra outputs."""
+    """A one-output head on [x_t, mean of the feature vector over the last `context_windows` windows]."""
     head: str
     context_windows: int
-    with_extra: bool = True
 
     def heads(self):
         return (self.head,)
 
+    def head_context(self):
+        return self.context_windows
+
     def raw(self, ctx):
-        return ctx.head_logits(self.head, self.with_extra, self.context_windows)[:, :1]
+        return ctx.head_logits(self.head, self.context_windows)[:, :1]
 
 
 @register_source("calibrated_or")

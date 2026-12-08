@@ -1,6 +1,6 @@
 """How much one input step moves the int8 feature model: why board and PC features can differ.
 
-    .venv-export/bin/python rsed_c/tests/check_input_sensitivity.py [strix_3.2 ...]
+    .venv-export/bin/python rsed_c/tests/check_input_sensitivity.py [strix_3.4 ...]
 
 For windows of the prepared real-life recordings, raises one random int8 model input (a quantised mel value) by one
 step and runs the bundle's feature model (TFLite Micro reference kernels, as the PC pipeline). Reports how many of the
@@ -34,7 +34,7 @@ def main() -> None:
             m.interp.invoke()
             return np.concatenate([m.interp.get_output(k).ravel() for k in m.main_idx + m.extra_idx]).astype(int)
         changed, steps, dscore = [], [], []
-        n_main = len(det.layout.main_scale)
+        n_main = det.layout.n_main
         def score(o):
             return det.scores(det.features(o[None, :n_main].astype(np.int8), o[None, n_main:].astype(np.int8)), "home")[0]
         for slug in slugs:

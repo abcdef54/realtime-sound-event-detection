@@ -1,7 +1,7 @@
 """Frozen hazard detectors: spec bundles and the runtime (PC side of what the ESP32 runs).
 
     from rsed.detector import Detector, bundle_path
-    det = Detector.load(bundle_path("strix_3.2"))
+    det = Detector.load(bundle_path("strix_3.4"))
     f = det.features(int8_main, int8_extra)            # one stream of windows in time order
     d = det.run(f, "hospital")                         # Decisions: scores, primary, fired, onset
 """
@@ -22,7 +22,7 @@ def bundle_names() -> list[str]:
 
 
 def bundle_path(name: str) -> Path:
-    """Directory of a detector bundle shipped with the package (e.g. "strix_3.2")."""
+    """Directory of a detector bundle shipped with the package (e.g. "strix_3.4")."""
     path = BUNDLES / name
     if not (path / "spec.json").exists():
         raise FileNotFoundError(f"no detector bundle '{name}' (have: {', '.join(bundle_names()) or 'none'})")

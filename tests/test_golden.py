@@ -1,4 +1,4 @@
-"""Golden snapshot of Strix 3.2 and Tyto 3.2 (2026-12-03), taken from the pre-refactor code.
+"""Golden snapshot of Strix 3.4 and Tyto 3.4 (2026-12-08).
 
 tests/golden/real_life_fixture.npz
     int8 inputs and exact float32 scores, fired and onset arrays (home and hospital threshold sets) of two real-life
@@ -7,15 +7,13 @@ tests/golden/real_life_fixture.npz
 tests/golden/real_life_digest.json
     sha256 of the same arrays for all 98 reviewed recordings (the full-corpus check needs results/real_life).
 tests/golden/freeze.json
-    frozen decision parameters (thresholds, offsets, rules, relabelling thetas, head hashes) and the dataset results.
+    frozen decision parameters (thresholds, offsets, rules, relabelling thetas) and the dataset results.
 
-The snapshot was produced by running scripts/real_life_run.py (Strix 3.2) and scripts/tyto32.py real (Tyto 3.2) and
-checking that their outputs equal results/real_life*/<slug>/model_pc.json for every recording. A refactor must
-reproduce these values bit for bit; a deliberate behaviour change updates them in its own commit. Changes so far:
-  - Tyto 3.2 scores: float32 sigmoid, as used at calibration (the old run used float64; differences of a few ulp,
-    no decision changed on any recording).
-  - Dataset results count decisions after relabelling, as the detector reports them (freeze.json
-    "dataset_results_relabelled"; thresholds and false alarms unchanged).
+History: the Strix 3.2 / Tyto 3.2 snapshot (2026-12-03) was taken from the pre-refactor code. The 3.3 snapshot
+(2026-12-04) was taken from the budget-1 bundles of the shared-feature study, the 3.4 snapshot from the budget-1 bundles
+of the weight decay study (research/benchmark_results/head_weight_decay, arm "both_wd0.1"), built and run by that
+study's code, so the 3.4 recipes are checked against an independent run. A refactor must reproduce these values bit for bit; a deliberate behaviour change
+updates them in its own commit.
 """
 from __future__ import annotations
 
@@ -44,7 +42,7 @@ def test_fixture_matches_the_corpus_digest(fixture):
     meta, arrays = fixture
     digest = json.loads((GOLD / "real_life_digest.json").read_text())
     for i, slug in enumerate(meta["recordings"]):
-        for model, tag in (("Strix 3.2", "strix"), ("Tyto 3.2", "tyto")):
+        for model, tag in (("Strix 3.4", "strix"), ("Tyto 3.4", "tyto")):
             want = digest[model][slug]
             assert len(arrays[f"{i}/{tag}/raw"]) == want["windows"]
             for env in meta["envs"]:
@@ -63,7 +61,7 @@ def test_fixture_exercises_every_decision_path(fixture):
 
 
 # ------------------------------------------------------------------------------------------- the detector runtime
-MODELS = {"strix": ("Strix 3.2", "strix_3.2"), "tyto": ("Tyto 3.2", "tyto_3.2")}
+MODELS = {"strix": ("Strix 3.4", "strix_3.4"), "tyto": ("Tyto 3.4", "tyto_3.4")}
 
 
 def _check(det, d, want, keys):

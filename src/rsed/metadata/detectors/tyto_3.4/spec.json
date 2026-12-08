@@ -1,0 +1,241 @@
+{
+ "schema_version": 2,
+ "name": "Tyto 3.4",
+ "backbone": "mn02",
+ "window_seconds": 2.0,
+ "hop_seconds": 1.0,
+ "feature_model": "features_int8.tflite",
+ "feature_metadata": "features.json",
+ "heads": {
+  "main": "head_main.npz",
+  "baby_cry": "head_baby_cry.npz",
+  "adult_cry": "head_adult_cry.npz"
+ },
+ "hazards": [
+  {
+   "key": "explosion",
+   "source": {
+    "type": "calibrated_or",
+    "part_names": [
+     "explosion",
+     "fireworks"
+    ],
+    "part_classes": [
+     [
+      426,
+      436
+     ],
+     [
+      432,
+      433
+     ]
+    ]
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "glass_break",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "glass_break"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "scream",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "scream"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "alarm",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "alarm"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "baby_cry",
+   "source": {
+    "type": "head",
+    "head": "baby_cry",
+    "output": "baby_cry"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "siren",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "siren"
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "dog_bark",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "dog_bark"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "adult_cry",
+   "source": {
+    "type": "context_head",
+    "head": "adult_cry",
+    "context_windows": 2
+   },
+   "rule": [
+    2,
+    2
+   ]
+  }
+ ],
+ "fallback": {
+  "windows": 3,
+  "weights": "equal",
+  "values": "logit"
+ },
+ "relabelling": [
+  {
+   "rename": "dog_bark",
+   "to": "adult_cry",
+   "theta": 0.95
+  }
+ ],
+ "sites": {
+  "home": {
+   "description": "Quiet place (home, quiet hospital ward): SINS Node1, first 24 h of the site's recording",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -3.946077823638916
+    ],
+    "glass_break": [
+     0.9573752284049988,
+     8.436025619506836
+    ],
+    "scream": [
+     0.888808012008667,
+     6.5283708572387695
+    ],
+    "alarm": [
+     0.9890556335449219,
+     14.985045433044434
+    ],
+    "baby_cry": [
+     0.9568295478820801,
+     8.571012496948242
+    ],
+    "siren": [
+     0.995355486869812,
+     10.610767364501953
+    ],
+    "dog_bark": [
+     0.9501422047615051,
+     12.117647171020508
+    ],
+    "adult_cry": [
+     0.991709291934967,
+     11.618618965148926
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -1.9343518031095115,
+      -1.5474814343288306
+     ]
+    }
+   }
+  },
+  "hospital": {
+   "description": "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, calibration users, 24 h draw 2 of 5",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -3.8687033653259277
+    ],
+    "glass_break": [
+     0.9924873113632202,
+     14.415910720825195
+    ],
+    "scream": [
+     0.9876527786254883,
+     12.142080307006836
+    ],
+    "alarm": [
+     0.9764017462730408,
+     15.422104835510254
+    ],
+    "baby_cry": [
+     0.995609700679779,
+     15.653398513793945
+    ],
+    "siren": [
+     0.9933682084083557,
+     8.646387100219727
+    ],
+    "dog_bark": [
+     0.9853941202163696,
+     16.601381301879883
+    ],
+    "adult_cry": [
+     0.9958257675170898,
+     16.230575561523438
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -1.7796035596982556,
+      1.1606110835104284
+     ]
+    }
+   }
+  }
+ },
+ "budget_per_hour": 0.0625,
+ "info": {
+  "frozen": "2026-12-08",
+  "recipe": "tyto_3.4",
+  "description": "the Strix 3.4 recipe on the MN02 backbone (118 feature values)"
+ },
+ "files_sha256": {
+  "features_int8.tflite": "c1045835a63c69e7984803a88ed3956bbfa94d8be984cda840b14f5baf56abdb",
+  "features.json": "50960ddcdb553ab8bbbcb826727436ba6918ded8205d8b6c1a1794e9b8f52bc7",
+  "head_main.npz": "a606e6abe9db0a13ee80b3222219bc60fb12a64077c7f4b5513af5aec019c966",
+  "head_baby_cry.npz": "e99fc8904740e2cbf01e7f9c0e6917785d58a14a7aa37dad717452a1584b9380",
+  "head_adult_cry.npz": "04d4e6a6f4a1a205541dca638d4154c03c9c1f2ea0ebcdbf778c657a207e6a36"
+ }
+}

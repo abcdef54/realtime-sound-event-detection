@@ -12,7 +12,7 @@ from rsed.detector import Detector, bundle_names, bundle_path
 from rsed.runtime.cdetector import OUT, header, run
 
 GOLD = Path(__file__).parent / "golden"
-TAGS = {"strix_3.2": "strix", "tyto_3.2": "tyto"}
+TAGS = {"strix_3.4": "strix", "tyto_3.4": "tyto"}
 
 
 @pytest.mark.parametrize("bundle", bundle_names())

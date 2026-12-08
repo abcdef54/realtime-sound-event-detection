@@ -1,7 +1,7 @@
 """The C detector (rsed_c/core/rsed_detector.c) on the PC: its configuration header from a bundle, and a runner.
 
-    rsed build c-header strix_3.2        # -> rsed_c/core/models/strix_3_2.h (the board build includes it)
-    run("strix_3.2", main, extra, row)   # gcc-built rsed_c/tests/detector_cli on int8 features -> per-site decisions
+    rsed build c-header strix_3.4        # -> rsed_c/core/models/strix_3_4.h (the board build includes it)
+    run("strix_3.4", main, extra, row)   # gcc-built rsed_c/tests/detector_cli on int8 features -> per-site decisions
 
 The header defines `rsed_cfg_<slug>`: the feature layout of the int8 model (output tensors, dequantisation), the
 heads, every hazard's score source and k-of-n rule, the fallback, the relabelling rules and every site (thresholds,
@@ -67,33 +67,30 @@ def _segments(det: Detector) -> _Segments:
     return out
 
 
-def _head_modes(bundle: str, det: Detector) -> dict[str, tuple[int, int]]:
-    """How each head is read: (context windows, with the extra outputs). One way per head; unknown sources fail."""
-    use: dict[str, tuple[int, int]] = {}
+def _head_contexts(bundle: str, det: Detector) -> dict[str, int]:
+    """The context windows each head is read with. One way per head; unknown sources fail."""
+    use: dict[str, int] = {}
     for h in det.spec.hazards:
         src = h.source
-        if isinstance(src, ContextHeadOutput):
-            mode = (src.context_windows, int(src.with_extra))
-        elif isinstance(src, HeadOutput):
-            mode = (1, 0)
-        elif isinstance(src, CalibratedOr):
+        if isinstance(src, CalibratedOr):
             continue
-        else:
+        if not isinstance(src, (HeadOutput, ContextHeadOutput)):
             raise SystemExit(f"{bundle}: hazard {h.key}: score source '{src.type}' is not implemented in C")
         for name in src.heads():
-            if use.setdefault(name, mode) != mode:
+            if use.setdefault(name, src.head_context()) != src.head_context():
                 raise SystemExit(f"{bundle}: head {name} is read in two ways")
     return use
 
 
 def _heads(det: Detector, use: dict, sg: _Segments, s: str) -> tuple[list[str], list[str], list[str]]:
-    """(head names in spec order, C arrays, initialiser lines) of the heads the hazards read."""
+    """(head names in spec order, C arrays, initialiser lines) of the heads the hazards read: every head reads the
+    whole feature vector (the C struct's with_extra = 1)."""
     names = [n for n in det.spec.heads if n in use]
     arrays, lines = [], []
     for i, name in enumerate(names):
-        hd, (ctx, extra) = det.heads[name], use[name]
-        n_inputs = sg.n_main + (sg.n_extra if extra else 0)
-        assert hd.hidden_weight is None and len(hd.mean) == n_inputs * (2 if ctx > 1 else 1), name
+        hd, ctx, extra = det.heads[name], use[name], 1
+        n_inputs = sg.n_main + sg.n_extra
+        assert len(hd.mean) == n_inputs * (2 if ctx > 1 else 1), name
         for part, a in (("mean", hd.mean), ("std", hd.std), ("w", hd.weight), ("b", hd.bias)):
             arrays.append(f"static const float rsed_{s}_h{i}_{part}[{np.asarray(a).size}] = {{\n{floats(a)}}};")
         lines.append(f"        {{{n_inputs}, {len(hd.keys)}, {extra}, {ctx}, rsed_{s}_h{i}_mean, rsed_{s}_h{i}_std, "
@@ -148,7 +145,7 @@ def header(bundle: str) -> tuple[str, str]:
     det = Detector.load(bundle_path(bundle))
     spec, s = det.spec, slug(bundle)
     sg = _segments(det)
-    head_names, head_arrays, head_lines = _heads(det, _head_modes(bundle, det), sg, s)
+    head_names, head_arrays, head_lines = _heads(det, _head_contexts(bundle, det), sg, s)
     hz_lines, or_hazards = _hazards(det, head_names)
     site_arrays, site_lines = _sites(det, sg, or_hazards, s)
     keys = spec.keys

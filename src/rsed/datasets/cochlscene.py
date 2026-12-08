@@ -15,11 +15,10 @@ The Test split is the project's final test set: use Train/Val for tuning.
 """
 from __future__ import annotations
 
-import csv
 import io
 import os
 import re
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from pathlib import Path
 
 SCENES = ("Bus", "Cafe", "Car", "CrowdedIndoor", "Elevator", "Kitchen", "Park", "ResidentialArea", "Restaurant",
@@ -104,20 +103,3 @@ class CochlAudio:
         data, sr = sf.read(io.BytesIO(self._zip.read(clip.member)), dtype="float32", always_2d=True)
         y = data.mean(axis=1)
         return (soxr.resample(y, sr, sample_rate, quality="HQ") if sr != sample_rate else y).astype(np.float32)
-
-
-def write_manifest(clips: list[CochlClip], path: str | Path) -> Path:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow([fl.name for fl in fields(CochlClip)])
-        for c in clips:
-            w.writerow([c.split, c.scene, c.user, c.recording, c.segment, c.member])
-    return path
-
-
-def read_manifest(path: str | Path) -> list[CochlClip]:
-    with open(path, newline="") as f:
-        return [CochlClip(r["split"], r["scene"], r["user"], r["recording"], int(r["segment"]), r["member"])
-                for r in csv.DictReader(f)]

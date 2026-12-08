@@ -1,6 +1,6 @@
 """Recipe -> frozen detector bundle: heads, site calibration, relabelling thresholds, dataset evaluation.
 
-    bundle = freeze(STRIX_32)     # src/rsed/metadata/detectors/strix_3.2/ + research/.../labelled_hazards/strix_3.2/results.json
+    bundle = freeze(STRIX_34)     # src/rsed/metadata/detectors/strix_3.4/ + research/.../labelled_hazards/strix_3.4/results.json
 
 The heads, hazards, sites and relabelling protocols all come from the recipe; every site is a strategy
 (rsed.build.sites), every head's training set too (rsed.build.training_sets).
@@ -73,8 +73,7 @@ def prepare(recipe: Recipe, retrain: bool = False) -> Prepared:
     system = system_of(recipe)
     ctx = BuildContext(system, cache, hd["final"], hd["held"])
     runs = [SiteRun(s, s.load(ctx)) for s in recipe.sites]
-    not_events = frozenset(data.not_glass_clips()) if recipe.held_out_glass_review else frozenset()
-    return Prepared(cache, hd, head_report, ctx, runs, held_out_events(ctx, recipe.held_out_parts, not_events))
+    return Prepared(cache, hd, head_report, ctx, runs, held_out_events(ctx, recipe.held_out_parts))
 
 
 def calibrate(recipe: Recipe, p: Prepared) -> tuple[System, dict]:

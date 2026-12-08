@@ -1,9 +1,10 @@
 """The int8 feature model's outputs per window and their dequantisation.
 
-The feature model (TFLite, int8) has named outputs. The detector reads two groups of them:
-  main   the pooled backbone blocks (`block_order`), then the `direct` AudioSet logits (`direct_audioset_classes`)
-  extra  further one-value AudioSet outputs (`extra_outputs`, e.g. crying / whimper / wail / groan)
-Both are stored per window as int8, in that column order, and dequantised as (q - zero_point) * scale in float32.
+The feature model (TFLite, int8) has named outputs: the pooled backbone blocks (`block_order`), the `direct` AudioSet
+logits (`direct_audioset_classes`) and one-value AudioSet outputs (`extra_outputs`, e.g. crying / whimper / wail /
+groan). Dequantised as (q - zero_point) * scale in float32, they form one feature vector per window, in that column
+order (blocks..., direct, extra...); every head reads that vector. The int8 outputs are kept as the model groups
+them: the blocks and direct logits in one array ("main", `n_main` values), the one-value outputs in another ("extra").
 The model's input, the log-mel image, is quantised by `quantise_input` (the board's C code does the same).
 """
 from __future__ import annotations
@@ -22,30 +23,25 @@ class FeatureLayout:
     direct_classes: tuple[int, ...]
     extra_outputs: tuple[str, ...]
     output_order: tuple[str, ...]  # order of the model's output tensors
-    main_scale: np.ndarray = field(repr=False)  # (D,) float32
-    main_zero_point: np.ndarray = field(repr=False)
-    extra_scale: np.ndarray = field(repr=False)  # (E,) float32
-    extra_zero_point: np.ndarray = field(repr=False)
+    scale: np.ndarray = field(repr=False)  # (D,) float32, one per feature
+    zero_point: np.ndarray = field(repr=False)  # (D,) float32
+    n_blocks: int = 0  # block values: the direct logits follow them
     input_scale: float = 1.0
     input_zero_point: int = 0
 
     @classmethod
     def from_metadata(cls, meta: dict) -> "FeatureLayout":
         q = meta["int8"]["outputs"]
-
-        def quant(names):
-            scale, zp = [], []
-            for n in names:
-                k = int(np.prod(q[n]["shape"]))
-                scale += [q[n]["scale"]] * k
-                zp += [q[n]["zero_point"]] * k
-            return np.asarray(scale, np.float32), np.asarray(zp, np.float32)
-        main, extra = list(meta["block_order"]) + ["direct"], list(meta.get("extra_outputs", []))
-        ms, mz = quant(main)
-        es, ez = quant(extra)
+        blocks, extra = list(meta["block_order"]), list(meta.get("extra_outputs", []))
+        scale, zp = [], []
+        for n in blocks + ["direct"] + extra:
+            k = int(np.prod(q[n]["shape"]))
+            scale += [q[n]["scale"]] * k
+            zp += [q[n]["zero_point"]] * k
         inp = meta["int8"]["input"]
-        return cls(tuple(meta["block_order"]), tuple(meta["direct_audioset_classes"]), tuple(extra),
-                   tuple(meta["int8"]["output_order"]), ms, mz, es, ez, float(inp["scale"]), int(inp["zero_point"]))
+        return cls(tuple(blocks), tuple(meta["direct_audioset_classes"]), tuple(extra), tuple(meta["int8"]["output_order"]),
+                   np.asarray(scale, np.float32), np.asarray(zp, np.float32),
+                   sum(int(np.prod(q[n]["shape"])) for n in blocks), float(inp["scale"]), int(inp["zero_point"]))
 
     @classmethod
     def load(cls, path: str | Path) -> "FeatureLayout":
@@ -59,32 +55,42 @@ class FeatureLayout:
 
     @property
     def main_outputs(self) -> tuple[str, ...]:
+        """The outputs of the "main" int8 array: the blocks, then the direct logits."""
         return self.block_order + ("direct",)
 
+    @property
+    def width(self) -> int:
+        """Values in the feature vector."""
+        return len(self.scale)
+
+    @property
+    def n_main(self) -> int:
+        """Values in the "main" int8 array (the extra outputs follow them in the feature vector)."""
+        return self.n_blocks + len(self.direct_classes)
+
     def direct_column(self, audioset_class: int) -> int:
-        """Column of an AudioSet class in the main features (the direct logits are the last columns)."""
-        return len(self.main_scale) - len(self.direct_classes) + self.direct_classes.index(audioset_class)
+        """Column of an AudioSet class's direct logit in the feature vector."""
+        return self.n_blocks + self.direct_classes.index(audioset_class)
 
-    def dequantise_extra(self, extra: np.ndarray) -> np.ndarray:
-        return (extra.astype(np.float32) - self.extra_zero_point) * self.extra_scale
-
-    def dequantise(self, main: np.ndarray, extra: np.ndarray | None = None, row: np.ndarray | None = None) -> "Features":
-        x = (main.astype(np.float32) - self.main_zero_point) * self.main_scale
-        e = np.zeros((len(x), 0), np.float32) if extra is None else self.dequantise_extra(extra)
-        return Features(self, x, e, np.zeros(len(x), np.int64) if row is None else np.asarray(row, np.int64))
+    def dequantise(self, main: np.ndarray, extra: np.ndarray, row: np.ndarray | None = None) -> "Features":
+        """The feature vectors of the int8 outputs: main (W, n_main) and extra (W, width - n_main)."""
+        q = np.hstack([main, extra]).astype(np.float32)
+        if q.shape[1] != self.width:
+            raise ValueError(f"{q.shape[1]} int8 values per window, the feature model has {self.width}")
+        x = (q - self.zero_point) * self.scale
+        return Features(self, x, np.zeros(len(x), np.int64) if row is None else np.asarray(row, np.int64))
 
 
 @dataclass
 class Features:
-    """Dequantised features of W windows: main (W, D), extra (W, E), row (W,) stream ids (windows in time order)."""
+    """Dequantised features of W windows: x (W, D) feature vectors, row (W,) stream ids (windows in time order)."""
     layout: FeatureLayout
-    main: np.ndarray
-    extra: np.ndarray
+    x: np.ndarray
     row: np.ndarray
 
     def __len__(self) -> int:
-        return len(self.main)
+        return len(self.x)
 
     def direct(self, classes) -> np.ndarray:
         """(W, len(classes)) direct AudioSet logits of the given classes."""
-        return self.main[:, [self.layout.direct_column(int(c)) for c in classes]]
+        return self.x[:, [self.layout.direct_column(int(c)) for c in classes]]

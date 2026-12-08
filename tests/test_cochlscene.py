@@ -1,5 +1,5 @@
-"""CochlScene member-name parsing, scene groups and manifests (no audio)."""
-from rsed.datasets.cochlscene import GROUPS, SCENES, parse_member, read_manifest, write_manifest
+"""CochlScene member-name parsing and scene groups (no audio)."""
+from rsed.datasets.cochlscene import GROUPS, SCENES, parse_member
 
 
 def test_parse_member():
@@ -13,9 +13,3 @@ def test_groups_cover_each_scene_once():
     grouped = [s for g in GROUPS.values() for s in g]
     assert sorted(grouped) == sorted(SCENES)
     assert GROUPS["hospital_approx"] == ("CrowdedIndoor", "Restaurant", "Elevator", "Cafe")
-
-
-def test_manifest_roundtrip(tmp_path):
-    clips = [parse_member("CochlScene/Train/Cafe/Cafe_user0002_15508228_000.wav"),
-             parse_member("CochlScene/Val/Elevator/Elevator_user0139_14983290_009.wav")]
-    assert read_manifest(write_manifest(clips, tmp_path / "m.csv")) == clips
