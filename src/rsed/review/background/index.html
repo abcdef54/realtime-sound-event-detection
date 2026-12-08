@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiểm tra âm thanh nền</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <div class="kicker">CochlScene · SINS</div>
+      <h1>Âm thanh nền có lẫn hazard thật không?</h1>
+    </div>
+    <div class="filters">
+      <label>Nhóm <select id="f-group"></select></label>
+      <label>Nghi là <select id="f-hazard"></select></label>
+      <label>Trạng thái <select id="f-result"></select></label>
+      <span id="progress" class="muted small"></span>
+      <span id="save" class="muted small" role="status"></span>
+    </div>
+  </header>
+  <main>
+    <aside class="list" id="list"></aside>
+    <section class="panel">
+      <div class="head">
+        <div>
+          <div class="kicker" id="c-kicker"></div>
+          <h2 id="c-title"></h2>
+        </div>
+        <div class="nav">
+          <button id="prev" title="Đoạn trước (P)">‹ Trước</button>
+          <span id="pos" class="muted small"></span>
+          <button id="next" class="primary" title="Đoạn tiếp (N)">Tiếp ›</button>
+        </div>
+      </div>
+      <div class="spec" id="spec">
+        <img id="c-img" alt="Phổ mel của đoạn âm thanh">
+        <div id="c-marks"></div>
+        <div class="playhead" id="ph"></div>
+      </div>
+      <div class="axis" id="axis"></div>
+      <div class="player">
+        <button id="play-full" class="primary"><kbd>Space</kbd> Nghe cả đoạn</button>
+        <button id="play-mark"><kbd>F</kbd> Nghe chỗ bị nghi</button>
+        <span id="clock" class="clock">0:00.0</span>
+        <label class="small muted"><input type="checkbox" id="auto" checked> tự phát và tự chuyển</label>
+        <audio id="audio" preload="auto"></audio>
+      </div>
+      <p class="question">Bạn nghe thấy hazard nào? (chọn được nhiều loại)</p>
+      <div class="hazards" id="hazards"></div>
+      <div class="verdict">
+        <button id="r-none" class="r-none"><kbd>0</kbd> Không có hazard nào</button>
+        <button id="r-unsure" class="r-unsure"><kbd>U</kbd> Không chắc</button>
+        <button id="clear">Xóa đánh giá</button>
+      </div>
+      <input id="note" type="text" class="note" aria-label="Ghi chú" placeholder="Ghi chú (không bắt buộc)">
+      <p class="hint muted small">Viền cam là loại mà model nghi. Vỡ kính chỉ tính khi vỡ thật, không tính ly chén va nhau.
+        Âm lượng mỗi đoạn đã được chỉnh to lên cho dễ nghe. Phím tắt: 1–8 chọn hazard, 0 không có, U không chắc, N / P đoạn tiếp / trước.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

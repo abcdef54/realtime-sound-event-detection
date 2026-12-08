@@ -4,6 +4,7 @@ One server serves a static app (a folder of this package), the data folder it re
 browser can seek in audio and video) and the app's JSON API, a strategy object with get / put:
   RecordingsAPI  the prepared recordings of a RecordingStore, their list and labels
   ReviewCSVAPI   a hazard's training-clip verdicts, kept in its review CSV (rsed.review.training_clips)
+  BackgroundReviewAPI  the hazards heard in background clips, kept in a review CSV (rsed.review.background_clips)
 """
 from __future__ import annotations
 

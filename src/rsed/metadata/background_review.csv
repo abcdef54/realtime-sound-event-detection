@@ -1,0 +1,5 @@
+bg_key,start,end,result,hazards,suspects,group,note,reviewed
+cochl/Train/Cafe_user0237_14987160_001,0,10,hazard,baby_cry,baby_cry,hospital_calibration,nghe ngày 08/12 trước khi có app,2026-12-08
+cochl/Train/Restaurant_user0751_14984344_005,0,10,hazard,baby_cry,baby_cry adult_cry,hospital_calibration,nghe ngày 08/12 trước khi có app,2026-12-08
+cochl/Train/Restaurant_user0815_14984072_003,0,10,hazard,baby_cry,baby_cry adult_cry,hospital_calibration,nghe ngày 08/12 trước khi có app,2026-12-08
+cochl/Train/Restaurant_user0815_14984072_004,0,10,hazard,baby_cry,baby_cry adult_cry,hospital_calibration,nghe ngày 08/12 trước khi có app,2026-12-08

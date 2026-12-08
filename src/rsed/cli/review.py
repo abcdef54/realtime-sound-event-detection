@@ -3,6 +3,7 @@
     rsed review real-life                   # real-world recordings, labels and alert verdicts (port 8765)
     rsed review false-alarms --model strix_3.4 --port 8767   # a detector's dataset false alarms, cut out for listening
     rsed review training --hazard glass_break   # a hazard's FSD50K training clips: keep / hard negative / drop (8766)
+    rsed review background                  # background clips that may hold a real hazard (port 8768)
 """
 from __future__ import annotations
 
@@ -71,3 +72,22 @@ class ReviewTraining(Command):
         doc = json.loads(manifest.read_text())
         print(f"verdicts: {review_csv(args.hazard)}", flush=True)
         serve("training", args.data / args.hazard, ReviewCSVAPI(args.hazard, doc), args.port)
+
+
+@command
+class ReviewBackground(Command):
+    path = ("review", "background")
+    help = "listen to suspected background clips and mark the hazards that are really in them"
+
+    def add_arguments(self, p):
+        p.add_argument("--data", type=Path, default=Path("results/background_review"), help="prepared clips")
+        p.add_argument("--port", type=int, default=8768)
+
+    def run(self, args):
+        import json
+
+        from ..review.background_clips import REVIEW_CSV, BackgroundReviewAPI
+        from ..review.server import serve
+        doc = json.loads((args.data / "manifest.json").read_text())
+        print(f"verdicts: {REVIEW_CSV}", flush=True)
+        serve("background", args.data, BackgroundReviewAPI(doc), args.port)
