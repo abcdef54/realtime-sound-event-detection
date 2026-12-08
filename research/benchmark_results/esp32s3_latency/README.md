@@ -48,8 +48,26 @@ These are the median times of 10 runs for int8 and 3 runs for FP32, with the 64 
 - Layer types that run without ESP-NN optimization (MEAN, MUL, LOGISTIC, RESHAPE) cost little: under 4% together.
 - **These are best-case times.** They come from a tight loop with a warm cache, with no mel front end and no audio task competing for the cache. The live pipeline will be somewhat slower.
 
+## MN05 and dymn04 against the current models · 2026-12-08
+
+Same board and settings, all models in one firmware. Every model is trimmed like the deployed ones: the 527-class AudioSet output is cut to the classes the detector reads (19, Tyto 18) plus the 4 crying-like ones. Median of 10 runs, int8, working memory in PSRAM, 2 s window.
+
+| Model | Parameters, full → trimmed | Model file | Working memory | 1 core | 2 cores |
+|---|---:|---:|---:|---:|---:|
+| Tyto 3.4 (MN02) | 325k → 195k | 330 KB | 260 KB | 168.6 ms | 159.2 ms |
+| Strix 3.4 (MN04) | 984k → 725k | 943 KB | 540 KB | 306.6 ms | 291.1 ms |
+| MN05 | 1,431k → 1,108k | 1,366 KB | 509 KB | **390.7 ms** | 365.5 ms |
+| dymn04, kernels mixed first | 1,961k → 1,703k | 2,228 KB | 732 KB | **1272.4 ms** | 1257.2 ms |
+| dymn04, 4 parallel convolutions | 1,961k → 1,703k | 2,774 KB | 1513 KB | 4324.9 ms | 4122.9 ms |
+
+- **MN05 takes 27% longer than Strix** and fits the 1 s hop.
+- **dymn04 does not fit the 1 s hop.** In the faster version, ADD (545 ms) and MUL (246 ms) take most of the time. They come mainly from its dynamic ReLU and coordinate attention. If both cost nothing, about 481 ms would remain, still more than MN05.
+- Every output matched the PC's TFLite Micro on the one test window (0 LSB).
+- **Speed only.** MN05 and dymn04 were calibrated for int8 on SINS and FSD50K audio, not the usual CochlScene set, so these files are not for detection. An MN04 calibrated the same way ran at the same speed as Strix (307.0 against 306.5 ms, separate run).
+
 ## Files
 
+- `mn05_dymn04.log`, `mn05_dymn04.json`: the 2026-12-08 run (Tyto, Strix, MN05 and both dymn04 versions).
 - `dcache64.log`, `dcache64.json`: the raw board output and the parsed results for the 64 KB data-cache build, including the per-layer profile.
 - `dcache32.log`, `dcache32.json`: the same for the 32 KB data-cache build (`rsed_c/firmware/variants/dcache32.defaults`).
 
