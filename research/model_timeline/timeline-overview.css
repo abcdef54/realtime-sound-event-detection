@@ -1,0 +1,230 @@
+.timeline-intro {
+  border-bottom: 0;
+  padding-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+
+.timeline-overview {
+  --milestone-line: #a2b5a8;
+  border: 1px solid var(--color-line);
+  border-radius: 0.85rem;
+  padding: clamp(1.05rem, 2.5vw, 1.75rem);
+  background: white;
+}
+
+.timeline-overview-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+
+.timeline-overview-heading h2 { font-size: clamp(1.5rem, 2.4vw, 2.05rem); }
+.timeline-overview-heading p,
+.milestone-label time {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.milestones {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--milestone-count), minmax(0, 1fr));
+  margin-block: 0.45rem;
+}
+
+.milestones::before, .milestones::after {
+  position: absolute;
+  inset-inline: calc(50% / var(--milestone-count));
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--color-line);
+  content: "";
+}
+
+.milestones::after {
+  background: var(--milestone-line);
+  transform-origin: left center;
+}
+
+.milestone { position: relative; z-index: 1; min-width: 0; }
+
+.milestone > a {
+  position: relative;
+  display: block;
+  height: 9rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.milestone-label {
+  position: absolute;
+  inset-inline: 0.15rem;
+  bottom: calc(50% + 0.9rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.2rem;
+  font-size: 0.89rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.milestone:nth-child(even) .milestone-label {
+  top: calc(50% + 0.9rem);
+  bottom: auto;
+}
+
+.milestone-label::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 0.9rem;
+  background-color: var(--milestone-line);
+  content: "";
+  transition: background-color 160ms ease;
+}
+
+.milestone:nth-child(even) .milestone-label::after { top: auto; bottom: 100%; }
+
+.milestone-dot {
+  position: absolute;
+  z-index: 1;
+  inset: 50% auto auto 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #748d7c;
+  border-radius: 50%;
+  background-color: white;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.milestone > a[data-preview] .milestone-label,
+.milestone > a[aria-current] .milestone-label { background: var(--color-tint); color: var(--color-accent); }
+.milestone > a[data-preview] .milestone-label::after,
+.milestone > a[aria-current] .milestone-label::after { background: var(--color-accent); }
+.milestone > a[data-preview] .milestone-dot,
+.milestone > a[aria-current] .milestone-dot {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.milestone > a:focus-visible { outline: none; }
+.milestone > a:focus-visible .milestone-label { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.milestone-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.milestone-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  min-height: 5.25rem;
+  border-top: 1px solid var(--color-line);
+  padding-top: 0.9rem;
+}
+
+.milestone-preview h3 { font-size: 1.25rem; }
+.milestone-preview p { margin-top: 0.3rem; color: var(--color-muted); font-size: 0.9rem; }
+.milestone-preview a {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding-block: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.milestone-preview a span { transition: transform 160ms ease; }
+.milestone-preview a:hover span { transform: translateY(2px); }
+
+.stage:target::before { box-shadow: 0 0 0 4px #cddfcf; }
+.stage:focus { outline: none; }
+.stage:focus-visible h3 { outline: 2px solid var(--color-accent); outline-offset: 0.3rem; }
+
+@media (min-width: 1024px) {
+  .stage-nav { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+}
+
+@keyframes milestone-line { from { transform: scaleX(0); } }
+@keyframes milestone-branch { from { transform: scaleY(0); } }
+@keyframes milestone-in { from { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.timeline-overview) { scroll-behavior: smooth; }
+  .milestones::after { animation: milestone-line 750ms cubic-bezier(.22, 1, .36, 1) both; }
+  .milestone-label::after {
+    transform-origin: bottom;
+    animation: milestone-branch 260ms ease-out both;
+    animation-delay: calc(80ms + 65ms * var(--milestone-index));
+  }
+  .milestone:nth-child(even) .milestone-label::after { transform-origin: top; }
+  .milestone-preview-text { animation: milestone-in 180ms ease-out both; }
+}
+
+@media (max-width: 760px) {
+  .timeline-overview-heading { margin-bottom: 0.85rem; }
+  .milestones { display: block; margin-block: 0; }
+  .milestones::before, .milestones::after, .milestone-preview { display: none; }
+  .milestone {
+    --milestone-indent: 1.95rem;
+    --milestone-pin: 0.5rem;
+    padding: 0 0 0.85rem var(--milestone-indent);
+  }
+  .milestone:last-child { padding-bottom: 0; }
+  .milestone:not(:last-child)::before {
+    position: absolute;
+    inset: 1.05rem auto -1.05rem calc(var(--milestone-pin) - 1px);
+    width: 2px;
+    background: var(--milestone-line);
+    content: "";
+  }
+  .milestone > a { display: flex; align-items: flex-start; min-height: 2.1rem; height: auto; }
+  .milestone-label, .milestone:nth-child(even) .milestone-label {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    padding: 0.45rem;
+    text-align: left;
+  }
+  .milestone-label::after { display: none; }
+  .milestone-dot { inset: 1.05rem auto auto calc(var(--milestone-pin) - var(--milestone-indent)); }
+  .milestone-summary {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding-left: 0.45rem;
+    overflow: visible;
+    clip-path: none;
+    color: var(--color-muted);
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .milestone:not(:last-child)::before {
+    transform-origin: top;
+    animation: milestone-branch 200ms ease-out both;
+    animation-delay: calc(60ms * var(--milestone-index));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-overview * { transition: none; }
+}

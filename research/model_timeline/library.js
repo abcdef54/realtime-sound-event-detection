@@ -1,5 +1,5 @@
 const benchmarkDirectory = "research/benchmark_results/";
-const repo = "https://github.com/abcdef54/realtime-sound-event-detection/blob/feat/labelled-hazard-detection-next/";
+const repo = "https://github.com/abcdef54/realtime-sound-event-detection/blob/main/";
 const markdown = import.meta.glob("../benchmark_results/**/*.md", {
   eager: true, query: "?raw", import: "default",
 });
