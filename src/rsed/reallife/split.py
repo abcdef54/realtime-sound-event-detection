@@ -17,19 +17,18 @@ from ..audio import tile_starts
 from ..detector import Detector
 from .evaluate import DELAYS, ENVS, detection_delays, labelled_events
 from ..recordings import SR, RecordingStore, model_document, write_json
+from .run import int8_stream
 
 OUT = Path("results/real_life_split")
 
 
 def split_events(store: RecordingStore, slug: str, det: Detector, model: str) -> dict:
-    from ..runtime.tflm import TFLMFeatureModel
     full = json.loads(store.model_file(slug, model).read_text())
     events = sorted(labelled_events(store.labels_of(slug), full), key=lambda e: e["start"])
     pcm = store.pcm(slug)
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
     cache = OUT / model / slug
     cache.mkdir(parents=True, exist_ok=True)
-    tflm = None
     rows = []
     for n, e in enumerate(events, 1):
         seg = pcm[int(round(e["start"] * SR)):int(round(e["end"] * SR))]
@@ -41,8 +40,7 @@ def split_events(store: RecordingStore, slug: str, det: Detector, model: str) ->
             with np.load(f_npz) as z:
                 main, extra = z["main"], z["extra"]
         else:
-            tflm = tflm or TFLMFeatureModel(det.bundle / det.spec.feature_model, det.layout)
-            main, extra = tflm.stream(seg, starts, win)
+            main, extra = int8_stream(det, seg, starts)
             np.savez(f_npz, main=main, extra=extra)
         f = det.features(main, extra)
         doc = model_document(det, [s / SR for s in starts], {s: det.run(f, s) for s in det.spec.sites}, "pc")

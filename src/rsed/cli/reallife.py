@@ -1,7 +1,7 @@
 """`rsed real-life ...`: real-world recordings through a frozen detector, and their evaluation.
 
     rsed real-life prepare data/real_life/clip.wav [--parts 10]   # decode, parts (MP3 + log-mel image)
-    rsed real-life run all --model strix_3.5                      # int8 features (TFLite Micro) + detector
+    rsed real-life run all --model strix_3.5                      # int8 features + detector
     rsed real-life eval --model strix_3.5                         # event recall, alert precision
     rsed real-life verdicts --models strix_3.5 tyto_3.5           # inferred vs the user's alert verdicts
     rsed real-life video [slug | all]                             # aligned video for the review app
@@ -9,8 +9,9 @@
     rsed real-life board all --model strix_3.5                    # the same recordings through the ESP32-S3
     rsed real-life eval --model strix_3.5 --source board          # evaluate the board's decisions
 
-Feature extraction (run on audio without cached features) needs tflite-micro: the export environment,
+Feature extraction (run on audio without cached features) needs LiteRT and tflite-micro: the export environment,
     .venv-export/bin/python -m rsed real-life run all --model strix_3.5
+RSED_INT8_DELEGATE=build/host-int8/librsed_int8.so makes it faster with the same bytes (rsed_c/host/int8/README.md).
 """
 from __future__ import annotations
 
@@ -68,7 +69,7 @@ class RealLifeRun(Command):
     def add_arguments(self, p):
         p.add_argument("target", help="a recording slug, or 'all'")
         _model_args(p)
-        p.add_argument("--no-extract", action="store_true", help="only use cached features (no TFLite Micro)")
+        p.add_argument("--no-extract", action="store_true", help="only use cached features")
 
     def run(self, args):
         from ..reallife import run

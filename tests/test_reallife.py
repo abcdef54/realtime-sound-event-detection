@@ -135,3 +135,32 @@ def test_board_client_decodes_info_and_windows():
     assert (w.mel_us, w.invoke_us, w.detector_us) == (40000, 320000, 50)
     assert b.mel_input(np.array([1, 2, 3, 4, 5], np.int16)).tolist() == [-1, -2, -3, -4]
     assert b.model(np.array([5, 6, 7, 8, 9], np.int8)).tolist() == [-5, -6, -7, -8]
+
+
+@pytest.mark.parametrize("wrong", [False, True])
+def test_fast_features_are_checked_against_tflite_micro(monkeypatch, wrong):
+    from importlib import import_module
+
+    from rsed.detector import Detector, bundle_path
+    run = import_module("rsed.reallife.run")
+    seen = {}
+
+    class Model:
+        def __init__(self, name):
+            self.name = name
+
+        def stream(self, pcm, starts, win, progress=None):
+            seen[self.name] = len(starts)
+            main = np.array([[pcm[s]] for s in starts], np.int8)
+            return main + (wrong and self.name == "tflm"), np.zeros((len(starts), 1), np.int8)
+
+    monkeypatch.setattr(run, "_models", lambda tflite, metadata: (Model("ref"), Model("tflm")))
+    det = Detector.load(bundle_path("tyto_3.5"))
+    pcm = np.repeat(np.arange(100, dtype=np.int16), 10)
+    starts = list(range(0, 1000, 5))
+    if wrong:
+        with pytest.raises(RuntimeError, match="differ from TFLite Micro"):
+            run.int8_stream(det, pcm, starts)
+    else:
+        assert run.int8_stream(det, pcm, starts)[0][:, 0].tolist() == [s // 10 for s in starts]
+    assert seen == {"ref": 200, "tflm": 2}  # every window fast, 1 % again under TFLite Micro

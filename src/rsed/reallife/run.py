@@ -1,11 +1,13 @@
-"""A frozen detector over a prepared recording: int8 features (TFLite Micro, cached), then the detector's scores,
-decisions and alert episodes at every site's thresholds, written for the review app and the evaluation.
+"""A frozen detector over a prepared recording: int8 features (as TFLite Micro gives them, cached), then the detector's
+scores, decisions and alert episodes at every site's thresholds, written for the review app and the evaluation.
 
 The whole recording is one stream: the k-of-n rules and the fallback history carry across the display parts.
 """
 from __future__ import annotations
 
+import math
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +16,33 @@ from ..audio import tile_starts
 from ..detector import Detector
 from ..detector.spec import sha256
 from ..recordings import SR, RecordingStore, model_document, write_json
+
+
+SPOT_CHECK_SHARE = 0.01  # of every stream's windows (at least one) are run again under TFLite Micro
+
+
+@lru_cache(maxsize=2)
+def _models(tflite: Path, metadata: Path):
+    """(fast feature model, TFLite Micro) of a bundle, built once per process."""
+    from ..detector.features import FeatureLayout
+    from ..runtime.tflm import FEATURE_MODELS
+    layout = FeatureLayout.load(metadata)
+    return FEATURE_MODELS["ref"](tflite, layout), FEATURE_MODELS["tflm"](tflite, layout)
+
+
+def int8_stream(det: Detector, audio: np.ndarray, starts: list[int], progress=None) -> tuple[np.ndarray, np.ndarray]:
+    """(main, extra) int8 outputs of the windows of int16 audio that begin at `starts`, from LiteRT's reference kernels
+    or, with RSED_INT8_DELEGATE set, the host delegate. Both give TFLite Micro's bytes; a sample of the windows is
+    checked against it and a difference is an error."""
+    fast, micro = _models(det.bundle / det.spec.feature_model, det.bundle / det.spec.feature_metadata)
+    win = int(det.spec.window_seconds * SR)
+    main, extra = fast.stream(audio, starts, win, progress)
+    n = math.ceil(SPOT_CHECK_SHARE * len(starts))
+    pick = np.sort(np.random.default_rng(len(starts)).choice(len(starts), n, replace=False))
+    m, e = micro.stream(audio, [starts[i] for i in pick], win)
+    if not (np.array_equal(m, main[pick]) and np.array_equal(e, extra[pick])):
+        raise RuntimeError(f"{det.spec.name}: the int8 features differ from TFLite Micro on the spot check")
+    return main, extra
 
 
 def features(store: RecordingStore, slug: str, det: Detector, model: str, extract: bool = True,
@@ -29,7 +58,6 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
                 return z["main"], z["extra"]
     if not extract:
         raise FileNotFoundError(f"{path}: no features of this feature model (run without --no-extract)")
-    from ..runtime.tflm import TFLMFeatureModel
     audio = store.pcm(slug) if pcm is None else pcm
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
     starts = tile_starts(len(audio), win, hop)
@@ -39,7 +67,7 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
         if n % 320 == 0 or n == total:
             el = time.time() - t0
             print(f"  {n}/{total} windows, {el:.0f} s (about {el / n * total / 60:.1f} min in all)", flush=True)
-    main, extra = TFLMFeatureModel(tflite, det.layout).stream(audio, starts, win, progress)
+    main, extra = int8_stream(det, audio, starts, progress)
     if pcm is None:
         np.savez(path, main=main, extra=extra, feature_model_sha256=np.array(sha))
     return main, extra
