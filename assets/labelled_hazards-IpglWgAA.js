@@ -4483,21 +4483,21 @@ Test mixtures (reported only, not used to choose; final heads, frozen Strix 3 th
 |---|---|---|---|---|
 | home (SINS test) | 0.9 | 1/215 | 0/1 | 3% → 3% |
 | hospital-like (CochlScene Test, median of 5 draws) | 0.9 | 3/70 | 1/2 | 6% → 3% |
-`,D=`# Strix 3.2: explosion and fireworks merged (8 classes)
+`,D=`# Strix 3.2
 
-Produced by \`scripts/freeze_strix32.py\` (2026-12-03). Strix 3.1 with the two classes merged into one class "explosion" scored by the calibrated OR chosen in \`../explosion_merge\` (one score, one threshold, one budget share). The other 7 classes are unchanged. Events labelled fireworks count as explosion. CochlScene Test is not used.
+Numbers from \`results.json\` in this folder, written by \`rsed build freeze --recipe strix_3.2\` (2026-12-03). MN04 int8 features; 7-output linear head (adult crying mixtures as negatives), baby cry head, adult crying head on [features, 4 crying-like AudioSet outputs] with 2-window context; explosion and fireworks merged by a calibrated OR. Bundle: \`src/rsed/metadata/detectors/strix_3.2/\`. Relabelling: dog_bark -> adult_cry at 0.9, scream -> baby_cry at 0.99. Decisions are counted after relabelling. CochlScene Test is not used.
 
 | | Quiet hospital (SINS test) | Crowded hospital (CochlScene held-out / Val) |
 |---|---|---|
-| 8 classes, loud / mid / 0 dB | 79.3% / 40.0% / 9.7% | 65.2% / 44.1% / 18.6% |
+| 8 classes, loud / mid / 0 dB | 79.3% / 39.9% / 9.7% | 66.7% / 44.6% / 20.8% |
 | False alarms (8 classes) | 4 in 13.6 h (0.29 / h) | 8 in 6.5 h (1.23 / h; draws [8, 8, 8, 8, 8]) |
 
 Recall at the loud level with a delay limit (pooled over the 8 classes):
 
 | | class-aware @5s / @10s / @any (median, max delay) | class-agnostic @5s / @10s / @any (median, max delay) |
 |---|---|---|
-| Quiet (SINS) | 77.4% / 79.3% / 79.3% (2.1 s, 9.5 s) | 79.7% / 81.8% / 81.8% (2.0 s, 8.2 s) |
-| Crowded (CochlScene) | 62.0% / 65.2% / 65.2% (2.2 s, 9.1 s) | 68.4% / 72.3% / 72.3% (2.2 s, 9.4 s) |
+| Quiet (SINS) | 77.3% / 79.3% / 79.3% (2.1 s, 9.5 s) | 79.7% / 81.8% / 81.8% (2.0 s, 8.2 s) |
+| Crowded (CochlScene) | 63.1% / 66.7% / 66.7% (2.3 s, 9.1 s) | 68.4% / 72.3% / 72.3% (2.2 s, 9.4 s) |
 
 Per class, loud / mid / 0 dB (no delay limit):
 
@@ -4505,12 +4505,19 @@ Per class, loud / mid / 0 dB (no delay limit):
 |---|---|---|
 | explosion | 75.0% / 9.9% / 1.3% | 55.9% / 17.5% / 5.1% |
 | glass_break | 62.4% / 16.1% / 1.1% | 79.0% / 44.7% / 16.7% |
-| scream | 90.1% / 58.2% / - | 75.6% / 55.9% / - |
+| scream | 90.1% / 57.9% / - | 75.6% / 55.1% / - |
 | alarm | 73.5% / 29.4% / 0.0% | 69.5% / 50.0% / 74.3% |
-| baby_cry | 92.5% / 71.2% / 25.0% | 55.1% / 48.0% / 22.0% |
+| baby_cry | 92.5% / 71.2% / 25.0% | 61.6% / 49.5% / 26.8% |
 | siren | 84.0% / 57.4% / 29.8% | 100.0% / 100.0% / 100.0% |
 | dog_bark | 89.5% / 44.4% / 9.9% | 67.5% / 37.3% / 23.7% |
-| adult_cry | 63.9% / 27.8% / 11.1% | 66.0% / 42.0% / 12.8% |
+| adult_cry | 63.9% / 27.8% / 11.1% | 66.2% / 42.0% / 15.4% |
+
+False alarms per hour of each site's thresholds on each background:
+
+| Thresholds | SINS test (quiet) | CochlScene Val hospital-like (crowded) |
+|---|---|---|
+| home | 0.29 | 9.56 |
+| hospital | 0.22 | 1.23 |
 `,O=`# Compact Strix 1 on SINS, 24h independent fallback budget
 
 All variants use the frozen per-hazard k-of-n rules, SINS Node1 first-day calibration, and the same held-out mixtures and 13.58 h of background. 1A and 1B recalibrate only the three supervised hazards (both thresholds). Folded uses all original thresholds. Fire contributes to false alarms only. Mid includes +12 dB for scream.
@@ -5103,20 +5110,20 @@ The first table transfers the published configurations directly. Their fixed cla
 | hospital | hospital | 69.2% | 35.4% | 10.8% | 7 (5–8) | 1.06 |
 
 Reproduce with \`OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_site_transfer.py\`. Per-draw metrics are written to \`results/hazards/strix_site_transfer.json\`.
-`,z=`# Tyto 3.2: the Strix 3.2 recipe on MN02 (8 classes)
+`,z=`# Tyto 3.2
 
-Produced by \`scripts/tyto32.py\` (2026-12-03) with the protocol of \`scripts/freeze_strix32.py\`: the Strix 3.2 recipe on the MN02 int8 features (relabelling thetas chosen again on the hold-out: scream -> baby cry None, dog bark -> adult crying 0.95; a rule with no passing theta is not applied). As Strix 3.2: the two classes merged into one class "explosion" scored by the calibrated OR chosen in \`../explosion_merge\` (one score, one threshold, one budget share). The heads of the other 7 classes are Tyto's own (same recipe as Strix). Events labelled fireworks count as explosion. CochlScene Test is not used.
+Numbers from \`results.json\` in this folder, written by \`rsed build freeze --recipe tyto_3.2\` (2026-12-03). The Strix 3.2 recipe on the MN02 backbone. Bundle: \`src/rsed/metadata/detectors/tyto_3.2/\`. Relabelling: dog_bark -> adult_cry at 0.95 (not applied, no threshold passes: scream_to_baby_cry). Decisions are counted after relabelling. CochlScene Test is not used.
 
 | | Quiet hospital (SINS test) | Crowded hospital (CochlScene held-out / Val) |
 |---|---|---|
-| 8 classes, loud / mid / 0 dB | 64.0% / 28.0% / 6.7% | 53.6% / 27.3% / 6.3% |
+| 8 classes, loud / mid / 0 dB | 63.9% / 27.8% / 6.5% | 53.6% / 27.3% / 6.3% |
 | False alarms (8 classes) | 5 in 13.6 h (0.37 / h) | 8 in 6.5 h (1.23 / h; draws [8, 8, 8, 8, 8]) |
 
 Recall at the loud level with a delay limit (pooled over the 8 classes):
 
 | | class-aware @5s / @10s / @any (median, max delay) | class-agnostic @5s / @10s / @any (median, max delay) |
 |---|---|---|
-| Quiet (SINS) | 62.6% / 64.0% / 64.0% (2.1 s, 8.0 s) | 65.5% / 67.0% / 67.0% (2.1 s, 8.5 s) |
+| Quiet (SINS) | 62.3% / 63.9% / 63.9% (2.2 s, 9.1 s) | 65.5% / 67.0% / 67.0% (2.1 s, 8.5 s) |
 | Crowded (CochlScene) | 49.5% / 53.6% / 53.6% (2.6 s, 9.4 s) | 54.7% / 59.3% / 59.3% (2.4 s, 9.5 s) |
 
 Per class, loud / mid / 0 dB (no delay limit):
@@ -5129,8 +5136,15 @@ Per class, loud / mid / 0 dB (no delay limit):
 | alarm | 50.0% / 14.7% / 11.8% | 47.4% / 28.6% / 28.6% |
 | baby_cry | 77.5% / 48.8% / 17.5% | 60.1% / 32.0% / 8.7% |
 | siren | 43.6% / 9.6% / 4.3% | 100.0% / 100.0% / 100.0% |
-| dog_bark | 85.8% / 51.2% / 16.0% | 42.9% / 15.4% / 7.9% |
-| adult_cry | 50.0% / 8.3% / 0.0% | 77.7% / 30.9% / 2.6% |
+| dog_bark | 85.2% / 49.4% / 14.8% | 42.9% / 15.4% / 7.9% |
+| adult_cry | 50.0% / 11.1% / 0.0% | 77.7% / 30.9% / 2.6% |
+
+False alarms per hour of each site's thresholds on each background:
+
+| Thresholds | SINS test (quiet) | CochlScene Val hospital-like (crowded) |
+|---|---|---|
+| home | 0.37 | 7.09 |
+| hospital | 0.07 | 1.23 |
 `,B=`# Tyto and Strix with MN02 and MN04
 
 Both backbones ran in fp32 on 2-second windows with a 1-second hop. Each backbone used its own linear heads trained on CochlScene Train. Tyto uses AudioSet logits. Strix adds pooled backbone features. Both heads score glass break, scream and fire. Other hazards use the backbone’s AudioSet classes. Fire contributes to false-alarm counts and is excluded from aggregate recall.

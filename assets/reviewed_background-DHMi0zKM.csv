@@ -1,0 +1,257 @@
+site,false_alarms_per_day_per_hazard_budget,background,measure,events,mn02,mn04,mn05
+hospital,1,original,all,1700,34.3,49.8,46.5
+hospital,1,hazards,all,1700,44.7,56.9,56.2
+hospital,1,keep_scream,all,1700,44.3,56.0,55.9
+hospital,1,unsure,all,1700,44.8,57.4,56.2
+hospital,1,original,loud,637,54.9,68.4,67.3
+hospital,1,hazards,loud,637,61.3,73.3,74.6
+hospital,1,keep_scream,loud,637,61.0,72.7,74.5
+hospital,1,unsure,loud,637,61.5,73.9,74.6
+hospital,1,original,mid,744,28.7,46.2,41.3
+hospital,1,hazards,mid,744,41.6,54.8,52.4
+hospital,1,keep_scream,mid,744,41.1,53.4,52.0
+hospital,1,unsure,mid,744,41.7,55.3,52.4
+hospital,1,original,zero,319,6.5,20.8,16.9
+hospital,1,hazards,zero,319,18.7,29.2,28.0
+hospital,1,keep_scream,zero,319,18.7,29.2,28.0
+hospital,1,unsure,zero,319,18.7,29.2,28.0
+hospital,1,original,baby_cry,546,35.0,51.9,40.8
+hospital,1,hazards,baby_cry,546,62.8,69.6,63.0
+hospital,1,keep_scream,baby_cry,546,62.8,69.6,63.0
+hospital,1,unsure,baby_cry,546,62.8,69.6,63.0
+hospital,1,original,adult_cry,214,46.7,47.3,30.5
+hospital,1,hazards,adult_cry,214,54.8,51.5,48.7
+hospital,1,keep_scream,adult_cry,214,54.8,51.5,48.7
+hospital,1,unsure,adult_cry,214,54.8,51.5,48.6
+hospital,1,original,scream,209,46.6,68.5,67.3
+hospital,1,hazards,scream,209,49.6,75.6,69.2
+hospital,1,keep_scream,scream,209,47.2,68.5,67.3
+hospital,1,unsure,scream,209,50.0,75.6,69.2
+hospital,1,original,glass_break,231,27.7,51.5,60.7
+hospital,1,hazards,glass_break,231,27.7,51.5,60.7
+hospital,1,keep_scream,glass_break,231,27.7,51.5,60.7
+hospital,1,unsure,glass_break,231,27.7,51.5,60.7
+hospital,1,original,siren,10,100.0,90.0,100.0
+hospital,1,hazards,siren,10,100.0,90.0,100.0
+hospital,1,keep_scream,siren,10,100.0,90.0,100.0
+hospital,1,unsure,siren,10,100.0,90.0,100.0
+hospital,1,original,alarm,40,38.5,60.5,65.0
+hospital,1,hazards,alarm,40,40.5,62.5,65.0
+hospital,1,keep_scream,alarm,40,38.5,62.5,65.0
+hospital,1,unsure,alarm,40,40.5,62.5,65.0
+hospital,1,original,dog_bark,167,27.9,45.1,48.1
+hospital,1,hazards,dog_bark,167,27.9,45.1,48.1
+hospital,1,keep_scream,dog_bark,167,27.9,45.1,48.1
+hospital,1,unsure,dog_bark,167,27.9,45.1,48.1
+hospital,1,original,explosion,283,20.8,32.2,37.0
+hospital,1,hazards,explosion,283,20.8,32.2,37.2
+hospital,1,keep_scream,explosion,283,20.8,32.2,37.2
+hospital,1,unsure,explosion,283,21.3,35.0,37.2
+hospital,1,original,precision,,53.2,65.3,70.7
+hospital,1,hazards,precision,,55.6,63.6,69.2
+hospital,1,keep_scream,precision,,54.5,65.4,69.5
+hospital,1,unsure,precision,,55.5,63.8,69.2
+hospital,1,original,F1,,41.7,56.5,56.1
+hospital,1,hazards,F1,,49.6,60.1,62.0
+hospital,1,keep_scream,F1,,48.9,60.4,62.0
+hospital,1,unsure,F1,,49.6,60.4,62.0
+hospital,1,original,false alarms,,7.0,5.0,2.0
+hospital,1,hazards,false alarms,,8.0,8.0,3.0
+hospital,1,keep_scream,false alarms,,7.0,6.0,2.0
+hospital,1,unsure,false alarms,,8.0,6.0,3.0
+hospital,1,original,false alarms per hour,,1.079,0.771,0.308
+hospital,1,hazards,false alarms per hour,,1.236,1.236,0.463
+hospital,1,keep_scream,false alarms per hour,,1.08,0.926,0.309
+hospital,1,unsure,false alarms per hour,,1.237,0.928,0.464
+hospital,2,original,all,1700,42.7,54.4,53.0
+hospital,2,hazards,all,1700,49.9,60.6,61.0
+hospital,2,keep_scream,all,1700,49.5,60.3,61.0
+hospital,2,unsure,all,1700,49.4,61.1,61.3
+hospital,2,original,loud,637,61.9,73.5,74.7
+hospital,2,hazards,loud,637,65.9,77.6,80.3
+hospital,2,keep_scream,loud,637,65.3,77.4,80.3
+hospital,2,unsure,loud,637,65.3,78.7,80.5
+hospital,2,original,mid,744,37.6,50.6,48.3
+hospital,2,hazards,mid,744,47.8,58.3,56.8
+hospital,2,keep_scream,mid,744,47.5,57.8,56.8
+hospital,2,unsure,mid,744,47.3,58.3,57.3
+hospital,2,original,zero,319,16.0,24.8,20.8
+hospital,2,hazards,zero,319,22.8,32.0,32.4
+hospital,2,keep_scream,zero,319,22.8,32.0,32.4
+hospital,2,unsure,zero,319,22.5,32.7,32.4
+hospital,2,original,baby_cry,546,51.5,57.1,49.1
+hospital,2,hazards,baby_cry,546,68.3,73.4,65.6
+hospital,2,keep_scream,baby_cry,546,68.3,73.4,65.6
+hospital,2,unsure,baby_cry,546,68.3,73.6,65.6
+hospital,2,original,adult_cry,214,50.1,50.0,44.9
+hospital,2,hazards,adult_cry,214,60.7,55.6,64.5
+hospital,2,keep_scream,adult_cry,214,60.7,55.6,64.5
+hospital,2,unsure,adult_cry,214,60.7,55.6,64.5
+hospital,2,original,scream,209,50.0,73.6,70.3
+hospital,2,hazards,scream,209,52.0,76.1,70.3
+hospital,2,keep_scream,scream,209,51.1,73.6,70.3
+hospital,2,unsure,scream,209,53.0,76.1,72.8
+hospital,2,original,glass_break,231,33.3,51.9,62.6
+hospital,2,hazards,glass_break,231,33.3,51.9,62.6
+hospital,2,keep_scream,glass_break,231,33.3,51.9,62.6
+hospital,2,unsure,glass_break,231,33.3,51.9,62.6
+hospital,2,original,siren,10,100.0,100.0,100.0
+hospital,2,hazards,siren,10,100.0,100.0,100.0
+hospital,2,keep_scream,siren,10,100.0,100.0,100.0
+hospital,2,unsure,siren,10,100.0,100.0,100.0
+hospital,2,original,alarm,40,45.5,67.5,70.0
+hospital,2,hazards,alarm,40,57.5,67.5,70.0
+hospital,2,keep_scream,alarm,40,45.5,67.5,70.0
+hospital,2,unsure,alarm,40,57.5,67.5,70.0
+hospital,2,original,dog_bark,167,29.8,58.9,60.0
+hospital,2,hazards,dog_bark,167,29.8,58.9,60.0
+hospital,2,keep_scream,dog_bark,167,29.8,58.9,60.0
+hospital,2,unsure,dog_bark,167,29.8,58.9,60.0
+hospital,2,original,explosion,283,27.4,33.9,38.0
+hospital,2,hazards,explosion,283,27.3,33.9,39.2
+hospital,2,keep_scream,explosion,283,27.3,33.9,39.2
+hospital,2,unsure,explosion,283,23.7,36.7,39.2
+hospital,2,original,precision,,55.8,63.2,68.9
+hospital,2,hazards,precision,,54.2,61.1,66.0
+hospital,2,keep_scream,precision,,54.4,62.1,66.2
+hospital,2,unsure,precision,,53.7,60.9,65.7
+hospital,2,original,F1,,48.4,58.5,59.9
+hospital,2,hazards,F1,,51.9,60.9,63.4
+hospital,2,keep_scream,F1,,51.8,61.2,63.5
+hospital,2,unsure,F1,,51.5,61.0,63.4
+hospital,2,original,false alarms,,8.0,13.0,5.0
+hospital,2,hazards,false alarms,,10.0,16.0,8.0
+hospital,2,keep_scream,false alarms,,9.0,16.0,5.0
+hospital,2,unsure,false alarms,,9.0,14.0,9.0
+hospital,2,original,false alarms per hour,,1.233,2.004,0.771
+hospital,2,hazards,false alarms per hour,,1.544,2.471,1.236
+hospital,2,keep_scream,false alarms per hour,,1.389,2.469,0.772
+hospital,2,unsure,false alarms per hour,,1.392,2.165,1.392
+home,1,original,all,2275,39.0,52.4,55.8
+home,1,hazards,all,2275,40.0,54.8,59.4
+home,1,keep_scream,all,2275,40.0,54.2,58.7
+home,1,unsure,all,2275,40.4,56.2,60.9
+home,1,original,loud,886,66.3,80.8,80.8
+home,1,hazards,loud,886,67.3,81.9,82.5
+home,1,keep_scream,loud,886,67.3,81.8,82.1
+home,1,unsure,loud,886,68.1,84.5,83.9
+home,1,original,mid,1017,27.4,42.5,49.7
+home,1,hazards,mid,1017,28.8,46.3,55.2
+home,1,keep_scream,mid,1017,28.8,45.1,54.0
+home,1,unsure,mid,1017,28.8,47.2,56.9
+home,1,original,zero,372,5.6,11.8,13.2
+home,1,hazards,zero,372,5.9,13.2,16.1
+home,1,keep_scream,zero,372,5.9,13.2,16.1
+home,1,unsure,zero,372,5.9,13.4,17.2
+home,1,original,baby_cry,160,45.6,63.1,62.5
+home,1,hazards,baby_cry,160,55.6,68.8,78.8
+home,1,keep_scream,baby_cry,160,55.6,68.8,78.8
+home,1,unsure,baby_cry,160,55.6,68.8,80.0
+home,1,original,adult_cry,90,24.4,38.9,43.3
+home,1,hazards,adult_cry,90,24.4,38.9,43.3
+home,1,keep_scream,adult_cry,90,24.4,38.9,43.3
+home,1,unsure,adult_cry,90,24.4,38.9,43.3
+home,1,original,scream,455,62.2,72.7,80.0
+home,1,hazards,scream,455,62.6,79.3,88.4
+home,1,keep_scream,scream,455,62.6,76.5,84.8
+home,1,unsure,scream,455,62.6,79.3,88.4
+home,1,original,glass_break,465,14.2,31.8,40.0
+home,1,hazards,glass_break,465,14.2,31.8,43.9
+home,1,keep_scream,glass_break,465,14.2,31.8,43.9
+home,1,unsure,glass_break,465,14.2,35.1,43.9
+home,1,original,siren,235,28.5,72.3,76.6
+home,1,hazards,siren,235,28.5,72.3,76.6
+home,1,keep_scream,siren,235,28.5,72.3,76.6
+home,1,unsure,siren,235,28.5,72.3,76.6
+home,1,original,alarm,85,32.9,50.6,58.8
+home,1,hazards,alarm,85,40.0,68.2,58.8
+home,1,keep_scream,alarm,85,40.0,68.2,58.8
+home,1,unsure,alarm,85,40.0,68.2,67.1
+home,1,original,dog_bark,405,57.5,57.8,54.6
+home,1,hazards,dog_bark,405,57.5,57.8,54.6
+home,1,keep_scream,dog_bark,405,57.5,57.8,54.6
+home,1,unsure,dog_bark,405,57.5,57.8,57.5
+home,1,original,explosion,380,30.3,34.2,34.2
+home,1,hazards,explosion,380,30.3,34.2,34.2
+home,1,keep_scream,explosion,380,30.3,34.2,34.2
+home,1,unsure,explosion,380,32.1,38.9,37.6
+home,1,original,precision,,75.8,74.4,71.3
+home,1,hazards,precision,,73.8,71.4,65.6
+home,1,keep_scream,precision,,73.8,71.4,66.7
+home,1,unsure,precision,,73.7,71.3,65.3
+home,1,original,F1,,51.5,61.5,62.6
+home,1,hazards,F1,,51.9,62.0,62.4
+home,1,keep_scream,F1,,51.9,61.6,62.4
+home,1,unsure,F1,,52.2,62.9,63.1
+home,1,original,false alarms,,5.0,5.0,4.0
+home,1,hazards,false alarms,,5.0,5.0,6.0
+home,1,keep_scream,false alarms,,7.0,5.0,8.0
+home,1,unsure,false alarms,,6.0,5.0,7.0
+home,1,original,false alarms per hour,,0.368,0.368,0.295
+home,1,hazards,false alarms per hour,,0.372,0.372,0.446
+home,1,keep_scream,false alarms per hour,,0.517,0.37,0.591
+home,1,unsure,false alarms per hour,,0.447,0.373,0.522
+home,2,original,all,2275,41.1,55.4,59.5
+home,2,hazards,all,2275,42.3,57.2,61.4
+home,2,keep_scream,all,2275,42.1,56.7,61.2
+home,2,unsure,all,2275,42.5,58.1,63.0
+home,2,original,loud,886,69.4,83.5,82.1
+home,2,hazards,loud,886,70.4,83.9,83.2
+home,2,keep_scream,loud,886,70.2,83.7,83.2
+home,2,unsure,loud,886,70.9,85.2,84.9
+home,2,original,mid,1017,29.0,46.3,55.5
+home,2,hazards,mid,1017,30.6,49.6,57.9
+home,2,keep_scream,mid,1017,30.3,48.5,57.6
+home,2,unsure,mid,1017,30.9,50.3,59.6
+home,2,original,zero,372,7.0,13.2,16.9
+home,2,hazards,zero,372,7.3,14.8,19.1
+home,2,keep_scream,zero,372,7.3,14.8,18.8
+home,2,unsure,zero,372,7.0,14.8,20.2
+home,2,original,baby_cry,160,47.5,67.5,73.8
+home,2,hazards,baby_cry,160,60.6,76.2,83.1
+home,2,keep_scream,baby_cry,160,58.8,76.2,82.5
+home,2,unsure,baby_cry,160,60.6,76.2,85.0
+home,2,original,adult_cry,90,25.6,38.9,45.6
+home,2,hazards,adult_cry,90,27.8,38.9,46.7
+home,2,keep_scream,adult_cry,90,25.6,38.9,46.7
+home,2,unsure,adult_cry,90,27.8,38.9,46.7
+home,2,original,scream,455,62.9,77.4,84.4
+home,2,hazards,scream,455,63.3,83.3,89.0
+home,2,keep_scream,scream,455,63.3,80.7,88.4
+home,2,unsure,scream,455,63.3,83.3,89.0
+home,2,original,glass_break,465,15.9,35.1,43.4
+home,2,hazards,glass_break,465,15.9,35.1,44.5
+home,2,keep_scream,glass_break,465,15.9,35.1,44.5
+home,2,unsure,glass_break,465,15.9,35.9,46.0
+home,2,original,siren,235,31.5,75.3,79.6
+home,2,hazards,siren,235,31.5,75.3,79.6
+home,2,keep_scream,siren,235,31.5,75.3,79.6
+home,2,unsure,siren,235,31.5,75.3,79.6
+home,2,original,alarm,85,45.9,67.1,65.9
+home,2,hazards,alarm,85,47.1,68.2,67.1
+home,2,keep_scream,alarm,85,47.1,68.2,67.1
+home,2,unsure,alarm,85,47.1,69.4,68.2
+home,2,original,dog_bark,405,59.3,57.5,59.5
+home,2,hazards,dog_bark,405,59.3,57.5,59.5
+home,2,keep_scream,dog_bark,405,59.3,57.5,59.5
+home,2,unsure,dog_bark,405,59.3,57.5,60.7
+home,2,original,explosion,380,32.6,35.5,32.9
+home,2,hazards,explosion,380,32.6,35.5,32.9
+home,2,keep_scream,explosion,380,32.6,35.5,32.9
+home,2,unsure,explosion,380,34.2,39.5,38.2
+home,2,original,precision,,73.6,70.7,68.9
+home,2,hazards,precision,,71.9,68.9,62.9
+home,2,keep_scream,precision,,72.4,69.3,63.5
+home,2,unsure,precision,,71.7,68.9,63.0
+home,2,original,F1,,52.8,62.1,63.9
+home,2,hazards,F1,,53.3,62.5,62.2
+home,2,keep_scream,F1,,53.2,62.4,62.4
+home,2,unsure,F1,,53.4,63.0,63.0
+home,2,original,false alarms,,11.0,8.0,7.0
+home,2,hazards,false alarms,,11.0,7.0,9.0
+home,2,keep_scream,false alarms,,13.0,9.0,12.0
+home,2,unsure,false alarms,,12.0,8.0,11.0
+home,2,original,false alarms per hour,,0.81,0.589,0.515
+home,2,hazards,false alarms per hour,,0.818,0.521,0.669
+home,2,keep_scream,false alarms per hour,,0.961,0.665,0.887
+home,2,unsure,false alarms per hour,,0.895,0.596,0.82
