@@ -1,6 +1,6 @@
 # Real-time Sound Event Detection
 
-RSED detects explosions, breaking glass, screams, alarms, baby crying, sirens, dog barking, and adult crying or distress in recordings and on the ESP32-S3. The repository ships three ready-to-run detectors with separate thresholds for quiet and crowded indoor settings.
+RSED detects explosions, breaking glass, screams, alarms, baby crying, sirens, dog barking, and adult crying or distress in recordings and on the ESP32-S3. The repository ships ready-to-run detectors with separate thresholds for quiet and crowded indoor settings.
 
 - [Run a detector on a recording](#run-a-detector-on-a-recording)
 - [Run it on an ESP32-S3](#esp32-s3)
@@ -10,11 +10,14 @@ RSED detects explosions, breaking glass, screams, alarms, baby crying, sirens, d
 
 | Detector | EfficientAT backbone | Features per window | Dataset evaluation |
 |---|---|---:|---|
+| [Tyto 3.6](src/rsed/metadata/detectors/tyto_3.6) | MN02 | 54 | [Release and results](research/benchmark_results/labelled_hazards/tyto_3.6/README.md) |
 | [Tyto 3.5](src/rsed/metadata/detectors/tyto_3.5) | MN02 | 118 | [Results](research/benchmark_results/labelled_hazards/tyto_3.5/results.json) |
 | [Strix 3.5](src/rsed/metadata/detectors/strix_3.5) | MN04 | 215 | [Results](research/benchmark_results/labelled_hazards/strix_3.5/results.json) |
 | [Bubo 3.5](src/rsed/metadata/detectors/bubo_3.5) | MN05 | 263 | [Results](research/benchmark_results/labelled_hazards/bubo_3.5/results.json) |
 
 Each detector converts mono 32 kHz audio to log-mel features using 2-second windows and a 1-second hop. The INT8 EfficientAT backbone returns pooled features and selected AudioSet logits. Three linear heads score hazards, baby crying and adult crying. The detector applies site-specific thresholds, a k-of-n rule, an evidence fallback and relabelling rules to produce alert episodes. A bundle contains the TFLite model, its quantization metadata, the head weights and a specification used to verify those files by SHA-256. [EfficientAT](https://github.com/fschmid56/EfficientAT) · [Python detector](src/rsed/detector)
+
+Tyto 3.6 uses `b5`, `b11` and the selected AudioSet logits. It ships both `home` and `hospital` thresholds at the nominal budget of two false alarms per day per hazard. [MN02 block sweep](research/benchmark_results/labelled_hazards/mn02_block_sweep/README.md)
 
 ## Setup
 
@@ -109,7 +112,7 @@ render_windows --conditions cochl_full --splits tune val --kinds stream
 .venv/bin/python -m rsed build freeze --recipe strix_3.5
 ```
 
-All three recipes share these window tables. Use `tyto_3.5` or `bubo_3.5` in the recipe commands to rebuild another detector. The build reuses compatible caches and checks a sample of newly extracted INT8 features against TFLite Micro. On Linux x86-64 with AVX2 and AVX-VNNI, an optional C++ delegate speeds up feature extraction. Freeze trains or reuses the linear heads, calibrates site thresholds, and writes the packaged bundle and evaluation results. [Recipe definitions](src/rsed/build/recipe.py) · [Host INT8 delegate](rsed_c/host/int8/README.md)
+The bundled recipes share these window tables. Use `tyto_3.6` or `bubo_3.5` in the recipe commands to rebuild another detector. The build reuses compatible caches and checks a sample of newly extracted INT8 features against TFLite Micro. On Linux x86-64 with AVX2 and AVX-VNNI, an optional C++ delegate speeds up feature extraction. Freeze trains or reuses the linear heads, calibrates site thresholds, and writes the packaged bundle and evaluation results. [Recipe definitions](src/rsed/build/recipe.py) · [Host INT8 delegate](rsed_c/host/int8/README.md)
 
 ### Evaluation protocol
 
@@ -139,7 +142,7 @@ Local data and generated artifacts live under `data/`, `checkpoints/`, `cache/`,
 .venv-export/bin/python -m pytest tests/test_export.py
 ```
 
-The golden tests compare all three bundles against a small checked-in fixture. If the prepared real-world corpus is available under `results/real_life/`, the tests also check it against recorded digests. With the build caches and trained heads available, run `RSED_GOLDEN_FREEZE=1 .venv/bin/python -m pytest tests/test_build.py` to verify calibration, relabelling and dataset results. [Golden fixtures](tests/golden)
+The golden tests compare the 3.5 bundles against a small checked-in fixture. The C detector test also checks Tyto 3.6 on the retained Tyto fixture values. If the prepared real-world corpus is available under `results/real_life/`, the tests also check it against recorded digests. With the build caches and trained heads available, run `RSED_GOLDEN_FREEZE=1 .venv/bin/python -m pytest tests/test_build.py` to verify calibration, relabelling and dataset results. [Golden fixtures](tests/golden)
 
 ## Research journal and sources
 

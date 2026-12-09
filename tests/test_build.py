@@ -195,3 +195,26 @@ def test_recipe_validation():
     cry = replace(base.hazard("adult_cry"), source=ContextHeadOutput("adult_cry", 3))
     with pytest.raises(ValueError, match="context windows"):
         _toy_recipe(hazards=tuple(cry if h.key == "adult_cry" else h for h in base.hazards))
+
+
+def test_tyto_36_projection_preserves_retained_int8_tensors():
+    pytest.importorskip("ai_edge_litert.interpreter")
+    pytest.importorskip("tflite_micro")
+    from rsed.build.export import project_blocks
+    from rsed.detector import Detector, bundle_path
+    from rsed.runtime.tflm import TFLMFeatureModel
+
+    old, new = (Detector.load(bundle_path(name)) for name in ("tyto_3.5", "tyto_3.6"))
+    raw = (old.bundle / old.spec.feature_model).read_bytes()
+    meta = json.loads((old.bundle / old.spec.feature_metadata).read_text())
+    projected, layout = project_blocks(raw, meta, ("b5", "b11"), "tyto_3.6")
+    assert projected == (new.bundle / new.spec.feature_model).read_bytes()
+    assert layout == json.loads((new.bundle / new.spec.feature_metadata).read_text())
+    assert new.layout.width == 54
+    a, b = (TFLMFeatureModel(det.bundle / det.spec.feature_model, det.layout) for det in (old, new))
+    order = [old.layout.output_order.index(k) for k in new.layout.output_order]
+    shape = tuple(meta["int8"]["input"]["shape"])
+    q = np.random.default_rng(36).integers(-128, 128, shape, dtype=np.int8)
+    full, selected = a._invoke(q), b._invoke(q)
+    for old_ix, value in zip(order, selected, strict=True):
+        np.testing.assert_array_equal(full[old_ix], value)

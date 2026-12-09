@@ -18,7 +18,7 @@ def inputs(shape):
         yield rng.integers(-128, 128, shape, dtype=np.int8)
 
 
-@pytest.mark.parametrize("name", ["tyto_3.5", "strix_3.5", "bubo_3.5"])
+@pytest.mark.parametrize("name", ["tyto_3.5", "tyto_3.6", "strix_3.5", "bubo_3.5"])
 def test_feature_outputs_against_micro(name):
     from rsed.detector.features import FeatureLayout
     from rsed.runtime.tflm import TFLiteRefFeatureModel, TFLMFeatureModel

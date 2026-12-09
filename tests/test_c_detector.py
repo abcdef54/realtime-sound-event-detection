@@ -12,7 +12,7 @@ from rsed.detector import Detector, bundle_names, bundle_path
 from rsed.runtime.cdetector import OUT, header, run
 
 GOLD = Path(__file__).parent / "golden"
-TAGS = {"strix_3.5": "strix", "tyto_3.5": "tyto", "bubo_3.5": "bubo"}
+TAGS = {"strix_3.5": "strix", "tyto_3.5": "tyto", "tyto_3.6": "tyto", "bubo_3.5": "bubo"}
 
 
 @pytest.mark.parametrize("bundle", bundle_names())
@@ -31,6 +31,10 @@ def test_c_detector_decides_like_python_on_the_fixture(bundle):
         extra = np.vstack([z[f"{i}/{TAGS[bundle]}/cry4"] for i in range(n)])
         row = np.concatenate([np.full(len(z[f"{i}/{TAGS[bundle]}/raw"]), i) for i in range(n)])
     det = Detector.load(bundle_path(bundle))
+    if bundle == "tyto_3.6":
+        original = Detector.load(bundle_path("tyto_3.5")).layout
+        # Tyto 3.6 exposes the first two of the old pooled blocks and the same logits.
+        main = np.hstack([main[:, :det.layout.n_blocks], main[:, original.n_blocks:]])
     c = run(bundle, main, extra, row)
     f = det.features(main, extra, row)
     for s, site in enumerate(c.sites):

@@ -2,6 +2,8 @@
 
 The study tests all 16 subsets of the four pooled feature blocks already exported by Tyto 3.5, including the logits-only and all-four controls. It uses the released INT8 model, a 2 s audio window and a 1 s hop. Every arm keeps the same 18 direct AudioSet logits and four crying-related logits. The full readout has 118 values and the logits-only readout has 22. [Shipped feature layout](../../../../src/rsed/metadata/detectors/tyto_3.5/features.json)
 
+Tyto 3.6 packages the two-block `b5+b11` configuration with home and hospital thresholds at 2/day. [Tyto 3.6 release](../tyto_3.6/README.md)
+
 ## Result
 
 **Keep all four blocks for the general Tyto 3.5 detector.** The complete readout has the highest mean mixture recall across the two sites and budgets at comparable background false alarms. The all-four refit reproduces the shipped replay and dataset results. The best eligible smaller readout by the overall selection rule is `b5+b13`, with a mean 5 s mixture recall of 37.62% versus 40.75% for all four. Dropping `b13` alone costs 3.86 percentage points in this mean, the largest loss among the four single-block removals.
