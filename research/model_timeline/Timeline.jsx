@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { families, stages } from "./timeline-data";
 import { sourceHref } from "./library";
+import TimelineOverview from "./TimelineOverview";
 
 const comparisons = ["base-calibration", "accumulation", "calibration"];
 const orderedStages = [
@@ -40,15 +41,15 @@ function ResultTable({ stage, rows }) {
   );
 }
 
-export default function Timeline({ family, setFamily }) {
+export default function Timeline({ family, setFamily, section }) {
   const from = "research/model_timeline/index.html";
   return (
     <>
-      <section className="intro">
+      <section className="intro timeline-intro" id="timeline">
         <h1>Tiến trình phát triển mô hình</h1>
-        <p>Từ 527 nhãn âm thanh của EfficientAT đến ba mô hình cảnh báo theo kích thước backbone. Timeline bắt đầu với ngưỡng gốc (0h), sau đó thêm N-shots, hiệu chuẩn tại nhà 24h và các head học từ dữ liệu.</p>
-        <a href="#selected" className="mt-3 inline-block text-sm">Xem mô hình đã chọn</a>
+        <p>Từ EfficientAT với 527 nhãn AudioSet đến Tyto, Strix và Bubo 3.5. Theo dõi các thay đổi về kiến trúc, cách hiệu chuẩn và những thử nghiệm trên PC, ESP32-S3.</p>
       </section>
+      <TimelineOverview section={section} />
       <div className="layout">
         <aside className="stage-nav">
           <nav aria-label="Các mốc phát triển">
@@ -57,25 +58,25 @@ export default function Timeline({ family, setFamily }) {
           </nav>
           <details className="methods">
             <summary>Cách đọc kết quả</summary>
-            <p>FP32, cửa sổ 2 giây, bước trượt 1 giây. Recall lớn gồm +20/+30 dB. Recall vừa gồm +6/+10 dB và +12 dB cho tiếng hét. Lửa chỉ góp vào số báo giả trong kết quả tổng.</p>
-            <p>Báo giả/giờ tính trên 13,58 giờ nền SINS. 0h dùng ngưỡng từ ASC. Sau mốc 24h, các phiên bản chính dùng ngưỡng tại nhà. mAP của backbone đo trên AudioSet.</p>
+            <p>Đến đời 1, benchmark dùng FP32, cửa sổ 2 giây, bước trượt 1 giây và 13,58 giờ nền SINS để đo báo giả. Recall lớn gồm +20/+30 dB. Recall vừa gồm +6/+10 dB và +12 dB cho tiếng hét. Lửa chỉ góp vào số báo giả trong kết quả tổng.</p>
+            <p>0h dùng ngưỡng từ ASC. Sau mốc 24h, các phiên bản đời 1 chính dùng ngưỡng tại nhà. Các mốc INT8 ghi rõ nền, ngưỡng hoặc phần cứng tương ứng để đối chiếu số đo.</p>
           </details>
         </aside>
-        <section id="timeline" className="min-w-0" aria-label="Timeline">
+        <section className="min-w-0" aria-label="Chi tiết các mốc phát triển">
           <div className="filters" role="group" aria-label="Lọc theo họ mô hình">
-            {["all", "1", "2", "4"].map(id => (
+            {["all", ...Object.keys(families)].map(id => (
               <button key={id} aria-pressed={family === id} onClick={() => setFamily(id)}>{families[id] ?? "Tất cả"}</button>
             ))}
           </div>
           {orderedStages.map(stage => {
-            const rows = stage.rows.filter(([id]) => family === "all" || String(id) === family);
+            const rows = stage.rows?.filter(([id]) => family === "all" || String(id) === family);
             return (
               <Fragment key={stage.id}>
                 {stage.id === "base-calibration" && <h2 className="experiment-title">Đối chứng và các phương án đã thử</h2>}
-                <article className="stage" id={stage.id}>
-                  <h3>{stage.title}</h3>
+                <article className="stage" id={stage.id} tabIndex={-1} aria-labelledby={stage.id + "-title"}>
+                  <h3 id={stage.id + "-title"}>{stage.title}</h3>
                   <p>{stage.description}</p>
-                  {rows.length ? <ResultTable stage={stage} rows={rows} /> : <p>{families[family]} chưa có kết quả được ghi nhận ở mốc này.</p>}
+                  {rows && (rows.length ? <ResultTable stage={stage} rows={rows} /> : <p>{families[family]} chưa có kết quả được ghi nhận ở mốc này.</p>)}
                   <div className="stage-sources">
                     <a className="source" href={sourceHref(stage.source ?? "../benchmark_results/labelled_hazards/" + stage.file, from)}>{stage.label}</a>
                     {stage.extraSource && <a className="source" href={sourceHref(stage.extraSource, from)}>{stage.extraLabel}</a>}

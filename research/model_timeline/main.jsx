@@ -56,6 +56,7 @@ function App() {
     const id = decodeHash(route.section);
     const anchor = document.getElementById(id);
     if (anchor) {
+      if (anchor.matches(".stage")) anchor.focus({ preventScroll: true });
       anchor.scrollIntoView();
     } else if (report) {
       const title = document.getElementById("report-title");
@@ -100,7 +101,7 @@ function App() {
           ? <Research {...{ route, report, saved, toggleSaved, filters, setFilters, organization, setOrganization }} />
           : route.tab === "reports"
             ? <MentorReports route={route} />
-            : <Timeline {...{ family, setFamily }} />}
+            : <Timeline family={family} setFamily={setFamily} section={route.section} />}
       </main>
     </>
   );
