@@ -1,4 +1,4 @@
-"""Exhaustive sweep over the four existing Tyto 3.5 INT8 feature blocks."""
+"""Exhaustive sweep over the four existing INT8 feature blocks of Tyto or Bubo."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import numpy as np
 
 from rsed.build import data, freeze, heads
 from rsed.build.evaluate import collect
-from rsed.build.recipe import TYTO_35
+from rsed.build.recipe import BUBO_35, TYTO_35
 from rsed.build.sites import BuildContext, SiteRun, held_out_events
 from rsed.build.system import stream_hours
 from rsed.detector import Detector, bundle_path
@@ -28,9 +28,7 @@ from rsed.reallife.evaluate import detection_delays, labelled_events
 from rsed.recordings import RecordingStore, write_json
 
 ROOT = Path(__file__).resolve().parents[4]
-DEFAULT_OUT = Path("results/mn02_block_sweep")
-RECIPE = TYTO_35
-BUNDLE = bundle_path(RECIPE.name)
+RECIPES = {recipe.name: recipe for recipe in (TYTO_35, BUBO_35)}
 BUDGETS = (1, 2)
 SITES = ("home", "hospital")
 FULL = "b5+b11+b13+b15"
@@ -56,10 +54,10 @@ def block_columns(metadata, names):
 class BlockCache(data.FeatureCache):
     """A view of the released feature cache with the selected columns."""
 
-    def __init__(self, metadata, names):
+    def __init__(self, recipe, metadata, names):
         full, sliced, self.columns = block_columns(metadata, names)
-        self.full = data.FeatureCache(RECIPE.features_key, full, RECIPE.window_features)
-        super().__init__(RECIPE.features_key, sliced, RECIPE.window_features)
+        self.full = data.FeatureCache(recipe.features_key, full, recipe.window_features)
+        super().__init__(recipe.features_key, sliced, recipe.window_features)
 
     def select(self, features):
         return Features(self.layout, np.ascontiguousarray(features.x[:, self.columns]), features.row)
@@ -72,12 +70,11 @@ class BlockCache(data.FeatureCache):
         return data.Part(p.hw, self.select(p.features))
 
 
-def prepare(cache, shipped):
-    if shipped:
-        det = Detector.load(BUNDLE)
-        directory = RECIPE.work_dir / "heads"
-        final, held = det.heads, {}
-        for spec in RECIPE.heads:
+def prepare(recipe, cache, shipped_detector):
+    if shipped_detector is not None:
+        directory = recipe.work_dir / "heads"
+        final, held = shipped_detector.heads, {}
+        for spec in recipe.heads:
             cached = LinearHead.load(directory / f"{spec.name}_final.npz")
             for key in ("mean", "std", "weight", "bias"):
                 np.testing.assert_array_equal(getattr(final[spec.name], key), getattr(cached, key))
@@ -85,11 +82,11 @@ def prepare(cache, shipped):
         fitted = {"final": final, "held": held}
         head_report = json.loads((directory / "report.json").read_text())
     else:
-        fitted, head_report = heads.train(RECIPE, cache)
-    system = freeze.system_of(RECIPE)
+        fitted, head_report = heads.train(recipe, cache)
+    system = freeze.system_of(recipe)
     ctx = BuildContext(system, cache, fitted["final"], fitted["held"])
-    runs = [SiteRun(protocol, protocol.load(ctx)) for protocol in RECIPE.sites]
-    return freeze.Prepared(cache, fitted, head_report, ctx, runs, held_out_events(ctx, RECIPE.held_out_parts))
+    runs = [SiteRun(protocol, protocol.load(ctx)) for protocol in recipe.sites]
+    return freeze.Prepared(cache, fitted, head_report, ctx, runs, held_out_events(ctx, recipe.held_out_parts))
 
 
 def dataset_scores(system, run, held_events):
@@ -111,15 +108,14 @@ def dataset_scores(system, run, held_events):
                 false_alarms=[system.false_alarms(background, site) for site in run.cals])
 
 
-def real_data(store, cache):
-    spec = Detector.load(BUNDLE).spec
+def real_data(store, cache, recipe, spec):
     feature_sha = spec.files_sha256[spec.feature_model]
     recordings = []
     for slug in store.slugs():
         labels = store.labels_of(slug)
         if labels is None:
             continue
-        with np.load(store.features_file(slug, RECIPE.name)) as z:
+        with np.load(store.features_file(slug, recipe.name)) as z:
             assert str(z["feature_model_sha256"]) == feature_sha, slug
             f = cache.select(cache.full.layout.dequantise(z["main"], z["extra"]))
         starts = store.window_starts(slug, spec.window_seconds, spec.hop_seconds)
@@ -159,7 +155,7 @@ def real_scores(det, site, recordings):
 def run_arm(args):
     import torch
 
-    name, out, fingerprint = args
+    name, recipe_name, out, fingerprint = args
     path = out / "arms" / f"{name.replace('+', '_')}.json"
     if path.exists():
         cached = json.loads(path.read_text())
@@ -167,20 +163,23 @@ def run_arm(args):
             return name, cached
     torch.set_num_threads(1)
     start = monotonic()
+    base_recipe = RECIPES[recipe_name]
+    bundle = bundle_path(base_recipe.name)
+    detector = Detector.load(bundle)
+    spec = detector.spec
     shipped = name == "shipped"
     blocks = tuple(FULL.split("+")) if shipped else (() if name == "logits" else tuple(name.split("+")))
-    metadata = json.loads((BUNDLE / "features.json").read_text())
-    cache = BlockCache(metadata, blocks)
+    metadata = json.loads((bundle / "features.json").read_text())
+    cache = BlockCache(base_recipe, metadata, blocks)
     print(f"{name}: fitting or loading heads ({cache.layout.width} inputs)", flush=True)
-    prepared = prepare(cache, shipped)
+    prepared = prepare(base_recipe, cache, detector if shipped else None)
     store = replace(RecordingStore.named(), labels=ROOT / "research/real_life_labels")
-    recordings = real_data(store, cache)
-    spec = Detector.load(BUNDLE).spec
+    recordings = real_data(store, cache, base_recipe, spec)
     result = dict(fingerprint=fingerprint, blocks=list(blocks), feature_values=cache.layout.width,
                   recordings=len(recordings), event_counts_by_recording=[len(r[2]) for r in recordings],
                   heads={k: v for k, v in prepared.head_report.items() if k != "inputs_key"}, budgets={})
     for budget in BUDGETS:
-        recipe = replace(RECIPE, budget_per_hour=(budget + 0.5) / 24)
+        recipe = replace(base_recipe, budget_per_hour=(budget + 0.5) / 24)
         system, _ = freeze.calibrate(recipe, prepared)
         # The release check keeps the actual shipped default thresholds and rules.
         use_shipped = shipped and budget == 1
@@ -265,38 +264,46 @@ def main():
     import os
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workers", type=int, default=5)
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--model", choices=RECIPES, default=TYTO_35.name)
+    parser.add_argument("--workers", type=int)
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--arm", help="run just one readout or the shipped replay for a spot check")
     args = parser.parse_args()
-    layout = FeatureLayout.load(BUNDLE / "features.json")
+    recipe = RECIPES[args.model]
+    bundle = bundle_path(recipe.name)
+    out = args.out if args.out is not None else Path("results") / f"{recipe.backbone}_block_sweep"
+    workers = args.workers if args.workers is not None else (2 if recipe == BUBO_35 else 5)
+    if workers < 1:
+        parser.error("--workers must be positive")
+    layout = FeatureLayout.load(bundle / "features.json")
     names = layout.block_order
-    assert "+".join(names) == FULL and layout.width == 118
+    assert "+".join(names) == FULL, names
     arms = ["shipped", FULL, "logits", *("+".join(v) for n in (1, 2, 3) for v in combinations(names, n))]
     if args.arm and args.arm not in arms:
         parser.error(f"unknown arm {args.arm}")
-    fingerprint = hashlib.sha256(Path(__file__).read_bytes() + (BUNDLE / "spec.json").read_bytes())
+    fingerprint = hashlib.sha256(Path(__file__).read_bytes() + (bundle / "spec.json").read_bytes())
     store = replace(RecordingStore.named(), labels=ROOT / "research/real_life_labels")
     for slug in store.slugs():
         path = store.labels / f"{slug}.json"
         if path.exists():
             fingerprint.update(path.read_bytes())
     for part in (data.TRAIN_MIX, data.TRAIN_STREAM, data.VAL_STREAM, *data.CRYING_PARTS, *data.SINS_PARTS.values()):
-        path = RECIPE.window_features / f"feat_{part}.npz"
+        path = recipe.window_features / f"feat_{part}.npz"
         st = path.stat()
         fingerprint.update(f"{part}:{st.st_size}:{st.st_mtime_ns}".encode())
-    (args.out / "arms").mkdir(parents=True, exist_ok=True)
+    (out / "arms").mkdir(parents=True, exist_ok=True)
     if args.arm:
-        run_arm((args.arm, args.out, fingerprint.hexdigest()))
+        run_arm((args.arm, recipe.name, out, fingerprint.hexdigest()))
         return
     # Each model is independent. One-thread math leaves headroom for the machine and prevents BLAS oversubscription.
     for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ[var] = "1"
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
-    jobs = [(name, args.out, fingerprint.hexdigest()) for name in arms]
+    jobs = [(name, recipe.name, out, fingerprint.hexdigest()) for name in arms]
     results = {}
-    with ProcessPoolExecutor(args.workers, mp_context=mp.get_context("spawn"),
-                             initializer=start_memory_guard, initargs=(2200,)) as pool:
+    memory_limit_mb = 3800 if recipe == BUBO_35 else 2200
+    with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"),
+                             initializer=start_memory_guard, initargs=(memory_limit_mb,)) as pool:
         for name, result in pool.map(run_arm, jobs):
             results[name] = result
     picks, rankings = select_arms(results)
@@ -306,8 +313,8 @@ def main():
         for by_site in arm["budgets"].values():
             for site in by_site.values():
                 site["real"].pop("class_hits_by_event")
-    write_json(args.out / "results.json", dict(window_seconds=RECIPE.window_seconds, hop_seconds=RECIPE.hop_seconds,
-               model_sha256=sha256(BUNDLE / "features_int8.tflite"), selected=picks, rankings=rankings,
+    write_json(out / "results.json", dict(window_seconds=recipe.window_seconds, hop_seconds=recipe.hop_seconds,
+               model_sha256=sha256(bundle / "features_int8.tflite"), selected=picks, rankings=rankings,
                paired_real_vs_full=ci, arms=results))
     print("Dataset selections", picks, flush=True)
 
