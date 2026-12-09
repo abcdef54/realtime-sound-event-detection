@@ -44,13 +44,20 @@ Use any of the bundled model IDs. The example assumes the input file is named `c
 
 Open [the local review app](http://127.0.0.1:8765) to listen, inspect alerts, and mark events. Prepared audio, cached features and detector output go to `results/real_life/<recording>/`. The review app saves labels under `research/real_life_labels/`. Use `run all` to process all prepared recordings. Once you have event labels, `rsed real-life eval --model strix_3.5` reports event recall and alert precision.
 
-For existing INT8 feature arrays, the Python API accepts the main and extra model outputs for a stream in time order. The returned decisions include scores, primary decisions, relabelled alerts and alert onsets.
+The recording's feature cache stores the TFLite outputs as two INT8 arrays in window order.
+
+- `main` contains the pooled backbone features and the selected direct AudioSet logits.
+- `extra` contains four AudioSet logits for crying/sobbing, whimpering, wailing/moaning and groaning.
+
+`Detector.features()` combines and dequantizes the two arrays into the shared feature vector used by all three heads. Strix 3.5 has 211 `main` values and four `extra` values per window. [Feature layout](src/rsed/detector/features.py)
 
 ```python
+import numpy as np
 from rsed.detector import Detector, bundle_path
 
 detector = Detector.load(bundle_path("strix_3.5"))
-features = detector.features(int8_main, int8_extra)
+with np.load("results/real_life/clip/features_strix_3.5.npz") as cached:
+    features = detector.features(cached["main"], cached["extra"])
 decisions = detector.run(features, "hospital")  # or "home"
 ```
 
