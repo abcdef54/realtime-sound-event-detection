@@ -1,132 +1,149 @@
-# realtime-sound-event-detection
+# Real-time Sound Event Detection
 
-An audio hazard detector for the ESP32-S3 (N16R8): explosion, glass break, scream, alarm, baby crying, siren, dog
-bark and adult crying / distress, for hospital-like places. A frozen detector is
+RSED detects explosions, breaking glass, screams, alarms, baby crying, sirens, dog barking, and adult crying or distress in recordings and on the ESP32-S3. The repository ships three ready-to-run detectors with separate thresholds for quiet and crowded indoor settings.
 
-- an **int8 feature model** (EfficientAT MobileNetV3 backbone, AudioSet pretrained): pooled block features, the
-  AudioSet logits of a few classes ("direct") and four crying-like AudioSet logits, per 2 s window (1 s hop),
-  dequantised into one feature vector (118 values on MN02, 215 on MN04, 263 on MN05);
-- three small **linear heads** that run in float on that vector (main 7-output head, baby cry head, adult crying head
-  with 2 windows of context), and a calibrated OR of two AudioSet parts for explosion / fireworks;
-- **decision rules** per hazard: a k-of-n primary rule plus an evidence fallback, thresholds calibrated per kind of
-  place (quiet home / ward, crowded hospital-like place) under a false-alarm budget, and relabelling rules
-  (dog bark -> adult crying, scream -> baby cry).
+- [Run a detector on a recording](#run-a-detector-on-a-recording)
+- [Run it on an ESP32-S3](#esp32-s3)
+- [Build and evaluate a detector](#rebuild-a-detector)
 
-| Detector | Backbone | Bundle |
-|---|---|---|
-| **Tyto 3.5** | MN02 | `src/rsed/metadata/detectors/tyto_3.5/` |
-| **Strix 3.5** | MN04 | `src/rsed/metadata/detectors/strix_3.5/` |
-| **Bubo 3.5** | MN05 | `src/rsed/metadata/detectors/bubo_3.5/` |
+## Detector bundles
 
-Model families are named after owl genera by backbone size: Micrathene (MN01), Tyto (MN02), Strix (MN04), Bubo (MN05).
-They run on the PC (`rsed.detector`); the C port (`rsed_c/`) gives the same decisions from the same features. On the
-ESP32-S3 only the feature model of Bubo has been timed, not the complete detector.
+| Detector | EfficientAT backbone | Features per window | Dataset evaluation |
+|---|---|---:|---|
+| [Tyto 3.5](src/rsed/metadata/detectors/tyto_3.5) | MN02 | 118 | [Results](research/benchmark_results/labelled_hazards/tyto_3.5/results.json) |
+| [Strix 3.5](src/rsed/metadata/detectors/strix_3.5) | MN04 | 215 | [Results](research/benchmark_results/labelled_hazards/strix_3.5/results.json) |
+| [Bubo 3.5](src/rsed/metadata/detectors/bubo_3.5) | MN05 | 263 | [Results](research/benchmark_results/labelled_hazards/bubo_3.5/results.json) |
 
-## Layout
-
-```
-src/rsed/
-  detector/    the runtime: spec bundles (versioned schema, sha256-checked), score sources, decision rules, Detector
-  build/       recipes -> bundles: feature-model export, mixtures, int8 features, heads, sites (calibration and
-               evaluation per kind of place), relabelling
-  recordings/  recordings prepared for listening: the store, and the detector-run document the apps read
-  reallife/    real-world recordings: run a detector, event-level evaluation, inferred verdicts, video, the board
-  review/      local listening / labelling apps (one server, static apps)
-  export/      TensorFlow / TFLite conversion of the MobileNetV3 and its int8 calibration audio
-  runtime/     TFLite Micro runner (bit-exact with the board)
-  models/      EfficientAT MobileNetV3 and the log-mel front end
-  datasets/    CochlScene and SINS backgrounds, split-ZIP volumes, ESC-50 / FSD50K / SINS download
-  hazards/     the hazard event classes of the data, their example clips, mixtures and window tables
-rsed_c/        the on-device C port (mel front end, detector, ESP-IDF firmware, host tools)
-research/      benchmark results, reports, labels and listening reviews (not code)
-tests/         unit tests and the golden snapshot of Tyto, Strix and Bubo 3.5
-```
+Each detector converts mono 32 kHz audio to log-mel features using 2-second windows and a 1-second hop. The INT8 EfficientAT backbone returns pooled features and selected AudioSet logits. Three linear heads score hazards, baby crying and adult crying. The detector applies site-specific thresholds, a k-of-n rule, an evidence fallback and relabelling rules to produce alert episodes. A bundle contains the TFLite model, its quantization metadata, the head weights and a specification used to verify those files by SHA-256. [EfficientAT](https://github.com/fschmid56/EfficientAT) · [Python detector](src/rsed/detector)
 
 ## Setup
 
+Run the Python commands from the repository root. Use the main environment for review apps, dataset preparation, head training and tests. The Python 3.12 export environment supplies TensorFlow, LiteRT and TFLite Micro for model export, INT8 feature extraction and running a detector on new recordings.
+
 ```bash
-python -m venv .venv && source .venv/bin/activate          # Python 3.14, torch 2.11 (cu128)
-pip install torch --index-url https://download.pytorch.org/whl/cu128   # or the CPU wheel
-pip install -e '.[dev,board]'                              # board: pyserial, for the ESP32-S3
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev,board]'
+
+python3.12 -m venv .venv-export
+.venv-export/bin/python -m pip install -e '.[export,board]'
+
+.venv/bin/python -m rsed build recipes
 ```
 
-TensorFlow and TFLite Micro have no Python 3.14 wheels: feature-model export (`rsed build export`) and TFLite Micro
-feature extraction (`rsed build features`, `rsed real-life run` on new audio) run in a second, Python 3.12 environment
-`.venv-export` with rsed installed the same way plus the export extra (`pip install -e '.[export,board]'`: tensorflow,
-tflite-micro, ai-edge-litert). Feature extraction runs the model under LiteRT's reference kernels, which give the bytes
-TFLite Micro gives 1.7x faster; 1 % of every extraction is re-run under TFLite Micro and must match. Run them as `.venv-export/bin/python -m rsed ...` from the repository root. Checkpoints download to `./checkpoints`
-(`RSED_CHECKPOINT_DIR`), each checked against a pinned SHA-256. Data (`data/`), caches (`cache/`), outputs
-(`results/`) and exports (`exports/`) are git-ignored. Run every command from the repository root.
+The `board` extra installs USB serial support. If you need a specific CPU or CUDA build of PyTorch, install the matching `torch` and, for the `dev` extra, `torchaudio` wheels before installing the project. Pretrained checkpoints download to `checkpoints/` by default. Set `RSED_CHECKPOINT_DIR` to use another location. [Project dependencies](pyproject.toml)
 
-Linux x86-64 hosts with AVX2 and AVX-VNNI can accelerate INT8 feature extraction with the optional C++ delegate. [Build instructions and measured performance](rsed_c/host/int8/README.md)
+## Run a detector on a recording
 
-## Running a detector
+Use any of the bundled model IDs. The example assumes the input file is named `clip.wav`, which becomes the recording ID `clip`. A local WAV file is enough to try the shipped bundle.
+
+```bash
+.venv/bin/python -m rsed real-life prepare /path/to/clip.wav
+.venv-export/bin/python -m rsed real-life run clip --model strix_3.5
+.venv/bin/python -m rsed review real-life
+```
+
+Open [the local review app](http://127.0.0.1:8765) to listen, inspect alerts, and mark events. Prepared audio, cached features and detector output go to `results/real_life/<recording>/`. The review app saves labels under `research/real_life_labels/`. Use `run all` to process all prepared recordings. Once you have event labels, `rsed real-life eval --model strix_3.5` reports event recall and alert precision.
+
+The recording's feature cache stores the TFLite outputs as two INT8 arrays in window order.
+
+- `main` contains the pooled backbone features and the selected direct AudioSet logits.
+- `extra` contains four AudioSet logits for crying/sobbing, whimpering, wailing/moaning and groaning.
+
+`Detector.features()` combines and dequantizes the two arrays into the shared feature vector used by all three heads. Strix 3.5 has 211 `main` values and four `extra` values per window. [Feature layout](src/rsed/detector/features.py)
 
 ```python
+import numpy as np
 from rsed.detector import Detector, bundle_path
-det = Detector.load(bundle_path("strix_3.5"))
-f = det.features(int8_main, int8_extra)        # int8 outputs of the feature model, one stream in time order
-d = det.run(f, "hospital")                     # scores, primary, fired (after relabelling), alert onsets
+
+detector = Detector.load(bundle_path("strix_3.5"))
+with np.load("results/real_life/clip/features_strix_3.5.npz") as cached:
+    features = detector.features(cached["main"], cached["extra"])
+decisions = detector.run(features, "hospital")  # or "home"
 ```
 
-Real-world recordings (YouTube clips, `data/real_life/`):
+## ESP32-S3
+
+The reference hardware is an ESP32-S3 N16R8 with 16 MB flash and 8 MB PSRAM. The ESP-IDF project provides `detect` for USB audio replay through the full detector and `bench` for timing the embedded models. Stage the feature model and C header from the same bundle. Staging uses an ESC-50 glass-break clip and a pretrained checkpoint to make a reference input and output.
 
 ```bash
-rsed real-life prepare data/real_life/clip.wav            # pcm.npy, display parts (MP3 + log-mel image)
-rsed real-life run all --model strix_3.5                  # TFLite Micro features (.venv-export, see Setup) + detector
-rsed review real-life                                     # http://127.0.0.1:8765: listen, label, judge alerts
-rsed real-life eval --model strix_3.5                     # -> research/benchmark_results/real_life_review/
-rsed real-life verdicts                                   # alert verdicts inferred from the labels
+.venv/bin/python -m rsed data download esc50
+.venv/bin/python -m rsed build c-header strix_3.5
+.venv-export/bin/python rsed_c/host/stage_models.py \
+  src/rsed/metadata/detectors/strix_3.5/features_int8.tflite
+
+source ~/esp/esp-idf/export.sh
+(cd rsed_c/firmware && idf.py -B build_detect -D SDKCONFIG=build_detect/sdkconfig \
+  -D RSED_APP=detect -D RSED_DETECTOR=strix_3_5 -p /dev/ttyACM0 flash)
+.venv/bin/python -m rsed real-life board clip --model strix_3.5 --port /dev/ttyACM0
 ```
 
-## Building a detector
+Use the serial device path assigned by your system. The detector uses one core by default. Add `-D RSED_DETECT_DUAL_CORE=ON` to use the second core when the ESP-NN worker is available. The board timing reports identify the model files and test conditions. Published MN05 board timings cover an earlier speed-test feature model. [Firmware and WSL setup](rsed_c/README.md) · [ESP32-S3 latency](research/benchmark_results/esp32s3_latency/README.md) · [Board replay and parity](research/benchmark_results/esp32s3_detector/README.md)
 
-A recipe (`rsed.build.recipe`) holds everything that decides a detector; Tyto, Strix and Bubo 3.5 are the same recipe on
-three backbones. Each step caches its output and is reused only when its inputs are unchanged.
+## Rebuild a detector
+
+Download SINS Node 1, FSD50K and ESC-50 with the CLI. Prepare two other dataset inputs before running `hazards select` and rendering windows.
+
+- **CochlScene.** Put `CochlScene.z01` through `CochlScene.z05` and `CochlScene.zip` in one directory and point `RSED_COCHLSCENE` to it. The reader opens the archives directly. [CochlScene download](https://zenodo.org/records/7080122)
+- **Dataset-AOB evaluation.** Place `metadata_DatasetEVAL-AOB.csv` under `data/aob/downloads/` and extract `EVALUATION_dataset_AOB.zip` under `data/aob/extracted/`. The expected audio paths start with `data/aob/extracted/EVALUATION_dataset_AOB/`. [Dataset-AOB download](https://zenodo.org/records/4319802)
 
 ```bash
-rsed data download all                         # SINS Node 1, FSD50K, ESC-50 (CochlScene: split ZIPs on disk)
-rsed hazards select                            # example clips per hazard -> results/hazards/events.csv
-rsed hazards extract ...                       # rendered dataset parts (window tables) -> cache/v6
-rsed build export --recipe strix_3.5           # int8 feature model -> exports/features/ (.venv-export)
-rsed build mixtures                            # crying, laughter and baby crying mixture lists
-rsed build features --recipe strix_3.5         # TFLite Micro over every window (.venv-export)
-rsed build heads --recipe strix_3.5            # main, baby cry and adult crying heads (final + held-out)
-rsed build freeze --recipe strix_3.5           # calibration, relabelling, evaluation -> bundle + results
-rsed build false-alarms --recipe strix_3.5     # cut the background false alarms; rsed review false-alarms
+export RSED_COCHLSCENE=/path/to/cochlscene
+.venv/bin/python -m rsed data download all
+.venv/bin/python -m rsed hazards select
+
+render_windows() {
+  .venv/bin/python -m rsed hazards extract --taggers mn04 --cache-dir cache/v6 \
+    --window-seconds 2 --hop-seconds 1 "$@"
+}
+
+render_windows --conditions sins_8k --splits tune --kinds stream \
+  --sins-stride 1 --sins-first-hours 24 --cache-suffix _first24h
+render_windows --conditions sins_8k --splits test --kinds mix stream
+render_windows --conditions cochl_full --splits tune --kinds mix \
+  --repeats-tune 3 --cache-suffix _r3
+render_windows --conditions cochl_full --splits tune val --kinds stream
+
+.venv/bin/python -m rsed build mixtures
+.venv-export/bin/python -m rsed build export --recipe strix_3.5
+.venv-export/bin/python -m rsed build features --recipe strix_3.5
+.venv/bin/python -m rsed build freeze --recipe strix_3.5
 ```
 
-Protocol (`rsed.build.evaluate`): quiet place = SINS Node1, thresholds from its first 24 h, recall on the SINS test
-mixtures, false alarms on the SINS test background; crowded hospital-like place = CochlScene, thresholds from 24 h of
-calibration users (5 draws), recall on held-out mixtures, false alarms on Val hospital-like scenes. CochlScene labels only
-the scene, so clips in which a listener heard a real hazard (`rsed review background`, verdicts in
-`src/rsed/metadata/background_review.csv`) are left out of that calibration and of Val. **CochlScene Test**
-is the final test set and the build never reads it; the weight decay study behind 3.4 measured its arms on it once
-(`research/benchmark_results/head_weight_decay/`), so it is no longer unseen.
-Results: `research/benchmark_results/labelled_hazards/<bundle>/`.
+All three recipes share these window tables. Use `tyto_3.5` or `bubo_3.5` in the recipe commands to rebuild another detector. The build reuses compatible caches and checks a sample of newly extracted INT8 features against TFLite Micro. On Linux x86-64 with AVX2 and AVX-VNNI, an optional C++ delegate speeds up feature extraction. Freeze trains or reuses the linear heads, calibrates site thresholds, and writes the packaged bundle and evaluation results. [Recipe definitions](src/rsed/build/recipe.py) · [Host INT8 delegate](rsed_c/host/int8/README.md)
+
+### Evaluation protocol
+
+- **Quiet setting (`home`).** Calibrate on the first 24 hours of the SINS Node 1 tuning split. Measure event recall on SINS test mixtures and false alarms on SINS test background.
+- **Crowded setting (`hospital`).** Calibrate on five 24-hour draws of CochlScene Train recordings in hospital-like scenes. Measure recall on held-out mixtures and false alarms on the corresponding CochlScene Val scenes. Recordings marked as containing a real hazard are excluded from calibration and the Val background evaluation. The 3.5 build uses Train and Val. The earlier weight-decay study evaluated CochlScene Test. [Site protocols](src/rsed/build/sites.py) · [Background listening labels](src/rsed/metadata/background_review.csv) · [Weight-decay study](research/benchmark_results/head_weight_decay/)
+
+Use `rsed build false-alarms --recipe strix_3.5` to prepare false-alarm clips for `rsed review false-alarms --model strix_3.5`. [Real-world evaluations](research/benchmark_results/real_life_review)
+
+## Repository guide
+
+| Path | Contents |
+|---|---|
+| [`src/rsed/detector/`](src/rsed/detector) | Bundle loading, heads, scoring and alert rules |
+| [`src/rsed/build/`](src/rsed/build) | Recipes, feature caches, training, calibration and evaluation |
+| [`src/rsed/models/`](src/rsed/models), [`export/`](src/rsed/export), [`runtime/`](src/rsed/runtime) | Log-mel frontend, EfficientAT, TFLite export and inference |
+| [`src/rsed/datasets/`](src/rsed/datasets), [`hazards/`](src/rsed/hazards) | Dataset readers, hazard definitions, event selection and mixture rendering |
+| [`src/rsed/recordings/`](src/rsed/recordings), [`reallife/`](src/rsed/reallife), [`review/`](src/rsed/review) | Recording preparation, evaluation and listening apps |
+| [`rsed_c/`](rsed_c) | Portable C detector, ESP-IDF firmware and host tools |
+| [`research/`](research), [`tests/`](tests) | Benchmark results, listening labels and regression tests |
+
+Local data and generated artifacts live under `data/`, `checkpoints/`, `cache/`, `exports/` and `results/`.
 
 ## Tests
 
 ```bash
-pytest
+.venv/bin/python -m pytest
+.venv-export/bin/python -m pytest tests/test_export.py
 ```
 
-`tests/test_golden.py` and `tests/test_build.py` pin the outputs of Tyto, Strix and Bubo 3.5: real-life decisions bit
-for bit (a fixture runs anywhere, the whole corpus needs `results/real_life`), and the freeze (thresholds, relabelling
-thresholds, dataset results). The freeze check loads several GB (memory guard 8 GB, about 15 s per detector) and
-runs only on request: `RSED_GOLDEN_FREEZE=1 pytest tests/test_build.py`. A refactor must keep all of them green; a
-deliberate behaviour change updates the golden files in its own commit.
+The golden tests compare all three bundles against a small checked-in fixture. If the prepared real-world corpus is available under `results/real_life/`, the tests also check it against recorded digests. With the build caches and trained heads available, run `RSED_GOLDEN_FREEZE=1 .venv/bin/python -m pytest tests/test_build.py` to verify calibration, relabelling and dataset results. [Golden fixtures](tests/golden)
 
-## Research journal
+## Research journal and sources
 
-The Vietnamese research app (model timeline, benchmark library, reports) is in `research/model_timeline`
-([GitHub Pages](https://abcdef54.github.io/realtime-sound-event-detection/)): `npm --prefix research/model_timeline ci`,
-`run dev` locally, `run build` for the static site, published from the `gh-pages` branch.
+The Vietnamese research journal includes a model timeline, benchmark library and reports. Visit the [published journal](https://abcdef54.github.io/realtime-sound-event-detection/) or run it locally with `npm --prefix research/model_timeline ci` and `npm --prefix research/model_timeline run dev`. Use `npm --prefix research/model_timeline run build` for the static site.
 
-## References
-
-[EfficientAT](https://github.com/fschmid56/EfficientAT) (checkpoints [v0.0.1](https://github.com/fschmid56/EfficientAT/releases/tag/v0.0.1)),
-[EfficientAT_HEAR](https://github.com/fschmid56/EfficientAT_HEAR), papers [2211.04772](https://arxiv.org/abs/2211.04772)
-and [2303.01879](https://arxiv.org/abs/2303.01879); data: [SINS](https://zenodo.org/records/2546677),
-[FSD50K](https://zenodo.org/records/4060432), [CochlScene](https://zenodo.org/records/7080122),
-[ESC-50](https://github.com/karolpiczak/ESC-50).
+- **Models.** [EfficientAT](https://github.com/fschmid56/EfficientAT) · [EfficientAT_HEAR](https://github.com/fschmid56/EfficientAT_HEAR) · [EfficientAT checkpoints](https://github.com/fschmid56/EfficientAT/releases/tag/v0.0.1) · [Paper on efficient audio tagging](https://arxiv.org/abs/2211.04772) · [Low-Complexity Audio Embedding Extractors](https://arxiv.org/abs/2303.01879)
+- **Datasets.** [SINS](https://zenodo.org/records/2546677) · [FSD50K](https://zenodo.org/records/4060432) · [CochlScene](https://zenodo.org/records/7080122) · [ESC-50](https://github.com/karolpiczak/ESC-50)
