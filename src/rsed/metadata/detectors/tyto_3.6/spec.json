@@ -1,0 +1,246 @@
+{
+ "schema_version": 2,
+ "name": "Tyto 3.6",
+ "backbone": "mn02",
+ "window_seconds": 2.0,
+ "hop_seconds": 1.0,
+ "feature_model": "features_int8.tflite",
+ "feature_metadata": "features.json",
+ "heads": {
+  "main": "head_main.npz",
+  "baby_cry": "head_baby_cry.npz",
+  "adult_cry": "head_adult_cry.npz"
+ },
+ "hazards": [
+  {
+   "key": "explosion",
+   "source": {
+    "type": "calibrated_or",
+    "part_names": [
+     "explosion",
+     "fireworks"
+    ],
+    "part_classes": [
+     [
+      426,
+      436
+     ],
+     [
+      432,
+      433
+     ]
+    ]
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "glass_break",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "glass_break"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "scream",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "scream"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "alarm",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "alarm"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "baby_cry",
+   "source": {
+    "type": "head",
+    "head": "baby_cry",
+    "output": "baby_cry"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "siren",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "siren"
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "dog_bark",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "dog_bark"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "adult_cry",
+   "source": {
+    "type": "context_head",
+    "head": "adult_cry",
+    "context_windows": 2
+   },
+   "rule": [
+    2,
+    2
+   ]
+  }
+ ],
+ "fallback": {
+  "windows": 3,
+  "weights": "equal",
+  "values": "logit"
+ },
+ "relabelling": [
+  {
+   "rename": "dog_bark",
+   "to": "adult_cry",
+   "theta": 0.95
+  },
+  {
+   "rename": "scream",
+   "to": "baby_cry",
+   "theta": 0.99
+  }
+ ],
+ "sites": {
+  "home": {
+   "description": "Quiet place (home, quiet hospital ward): SINS Node1, first 24 h of the site's recording",
+   "thresholds": {
+    "explosion": [
+     0.5193338990211487,
+     -5.106688499450684
+    ],
+    "glass_break": [
+     0.9441173076629639,
+     7.237981796264648
+    ],
+    "scream": [
+     0.9772870540618896,
+     8.368905067443848
+    ],
+    "alarm": [
+     0.9260783791542053,
+     9.63406753540039
+    ],
+    "baby_cry": [
+     0.9094330072402954,
+     6.994521141052246
+    ],
+    "siren": [
+     0.9761476516723633,
+     5.866753578186035
+    ],
+    "dog_bark": [
+     0.9625398516654968,
+     10.545313835144043
+    ],
+    "adult_cry": [
+     0.9710724949836731,
+     9.183926582336426
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -2.0117259291266056,
+      -1.5474814343288306
+     ]
+    }
+   }
+  },
+  "hospital": {
+   "description": "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, calibration users, 24 h draw 2 of 5, without the clips in which a listener heard a hazard",
+   "thresholds": {
+    "explosion": [
+     0.5,
+     -4.565070629119873
+    ],
+    "glass_break": [
+     0.99013352394104,
+     12.302035331726074
+    ],
+    "scream": [
+     0.9840062260627747,
+     11.337644577026367
+    ],
+    "alarm": [
+     0.9598706364631653,
+     13.371381759643555
+    ],
+    "baby_cry": [
+     0.9586807489395142,
+     8.372668266296387
+    ],
+    "siren": [
+     0.9716777801513672,
+     6.357112884521484
+    ],
+    "dog_bark": [
+     0.9722718596458435,
+     13.563356399536133
+    ],
+    "adult_cry": [
+     0.9918105602264404,
+     12.323351860046387
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -1.7796035596982556,
+      0.6963668456810526
+     ]
+    }
+   }
+  }
+ },
+ "budget_per_hour": 0.10416666666666667,
+ "info": {
+  "frozen": "2026-12-09",
+  "recipe": "tyto_3.6",
+  "description": "MN02 INT8 b5 and b11 plus 22 AudioSet logits (54 values), calibrated for both sites at 2/day"
+ },
+ "files_sha256": {
+  "features_int8.tflite": "b22e525a9f3dbe98db7c1ae7bbe6336ddd96e677535b610caec79d4672a42ac1",
+  "features.json": "f2498ee470a653d08b8671c855ea1bf5c9f144ce5d5dfa4413cd172294df9b55",
+  "head_main.npz": "4357e5dd82d292becb3577cb4e58eafd7ddddd598e104d21cc1dbeff008086a0",
+  "head_baby_cry.npz": "0221e6032226010f76ee79f0c7c2f749b7156711360f1b1f34b49dd97e68112b",
+  "head_adult_cry.npz": "e7d5977dbc6b3afc67cd96cfa39001c53be33e762a7e70f15cdfff79f070aab9"
+ }
+}

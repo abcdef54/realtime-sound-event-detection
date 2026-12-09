@@ -7,7 +7,7 @@ import shutil
 import numpy as np
 import pytest
 
-from rsed.detector import (Detector, DetectorSpec, EvidenceFallback, HazardSpec, KofN, Relabel, Site, bundle_path,
+from rsed.detector import (Detector, DetectorSpec, EvidenceFallback, HazardSpec, KofN, Relabel, Site, bundle_names, bundle_path,
                            episode_starts)
 from rsed.detector.sources import SOURCES, CalibratedOr, ScoreSource, ScoringContext, with_context
 
@@ -83,7 +83,7 @@ def test_sources_are_registered_and_round_trip():
         ScoreSource.from_json({"type": "head", "head": "main", "output": "x", "bogus": 1})
 
 
-@pytest.mark.parametrize("name", ["strix_3.5", "tyto_3.5", "bubo_3.5"])
+@pytest.mark.parametrize("name", bundle_names())
 def test_bundled_spec_round_trips_and_loads(name):
     spec = DetectorSpec.load(bundle_path(name))
     assert DetectorSpec.from_json(json.loads(json.dumps(spec.to_json()))) == spec

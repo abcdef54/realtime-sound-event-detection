@@ -111,9 +111,75 @@ def _tf_model(net, direct: list[int], extra: list[int]):
     return TFFeatures
 
 
+def project_blocks(raw: bytes, metadata: dict, blocks: tuple[str, ...], name: str) -> tuple[bytes, dict]:
+    """Expose a subset of pooled blocks while preserving all retained INT8 tensors and logits."""
+    import copy
+    import hashlib
+
+    import flatbuffers
+    from ai_edge_litert import schema_py_generated as schema
+
+    original_blocks = metadata["block_order"]
+    if tuple(b for b in original_blocks if b in blocks) != blocks:
+        raise ValueError(f"block projection must be an ordered subset of {original_blocks}")
+    model = schema.ModelT.InitFromObj(schema.Model.GetRootAsModel(raw, 0))
+    graph, = model.subgraphs
+    signature, = model.signatureDefs
+    order = metadata["int8"]["output_order"]
+    signature_outputs = {out.name.decode(): out.tensorIndex for out in signature.outputs}
+    if [signature_outputs.get(key) for key in order] != list(graph.outputs):
+        raise ValueError("feature metadata output order differs from the model signature")
+
+    dropped = set(original_blocks) - set(blocks)
+    kept_names = [key for key in order if key not in dropped]
+    graph.outputs = [signature_outputs[key] for key in kept_names]
+    signature.outputs = [out for out in signature.outputs if out.name.decode() not in dropped]
+
+    # Trace dependencies from the exported outputs. Only the now-unused pooling taps disappear.
+    needed = set(graph.outputs)
+    live = []
+    for op in reversed(graph.operators):
+        if needed.intersection(op.outputs):
+            live.append(op)
+            needed.update(idx for idx in op.inputs if idx >= 0)
+    graph.operators = live[::-1]
+
+    builder = flatbuffers.Builder(1024)
+    builder.Finish(model.Pack(builder), file_identifier=b"TFL3")
+    projected = bytes(builder.Output())
+
+    info = copy.deepcopy(metadata)
+    info["name"] = name
+    info["block_order"] = list(blocks)
+    info["block_dims"] = [dim for key, dim in zip(original_blocks, metadata["block_dims"], strict=True)
+                          if key in blocks]
+    info["int8"]["output_order"] = kept_names
+    info["int8"]["outputs"] = {key: metadata["int8"]["outputs"][key] for key in kept_names}
+    info["int8_bytes"] = len(projected)
+    for key in ("float32", "float32_bytes", "checks"):
+        info.pop(key, None)
+    info["derived_from"] = {"feature_model_sha256": hashlib.sha256(raw).hexdigest(),
+                            "kind": "int8_block_projection", "removed_blocks": sorted(dropped)}
+    return projected, info
+
+
 def export(recipe, cochlscene_root: str, events_csv: str = "results/hazards/events.csv",
            fsd50k_root: str = "data/fsd50k") -> tuple[Path, Path]:
     """Converts and writes the int8 feature model and its metadata; returns their paths."""
+    if recipe.block_projection is not None:
+        from ..detector import DetectorSpec, bundle_path
+
+        projection = recipe.block_projection
+        bundle = bundle_path(projection.source_bundle)
+        spec = DetectorSpec.load(bundle)
+        raw = (bundle / spec.feature_model).read_bytes()
+        metadata = json.loads((bundle / spec.feature_metadata).read_text())
+        model, projected = project_blocks(raw, metadata, projection.blocks, recipe.name)
+        recipe.feature_model.parent.mkdir(parents=True, exist_ok=True)
+        recipe.feature_model.write_bytes(model)
+        recipe.feature_metadata.write_text(json.dumps(projected, indent=2) + "\n")
+        return recipe.feature_model, recipe.feature_metadata
+
     import torch
 
     from ..models import EfficientATExtractor

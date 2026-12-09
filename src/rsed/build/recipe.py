@@ -9,7 +9,7 @@ evaluation. A new hazard, score source, head or site is a change of recipe data,
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ..detector import EvidenceFallback, HazardSpec, KofN
@@ -94,6 +94,14 @@ class RelabelProtocol:
 
 
 @dataclass(frozen=True)
+class BlockProjection:
+    """Retain selected pooled blocks and all logits of a released INT8 feature model."""
+
+    source_bundle: str
+    blocks: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Recipe:
     name: str  # bundle name, e.g. "strix_3.5"
     title: str  # e.g. "Strix 3.5"
@@ -117,6 +125,7 @@ class Recipe:
     window_seconds: float = 2.0
     hop_seconds: float = 1.0
     description: str = ""
+    block_projection: BlockProjection | None = None
 
     def __post_init__(self):
         keys = self.keys
@@ -187,3 +196,16 @@ BUBO_35 = register(Recipe(
     Path("exports/features/mn05_w2s_int8_cry4.json"), STRIX_35.direct_classes,
     Path("results/gen3_mn05"), generation_3_heads(),
     description="the Strix 3.5 recipe on the MN05 backbone (263 feature values)"))
+
+
+TYTO_36 = register(replace(
+    TYTO_35,
+    name="tyto_3.6",
+    title="Tyto 3.6",
+    feature_model=Path("exports/features/tyto_3.6_int8.tflite"),
+    feature_metadata=Path("exports/features/tyto_3.6.json"),
+    window_features=Path("results/gen3_tyto_36"),
+    budget_per_hour=2.5 / 24,
+    block_projection=BlockProjection("tyto_3.5", ("b5", "b11")),
+    description="MN02 INT8 b5 and b11 plus 22 AudioSet logits (54 values), calibrated for both sites at 2/day",
+))

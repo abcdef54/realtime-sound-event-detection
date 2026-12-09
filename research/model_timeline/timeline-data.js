@@ -178,4 +178,13 @@ export const stages = [
     source: "../benchmark_results/mn05_cochlscene/reviewed_background.csv", label: "Kết quả sau khi nghe lại nền",
     extraSource: "../benchmark_results/real_life_review/bubo_3.5/results.json", extraLabel: "Đánh giá Bubo trên bản ghi thực tế",
   },
+  {
+    id: "tyto-36", short: "Tyto 3.6", title: "Tyto 3.6 dùng hai block ở cả hai môi trường",
+    milestone: ["2026-12-09", "Tyto 3.6", "Bản MN02 dùng b5 và b11, với ngưỡng riêng cho nhà yên tĩnh và bệnh viện."],
+    description: "Tyto 3.6 ghép b5, b11 và các logit AudioSet thành 54 giá trị mỗi cửa sổ 2 giây. Hop là 1 giây. Cả hai bộ ngưỡng được hiệu chuẩn ở mức danh nghĩa hai báo giả mỗi ngày cho mỗi lớp. Trên 98 bản ghi đã gắn nhãn, bản mới phát hiện đúng lớp trong 5 giây được 215 sự kiện với ngưỡng nhà và 164 sự kiện với ngưỡng bệnh viện.",
+    columns: ["Mô hình", "Giá trị mỗi cửa sổ", "Recall thực tế trong 5 giây · nhà", "Recall thực tế trong 5 giây · bệnh viện"],
+    rows: [[2, "3.5", "118", "60,1%", "40,8%"], [2, "3.6", "54", "60,9%", "46,5%"]],
+    source: "../benchmark_results/labelled_hazards/tyto_3.6/README.md", label: "Tyto 3.6 và kết quả kiểm tra",
+    extraSource: "../benchmark_results/labelled_hazards/mn02_block_sweep/README.md", extraLabel: "So sánh 16 tổ hợp block",
+  },
 ];

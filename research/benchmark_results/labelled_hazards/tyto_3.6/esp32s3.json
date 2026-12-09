@@ -1,0 +1,188 @@
+{
+ "info": {
+  "hazards": [
+   "explosion",
+   "glass_break",
+   "scream",
+   "alarm",
+   "baby_cry",
+   "siren",
+   "dog_bark",
+   "adult_cry"
+  ],
+  "sites": [
+   "home",
+   "hospital"
+  ],
+  "detector": "Tyto 3.6",
+  "bundle_sha256": "7f94ede02e4b95b0d9ada83e159ff243f18232f0f2024206f2cf883a49d6abb3",
+  "feature_model_sha256": "b22e525a9f3dbe98db7c1ae7bbe6336ddd96e677535b610caec79d4672a42ac1",
+  "model": "features_int8",
+  "model_sha256": "b22e525a9f3dbe98db7c1ae7bbe6336ddd96e677535b610caec79d4672a42ac1",
+  "model_ok": "1",
+  "arena": "266420",
+  "inference_cores": "2"
+ },
+ "excerpts": [
+  {
+   "recording": "2NgORaD-GQA",
+   "hazard": "baby_cry",
+   "windows": 8
+  },
+  {
+   "recording": "2fwJKCXApJU",
+   "hazard": "dog_bark",
+   "windows": 9
+  },
+  {
+   "recording": "4IFcUBtU3B8",
+   "hazard": "baby_cry",
+   "windows": 8
+  },
+  {
+   "recording": "6yvckmOuexc",
+   "hazard": "baby_cry",
+   "windows": 8
+  },
+  {
+   "recording": "AX9tVKNHmGU",
+   "hazard": "explosion",
+   "windows": 8
+  },
+  {
+   "recording": "Am_thanh_tieng_dam_dong_la_het_hoang_so-www_tiengdong_com",
+   "hazard": "scream",
+   "windows": 8
+  },
+  {
+   "recording": "Anh_ln_Hunh_Phng_khng_thch_gin_vui_Hi_Team_shorts_faptv_comedy_hiteamshorts",
+   "hazard": "scream",
+   "windows": 9
+  },
+  {
+   "recording": "B_lng_nc_i_HIEUTHUHAI_n_qut_n_shorts_2ngy1m",
+   "hazard": "siren",
+   "windows": 9
+  },
+  {
+   "recording": "Beirut_Explosion_Angle_918",
+   "hazard": "glass_break",
+   "windows": 9
+  },
+  {
+   "recording": "Beirut_Lebanon_Explosion_August_42020_Close_up_I_am_the_Camera_Man_huge_explosio",
+   "hazard": "explosion",
+   "windows": 8
+  },
+  {
+   "recording": "C_con_hng_ngon_ci_b_ginh_-_BIT_I_VE_CHAI_Garena_Delta_Force_x_Action_C",
+   "hazard": "scream",
+   "windows": 9
+  },
+  {
+   "recording": "C_gia_nh_ny_phi_tr_gi_t_cho_ti_c_tn_c_ca_mnh_Xem_Qu_Cu_trn_Galaxy_Play",
+   "hazard": "adult_cry",
+   "windows": 9
+  },
+  {
+   "recording": "Cc_anh_LNH_CU_HA_xng_pha_cu_ngi_bt_chp_HIM_NGUY_phc_v_nhn_dn_HT_MNH_La_m_VTV",
+   "hazard": "alarm",
+   "windows": 9
+  },
+  {
+   "recording": "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn",
+   "hazard": "adult_cry",
+   "windows": 8
+  },
+  {
+   "recording": "D_v_phng_con_m_sao_d_la_to_d_d_Xem_Qu_Nhp_Trng_2_trn_Galaxy_Play",
+   "hazard": "adult_cry",
+   "windows": 9
+  },
+  {
+   "recording": "HUGE_EXPLOSIONS_COMPILATION",
+   "hazard": "siren",
+   "windows": 9
+  },
+  {
+   "recording": "Hn_chi_my_ng_hay_nhu_chc_l_xua_t_Xem_Nh_Ma_X_trn_Galaxy_Play",
+   "hazard": "explosion",
+   "windows": 9
+  },
+  {
+   "recording": "Ngi_ph_n_MT_CON_ha_in_i_nhy_lu_c_ci_anh_lnh_cu_ha_GII_CU_kp_thi_La_m_VTV",
+   "hazard": "alarm",
+   "windows": 9
+  },
+  {
+   "recording": "Ny_th_thch_tui_h_my_ng_Xem_Lm_Giu_Vi_Ma_trn_Galaxy_Play",
+   "hazard": "dog_bark",
+   "windows": 9
+  },
+  {
+   "recording": "Xe_cu_ho_-_fire_truck_xecuuhoa",
+   "hazard": "siren",
+   "windows": 9
+  },
+  {
+   "recording": "yt_-q5c3DzVRG8__02m32s-02m37s",
+   "hazard": "glass_break",
+   "windows": 4
+  },
+  {
+   "recording": "yt_-q5c3DzVRG8__27m14s-27m20s",
+   "hazard": "glass_break",
+   "windows": 5
+  },
+  {
+   "recording": "yt_JPWIU4trJMA__01m08s-01m15s",
+   "hazard": "dog_bark",
+   "windows": 6
+  },
+  {
+   "recording": "yt_zgyFRoKRs5M__00m03s-00m12s",
+   "hazard": "alarm",
+   "windows": 8
+  }
+ ],
+ "windows": 196,
+ "exact_model_checks": 24,
+ "timing_ms": {
+  "mel": {
+   "median": 41.434,
+   "p95": 80.431,
+   "max": 80.48
+  },
+  "invoke": {
+   "median": 153.053,
+   "p95": 153.18675,
+   "max": 153.264
+  },
+  "decision": {
+   "median": 0.531,
+   "p95": 0.536,
+   "max": 0.569
+  },
+  "total": {
+   "median": 195.047,
+   "p95": 233.9005,
+   "max": 234.212
+  }
+ },
+ "decisions": {
+  "home": {
+   "c_vs_python_fired": 0,
+   "c_vs_python_primary": 0,
+   "c_vs_python_onsets": 0,
+   "board_vs_pc_fired": 9,
+   "board_vs_pc_onsets": 2
+  },
+  "hospital": {
+   "c_vs_python_fired": 0,
+   "c_vs_python_primary": 0,
+   "c_vs_python_onsets": 0,
+   "board_vs_pc_fired": 11,
+   "board_vs_pc_onsets": 3
+  }
+ }
+}
