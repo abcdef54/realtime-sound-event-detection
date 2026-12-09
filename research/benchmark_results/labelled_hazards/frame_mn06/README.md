@@ -4,6 +4,8 @@ This study checks whether the model order on dataset mixtures also holds on labe
 
 ## Result
 
+A follow-up investigates calibration clips, score rankings and alternate MN06 feature readouts. [Diagnostic experiments](diagnostics/README.md)
+
 The tested frame_mn06 configuration trails Strix on both dataset mixtures and real recordings at both budgets and sites. Bubo comes much closer to Strix on the hospital mixtures and leads on the SINS mixtures, while its recall on real recordings drops under the hospital thresholds. The frame_mn06 gap is already visible on the mixtures.
 
 ### Hospital-like thresholds

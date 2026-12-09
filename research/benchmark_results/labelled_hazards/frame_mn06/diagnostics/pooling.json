@@ -1,0 +1,650 @@
+{
+ "last_mean": {
+  "training_windows": 31367,
+  "background_clips": 600,
+  "held_mixtures": {
+   "explosion": {
+    "events": 283,
+    "roc_auc": 0.8925736160188457,
+    "recall_at_1pct_bg_clips": 0.508833922261484,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 231,
+    "roc_auc": 0.9482900432900433,
+    "recall_at_1pct_bg_clips": 0.5497835497835498,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 209,
+    "roc_auc": 0.9747767145135566,
+    "recall_at_1pct_bg_clips": 0.7464114832535885,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 40,
+    "roc_auc": 0.9561666666666667,
+    "recall_at_1pct_bg_clips": 0.575,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 546,
+    "roc_auc": 0.9753327228327228,
+    "recall_at_1pct_bg_clips": 0.7454212454212454,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 10,
+    "roc_auc": 0.998,
+    "recall_at_1pct_bg_clips": 1.0,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 167,
+    "roc_auc": 0.9552295409181636,
+    "recall_at_1pct_bg_clips": 0.688622754491018,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 214,
+    "roc_auc": 0.9146183800623054,
+    "recall_at_1pct_bg_clips": 0.5420560747663551,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.951873460537788,
+   "macro_recall_at_1pct_bg_clips": 0.6695161287471552
+  },
+  "real": {
+   "explosion": {
+    "events": 66,
+    "roc_auc": 0.9627525252525253,
+    "recall_at_1pct_bg_clips": 0.7727272727272727,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 44,
+    "roc_auc": 0.8685984848484849,
+    "recall_at_1pct_bg_clips": 0.25,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 50,
+    "roc_auc": 0.9563333333333334,
+    "recall_at_1pct_bg_clips": 0.62,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 6,
+    "roc_auc": 0.9658333333333333,
+    "recall_at_1pct_bg_clips": 0.3333333333333333,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 56,
+    "roc_auc": 0.9866666666666667,
+    "recall_at_1pct_bg_clips": 0.75,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 16,
+    "roc_auc": 0.9497916666666667,
+    "recall_at_1pct_bg_clips": 0.6875,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 52,
+    "roc_auc": 0.9925320512820514,
+    "recall_at_1pct_bg_clips": 0.8076923076923077,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 63,
+    "roc_auc": 0.9461904761904761,
+    "recall_at_1pct_bg_clips": 0.5873015873015873,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.9535873171966922,
+   "macro_recall_at_1pct_bg_clips": 0.6010693126318126
+  }
+ },
+ "last_max": {
+  "training_windows": 31367,
+  "background_clips": 600,
+  "held_mixtures": {
+   "explosion": {
+    "events": 283,
+    "roc_auc": 0.8950117785630154,
+    "recall_at_1pct_bg_clips": 0.43462897526501765,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 231,
+    "roc_auc": 0.9464357864357864,
+    "recall_at_1pct_bg_clips": 0.5584415584415584,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 209,
+    "roc_auc": 0.9744736842105263,
+    "recall_at_1pct_bg_clips": 0.7368421052631579,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 40,
+    "roc_auc": 0.9680833333333334,
+    "recall_at_1pct_bg_clips": 0.65,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 546,
+    "roc_auc": 0.9791300366300366,
+    "recall_at_1pct_bg_clips": 0.8168498168498168,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 10,
+    "roc_auc": 0.9985,
+    "recall_at_1pct_bg_clips": 1.0,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 167,
+    "roc_auc": 0.9374251497005989,
+    "recall_at_1pct_bg_clips": 0.6526946107784432,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 214,
+    "roc_auc": 0.9138862928348911,
+    "recall_at_1pct_bg_clips": 0.37383177570093457,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.9516182577135235,
+   "macro_recall_at_1pct_bg_clips": 0.6529111052873661
+  },
+  "real": {
+   "explosion": {
+    "events": 66,
+    "roc_auc": 0.9622222222222223,
+    "recall_at_1pct_bg_clips": 0.6060606060606061,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 44,
+    "roc_auc": 0.8615151515151515,
+    "recall_at_1pct_bg_clips": 0.3409090909090909,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 50,
+    "roc_auc": 0.9384333333333332,
+    "recall_at_1pct_bg_clips": 0.62,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 6,
+    "roc_auc": 0.9783333333333334,
+    "recall_at_1pct_bg_clips": 0.5,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 56,
+    "roc_auc": 0.9911309523809524,
+    "recall_at_1pct_bg_clips": 0.8571428571428571,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 16,
+    "roc_auc": 0.9807291666666667,
+    "recall_at_1pct_bg_clips": 0.8125,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 52,
+    "roc_auc": 0.9873397435897435,
+    "recall_at_1pct_bg_clips": 0.8461538461538461,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 63,
+    "roc_auc": 0.9374867724867726,
+    "recall_at_1pct_bg_clips": 0.3333333333333333,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.954648834441022,
+   "macro_recall_at_1pct_bg_clips": 0.6145124666999667
+  }
+ },
+ "block_means": {
+  "training_windows": 31367,
+  "background_clips": 600,
+  "held_mixtures": {
+   "explosion": {
+    "events": 283,
+    "roc_auc": 0.9014310954063605,
+    "recall_at_1pct_bg_clips": 0.5477031802120141,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 231,
+    "roc_auc": 0.9477128427128427,
+    "recall_at_1pct_bg_clips": 0.6363636363636364,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 209,
+    "roc_auc": 0.9866427432216907,
+    "recall_at_1pct_bg_clips": 0.8516746411483254,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 40,
+    "roc_auc": 0.9685416666666666,
+    "recall_at_1pct_bg_clips": 0.7,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 546,
+    "roc_auc": 0.9786630036630037,
+    "recall_at_1pct_bg_clips": 0.8021978021978022,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 10,
+    "roc_auc": 0.9993333333333334,
+    "recall_at_1pct_bg_clips": 1.0,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 167,
+    "roc_auc": 0.9664870259481039,
+    "recall_at_1pct_bg_clips": 0.7664670658682635,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 214,
+    "roc_auc": 0.937468847352025,
+    "recall_at_1pct_bg_clips": 0.5700934579439252,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.9607850697880034,
+   "macro_recall_at_1pct_bg_clips": 0.7343124729667458
+  },
+  "real": {
+   "explosion": {
+    "events": 66,
+    "roc_auc": 0.9254040404040405,
+    "recall_at_1pct_bg_clips": 0.6666666666666666,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 44,
+    "roc_auc": 0.722310606060606,
+    "recall_at_1pct_bg_clips": 0.18181818181818182,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 50,
+    "roc_auc": 0.9380666666666666,
+    "recall_at_1pct_bg_clips": 0.68,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 6,
+    "roc_auc": 0.9636111111111111,
+    "recall_at_1pct_bg_clips": 0.6666666666666666,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 56,
+    "roc_auc": 0.973125,
+    "recall_at_1pct_bg_clips": 0.8035714285714286,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 16,
+    "roc_auc": 0.9661458333333334,
+    "recall_at_1pct_bg_clips": 0.75,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 52,
+    "roc_auc": 0.9942628205128206,
+    "recall_at_1pct_bg_clips": 0.9038461538461539,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 63,
+    "roc_auc": 0.9585449735449736,
+    "recall_at_1pct_bg_clips": 0.5873015873015873,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.930183881454194,
+   "macro_recall_at_1pct_bg_clips": 0.6549838356088357
+  }
+ },
+ "tyto_3.5": {
+  "training_windows": 31367,
+  "background_clips": 600,
+  "held_mixtures": {
+   "explosion": {
+    "events": 283,
+    "roc_auc": 0.9011778563015312,
+    "recall_at_1pct_bg_clips": 0.5441696113074205,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 231,
+    "roc_auc": 0.960036075036075,
+    "recall_at_1pct_bg_clips": 0.5151515151515151,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 209,
+    "roc_auc": 0.9535566188197767,
+    "recall_at_1pct_bg_clips": 0.69377990430622,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 40,
+    "roc_auc": 0.941875,
+    "recall_at_1pct_bg_clips": 0.725,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 546,
+    "roc_auc": 0.9758852258852259,
+    "recall_at_1pct_bg_clips": 0.7344322344322345,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 10,
+    "roc_auc": 0.9996666666666667,
+    "recall_at_1pct_bg_clips": 1.0,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 167,
+    "roc_auc": 0.9347504990019961,
+    "recall_at_1pct_bg_clips": 0.6407185628742516,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 214,
+    "roc_auc": 0.9135825545171339,
+    "recall_at_1pct_bg_clips": 0.4953271028037383,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.9475663120285507,
+   "macro_recall_at_1pct_bg_clips": 0.6685723663594225
+  },
+  "real": {
+   "explosion": {
+    "events": 66,
+    "roc_auc": 0.9682575757575758,
+    "recall_at_1pct_bg_clips": 0.7878787878787878,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 44,
+    "roc_auc": 0.8118181818181819,
+    "recall_at_1pct_bg_clips": 0.06818181818181818,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 50,
+    "roc_auc": 0.9260666666666667,
+    "recall_at_1pct_bg_clips": 0.36,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 6,
+    "roc_auc": 0.9266666666666666,
+    "recall_at_1pct_bg_clips": 0.16666666666666666,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 56,
+    "roc_auc": 0.9785714285714286,
+    "recall_at_1pct_bg_clips": 0.7857142857142857,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 16,
+    "roc_auc": 0.9739583333333334,
+    "recall_at_1pct_bg_clips": 0.75,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 52,
+    "roc_auc": 0.9839423076923077,
+    "recall_at_1pct_bg_clips": 0.6538461538461539,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 63,
+    "roc_auc": 0.9355820105820106,
+    "recall_at_1pct_bg_clips": 0.4126984126984127,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.9381078963860214,
+   "macro_recall_at_1pct_bg_clips": 0.4981232656232656
+  }
+ },
+ "strix_3.5": {
+  "training_windows": 31367,
+  "background_clips": 600,
+  "held_mixtures": {
+   "explosion": {
+    "events": 283,
+    "roc_auc": 0.9036336866902238,
+    "recall_at_1pct_bg_clips": 0.49823321554770317,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 231,
+    "roc_auc": 0.9778787878787879,
+    "recall_at_1pct_bg_clips": 0.8311688311688312,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 209,
+    "roc_auc": 0.9698564593301436,
+    "recall_at_1pct_bg_clips": 0.7799043062200957,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 40,
+    "roc_auc": 0.9774999999999999,
+    "recall_at_1pct_bg_clips": 0.825,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 546,
+    "roc_auc": 0.9813034188034188,
+    "recall_at_1pct_bg_clips": 0.8205128205128205,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 10,
+    "roc_auc": 1.0,
+    "recall_at_1pct_bg_clips": 1.0,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 167,
+    "roc_auc": 0.9638922155688623,
+    "recall_at_1pct_bg_clips": 0.7005988023952096,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 214,
+    "roc_auc": 0.9563785046728972,
+    "recall_at_1pct_bg_clips": 0.514018691588785,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.9663053841180417,
+   "macro_recall_at_1pct_bg_clips": 0.7461795834291807
+  },
+  "real": {
+   "explosion": {
+    "events": 66,
+    "roc_auc": 0.9900252525252525,
+    "recall_at_1pct_bg_clips": 0.7575757575757576,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 44,
+    "roc_auc": 0.8173106060606059,
+    "recall_at_1pct_bg_clips": 0.3409090909090909,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 50,
+    "roc_auc": 0.9428333333333333,
+    "recall_at_1pct_bg_clips": 0.66,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 6,
+    "roc_auc": 0.9844444444444445,
+    "recall_at_1pct_bg_clips": 0.8333333333333334,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 56,
+    "roc_auc": 0.959672619047619,
+    "recall_at_1pct_bg_clips": 0.7857142857142857,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 16,
+    "roc_auc": 0.9992708333333333,
+    "recall_at_1pct_bg_clips": 1.0,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 52,
+    "roc_auc": 0.9725961538461538,
+    "recall_at_1pct_bg_clips": 0.8653846153846154,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 63,
+    "roc_auc": 0.9436507936507935,
+    "recall_at_1pct_bg_clips": 0.4126984126984127,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.9512255045301921,
+   "macro_recall_at_1pct_bg_clips": 0.7069519369519369
+  }
+ },
+ "bubo_3.5": {
+  "training_windows": 31367,
+  "background_clips": 600,
+  "held_mixtures": {
+   "explosion": {
+    "events": 283,
+    "roc_auc": 0.9071495877502945,
+    "recall_at_1pct_bg_clips": 0.5830388692579506,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 231,
+    "roc_auc": 0.9736219336219336,
+    "recall_at_1pct_bg_clips": 0.8138528138528138,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 209,
+    "roc_auc": 0.9783811802232855,
+    "recall_at_1pct_bg_clips": 0.8325358851674641,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 40,
+    "roc_auc": 0.9752916666666667,
+    "recall_at_1pct_bg_clips": 0.775,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 546,
+    "roc_auc": 0.9817765567765567,
+    "recall_at_1pct_bg_clips": 0.8003663003663004,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 10,
+    "roc_auc": 1.0,
+    "recall_at_1pct_bg_clips": 1.0,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 167,
+    "roc_auc": 0.9629441117764471,
+    "recall_at_1pct_bg_clips": 0.844311377245509,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 214,
+    "roc_auc": 0.9583566978193148,
+    "recall_at_1pct_bg_clips": 0.6448598130841121,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.9671902168293124,
+   "macro_recall_at_1pct_bg_clips": 0.7867456323717688
+  },
+  "real": {
+   "explosion": {
+    "events": 66,
+    "roc_auc": 0.9774747474747474,
+    "recall_at_1pct_bg_clips": 0.8181818181818182,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "glass_break": {
+    "events": 44,
+    "roc_auc": 0.857689393939394,
+    "recall_at_1pct_bg_clips": 0.4318181818181818,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "scream": {
+    "events": 50,
+    "roc_auc": 0.9425999999999999,
+    "recall_at_1pct_bg_clips": 0.6,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "alarm": {
+    "events": 6,
+    "roc_auc": 0.9888888888888889,
+    "recall_at_1pct_bg_clips": 0.6666666666666666,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "baby_cry": {
+    "events": 56,
+    "roc_auc": 0.939047619047619,
+    "recall_at_1pct_bg_clips": 0.5892857142857143,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "siren": {
+    "events": 16,
+    "roc_auc": 0.9952083333333333,
+    "recall_at_1pct_bg_clips": 0.875,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "dog_bark": {
+    "events": 52,
+    "roc_auc": 0.9980769230769231,
+    "recall_at_1pct_bg_clips": 0.9807692307692307,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "adult_cry": {
+    "events": 63,
+    "roc_auc": 0.937962962962963,
+    "recall_at_1pct_bg_clips": 0.5714285714285714,
+    "observed_bg_clip_fraction": 0.01
+   },
+   "macro_auc": 0.9546186085904835,
+   "macro_recall_at_1pct_bg_clips": 0.6916437728937729
+  }
+ }
+}
