@@ -1,7 +1,7 @@
 """`rsed review ...`: local listening / labelling apps (open the printed http://127.0.0.1 address).
 
     rsed review real-life                   # real-world recordings, labels and alert verdicts (port 8765)
-    rsed review false-alarms --model strix_3.4 --port 8767   # a detector's dataset false alarms, cut out for listening
+    rsed review false-alarms --model strix_3.5 --port 8767   # a detector's dataset false alarms, cut out for listening
     rsed review training --hazard glass_break   # a hazard's FSD50K training clips: keep / hard negative / drop (8766)
     rsed review background                  # background clips that may hold a real hazard (port 8768)
 """

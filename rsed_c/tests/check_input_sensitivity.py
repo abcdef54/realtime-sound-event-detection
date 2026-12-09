@@ -1,6 +1,6 @@
 """How much one input step moves the int8 feature model: why board and PC features can differ.
 
-    .venv-export/bin/python rsed_c/tests/check_input_sensitivity.py [strix_3.4 ...]
+    .venv-export/bin/python rsed_c/tests/check_input_sensitivity.py [strix_3.5 ...]
 
 For windows of the prepared real-life recordings, raises one random int8 model input (a quantised mel value) by one
 step and runs the bundle's feature model (TFLite Micro reference kernels, as the PC pipeline). Reports how many of the

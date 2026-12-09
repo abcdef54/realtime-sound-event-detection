@@ -1,4 +1,5 @@
-"""Recipes: everything that decides a frozen detector, as data. Strix and Tyto are the same recipe on two backbones.
+"""Recipes: everything that decides a frozen detector, as data. Tyto, Strix and Bubo are the same recipe on three
+backbones.
 
 A recipe names its inputs (the int8 feature model and the cached feature files of that model), its heads (outputs,
 training set, weight decay, context), the hazards (each with its score source and k-of-n rule, as the runtime's HazardSpec), the fallback, the
@@ -51,7 +52,7 @@ class HeadRecipe:
 
 
 def generation_3_heads(weight_decay: float = 0.1, crying_context_windows: int = 2) -> tuple[HeadRecipe, ...]:
-    """The three heads of the generation 3.4 detectors, all on the feature vector: 7 hazard outputs (explosion and
+    """The three heads of the generation 3.5 detectors, all on the feature vector: 7 hazard outputs (explosion and
     fireworks still apart: the detector merges them by a calibrated OR of their AudioSet logits), baby crying, adult
     crying with context. `weight_decay`: the main and baby crying heads (0.1: research/benchmark_results/
     head_weight_decay); the adult crying head chooses its own by hold-out average precision."""
@@ -63,7 +64,7 @@ def generation_3_heads(weight_decay: float = 0.1, crying_context_windows: int = 
 
 
 def generation_3_hazards(crying_context_windows: int = 2) -> tuple[HazardSpec, ...]:
-    """The 8 hazards of the generation 3.4 detectors. Explosion and fireworks are one class: a calibrated OR of their
+    """The 8 hazards of the generation 3.5 detectors. Explosion and fireworks are one class: a calibrated OR of their
     direct AudioSet logits; baby crying and adult crying have heads of their own (adult crying with context)."""
     def main(k: str, rule: KofN) -> HazardSpec:
         return HazardSpec(k, HeadOutput("main", k), rule)
@@ -94,9 +95,9 @@ class RelabelProtocol:
 
 @dataclass(frozen=True)
 class Recipe:
-    name: str  # bundle name, e.g. "strix_3.4"
-    title: str  # e.g. "Strix 3.4"
-    backbone: str  # EfficientAT model (mn04 = Strix, mn02 = Tyto)
+    name: str  # bundle name, e.g. "strix_3.5"
+    title: str  # e.g. "Strix 3.5"
+    backbone: str  # EfficientAT model (mn02 = Tyto, mn04 = Strix, mn05 = Bubo)
     features_key: str  # key of this backbone's int8 outputs in the cached feature files
     feature_model: Path  # the int8 TFLite feature model (blocks, direct logits, extra outputs; rsed build export)
     feature_metadata: Path  # its metadata (quantisation, output layout)
@@ -167,17 +168,22 @@ def register(recipe: Recipe) -> Recipe:
     return RECIPES.add(recipe.name, recipe)
 
 
-STRIX_34 = register(Recipe(
-    "strix_3.4", "Strix 3.4", "mn04", "strix", Path("exports/features/strix_w2s_int8_cry4.tflite"),
+STRIX_35 = register(Recipe(
+    "strix_3.5", "Strix 3.5", "mn04", "strix", Path("exports/features/strix_w2s_int8_cry4.tflite"),
     Path("exports/features/strix_w2s_int8_cry4.json"),
     (23, 74, 75, 77, 79, 310, 322, 323, 324, 325, 396, 397, 399, 400, 426, 432, 433, 436, 481),
     Path("results/gen3"), generation_3_heads(),
     description="MN04 int8 features (blocks, direct logits, 4 crying-like AudioSet outputs: 215 values) read by every "
                 "head: 7-output linear head (adult crying mixtures as negatives), baby cry head, adult crying head "
                 "with 2-window context; explosion and fireworks merged by a calibrated OR"))
-TYTO_34 = register(Recipe(
-    "tyto_3.4", "Tyto 3.4", "mn02", "tyto", Path("exports/features/tyto_w2s_int8_cry4.tflite"),
+TYTO_35 = register(Recipe(
+    "tyto_3.5", "Tyto 3.5", "mn02", "tyto", Path("exports/features/tyto_w2s_int8_cry4.tflite"),
     Path("exports/features/tyto_w2s_int8_cry4.json"),
     (23, 75, 77, 79, 310, 322, 323, 324, 325, 396, 397, 398, 399, 400, 426, 432, 433, 436),
     Path("results/gen3_tyto"), generation_3_heads(),
-    description="the Strix 3.4 recipe on the MN02 backbone (118 feature values)"))
+    description="the Strix 3.5 recipe on the MN02 backbone (118 feature values)"))
+BUBO_35 = register(Recipe(
+    "bubo_3.5", "Bubo 3.5", "mn05", "mn05", Path("exports/features/mn05_w2s_int8_cry4.tflite"),
+    Path("exports/features/mn05_w2s_int8_cry4.json"), STRIX_35.direct_classes,
+    Path("results/gen3_mn05"), generation_3_heads(),
+    description="the Strix 3.5 recipe on the MN05 backbone (263 feature values)"))

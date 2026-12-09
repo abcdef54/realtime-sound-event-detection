@@ -2,8 +2,8 @@
 
     store = RecordingStore.named("real_life")
     slug = store.prepare(Path("data/real_life/clip.wav"))
-    run(store, slug, Detector.load(bundle_path("strix_3.4")), "strix_3.4")
-    evaluate(store, "strix_3.4")
+    run(store, slug, Detector.load(bundle_path("strix_3.5")), "strix_3.5")
+    evaluate(store, "strix_3.5")
 """
 from .evaluate import evaluate
 from .run import run

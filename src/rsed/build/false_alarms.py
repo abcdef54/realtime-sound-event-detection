@@ -42,7 +42,7 @@ def cut(recipe: Recipe, det: Detector, store: RecordingStore | None = None) -> l
     summary = []
     for proto in recipe.sites:
         part, site, tag, title = proto.background_part, proto.name, proto.review_tag, proto.review_title
-        scored = system.score(cache.part(part), final)
+        scored = proto.without_hazards(system.score(cache.part(part), final))
         hw, man = scored.hw, data.manifest(part)
         by_site = {}
         for s in det.spec.sites:

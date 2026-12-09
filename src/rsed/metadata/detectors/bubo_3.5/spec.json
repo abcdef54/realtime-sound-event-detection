@@ -1,0 +1,246 @@
+{
+ "schema_version": 2,
+ "name": "Bubo 3.5",
+ "backbone": "mn05",
+ "window_seconds": 2.0,
+ "hop_seconds": 1.0,
+ "feature_model": "features_int8.tflite",
+ "feature_metadata": "features.json",
+ "heads": {
+  "main": "head_main.npz",
+  "baby_cry": "head_baby_cry.npz",
+  "adult_cry": "head_adult_cry.npz"
+ },
+ "hazards": [
+  {
+   "key": "explosion",
+   "source": {
+    "type": "calibrated_or",
+    "part_names": [
+     "explosion",
+     "fireworks"
+    ],
+    "part_classes": [
+     [
+      426,
+      436
+     ],
+     [
+      432,
+      433
+     ]
+    ]
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "glass_break",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "glass_break"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "scream",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "scream"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "alarm",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "alarm"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "baby_cry",
+   "source": {
+    "type": "head",
+    "head": "baby_cry",
+    "output": "baby_cry"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "siren",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "siren"
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "dog_bark",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "dog_bark"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "adult_cry",
+   "source": {
+    "type": "context_head",
+    "head": "adult_cry",
+    "context_windows": 2
+   },
+   "rule": [
+    2,
+    2
+   ]
+  }
+ ],
+ "fallback": {
+  "windows": 3,
+  "weights": "equal",
+  "values": "logit"
+ },
+ "relabelling": [
+  {
+   "rename": "dog_bark",
+   "to": "adult_cry",
+   "theta": 0.9
+  },
+  {
+   "rename": "scream",
+   "to": "baby_cry",
+   "theta": 0.99
+  }
+ ],
+ "sites": {
+  "home": {
+   "description": "Quiet place (home, quiet hospital ward): SINS Node1, first 24 h of the site's recording",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -7.894016742706299
+    ],
+    "glass_break": [
+     0.891834020614624,
+     5.697432041168213
+    ],
+    "scream": [
+     0.7753664255142212,
+     1.895736575126648
+    ],
+    "alarm": [
+     0.9949963092803955,
+     17.6318359375
+    ],
+    "baby_cry": [
+     0.9767633676528931,
+     5.402688026428223
+    ],
+    "siren": [
+     0.9854734539985657,
+     6.86515998840332
+    ],
+    "dog_bark": [
+     0.9957734942436218,
+     22.66969108581543
+    ],
+    "adult_cry": [
+     0.9573967456817627,
+     8.572892189025879
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -1.988122682150694,
+      -0.11694855753498344
+     ]
+    }
+   }
+  },
+  "hospital": {
+   "description": "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, calibration users, 24 h draw 2 of 5, without the clips in which a listener heard a hazard",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -4.794884204864502
+    ],
+    "glass_break": [
+     0.9908933639526367,
+     13.150012016296387
+    ],
+    "scream": [
+     0.9707561731338501,
+     10.417027473449707
+    ],
+    "alarm": [
+     0.9850091934204102,
+     14.177103996276855
+    ],
+    "baby_cry": [
+     0.9809471964836121,
+     11.425662994384766
+    ],
+    "siren": [
+     0.9918603301048279,
+     8.265718460083008
+    ],
+    "dog_bark": [
+     0.9804633259773254,
+     19.34705352783203
+    ],
+    "adult_cry": [
+     0.9970967769622803,
+     16.272926330566406
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -2.8067618302132837,
+      0.7016902342154633
+     ]
+    }
+   }
+  }
+ },
+ "budget_per_hour": 0.0625,
+ "info": {
+  "frozen": "2026-12-09",
+  "recipe": "bubo_3.5",
+  "description": "the Strix 3.5 recipe on the MN05 backbone (263 feature values)"
+ },
+ "files_sha256": {
+  "features_int8.tflite": "5f366bc7fd9dab510de5c1c7dbd6e418b115a04a9ae55531cd60196ac909803e",
+  "features.json": "e8874984889e92658471c8669e59e6549ea31b960eb932bd16bdfac67786bc8e",
+  "head_main.npz": "641cf32981b1db65f0374aac1bc49bba3f0eea7e149598e1ea36d63a4bdc671f",
+  "head_baby_cry.npz": "c53aa73fb68687d86b229e8c7a1d131b165c07c34c9b552d87a820a9a44345b7",
+  "head_adult_cry.npz": "77741ff6a5973c48af4ab9a969e8fdf2129a4cc227cf2f27ebb0ff969e22082a"
+ }
+}

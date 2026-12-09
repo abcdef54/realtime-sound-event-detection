@@ -36,7 +36,7 @@ extern "C" {
 #define RSED_MAX_SITES 4
 #define RSED_MAX_RELABEL 4
 #define RSED_MAX_CONTEXT 4
-#define RSED_MAX_FEATURES 256
+#define RSED_MAX_FEATURES 272
 
 typedef struct {
     const char* name;

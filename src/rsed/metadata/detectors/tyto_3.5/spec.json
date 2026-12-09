@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
- "name": "Strix 3.4",
- "backbone": "mn04",
+ "name": "Tyto 3.5",
+ "backbone": "mn02",
  "window_seconds": 2.0,
  "hop_seconds": 1.0,
  "feature_model": "features_int8.tflite",
@@ -130,7 +130,7 @@
   {
    "rename": "dog_bark",
    "to": "adult_cry",
-   "theta": 0.99
+   "theta": 0.95
   },
   {
    "rename": "scream",
@@ -144,87 +144,87 @@
    "thresholds": {
     "explosion": [
      0.5000000596046448,
-     -4.556605339050293
+     -3.946077823638916
     ],
     "glass_break": [
-     0.9451146721839905,
-     8.009748458862305
+     0.9573752284049988,
+     8.436025619506836
     ],
     "scream": [
-     0.9684776663780212,
-     8.083725929260254
+     0.888808012008667,
+     6.5283708572387695
     ],
     "alarm": [
-     0.9941914677619934,
-     17.775917053222656
+     0.9890556335449219,
+     14.985045433044434
     ],
     "baby_cry": [
-     0.9216652512550354,
-     7.480687141418457
+     0.9568295478820801,
+     8.571012496948242
     ],
     "siren": [
-     0.9899196624755859,
-     8.929386138916016
+     0.995355486869812,
+     10.610767364501953
     ],
     "dog_bark": [
-     0.9748693108558655,
-     13.709672927856445
+     0.9501422047615051,
+     12.117647171020508
     ],
     "adult_cry": [
-     0.9821240305900574,
-     12.077698707580566
+     0.991709291934967,
+     11.618618965148926
     ]
    },
    "params": {
     "explosion": {
      "offsets": [
-      -2.996124061731488,
-      -1.9974159957072648
+      -1.9343518031095115,
+      -1.5474814343288306
      ]
     }
    }
   },
   "hospital": {
-   "description": "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, calibration users, 24 h draw 2 of 5",
+   "description": "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, calibration users, 24 h draw 2 of 5, without the clips in which a listener heard a hazard",
    "thresholds": {
     "explosion": [
      0.5000000596046448,
-     -3.120962619781494
+     -3.8687033653259277
     ],
     "glass_break": [
-     0.9922911524772644,
-     13.616477966308594
+     0.9924873113632202,
+     14.415910720825195
     ],
     "scream": [
-     0.9832395911216736,
-     12.51858139038086
+     0.9876527786254883,
+     10.8533353805542
     ],
     "alarm": [
-     0.9843617677688599,
-     16.554777145385742
+     0.9764017462730408,
+     15.422104835510254
     ],
     "baby_cry": [
-     0.9969859719276428,
-     13.4136962890625
+     0.9752926230430603,
+     10.619565963745117
     ],
     "siren": [
-     0.9978996515274048,
-     7.988093376159668
+     0.9933682084083557,
+     8.646387100219727
     ],
     "dog_bark": [
-     0.9866275191307068,
-     17.311059951782227
+     0.9853941202163696,
+     16.601381301879883
     ],
     "adult_cry": [
-     0.9959439635276794,
-     16.335880279541016
+     0.993672251701355,
+     14.352785110473633
     ]
    },
    "params": {
     "explosion": {
      "offsets": [
-      -2.996124061731488,
-      0.7490310606421524
+      -1.7796035596982556,
+      1.1606110835104284
      ]
     }
    }
@@ -232,15 +232,15 @@
  },
  "budget_per_hour": 0.0625,
  "info": {
-  "frozen": "2026-12-08",
-  "recipe": "strix_3.4",
-  "description": "MN04 int8 features (blocks, direct logits, 4 crying-like AudioSet outputs: 215 values) read by every head: 7-output linear head (adult crying mixtures as negatives), baby cry head, adult crying head with 2-window context; explosion and fireworks merged by a calibrated OR"
+  "frozen": "2026-12-09",
+  "recipe": "tyto_3.5",
+  "description": "the Strix 3.5 recipe on the MN02 backbone (118 feature values)"
  },
  "files_sha256": {
-  "features_int8.tflite": "35ab73f9b1f4a2a9ea7e2605fa30ff27017340d847ee248e94b51024ef8c6550",
-  "features.json": "2e93214a2c6cc109638657634ed19df2826e4c420cc63da98bdc2008817a9e84",
-  "head_main.npz": "561b536400a796a676f5f3e4af39ec530b7205877d37f5673b600eb30a9f8ce7",
-  "head_baby_cry.npz": "58a4278f216188e9ccb59980e2e0a7d2495c200390009e3cbc7720c7a23f133d",
-  "head_adult_cry.npz": "257e74a23f64621071574e17b284013fd18593109fd6e8edcec8301a5525437f"
+  "features_int8.tflite": "c1045835a63c69e7984803a88ed3956bbfa94d8be984cda840b14f5baf56abdb",
+  "features.json": "50960ddcdb553ab8bbbcb826727436ba6918ded8205d8b6c1a1794e9b8f52bc7",
+  "head_main.npz": "d3348b514eb872737c4eaa94254cb3901b4c7f876eb854447b1adb89085d336b",
+  "head_baby_cry.npz": "b3e5ccb5e81f95ecfb005a61999bfab3bee7d1a275880477511b4f86a3ab93eb",
+  "head_adult_cry.npz": "b0f3acdec6624d835901fd2a6fefcb3612c6c6a669a6b0427ddf29ca5a3261bb"
  }
 }
