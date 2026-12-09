@@ -39,6 +39,9 @@
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
 #include "tensorflow/lite/micro/micro_profiler_interface.h"
 #include "tensorflow/lite/micro/schema/schema_generated.h"
+#ifdef RSED_BENCH_FRAME_MN06
+#include "rsed_mel.h"
+#endif
 
 struct ModelEntry {
     const char* name;
@@ -56,6 +59,39 @@ static constexpr int kRunsInt8 = 20;
 static constexpr int kRunsFloat = 3;
 static constexpr size_t kPsramArena = 6 * 1024 * 1024;
 static constexpr size_t kArenaMargin = 2 * 1024;
+
+#ifdef RSED_BENCH_FRAME_MN06
+extern const int16_t fixture_pcm[] asm("_binary_frame_mn06_pcm_bin_start");
+static constexpr int pcm_samples = 32000;
+static constexpr int mel_values = 128 * 200;
+static constexpr int tokens = 50;
+static constexpr int classes = 447;
+static float* audio_mel;
+static volatile int logits_passing_threshold;
+
+static void prepare_audio(TfLiteTensor* input)
+{
+    rsed_mel_compute(fixture_pcm, pcm_samples, audio_mel);
+    const float inverse = 1.0f / input->params.scale;
+    for (int j = 0; j < mel_values; ++j) {
+        const int q = static_cast<int>(nearbyintf(audio_mel[j] * inverse)) + input->params.zero_point;
+        input->data.int8[j] = static_cast<int8_t>(std::clamp(q, -128, 127));
+    }
+}
+
+static void aggregate_frame_logits(const TfLiteTensor* output)
+{
+    int8_t maxima[classes];
+    memset(maxima, -128, sizeof maxima);
+    for (int t = 0; t < tokens; ++t) {
+        const int8_t* logits = output->data.int8 + t * classes;
+        for (int c = 0; c < classes; ++c) maxima[c] = std::max(maxima[c], logits[c]);
+    }
+    int active = 0;
+    for (int c = 0; c < classes; ++c) active += maxima[c] >= output->params.zero_point;
+    logits_passing_threshold = active;
+}
+#endif
 
 // ---------------------------------------------------------------------------------------------
 // Profiler: records the cycle count of every op of one Invoke() while enabled.
@@ -301,14 +337,35 @@ static size_t run_config(const ModelEntry& m, uint8_t* arena, size_t size, const
         printf("SKIP %s %s %d check_error_%s\n", m.name, where, cores, check);
         return 0;
     }
+#ifdef RSED_BENCH_FRAME_MN06
+    if (it.input(0)->bytes != mel_values || it.output(0)->bytes != tokens * classes) {
+        printf("SKIP %s %s %d frame_mn06_tensor_size_mismatch\n", m.name, where, cores);
+        return 0;
+    }
+    prepare_audio(it.input(0));
+    int max_delta = 0;
+    for (int j = 0; j < mel_values; ++j) {
+        const auto expected = reinterpret_cast<const int8_t*>(m.golden_in)[j];
+        max_delta = std::max(max_delta, std::abs(expected - it.input(0)->data.int8[j]));
+    }
+    printf("PCM_CHECK %s %d %d\n", m.name, cores, max_delta);
+#endif
     int64_t us[std::max(kRunsInt8, kRunsFloat)];
     for (int r = 0; r < runs; r++) {
+#ifndef RSED_BENCH_FRAME_MN06
         memcpy(it.input(0)->data.raw, m.golden_in, m.golden_in_len);
+#endif
         int64_t s = esp_timer_get_time();
+#ifdef RSED_BENCH_FRAME_MN06
+        prepare_audio(it.input(0));
+#endif
         if (it.Invoke() != kTfLiteOk) {
             printf("SKIP %s %s %d timed_invoke_failed\n", m.name, where, cores);
             return 0;
         }
+#ifdef RSED_BENCH_FRAME_MN06
+        aggregate_frame_logits(it.output(0));
+#endif
         us[r] = esp_timer_get_time() - s;
     }
     std::sort(us, us + runs);
@@ -388,6 +445,14 @@ static void bench_model(const ModelEntry& m)
 
 extern "C" void app_main(void)
 {
+#ifdef RSED_BENCH_FRAME_MN06
+    audio_mel = static_cast<float*>(heap_caps_malloc(mel_values * sizeof(float), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    if (!audio_mel) {
+        printf("frame_mn06 mel allocation failed\n");
+        return;
+    }
+    rsed_mel_init();
+#endif
     const size_t n_models = sizeof kModels / sizeof kModels[0];
     for (int pass = 1;; pass++) {
         vTaskDelay(pdMS_TO_TICKS(2000));

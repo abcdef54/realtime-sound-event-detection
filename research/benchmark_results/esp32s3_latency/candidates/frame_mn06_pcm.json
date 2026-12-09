@@ -1,0 +1,150 @@
+{
+  "board": {
+    "idf": "v6.1.1",
+    "chip": "ESP32-S3",
+    "rev": "v0.2",
+    "cores": "2",
+    "cpu_mhz": "240",
+    "flash_mb": "16",
+    "psram_mb": "8",
+    "dcache_kb": "64",
+    "internal_free_kb": "302",
+    "internal_largest_kb": "240"
+  },
+  "results": [
+    {
+      "model": "frame_mn06_strong_int8",
+      "arena": "psram",
+      "cores": 1,
+      "arena_kb": 824,
+      "first_ms": 787.3,
+      "median_ms": 855.0,
+      "min_ms": 855.0,
+      "max_ms": 855.2,
+      "runs": 20,
+      "check": "maxlsb=0",
+      "p95_ms": 855.0
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "arena": "psram",
+      "cores": 2,
+      "arena_kb": 824,
+      "first_ms": 740.5,
+      "median_ms": 808.2,
+      "min_ms": 807.5,
+      "max_ms": 809.4,
+      "runs": 20,
+      "check": "maxlsb=0",
+      "p95_ms": 808.8
+    }
+  ],
+  "skips": [
+    {
+      "model": "frame_mn06_strong_int8",
+      "arena": "internal",
+      "cores": 1,
+      "reason": "needs_826KB_largest_internal_block_240KB"
+    }
+  ],
+  "optypes": [
+    {
+      "model": "frame_mn06_strong_int8",
+      "op": "CONV_2D",
+      "count": 48,
+      "ms": 377.13
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "op": "DEPTHWISE_CONV_2D",
+      "count": 15,
+      "ms": 296.65
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "op": "HARD_SWISH",
+      "count": 20,
+      "ms": 33.06
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "op": "ADD",
+      "count": 6,
+      "ms": 27.0
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "op": "PAD",
+      "count": 7,
+      "ms": 21.66
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "op": "MEAN",
+      "count": 8,
+      "ms": 12.31
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "op": "MUL",
+      "count": 8,
+      "ms": 8.27
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "op": "LOGISTIC",
+      "count": 8,
+      "ms": 0.19
+    }
+  ],
+  "layers": [
+    {
+      "model": "frame_mn06_strong_int8",
+      "index": 97,
+      "op": "DEPTHWISE_CONV_2D",
+      "ms": 63.74
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "index": 1,
+      "op": "CONV_2D",
+      "ms": 62.63
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "index": 8,
+      "op": "DEPTHWISE_CONV_2D",
+      "ms": 44.08
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "index": 6,
+      "op": "CONV_2D",
+      "ms": 41.15
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "index": 119,
+      "op": "CONV_2D",
+      "ms": 33.2
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "index": 109,
+      "op": "DEPTHWISE_CONV_2D",
+      "ms": 32.05
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "index": 87,
+      "op": "DEPTHWISE_CONV_2D",
+      "ms": 28.0
+    },
+    {
+      "model": "frame_mn06_strong_int8",
+      "index": 23,
+      "op": "DEPTHWISE_CONV_2D",
+      "ms": 21.17
+    }
+  ]
+}
