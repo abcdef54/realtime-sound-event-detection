@@ -11,7 +11,7 @@ cmake -S rsed_c/host/int8 -B build/host-int8 -DCMAKE_BUILD_TYPE=Release
 cmake --build build/host-int8
 export RSED_INT8_DELEGATE="$PWD/build/host-int8/librsed_int8.so"
 .venv-export/bin/python -m pytest -q tests/test_int8_delegate.py
-.venv-export/bin/python -m rsed build features --recipe strix_3.4 --workers 8
+.venv-export/bin/python -m rsed build features --recipe strix_3.5 --workers 8
 ```
 
 The same variable enables acceleration for study scripts that construct `TFLiteRefFeatureModel`. Standard builds reuse cached windows and run their TFLite Micro spot check on newly extracted rows. Unset the variable to benchmark the reference resolver alone.
@@ -25,10 +25,10 @@ The same variable enables acceleration for study scripts that construct `TFLiteR
 
 The one-thread measurement timed input copy and invocation on 64 identically ordered tensors per model, including constant and random INT8 inputs. The extraction measurement used one run per configuration on 4,608 real windows. It includes worker startup, audio rendering, filtering, log-mel, inference and collection of the features in memory. Timing ended before the TFLite Micro comparison and cache writing. Each model used its own flatbuffer and quantization metadata from the quiet-home study.
 
-For the extraction comparison, call `rsed.build.extract.run` with the MN04 or MN05 feature model and layout, `workers=8` and the `sins_8k_test_mix_w2_h1` table. Select 512 row indices using `np.linspace(0, len(table.rows) - 1, 512, dtype=int)` and pass all window indices belonging to those rows. Set `OMP_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1` for both runs. The packaged Strix 3.4 model on a smaller sample of 1,152 windows took 11.10 / 7.97 / 7.65 s with 4 / 8 / 12 reference workers and 5.56 / 5.13 / 4.97 s with the delegate.
+For the extraction comparison, call `rsed.build.extract.run` with the MN04 or MN05 feature model and layout, `workers=8` and the `sins_8k_test_mix_w2_h1` table. Select 512 row indices using `np.linspace(0, len(table.rows) - 1, 512, dtype=int)` and pass all window indices belonging to those rows. Set `OMP_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1` for both runs. The packaged Strix 3.5 model on a smaller sample of 1,152 windows took 11.10 / 7.97 / 7.65 s with 4 / 8 / 12 reference workers and 5.56 / 5.13 / 4.97 s with the delegate.
 
 ## Byte comparisons
 
 - Both study models matched all main and extra reference outputs on all 4,608 windows. TFLite Micro independently reproduced every byte on the 288 windows from every sixteenth selected row.
-- The regression tests compare Tyto and Strix 3.4 directly with TFLite Micro and expose intermediate convolution outputs in a copy of the Strix graph to check them before subsequent layers round or clamp them.
+- The regression tests compare Tyto and Strix 3.5 directly with TFLite Micro and expose intermediate convolution outputs in a copy of the Strix graph to check them before subsequent layers round or clamp them.
 - Replaying the model, input and expected output embedded in the archived ESP32-S3 benchmark firmware produced all 118 expected bytes for MN02, 215 for MN04 and 263 for MN05. The board log records zero maximum output difference on that same benchmark fixture. The MN05 firmware fixture uses its own speed-test export. [ESP32-S3 benchmark log](../../../research/benchmark_results/esp32s3_latency/mn05_dymn04.log)

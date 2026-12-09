@@ -18,7 +18,7 @@ def inputs(shape):
         yield rng.integers(-128, 128, shape, dtype=np.int8)
 
 
-@pytest.mark.parametrize("name", ["tyto_3.4", "strix_3.4"])
+@pytest.mark.parametrize("name", ["tyto_3.5", "strix_3.5", "bubo_3.5"])
 def test_feature_outputs_against_micro(name):
     from rsed.detector.features import FeatureLayout
     from rsed.runtime.tflm import TFLiteRefFeatureModel, TFLMFeatureModel
@@ -39,7 +39,7 @@ def test_convolution_outputs_before_downstream_rounding():
     from ai_edge_litert import schema_py_generated as schema
     from ai_edge_litert.interpreter import Interpreter, OpResolverType, load_delegate
 
-    raw = (BUNDLES / "strix_3.4/features_int8.tflite").read_bytes()
+    raw = (BUNDLES / "strix_3.5/features_int8.tflite").read_bytes()
     model = schema.ModelT.InitFromObj(schema.Model.GetRootAsModel(raw, 0))
     graph = model.subgraphs[0]
     # Expose intermediate outputs so later activation clamps cannot hide an error.

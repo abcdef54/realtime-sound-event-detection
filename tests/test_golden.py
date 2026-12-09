@@ -1,4 +1,4 @@
-"""Golden snapshot of Strix 3.4 and Tyto 3.4 (2026-12-08).
+"""Golden snapshot of Strix 3.5, Tyto 3.5 and Bubo 3.5 (2026-12-09).
 
 tests/golden/real_life_fixture.npz
     int8 inputs and exact float32 scores, fired and onset arrays (home and hospital threshold sets) of two real-life
@@ -12,7 +12,9 @@ tests/golden/freeze.json
 History: the Strix 3.2 / Tyto 3.2 snapshot (2026-12-03) was taken from the pre-refactor code. The 3.3 snapshot
 (2026-12-04) was taken from the budget-1 bundles of the shared-feature study, the 3.4 snapshot from the budget-1 bundles
 of the weight decay study (research/benchmark_results/head_weight_decay, arm "both_wd0.1"), built and run by that
-study's code, so the 3.4 recipes are checked against an independent run. A refactor must reproduce these values bit for bit; a deliberate behaviour change
+study's code, so the 3.4 recipes are checked against an independent run. 3.5 (same heads, hospital-like background without the
+clips in which a listener heard a hazard; Bubo added): freeze.json was taken from the listening study's own run, the
+real-life arrays from the 3.5 bundles. A refactor must reproduce these values bit for bit; a deliberate behaviour change
 updates them in its own commit.
 """
 from __future__ import annotations
@@ -42,7 +44,7 @@ def test_fixture_matches_the_corpus_digest(fixture):
     meta, arrays = fixture
     digest = json.loads((GOLD / "real_life_digest.json").read_text())
     for i, slug in enumerate(meta["recordings"]):
-        for model, tag in (("Strix 3.4", "strix"), ("Tyto 3.4", "tyto")):
+        for model, tag in (("Strix 3.5", "strix"), ("Tyto 3.5", "tyto"), ("Bubo 3.5", "bubo")):
             want = digest[model][slug]
             assert len(arrays[f"{i}/{tag}/raw"]) == want["windows"]
             for env in meta["envs"]:
@@ -54,14 +56,15 @@ def test_fixture_exercises_every_decision_path(fixture):
     meta, arrays = fixture
     keys = meta["keys"]
     fired = {(t, e): np.concatenate([arrays[f"{i}/{t}/{e}/fired"] for i in range(len(meta["recordings"]))])
-             for t in ("strix", "tyto") for e in meta["envs"]}
-    for tag in ("strix", "tyto"):
+             for t in MODELS for e in meta["envs"]}
+    for tag in MODELS:
         assert any(fired[tag, e][:, keys.index("explosion")].any() for e in meta["envs"])
         assert any(fired[tag, e][:, keys.index("adult_cry")].any() for e in meta["envs"])
 
 
 # ------------------------------------------------------------------------------------------- the detector runtime
-MODELS = {"strix": ("Strix 3.4", "strix_3.4"), "tyto": ("Tyto 3.4", "tyto_3.4")}
+MODELS = {"strix": ("Strix 3.5", "strix_3.5"), "tyto": ("Tyto 3.5", "tyto_3.5"),
+          "bubo": ("Bubo 3.5", "bubo_3.5")}
 
 
 def _check(det, d, want, keys):

@@ -10,12 +10,15 @@ hour. A new kind of place is a new protocol class, or an existing one on other p
   CochlSceneSite   a kind of place given by CochlScene scenes (hospital-like): thresholds from 24 h draws of the
                    calibration users' clips; recall on the held-out mixtures with the held-out heads' thresholds of
                    every draw (mean); false alarms on CochlScene Val in the same scenes (median over the draws).
+                   CochlScene labels only the scene, so the clips in which a listener heard a real hazard
+                   (metadata/background_review.csv) are taken out of the draws and of Val: they are no false alarms.
                    CochlScene Test is never used.
 """
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Mapping
 
 import numpy as np
@@ -72,6 +75,10 @@ class SiteProtocol(ABC):
     review_tag: str  # name prefix of its false alarms in the listening app
     review_title: str  # their title there ({scene} is filled in)
     device_index: int  # which of `calibrate`'s calibrations is frozen into the bundle
+
+    def without_hazards(self, scored: Scored) -> Scored:
+        """The background without the recordings known to hold a real hazard (default: as recorded)."""
+        return scored
 
     @abstractmethod
     def parts(self) -> dict[str, WindowSelection]:
@@ -184,12 +191,20 @@ class CochlSceneSite(SiteProtocol):
     background_key: str = ""
     review_tag: str = ""
     review_title: str = ""
+    background_review: Path | None = data.BACKGROUND_REVIEW  # listening verdicts; None = every clip as recorded
+
+    def without_hazards(self, scored):
+        if self.background_review is None:
+            return scored
+        bad = data.background_hazard_clips(self.background_review)
+        return scored.select_rows(np.array([r.bg_key not in bad for r in scored.hw.rows]))
 
     def parts(self):
         return {self.calibration_part: Scenes(self.scenes), self.background_part: Scenes(self.scenes)}
 
     def _draws(self, scored: Scored) -> list[Scored]:
-        """24 h draws from the calibration users (windows_per_scene clips per scene, or all of a scene if fewer)."""
+        """24 h draws from the calibration users (windows_per_scene clips per scene, or all of a scene if fewer). Clips
+        with a real hazard leave a draw after it is drawn and are not replaced: the rest of the draw stays the same."""
         scene = np.array([r.scene for r in scored.hw.rows])
         cal = np.array([calibration_clip(r) for r in scored.hw.rows])
         out = []
@@ -199,11 +214,11 @@ class CochlSceneSite(SiteProtocol):
                                    for s in self.scenes])
             keep = np.zeros(len(scored.hw.rows), bool)
             keep[rows] = True
-            out.append(scored.select_rows(keep))
+            out.append(self.without_hazards(scored.select_rows(keep)))
         return out
 
     def load(self, ctx):
-        val = ctx.score(self.background_part)
+        val = self.without_hazards(ctx.score(self.background_part))
         cal = ctx.cache.part(self.calibration_part)
         cal = cal.select_rows(np.array([r.scene in self.scenes and is_calibration_user(user_of(r)) for r in cal.rows]))
         d = _Scenes(self._draws(ctx.system.score(cal, ctx.final)), self._draws(ctx.system.score(cal, ctx.held)), val)
@@ -241,7 +256,7 @@ HOME = RecordedSite(
     review_tag="sins_test", review_title="SINS test · ngưỡng nhà yên tĩnh")
 HOSPITAL = CochlSceneSite(
     "hospital", "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, "
-                "calibration users, 24 h draw 2 of 5",
+                "calibration users, 24 h draw 2 of 5, without the clips in which a listener heard a hazard",
     result_key="hospital_like", background_key="cochlscene_val_hospital_like", review_tag="cochl_val",
     review_title="CochlScene Val, {scene} · ngưỡng bệnh viện đông người")
 SITES = (HOME, HOSPITAL)

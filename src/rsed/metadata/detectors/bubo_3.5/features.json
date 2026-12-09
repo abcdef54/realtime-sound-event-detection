@@ -1,0 +1,196 @@
+{
+  "name": "mn05_study",
+  "backbone": "mn05",
+  "window_seconds": 2.0,
+  "direct_audioset_classes": [
+    23,
+    74,
+    75,
+    77,
+    79,
+    310,
+    322,
+    323,
+    324,
+    325,
+    396,
+    397,
+    399,
+    400,
+    426,
+    432,
+    433,
+    436,
+    481
+  ],
+  "block_order": [
+    "b5",
+    "b11",
+    "b13",
+    "b15"
+  ],
+  "block_dims": [
+    24,
+    56,
+    80,
+    80
+  ],
+  "extra_audioset_classes": [
+    22,
+    24,
+    25,
+    38
+  ],
+  "extra_outputs": [
+    "as22",
+    "as24",
+    "as25",
+    "as38"
+  ],
+  "extra_range": [
+    -18.0,
+    6.0
+  ],
+  "calibration": {
+    "neutral": {
+      "source": "neutral",
+      "n_windows": 400,
+      "window_seconds": 2.0,
+      "background": "CochlScene Train, 13 scenes, 400 distinct users",
+      "event_windows": 132,
+      "events": "FSD50K dev clips (test-event Freesound IDs excluded: 489) mixed at SNR U(-6.0, 12.0) dB",
+      "seed": 0
+    },
+    "hazard_windows": 200,
+    "hazard_source": "cache/v6/hazards_mn04_cochl_full_tune_mix_w2_h1_r3.npz"
+  },
+  "int8": {
+    "input": {
+      "scale": 0.01795027032494545,
+      "zero_point": -50,
+      "dtype": "int8",
+      "shape": [
+        1,
+        128,
+        200,
+        1
+      ]
+    },
+    "outputs": {
+      "b11": {
+        "scale": 0.007141135632991791,
+        "zero_point": -2,
+        "dtype": "int8",
+        "shape": [
+          1,
+          56
+        ]
+      },
+      "as22": {
+        "scale": 0.0941176488995552,
+        "zero_point": 63,
+        "dtype": "int8",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "as25": {
+        "scale": 0.0941176488995552,
+        "zero_point": 63,
+        "dtype": "int8",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "b15": {
+        "scale": 0.01215360313653946,
+        "zero_point": 4,
+        "dtype": "int8",
+        "shape": [
+          1,
+          80
+        ]
+      },
+      "as24": {
+        "scale": 0.0941176488995552,
+        "zero_point": 63,
+        "dtype": "int8",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "b13": {
+        "scale": 0.007084337063133717,
+        "zero_point": 0,
+        "dtype": "int8",
+        "shape": [
+          1,
+          80
+        ]
+      },
+      "direct": {
+        "scale": 0.05847420170903206,
+        "zero_point": 90,
+        "dtype": "int8",
+        "shape": [
+          1,
+          19
+        ]
+      },
+      "b5": {
+        "scale": 0.010945550166070461,
+        "zero_point": -13,
+        "dtype": "int8",
+        "shape": [
+          1,
+          24
+        ]
+      },
+      "as38": {
+        "scale": 0.0941176488995552,
+        "zero_point": 63,
+        "dtype": "int8",
+        "shape": [
+          1,
+          1
+        ]
+      }
+    },
+    "output_order": [
+      "b11",
+      "as22",
+      "as25",
+      "b15",
+      "as24",
+      "b13",
+      "direct",
+      "b5",
+      "as38"
+    ],
+    "ops": [
+      "ADD",
+      "CONV_2D",
+      "DEPTHWISE_CONV_2D",
+      "HARD_SWISH",
+      "LOGISTIC",
+      "MEAN",
+      "MUL",
+      "PAD",
+      "RESHAPE"
+    ]
+  },
+  "int8_bytes": 1398920,
+  "checks": {
+    "int8_block_rel_error": 0.36169305443763733,
+    "int8_direct_mean_abs_logit_error": 0.4996163547039032,
+    "extra_mean_abs_logit_error": {
+      "as22": 0.5898101329803467,
+      "as24": 0.46081605553627014,
+      "as25": 0.6720834374427795,
+      "as38": 0.4687727391719818
+    }
+  }
+}
