@@ -1,0 +1,79 @@
+=== rsed bench start pass=1 models=3 ===
+BOARD idf=v6.1.1 chip=ESP32-S3 rev=v0.2 cores=2 cpu_mhz=240 flash_mb=16 psram_mb=8 dcache_kb=64 internal_free_kb=305 internal_largest_kb=244
+RESULT features_int8 psram 1 540 288.2 287.4 287.4 287.5 20 maxlsb=0 287.4
+SKIP features_int8 internal 1 needs_542KB_largest_internal_block_244KB
+PROFILE features_int8 psram
+RESULT features_int8 psram 1 540 288.1 287.4 287.4 287.5 20 maxlsb=0 287.4
+OPTYPE features_int8 CONV_2D 53 140.55
+OPTYPE features_int8 DEPTHWISE_CONV_2D 15 99.28
+OPTYPE features_int8 ADD 10 18.24
+OPTYPE features_int8 HARD_SWISH 21 10.85
+OPTYPE features_int8 PAD 5 9.20
+OPTYPE features_int8 MEAN 13 5.99
+OPTYPE features_int8 MUL 8 3.11
+OPTYPE features_int8 LOGISTIC 8 0.16
+OPTYPE features_int8 RESHAPE 9 0.05
+LAYER features_int8 8 DEPTHWISE_CONV_2D 25.39
+LAYER features_int8 6 CONV_2D 22.98
+LAYER features_int8 3 DEPTHWISE_CONV_2D 14.83
+LAYER features_int8 1 CONV_2D 12.38
+LAYER features_int8 11 DEPTHWISE_CONV_2D 10.21
+LAYER features_int8 5 ADD 8.93
+LAYER features_int8 10 CONV_2D 8.00
+LAYER features_int8 4 CONV_2D 7.97
+STEM_CHECK features_int8 8/8 byte_exact
+RESULT features_int8 psram 2 540 263.4 262.7 262.6 262.9 20 maxlsb=0 262.9
+POINTWISE_CHECK features_int8 8/8 byte_exact
+RESULT frame_mn06_int8 psram 1 820 749.6 749.1 749.0 749.1 20 maxlsb=0 749.1
+SKIP frame_mn06_int8 internal 1 needs_822KB_largest_internal_block_244KB
+PROFILE frame_mn06_int8 psram
+RESULT frame_mn06_int8 psram 1 820 740.3 739.7 739.6 739.7 20 maxlsb=0 739.7
+OPTYPE frame_mn06_int8 CONV_2D 47 343.62
+OPTYPE frame_mn06_int8 DEPTHWISE_CONV_2D 15 293.61
+OPTYPE frame_mn06_int8 HARD_SWISH 20 33.15
+OPTYPE frame_mn06_int8 ADD 6 26.98
+OPTYPE frame_mn06_int8 PAD 7 21.63
+OPTYPE frame_mn06_int8 MEAN 8 12.32
+OPTYPE frame_mn06_int8 MUL 8 8.21
+OPTYPE frame_mn06_int8 LOGISTIC 8 0.18
+LAYER frame_mn06_int8 1 CONV_2D 62.63
+LAYER frame_mn06_int8 97 DEPTHWISE_CONV_2D 62.24
+LAYER frame_mn06_int8 8 DEPTHWISE_CONV_2D 44.09
+LAYER frame_mn06_int8 6 CONV_2D 41.18
+LAYER frame_mn06_int8 109 DEPTHWISE_CONV_2D 30.64
+LAYER frame_mn06_int8 87 DEPTHWISE_CONV_2D 27.79
+LAYER frame_mn06_int8 23 DEPTHWISE_CONV_2D 21.17
+LAYER frame_mn06_int8 3 DEPTHWISE_CONV_2D 20.36
+STEM_CHECK frame_mn06_int8 0/8 no_matching_layer
+RESULT frame_mn06_int8 psram 2 820 694.3 693.2 692.1 693.3 20 maxlsb=0 693.3
+POINTWISE_CHECK frame_mn06_int8 0/8 no_matching_layer
+RESULT dymn04_mix psram 1 732 1253.3 1252.6 1252.5 1252.7 20 maxlsb=0 1252.6
+SKIP dymn04_mix internal 1 needs_734KB_largest_internal_block_244KB
+PROFILE dymn04_mix psram
+RESULT dymn04_mix psram 1 732 1253.1 1252.4 1252.4 1252.6 20 maxlsb=0 1252.5
+OPTYPE dymn04_mix ADD 55 544.66
+OPTYPE dymn04_mix MUL 120 246.33
+OPTYPE dymn04_mix CONV_2D 201 161.46
+OPTYPE dymn04_mix FULLY_CONNECTED 44 112.54
+OPTYPE dymn04_mix DEPTHWISE_CONV_2D 15 99.09
+OPTYPE dymn04_mix MEAN 65 20.83
+OPTYPE dymn04_mix MAXIMUM 15 18.41
+OPTYPE dymn04_mix SOFTMAX 44 16.34
+OPTYPE dymn04_mix PAD 13 9.71
+OPTYPE dymn04_mix HARD_SWISH 42 8.46
+OPTYPE dymn04_mix SUB 45 6.34
+OPTYPE dymn04_mix RESHAPE 97 4.82
+OPTYPE dymn04_mix LOGISTIC 90 2.38
+OPTYPE dymn04_mix AVERAGE_POOL_2D 8 0.62
+LAYER dymn04_mix 41 ADD 46.29
+LAYER dymn04_mix 45 ADD 46.23
+LAYER dymn04_mix 148 ADD 44.41
+LAYER dymn04_mix 152 ADD 44.37
+LAYER dymn04_mix 91 ADD 33.47
+LAYER dymn04_mix 95 ADD 33.44
+LAYER dymn04_mix 78 DEPTHWISE_CONV_2D 25.41
+LAYER dymn04_mix 651 ADD 24.24
+STEM_CHECK dymn04_mix 8/8 byte_exact
+RESULT dymn04_mix psram 2 732 1229.2 1228.6 1228.2 1228.8 20 maxlsb=0 1228.7
+POINTWISE_CHECK dymn04_mix 8/8 byte_exact
+=== rsed bench done pass=1 ===

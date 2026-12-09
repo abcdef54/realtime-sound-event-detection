@@ -3,7 +3,11 @@
 #include <math.h>
 #include <string.h>
 
+#ifdef RSED_BENCH_FRAME_MN06
+#include "frame_mn06_mel_tables.h"
+#else
 #include "rsed_mel_tables.h"
+#endif
 
 #ifdef RSED_MEL_ESP_DSP
 #include "dsps_fft2r.h"
@@ -198,7 +202,12 @@ void rsed_mel_frame(const int16_t* pcm, int n_samples, int t, float* out, int st
     }
     PROF_MARK(3);
     for (int b = 0; b < RSED_N_MELS; b++) {
-        out[b * stride] = (fast_logf(mel[b] + 0.00001f) + 4.5f) * 0.2f;
+#ifdef RSED_BENCH_FRAME_MN06
+        float power = fmaxf(mel[b], 1e-7f);
+#else
+        float power = mel[b] + 0.00001f;
+#endif
+        out[b * stride] = (fast_logf(power) + 4.5f) * 0.2f;
     }
     PROF_MARK(4);
 }

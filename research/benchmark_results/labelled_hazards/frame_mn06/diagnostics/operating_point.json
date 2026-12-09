@@ -1,0 +1,688 @@
+{
+ "tyto_3.5": {
+  "ranking": {
+   "explosion": {
+    "mixtures": {
+     "events": 283,
+     "auc": 0.8217093923807705,
+     "above_99pct_background": 0.46996466431095407,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 66,
+     "auc": 0.9754982254982254,
+     "above_99pct_background": 0.696969696969697,
+     "background_exceedances": 23
+    }
+   },
+   "glass_break": {
+    "mixtures": {
+     "events": 231,
+     "auc": 0.9673903959618245,
+     "above_99pct_background": 0.6536796536796536,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 44,
+     "auc": 0.8626223626223627,
+     "above_99pct_background": 0.13636363636363635,
+     "background_exceedances": 23
+    }
+   },
+   "scream": {
+    "mixtures": {
+     "events": 209,
+     "auc": 0.9762120288436078,
+     "above_99pct_background": 0.8660287081339713,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 50,
+     "auc": 0.989043329043329,
+     "above_99pct_background": 0.78,
+     "background_exceedances": 23
+    }
+   },
+   "alarm": {
+    "mixtures": {
+     "events": 40,
+     "auc": 0.9595881595881596,
+     "above_99pct_background": 0.775,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 6,
+     "auc": 0.9813384813384813,
+     "above_99pct_background": 0.5,
+     "background_exceedances": 23
+    }
+   },
+   "baby_cry": {
+    "mixtures": {
+     "events": 546,
+     "auc": 0.9864267721410578,
+     "above_99pct_background": 0.8388278388278388,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 56,
+     "auc": 0.997962247962248,
+     "above_99pct_background": 0.9642857142857143,
+     "background_exceedances": 23
+    }
+   },
+   "siren": {
+    "mixtures": {
+     "events": 10,
+     "auc": 1.0,
+     "above_99pct_background": 1.0,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 16,
+     "auc": 0.9850654225654225,
+     "above_99pct_background": 0.9375,
+     "background_exceedances": 23
+    }
+   },
+   "dog_bark": {
+    "mixtures": {
+     "events": 167,
+     "auc": 0.9501383333718664,
+     "above_99pct_background": 0.7125748502994012,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 52,
+     "auc": 0.9958089958089957,
+     "above_99pct_background": 0.9230769230769231,
+     "background_exceedances": 23
+    }
+   },
+   "adult_cry": {
+    "mixtures": {
+     "events": 214,
+     "auc": 0.9670992755104905,
+     "above_99pct_background": 0.7570093457943925,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 63,
+     "auc": 0.9739399263208787,
+     "above_99pct_background": 0.6825396825396826,
+     "background_exceedances": 23
+    }
+   }
+  },
+  "calibration_clips": {
+   "removed": 4,
+   "original": {
+    "all": 144,
+    "explosion": 16,
+    "glass_break": 0,
+    "scream": 23,
+    "alarm": 2,
+    "baby_cry": 38,
+    "siren": 12,
+    "dog_bark": 37,
+    "adult_cry": 16,
+    "val_false_alarms": 8,
+    "thresholds": {
+     "scream": [
+      0.9876527786254883,
+      10.8533353805542
+     ],
+     "adult_cry": [
+      0.993672251701355,
+      14.352785110473633
+     ]
+    }
+   },
+   "without_four": {
+    "all": 150,
+    "explosion": 16,
+    "glass_break": 0,
+    "scream": 23,
+    "alarm": 2,
+    "baby_cry": 38,
+    "siren": 12,
+    "dog_bark": 37,
+    "adult_cry": 22,
+    "val_false_alarms": 8,
+    "thresholds": {
+     "scream": [
+      0.9876527786254883,
+      10.8533353805542
+     ],
+     "adult_cry": [
+      0.993672251701355,
+      12.73118782043457
+     ]
+    }
+   }
+  }
+ },
+ "strix_3.5": {
+  "ranking": {
+   "explosion": {
+    "mixtures": {
+     "events": 283,
+     "auc": 0.8288318606339807,
+     "above_99pct_background": 0.47703180212014135,
+     "background_exceedances": 22
+    },
+    "recordings": {
+     "events": 66,
+     "auc": 0.9968572468572469,
+     "above_99pct_background": 0.8939393939393939,
+     "background_exceedances": 22
+    }
+   },
+   "glass_break": {
+    "mixtures": {
+     "events": 231,
+     "auc": 0.9818185532471246,
+     "above_99pct_background": 0.8138528138528138,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 44,
+     "auc": 0.9297511797511797,
+     "above_99pct_background": 0.38636363636363635,
+     "background_exceedances": 23
+    }
+   },
+   "scream": {
+    "mixtures": {
+     "events": 209,
+     "auc": 0.9882363566574093,
+     "above_99pct_background": 0.9138755980861244,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 50,
+     "auc": 0.9777949377949378,
+     "above_99pct_background": 0.82,
+     "background_exceedances": 23
+    }
+   },
+   "alarm": {
+    "mixtures": {
+     "events": 40,
+     "auc": 0.9865830115830115,
+     "above_99pct_background": 0.9,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 6,
+     "auc": 0.9977834977834978,
+     "above_99pct_background": 0.8333333333333334,
+     "background_exceedances": 23
+    }
+   },
+   "baby_cry": {
+    "mixtures": {
+     "events": 546,
+     "auc": 0.9892317749460606,
+     "above_99pct_background": 0.8736263736263736,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 56,
+     "auc": 0.9925461175461175,
+     "above_99pct_background": 0.9464285714285714,
+     "background_exceedances": 23
+    }
+   },
+   "siren": {
+    "mixtures": {
+     "events": 10,
+     "auc": 1.0,
+     "above_99pct_background": 1.0,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 16,
+     "auc": 0.999946374946375,
+     "above_99pct_background": 1.0,
+     "background_exceedances": 23
+    }
+   },
+   "dog_bark": {
+    "mixtures": {
+     "events": 167,
+     "auc": 0.9696308798105205,
+     "above_99pct_background": 0.7485029940119761,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 52,
+     "auc": 0.9861647361647362,
+     "above_99pct_background": 0.9423076923076923,
+     "background_exceedances": 23
+    }
+   },
+   "adult_cry": {
+    "mixtures": {
+     "events": 214,
+     "auc": 0.9791614043950493,
+     "above_99pct_background": 0.7990654205607477,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 63,
+     "auc": 0.9759146902004044,
+     "above_99pct_background": 0.8412698412698413,
+     "background_exceedances": 23
+    }
+   }
+  },
+  "calibration_clips": {
+   "removed": 4,
+   "original": {
+    "all": 227,
+    "explosion": 46,
+    "glass_break": 7,
+    "scream": 35,
+    "alarm": 5,
+    "baby_cry": 41,
+    "siren": 15,
+    "dog_bark": 45,
+    "adult_cry": 33,
+    "val_false_alarms": 8,
+    "thresholds": {
+     "scream": [
+      0.9616985321044922,
+      8.255921363830566
+     ],
+     "adult_cry": [
+      0.9947822690010071,
+      15.905136108398438
+     ]
+    }
+   },
+   "without_four": {
+    "all": 227,
+    "explosion": 46,
+    "glass_break": 7,
+    "scream": 35,
+    "alarm": 5,
+    "baby_cry": 41,
+    "siren": 15,
+    "dog_bark": 45,
+    "adult_cry": 33,
+    "val_false_alarms": 8,
+    "thresholds": {
+     "scream": [
+      0.9616985321044922,
+      8.255921363830566
+     ],
+     "adult_cry": [
+      0.9947822690010071,
+      15.905136108398438
+     ]
+    }
+   }
+  }
+ },
+ "bubo_3.5": {
+  "ranking": {
+   "explosion": {
+    "mixtures": {
+     "events": 283,
+     "auc": 0.8371571975812259,
+     "above_99pct_background": 0.5265017667844523,
+     "background_exceedances": 21
+    },
+    "recordings": {
+     "events": 66,
+     "auc": 0.9944522444522444,
+     "above_99pct_background": 0.8939393939393939,
+     "background_exceedances": 21
+    }
+   },
+   "glass_break": {
+    "mixtures": {
+     "events": 231,
+     "auc": 0.985443699729414,
+     "above_99pct_background": 0.8571428571428571,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 44,
+     "auc": 0.887943137943138,
+     "above_99pct_background": 0.45454545454545453,
+     "background_exceedances": 23
+    }
+   },
+   "scream": {
+    "mixtures": {
+     "events": 209,
+     "auc": 0.9898456214245688,
+     "above_99pct_background": 0.9138755980861244,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 50,
+     "auc": 0.9393993993993993,
+     "above_99pct_background": 0.78,
+     "background_exceedances": 23
+    }
+   },
+   "alarm": {
+    "mixtures": {
+     "events": 40,
+     "auc": 0.9790326040326041,
+     "above_99pct_background": 0.75,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 6,
+     "auc": 0.9975689975689976,
+     "above_99pct_background": 1.0,
+     "background_exceedances": 23
+    }
+   },
+   "baby_cry": {
+    "mixtures": {
+     "events": 546,
+     "auc": 0.9892922750065608,
+     "above_99pct_background": 0.836996336996337,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 56,
+     "auc": 0.9868542011399155,
+     "above_99pct_background": 0.8571428571428571,
+     "background_exceedances": 23
+    }
+   },
+   "siren": {
+    "mixtures": {
+     "events": 10,
+     "auc": 0.9999141999141999,
+     "above_99pct_background": 1.0,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 16,
+     "auc": 0.9995978120978121,
+     "above_99pct_background": 1.0,
+     "background_exceedances": 23
+    }
+   },
+   "dog_bark": {
+    "mixtures": {
+     "events": 167,
+     "auc": 0.9761968983525869,
+     "above_99pct_background": 0.8203592814371258,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 52,
+     "auc": 0.9997854997854998,
+     "above_99pct_background": 1.0,
+     "background_exceedances": 23
+    }
+   },
+   "adult_cry": {
+    "mixtures": {
+     "events": 214,
+     "auc": 0.9802780083153916,
+     "above_99pct_background": 0.8317757009345794,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 63,
+     "auc": 0.9635349635349634,
+     "above_99pct_background": 0.6825396825396826,
+     "background_exceedances": 23
+    }
+   }
+  },
+  "calibration_clips": {
+   "removed": 4,
+   "original": {
+    "all": 178,
+    "explosion": 43,
+    "glass_break": 7,
+    "scream": 17,
+    "alarm": 5,
+    "baby_cry": 41,
+    "siren": 11,
+    "dog_bark": 46,
+    "adult_cry": 8,
+    "val_false_alarms": 2,
+    "thresholds": {
+     "scream": [
+      0.9707561731338501,
+      10.417027473449707
+     ],
+     "adult_cry": [
+      0.9970967769622803,
+      16.272926330566406
+     ]
+    }
+   },
+   "without_four": {
+    "all": 202,
+    "explosion": 43,
+    "glass_break": 7,
+    "scream": 25,
+    "alarm": 5,
+    "baby_cry": 41,
+    "siren": 11,
+    "dog_bark": 46,
+    "adult_cry": 24,
+    "val_false_alarms": 5,
+    "thresholds": {
+     "scream": [
+      0.9484522938728333,
+      8.70590877532959
+     ],
+     "adult_cry": [
+      0.9867208003997803,
+      10.6853666305542
+     ]
+    }
+   }
+  }
+ },
+ "frame_mn06_study": {
+  "ranking": {
+   "explosion": {
+    "mixtures": {
+     "events": 283,
+     "auc": 0.8417374972145291,
+     "above_99pct_background": 0.4381625441696113,
+     "background_exceedances": 21
+    },
+    "recordings": {
+     "events": 66,
+     "auc": 0.9816179816179816,
+     "above_99pct_background": 0.7424242424242424,
+     "background_exceedances": 21
+    }
+   },
+   "glass_break": {
+    "mixtures": {
+     "events": 231,
+     "auc": 0.958041529470101,
+     "above_99pct_background": 0.6363636363636364,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 44,
+     "auc": 0.8377988377988379,
+     "above_99pct_background": 0.2727272727272727,
+     "background_exceedances": 23
+    }
+   },
+   "scream": {
+    "mixtures": {
+     "events": 209,
+     "auc": 0.9963709437393649,
+     "above_99pct_background": 0.9330143540669856,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 50,
+     "auc": 0.9862376662376662,
+     "above_99pct_background": 0.8,
+     "background_exceedances": 23
+    }
+   },
+   "alarm": {
+    "mixtures": {
+     "events": 40,
+     "auc": 0.9544401544401544,
+     "above_99pct_background": 0.675,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 6,
+     "auc": 0.9769054769054769,
+     "above_99pct_background": 0.3333333333333333,
+     "background_exceedances": 23
+    }
+   },
+   "baby_cry": {
+    "mixtures": {
+     "events": 546,
+     "auc": 0.9799383370811943,
+     "above_99pct_background": 0.7948717948717948,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 56,
+     "auc": 0.9963381749096034,
+     "above_99pct_background": 0.8928571428571429,
+     "background_exceedances": 23
+    }
+   },
+   "siren": {
+    "mixtures": {
+     "events": 10,
+     "auc": 0.9988416988416988,
+     "above_99pct_background": 1.0,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 16,
+     "auc": 0.9860574860574861,
+     "above_99pct_background": 0.75,
+     "background_exceedances": 23
+    }
+   },
+   "dog_bark": {
+    "mixtures": {
+     "events": 167,
+     "auc": 0.9607631583679488,
+     "above_99pct_background": 0.7425149700598802,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 52,
+     "auc": 0.9950912450912451,
+     "above_99pct_background": 0.9230769230769231,
+     "background_exceedances": 23
+    }
+   },
+   "adult_cry": {
+    "mixtures": {
+     "events": 214,
+     "auc": 0.9553639086349367,
+     "above_99pct_background": 0.6401869158878505,
+     "background_exceedances": 23
+    },
+    "recordings": {
+     "events": 63,
+     "auc": 0.9594424356329118,
+     "above_99pct_background": 0.6666666666666666,
+     "background_exceedances": 23
+    }
+   }
+  },
+  "calibration_clips": {
+   "removed": 4,
+   "original": {
+    "all": 154,
+    "explosion": 27,
+    "glass_break": 0,
+    "scream": 27,
+    "alarm": 1,
+    "baby_cry": 25,
+    "siren": 7,
+    "dog_bark": 44,
+    "adult_cry": 23,
+    "val_false_alarms": 5,
+    "thresholds": {
+     "scream": [
+      0.981947660446167,
+      11.835477828979492
+     ],
+     "adult_cry": [
+      0.9990851879119873,
+      20.84701919555664
+     ]
+    }
+   },
+   "without_four": {
+    "all": 159,
+    "explosion": 27,
+    "glass_break": 0,
+    "scream": 27,
+    "alarm": 1,
+    "baby_cry": 25,
+    "siren": 7,
+    "dog_bark": 44,
+    "adult_cry": 28,
+    "val_false_alarms": 6,
+    "thresholds": {
+     "scream": [
+      0.981947660446167,
+      11.835477828979492
+     ],
+     "adult_cry": [
+      0.9984390139579773,
+      17.861923217773438
+     ]
+    }
+   }
+  },
+  "explosion_readout": {
+   "1": {
+    "native_logits": {
+     "mixture_events": 283,
+     "mixture_hits": 72,
+     "real_events": 66,
+     "real_hits": 27,
+     "val_explosion_false_alarms": 3
+    },
+    "linear_head_logits": {
+     "mixture_events": 283,
+     "mixture_hits": 45,
+     "real_events": 66,
+     "real_hits": 22,
+     "val_explosion_false_alarms": 3
+    }
+   },
+   "2": {
+    "native_logits": {
+     "mixture_events": 283,
+     "mixture_hits": 81,
+     "real_events": 66,
+     "real_hits": 30,
+     "val_explosion_false_alarms": 4
+    },
+    "linear_head_logits": {
+     "mixture_events": 283,
+     "mixture_hits": 52,
+     "real_events": 66,
+     "real_hits": 22,
+     "val_explosion_false_alarms": 3
+    }
+   }
+  }
+ }
+}

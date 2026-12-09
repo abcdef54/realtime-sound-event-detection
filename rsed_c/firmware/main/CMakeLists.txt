@@ -5,6 +5,7 @@
 # Models and golden files are staged into ../models by rsed_c/host/stage_models.py.
 set(RSED_APP "bench" CACHE STRING "Firmware app: bench or detect")
 set(RSED_DETECTOR "strix_3_2" CACHE STRING "Detector configuration for the detect app (rsed_c/core/models/<name>.h)")
+option(RSED_BENCH_FRAME_MN06 "Time the 16 kHz frame_mn06 path from PCM to frame logits" OFF)
 file(GLOB RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/*.tflite"
                            "${CMAKE_CURRENT_LIST_DIR}/../models/*.bin")
 set(RSED_CORE "${CMAKE_CURRENT_LIST_DIR}/../../core")
@@ -12,6 +13,9 @@ if(RSED_APP STREQUAL "detect")
     set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c")
 else()
     set(RSED_SRCS "bench.cc")
+    if(RSED_BENCH_FRAME_MN06)
+        list(APPEND RSED_SRCS "${RSED_CORE}/rsed_mel.c")
+    endif()
 endif()
 option(RSED_S3_STEM "Batch the ESP32-S3 single-channel input convolution" ON)
 option(RSED_DETECT_DUAL_CORE "Enable the ESP-NN worker in the detector app" OFF)
@@ -33,6 +37,9 @@ idf_component_register(SRCS ${RSED_SRCS}
                        REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag mbedtls
                                 espressif__esp-tflite-micro espressif__esp-nn espressif__esp-dsp
                        EMBED_FILES ${RSED_MODEL_FILES})
+if(RSED_APP STREQUAL "bench" AND RSED_BENCH_FRAME_MN06)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_BENCH_FRAME_MN06=1)
+endif()
 # FFT of the C mel front end: esp-dsp (optimised) or portable (the same code as on the PC, whose mel matches the
 # PyTorch front end); -D RSED_MEL_FFT=portable|esp_dsp
 set(RSED_MEL_FFT "esp_dsp" CACHE STRING "FFT of the C mel front end: esp_dsp or portable")
@@ -61,13 +68,13 @@ endif()
 if(build_s3_stem)
     target_link_options(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_nn_get_conv_scratch_size_esp32s3")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_S3_STEM=1)
-    if(RSED_APP STREQUAL "bench")
+    if(RSED_APP STREQUAL "bench" AND NOT RSED_BENCH_FRAME_MN06)
         target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_STEM_BENCH=1)
     endif()
 endif()
 if(build_s3_pointwise_split)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_S3_POINTWISE_SPLIT=1)
-    if(RSED_APP STREQUAL "bench")
+    if(RSED_APP STREQUAL "bench" AND NOT RSED_BENCH_FRAME_MN06)
         target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_POINTWISE_BENCH=1)
     endif()
 endif()

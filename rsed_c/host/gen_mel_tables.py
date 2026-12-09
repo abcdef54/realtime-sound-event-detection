@@ -24,8 +24,7 @@ def floats(a: np.ndarray, per_line: int = 6) -> str:
     return ",\n".join("    " + ", ".join(vals[i:i + per_line]) for i in range(0, len(vals), per_line))
 
 
-def main() -> None:
-    cfg = FrontendConfig()
+def generate(cfg: FrontendConfig, out: Path) -> None:
     fe = LogMelFrontend(cfg)
     window = fe.window.numpy().astype(np.float32)
     basis = fe.mel_basis.numpy().astype(np.float32)  # (n_mels, n_fft // 2 + 1)
@@ -63,11 +62,11 @@ def main() -> None:
         floats(np.array(weights)) + "};",
         "",
     ]
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(lines))
-    print(f"wrote {OUT.relative_to(ROOT)}: window {len(window)}, {len(weights)} mel weights "
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines))
+    print(f"wrote {out}: window {len(window)}, {len(weights)} mel weights "
           f"(of {basis.size} dense)")
 
 
 if __name__ == "__main__":
-    main()
+    generate(FrontendConfig(), OUT)
