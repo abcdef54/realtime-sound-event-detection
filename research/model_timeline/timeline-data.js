@@ -5,10 +5,11 @@ export const stages = [
   {
     id: "backbone", short: "Backbone gốc", title: "EfficientAT học nhận diện âm thanh",
     continued: () => true,
-    description: "Các backbone đã học 527 nhãn AudioSet. Tên họ hiện tại phản ánh kích thước backbone. MN03 chưa được đo vì dự án chưa có checkpoint AudioSet tương ứng.",
+    description: "Các backbone MobileNetV3 của EfficientAT được huấn luyện trên 527 nhãn AudioSet. Bubo 3.5 dùng checkpoint mn05_as_mAP_443.pt. Bảng ghi mAP trên AudioSet của checkpoint gốc. Dự án chưa có checkpoint AudioSet cho MN03.",
     columns: ["Backbone", "Hệ số chiều rộng", "mAP AudioSet"],
-    rows: [[1,"MN01","0,1","0,298"],[2,"MN02","0,2","0,378"],[4,"MN04","0,4","0,432"]],
-    source: "../../src/rsed/config.py", label: "Thông số checkpoint"
+    rows: [[1,"MN01","0,1","0,298"],[2,"MN02","0,2","0,378"],[4,"MN04","0,4","0,432"],[5,"MN05","0,5","0,443"]],
+    source: "../../src/rsed/config.py", label: "Thông số checkpoint",
+    extraSource: "https://github.com/fschmid56/EfficientAT#pre-trained-models", extraLabel: "Kết quả AudioSet từ EfficientAT"
   },
   {
     id: "baseline", short: "Baseline · 0h", title: "Baseline với ngưỡng ban đầu",
