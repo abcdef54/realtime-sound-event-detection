@@ -42,6 +42,8 @@ The board checks at start that the staged model is the bundle's feature model (s
 board that runs another bundle. Replay results: model_<bundle>_board.json per recording (a source of the review app,
 `rsed real-life eval --source board`) and research/benchmark_results/esp32s3_detector/replay_<bundle>.json.
 
+On ESP32-S3, build `detect` with `-D RSED_DETECT_DUAL_CORE=ON` to enable the ESP-NN worker on the second core. The USB `INFO` response reports `inference_cores 2` when the worker is active, or `inference_cores 1` if it could not start. The default detector build uses one core for inference.
+
 ## Speed benchmark
 
 ```bash
@@ -53,6 +55,8 @@ python rsed_c/host/collect_bench.py --label mylabel --out research/benchmark_res
 ```
 
 The default optimized ESP32-S3 build batches the 3×3, stride-2 input convolution used by MN04 and MN05 into rows for ESP-NN's SIMD 1×1 kernel. This applies to both `bench` and `detect`. Set `-D RSED_S3_STEM=OFF` to benchmark the original ESP-NN path with the same staged models. The benchmark reports median and nearest-rank p95 over 20 warm INT8 invocations. With the packed kernel enabled, `STEM_CHECK` compares the intermediate layer and final model outputs outside the timed section.
+
+The two-core benchmark also splits the early 1×1 convolution across spatial positions when its input and output shapes match. Set `-D RSED_S3_POINTWISE_SPLIT=OFF` to compare with the standard ESP-NN scheduling while keeping the input convolution optimization enabled. `POINTWISE_CHECK` verifies the split layer and all final outputs outside the timed section.
 
 Results: [research/benchmark_results/esp32s3_latency](../research/benchmark_results/esp32s3_latency/README.md).
 

@@ -65,9 +65,10 @@ def parse(block: list[str]) -> dict:
                                    "max_ms": float(f[8]), "runs": int(f[9]), "check": f[10]})
             if len(f) == 12:
                 out["results"][-1]["p95_ms"] = float(f[11])
-        elif f[0] == "STEM_CHECK" and len(f) == 4:
+        elif f[0] in ("STEM_CHECK", "POINTWISE_CHECK") and len(f) == 4:
             passed, probes = map(int, f[2].split("/"))
-            out.setdefault("stem_checks", []).append({"model": f[1], "passed": passed, "probes": probes, "status": f[3]})
+            check = {"model": f[1], "passed": passed, "probes": probes, "status": f[3]}
+            out.setdefault(f"{f[0].lower()}s", []).append(check)
         elif f[0] == "SKIP":
             out["skips"].append({"model": f[1], "arena": f[2], "cores": int(f[3]), "reason": " ".join(f[4:])})
         elif f[0] == "OPTYPE":

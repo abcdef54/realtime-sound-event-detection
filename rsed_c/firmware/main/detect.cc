@@ -28,6 +28,9 @@
 #include "driver/usb_serial_jtag.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#ifdef RSED_DETECT_DUAL_CORE
+#include "esp_nn_multicore.h"
+#endif
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -284,6 +287,9 @@ static void reply_info(void)
         len += snprintf(text + len, sizeof text - len, "site %d %s\n", s, kCfg->sites[s].name);
     }
     len += snprintf(text + len, sizeof text - len, "arena %u\n", (unsigned)g_it->arena_used_bytes());
+#ifdef RSED_DETECT_DUAL_CORE
+    len += snprintf(text + len, sizeof text - len, "inference_cores %d\n", esp_nn_dual_core_active() ? 2 : 1);
+#endif
     write_exact("RSIF", 4);
     write_u32(len);
     write_exact(text, len);
@@ -334,6 +340,9 @@ extern "C" void app_main(void)
     cfg.rx_buffer_size = 16384;
     cfg.tx_buffer_size = 16384;
     usb_serial_jtag_driver_install(&cfg);
+#ifdef RSED_DETECT_DUAL_CORE
+    if (ok && g_pcm && g_mel) esp_nn_dual_core_enable();
+#endif
     for (;;) {
         wait_magic();
         uint32_t cmd = read_u32(), n = read_u32();
