@@ -1,4 +1,4 @@
-"""Compare the Strix 3.5 recipe in FP32 at 2 s / 1 s and 10 s / 2.5 s."""
+"""Compare the Strix 3.5 recipe in FP32 at 1 s / 0.5 s, 2 s / 1 s and 10 s / 2.5 s."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ STUDY = Path(__file__).resolve().parent
 LABELS = STUDY.parents[2] / "real_life_labels"
 SOURCE_CACHE = data.CACHE
 SOURCE_CRYING = data.CRYING
-ARMS = {"w2_h1": (2.0, 1.0), "w10_h2p5": (10.0, 2.5)}
+ARMS = {"w1_h0p5": (1.0, 0.5), "w2_h1": (2.0, 1.0), "w10_h2p5": (10.0, 2.5)}
 HOME_CAL, HOME_BG = (data.SINS_PARTS[name] for name in ("home_cal", "home_bg"))
 CRYING = ("train", "laughter_train", "baby_train")
 PARTS = (HOME_CAL, HOME_BG, data.TRAIN_MIX, *CRYING, data.TRAIN_STREAM)
@@ -44,7 +44,7 @@ def combine_features(blocks, logits):
 
 
 def select_background(rows):
-    # Keep the same 10 s CochlScene recordings in both training arms.
+    # Keep the same 10 s CochlScene recordings in every training arm.
     rng = np.random.default_rng(0)
     return np.sort(rng.choice(len(rows), BACKGROUND_ROWS, replace=False))
 
