@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from rsed.build.data import crying_labels
 from rsed.build.evaluate import event_hits
 from rsed.build.recipe import RECIPES, RelabelProtocol
 from rsed.build.relabel import choose
@@ -59,6 +60,18 @@ def test_event_hits_count_the_earliest_episode_start_on_the_event():
     alert = np.array([0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0], bool)
     det, delay = event_hits(alert, Scored(hw, {}), lag_s=0.0)
     assert det.tolist() == [True, False] and delay[0] == 2.0  # window 2 starts at 2 s, ends at 4 s
+
+
+def test_crying_labels_use_the_window_length_from_the_table():
+    windows = {"row": np.array([0, 1]), "start_s": np.zeros(2),
+               "onset": np.array([5.0, 9.9]), "offset": np.array([6.0, 10.1])}
+    positive, use = crying_labels(windows)
+    assert positive.tolist() == [0, 0]
+    assert use.tolist() == [True, True]
+
+    positive, use = crying_labels({**windows, "window_seconds": 10.0})
+    assert positive.tolist() == [1, 0]
+    assert use.tolist() == [True, False]
 
 
 def _system():

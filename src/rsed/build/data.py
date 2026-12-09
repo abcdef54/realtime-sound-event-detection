@@ -152,7 +152,8 @@ class FeatureCache:
 def crying_labels(w: dict) -> tuple[np.ndarray, np.ndarray]:
     """(y, use): y = the window overlaps the event by >= 0.2 s; windows touching it by less are ambiguous."""
     on, off = w["onset"][w["row"]], w["offset"][w["row"]]
-    ov = np.minimum(w["start_s"] + 2.0, off) - np.maximum(w["start_s"], on)
+    win = float(w.get("window_seconds", 2.0))
+    ov = np.minimum(w["start_s"] + win, off) - np.maximum(w["start_s"], on)
     return (ov >= LABEL_OVERLAP_S).astype(np.uint8), ~((ov > 0) & (ov < LABEL_OVERLAP_S))
 
 
