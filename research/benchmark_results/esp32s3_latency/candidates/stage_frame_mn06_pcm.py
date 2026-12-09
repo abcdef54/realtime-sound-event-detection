@@ -9,7 +9,7 @@ import torch
 
 from rsed.audio import load_audio, to_int16
 from rsed.config import FrontendConfig
-from export_frame_mn06 import frame_mel_16k
+from frame_mn06_frontend import frame_mel_16k
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "rsed_c/host"))

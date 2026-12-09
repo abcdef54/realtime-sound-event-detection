@@ -2,6 +2,8 @@
 
 The detector processes 2 s audio windows with a 1 s hop. A candidate has to finish the complete audio-to-alert path within 1,000 ms per hop. This first screen times INT8 model inference on the same ESP32-S3 with the same firmware and PSRAM placement. It is sufficient to reject a model whose inference alone exceeds the deadline.
 
+The same candidate was evaluated on dataset mixtures and labelled real recordings. [Accuracy comparison](../../labelled_hazards/frame_mn06/README.md)
+
 ## Backbone timing
 
 Measured on the ESP32-S3 at 240 MHz with a 64 KiB data cache, PSRAM tensor arenas and the current ESP-NN convolution optimizations. Each configuration reports 20 warm calls of `Invoke()`. Every staged golden output matched PC TFLite Micro byte for byte. [Serial log](backbones.log) · [Parsed results](backbones.json)

@@ -1,0 +1,5112 @@
+{
+ "window_seconds": 2,
+ "hop_seconds": 1,
+ "real_recordings": 98,
+ "real_audio_minutes": 99.80530677083334,
+ "real_events": 353,
+ "real_event_label_sha256": "ea2ffef5d1104d19df7ce7d988aad9c6b8b0b3c85b9d84cf56a36de635218c8d",
+ "budgets_per_day": [
+  1,
+  2
+ ],
+ "frame_mn06_strong_model_sha256": "c059c1137a5d004011811e727dc721bba8da8b5340c07c2f8b6b99beb287bbe4",
+ "models": {
+  "strix_3.5": {
+   "feature_model_sha256": "35ab73f9b1f4a2a9ea7e2605fa30ff27017340d847ee248e94b51024ef8c6550",
+   "feature_values": 215,
+   "heads": {
+    "main": {
+     "weight_decay": 0.1,
+     "windows": 218419
+    },
+    "baby_cry": {
+     "weight_decay": 0.1,
+     "windows": 230593
+    },
+    "adult_cry": {
+     "weight_decay": 0.01,
+     "hold_out_ap": 0.5187392306944797,
+     "windows": 254646
+    }
+   },
+   "budgets": {
+    "1": {
+     "home": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 2275,
+         "class_at_5s": [
+          1142
+         ],
+         "class_at_10s": [
+          1192
+         ],
+         "class_any_time": [
+          1192
+         ],
+         "any_at_5s": [
+          1180
+         ]
+        },
+        "explosion": {
+         "events": 380,
+         "class_at_5s": [
+          130
+         ],
+         "class_at_10s": [
+          130
+         ],
+         "class_any_time": [
+          130
+         ],
+         "any_at_5s": [
+          131
+         ]
+        },
+        "glass_break": {
+         "events": 465,
+         "class_at_5s": [
+          148
+         ],
+         "class_at_10s": [
+          148
+         ],
+         "class_any_time": [
+          148
+         ],
+         "any_at_5s": [
+          151
+         ]
+        },
+        "scream": {
+         "events": 455,
+         "class_at_5s": [
+          327
+         ],
+         "class_at_10s": [
+          331
+         ],
+         "class_any_time": [
+          331
+         ],
+         "any_at_5s": [
+          334
+         ]
+        },
+        "alarm": {
+         "events": 85,
+         "class_at_5s": [
+          39
+         ],
+         "class_at_10s": [
+          43
+         ],
+         "class_any_time": [
+          43
+         ],
+         "any_at_5s": [
+          52
+         ]
+        },
+        "baby_cry": {
+         "events": 160,
+         "class_at_5s": [
+          91
+         ],
+         "class_at_10s": [
+          101
+         ],
+         "class_any_time": [
+          101
+         ],
+         "any_at_5s": [
+          97
+         ]
+        },
+        "siren": {
+         "events": 235,
+         "class_at_5s": [
+          153
+         ],
+         "class_at_10s": [
+          170
+         ],
+         "class_any_time": [
+          170
+         ],
+         "any_at_5s": [
+          156
+         ]
+        },
+        "dog_bark": {
+         "events": 405,
+         "class_at_5s": [
+          227
+         ],
+         "class_at_10s": [
+          234
+         ],
+         "class_any_time": [
+          234
+         ],
+         "any_at_5s": [
+          229
+         ]
+        },
+        "adult_cry": {
+         "events": 90,
+         "class_at_5s": [
+          27
+         ],
+         "class_at_10s": [
+          35
+         ],
+         "class_any_time": [
+          35
+         ],
+         "any_at_5s": [
+          30
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 886,
+          "class_any_time": [
+           716
+          ]
+         },
+         "mid": {
+          "events": 1017,
+          "class_any_time": [
+           432
+          ]
+         },
+         "zero": {
+          "events": 372,
+          "class_any_time": [
+           44
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 13.581072822146947,
+        "episodes": [
+         5
+        ],
+        "by_class": {
+         "explosion": [
+          0
+         ],
+         "glass_break": [
+          0
+         ],
+         "scream": [
+          0
+         ],
+         "alarm": [
+          0
+         ],
+         "baby_cry": [
+          1
+         ],
+         "siren": [
+          1
+         ],
+         "dog_bark": [
+          1
+         ],
+         "adult_cry": [
+          2
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 267,
+         "strict_at_5s": 260,
+         "any_at_5s": 300,
+         "class_at_10s": 283
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 58,
+         "strict_at_5s": 58,
+         "any_at_5s": 63,
+         "class_at_10s": 60
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 16,
+         "strict_at_5s": 16,
+         "any_at_5s": 24,
+         "class_at_10s": 16
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 36,
+         "strict_at_5s": 34,
+         "any_at_5s": 40,
+         "class_at_10s": 39
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 5,
+         "strict_at_5s": 4,
+         "any_at_5s": 5,
+         "class_at_10s": 5
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 50,
+         "strict_at_5s": 50,
+         "any_at_5s": 56,
+         "class_at_10s": 52
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 15,
+         "strict_at_5s": 15,
+         "any_at_5s": 16,
+         "class_at_10s": 16
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 48,
+         "strict_at_5s": 48,
+         "any_at_5s": 49,
+         "class_at_10s": 48
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 39,
+         "strict_at_5s": 35,
+         "any_at_5s": 47,
+         "class_at_10s": 47
+        }
+       },
+       "alert_episodes": 430,
+       "class_at_5s_draws": [
+        267
+       ]
+      }
+     },
+     "hospital": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 1700,
+         "class_at_5s": [
+          891,
+          891,
+          891,
+          921,
+          891
+         ],
+         "class_at_10s": [
+          962,
+          962,
+          962,
+          990,
+          962
+         ],
+         "class_any_time": [
+          962,
+          962,
+          962,
+          990,
+          962
+         ],
+         "any_at_5s": [
+          956,
+          957,
+          956,
+          986,
+          956
+         ]
+        },
+        "explosion": {
+         "events": 283,
+         "class_at_5s": [
+          91,
+          91,
+          91,
+          91,
+          91
+         ],
+         "class_at_10s": [
+          91,
+          91,
+          91,
+          91,
+          91
+         ],
+         "class_any_time": [
+          91,
+          91,
+          91,
+          91,
+          91
+         ],
+         "any_at_5s": [
+          98,
+          98,
+          98,
+          98,
+          98
+         ]
+        },
+        "glass_break": {
+         "events": 231,
+         "class_at_5s": [
+          119,
+          119,
+          119,
+          119,
+          119
+         ],
+         "class_at_10s": [
+          119,
+          119,
+          119,
+          119,
+          119
+         ],
+         "class_any_time": [
+          119,
+          119,
+          119,
+          119,
+          119
+         ],
+         "any_at_5s": [
+          120,
+          120,
+          120,
+          120,
+          120
+         ]
+        },
+        "scream": {
+         "events": 209,
+         "class_at_5s": [
+          156,
+          156,
+          156,
+          156,
+          156
+         ],
+         "class_at_10s": [
+          158,
+          158,
+          158,
+          158,
+          158
+         ],
+         "class_any_time": [
+          158,
+          158,
+          158,
+          158,
+          158
+         ],
+         "any_at_5s": [
+          160,
+          160,
+          160,
+          160,
+          160
+         ]
+        },
+        "alarm": {
+         "events": 40,
+         "class_at_5s": [
+          21,
+          21,
+          21,
+          21,
+          21
+         ],
+         "class_at_10s": [
+          25,
+          25,
+          25,
+          25,
+          25
+         ],
+         "class_any_time": [
+          25,
+          25,
+          25,
+          25,
+          25
+         ],
+         "any_at_5s": [
+          21,
+          21,
+          21,
+          21,
+          21
+         ]
+        },
+        "baby_cry": {
+         "events": 546,
+         "class_at_5s": [
+          337,
+          337,
+          337,
+          337,
+          337
+         ],
+         "class_at_10s": [
+          380,
+          380,
+          380,
+          380,
+          380
+         ],
+         "class_any_time": [
+          380,
+          380,
+          380,
+          380,
+          380
+         ],
+         "any_at_5s": [
+          375,
+          376,
+          375,
+          376,
+          375
+         ]
+        },
+        "siren": {
+         "events": 10,
+         "class_at_5s": [
+          9,
+          9,
+          9,
+          9,
+          9
+         ],
+         "class_at_10s": [
+          9,
+          9,
+          9,
+          9,
+          9
+         ],
+         "class_any_time": [
+          9,
+          9,
+          9,
+          9,
+          9
+         ],
+         "any_at_5s": [
+          9,
+          9,
+          9,
+          9,
+          9
+         ]
+        },
+        "dog_bark": {
+         "events": 167,
+         "class_at_5s": [
+          64,
+          64,
+          64,
+          93,
+          64
+         ],
+         "class_at_10s": [
+          70,
+          70,
+          70,
+          97,
+          70
+         ],
+         "class_any_time": [
+          70,
+          70,
+          70,
+          97,
+          70
+         ],
+         "any_at_5s": [
+          64,
+          64,
+          64,
+          93,
+          64
+         ]
+        },
+        "adult_cry": {
+         "events": 214,
+         "class_at_5s": [
+          94,
+          94,
+          94,
+          95,
+          94
+         ],
+         "class_at_10s": [
+          110,
+          110,
+          110,
+          111,
+          110
+         ],
+         "class_any_time": [
+          110,
+          110,
+          110,
+          111,
+          110
+         ],
+         "any_at_5s": [
+          109,
+          109,
+          109,
+          109,
+          109
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 637,
+          "class_any_time": [
+           463,
+           463,
+           463,
+           483,
+           463
+          ]
+         },
+         "mid": {
+          "events": 744,
+          "class_any_time": [
+           407,
+           407,
+           407,
+           410,
+           407
+          ]
+         },
+         "zero": {
+          "events": 319,
+          "class_any_time": [
+           92,
+           92,
+           92,
+           97,
+           92
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 6.475,
+        "episodes": [
+         8,
+         8,
+         8,
+         8,
+         8
+        ],
+        "by_class": {
+         "explosion": [
+          2,
+          2,
+          2,
+          2,
+          2
+         ],
+         "glass_break": [
+          2,
+          2,
+          2,
+          2,
+          2
+         ],
+         "scream": [
+          2,
+          2,
+          2,
+          2,
+          2
+         ],
+         "alarm": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "baby_cry": [
+          1,
+          1,
+          1,
+          1,
+          1
+         ],
+         "siren": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "dog_bark": [
+          1,
+          1,
+          1,
+          1,
+          1
+         ],
+         "adult_cry": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 227,
+         "strict_at_5s": 217,
+         "any_at_5s": 259,
+         "class_at_10s": 244
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 46,
+         "strict_at_5s": 46,
+         "any_at_5s": 53,
+         "class_at_10s": 49
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 7,
+         "strict_at_5s": 7,
+         "any_at_5s": 15,
+         "class_at_10s": 7
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 35,
+         "strict_at_5s": 34,
+         "any_at_5s": 38,
+         "class_at_10s": 37
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 5,
+         "strict_at_5s": 5,
+         "any_at_5s": 5,
+         "class_at_10s": 5
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 41,
+         "strict_at_5s": 41,
+         "any_at_5s": 50,
+         "class_at_10s": 47
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 15,
+         "strict_at_5s": 15,
+         "any_at_5s": 16,
+         "class_at_10s": 16
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 45,
+         "strict_at_5s": 45,
+         "any_at_5s": 46,
+         "class_at_10s": 46
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 33,
+         "strict_at_5s": 24,
+         "any_at_5s": 36,
+         "class_at_10s": 37
+        }
+       },
+       "alert_episodes": 387,
+       "class_at_5s_draws": [
+        227,
+        227,
+        227,
+        227,
+        227
+       ]
+      }
+     }
+    },
+    "2": {
+     "home": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 2275,
+         "class_at_5s": [
+          1213
+         ],
+         "class_at_10s": [
+          1260
+         ],
+         "class_any_time": [
+          1260
+         ],
+         "any_at_5s": [
+          1259
+         ]
+        },
+        "explosion": {
+         "events": 380,
+         "class_at_5s": [
+          135
+         ],
+         "class_at_10s": [
+          135
+         ],
+         "class_any_time": [
+          135
+         ],
+         "any_at_5s": [
+          137
+         ]
+        },
+        "glass_break": {
+         "events": 465,
+         "class_at_5s": [
+          163
+         ],
+         "class_at_10s": [
+          163
+         ],
+         "class_any_time": [
+          163
+         ],
+         "any_at_5s": [
+          166
+         ]
+        },
+        "scream": {
+         "events": 455,
+         "class_at_5s": [
+          349
+         ],
+         "class_at_10s": [
+          352
+         ],
+         "class_any_time": [
+          352
+         ],
+         "any_at_5s": [
+          359
+         ]
+        },
+        "alarm": {
+         "events": 85,
+         "class_at_5s": [
+          53
+         ],
+         "class_at_10s": [
+          57
+         ],
+         "class_any_time": [
+          57
+         ],
+         "any_at_5s": [
+          59
+         ]
+        },
+        "baby_cry": {
+         "events": 160,
+         "class_at_5s": [
+          99
+         ],
+         "class_at_10s": [
+          108
+         ],
+         "class_any_time": [
+          108
+         ],
+         "any_at_5s": [
+          106
+         ]
+        },
+        "siren": {
+         "events": 235,
+         "class_at_5s": [
+          161
+         ],
+         "class_at_10s": [
+          177
+         ],
+         "class_any_time": [
+          177
+         ],
+         "any_at_5s": [
+          166
+         ]
+        },
+        "dog_bark": {
+         "events": 405,
+         "class_at_5s": [
+          226
+         ],
+         "class_at_10s": [
+          233
+         ],
+         "class_any_time": [
+          233
+         ],
+         "any_at_5s": [
+          234
+         ]
+        },
+        "adult_cry": {
+         "events": 90,
+         "class_at_5s": [
+          27
+         ],
+         "class_at_10s": [
+          35
+         ],
+         "class_any_time": [
+          35
+         ],
+         "any_at_5s": [
+          32
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 886,
+          "class_any_time": [
+           740
+          ]
+         },
+         "mid": {
+          "events": 1017,
+          "class_any_time": [
+           471
+          ]
+         },
+         "zero": {
+          "events": 372,
+          "class_any_time": [
+           49
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 13.581072822146947,
+        "episodes": [
+         8
+        ],
+        "by_class": {
+         "explosion": [
+          0
+         ],
+         "glass_break": [
+          1
+         ],
+         "scream": [
+          1
+         ],
+         "alarm": [
+          1
+         ],
+         "baby_cry": [
+          2
+         ],
+         "siren": [
+          1
+         ],
+         "dog_bark": [
+          1
+         ],
+         "adult_cry": [
+          2
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 284,
+         "strict_at_5s": 278,
+         "any_at_5s": 313,
+         "class_at_10s": 297
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 61,
+         "strict_at_5s": 61,
+         "any_at_5s": 64,
+         "class_at_10s": 63
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 22,
+         "strict_at_5s": 22,
+         "any_at_5s": 30,
+         "class_at_10s": 22
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 38,
+         "strict_at_5s": 36,
+         "any_at_5s": 42,
+         "class_at_10s": 40
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 5,
+         "strict_at_5s": 5,
+         "any_at_5s": 5,
+         "class_at_10s": 5
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 51,
+         "strict_at_5s": 51,
+         "any_at_5s": 56,
+         "class_at_10s": 52
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 15,
+         "strict_at_5s": 15,
+         "any_at_5s": 16,
+         "class_at_10s": 16
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 46,
+         "strict_at_5s": 46,
+         "any_at_5s": 49,
+         "class_at_10s": 47
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 46,
+         "strict_at_5s": 42,
+         "any_at_5s": 51,
+         "class_at_10s": 52
+        }
+       },
+       "alert_episodes": 443,
+       "class_at_5s_draws": [
+        284
+       ]
+      }
+     },
+     "hospital": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 1700,
+         "class_at_5s": [
+          970,
+          971,
+          972,
+          973,
+          972
+         ],
+         "class_at_10s": [
+          1029,
+          1029,
+          1031,
+          1031,
+          1031
+         ],
+         "class_any_time": [
+          1029,
+          1029,
+          1031,
+          1031,
+          1031
+         ],
+         "any_at_5s": [
+          1025,
+          1026,
+          1027,
+          1028,
+          1027
+         ]
+        },
+        "explosion": {
+         "events": 283,
+         "class_at_5s": [
+          96,
+          96,
+          96,
+          96,
+          96
+         ],
+         "class_at_10s": [
+          96,
+          96,
+          96,
+          96,
+          96
+         ],
+         "class_any_time": [
+          96,
+          96,
+          96,
+          96,
+          96
+         ],
+         "any_at_5s": [
+          103,
+          103,
+          103,
+          103,
+          103
+         ]
+        },
+        "glass_break": {
+         "events": 231,
+         "class_at_5s": [
+          119,
+          119,
+          121,
+          119,
+          121
+         ],
+         "class_at_10s": [
+          119,
+          119,
+          121,
+          119,
+          121
+         ],
+         "class_any_time": [
+          119,
+          119,
+          121,
+          119,
+          121
+         ],
+         "any_at_5s": [
+          120,
+          120,
+          122,
+          120,
+          122
+         ]
+        },
+        "scream": {
+         "events": 209,
+         "class_at_5s": [
+          158,
+          158,
+          158,
+          158,
+          158
+         ],
+         "class_at_10s": [
+          159,
+          159,
+          159,
+          159,
+          159
+         ],
+         "class_any_time": [
+          159,
+          159,
+          159,
+          159,
+          159
+         ],
+         "any_at_5s": [
+          160,
+          160,
+          160,
+          160,
+          160
+         ]
+        },
+        "alarm": {
+         "events": 40,
+         "class_at_5s": [
+          24,
+          25,
+          24,
+          25,
+          24
+         ],
+         "class_at_10s": [
+          27,
+          27,
+          27,
+          27,
+          27
+         ],
+         "class_any_time": [
+          27,
+          27,
+          27,
+          27,
+          27
+         ],
+         "any_at_5s": [
+          24,
+          25,
+          24,
+          25,
+          24
+         ]
+        },
+        "baby_cry": {
+         "events": 546,
+         "class_at_5s": [
+          367,
+          367,
+          367,
+          367,
+          367
+         ],
+         "class_at_10s": [
+          401,
+          401,
+          401,
+          401,
+          401
+         ],
+         "class_any_time": [
+          401,
+          401,
+          401,
+          401,
+          401
+         ],
+         "any_at_5s": [
+          395,
+          395,
+          395,
+          395,
+          395
+         ]
+        },
+        "siren": {
+         "events": 10,
+         "class_at_5s": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ],
+         "class_at_10s": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ],
+         "class_any_time": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ],
+         "any_at_5s": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ]
+        },
+        "dog_bark": {
+         "events": 167,
+         "class_at_5s": [
+          91,
+          91,
+          91,
+          93,
+          91
+         ],
+         "class_at_10s": [
+          98,
+          98,
+          98,
+          100,
+          98
+         ],
+         "class_any_time": [
+          98,
+          98,
+          98,
+          100,
+          98
+         ],
+         "any_at_5s": [
+          95,
+          95,
+          95,
+          97,
+          95
+         ]
+        },
+        "adult_cry": {
+         "events": 214,
+         "class_at_5s": [
+          105,
+          105,
+          105,
+          105,
+          105
+         ],
+         "class_at_10s": [
+          119,
+          119,
+          119,
+          119,
+          119
+         ],
+         "class_any_time": [
+          119,
+          119,
+          119,
+          119,
+          119
+         ],
+         "any_at_5s": [
+          118,
+          118,
+          118,
+          118,
+          118
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 637,
+          "class_any_time": [
+           494,
+           494,
+           495,
+           495,
+           495
+          ]
+         },
+         "mid": {
+          "events": 744,
+          "class_any_time": [
+           433,
+           433,
+           434,
+           433,
+           434
+          ]
+         },
+         "zero": {
+          "events": 319,
+          "class_any_time": [
+           102,
+           102,
+           102,
+           103,
+           102
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 6.475,
+        "episodes": [
+         16,
+         16,
+         16,
+         17,
+         16
+        ],
+        "by_class": {
+         "explosion": [
+          2,
+          2,
+          2,
+          2,
+          2
+         ],
+         "glass_break": [
+          4,
+          4,
+          4,
+          4,
+          4
+         ],
+         "scream": [
+          2,
+          2,
+          2,
+          2,
+          2
+         ],
+         "alarm": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "baby_cry": [
+          1,
+          1,
+          1,
+          1,
+          1
+         ],
+         "siren": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "dog_bark": [
+          5,
+          5,
+          5,
+          6,
+          5
+         ],
+         "adult_cry": [
+          2,
+          2,
+          2,
+          2,
+          2
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 243,
+         "strict_at_5s": 235,
+         "any_at_5s": 273,
+         "class_at_10s": 261
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 48,
+         "strict_at_5s": 48,
+         "any_at_5s": 56,
+         "class_at_10s": 53
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 9,
+         "strict_at_5s": 9,
+         "any_at_5s": 16,
+         "class_at_10s": 9
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 37,
+         "strict_at_5s": 35,
+         "any_at_5s": 40,
+         "class_at_10s": 39
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 5,
+         "strict_at_5s": 5,
+         "any_at_5s": 5,
+         "class_at_10s": 5
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 42,
+         "strict_at_5s": 42,
+         "any_at_5s": 50,
+         "class_at_10s": 47
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 15,
+         "strict_at_5s": 15,
+         "any_at_5s": 16,
+         "class_at_10s": 16
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 46,
+         "strict_at_5s": 46,
+         "any_at_5s": 49,
+         "class_at_10s": 47
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 41,
+         "strict_at_5s": 35,
+         "any_at_5s": 41,
+         "class_at_10s": 45
+        }
+       },
+       "alert_episodes": 387,
+       "class_at_5s_draws": [
+        243,
+        243,
+        243,
+        243,
+        243
+       ]
+      }
+     }
+    }
+   }
+  },
+  "bubo_3.5": {
+   "feature_model_sha256": "5f366bc7fd9dab510de5c1c7dbd6e418b115a04a9ae55531cd60196ac909803e",
+   "feature_values": 263,
+   "heads": {
+    "main": {
+     "weight_decay": 0.1,
+     "windows": 218419
+    },
+    "baby_cry": {
+     "weight_decay": 0.1,
+     "windows": 230593
+    },
+    "adult_cry": {
+     "weight_decay": 0.01,
+     "hold_out_ap": 0.5706836055258968,
+     "windows": 254646
+    }
+   },
+   "budgets": {
+    "1": {
+     "home": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 2275,
+         "class_at_5s": [
+          1239
+         ],
+         "class_at_10s": [
+          1270
+         ],
+         "class_any_time": [
+          1270
+         ],
+         "any_at_5s": [
+          1289
+         ]
+        },
+        "explosion": {
+         "events": 380,
+         "class_at_5s": [
+          129
+         ],
+         "class_at_10s": [
+          130
+         ],
+         "class_any_time": [
+          130
+         ],
+         "any_at_5s": [
+          129
+         ]
+        },
+        "glass_break": {
+         "events": 465,
+         "class_at_5s": [
+          185
+         ],
+         "class_at_10s": [
+          186
+         ],
+         "class_any_time": [
+          186
+         ],
+         "any_at_5s": [
+          186
+         ]
+        },
+        "scream": {
+         "events": 455,
+         "class_at_5s": [
+          364
+         ],
+         "class_at_10s": [
+          364
+         ],
+         "class_any_time": [
+          364
+         ],
+         "any_at_5s": [
+          368
+         ]
+        },
+        "alarm": {
+         "events": 85,
+         "class_at_5s": [
+          46
+         ],
+         "class_at_10s": [
+          50
+         ],
+         "class_any_time": [
+          50
+         ],
+         "any_at_5s": [
+          55
+         ]
+        },
+        "baby_cry": {
+         "events": 160,
+         "class_at_5s": [
+          94
+         ],
+         "class_at_10s": [
+          100
+         ],
+         "class_any_time": [
+          100
+         ],
+         "any_at_5s": [
+          111
+         ]
+        },
+        "siren": {
+         "events": 235,
+         "class_at_5s": [
+          172
+         ],
+         "class_at_10s": [
+          180
+         ],
+         "class_any_time": [
+          180
+         ],
+         "any_at_5s": [
+          176
+         ]
+        },
+        "dog_bark": {
+         "events": 405,
+         "class_at_5s": [
+          215
+         ],
+         "class_at_10s": [
+          221
+         ],
+         "class_any_time": [
+          221
+         ],
+         "any_at_5s": [
+          226
+         ]
+        },
+        "adult_cry": {
+         "events": 90,
+         "class_at_5s": [
+          34
+         ],
+         "class_at_10s": [
+          39
+         ],
+         "class_any_time": [
+          39
+         ],
+         "any_at_5s": [
+          38
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 886,
+          "class_any_time": [
+           716
+          ]
+         },
+         "mid": {
+          "events": 1017,
+          "class_any_time": [
+           505
+          ]
+         },
+         "zero": {
+          "events": 372,
+          "class_any_time": [
+           49
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 13.581072822146947,
+        "episodes": [
+         4
+        ],
+        "by_class": {
+         "explosion": [
+          0
+         ],
+         "glass_break": [
+          1
+         ],
+         "scream": [
+          3
+         ],
+         "alarm": [
+          0
+         ],
+         "baby_cry": [
+          0
+         ],
+         "siren": [
+          0
+         ],
+         "dog_bark": [
+          0
+         ],
+         "adult_cry": [
+          0
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 253,
+         "strict_at_5s": 247,
+         "any_at_5s": 294,
+         "class_at_10s": 272
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 52,
+         "strict_at_5s": 52,
+         "any_at_5s": 57,
+         "class_at_10s": 54
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 20,
+         "strict_at_5s": 20,
+         "any_at_5s": 28,
+         "class_at_10s": 20
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 40,
+         "strict_at_5s": 40,
+         "any_at_5s": 43,
+         "class_at_10s": 43
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 5,
+         "strict_at_5s": 1,
+         "any_at_5s": 6,
+         "class_at_10s": 5
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 48,
+         "strict_at_5s": 48,
+         "any_at_5s": 49,
+         "class_at_10s": 51
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 12,
+         "strict_at_5s": 12,
+         "any_at_5s": 15,
+         "class_at_10s": 13
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 43,
+         "strict_at_5s": 43,
+         "any_at_5s": 49,
+         "class_at_10s": 45
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 33,
+         "strict_at_5s": 31,
+         "any_at_5s": 47,
+         "class_at_10s": 41
+        }
+       },
+       "alert_episodes": 422,
+       "class_at_5s_draws": [
+        253
+       ]
+      }
+     },
+     "hospital": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 1700,
+         "class_at_5s": [
+          900,
+          879,
+          871,
+          883,
+          881
+         ],
+         "class_at_10s": [
+          973,
+          950,
+          942,
+          957,
+          952
+         ],
+         "class_any_time": [
+          973,
+          950,
+          942,
+          957,
+          952
+         ],
+         "any_at_5s": [
+          978,
+          961,
+          950,
+          963,
+          961
+         ]
+        },
+        "explosion": {
+         "events": 283,
+         "class_at_5s": [
+          104,
+          104,
+          104,
+          104,
+          111
+         ],
+         "class_at_10s": [
+          104,
+          104,
+          104,
+          104,
+          111
+         ],
+         "class_any_time": [
+          104,
+          104,
+          104,
+          104,
+          111
+         ],
+         "any_at_5s": [
+          111,
+          111,
+          111,
+          111,
+          118
+         ]
+        },
+        "glass_break": {
+         "events": 231,
+         "class_at_5s": [
+          139,
+          142,
+          139,
+          139,
+          142
+         ],
+         "class_at_10s": [
+          139,
+          142,
+          139,
+          139,
+          142
+         ],
+         "class_any_time": [
+          139,
+          142,
+          139,
+          139,
+          142
+         ],
+         "any_at_5s": [
+          140,
+          143,
+          140,
+          140,
+          144
+         ]
+        },
+        "scream": {
+         "events": 209,
+         "class_at_5s": [
+          145,
+          147,
+          142,
+          147,
+          142
+         ],
+         "class_at_10s": [
+          145,
+          147,
+          142,
+          147,
+          142
+         ],
+         "class_any_time": [
+          145,
+          147,
+          142,
+          147,
+          142
+         ],
+         "any_at_5s": [
+          149,
+          151,
+          146,
+          151,
+          145
+         ]
+        },
+        "alarm": {
+         "events": 40,
+         "class_at_5s": [
+          20,
+          20,
+          20,
+          20,
+          20
+         ],
+         "class_at_10s": [
+          26,
+          26,
+          26,
+          26,
+          26
+         ],
+         "class_any_time": [
+          26,
+          26,
+          26,
+          26,
+          26
+         ],
+         "any_at_5s": [
+          24,
+          24,
+          24,
+          24,
+          24
+         ]
+        },
+        "baby_cry": {
+         "events": 546,
+         "class_at_5s": [
+          309,
+          302,
+          302,
+          309,
+          302
+         ],
+         "class_at_10s": [
+          350,
+          340,
+          340,
+          350,
+          340
+         ],
+         "class_any_time": [
+          350,
+          340,
+          340,
+          350,
+          340
+         ],
+         "any_at_5s": [
+          344,
+          341,
+          340,
+          345,
+          341
+         ]
+        },
+        "siren": {
+         "events": 10,
+         "class_at_5s": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ],
+         "class_at_10s": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ],
+         "class_any_time": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ],
+         "any_at_5s": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ]
+        },
+        "dog_bark": {
+         "events": 167,
+         "class_at_5s": [
+          89,
+          71,
+          71,
+          71,
+          71
+         ],
+         "class_at_10s": [
+          94,
+          77,
+          77,
+          77,
+          77
+         ],
+         "class_any_time": [
+          94,
+          77,
+          77,
+          77,
+          77
+         ],
+         "any_at_5s": [
+          92,
+          74,
+          74,
+          74,
+          74
+         ]
+        },
+        "adult_cry": {
+         "events": 214,
+         "class_at_5s": [
+          84,
+          83,
+          83,
+          83,
+          83
+         ],
+         "class_at_10s": [
+          105,
+          104,
+          104,
+          104,
+          104
+         ],
+         "class_any_time": [
+          105,
+          104,
+          104,
+          104,
+          104
+         ],
+         "any_at_5s": [
+          108,
+          107,
+          105,
+          108,
+          105
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 637,
+          "class_any_time": [
+           487,
+           472,
+           470,
+           475,
+           473
+          ]
+         },
+         "mid": {
+          "events": 744,
+          "class_any_time": [
+           396,
+           389,
+           385,
+           393,
+           388
+          ]
+         },
+         "zero": {
+          "events": 319,
+          "class_any_time": [
+           90,
+           89,
+           87,
+           89,
+           91
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 6.475,
+        "episodes": [
+         4,
+         3,
+         2,
+         4,
+         2
+        ],
+        "by_class": {
+         "explosion": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "glass_break": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "scream": [
+          2,
+          0,
+          0,
+          0,
+          0
+         ],
+         "alarm": [
+          0,
+          0,
+          0,
+          1,
+          0
+         ],
+         "baby_cry": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "siren": [
+          1,
+          1,
+          1,
+          1,
+          1
+         ],
+         "dog_bark": [
+          1,
+          2,
+          1,
+          2,
+          1
+         ],
+         "adult_cry": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 178,
+         "strict_at_5s": 173,
+         "any_at_5s": 201,
+         "class_at_10s": 201
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 43,
+         "strict_at_5s": 43,
+         "any_at_5s": 43,
+         "class_at_10s": 47
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 7,
+         "strict_at_5s": 7,
+         "any_at_5s": 14,
+         "class_at_10s": 7
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 17,
+         "strict_at_5s": 17,
+         "any_at_5s": 23,
+         "class_at_10s": 22
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 5,
+         "strict_at_5s": 2,
+         "any_at_5s": 5,
+         "class_at_10s": 5
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 41,
+         "strict_at_5s": 41,
+         "any_at_5s": 44,
+         "class_at_10s": 46
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 11,
+         "strict_at_5s": 10,
+         "any_at_5s": 12,
+         "class_at_10s": 12
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 46,
+         "strict_at_5s": 46,
+         "any_at_5s": 49,
+         "class_at_10s": 47
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 8,
+         "strict_at_5s": 7,
+         "any_at_5s": 11,
+         "class_at_10s": 15
+        }
+       },
+       "alert_episodes": 286,
+       "class_at_5s_draws": [
+        188,
+        179,
+        178,
+        182,
+        176
+       ]
+      }
+     }
+    },
+    "2": {
+     "home": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 2275,
+         "class_at_5s": [
+          1320
+         ],
+         "class_at_10s": [
+          1354
+         ],
+         "class_any_time": [
+          1354
+         ],
+         "any_at_5s": [
+          1368
+         ]
+        },
+        "explosion": {
+         "events": 380,
+         "class_at_5s": [
+          124
+         ],
+         "class_at_10s": [
+          125
+         ],
+         "class_any_time": [
+          125
+         ],
+         "any_at_5s": [
+          125
+         ]
+        },
+        "glass_break": {
+         "events": 465,
+         "class_at_5s": [
+          201
+         ],
+         "class_at_10s": [
+          202
+         ],
+         "class_any_time": [
+          202
+         ],
+         "any_at_5s": [
+          202
+         ]
+        },
+        "scream": {
+         "events": 455,
+         "class_at_5s": [
+          384
+         ],
+         "class_at_10s": [
+          384
+         ],
+         "class_any_time": [
+          384
+         ],
+         "any_at_5s": [
+          394
+         ]
+        },
+        "alarm": {
+         "events": 85,
+         "class_at_5s": [
+          52
+         ],
+         "class_at_10s": [
+          56
+         ],
+         "class_any_time": [
+          56
+         ],
+         "any_at_5s": [
+          58
+         ]
+        },
+        "baby_cry": {
+         "events": 160,
+         "class_at_5s": [
+          110
+         ],
+         "class_at_10s": [
+          118
+         ],
+         "class_any_time": [
+          118
+         ],
+         "any_at_5s": [
+          123
+         ]
+        },
+        "siren": {
+         "events": 235,
+         "class_at_5s": [
+          177
+         ],
+         "class_at_10s": [
+          187
+         ],
+         "class_any_time": [
+          187
+         ],
+         "any_at_5s": [
+          180
+         ]
+        },
+        "dog_bark": {
+         "events": 405,
+         "class_at_5s": [
+          235
+         ],
+         "class_at_10s": [
+          241
+         ],
+         "class_any_time": [
+          241
+         ],
+         "any_at_5s": [
+          245
+         ]
+        },
+        "adult_cry": {
+         "events": 90,
+         "class_at_5s": [
+          37
+         ],
+         "class_at_10s": [
+          41
+         ],
+         "class_any_time": [
+          41
+         ],
+         "any_at_5s": [
+          41
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 886,
+          "class_any_time": [
+           727
+          ]
+         },
+         "mid": {
+          "events": 1017,
+          "class_any_time": [
+           564
+          ]
+         },
+         "zero": {
+          "events": 372,
+          "class_any_time": [
+           63
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 13.581072822146947,
+        "episodes": [
+         7
+        ],
+        "by_class": {
+         "explosion": [
+          0
+         ],
+         "glass_break": [
+          1
+         ],
+         "scream": [
+          5
+         ],
+         "alarm": [
+          0
+         ],
+         "baby_cry": [
+          1
+         ],
+         "siren": [
+          0
+         ],
+         "dog_bark": [
+          0
+         ],
+         "adult_cry": [
+          0
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 269,
+         "strict_at_5s": 264,
+         "any_at_5s": 308,
+         "class_at_10s": 287
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 54,
+         "strict_at_5s": 54,
+         "any_at_5s": 59,
+         "class_at_10s": 56
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 21,
+         "strict_at_5s": 21,
+         "any_at_5s": 31,
+         "class_at_10s": 21
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 43,
+         "strict_at_5s": 43,
+         "any_at_5s": 44,
+         "class_at_10s": 46
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 5,
+         "strict_at_5s": 1,
+         "any_at_5s": 6,
+         "class_at_10s": 5
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 51,
+         "strict_at_5s": 51,
+         "any_at_5s": 53,
+         "class_at_10s": 53
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 12,
+         "strict_at_5s": 12,
+         "any_at_5s": 15,
+         "class_at_10s": 13
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 46,
+         "strict_at_5s": 46,
+         "any_at_5s": 51,
+         "class_at_10s": 48
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 37,
+         "strict_at_5s": 36,
+         "any_at_5s": 49,
+         "class_at_10s": 45
+        }
+       },
+       "alert_episodes": 422,
+       "class_at_5s_draws": [
+        269
+       ]
+      }
+     },
+     "hospital": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 1700,
+         "class_at_5s": [
+          965,
+          964,
+          966,
+          965,
+          971
+         ],
+         "class_at_10s": [
+          1036,
+          1034,
+          1036,
+          1036,
+          1042
+         ],
+         "class_any_time": [
+          1036,
+          1034,
+          1036,
+          1036,
+          1042
+         ],
+         "any_at_5s": [
+          1057,
+          1057,
+          1060,
+          1057,
+          1065
+         ]
+        },
+        "explosion": {
+         "events": 283,
+         "class_at_5s": [
+          109,
+          109,
+          115,
+          109,
+          113
+         ],
+         "class_at_10s": [
+          109,
+          109,
+          115,
+          109,
+          113
+         ],
+         "class_any_time": [
+          109,
+          109,
+          115,
+          109,
+          113
+         ],
+         "any_at_5s": [
+          117,
+          117,
+          123,
+          117,
+          121
+         ]
+        },
+        "glass_break": {
+         "events": 231,
+         "class_at_5s": [
+          143,
+          147,
+          143,
+          143,
+          147
+         ],
+         "class_at_10s": [
+          143,
+          147,
+          143,
+          143,
+          147
+         ],
+         "class_any_time": [
+          143,
+          147,
+          143,
+          143,
+          147
+         ],
+         "any_at_5s": [
+          144,
+          148,
+          144,
+          144,
+          149
+         ]
+        },
+        "scream": {
+         "events": 209,
+         "class_at_5s": [
+          147,
+          147,
+          147,
+          147,
+          147
+         ],
+         "class_at_10s": [
+          147,
+          147,
+          147,
+          147,
+          147
+         ],
+         "class_any_time": [
+          147,
+          147,
+          147,
+          147,
+          147
+         ],
+         "any_at_5s": [
+          151,
+          151,
+          152,
+          151,
+          151
+         ]
+        },
+        "alarm": {
+         "events": 40,
+         "class_at_5s": [
+          24,
+          24,
+          24,
+          24,
+          24
+         ],
+         "class_at_10s": [
+          28,
+          28,
+          28,
+          28,
+          28
+         ],
+         "class_any_time": [
+          28,
+          28,
+          28,
+          28,
+          28
+         ],
+         "any_at_5s": [
+          29,
+          29,
+          29,
+          29,
+          29
+         ]
+        },
+        "baby_cry": {
+         "events": 546,
+         "class_at_5s": [
+          320,
+          316,
+          316,
+          320,
+          316
+         ],
+         "class_at_10s": [
+          361,
+          356,
+          356,
+          361,
+          356
+         ],
+         "class_any_time": [
+          361,
+          356,
+          356,
+          361,
+          356
+         ],
+         "any_at_5s": [
+          371,
+          368,
+          368,
+          371,
+          368
+         ]
+        },
+        "siren": {
+         "events": 10,
+         "class_at_5s": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ],
+         "class_at_10s": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ],
+         "class_any_time": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ],
+         "any_at_5s": [
+          10,
+          10,
+          10,
+          10,
+          10
+         ]
+        },
+        "dog_bark": {
+         "events": 167,
+         "class_at_5s": [
+          96,
+          95,
+          95,
+          96,
+          98
+         ],
+         "class_at_10s": [
+          100,
+          99,
+          99,
+          100,
+          103
+         ],
+         "class_any_time": [
+          100,
+          99,
+          99,
+          100,
+          103
+         ],
+         "any_at_5s": [
+          99,
+          98,
+          98,
+          99,
+          101
+         ]
+        },
+        "adult_cry": {
+         "events": 214,
+         "class_at_5s": [
+          116,
+          116,
+          116,
+          116,
+          116
+         ],
+         "class_at_10s": [
+          138,
+          138,
+          138,
+          138,
+          138
+         ],
+         "class_any_time": [
+          138,
+          138,
+          138,
+          138,
+          138
+         ],
+         "any_at_5s": [
+          136,
+          136,
+          136,
+          136,
+          136
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 637,
+          "class_any_time": [
+           511,
+           510,
+           512,
+           511,
+           512
+          ]
+         },
+         "mid": {
+          "events": 744,
+          "class_any_time": [
+           423,
+           422,
+           421,
+           423,
+           423
+          ]
+         },
+         "zero": {
+          "events": 319,
+          "class_any_time": [
+           102,
+           102,
+           103,
+           102,
+           107
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 6.475,
+        "episodes": [
+         8,
+         8,
+         8,
+         8,
+         8
+        ],
+        "by_class": {
+         "explosion": [
+          0,
+          0,
+          1,
+          0,
+          1
+         ],
+         "glass_break": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "scream": [
+          2,
+          2,
+          2,
+          2,
+          2
+         ],
+         "alarm": [
+          1,
+          1,
+          1,
+          1,
+          1
+         ],
+         "baby_cry": [
+          1,
+          1,
+          0,
+          1,
+          0
+         ],
+         "siren": [
+          1,
+          1,
+          1,
+          1,
+          1
+         ],
+         "dog_bark": [
+          3,
+          3,
+          3,
+          3,
+          3
+         ],
+         "adult_cry": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 207,
+         "strict_at_5s": 202,
+         "any_at_5s": 233,
+         "class_at_10s": 227
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 48,
+         "strict_at_5s": 48,
+         "any_at_5s": 49,
+         "class_at_10s": 50
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 7,
+         "strict_at_5s": 7,
+         "any_at_5s": 13,
+         "class_at_10s": 7
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 25,
+         "strict_at_5s": 25,
+         "any_at_5s": 31,
+         "class_at_10s": 29
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 5,
+         "strict_at_5s": 2,
+         "any_at_5s": 5,
+         "class_at_10s": 5
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 41,
+         "strict_at_5s": 41,
+         "any_at_5s": 46,
+         "class_at_10s": 46
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 11,
+         "strict_at_5s": 11,
+         "any_at_5s": 13,
+         "class_at_10s": 12
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 50,
+         "strict_at_5s": 50,
+         "any_at_5s": 52,
+         "class_at_10s": 51
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 20,
+         "strict_at_5s": 18,
+         "any_at_5s": 24,
+         "class_at_10s": 27
+        }
+       },
+       "alert_episodes": 325,
+       "class_at_5s_draws": [
+        201,
+        201,
+        207,
+        201,
+        203
+       ]
+      }
+     }
+    }
+   }
+  },
+  "frame_mn06_study": {
+   "feature_model_sha256": "b05c75f1b667902ff8f0f2dc0a1a98fb6a842a3836560f23011bbc71a6616636",
+   "feature_values": 599,
+   "heads": {
+    "main": {
+     "weight_decay": 0.1,
+     "windows": 218419
+    },
+    "baby_cry": {
+     "weight_decay": 0.1,
+     "windows": 230593
+    },
+    "adult_cry": {
+     "weight_decay": 0.01,
+     "hold_out_ap": 0.4577782689397794,
+     "windows": 254646
+    }
+   },
+   "budgets": {
+    "1": {
+     "home": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 2275,
+         "class_at_5s": [
+          1029
+         ],
+         "class_at_10s": [
+          1085
+         ],
+         "class_any_time": [
+          1085
+         ],
+         "any_at_5s": [
+          1064
+         ]
+        },
+        "explosion": {
+         "events": 380,
+         "class_at_5s": [
+          94
+         ],
+         "class_at_10s": [
+          97
+         ],
+         "class_any_time": [
+          97
+         ],
+         "any_at_5s": [
+          94
+         ]
+        },
+        "glass_break": {
+         "events": 465,
+         "class_at_5s": [
+          140
+         ],
+         "class_at_10s": [
+          141
+         ],
+         "class_any_time": [
+          141
+         ],
+         "any_at_5s": [
+          142
+         ]
+        },
+        "scream": {
+         "events": 455,
+         "class_at_5s": [
+          333
+         ],
+         "class_at_10s": [
+          334
+         ],
+         "class_any_time": [
+          334
+         ],
+         "any_at_5s": [
+          334
+         ]
+        },
+        "alarm": {
+         "events": 85,
+         "class_at_5s": [
+          17
+         ],
+         "class_at_10s": [
+          24
+         ],
+         "class_any_time": [
+          24
+         ],
+         "any_at_5s": [
+          36
+         ]
+        },
+        "baby_cry": {
+         "events": 160,
+         "class_at_5s": [
+          57
+         ],
+         "class_at_10s": [
+          63
+         ],
+         "class_any_time": [
+          63
+         ],
+         "any_at_5s": [
+          65
+         ]
+        },
+        "siren": {
+         "events": 235,
+         "class_at_5s": [
+          153
+         ],
+         "class_at_10s": [
+          170
+         ],
+         "class_any_time": [
+          170
+         ],
+         "any_at_5s": [
+          155
+         ]
+        },
+        "dog_bark": {
+         "events": 405,
+         "class_at_5s": [
+          222
+         ],
+         "class_at_10s": [
+          239
+         ],
+         "class_any_time": [
+          239
+         ],
+         "any_at_5s": [
+          223
+         ]
+        },
+        "adult_cry": {
+         "events": 90,
+         "class_at_5s": [
+          13
+         ],
+         "class_at_10s": [
+          17
+         ],
+         "class_any_time": [
+          17
+         ],
+         "any_at_5s": [
+          15
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 886,
+          "class_any_time": [
+           613
+          ]
+         },
+         "mid": {
+          "events": 1017,
+          "class_any_time": [
+           409
+          ]
+         },
+         "zero": {
+          "events": 372,
+          "class_any_time": [
+           63
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 13.581072822146947,
+        "episodes": [
+         7
+        ],
+        "by_class": {
+         "explosion": [
+          0
+         ],
+         "glass_break": [
+          1
+         ],
+         "scream": [
+          2
+         ],
+         "alarm": [
+          0
+         ],
+         "baby_cry": [
+          1
+         ],
+         "siren": [
+          0
+         ],
+         "dog_bark": [
+          0
+         ],
+         "adult_cry": [
+          3
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 202,
+         "strict_at_5s": 192,
+         "any_at_5s": 234,
+         "class_at_10s": 224
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 49,
+         "strict_at_5s": 49,
+         "any_at_5s": 50,
+         "class_at_10s": 56
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 2,
+         "strict_at_5s": 2,
+         "any_at_5s": 11,
+         "class_at_10s": 2
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 30,
+         "strict_at_5s": 30,
+         "any_at_5s": 34,
+         "class_at_10s": 33
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 3,
+         "strict_at_5s": 0,
+         "any_at_5s": 5,
+         "class_at_10s": 4
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 40,
+         "strict_at_5s": 40,
+         "any_at_5s": 48,
+         "class_at_10s": 42
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 9,
+         "strict_at_5s": 9,
+         "any_at_5s": 11,
+         "class_at_10s": 10
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 40,
+         "strict_at_5s": 40,
+         "any_at_5s": 41,
+         "class_at_10s": 43
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 29,
+         "strict_at_5s": 22,
+         "any_at_5s": 34,
+         "class_at_10s": 34
+        }
+       },
+       "alert_episodes": 377,
+       "class_at_5s_draws": [
+        202
+       ]
+      }
+     },
+     "hospital": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 1700,
+         "class_at_5s": [
+          555,
+          558,
+          578,
+          563,
+          555
+         ],
+         "class_at_10s": [
+          619,
+          622,
+          642,
+          628,
+          619
+         ],
+         "class_any_time": [
+          619,
+          622,
+          642,
+          628,
+          619
+         ],
+         "any_at_5s": [
+          655,
+          664,
+          685,
+          670,
+          655
+         ]
+        },
+        "explosion": {
+         "events": 283,
+         "class_at_5s": [
+          72,
+          72,
+          72,
+          72,
+          72
+         ],
+         "class_at_10s": [
+          72,
+          72,
+          72,
+          72,
+          72
+         ],
+         "class_any_time": [
+          72,
+          72,
+          72,
+          72,
+          72
+         ],
+         "any_at_5s": [
+          80,
+          81,
+          80,
+          81,
+          80
+         ]
+        },
+        "glass_break": {
+         "events": 231,
+         "class_at_5s": [
+          81,
+          81,
+          81,
+          81,
+          81
+         ],
+         "class_at_10s": [
+          81,
+          81,
+          81,
+          81,
+          81
+         ],
+         "class_any_time": [
+          81,
+          81,
+          81,
+          81,
+          81
+         ],
+         "any_at_5s": [
+          81,
+          81,
+          81,
+          81,
+          81
+         ]
+        },
+        "scream": {
+         "events": 209,
+         "class_at_5s": [
+          149,
+          149,
+          149,
+          149,
+          149
+         ],
+         "class_at_10s": [
+          150,
+          150,
+          150,
+          150,
+          150
+         ],
+         "class_any_time": [
+          150,
+          150,
+          150,
+          150,
+          150
+         ],
+         "any_at_5s": [
+          155,
+          155,
+          155,
+          155,
+          155
+         ]
+        },
+        "alarm": {
+         "events": 40,
+         "class_at_5s": [
+          14,
+          14,
+          14,
+          14,
+          14
+         ],
+         "class_at_10s": [
+          16,
+          16,
+          16,
+          16,
+          16
+         ],
+         "class_any_time": [
+          16,
+          16,
+          16,
+          16,
+          16
+         ],
+         "any_at_5s": [
+          15,
+          16,
+          15,
+          16,
+          15
+         ]
+        },
+        "baby_cry": {
+         "events": 546,
+         "class_at_5s": [
+          148,
+          148,
+          148,
+          148,
+          148
+         ],
+         "class_at_10s": [
+          191,
+          191,
+          191,
+          191,
+          191
+         ],
+         "class_any_time": [
+          191,
+          191,
+          191,
+          191,
+          191
+         ],
+         "any_at_5s": [
+          218,
+          222,
+          228,
+          222,
+          218
+         ]
+        },
+        "siren": {
+         "events": 10,
+         "class_at_5s": [
+          6,
+          9,
+          6,
+          9,
+          6
+         ],
+         "class_at_10s": [
+          6,
+          9,
+          6,
+          9,
+          6
+         ],
+         "class_any_time": [
+          6,
+          9,
+          6,
+          9,
+          6
+         ],
+         "any_at_5s": [
+          6,
+          9,
+          6,
+          9,
+          6
+         ]
+        },
+        "dog_bark": {
+         "events": 167,
+         "class_at_5s": [
+          44,
+          44,
+          49,
+          49,
+          44
+         ],
+         "class_at_10s": [
+          47,
+          47,
+          53,
+          53,
+          47
+         ],
+         "class_any_time": [
+          47,
+          47,
+          53,
+          53,
+          47
+         ],
+         "any_at_5s": [
+          46,
+          45,
+          50,
+          51,
+          46
+         ]
+        },
+        "adult_cry": {
+         "events": 214,
+         "class_at_5s": [
+          41,
+          41,
+          59,
+          41,
+          41
+         ],
+         "class_at_10s": [
+          56,
+          56,
+          73,
+          56,
+          56
+         ],
+         "class_any_time": [
+          56,
+          56,
+          73,
+          56,
+          56
+         ],
+         "any_at_5s": [
+          54,
+          55,
+          70,
+          55,
+          54
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 637,
+          "class_any_time": [
+           339,
+           339,
+           351,
+           341,
+           339
+          ]
+         },
+         "mid": {
+          "events": 744,
+          "class_any_time": [
+           241,
+           243,
+           250,
+           246,
+           241
+          ]
+         },
+         "zero": {
+          "events": 319,
+          "class_any_time": [
+           39,
+           40,
+           41,
+           41,
+           39
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 6.475,
+        "episodes": [
+         6,
+         6,
+         5,
+         7,
+         6
+        ],
+        "by_class": {
+         "explosion": [
+          4,
+          3,
+          3,
+          4,
+          4
+         ],
+         "glass_break": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "scream": [
+          1,
+          1,
+          1,
+          1,
+          1
+         ],
+         "alarm": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "baby_cry": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "siren": [
+          1,
+          2,
+          1,
+          2,
+          1
+         ],
+         "dog_bark": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "adult_cry": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 154,
+         "strict_at_5s": 145,
+         "any_at_5s": 176,
+         "class_at_10s": 174
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 27,
+         "strict_at_5s": 27,
+         "any_at_5s": 29,
+         "class_at_10s": 33
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 0,
+         "strict_at_5s": 0,
+         "any_at_5s": 3,
+         "class_at_10s": 0
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 27,
+         "strict_at_5s": 27,
+         "any_at_5s": 29,
+         "class_at_10s": 29
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 1,
+         "strict_at_5s": 0,
+         "any_at_5s": 2,
+         "class_at_10s": 2
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 25,
+         "strict_at_5s": 25,
+         "any_at_5s": 35,
+         "class_at_10s": 31
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 7,
+         "strict_at_5s": 6,
+         "any_at_5s": 7,
+         "class_at_10s": 8
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 44,
+         "strict_at_5s": 44,
+         "any_at_5s": 44,
+         "class_at_10s": 45
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 23,
+         "strict_at_5s": 16,
+         "any_at_5s": 27,
+         "class_at_10s": 26
+        }
+       },
+       "alert_episodes": 300,
+       "class_at_5s_draws": [
+        156,
+        158,
+        154,
+        159,
+        156
+       ]
+      }
+     }
+    },
+    "2": {
+     "home": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 2275,
+         "class_at_5s": [
+          1125
+         ],
+         "class_at_10s": [
+          1174
+         ],
+         "class_any_time": [
+          1174
+         ],
+         "any_at_5s": [
+          1174
+         ]
+        },
+        "explosion": {
+         "events": 380,
+         "class_at_5s": [
+          97
+         ],
+         "class_at_10s": [
+          100
+         ],
+         "class_any_time": [
+          100
+         ],
+         "any_at_5s": [
+          97
+         ]
+        },
+        "glass_break": {
+         "events": 465,
+         "class_at_5s": [
+          154
+         ],
+         "class_at_10s": [
+          155
+         ],
+         "class_any_time": [
+          155
+         ],
+         "any_at_5s": [
+          156
+         ]
+        },
+        "scream": {
+         "events": 455,
+         "class_at_5s": [
+          346
+         ],
+         "class_at_10s": [
+          347
+         ],
+         "class_any_time": [
+          347
+         ],
+         "any_at_5s": [
+          350
+         ]
+        },
+        "alarm": {
+         "events": 85,
+         "class_at_5s": [
+          21
+         ],
+         "class_at_10s": [
+          26
+         ],
+         "class_any_time": [
+          26
+         ],
+         "any_at_5s": [
+          43
+         ]
+        },
+        "baby_cry": {
+         "events": 160,
+         "class_at_5s": [
+          66
+         ],
+         "class_at_10s": [
+          76
+         ],
+         "class_any_time": [
+          76
+         ],
+         "any_at_5s": [
+          80
+         ]
+        },
+        "siren": {
+         "events": 235,
+         "class_at_5s": [
+          184
+         ],
+         "class_at_10s": [
+          192
+         ],
+         "class_any_time": [
+          192
+         ],
+         "any_at_5s": [
+          185
+         ]
+        },
+        "dog_bark": {
+         "events": 405,
+         "class_at_5s": [
+          243
+         ],
+         "class_at_10s": [
+          259
+         ],
+         "class_any_time": [
+          259
+         ],
+         "any_at_5s": [
+          245
+         ]
+        },
+        "adult_cry": {
+         "events": 90,
+         "class_at_5s": [
+          14
+         ],
+         "class_at_10s": [
+          19
+         ],
+         "class_any_time": [
+          19
+         ],
+         "any_at_5s": [
+          18
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 886,
+          "class_any_time": [
+           645
+          ]
+         },
+         "mid": {
+          "events": 1017,
+          "class_any_time": [
+           456
+          ]
+         },
+         "zero": {
+          "events": 372,
+          "class_any_time": [
+           73
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 13.581072822146947,
+        "episodes": [
+         14
+        ],
+        "by_class": {
+         "explosion": [
+          0
+         ],
+         "glass_break": [
+          5
+         ],
+         "scream": [
+          4
+         ],
+         "alarm": [
+          0
+         ],
+         "baby_cry": [
+          1
+         ],
+         "siren": [
+          0
+         ],
+         "dog_bark": [
+          0
+         ],
+         "adult_cry": [
+          4
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 218,
+         "strict_at_5s": 210,
+         "any_at_5s": 250,
+         "class_at_10s": 237
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 50,
+         "strict_at_5s": 50,
+         "any_at_5s": 52,
+         "class_at_10s": 56
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 4,
+         "strict_at_5s": 4,
+         "any_at_5s": 14,
+         "class_at_10s": 4
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 32,
+         "strict_at_5s": 32,
+         "any_at_5s": 36,
+         "class_at_10s": 35
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 3,
+         "strict_at_5s": 0,
+         "any_at_5s": 5,
+         "class_at_10s": 4
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 45,
+         "strict_at_5s": 45,
+         "any_at_5s": 50,
+         "class_at_10s": 46
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 11,
+         "strict_at_5s": 11,
+         "any_at_5s": 13,
+         "class_at_10s": 11
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 41,
+         "strict_at_5s": 41,
+         "any_at_5s": 43,
+         "class_at_10s": 44
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 32,
+         "strict_at_5s": 27,
+         "any_at_5s": 37,
+         "class_at_10s": 37
+        }
+       },
+       "alert_episodes": 383,
+       "class_at_5s_draws": [
+        218
+       ]
+      }
+     },
+     "hospital": {
+      "dataset": {
+       "recall": {
+        "all": {
+         "events": 1700,
+         "class_at_5s": [
+          677,
+          679,
+          685,
+          686,
+          685
+         ],
+         "class_at_10s": [
+          740,
+          742,
+          748,
+          749,
+          747
+         ],
+         "class_any_time": [
+          740,
+          742,
+          748,
+          749,
+          747
+         ],
+         "any_at_5s": [
+          826,
+          831,
+          845,
+          838,
+          845
+         ]
+        },
+        "explosion": {
+         "events": 283,
+         "class_at_5s": [
+          80,
+          80,
+          80,
+          80,
+          80
+         ],
+         "class_at_10s": [
+          81,
+          81,
+          81,
+          81,
+          81
+         ],
+         "class_any_time": [
+          81,
+          81,
+          81,
+          81,
+          81
+         ],
+         "any_at_5s": [
+          88,
+          88,
+          88,
+          88,
+          88
+         ]
+        },
+        "glass_break": {
+         "events": 231,
+         "class_at_5s": [
+          94,
+          94,
+          94,
+          94,
+          94
+         ],
+         "class_at_10s": [
+          94,
+          94,
+          94,
+          94,
+          94
+         ],
+         "class_any_time": [
+          94,
+          94,
+          94,
+          94,
+          94
+         ],
+         "any_at_5s": [
+          95,
+          95,
+          95,
+          95,
+          95
+         ]
+        },
+        "scream": {
+         "events": 209,
+         "class_at_5s": [
+          161,
+          163,
+          161,
+          163,
+          161
+         ],
+         "class_at_10s": [
+          161,
+          163,
+          161,
+          163,
+          161
+         ],
+         "class_any_time": [
+          161,
+          163,
+          161,
+          163,
+          161
+         ],
+         "any_at_5s": [
+          163,
+          165,
+          164,
+          165,
+          164
+         ]
+        },
+        "alarm": {
+         "events": 40,
+         "class_at_5s": [
+          15,
+          15,
+          15,
+          15,
+          15
+         ],
+         "class_at_10s": [
+          18,
+          18,
+          18,
+          18,
+          18
+         ],
+         "class_any_time": [
+          18,
+          18,
+          18,
+          18,
+          18
+         ],
+         "any_at_5s": [
+          17,
+          17,
+          17,
+          17,
+          17
+         ]
+        },
+        "baby_cry": {
+         "events": 546,
+         "class_at_5s": [
+          180,
+          180,
+          180,
+          180,
+          180
+         ],
+         "class_at_10s": [
+          213,
+          213,
+          213,
+          213,
+          213
+         ],
+         "class_any_time": [
+          213,
+          213,
+          213,
+          213,
+          213
+         ],
+         "any_at_5s": [
+          304,
+          306,
+          314,
+          306,
+          314
+         ]
+        },
+        "siren": {
+         "events": 10,
+         "class_at_5s": [
+          9,
+          9,
+          9,
+          9,
+          9
+         ],
+         "class_at_10s": [
+          9,
+          9,
+          9,
+          9,
+          9
+         ],
+         "class_any_time": [
+          9,
+          9,
+          9,
+          9,
+          9
+         ],
+         "any_at_5s": [
+          9,
+          9,
+          9,
+          9,
+          9
+         ]
+        },
+        "dog_bark": {
+         "events": 167,
+         "class_at_5s": [
+          52,
+          52,
+          52,
+          59,
+          52
+         ],
+         "class_at_10s": [
+          56,
+          56,
+          57,
+          63,
+          56
+         ],
+         "class_any_time": [
+          56,
+          56,
+          57,
+          63,
+          56
+         ],
+         "any_at_5s": [
+          55,
+          55,
+          55,
+          62,
+          55
+         ]
+        },
+        "adult_cry": {
+         "events": 214,
+         "class_at_5s": [
+          86,
+          86,
+          94,
+          86,
+          94
+         ],
+         "class_at_10s": [
+          108,
+          108,
+          115,
+          108,
+          115
+         ],
+         "class_any_time": [
+          108,
+          108,
+          115,
+          108,
+          115
+         ],
+         "any_at_5s": [
+          95,
+          96,
+          103,
+          96,
+          103
+         ]
+        },
+        "levels": {
+         "loud": {
+          "events": 637,
+          "class_any_time": [
+           386,
+           387,
+           388,
+           392,
+           388
+          ]
+         },
+         "mid": {
+          "events": 744,
+          "class_any_time": [
+           304,
+           305,
+           307,
+           305,
+           307
+          ]
+         },
+         "zero": {
+          "events": 319,
+          "class_any_time": [
+           50,
+           50,
+           53,
+           52,
+           52
+          ]
+         }
+        }
+       },
+       "false_alarms": {
+        "hours": 6.475,
+        "episodes": [
+         8,
+         8,
+         10,
+         9,
+         8
+        ],
+        "by_class": {
+         "explosion": [
+          4,
+          4,
+          4,
+          4,
+          4
+         ],
+         "glass_break": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "scream": [
+          2,
+          2,
+          2,
+          2,
+          2
+         ],
+         "alarm": [
+          0,
+          0,
+          0,
+          1,
+          0
+         ],
+         "baby_cry": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "siren": [
+          2,
+          2,
+          2,
+          2,
+          2
+         ],
+         "dog_bark": [
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "adult_cry": [
+          0,
+          0,
+          2,
+          0,
+          0
+         ]
+        }
+       }
+      },
+      "real": {
+       "recall": {
+        "all": {
+         "events": 353,
+         "class_at_5s": 178,
+         "strict_at_5s": 169,
+         "any_at_5s": 209,
+         "class_at_10s": 199
+        },
+        "explosion": {
+         "events": 66,
+         "class_at_5s": 30,
+         "strict_at_5s": 30,
+         "any_at_5s": 33,
+         "class_at_10s": 36
+        },
+        "glass_break": {
+         "events": 44,
+         "class_at_5s": 2,
+         "strict_at_5s": 2,
+         "any_at_5s": 6,
+         "class_at_10s": 2
+        },
+        "scream": {
+         "events": 50,
+         "class_at_5s": 30,
+         "strict_at_5s": 30,
+         "any_at_5s": 32,
+         "class_at_10s": 33
+        },
+        "alarm": {
+         "events": 6,
+         "class_at_5s": 2,
+         "strict_at_5s": 0,
+         "any_at_5s": 5,
+         "class_at_10s": 3
+        },
+        "baby_cry": {
+         "events": 56,
+         "class_at_5s": 29,
+         "strict_at_5s": 29,
+         "any_at_5s": 43,
+         "class_at_10s": 35
+        },
+        "siren": {
+         "events": 16,
+         "class_at_5s": 9,
+         "strict_at_5s": 8,
+         "any_at_5s": 10,
+         "class_at_10s": 11
+        },
+        "dog_bark": {
+         "events": 52,
+         "class_at_5s": 45,
+         "strict_at_5s": 45,
+         "any_at_5s": 45,
+         "class_at_10s": 45
+        },
+        "adult_cry": {
+         "events": 63,
+         "class_at_5s": 31,
+         "strict_at_5s": 25,
+         "any_at_5s": 35,
+         "class_at_10s": 34
+        }
+       },
+       "alert_episodes": 345,
+       "class_at_5s_draws": [
+        170,
+        170,
+        178,
+        171,
+        170
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "paired_real_class_at_5s_differences_vs_strix": {
+  "1": {
+   "home": {
+    "bubo_3.5": {
+     "all": {
+      "points": -3.9660056657223794,
+      "ci95": [
+       -8.000205338809035,
+       1.0951935249279512
+      ],
+      "gained": 29,
+      "lost": 43
+     },
+     "explosion": {
+      "points": -9.090909090909092,
+      "ci95": [
+       -28.582949308755758,
+       -3.571428571428571
+      ],
+      "gained": 2,
+      "lost": 8
+     },
+     "glass_break": {
+      "points": 9.090909090909092,
+      "ci95": [
+       -7.6923076923076925,
+       25.455436720142604
+      ],
+      "gained": 8,
+      "lost": 4
+     },
+     "scream": {
+      "points": 8.0,
+      "ci95": [
+       -2.0,
+       19.565217391304348
+      ],
+      "gained": 5,
+      "lost": 1
+     },
+     "alarm": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 0
+     },
+     "baby_cry": {
+      "points": -3.571428571428571,
+      "ci95": [
+       -21.280395136778115,
+       12.988424618859407
+      ],
+      "gained": 4,
+      "lost": 6
+     },
+     "siren": {
+      "points": -18.75,
+      "ci95": [
+       -42.857142857142854,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 3
+     },
+     "dog_bark": {
+      "points": -9.615384615384617,
+      "ci95": [
+       -100.0,
+       0.0
+      ],
+      "gained": 3,
+      "lost": 8
+     },
+     "adult_cry": {
+      "points": -9.523809523809524,
+      "ci95": [
+       -17.543859649122805,
+       2.0408163265306123
+      ],
+      "gained": 7,
+      "lost": 13
+     }
+    },
+    "frame_mn06_study": {
+     "all": {
+      "points": -18.413597733711047,
+      "ci95": [
+       -23.371771906254665,
+       -13.856652997511402
+      ],
+      "gained": 16,
+      "lost": 81
+     },
+     "explosion": {
+      "points": -13.636363636363635,
+      "ci95": [
+       -28.59577922077921,
+       -4.877065302911091
+      ],
+      "gained": 3,
+      "lost": 12
+     },
+     "glass_break": {
+      "points": -31.818181818181817,
+      "ci95": [
+       -46.94177671068427,
+       -15.909090909090908
+      ],
+      "gained": 1,
+      "lost": 15
+     },
+     "scream": {
+      "points": -12.0,
+      "ci95": [
+       -27.780054644808743,
+       3.8461538461538463
+      ],
+      "gained": 3,
+      "lost": 9
+     },
+     "alarm": {
+      "points": -33.33333333333333,
+      "ci95": [
+       -50.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 2
+     },
+     "baby_cry": {
+      "points": -17.857142857142858,
+      "ci95": [
+       -26.984126984126984,
+       -7.547169811320755
+      ],
+      "gained": 1,
+      "lost": 11
+     },
+     "siren": {
+      "points": -37.5,
+      "ci95": [
+       -77.77777777777779,
+       18.181818181818183
+      ],
+      "gained": 1,
+      "lost": 7
+     },
+     "dog_bark": {
+      "points": -15.384615384615385,
+      "ci95": [
+       -100.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 8
+     },
+     "adult_cry": {
+      "points": -15.873015873015872,
+      "ci95": [
+       -30.437801932367154,
+       -4.615384615384616
+      ],
+      "gained": 7,
+      "lost": 17
+     }
+    }
+   },
+   "hospital": {
+    "bubo_3.5": {
+     "all": {
+      "points": -13.881019830028329,
+      "ci95": [
+       -21.563474446382326,
+       -6.49225130539563
+      ],
+      "gained": 23,
+      "lost": 72
+     },
+     "explosion": {
+      "points": -4.545454545454546,
+      "ci95": [
+       -15.384615384615385,
+       6.25
+      ],
+      "gained": 6,
+      "lost": 9
+     },
+     "glass_break": {
+      "points": 0.0,
+      "ci95": [
+       -13.638591800356503,
+       13.953488372093023
+      ],
+      "gained": 4,
+      "lost": 4
+     },
+     "scream": {
+      "points": -36.0,
+      "ci95": [
+       -54.54545454545454,
+       -15.906100478468888
+      ],
+      "gained": 2,
+      "lost": 20
+     },
+     "alarm": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 0
+     },
+     "baby_cry": {
+      "points": 0.0,
+      "ci95": [
+       -21.27746773630973,
+       19.753445305770885
+      ],
+      "gained": 6,
+      "lost": 6
+     },
+     "siren": {
+      "points": -25.0,
+      "ci95": [
+       -57.14285714285714,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 4
+     },
+     "dog_bark": {
+      "points": 1.9230769230769231,
+      "ci95": [
+       0.0,
+       2.1052631578947367
+      ],
+      "gained": 4,
+      "lost": 3
+     },
+     "adult_cry": {
+      "points": -39.682539682539684,
+      "ci95": [
+       -55.88410364145658,
+       -24.489795918367346
+      ],
+      "gained": 1,
+      "lost": 26
+     }
+    },
+    "frame_mn06_study": {
+     "all": {
+      "points": -20.679886685552407,
+      "ci95": [
+       -30.51996656038572,
+       -11.800995760623088
+      ],
+      "gained": 17,
+      "lost": 90
+     },
+     "explosion": {
+      "points": -28.78787878787879,
+      "ci95": [
+       -45.00176056338028,
+       0.0
+      ],
+      "gained": 7,
+      "lost": 26
+     },
+     "glass_break": {
+      "points": -15.909090909090908,
+      "ci95": [
+       -28.890350877192976,
+       -4.761904761904762
+      ],
+      "gained": 0,
+      "lost": 7
+     },
+     "scream": {
+      "points": -16.0,
+      "ci95": [
+       -34.33080499143626,
+       2.564102564102564
+      ],
+      "gained": 3,
+      "lost": 11
+     },
+     "alarm": {
+      "points": -66.66666666666666,
+      "ci95": [
+       -100.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 4
+     },
+     "baby_cry": {
+      "points": -28.57142857142857,
+      "ci95": [
+       -44.739110707803995,
+       -12.903225806451612
+      ],
+      "gained": 1,
+      "lost": 17
+     },
+     "siren": {
+      "points": -50.0,
+      "ci95": [
+       -70.0,
+       -14.285714285714285
+      ],
+      "gained": 0,
+      "lost": 8
+     },
+     "dog_bark": {
+      "points": -1.9230769230769231,
+      "ci95": [
+       -2.1052631578947367,
+       0.0
+      ],
+      "gained": 1,
+      "lost": 2
+     },
+     "adult_cry": {
+      "points": -15.873015873015872,
+      "ci95": [
+       -30.508474576271187,
+       -3.2599929873772755
+      ],
+      "gained": 5,
+      "lost": 15
+     }
+    }
+   }
+  },
+  "2": {
+   "home": {
+    "bubo_3.5": {
+     "all": {
+      "points": -4.2492917847025495,
+      "ci95": [
+       -8.780613852650154,
+       0.8783400809716642
+      ],
+      "gained": 26,
+      "lost": 41
+     },
+     "explosion": {
+      "points": -10.606060606060606,
+      "ci95": [
+       -39.15217391304347,
+       0.0
+      ],
+      "gained": 2,
+      "lost": 9
+     },
+     "glass_break": {
+      "points": -2.272727272727273,
+      "ci95": [
+       -17.95,
+       13.729575163398708
+      ],
+      "gained": 5,
+      "lost": 6
+     },
+     "scream": {
+      "points": 10.0,
+      "ci95": [
+       0.0,
+       22.727272727272727
+      ],
+      "gained": 6,
+      "lost": 1
+     },
+     "alarm": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 0
+     },
+     "baby_cry": {
+      "points": 0.0,
+      "ci95": [
+       -14.285714285714285,
+       10.526315789473683
+      ],
+      "gained": 3,
+      "lost": 3
+     },
+     "siren": {
+      "points": -18.75,
+      "ci95": [
+       -42.857142857142854,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 3
+     },
+     "dog_bark": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "gained": 3,
+      "lost": 3
+     },
+     "adult_cry": {
+      "points": -14.285714285714285,
+      "ci95": [
+       -26.00068493150685,
+       2.0418792517006836
+      ],
+      "gained": 7,
+      "lost": 16
+     }
+    },
+    "frame_mn06_study": {
+     "all": {
+      "points": -18.69688385269122,
+      "ci95": [
+       -24.798198326003686,
+       -13.24478963770939
+      ],
+      "gained": 19,
+      "lost": 85
+     },
+     "explosion": {
+      "points": -16.666666666666664,
+      "ci95": [
+       -46.666666666666664,
+       -5.452110389610381
+      ],
+      "gained": 2,
+      "lost": 13
+     },
+     "glass_break": {
+      "points": -40.909090909090914,
+      "ci95": [
+       -58.69565217391305,
+       -22.578629032258057
+      ],
+      "gained": 1,
+      "lost": 19
+     },
+     "scream": {
+      "points": -12.0,
+      "ci95": [
+       -29.31622257053291,
+       5.172413793103448
+      ],
+      "gained": 4,
+      "lost": 10
+     },
+     "alarm": {
+      "points": -33.33333333333333,
+      "ci95": [
+       -50.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 2
+     },
+     "baby_cry": {
+      "points": -10.714285714285714,
+      "ci95": [
+       -20.0,
+       0.0
+      ],
+      "gained": 3,
+      "lost": 9
+     },
+     "siren": {
+      "points": -25.0,
+      "ci95": [
+       -71.42857142857143,
+       28.57142857142857
+      ],
+      "gained": 1,
+      "lost": 5
+     },
+     "dog_bark": {
+      "points": -9.615384615384617,
+      "ci95": [
+       -60.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 5
+     },
+     "adult_cry": {
+      "points": -22.22222222222222,
+      "ci95": [
+       -37.735849056603776,
+       -11.537356321839077
+      ],
+      "gained": 8,
+      "lost": 22
+     }
+    }
+   },
+   "hospital": {
+    "bubo_3.5": {
+     "all": {
+      "points": -10.198300283286118,
+      "ci95": [
+       -16.931665321495828,
+       -3.257157715759119
+      ],
+      "gained": 26,
+      "lost": 62
+     },
+     "explosion": {
+      "points": 0.0,
+      "ci95": [
+       -15.688854489164086,
+       21.432857142857156
+      ],
+      "gained": 9,
+      "lost": 9
+     },
+     "glass_break": {
+      "points": -4.545454545454546,
+      "ci95": [
+       -16.9811320754717,
+       7.5
+      ],
+      "gained": 2,
+      "lost": 4
+     },
+     "scream": {
+      "points": -24.0,
+      "ci95": [
+       -39.29041353383458,
+       -7.894736842105263
+      ],
+      "gained": 2,
+      "lost": 14
+     },
+     "alarm": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 0
+     },
+     "baby_cry": {
+      "points": -1.7857142857142856,
+      "ci95": [
+       -21.62162162162162,
+       15.384615384615385
+      ],
+      "gained": 5,
+      "lost": 6
+     },
+     "siren": {
+      "points": -25.0,
+      "ci95": [
+       -57.14285714285714,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 4
+     },
+     "dog_bark": {
+      "points": 7.6923076923076925,
+      "ci95": [
+       0.0,
+       66.66666666666666
+      ],
+      "gained": 5,
+      "lost": 1
+     },
+     "adult_cry": {
+      "points": -33.33333333333333,
+      "ci95": [
+       -45.764477401129945,
+       -19.35483870967742
+      ],
+      "gained": 3,
+      "lost": 24
+     }
+    },
+    "frame_mn06_study": {
+     "all": {
+      "points": -18.413597733711047,
+      "ci95": [
+       -27.273565917477356,
+       -10.330426143982056
+      ],
+      "gained": 25,
+      "lost": 90
+     },
+     "explosion": {
+      "points": -27.27272727272727,
+      "ci95": [
+       -45.45454545454545,
+       2.0844414893617063
+      ],
+      "gained": 9,
+      "lost": 27
+     },
+     "glass_break": {
+      "points": -15.909090909090908,
+      "ci95": [
+       -31.373949579831933,
+       -1.885918937805727
+      ],
+      "gained": 2,
+      "lost": 9
+     },
+     "scream": {
+      "points": -14.000000000000002,
+      "ci95": [
+       -30.612244897959183,
+       2.2754329004329104
+      ],
+      "gained": 3,
+      "lost": 10
+     },
+     "alarm": {
+      "points": -50.0,
+      "ci95": [
+       -75.0,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 3
+     },
+     "baby_cry": {
+      "points": -23.214285714285715,
+      "ci95": [
+       -35.71649029982363,
+       -5.404198841698838
+      ],
+      "gained": 2,
+      "lost": 15
+     },
+     "siren": {
+      "points": -37.5,
+      "ci95": [
+       -66.66666666666666,
+       0.0
+      ],
+      "gained": 0,
+      "lost": 6
+     },
+     "dog_bark": {
+      "points": -1.9230769230769231,
+      "ci95": [
+       -2.1052631578947367,
+       0.0
+      ],
+      "gained": 1,
+      "lost": 2
+     },
+     "adult_cry": {
+      "points": -15.873015873015872,
+      "ci95": [
+       -31.57894736842105,
+       -5.555555555555555
+      ],
+      "gained": 8,
+      "lost": 18
+     }
+    }
+   }
+  }
+ }
+}

@@ -7,22 +7,20 @@ import hashlib
 from pathlib import Path
 
 import numpy as np
-import soxr
 import tensorflow as tf
 import torch
 from torch import nn
-from torch.nn import functional as F
 
 from rsed.build.export import hazard_windows, io_details
 from rsed.export.tflite import _dense, _fold_conv, convert, dense_1x1, global_avg_pool, hardswish
-from rsed.models.frontend import kaldi_mel_banks
 from rsed.models.mobilenetv3 import ConcurrentSEBlock, MobileNetV3
+
+from frame_mn06_frontend import MELS, FRAMES, frame_mel
 
 CHECKPOINT_SHA = "5b8be0664ee194c0413010ae0c6886560f4fd98a9ca1a0c2825e409dfdf33472"
 # PretrainedSED models/frame_mn/model.py, commit 1aa47e4. The stem stays at (2, 2).
 FREQUENCY_STRIDES = (1, 2, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 1, 2)
 TIME_STRIDES = (1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-MELS, FRAMES = 128, 200
 
 
 def load_backbone(checkpoint):
@@ -38,21 +36,6 @@ def load_backbone(checkpoint):
     prefix = "model.frame_mn.features."
     backbone.load_state_dict({k.removeprefix(prefix): v for k, v in state.items() if k.startswith(prefix)}, strict=True)
     return backbone.eval()
-
-
-def frame_mel(waveforms):
-    return frame_mel_16k(soxr.resample(waveforms.T, 32000, 16000, quality="HQ").T)
-
-
-def frame_mel_16k(waveforms):
-    """PretrainedSED evaluation frontend on 16 kHz audio."""
-    x = torch.from_numpy(waveforms)
-    x = x[:, 1:] - .97 * x[:, :-1]
-    stft = torch.stft(x, n_fft=512, hop_length=160, win_length=400, center=True,
-                      window=torch.hann_window(400, periodic=False), return_complex=True)
-    mel_banks = F.pad(kaldi_mel_banks(MELS, 512, 16000, 0., 7000.), (0, 1))
-    mel = (mel_banks @ stft.abs().square()).clamp_min(1e-7).log()
-    return ((mel + 4.5) / 5).numpy()
 
 
 def conv(layer):
