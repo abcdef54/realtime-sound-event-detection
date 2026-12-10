@@ -1,0 +1,5537 @@
+{
+  "graph_sha256": "38dca80f1633d46777ed34d24766ffcb985fa3554f60fd383028870a686fd2d1",
+  "stock_cache": {
+    "baby_train": {
+      "shared": 12420,
+      "different": 0
+    },
+    "cochl_full_test_mix_w2_h1_hospital": {
+      "shared": 56340,
+      "different": 0
+    },
+    "cochl_full_test_stream_w2_h1_hospital": {
+      "shared": 21411,
+      "different": 0
+    },
+    "cochl_full_tune_mix_w2_h1_r3": {
+      "shared": 68904,
+      "different": 0
+    },
+    "cochl_full_tune_stream_w2_h1": {
+      "shared": 272695,
+      "different": 0
+    },
+    "cochl_full_val_stream_w2_h1": {
+      "shared": 21015,
+      "different": 0
+    },
+    "laughter_train": {
+      "shared": 10818,
+      "different": 0
+    },
+    "sins_8k_test_mix_w2_h1": {
+      "shared": 56340,
+      "different": 0
+    },
+    "sins_8k_test_stream_w2_h1": {
+      "shared": 48144,
+      "different": 0
+    },
+    "sins_8k_tune_stream_w2_h1_first24h": {
+      "shared": 84960,
+      "different": 0
+    },
+    "sins_test": {
+      "shared": 810,
+      "different": 0
+    },
+    "train": {
+      "shared": 5940,
+      "different": 0
+    }
+  },
+  "archived_recording_differences": {
+    "2fwJKCXApJU": 2,
+    "HUGE_EXPLOSIONS_COMPILATION": 2
+  },
+  "training": {
+    "23": {
+      "main": {
+        "n_train": 218419,
+        "positives_train": {
+          "explosion": 943,
+          "glass_break": 2145,
+          "scream": 2110,
+          "alarm": 715,
+          "siren": 375,
+          "fireworks": 2271,
+          "dog_bark": 1661
+        },
+        "feature": "blocks+23_logits",
+        "weight_decay": 0.1,
+        "n_params": 1512
+      },
+      "baby_cry": {
+        "n_train": 230593,
+        "positives_train": {
+          "baby_cry": 9573
+        },
+        "feature": "blocks+23_logits",
+        "weight_decay": 0.1,
+        "n_params": 216
+      },
+      "adult_cry": {
+        "n_train": 195629,
+        "positives_train": {
+          "adult_cry": 3208
+        },
+        "feature": "blocks+23_logits",
+        "val_mean_ap": {
+          "0.0": 0.5185910847175363,
+          "0.0001": 0.5185775249196382,
+          "0.001": 0.5186330445164101,
+          "0.01": 0.5187392321743434
+        },
+        "weight_decay": 0.01,
+        "n_val": 59017,
+        "n_params": 431
+      }
+    },
+    "527": {
+      "main": {
+        "n_train": 218419,
+        "positives_train": {
+          "explosion": 943,
+          "glass_break": 2145,
+          "scream": 2110,
+          "alarm": 715,
+          "siren": 375,
+          "fireworks": 2271,
+          "dog_bark": 1661
+        },
+        "feature": "blocks+527_logits",
+        "weight_decay": 0.1,
+        "n_params": 5040
+      },
+      "baby_cry": {
+        "n_train": 230593,
+        "positives_train": {
+          "baby_cry": 9573
+        },
+        "feature": "blocks+527_logits",
+        "weight_decay": 0.1,
+        "n_params": 720
+      },
+      "adult_cry": {
+        "n_train": 195629,
+        "positives_train": {
+          "adult_cry": 3208
+        },
+        "feature": "blocks+527_logits",
+        "val_mean_ap": {
+          "0.0": 0.5398685429533903,
+          "0.0001": 0.5398547428464572,
+          "0.001": 0.5397196235399471,
+          "0.01": 0.536640700505282
+        },
+        "weight_decay": 0.0,
+        "n_val": 59017,
+        "n_params": 1439
+      }
+    }
+  },
+  "variants": {
+    "23": {
+      "home": {
+        "stock_policy": {
+          "setting": {},
+          "thresholds": {
+            "explosion": [
+              0.5000000596046448,
+              -4.556605339050293
+            ],
+            "glass_break": [
+              0.9451146721839905,
+              8.009747505187988
+            ],
+            "scream": [
+              0.9684776663780212,
+              8.083725929260254
+            ],
+            "alarm": [
+              0.9941914677619934,
+              17.775917053222656
+            ],
+            "baby_cry": [
+              0.9216652512550354,
+              7.480685710906982
+            ],
+            "siren": [
+              0.9899196624755859,
+              8.929387092590332
+            ],
+            "dog_bark": [
+              0.9748693108558655,
+              13.709672927856445
+            ],
+            "adult_cry": [
+              0.9821240305900574,
+              12.077698707580566
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                -1.9974159957072648
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.969291390313046,
+            "episodes": 14,
+            "episodes_per_hour": 0.5840806794003915,
+            "classes": {
+              "explosion": 1,
+              "glass_break": 2,
+              "scream": 2,
+              "alarm": 1,
+              "baby_cry": 2,
+              "siren": 2,
+              "dog_bark": 2,
+              "adult_cry": 2
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 13.581072822146947,
+              "episodes": 5,
+              "episodes_per_hour": 0.36815942786540345,
+              "classes": {
+                "explosion": 0,
+                "glass_break": 0,
+                "scream": 0,
+                "alarm": 0,
+                "baby_cry": 1,
+                "siren": 1,
+                "dog_bark": 1,
+                "adult_cry": 2
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2275,
+              "hits_5s": 1142,
+              "hits_10s": 1192,
+              "hits_any": 1192,
+              "latency_5s": {
+                "median": 2.14271879196167,
+                "mean": 2.218210349186498,
+                "min": 0.06493759155273438,
+                "max": 4.92990625
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 130,
+                "hits_10s": 130,
+                "hits_any": 130,
+                "latency_5s": {
+                  "median": 1.221453070640564,
+                  "mean": 1.482673545067127,
+                  "min": 0.06493759155273438,
+                  "max": 4.58384370803833
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 148,
+                "hits_10s": 148,
+                "hits_any": 148,
+                "latency_5s": {
+                  "median": 1.9028749465942383,
+                  "mean": 2.044447008822415,
+                  "min": 1.161656141281128,
+                  "max": 4.185937404632568
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 327,
+                "hits_10s": 331,
+                "hits_any": 331,
+                "latency_5s": {
+                  "median": 2.0011563301086426,
+                  "mean": 2.0930702369147483,
+                  "min": 0.6457188129425049,
+                  "max": 4.900125026702881
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 39,
+                "hits_10s": 43,
+                "hits_any": 43,
+                "latency_5s": {
+                  "median": 3.1224374771118164,
+                  "mean": 3.0997011233598757,
+                  "min": 1.5291874408721924,
+                  "max": 4.752937316894531
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 91,
+                "hits_10s": 101,
+                "hits_any": 101,
+                "latency_5s": {
+                  "median": 2.439906358718872,
+                  "mean": 2.6783004841961704,
+                  "min": 1.352968692779541,
+                  "max": 4.537968635559082
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 153,
+                "hits_10s": 170,
+                "hits_any": 170,
+                "latency_5s": {
+                  "median": 1.7547500133514404,
+                  "mean": 1.9840253396751055,
+                  "min": 0.4985313415527344,
+                  "max": 4.570437431335449
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 227,
+                "hits_10s": 234,
+                "hits_any": 234,
+                "latency_5s": {
+                  "median": 2.618312358856201,
+                  "mean": 2.659414232564918,
+                  "min": 1.247687578201294,
+                  "max": 4.903937339782715
+                }
+              },
+              "adult_cry": {
+                "events": 90,
+                "hits_5s": 27,
+                "hits_10s": 35,
+                "hits_any": 35,
+                "latency_5s": {
+                  "median": 3.026,
+                  "mean": 3.0214791666666665,
+                  "min": 1.33559375,
+                  "max": 4.92990625
+                }
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 372,
+                "hits_5s": 40,
+                "hits_10s": 44,
+                "hits_any": 44,
+                "latency_5s": {
+                  "median": 2.6149845123291016,
+                  "mean": 2.64413046541214,
+                  "min": 0.8533124923706055,
+                  "max": 4.67015625
+                }
+              },
+              "6.0": {
+                "events": 463,
+                "hits_5s": 137,
+                "hits_10s": 152,
+                "hits_any": 152,
+                "latency_5s": {
+                  "median": 2.5269062519073486,
+                  "mean": 2.543447303751089,
+                  "min": 0.737187385559082,
+                  "max": 4.903937339782715
+                }
+              },
+              "10.0": {
+                "events": 463,
+                "hits_5s": 207,
+                "hits_10s": 220,
+                "hits_any": 220,
+                "latency_5s": {
+                  "median": 2.3902812004089355,
+                  "mean": 2.4181920289164007,
+                  "min": 0.33443760871887207,
+                  "max": 4.877906322479248
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 59,
+                "hits_10s": 60,
+                "hits_any": 60,
+                "latency_5s": {
+                  "median": 2.1002187728881836,
+                  "mean": 2.1644454244839944,
+                  "min": 1.1703438758850098,
+                  "max": 4.900125026702881
+                }
+              },
+              "20.0": {
+                "events": 463,
+                "hits_5s": 345,
+                "hits_10s": 353,
+                "hits_any": 353,
+                "latency_5s": {
+                  "median": 2.195125102996826,
+                  "mean": 2.196380442348425,
+                  "min": 0.07265615463256836,
+                  "max": 4.92990625
+                }
+              },
+              "30.0": {
+                "events": 423,
+                "hits_5s": 354,
+                "hits_10s": 363,
+                "hits_any": 363,
+                "latency_5s": {
+                  "median": 1.9254529476165771,
+                  "mean": 1.9575125336162114,
+                  "min": 0.06493759155273438,
+                  "max": 4.570437431335449
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 267,
+              "hits_10s": 283,
+              "hits_any": 289,
+              "latency_5s": {
+                "median": 1.5999999999999943,
+                "mean": 1.740074906367041,
+                "min": 0.09999999999999432,
+                "max": 5.0
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 58,
+                "hits_10s": 60,
+                "hits_any": 62,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 1.2758620689655165,
+                  "min": 0.09999999999999432,
+                  "max": 4.1
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 16,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 2.1500000000000004,
+                  "mean": 2.5562500000000004,
+                  "min": 1.2000000000000002,
+                  "max": 4.699999999999999
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 36,
+                "hits_10s": 39,
+                "hits_any": 39,
+                "latency_5s": {
+                  "median": 2.3000000000000056,
+                  "mean": 2.1777777777777785,
+                  "min": 0.10000000000000142,
+                  "max": 4.099999999999994
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 0.8800000000000001,
+                  "min": 0.29999999999999716,
+                  "max": 1.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 50,
+                "hits_10s": 52,
+                "hits_any": 53,
+                "latency_5s": {
+                  "median": 2.0,
+                  "mean": 1.7740000000000002,
+                  "min": 0.10000000000000009,
+                  "max": 3.8999999999999986
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 15,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 1.4000000000000004,
+                  "mean": 1.999999999999998,
+                  "min": 0.09999999999999432,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 48,
+                "hits_10s": 48,
+                "hits_any": 48,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.310416666666668,
+                  "min": 0.09999999999999432,
+                  "max": 5.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 39,
+                "hits_10s": 47,
+                "hits_any": 49,
+                "latency_5s": {
+                  "median": 2.0999999999999943,
+                  "mean": 2.187179487179485,
+                  "min": 0.5,
+                  "max": 4.700000000000003
+                }
+              }
+            }
+          }
+        },
+        "calibration_matched": {
+          "setting": {
+            "family": "both",
+            "delta": 0.0,
+            "target": 14,
+            "attained": 14
+          },
+          "thresholds": {
+            "explosion": [
+              0.5000000596046448,
+              -4.556605339050293
+            ],
+            "glass_break": [
+              0.9451146721839905,
+              8.009747505187988
+            ],
+            "scream": [
+              0.9684776663780212,
+              8.083725929260254
+            ],
+            "alarm": [
+              0.9941914677619934,
+              17.775917053222656
+            ],
+            "baby_cry": [
+              0.9216652512550354,
+              7.480685710906982
+            ],
+            "siren": [
+              0.9899196624755859,
+              8.929387092590332
+            ],
+            "dog_bark": [
+              0.9748693108558655,
+              13.709672927856445
+            ],
+            "adult_cry": [
+              0.9821240305900574,
+              12.077698707580566
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                -1.9974159957072648
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.969291390313046,
+            "episodes": 14,
+            "episodes_per_hour": 0.5840806794003915,
+            "classes": {
+              "explosion": 1,
+              "glass_break": 2,
+              "scream": 2,
+              "alarm": 1,
+              "baby_cry": 2,
+              "siren": 2,
+              "dog_bark": 2,
+              "adult_cry": 2
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 13.581072822146947,
+              "episodes": 5,
+              "episodes_per_hour": 0.36815942786540345,
+              "classes": {
+                "explosion": 0,
+                "glass_break": 0,
+                "scream": 0,
+                "alarm": 0,
+                "baby_cry": 1,
+                "siren": 1,
+                "dog_bark": 1,
+                "adult_cry": 2
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2275,
+              "hits_5s": 1142,
+              "hits_10s": 1192,
+              "hits_any": 1192,
+              "latency_5s": {
+                "median": 2.14271879196167,
+                "mean": 2.218210349186498,
+                "min": 0.06493759155273438,
+                "max": 4.92990625
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 130,
+                "hits_10s": 130,
+                "hits_any": 130,
+                "latency_5s": {
+                  "median": 1.221453070640564,
+                  "mean": 1.482673545067127,
+                  "min": 0.06493759155273438,
+                  "max": 4.58384370803833
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 148,
+                "hits_10s": 148,
+                "hits_any": 148,
+                "latency_5s": {
+                  "median": 1.9028749465942383,
+                  "mean": 2.044447008822415,
+                  "min": 1.161656141281128,
+                  "max": 4.185937404632568
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 327,
+                "hits_10s": 331,
+                "hits_any": 331,
+                "latency_5s": {
+                  "median": 2.0011563301086426,
+                  "mean": 2.0930702369147483,
+                  "min": 0.6457188129425049,
+                  "max": 4.900125026702881
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 39,
+                "hits_10s": 43,
+                "hits_any": 43,
+                "latency_5s": {
+                  "median": 3.1224374771118164,
+                  "mean": 3.0997011233598757,
+                  "min": 1.5291874408721924,
+                  "max": 4.752937316894531
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 91,
+                "hits_10s": 101,
+                "hits_any": 101,
+                "latency_5s": {
+                  "median": 2.439906358718872,
+                  "mean": 2.6783004841961704,
+                  "min": 1.352968692779541,
+                  "max": 4.537968635559082
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 153,
+                "hits_10s": 170,
+                "hits_any": 170,
+                "latency_5s": {
+                  "median": 1.7547500133514404,
+                  "mean": 1.9840253396751055,
+                  "min": 0.4985313415527344,
+                  "max": 4.570437431335449
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 227,
+                "hits_10s": 234,
+                "hits_any": 234,
+                "latency_5s": {
+                  "median": 2.618312358856201,
+                  "mean": 2.659414232564918,
+                  "min": 1.247687578201294,
+                  "max": 4.903937339782715
+                }
+              },
+              "adult_cry": {
+                "events": 90,
+                "hits_5s": 27,
+                "hits_10s": 35,
+                "hits_any": 35,
+                "latency_5s": {
+                  "median": 3.026,
+                  "mean": 3.0214791666666665,
+                  "min": 1.33559375,
+                  "max": 4.92990625
+                }
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 372,
+                "hits_5s": 40,
+                "hits_10s": 44,
+                "hits_any": 44,
+                "latency_5s": {
+                  "median": 2.6149845123291016,
+                  "mean": 2.64413046541214,
+                  "min": 0.8533124923706055,
+                  "max": 4.67015625
+                }
+              },
+              "6.0": {
+                "events": 463,
+                "hits_5s": 137,
+                "hits_10s": 152,
+                "hits_any": 152,
+                "latency_5s": {
+                  "median": 2.5269062519073486,
+                  "mean": 2.543447303751089,
+                  "min": 0.737187385559082,
+                  "max": 4.903937339782715
+                }
+              },
+              "10.0": {
+                "events": 463,
+                "hits_5s": 207,
+                "hits_10s": 220,
+                "hits_any": 220,
+                "latency_5s": {
+                  "median": 2.3902812004089355,
+                  "mean": 2.4181920289164007,
+                  "min": 0.33443760871887207,
+                  "max": 4.877906322479248
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 59,
+                "hits_10s": 60,
+                "hits_any": 60,
+                "latency_5s": {
+                  "median": 2.1002187728881836,
+                  "mean": 2.1644454244839944,
+                  "min": 1.1703438758850098,
+                  "max": 4.900125026702881
+                }
+              },
+              "20.0": {
+                "events": 463,
+                "hits_5s": 345,
+                "hits_10s": 353,
+                "hits_any": 353,
+                "latency_5s": {
+                  "median": 2.195125102996826,
+                  "mean": 2.196380442348425,
+                  "min": 0.07265615463256836,
+                  "max": 4.92990625
+                }
+              },
+              "30.0": {
+                "events": 423,
+                "hits_5s": 354,
+                "hits_10s": 363,
+                "hits_any": 363,
+                "latency_5s": {
+                  "median": 1.9254529476165771,
+                  "mean": 1.9575125336162114,
+                  "min": 0.06493759155273438,
+                  "max": 4.570437431335449
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 267,
+              "hits_10s": 283,
+              "hits_any": 289,
+              "latency_5s": {
+                "median": 1.5999999999999943,
+                "mean": 1.740074906367041,
+                "min": 0.09999999999999432,
+                "max": 5.0
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 58,
+                "hits_10s": 60,
+                "hits_any": 62,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 1.2758620689655165,
+                  "min": 0.09999999999999432,
+                  "max": 4.1
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 16,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 2.1500000000000004,
+                  "mean": 2.5562500000000004,
+                  "min": 1.2000000000000002,
+                  "max": 4.699999999999999
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 36,
+                "hits_10s": 39,
+                "hits_any": 39,
+                "latency_5s": {
+                  "median": 2.3000000000000056,
+                  "mean": 2.1777777777777785,
+                  "min": 0.10000000000000142,
+                  "max": 4.099999999999994
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 0.8800000000000001,
+                  "min": 0.29999999999999716,
+                  "max": 1.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 50,
+                "hits_10s": 52,
+                "hits_any": 53,
+                "latency_5s": {
+                  "median": 2.0,
+                  "mean": 1.7740000000000002,
+                  "min": 0.10000000000000009,
+                  "max": 3.8999999999999986
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 15,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 1.4000000000000004,
+                  "mean": 1.999999999999998,
+                  "min": 0.09999999999999432,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 48,
+                "hits_10s": 48,
+                "hits_any": 48,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.310416666666668,
+                  "min": 0.09999999999999432,
+                  "max": 5.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 39,
+                "hits_10s": 47,
+                "hits_any": 49,
+                "latency_5s": {
+                  "median": 2.0999999999999943,
+                  "mean": 2.187179487179485,
+                  "min": 0.5,
+                  "max": 4.700000000000003
+                }
+              }
+            }
+          }
+        },
+        "reviewed_matched": {
+          "setting": {
+            "family": "primary",
+            "delta": 0.24,
+            "target": 5,
+            "attained": 5
+          },
+          "thresholds": {
+            "explosion": [
+              0.44028642773628235,
+              -4.556605339050293
+            ],
+            "glass_break": [
+              0.9312505125999451,
+              8.009747505187988
+            ],
+            "scream": [
+              0.9602669477462769,
+              8.083725929260254
+            ],
+            "alarm": [
+              0.9926275610923767,
+              17.775917053222656
+            ],
+            "baby_cry": [
+              0.9024890065193176,
+              7.480685710906982
+            ],
+            "siren": [
+              0.9872204065322876,
+              8.929387092590332
+            ],
+            "dog_bark": [
+              0.9682689905166626,
+              13.709672927856445
+            ],
+            "adult_cry": [
+              0.9773848652839661,
+              12.077698707580566
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                -1.9974159957072648
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.969291390313046,
+            "episodes": 26,
+            "episodes_per_hour": 1.0847212617435844,
+            "classes": {
+              "explosion": 4,
+              "glass_break": 2,
+              "scream": 3,
+              "alarm": 2,
+              "baby_cry": 3,
+              "siren": 3,
+              "dog_bark": 3,
+              "adult_cry": 6
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 13.581072822146947,
+              "episodes": 5,
+              "episodes_per_hour": 0.36815942786540345,
+              "classes": {
+                "explosion": 0,
+                "glass_break": 0,
+                "scream": 0,
+                "alarm": 0,
+                "baby_cry": 2,
+                "siren": 1,
+                "dog_bark": 1,
+                "adult_cry": 2
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2275,
+              "hits_5s": 1172,
+              "hits_10s": 1221,
+              "hits_any": 1221,
+              "latency_5s": {
+                "median": 2.1042968034744263,
+                "mean": 2.1958558826593,
+                "min": 0.06493759155273438,
+                "max": 4.903937339782715
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 132,
+                "hits_10s": 132,
+                "hits_any": 132,
+                "latency_5s": {
+                  "median": 1.0988280773162842,
+                  "mean": 1.4165056681994237,
+                  "min": 0.06493759155273438,
+                  "max": 4.58384370803833
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 157,
+                "hits_10s": 157,
+                "hits_any": 157,
+                "latency_5s": {
+                  "median": 1.881656289100647,
+                  "mean": 1.9852032334941208,
+                  "min": 1.161656141281128,
+                  "max": 4.185937404632568
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 333,
+                "hits_10s": 337,
+                "hits_any": 337,
+                "latency_5s": {
+                  "median": 1.9802498817443848,
+                  "mean": 2.0658384908784977,
+                  "min": 0.6457188129425049,
+                  "max": 4.900125026702881
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 43,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 3.209718704223633,
+                  "mean": 3.2154673032982406,
+                  "min": 1.5291874408721924,
+                  "max": 4.8245625495910645
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 95,
+                "hits_10s": 106,
+                "hits_any": 106,
+                "latency_5s": {
+                  "median": 2.458937644958496,
+                  "mean": 2.6858490128266186,
+                  "min": 1.352968692779541,
+                  "max": 4.537968635559082
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 154,
+                "hits_10s": 171,
+                "hits_any": 171,
+                "latency_5s": {
+                  "median": 1.636468768119812,
+                  "mean": 1.9230217260199707,
+                  "min": 0.4985313415527344,
+                  "max": 4.570437431335449
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 230,
+                "hits_10s": 236,
+                "hits_any": 236,
+                "latency_5s": {
+                  "median": 2.640859365463257,
+                  "mean": 2.6749653536340463,
+                  "min": 1.247687578201294,
+                  "max": 4.903937339782715
+                }
+              },
+              "adult_cry": {
+                "events": 90,
+                "hits_5s": 28,
+                "hits_10s": 36,
+                "hits_any": 36,
+                "latency_5s": {
+                  "median": 2.921109375,
+                  "mean": 2.934110491071429,
+                  "min": 1.33559375,
+                  "max": 4.7449375
+                }
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 372,
+                "hits_5s": 42,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 2.696671962738037,
+                  "mean": 2.6510989524296353,
+                  "min": 0.8533124923706055,
+                  "max": 4.67015625
+                }
+              },
+              "6.0": {
+                "events": 463,
+                "hits_5s": 142,
+                "hits_10s": 159,
+                "hits_any": 159,
+                "latency_5s": {
+                  "median": 2.4219218492507935,
+                  "mean": 2.525693876454528,
+                  "min": 0.07968759536743164,
+                  "max": 4.903937339782715
+                }
+              },
+              "10.0": {
+                "events": 463,
+                "hits_5s": 215,
+                "hits_10s": 227,
+                "hits_any": 227,
+                "latency_5s": {
+                  "median": 2.3810625076293945,
+                  "mean": 2.3980559610632968,
+                  "min": 0.33443760871887207,
+                  "max": 4.795687675476074
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 60,
+                "hits_10s": 61,
+                "hits_any": 61,
+                "latency_5s": {
+                  "median": 2.0855000019073486,
+                  "mean": 2.1330265442530316,
+                  "min": 1.1703438758850098,
+                  "max": 4.900125026702881
+                }
+              },
+              "20.0": {
+                "events": 463,
+                "hits_5s": 351,
+                "hits_10s": 359,
+                "hits_any": 359,
+                "latency_5s": {
+                  "median": 2.158968925476074,
+                  "mean": 2.1663106383272046,
+                  "min": 0.07265615463256836,
+                  "max": 4.787750244140625
+                }
+              },
+              "30.0": {
+                "events": 423,
+                "hits_5s": 362,
+                "hits_10s": 369,
+                "hits_any": 369,
+                "latency_5s": {
+                  "median": 1.9179061651229858,
+                  "mean": 1.9326236179046208,
+                  "min": 0.06493759155273438,
+                  "max": 4.8245625495910645
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 277,
+              "hits_10s": 289,
+              "hits_any": 295,
+              "latency_5s": {
+                "median": 1.6,
+                "mean": 1.7487364620938624,
+                "min": 0.09999999999999432,
+                "max": 5.0
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 59,
+                "hits_10s": 60,
+                "hits_any": 62,
+                "latency_5s": {
+                  "median": 1.0999999999999943,
+                  "mean": 1.3508474576271177,
+                  "min": 0.09999999999999432,
+                  "max": 4.699999999999989
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 19,
+                "hits_10s": 19,
+                "hits_any": 19,
+                "latency_5s": {
+                  "median": 2.2,
+                  "mean": 2.5263157894736845,
+                  "min": 0.3999999999999986,
+                  "max": 4.699999999999999
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 37,
+                "hits_10s": 39,
+                "hits_any": 39,
+                "latency_5s": {
+                  "median": 2.1000000000000014,
+                  "mean": 2.15945945945946,
+                  "min": 0.10000000000000142,
+                  "max": 4.5
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 0.8800000000000001,
+                  "min": 0.29999999999999716,
+                  "max": 1.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 51,
+                "hits_10s": 52,
+                "hits_any": 53,
+                "latency_5s": {
+                  "median": 1.7999999999999972,
+                  "mean": 1.7352941176470589,
+                  "min": 0.10000000000000009,
+                  "max": 3.5
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 15,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 1.4000000000000004,
+                  "mean": 1.999999999999998,
+                  "min": 0.09999999999999432,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 48,
+                "hits_10s": 48,
+                "hits_any": 48,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.310416666666668,
+                  "min": 0.09999999999999432,
+                  "max": 5.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 43,
+                "hits_10s": 50,
+                "hits_any": 52,
+                "latency_5s": {
+                  "median": 2.0999999999999943,
+                  "mean": 2.1162790697674407,
+                  "min": 0.5,
+                  "max": 4.700000000000003
+                }
+              }
+            }
+          }
+        }
+      },
+      "hospital": {
+        "stock_policy": {
+          "setting": {},
+          "thresholds": {
+            "explosion": [
+              0.5000000596046448,
+              -3.120962619781494
+            ],
+            "glass_break": [
+              0.9922911524772644,
+              13.616439819335938
+            ],
+            "scream": [
+              0.9616985321044922,
+              8.255916595458984
+            ],
+            "alarm": [
+              0.9415658712387085,
+              13.585616111755371
+            ],
+            "baby_cry": [
+              0.9780279994010925,
+              9.871136665344238
+            ],
+            "siren": [
+              0.9978996515274048,
+              7.988098621368408
+            ],
+            "dog_bark": [
+              0.9866275191307068,
+              17.311058044433594
+            ],
+            "adult_cry": [
+              0.9947822690010071,
+              15.905136108398438
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                0.7490310606421524
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.849999999999994,
+            "episodes": 15,
+            "episodes_per_hour": 0.6289308176100631,
+            "classes": {
+              "explosion": 1,
+              "glass_break": 2,
+              "scream": 2,
+              "alarm": 2,
+              "baby_cry": 2,
+              "siren": 2,
+              "dog_bark": 2,
+              "adult_cry": 2
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 6.475,
+              "episodes": 8,
+              "episodes_per_hour": 1.2355212355212355,
+              "classes": {
+                "explosion": 2,
+                "glass_break": 2,
+                "scream": 2,
+                "alarm": 0,
+                "baby_cry": 1,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            },
+            "test": {
+              "hours": 6.608333333333334,
+              "episodes": 10,
+              "episodes_per_hour": 1.5132408575031524,
+              "classes": {
+                "explosion": 1,
+                "glass_break": 3,
+                "scream": 2,
+                "alarm": 1,
+                "baby_cry": 2,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2185,
+              "hits_5s": 1330,
+              "hits_10s": 1370,
+              "hits_any": 1370,
+              "latency_5s": {
+                "median": 2.2084063291549683,
+                "mean": 2.3522720850499947,
+                "min": 0.30775022506713867,
+                "max": 4.947875022888184
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 114,
+                "hits_10s": 118,
+                "hits_any": 118,
+                "latency_5s": {
+                  "median": 1.5482656359672546,
+                  "mean": 1.8501414322016532,
+                  "min": 0.30775022506713867,
+                  "max": 4.916062355041504
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 226,
+                "hits_10s": 226,
+                "hits_any": 226,
+                "latency_5s": {
+                  "median": 1.950234293937683,
+                  "mean": 1.9803313117111678,
+                  "min": 0.6539063453674316,
+                  "max": 3.7685937881469727
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 364,
+                "hits_10s": 365,
+                "hits_any": 365,
+                "latency_5s": {
+                  "median": 2.0027655363082886,
+                  "mean": 2.074784156385359,
+                  "min": 1.1063437461853027,
+                  "max": 4.947875022888184
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 62,
+                "hits_10s": 70,
+                "hits_any": 70,
+                "latency_5s": {
+                  "median": 2.9197968244552612,
+                  "mean": 2.9776814541509076,
+                  "min": 1.5048749446868896,
+                  "max": 4.578531265258789
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 126,
+                "hits_10s": 132,
+                "hits_any": 132,
+                "latency_5s": {
+                  "median": 2.758500099182129,
+                  "mean": 2.8567338784535727,
+                  "min": 1.347156286239624,
+                  "max": 4.741125106811523
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 179,
+                "hits_10s": 187,
+                "hits_any": 187,
+                "latency_5s": {
+                  "median": 2.6148438453674316,
+                  "mean": 2.572707584450365,
+                  "min": 0.8036251068115234,
+                  "max": 4.874094009399414
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 259,
+                "hits_10s": 272,
+                "hits_any": 272,
+                "latency_5s": {
+                  "median": 2.6492185592651367,
+                  "mean": 2.7403477375111525,
+                  "min": 1.2176876068115234,
+                  "max": 4.788062572479248
+                }
+              },
+              "adult_cry": {
+                "events": 0,
+                "hits_5s": 0,
+                "hits_10s": 0,
+                "hits_any": 0,
+                "latency_5s": null
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 354,
+                "hits_5s": 81,
+                "hits_10s": 88,
+                "hits_any": 88,
+                "latency_5s": {
+                  "median": 2.973156213760376,
+                  "mean": 3.096412420272827,
+                  "min": 1.1322813034057617,
+                  "max": 4.782468795776367
+                }
+              },
+              "6.0": {
+                "events": 445,
+                "hits_5s": 211,
+                "hits_10s": 222,
+                "hits_any": 222,
+                "latency_5s": {
+                  "median": 2.4408750534057617,
+                  "mean": 2.5945108078102366,
+                  "min": 0.30775022506713867,
+                  "max": 4.947875022888184
+                }
+              },
+              "10.0": {
+                "events": 445,
+                "hits_5s": 269,
+                "hits_10s": 281,
+                "hits_any": 281,
+                "latency_5s": {
+                  "median": 2.321437358856201,
+                  "mean": 2.496942260008319,
+                  "min": 0.48331260681152344,
+                  "max": 4.916062355041504
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 68,
+                "hits_10s": 69,
+                "hits_any": 69,
+                "latency_5s": {
+                  "median": 2.060046911239624,
+                  "mean": 2.120620846748352,
+                  "min": 1.1622810363769531,
+                  "max": 3.7536873817443848
+                }
+              },
+              "20.0": {
+                "events": 445,
+                "hits_5s": 353,
+                "hits_10s": 359,
+                "hits_any": 359,
+                "latency_5s": {
+                  "median": 2.140812397003174,
+                  "mean": 2.2637226443115104,
+                  "min": 0.3959686756134033,
+                  "max": 4.700031280517578
+                }
+              },
+              "30.0": {
+                "events": 405,
+                "hits_5s": 348,
+                "hits_10s": 351,
+                "hits_any": 351,
+                "latency_5s": {
+                  "median": 2.0078593492507935,
+                  "mean": 2.0554508840900727,
+                  "min": 0.3399062156677246,
+                  "max": 4.874094009399414
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 227,
+              "hits_10s": 244,
+              "hits_any": 250,
+              "latency_5s": {
+                "median": 1.7000000000000028,
+                "mean": 1.881938325991189,
+                "min": 0.09999999999999432,
+                "max": 5.0
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 46,
+                "hits_10s": 49,
+                "hits_any": 51,
+                "latency_5s": {
+                  "median": 1.0999999999999972,
+                  "mean": 1.3847826086956514,
+                  "min": 0.09999999999999432,
+                  "max": 4.400000000000006
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 7,
+                "hits_10s": 7,
+                "hits_any": 7,
+                "latency_5s": {
+                  "median": 2.5,
+                  "mean": 2.5142857142857147,
+                  "min": 1.9,
+                  "max": 3.2
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 35,
+                "hits_10s": 37,
+                "hits_any": 37,
+                "latency_5s": {
+                  "median": 2.3000000000000114,
+                  "mean": 2.1800000000000006,
+                  "min": 0.10000000000000142,
+                  "max": 4.099999999999994
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 0.8800000000000001,
+                  "min": 0.20000000000000284,
+                  "max": 1.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 41,
+                "hits_10s": 47,
+                "hits_any": 48,
+                "latency_5s": {
+                  "median": 2.1999999999999993,
+                  "mean": 2.2170731707317075,
+                  "min": 0.10000000000000009,
+                  "max": 5.0
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 15,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 1.4000000000000004,
+                  "mean": 1.8666666666666647,
+                  "min": 0.09999999999999432,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 45,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.3133333333333348,
+                  "min": 0.09999999999999432,
+                  "max": 4.7000000000000455
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 33,
+                "hits_10s": 37,
+                "hits_any": 39,
+                "latency_5s": {
+                  "median": 2.8,
+                  "mean": 2.6424242424242403,
+                  "min": 0.5,
+                  "max": 4.700000000000003
+                }
+              }
+            }
+          }
+        },
+        "calibration_matched": {
+          "setting": {
+            "family": "both",
+            "delta": 0.0,
+            "target": 15,
+            "attained": 15
+          },
+          "thresholds": {
+            "explosion": [
+              0.5000000596046448,
+              -3.120962619781494
+            ],
+            "glass_break": [
+              0.9922911524772644,
+              13.616439819335938
+            ],
+            "scream": [
+              0.9616985321044922,
+              8.255916595458984
+            ],
+            "alarm": [
+              0.9415658712387085,
+              13.585616111755371
+            ],
+            "baby_cry": [
+              0.9780279994010925,
+              9.871136665344238
+            ],
+            "siren": [
+              0.9978996515274048,
+              7.988098621368408
+            ],
+            "dog_bark": [
+              0.9866275191307068,
+              17.311058044433594
+            ],
+            "adult_cry": [
+              0.9947822690010071,
+              15.905136108398438
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                0.7490310606421524
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.849999999999994,
+            "episodes": 15,
+            "episodes_per_hour": 0.6289308176100631,
+            "classes": {
+              "explosion": 1,
+              "glass_break": 2,
+              "scream": 2,
+              "alarm": 2,
+              "baby_cry": 2,
+              "siren": 2,
+              "dog_bark": 2,
+              "adult_cry": 2
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 6.475,
+              "episodes": 8,
+              "episodes_per_hour": 1.2355212355212355,
+              "classes": {
+                "explosion": 2,
+                "glass_break": 2,
+                "scream": 2,
+                "alarm": 0,
+                "baby_cry": 1,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            },
+            "test": {
+              "hours": 6.608333333333334,
+              "episodes": 10,
+              "episodes_per_hour": 1.5132408575031524,
+              "classes": {
+                "explosion": 1,
+                "glass_break": 3,
+                "scream": 2,
+                "alarm": 1,
+                "baby_cry": 2,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2185,
+              "hits_5s": 1330,
+              "hits_10s": 1370,
+              "hits_any": 1370,
+              "latency_5s": {
+                "median": 2.2084063291549683,
+                "mean": 2.3522720850499947,
+                "min": 0.30775022506713867,
+                "max": 4.947875022888184
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 114,
+                "hits_10s": 118,
+                "hits_any": 118,
+                "latency_5s": {
+                  "median": 1.5482656359672546,
+                  "mean": 1.8501414322016532,
+                  "min": 0.30775022506713867,
+                  "max": 4.916062355041504
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 226,
+                "hits_10s": 226,
+                "hits_any": 226,
+                "latency_5s": {
+                  "median": 1.950234293937683,
+                  "mean": 1.9803313117111678,
+                  "min": 0.6539063453674316,
+                  "max": 3.7685937881469727
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 364,
+                "hits_10s": 365,
+                "hits_any": 365,
+                "latency_5s": {
+                  "median": 2.0027655363082886,
+                  "mean": 2.074784156385359,
+                  "min": 1.1063437461853027,
+                  "max": 4.947875022888184
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 62,
+                "hits_10s": 70,
+                "hits_any": 70,
+                "latency_5s": {
+                  "median": 2.9197968244552612,
+                  "mean": 2.9776814541509076,
+                  "min": 1.5048749446868896,
+                  "max": 4.578531265258789
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 126,
+                "hits_10s": 132,
+                "hits_any": 132,
+                "latency_5s": {
+                  "median": 2.758500099182129,
+                  "mean": 2.8567338784535727,
+                  "min": 1.347156286239624,
+                  "max": 4.741125106811523
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 179,
+                "hits_10s": 187,
+                "hits_any": 187,
+                "latency_5s": {
+                  "median": 2.6148438453674316,
+                  "mean": 2.572707584450365,
+                  "min": 0.8036251068115234,
+                  "max": 4.874094009399414
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 259,
+                "hits_10s": 272,
+                "hits_any": 272,
+                "latency_5s": {
+                  "median": 2.6492185592651367,
+                  "mean": 2.7403477375111525,
+                  "min": 1.2176876068115234,
+                  "max": 4.788062572479248
+                }
+              },
+              "adult_cry": {
+                "events": 0,
+                "hits_5s": 0,
+                "hits_10s": 0,
+                "hits_any": 0,
+                "latency_5s": null
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 354,
+                "hits_5s": 81,
+                "hits_10s": 88,
+                "hits_any": 88,
+                "latency_5s": {
+                  "median": 2.973156213760376,
+                  "mean": 3.096412420272827,
+                  "min": 1.1322813034057617,
+                  "max": 4.782468795776367
+                }
+              },
+              "6.0": {
+                "events": 445,
+                "hits_5s": 211,
+                "hits_10s": 222,
+                "hits_any": 222,
+                "latency_5s": {
+                  "median": 2.4408750534057617,
+                  "mean": 2.5945108078102366,
+                  "min": 0.30775022506713867,
+                  "max": 4.947875022888184
+                }
+              },
+              "10.0": {
+                "events": 445,
+                "hits_5s": 269,
+                "hits_10s": 281,
+                "hits_any": 281,
+                "latency_5s": {
+                  "median": 2.321437358856201,
+                  "mean": 2.496942260008319,
+                  "min": 0.48331260681152344,
+                  "max": 4.916062355041504
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 68,
+                "hits_10s": 69,
+                "hits_any": 69,
+                "latency_5s": {
+                  "median": 2.060046911239624,
+                  "mean": 2.120620846748352,
+                  "min": 1.1622810363769531,
+                  "max": 3.7536873817443848
+                }
+              },
+              "20.0": {
+                "events": 445,
+                "hits_5s": 353,
+                "hits_10s": 359,
+                "hits_any": 359,
+                "latency_5s": {
+                  "median": 2.140812397003174,
+                  "mean": 2.2637226443115104,
+                  "min": 0.3959686756134033,
+                  "max": 4.700031280517578
+                }
+              },
+              "30.0": {
+                "events": 405,
+                "hits_5s": 348,
+                "hits_10s": 351,
+                "hits_any": 351,
+                "latency_5s": {
+                  "median": 2.0078593492507935,
+                  "mean": 2.0554508840900727,
+                  "min": 0.3399062156677246,
+                  "max": 4.874094009399414
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 227,
+              "hits_10s": 244,
+              "hits_any": 250,
+              "latency_5s": {
+                "median": 1.7000000000000028,
+                "mean": 1.881938325991189,
+                "min": 0.09999999999999432,
+                "max": 5.0
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 46,
+                "hits_10s": 49,
+                "hits_any": 51,
+                "latency_5s": {
+                  "median": 1.0999999999999972,
+                  "mean": 1.3847826086956514,
+                  "min": 0.09999999999999432,
+                  "max": 4.400000000000006
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 7,
+                "hits_10s": 7,
+                "hits_any": 7,
+                "latency_5s": {
+                  "median": 2.5,
+                  "mean": 2.5142857142857147,
+                  "min": 1.9,
+                  "max": 3.2
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 35,
+                "hits_10s": 37,
+                "hits_any": 37,
+                "latency_5s": {
+                  "median": 2.3000000000000114,
+                  "mean": 2.1800000000000006,
+                  "min": 0.10000000000000142,
+                  "max": 4.099999999999994
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 0.8800000000000001,
+                  "min": 0.20000000000000284,
+                  "max": 1.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 41,
+                "hits_10s": 47,
+                "hits_any": 48,
+                "latency_5s": {
+                  "median": 2.1999999999999993,
+                  "mean": 2.2170731707317075,
+                  "min": 0.10000000000000009,
+                  "max": 5.0
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 15,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 1.4000000000000004,
+                  "mean": 1.8666666666666647,
+                  "min": 0.09999999999999432,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 45,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.3133333333333348,
+                  "min": 0.09999999999999432,
+                  "max": 4.7000000000000455
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 33,
+                "hits_10s": 37,
+                "hits_any": 39,
+                "latency_5s": {
+                  "median": 2.8,
+                  "mean": 2.6424242424242403,
+                  "min": 0.5,
+                  "max": 4.700000000000003
+                }
+              }
+            }
+          }
+        },
+        "reviewed_matched": {
+          "setting": {
+            "family": "fallback",
+            "delta": 0.1200000000000001,
+            "target": 8,
+            "attained": 8
+          },
+          "thresholds": {
+            "explosion": [
+              0.5000000596046448,
+              -3.4809626197814945
+            ],
+            "glass_break": [
+              0.9922911524772644,
+              13.256439819335938
+            ],
+            "scream": [
+              0.9616985321044922,
+              7.895916595458984
+            ],
+            "alarm": [
+              0.9415658712387085,
+              13.225616111755372
+            ],
+            "baby_cry": [
+              0.9780279994010925,
+              9.511136665344239
+            ],
+            "siren": [
+              0.9978996515274048,
+              7.628098621368408
+            ],
+            "dog_bark": [
+              0.9866275191307068,
+              16.951058044433594
+            ],
+            "adult_cry": [
+              0.9947822690010071,
+              15.545136108398438
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                0.7490310606421524
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.849999999999994,
+            "episodes": 20,
+            "episodes_per_hour": 0.838574423480084,
+            "classes": {
+              "explosion": 1,
+              "glass_break": 2,
+              "scream": 4,
+              "alarm": 3,
+              "baby_cry": 3,
+              "siren": 3,
+              "dog_bark": 2,
+              "adult_cry": 2
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 6.475,
+              "episodes": 8,
+              "episodes_per_hour": 1.2355212355212355,
+              "classes": {
+                "explosion": 2,
+                "glass_break": 2,
+                "scream": 2,
+                "alarm": 0,
+                "baby_cry": 1,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            },
+            "test": {
+              "hours": 6.608333333333334,
+              "episodes": 11,
+              "episodes_per_hour": 1.6645649432534677,
+              "classes": {
+                "explosion": 1,
+                "glass_break": 3,
+                "scream": 3,
+                "alarm": 1,
+                "baby_cry": 2,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2185,
+              "hits_5s": 1348,
+              "hits_10s": 1392,
+              "hits_any": 1392,
+              "latency_5s": {
+                "median": 2.197328209877014,
+                "mean": 2.3384490662229522,
+                "min": 0.30775022506713867,
+                "max": 4.916062355041504
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 119,
+                "hits_10s": 124,
+                "hits_any": 124,
+                "latency_5s": {
+                  "median": 1.5709688663482666,
+                  "mean": 1.885903872361704,
+                  "min": 0.30775022506713867,
+                  "max": 4.916062355041504
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 229,
+                "hits_10s": 229,
+                "hits_any": 229,
+                "latency_5s": {
+                  "median": 1.9376249313354492,
+                  "mean": 1.975684230504598,
+                  "min": 0.6539063453674316,
+                  "max": 3.7685937881469727
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 370,
+                "hits_10s": 371,
+                "hits_any": 371,
+                "latency_5s": {
+                  "median": 1.9957187175750732,
+                  "mean": 2.063310038721239,
+                  "min": 1.0234689712524414,
+                  "max": 4.619375228881836
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 62,
+                "hits_10s": 71,
+                "hits_any": 71,
+                "latency_5s": {
+                  "median": 2.9049999713897705,
+                  "mean": 2.961552421892843,
+                  "min": 1.5048749446868896,
+                  "max": 4.578531265258789
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 129,
+                "hits_10s": 136,
+                "hits_any": 136,
+                "latency_5s": {
+                  "median": 2.758718967437744,
+                  "mean": 2.8449110920115035,
+                  "min": 1.347156286239624,
+                  "max": 4.864874839782715
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 180,
+                "hits_10s": 189,
+                "hits_any": 189,
+                "latency_5s": {
+                  "median": 2.5913751125335693,
+                  "mean": 2.553280735015869,
+                  "min": 0.8036251068115234,
+                  "max": 4.874094009399414
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 259,
+                "hits_10s": 272,
+                "hits_any": 272,
+                "latency_5s": {
+                  "median": 2.630906105041504,
+                  "mean": 2.7094597066231216,
+                  "min": 1.2176876068115234,
+                  "max": 4.788062572479248
+                }
+              },
+              "adult_cry": {
+                "events": 0,
+                "hits_5s": 0,
+                "hits_10s": 0,
+                "hits_any": 0,
+                "latency_5s": null
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 354,
+                "hits_5s": 84,
+                "hits_10s": 92,
+                "hits_any": 92,
+                "latency_5s": {
+                  "median": 3.001281261444092,
+                  "mean": 3.089031614008404,
+                  "min": 1.1322813034057617,
+                  "max": 4.695468902587891
+                }
+              },
+              "6.0": {
+                "events": 445,
+                "hits_5s": 214,
+                "hits_10s": 226,
+                "hits_any": 226,
+                "latency_5s": {
+                  "median": 2.4189062118530273,
+                  "mean": 2.5509598383279606,
+                  "min": 0.30775022506713867,
+                  "max": 4.788062572479248
+                }
+              },
+              "10.0": {
+                "events": 445,
+                "hits_5s": 274,
+                "hits_10s": 286,
+                "hits_any": 286,
+                "latency_5s": {
+                  "median": 2.3341718912124634,
+                  "mean": 2.5090734449616314,
+                  "min": 0.48331260681152344,
+                  "max": 4.916062355041504
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 71,
+                "hits_10s": 72,
+                "hits_any": 72,
+                "latency_5s": {
+                  "median": 2.057374954223633,
+                  "mean": 2.107241623838183,
+                  "min": 1.1622810363769531,
+                  "max": 3.7536873817443848
+                }
+              },
+              "20.0": {
+                "events": 445,
+                "hits_5s": 354,
+                "hits_10s": 362,
+                "hits_any": 362,
+                "latency_5s": {
+                  "median": 2.131093740463257,
+                  "mean": 2.2448650238204135,
+                  "min": 0.3959686756134033,
+                  "max": 4.700031280517578
+                }
+              },
+              "30.0": {
+                "events": 405,
+                "hits_5s": 351,
+                "hits_10s": 354,
+                "hits_any": 354,
+                "latency_5s": {
+                  "median": 1.9901562929153442,
+                  "mean": 2.0372159049721525,
+                  "min": 0.3399062156677246,
+                  "max": 4.874094009399414
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 230,
+              "hits_10s": 249,
+              "hits_any": 255,
+              "latency_5s": {
+                "median": 1.75,
+                "mean": 1.8817391304347824,
+                "min": 0.09999999999999432,
+                "max": 5.0
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 46,
+                "hits_10s": 50,
+                "hits_any": 52,
+                "latency_5s": {
+                  "median": 1.0999999999999972,
+                  "mean": 1.3847826086956514,
+                  "min": 0.09999999999999432,
+                  "max": 4.400000000000006
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 7,
+                "hits_10s": 7,
+                "hits_any": 7,
+                "latency_5s": {
+                  "median": 2.5,
+                  "mean": 2.5142857142857147,
+                  "min": 1.9,
+                  "max": 3.2
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 36,
+                "hits_10s": 39,
+                "hits_any": 39,
+                "latency_5s": {
+                  "median": 2.350000000000005,
+                  "mean": 2.230555555555556,
+                  "min": 0.10000000000000142,
+                  "max": 4.099999999999994
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 0.8800000000000001,
+                  "min": 0.20000000000000284,
+                  "max": 1.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 42,
+                "hits_10s": 47,
+                "hits_any": 48,
+                "latency_5s": {
+                  "median": 2.3499999999999996,
+                  "mean": 2.2452380952380957,
+                  "min": 0.10000000000000009,
+                  "max": 5.0
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 15,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 1.4000000000000004,
+                  "mean": 1.799999999999998,
+                  "min": 0.09999999999999432,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 45,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.2911111111111127,
+                  "min": 0.09999999999999432,
+                  "max": 4.7000000000000455
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 34,
+                "hits_10s": 39,
+                "hits_any": 41,
+                "latency_5s": {
+                  "median": 2.5999999999999943,
+                  "mean": 2.570588235294115,
+                  "min": 0.5,
+                  "max": 4.700000000000003
+                }
+              }
+            }
+          }
+        },
+        "test_matched": {
+          "setting": {
+            "family": "primary",
+            "delta": 0.26,
+            "target": 10,
+            "attained": 10
+          },
+          "thresholds": {
+            "explosion": [
+              0.43536376953125,
+              -3.120962619781494
+            ],
+            "glass_break": [
+              0.9900249242782593,
+              13.616439819335938
+            ],
+            "scream": [
+              0.9508842825889587,
+              8.255916595458984
+            ],
+            "alarm": [
+              0.9255075454711914,
+              13.585616111755371
+            ],
+            "baby_cry": [
+              0.9716885685920715,
+              9.871136665344238
+            ],
+            "siren": [
+              0.9972776770591736,
+              7.988098621368408
+            ],
+            "dog_bark": [
+              0.9827254414558411,
+              17.311058044433594
+            ],
+            "adult_cry": [
+              0.993243396282196,
+              15.905136108398438
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                0.7490310606421524
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.849999999999994,
+            "episodes": 30,
+            "episodes_per_hour": 1.2578616352201262,
+            "classes": {
+              "explosion": 5,
+              "glass_break": 2,
+              "scream": 5,
+              "alarm": 8,
+              "baby_cry": 3,
+              "siren": 2,
+              "dog_bark": 3,
+              "adult_cry": 2
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 6.475,
+              "episodes": 12,
+              "episodes_per_hour": 1.8532818532818534,
+              "classes": {
+                "explosion": 3,
+                "glass_break": 4,
+                "scream": 2,
+                "alarm": 0,
+                "baby_cry": 1,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 1
+              }
+            },
+            "test": {
+              "hours": 6.608333333333334,
+              "episodes": 10,
+              "episodes_per_hour": 1.5132408575031524,
+              "classes": {
+                "explosion": 1,
+                "glass_break": 3,
+                "scream": 2,
+                "alarm": 1,
+                "baby_cry": 2,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2185,
+              "hits_5s": 1363,
+              "hits_10s": 1405,
+              "hits_any": 1405,
+              "latency_5s": {
+                "median": 2.1603124141693115,
+                "mean": 2.300454190086986,
+                "min": 0.06399989128112793,
+                "max": 4.947875022888184
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 126,
+                "hits_10s": 130,
+                "hits_any": 130,
+                "latency_5s": {
+                  "median": 1.2540156245231628,
+                  "mean": 1.60546204400441,
+                  "min": 0.06399989128112793,
+                  "max": 4.700031280517578
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 237,
+                "hits_10s": 237,
+                "hits_any": 237,
+                "latency_5s": {
+                  "median": 1.9346561431884766,
+                  "mean": 1.9628846313379988,
+                  "min": 0.6539063453674316,
+                  "max": 3.7685937881469727
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 370,
+                "hits_10s": 371,
+                "hits_any": 371,
+                "latency_5s": {
+                  "median": 1.975874900817871,
+                  "mean": 2.0490568286663775,
+                  "min": 1.1063437461853027,
+                  "max": 4.947875022888184
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 63,
+                "hits_10s": 70,
+                "hits_any": 70,
+                "latency_5s": {
+                  "median": 2.90806245803833,
+                  "mean": 2.9846195436659313,
+                  "min": 1.5048749446868896,
+                  "max": 4.578531265258789
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 128,
+                "hits_10s": 134,
+                "hits_any": 134,
+                "latency_5s": {
+                  "median": 2.6825625896453857,
+                  "mean": 2.8161811539903283,
+                  "min": 1.347156286239624,
+                  "max": 4.864874839782715
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 179,
+                "hits_10s": 187,
+                "hits_any": 187,
+                "latency_5s": {
+                  "median": 2.5274062156677246,
+                  "mean": 2.511255071149858,
+                  "min": 0.8036251068115234,
+                  "max": 4.874094009399414
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 260,
+                "hits_10s": 276,
+                "hits_any": 276,
+                "latency_5s": {
+                  "median": 2.6522186994552612,
+                  "mean": 2.7379203177415405,
+                  "min": 1.2176876068115234,
+                  "max": 4.788062572479248
+                }
+              },
+              "adult_cry": {
+                "events": 0,
+                "hits_5s": 0,
+                "hits_10s": 0,
+                "hits_any": 0,
+                "latency_5s": null
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 354,
+                "hits_5s": 83,
+                "hits_10s": 91,
+                "hits_any": 91,
+                "latency_5s": {
+                  "median": 2.8866562843322754,
+                  "mean": 3.0486204825251937,
+                  "min": 1.1322813034057617,
+                  "max": 4.782468795776367
+                }
+              },
+              "6.0": {
+                "events": 445,
+                "hits_5s": 218,
+                "hits_10s": 229,
+                "hits_any": 229,
+                "latency_5s": {
+                  "median": 2.3683905601501465,
+                  "mean": 2.5392603168793775,
+                  "min": 0.30775022506713867,
+                  "max": 4.947875022888184
+                }
+              },
+              "10.0": {
+                "events": 445,
+                "hits_5s": 281,
+                "hits_10s": 292,
+                "hits_any": 292,
+                "latency_5s": {
+                  "median": 2.242374897003174,
+                  "mean": 2.438186052430991,
+                  "min": 0.48331260681152344,
+                  "max": 4.864874839782715
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 69,
+                "hits_10s": 70,
+                "hits_any": 70,
+                "latency_5s": {
+                  "median": 1.9819687604904175,
+                  "mean": 2.0800479909648066,
+                  "min": 1.1622810363769531,
+                  "max": 3.7536873817443848
+                }
+              },
+              "20.0": {
+                "events": 445,
+                "hits_5s": 360,
+                "hits_10s": 368,
+                "hits_any": 368,
+                "latency_5s": {
+                  "median": 2.111859440803528,
+                  "mean": 2.205865537457996,
+                  "min": 0.06399989128112793,
+                  "max": 4.700031280517578
+                }
+              },
+              "30.0": {
+                "events": 405,
+                "hits_5s": 352,
+                "hits_10s": 355,
+                "hits_any": 355,
+                "latency_5s": {
+                  "median": 1.9868438839912415,
+                  "mean": 2.0061353021724657,
+                  "min": 0.26609373092651367,
+                  "max": 4.874094009399414
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 239,
+              "hits_10s": 255,
+              "hits_any": 260,
+              "latency_5s": {
+                "median": 1.7000000000000028,
+                "mean": 1.853974895397489,
+                "min": 0.09999999999999432,
+                "max": 5.0
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 52,
+                "hits_10s": 55,
+                "hits_any": 57,
+                "latency_5s": {
+                  "median": 1.0499999999999972,
+                  "mean": 1.3615384615384607,
+                  "min": 0.09999999999999432,
+                  "max": 4.699999999999989
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 7,
+                "hits_10s": 7,
+                "hits_any": 7,
+                "latency_5s": {
+                  "median": 2.2,
+                  "mean": 2.3714285714285714,
+                  "min": 1.9,
+                  "max": 3.2
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 37,
+                "hits_10s": 39,
+                "hits_any": 39,
+                "latency_5s": {
+                  "median": 2.3000000000000114,
+                  "mean": 2.2081081081081084,
+                  "min": 0.10000000000000142,
+                  "max": 4.5
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 0.8800000000000001,
+                  "min": 0.20000000000000284,
+                  "max": 1.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 42,
+                "hits_10s": 47,
+                "hits_any": 48,
+                "latency_5s": {
+                  "median": 2.0,
+                  "mean": 2.1261904761904766,
+                  "min": 0.10000000000000009,
+                  "max": 5.0
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 15,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 1.4000000000000004,
+                  "mean": 1.799999999999998,
+                  "min": 0.09999999999999432,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 45,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.3133333333333348,
+                  "min": 0.09999999999999432,
+                  "max": 4.7000000000000455
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 36,
+                "hits_10s": 40,
+                "hits_any": 41,
+                "latency_5s": {
+                  "median": 2.7499999999999942,
+                  "mean": 2.616666666666665,
+                  "min": 0.5,
+                  "max": 4.700000000000003
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "527": {
+      "home": {
+        "stock_policy": {
+          "setting": {},
+          "thresholds": {
+            "explosion": [
+              0.5000000596046448,
+              -4.556605339050293
+            ],
+            "glass_break": [
+              0.9515987038612366,
+              8.052632331848145
+            ],
+            "scream": [
+              0.997102677822113,
+              14.16859245300293
+            ],
+            "alarm": [
+              0.9965510368347168,
+              20.627511978149414
+            ],
+            "baby_cry": [
+              0.9755394458770752,
+              10.182083129882812
+            ],
+            "siren": [
+              0.9902966618537903,
+              8.761701583862305
+            ],
+            "dog_bark": [
+              0.9920215010643005,
+              21.075069427490234
+            ],
+            "adult_cry": [
+              0.987330436706543,
+              12.373705863952637
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                -1.9974159957072648
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.969291390313046,
+            "episodes": 15,
+            "episodes_per_hour": 0.625800727928991,
+            "classes": {
+              "explosion": 1,
+              "glass_break": 2,
+              "scream": 2,
+              "alarm": 2,
+              "baby_cry": 2,
+              "siren": 2,
+              "dog_bark": 2,
+              "adult_cry": 2
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 13.581072822146947,
+              "episodes": 5,
+              "episodes_per_hour": 0.36815942786540345,
+              "classes": {
+                "explosion": 0,
+                "glass_break": 3,
+                "scream": 0,
+                "alarm": 0,
+                "baby_cry": 0,
+                "siren": 1,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2275,
+              "hits_5s": 1143,
+              "hits_10s": 1184,
+              "hits_any": 1184,
+              "latency_5s": {
+                "median": 2.1468749046325684,
+                "mean": 2.225670248487177,
+                "min": 0.06493759155273438,
+                "max": 4.997750282287598
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 130,
+                "hits_10s": 130,
+                "hits_any": 130,
+                "latency_5s": {
+                  "median": 1.221453070640564,
+                  "mean": 1.482673545067127,
+                  "min": 0.06493759155273438,
+                  "max": 4.58384370803833
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 189,
+                "hits_10s": 190,
+                "hits_any": 190,
+                "latency_5s": {
+                  "median": 1.881656289100647,
+                  "mean": 1.9654465951616802,
+                  "min": 1.120593547821045,
+                  "max": 4.924124717712402
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 303,
+                "hits_10s": 307,
+                "hits_any": 307,
+                "latency_5s": {
+                  "median": 1.9802498817443848,
+                  "mean": 2.0813209554149767,
+                  "min": 1.0926249027252197,
+                  "max": 4.900125026702881
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 35,
+                "hits_10s": 37,
+                "hits_any": 37,
+                "latency_5s": {
+                  "median": 3.209718704223633,
+                  "mean": 3.1535607099533083,
+                  "min": 1.702875018119812,
+                  "max": 4.8245625495910645
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 79,
+                "hits_10s": 89,
+                "hits_any": 89,
+                "latency_5s": {
+                  "median": 2.6807188987731934,
+                  "mean": 2.8270917738540264,
+                  "min": 1.439906358718872,
+                  "max": 4.629031181335449
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 163,
+                "hits_10s": 173,
+                "hits_any": 173,
+                "latency_5s": {
+                  "median": 1.7070937156677246,
+                  "mean": 1.9983847814103577,
+                  "min": 0.4985313415527344,
+                  "max": 4.987906455993652
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 216,
+                "hits_10s": 222,
+                "hits_any": 222,
+                "latency_5s": {
+                  "median": 2.7503437995910645,
+                  "mean": 2.830747981866201,
+                  "min": 1.5548124313354492,
+                  "max": 4.997750282287598
+                }
+              },
+              "adult_cry": {
+                "events": 90,
+                "hits_5s": 28,
+                "hits_10s": 36,
+                "hits_any": 36,
+                "latency_5s": {
+                  "median": 2.7936562499999997,
+                  "mean": 2.792525669642857,
+                  "min": 1.33559375,
+                  "max": 4.67015625
+                }
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 372,
+                "hits_5s": 31,
+                "hits_10s": 38,
+                "hits_any": 38,
+                "latency_5s": {
+                  "median": 2.2030625343322754,
+                  "mean": 2.506871957963513,
+                  "min": 0.8533124923706055,
+                  "max": 4.67015625
+                }
+              },
+              "6.0": {
+                "events": 463,
+                "hits_5s": 143,
+                "hits_10s": 151,
+                "hits_any": 151,
+                "latency_5s": {
+                  "median": 2.3665313720703125,
+                  "mean": 2.5707392850222286,
+                  "min": 0.737187385559082,
+                  "max": 4.997750282287598
+                }
+              },
+              "10.0": {
+                "events": 463,
+                "hits_5s": 216,
+                "hits_10s": 226,
+                "hits_any": 226,
+                "latency_5s": {
+                  "median": 2.4423125982284546,
+                  "mean": 2.483777065678879,
+                  "min": 0.33443760871887207,
+                  "max": 4.795687675476074
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 53,
+                "hits_10s": 54,
+                "hits_any": 54,
+                "latency_5s": {
+                  "median": 2.0184688568115234,
+                  "mean": 2.132451633237443,
+                  "min": 1.1703438758850098,
+                  "max": 4.900125026702881
+                }
+              },
+              "20.0": {
+                "events": 463,
+                "hits_5s": 344,
+                "hits_10s": 354,
+                "hits_any": 354,
+                "latency_5s": {
+                  "median": 2.2252968549728394,
+                  "mean": 2.1927787112801576,
+                  "min": 0.07265615463256836,
+                  "max": 4.539750099182129
+                }
+              },
+              "30.0": {
+                "events": 423,
+                "hits_5s": 356,
+                "hits_10s": 361,
+                "hits_any": 361,
+                "latency_5s": {
+                  "median": 1.9037968516349792,
+                  "mean": 1.9516311408348297,
+                  "min": 0.06493759155273438,
+                  "max": 4.8245625495910645
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 242,
+              "hits_10s": 258,
+              "hits_any": 266,
+              "latency_5s": {
+                "median": 1.600000000000012,
+                "mean": 1.767768595041322,
+                "min": 0.09999999999999432,
+                "max": 4.900000000000006
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 58,
+                "hits_10s": 60,
+                "hits_any": 62,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 1.2758620689655165,
+                  "min": 0.09999999999999432,
+                  "max": 4.1
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 22,
+                "hits_10s": 22,
+                "hits_any": 22,
+                "latency_5s": {
+                  "median": 2.0,
+                  "mean": 2.004545454545455,
+                  "min": 0.10000000000000009,
+                  "max": 4.699999999999999
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 23,
+                "hits_10s": 27,
+                "hits_any": 27,
+                "latency_5s": {
+                  "median": 2.4,
+                  "mean": 2.4173913043478263,
+                  "min": 0.09999999999999964,
+                  "max": 4.399999999999999
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 0.5,
+                  "mean": 0.8800000000000001,
+                  "min": 0.20000000000000284,
+                  "max": 2.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 47,
+                "hits_10s": 50,
+                "hits_any": 51,
+                "latency_5s": {
+                  "median": 1.8000000000000007,
+                  "mean": 1.934042553191489,
+                  "min": 0.10000000000000009,
+                  "max": 4.9
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 14,
+                "hits_10s": 15,
+                "hits_any": 15,
+                "latency_5s": {
+                  "median": 2.049999999999997,
+                  "mean": 2.3142857142857123,
+                  "min": 0.3000000000000007,
+                  "max": 4.900000000000006
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 44,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.395454545454546,
+                  "min": 0.09999999999999432,
+                  "max": 4.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 29,
+                "hits_10s": 33,
+                "hits_any": 37,
+                "latency_5s": {
+                  "median": 2.299999999999997,
+                  "mean": 2.2413793103448256,
+                  "min": 0.09999999999999964,
+                  "max": 4.699999999999989
+                }
+              }
+            }
+          }
+        },
+        "calibration_matched": {
+          "setting": {
+            "family": "primary",
+            "delta": -0.020000000000000018,
+            "target": 14,
+            "attained": 13
+          },
+          "thresholds": {
+            "explosion": [
+              0.5049999356269836,
+              -4.556605339050293
+            ],
+            "glass_break": [
+              0.9525116086006165,
+              8.052632331848145
+            ],
+            "scream": [
+              0.9971599578857422,
+              14.16859245300293
+            ],
+            "alarm": [
+              0.9966191053390503,
+              20.627511978149414
+            ],
+            "baby_cry": [
+              0.9760121703147888,
+              10.182083129882812
+            ],
+            "siren": [
+              0.9904869198799133,
+              8.761701583862305
+            ],
+            "dog_bark": [
+              0.9921782612800598,
+              21.075069427490234
+            ],
+            "adult_cry": [
+              0.9875782132148743,
+              12.373705863952637
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                -1.9974159957072648
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.969291390313046,
+            "episodes": 13,
+            "episodes_per_hour": 0.5423606308717922,
+            "classes": {
+              "explosion": 1,
+              "glass_break": 2,
+              "scream": 2,
+              "alarm": 2,
+              "baby_cry": 2,
+              "siren": 1,
+              "dog_bark": 2,
+              "adult_cry": 1
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 13.581072822146947,
+              "episodes": 5,
+              "episodes_per_hour": 0.36815942786540345,
+              "classes": {
+                "explosion": 0,
+                "glass_break": 3,
+                "scream": 0,
+                "alarm": 0,
+                "baby_cry": 0,
+                "siren": 1,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2275,
+              "hits_5s": 1141,
+              "hits_10s": 1182,
+              "hits_any": 1182,
+              "latency_5s": {
+                "median": 2.1468749046325684,
+                "mean": 2.2259345422597647,
+                "min": 0.06493759155273438,
+                "max": 4.997750282287598
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 130,
+                "hits_10s": 130,
+                "hits_any": 130,
+                "latency_5s": {
+                  "median": 1.221453070640564,
+                  "mean": 1.482673545067127,
+                  "min": 0.06493759155273438,
+                  "max": 4.58384370803833
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 188,
+                "hits_10s": 189,
+                "hits_any": 189,
+                "latency_5s": {
+                  "median": 1.87967187166214,
+                  "mean": 1.962168550871788,
+                  "min": 1.120593547821045,
+                  "max": 4.924124717712402
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 303,
+                "hits_10s": 307,
+                "hits_any": 307,
+                "latency_5s": {
+                  "median": 1.9802498817443848,
+                  "mean": 2.0813209554149767,
+                  "min": 1.0926249027252197,
+                  "max": 4.900125026702881
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 35,
+                "hits_10s": 37,
+                "hits_any": 37,
+                "latency_5s": {
+                  "median": 3.209718704223633,
+                  "mean": 3.1535607099533083,
+                  "min": 1.702875018119812,
+                  "max": 4.8245625495910645
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 79,
+                "hits_10s": 89,
+                "hits_any": 89,
+                "latency_5s": {
+                  "median": 2.73856258392334,
+                  "mean": 2.839750003211106,
+                  "min": 1.439906358718872,
+                  "max": 4.629031181335449
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 163,
+                "hits_10s": 173,
+                "hits_any": 173,
+                "latency_5s": {
+                  "median": 1.7070937156677246,
+                  "mean": 1.9983847814103577,
+                  "min": 0.4985313415527344,
+                  "max": 4.987906455993652
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 216,
+                "hits_10s": 222,
+                "hits_any": 222,
+                "latency_5s": {
+                  "median": 2.7503437995910645,
+                  "mean": 2.830747981866201,
+                  "min": 1.5548124313354492,
+                  "max": 4.997750282287598
+                }
+              },
+              "adult_cry": {
+                "events": 90,
+                "hits_5s": 27,
+                "hits_10s": 35,
+                "hits_any": 35,
+                "latency_5s": {
+                  "median": 2.8086875,
+                  "mean": 2.8008391203703704,
+                  "min": 1.33559375,
+                  "max": 4.67015625
+                }
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 372,
+                "hits_5s": 31,
+                "hits_10s": 38,
+                "hits_any": 38,
+                "latency_5s": {
+                  "median": 2.2030625343322754,
+                  "mean": 2.506871957963513,
+                  "min": 0.8533124923706055,
+                  "max": 4.67015625
+                }
+              },
+              "6.0": {
+                "events": 463,
+                "hits_5s": 143,
+                "hits_10s": 151,
+                "hits_any": 151,
+                "latency_5s": {
+                  "median": 2.3819687366485596,
+                  "mean": 2.577732292848867,
+                  "min": 0.737187385559082,
+                  "max": 4.997750282287598
+                }
+              },
+              "10.0": {
+                "events": 463,
+                "hits_5s": 216,
+                "hits_10s": 226,
+                "hits_any": 226,
+                "latency_5s": {
+                  "median": 2.4423125982284546,
+                  "mean": 2.483777065678879,
+                  "min": 0.33443760871887207,
+                  "max": 4.795687675476074
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 53,
+                "hits_10s": 54,
+                "hits_any": 54,
+                "latency_5s": {
+                  "median": 2.0184688568115234,
+                  "mean": 2.132451633237443,
+                  "min": 1.1703438758850098,
+                  "max": 4.900125026702881
+                }
+              },
+              "20.0": {
+                "events": 463,
+                "hits_5s": 344,
+                "hits_10s": 354,
+                "hits_any": 354,
+                "latency_5s": {
+                  "median": 2.2252968549728394,
+                  "mean": 2.1927787112801576,
+                  "min": 0.07265615463256836,
+                  "max": 4.539750099182129
+                }
+              },
+              "30.0": {
+                "events": 423,
+                "hits_5s": 354,
+                "hits_10s": 359,
+                "hits_any": 359,
+                "latency_5s": {
+                  "median": 1.8955937027931213,
+                  "mean": 1.9481099003263787,
+                  "min": 0.06493759155273438,
+                  "max": 4.8245625495910645
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 242,
+              "hits_10s": 258,
+              "hits_any": 266,
+              "latency_5s": {
+                "median": 1.600000000000012,
+                "mean": 1.767768595041322,
+                "min": 0.09999999999999432,
+                "max": 4.900000000000006
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 58,
+                "hits_10s": 60,
+                "hits_any": 62,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 1.2758620689655165,
+                  "min": 0.09999999999999432,
+                  "max": 4.1
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 22,
+                "hits_10s": 22,
+                "hits_any": 22,
+                "latency_5s": {
+                  "median": 2.0,
+                  "mean": 2.004545454545455,
+                  "min": 0.10000000000000009,
+                  "max": 4.699999999999999
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 23,
+                "hits_10s": 27,
+                "hits_any": 27,
+                "latency_5s": {
+                  "median": 2.4,
+                  "mean": 2.4173913043478263,
+                  "min": 0.09999999999999964,
+                  "max": 4.399999999999999
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 0.5,
+                  "mean": 0.8800000000000001,
+                  "min": 0.20000000000000284,
+                  "max": 2.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 47,
+                "hits_10s": 50,
+                "hits_any": 51,
+                "latency_5s": {
+                  "median": 1.8000000000000007,
+                  "mean": 1.934042553191489,
+                  "min": 0.10000000000000009,
+                  "max": 4.9
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 14,
+                "hits_10s": 15,
+                "hits_any": 15,
+                "latency_5s": {
+                  "median": 2.049999999999997,
+                  "mean": 2.3142857142857123,
+                  "min": 0.3000000000000007,
+                  "max": 4.900000000000006
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 44,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.395454545454546,
+                  "min": 0.09999999999999432,
+                  "max": 4.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 29,
+                "hits_10s": 33,
+                "hits_any": 37,
+                "latency_5s": {
+                  "median": 2.299999999999997,
+                  "mean": 2.2413793103448256,
+                  "min": 0.09999999999999964,
+                  "max": 4.699999999999989
+                }
+              }
+            }
+          }
+        },
+        "reviewed_matched": {
+          "setting": {
+            "family": "both",
+            "delta": 0.16000000000000014,
+            "target": 5,
+            "attained": 5
+          },
+          "thresholds": {
+            "explosion": [
+              0.4600851833820343,
+              -5.036605339050293
+            ],
+            "glass_break": [
+              0.9436736106872559,
+              7.572632331848144
+            ],
+            "scream": [
+              0.9966017007827759,
+              13.68859245300293
+            ],
+            "alarm": [
+              0.9959549903869629,
+              20.147511978149414
+            ],
+            "baby_cry": [
+              0.9714165925979614,
+              9.702083129882812
+            ],
+            "siren": [
+              0.9886321425437927,
+              8.281701583862304
+            ],
+            "dog_bark": [
+              0.9906501173973083,
+              20.595069427490234
+            ],
+            "adult_cry": [
+              0.9851647615432739,
+              11.893705863952636
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                -1.9974159957072648
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.969291390313046,
+            "episodes": 25,
+            "episodes_per_hour": 1.0430012132149848,
+            "classes": {
+              "explosion": 4,
+              "glass_break": 4,
+              "scream": 2,
+              "alarm": 3,
+              "baby_cry": 3,
+              "siren": 2,
+              "dog_bark": 3,
+              "adult_cry": 4
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 13.581072822146947,
+              "episodes": 5,
+              "episodes_per_hour": 0.36815942786540345,
+              "classes": {
+                "explosion": 0,
+                "glass_break": 3,
+                "scream": 0,
+                "alarm": 0,
+                "baby_cry": 0,
+                "siren": 1,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2275,
+              "hits_5s": 1172,
+              "hits_10s": 1216,
+              "hits_any": 1216,
+              "latency_5s": {
+                "median": 2.1152656078338623,
+                "mean": 2.205622493593359,
+                "min": 0.06493759155273438,
+                "max": 4.997750282287598
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 139,
+                "hits_10s": 139,
+                "hits_any": 139,
+                "latency_5s": {
+                  "median": 1.233875036239624,
+                  "mean": 1.5183396914022431,
+                  "min": 0.06493759155273438,
+                  "max": 4.725343704223633
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 195,
+                "hits_10s": 196,
+                "hits_any": 196,
+                "latency_5s": {
+                  "median": 1.8776874542236328,
+                  "mean": 1.966154168202327,
+                  "min": 1.120593547821045,
+                  "max": 4.924124717712402
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 309,
+                "hits_10s": 314,
+                "hits_any": 314,
+                "latency_5s": {
+                  "median": 1.9716873168945312,
+                  "mean": 2.0584767389451804,
+                  "min": 1.0926249027252197,
+                  "max": 4.900125026702881
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 36,
+                "hits_10s": 39,
+                "hits_any": 39,
+                "latency_5s": {
+                  "median": 3.2089219093322754,
+                  "mean": 3.144328988260693,
+                  "min": 1.702875018119812,
+                  "max": 4.8245625495910645
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 81,
+                "hits_10s": 92,
+                "hits_any": 92,
+                "latency_5s": {
+                  "median": 2.6807188987731934,
+                  "mean": 2.779287425088294,
+                  "min": 1.439906358718872,
+                  "max": 4.561124801635742
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 166,
+                "hits_10s": 174,
+                "hits_any": 174,
+                "latency_5s": {
+                  "median": 1.6857187151908875,
+                  "mean": 1.9858966520033687,
+                  "min": 0.4985313415527344,
+                  "max": 4.987906455993652
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 218,
+                "hits_10s": 226,
+                "hits_any": 226,
+                "latency_5s": {
+                  "median": 2.7422029972076416,
+                  "mean": 2.790382028719701,
+                  "min": 1.3741250038146973,
+                  "max": 4.997750282287598
+                }
+              },
+              "adult_cry": {
+                "events": 90,
+                "hits_5s": 28,
+                "hits_10s": 36,
+                "hits_any": 36,
+                "latency_5s": {
+                  "median": 2.7936562499999997,
+                  "mean": 2.792525669642857,
+                  "min": 1.33559375,
+                  "max": 4.67015625
+                }
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 372,
+                "hits_5s": 33,
+                "hits_10s": 40,
+                "hits_any": 40,
+                "latency_5s": {
+                  "median": 2.2030625343322754,
+                  "mean": 2.4869838881059123,
+                  "min": 0.8533124923706055,
+                  "max": 4.67015625
+                }
+              },
+              "6.0": {
+                "events": 463,
+                "hits_5s": 146,
+                "hits_10s": 155,
+                "hits_any": 155,
+                "latency_5s": {
+                  "median": 2.3326876163482666,
+                  "mean": 2.5179775185062456,
+                  "min": 0.07968759536743164,
+                  "max": 4.997750282287598
+                }
+              },
+              "10.0": {
+                "events": 463,
+                "hits_5s": 227,
+                "hits_10s": 239,
+                "hits_any": 239,
+                "latency_5s": {
+                  "median": 2.4262499809265137,
+                  "mean": 2.465158323510628,
+                  "min": 0.33443760871887207,
+                  "max": 4.795687675476074
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 55,
+                "hits_10s": 57,
+                "hits_any": 57,
+                "latency_5s": {
+                  "median": 1.9716873168945312,
+                  "mean": 2.0528925982388584,
+                  "min": 1.1703438758850098,
+                  "max": 4.900125026702881
+                }
+              },
+              "20.0": {
+                "events": 463,
+                "hits_5s": 351,
+                "hits_10s": 361,
+                "hits_any": 361,
+                "latency_5s": {
+                  "median": 2.213749885559082,
+                  "mean": 2.1814594077411877,
+                  "min": 0.07265615463256836,
+                  "max": 4.725343704223633
+                }
+              },
+              "30.0": {
+                "events": 423,
+                "hits_5s": 360,
+                "hits_10s": 364,
+                "hits_any": 364,
+                "latency_5s": {
+                  "median": 1.8910937309265137,
+                  "mean": 1.9363947000688977,
+                  "min": 0.06493759155273438,
+                  "max": 4.8245625495910645
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 248,
+              "hits_10s": 263,
+              "hits_any": 271,
+              "latency_5s": {
+                "median": 1.5,
+                "mean": 1.7415322580645158,
+                "min": 0.09999999999999432,
+                "max": 4.9
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 59,
+                "hits_10s": 61,
+                "hits_any": 62,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 1.283050847457626,
+                  "min": 0.09999999999999432,
+                  "max": 4.699999999999989
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 23,
+                "hits_10s": 23,
+                "hits_any": 23,
+                "latency_5s": {
+                  "median": 2.0,
+                  "mean": 1.921739130434783,
+                  "min": 0.10000000000000009,
+                  "max": 4.699999999999999
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 24,
+                "hits_10s": 27,
+                "hits_any": 27,
+                "latency_5s": {
+                  "median": 2.3999999999999995,
+                  "mean": 2.3625000000000007,
+                  "min": 0.09999999999999964,
+                  "max": 4.399999999999999
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 0.5,
+                  "mean": 0.8800000000000001,
+                  "min": 0.20000000000000284,
+                  "max": 2.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 47,
+                "hits_10s": 51,
+                "hits_any": 52,
+                "latency_5s": {
+                  "median": 1.5999999999999996,
+                  "mean": 1.8702127659574466,
+                  "min": 0.10000000000000009,
+                  "max": 4.9
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 15,
+                "hits_10s": 16,
+                "hits_any": 16,
+                "latency_5s": {
+                  "median": 1.9000000000000057,
+                  "mean": 2.0666666666666647,
+                  "min": 0.29999999999999716,
+                  "max": 4.600000000000001
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 44,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.395454545454546,
+                  "min": 0.09999999999999432,
+                  "max": 4.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 31,
+                "hits_10s": 34,
+                "hits_any": 39,
+                "latency_5s": {
+                  "median": 2.3999999999999773,
+                  "mean": 2.277419354838708,
+                  "min": 0.09999999999999964,
+                  "max": 4.699999999999989
+                }
+              }
+            }
+          }
+        }
+      },
+      "hospital": {
+        "stock_policy": {
+          "setting": {},
+          "thresholds": {
+            "explosion": [
+              0.5000000596046448,
+              -3.120962619781494
+            ],
+            "glass_break": [
+              0.9973805546760559,
+              17.827362060546875
+            ],
+            "scream": [
+              0.9784236550331116,
+              10.799995422363281
+            ],
+            "alarm": [
+              0.9928736686706543,
+              20.19024085998535
+            ],
+            "baby_cry": [
+              0.9860336184501648,
+              12.046866416931152
+            ],
+            "siren": [
+              0.9969956874847412,
+              11.973485946655273
+            ],
+            "dog_bark": [
+              0.9906798005104065,
+              19.626571655273438
+            ],
+            "adult_cry": [
+              0.9954618811607361,
+              14.587970733642578
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                0.7490310606421524
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.849999999999994,
+            "episodes": 15,
+            "episodes_per_hour": 0.6289308176100631,
+            "classes": {
+              "explosion": 1,
+              "glass_break": 2,
+              "scream": 2,
+              "alarm": 2,
+              "baby_cry": 2,
+              "siren": 2,
+              "dog_bark": 2,
+              "adult_cry": 2
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 6.475,
+              "episodes": 6,
+              "episodes_per_hour": 0.9266409266409267,
+              "classes": {
+                "explosion": 2,
+                "glass_break": 0,
+                "scream": 1,
+                "alarm": 1,
+                "baby_cry": 1,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            },
+            "test": {
+              "hours": 6.608333333333334,
+              "episodes": 8,
+              "episodes_per_hour": 1.2105926860025218,
+              "classes": {
+                "explosion": 1,
+                "glass_break": 0,
+                "scream": 1,
+                "alarm": 0,
+                "baby_cry": 6,
+                "siren": 0,
+                "dog_bark": 0,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2185,
+              "hits_5s": 1306,
+              "hits_10s": 1353,
+              "hits_any": 1353,
+              "latency_5s": {
+                "median": 2.110546827316284,
+                "mean": 2.2838395595733094,
+                "min": 0.30775022506713867,
+                "max": 4.986968994140625
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 114,
+                "hits_10s": 118,
+                "hits_any": 118,
+                "latency_5s": {
+                  "median": 1.5482656359672546,
+                  "mean": 1.8501414322016532,
+                  "min": 0.30775022506713867,
+                  "max": 4.916062355041504
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 243,
+                "hits_10s": 244,
+                "hits_any": 244,
+                "latency_5s": {
+                  "median": 1.9346561431884766,
+                  "mean": 2.0028600835015253,
+                  "min": 1.1555311679840088,
+                  "max": 4.63743782043457
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 376,
+                "hits_10s": 377,
+                "hits_any": 377,
+                "latency_5s": {
+                  "median": 1.9624532461166382,
+                  "mean": 2.0534467158165386,
+                  "min": 0.5035314559936523,
+                  "max": 4.753687381744385
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 43,
+                "hits_10s": 54,
+                "hits_any": 54,
+                "latency_5s": {
+                  "median": 3.169968605041504,
+                  "mean": 3.1886221087256144,
+                  "min": 1.8236249685287476,
+                  "max": 4.986968994140625
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 129,
+                "hits_10s": 133,
+                "hits_any": 133,
+                "latency_5s": {
+                  "median": 2.6115312576293945,
+                  "mean": 2.73520154361577,
+                  "min": 1.353562593460083,
+                  "max": 4.873593807220459
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 139,
+                "hits_10s": 148,
+                "hits_any": 148,
+                "latency_5s": {
+                  "median": 1.9398125410079956,
+                  "mean": 2.1851800868837095,
+                  "min": 0.31943750381469727,
+                  "max": 4.709468841552734
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 262,
+                "hits_10s": 279,
+                "hits_any": 279,
+                "latency_5s": {
+                  "median": 2.6766406297683716,
+                  "mean": 2.745403031356462,
+                  "min": 1.1206562519073486,
+                  "max": 4.926968574523926
+                }
+              },
+              "adult_cry": {
+                "events": 0,
+                "hits_5s": 0,
+                "hits_10s": 0,
+                "hits_any": 0,
+                "latency_5s": null
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 354,
+                "hits_5s": 76,
+                "hits_10s": 86,
+                "hits_any": 86,
+                "latency_5s": {
+                  "median": 2.813656210899353,
+                  "mean": 2.9288301624749837,
+                  "min": 0.8756875991821289,
+                  "max": 4.926968574523926
+                }
+              },
+              "6.0": {
+                "events": 445,
+                "hits_5s": 195,
+                "hits_10s": 205,
+                "hits_any": 205,
+                "latency_5s": {
+                  "median": 2.323531150817871,
+                  "mean": 2.4739477493824102,
+                  "min": 0.30775022506713867,
+                  "max": 4.7428436279296875
+                }
+              },
+              "10.0": {
+                "events": 445,
+                "hits_5s": 260,
+                "hits_10s": 278,
+                "hits_any": 278,
+                "latency_5s": {
+                  "median": 2.1655311584472656,
+                  "mean": 2.3776830453139084,
+                  "min": 0.48331260681152344,
+                  "max": 4.986968994140625
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 76,
+                "hits_10s": 77,
+                "hits_any": 77,
+                "latency_5s": {
+                  "median": 2.060046911239624,
+                  "mean": 2.1470180844005786,
+                  "min": 1.2100939750671387,
+                  "max": 4.753687381744385
+                }
+              },
+              "20.0": {
+                "events": 445,
+                "hits_5s": 349,
+                "hits_10s": 355,
+                "hits_any": 355,
+                "latency_5s": {
+                  "median": 2.0921874046325684,
+                  "mean": 2.2476543697040197,
+                  "min": 0.3959686756134033,
+                  "max": 4.700031280517578
+                }
+              },
+              "30.0": {
+                "events": 405,
+                "hits_5s": 350,
+                "hits_10s": 352,
+                "hits_any": 352,
+                "latency_5s": {
+                  "median": 1.9831407070159912,
+                  "mean": 2.0339463431494575,
+                  "min": 0.31943750381469727,
+                  "max": 4.425093650817871
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 216,
+              "hits_10s": 232,
+              "hits_any": 242,
+              "latency_5s": {
+                "median": 1.8499999999999943,
+                "mean": 1.8643113425925923,
+                "min": 0.09999999999999432,
+                "max": 4.9
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 46,
+                "hits_10s": 49,
+                "hits_any": 51,
+                "latency_5s": {
+                  "median": 1.0999999999999972,
+                  "mean": 1.3847826086956514,
+                  "min": 0.09999999999999432,
+                  "max": 4.400000000000006
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 9,
+                "hits_10s": 9,
+                "hits_any": 9,
+                "latency_5s": {
+                  "median": 2.5,
+                  "mean": 2.5777777777777775,
+                  "min": 1.9,
+                  "max": 3.2
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 31,
+                "hits_10s": 35,
+                "hits_any": 35,
+                "latency_5s": {
+                  "median": 2.3000000000000114,
+                  "mean": 2.258064516129034,
+                  "min": 0.09999999999999964,
+                  "max": 4.0
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.2000000000000028,
+                  "mean": 1.28,
+                  "min": 0.5,
+                  "max": 2.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 43,
+                "hits_10s": 45,
+                "hits_any": 47,
+                "latency_5s": {
+                  "median": 2.2,
+                  "mean": 2.1486337209302326,
+                  "min": 0.10000000000000009,
+                  "max": 4.9
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 12,
+                "hits_10s": 14,
+                "hits_any": 14,
+                "latency_5s": {
+                  "median": 2.1499999999999986,
+                  "mean": 2.2583333333333306,
+                  "min": 0.7999999999999972,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 44,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8499999999999943,
+                  "mean": 1.3727272727272732,
+                  "min": 0.09999999999999432,
+                  "max": 4.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 26,
+                "hits_10s": 29,
+                "hits_any": 34,
+                "latency_5s": {
+                  "median": 2.4499999999999886,
+                  "mean": 2.2884615384615365,
+                  "min": 0.09999999999999964,
+                  "max": 4.699999999999989
+                }
+              }
+            }
+          }
+        },
+        "calibration_matched": {
+          "setting": {
+            "family": "both",
+            "delta": 0.0,
+            "target": 15,
+            "attained": 15
+          },
+          "thresholds": {
+            "explosion": [
+              0.5000000596046448,
+              -3.120962619781494
+            ],
+            "glass_break": [
+              0.9973805546760559,
+              17.827362060546875
+            ],
+            "scream": [
+              0.9784236550331116,
+              10.799995422363281
+            ],
+            "alarm": [
+              0.9928736686706543,
+              20.19024085998535
+            ],
+            "baby_cry": [
+              0.9860336184501648,
+              12.046866416931152
+            ],
+            "siren": [
+              0.9969956874847412,
+              11.973485946655273
+            ],
+            "dog_bark": [
+              0.9906798005104065,
+              19.626571655273438
+            ],
+            "adult_cry": [
+              0.9954618811607361,
+              14.587970733642578
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                0.7490310606421524
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.849999999999994,
+            "episodes": 15,
+            "episodes_per_hour": 0.6289308176100631,
+            "classes": {
+              "explosion": 1,
+              "glass_break": 2,
+              "scream": 2,
+              "alarm": 2,
+              "baby_cry": 2,
+              "siren": 2,
+              "dog_bark": 2,
+              "adult_cry": 2
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 6.475,
+              "episodes": 6,
+              "episodes_per_hour": 0.9266409266409267,
+              "classes": {
+                "explosion": 2,
+                "glass_break": 0,
+                "scream": 1,
+                "alarm": 1,
+                "baby_cry": 1,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            },
+            "test": {
+              "hours": 6.608333333333334,
+              "episodes": 8,
+              "episodes_per_hour": 1.2105926860025218,
+              "classes": {
+                "explosion": 1,
+                "glass_break": 0,
+                "scream": 1,
+                "alarm": 0,
+                "baby_cry": 6,
+                "siren": 0,
+                "dog_bark": 0,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2185,
+              "hits_5s": 1306,
+              "hits_10s": 1353,
+              "hits_any": 1353,
+              "latency_5s": {
+                "median": 2.110546827316284,
+                "mean": 2.2838395595733094,
+                "min": 0.30775022506713867,
+                "max": 4.986968994140625
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 114,
+                "hits_10s": 118,
+                "hits_any": 118,
+                "latency_5s": {
+                  "median": 1.5482656359672546,
+                  "mean": 1.8501414322016532,
+                  "min": 0.30775022506713867,
+                  "max": 4.916062355041504
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 243,
+                "hits_10s": 244,
+                "hits_any": 244,
+                "latency_5s": {
+                  "median": 1.9346561431884766,
+                  "mean": 2.0028600835015253,
+                  "min": 1.1555311679840088,
+                  "max": 4.63743782043457
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 376,
+                "hits_10s": 377,
+                "hits_any": 377,
+                "latency_5s": {
+                  "median": 1.9624532461166382,
+                  "mean": 2.0534467158165386,
+                  "min": 0.5035314559936523,
+                  "max": 4.753687381744385
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 43,
+                "hits_10s": 54,
+                "hits_any": 54,
+                "latency_5s": {
+                  "median": 3.169968605041504,
+                  "mean": 3.1886221087256144,
+                  "min": 1.8236249685287476,
+                  "max": 4.986968994140625
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 129,
+                "hits_10s": 133,
+                "hits_any": 133,
+                "latency_5s": {
+                  "median": 2.6115312576293945,
+                  "mean": 2.73520154361577,
+                  "min": 1.353562593460083,
+                  "max": 4.873593807220459
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 139,
+                "hits_10s": 148,
+                "hits_any": 148,
+                "latency_5s": {
+                  "median": 1.9398125410079956,
+                  "mean": 2.1851800868837095,
+                  "min": 0.31943750381469727,
+                  "max": 4.709468841552734
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 262,
+                "hits_10s": 279,
+                "hits_any": 279,
+                "latency_5s": {
+                  "median": 2.6766406297683716,
+                  "mean": 2.745403031356462,
+                  "min": 1.1206562519073486,
+                  "max": 4.926968574523926
+                }
+              },
+              "adult_cry": {
+                "events": 0,
+                "hits_5s": 0,
+                "hits_10s": 0,
+                "hits_any": 0,
+                "latency_5s": null
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 354,
+                "hits_5s": 76,
+                "hits_10s": 86,
+                "hits_any": 86,
+                "latency_5s": {
+                  "median": 2.813656210899353,
+                  "mean": 2.9288301624749837,
+                  "min": 0.8756875991821289,
+                  "max": 4.926968574523926
+                }
+              },
+              "6.0": {
+                "events": 445,
+                "hits_5s": 195,
+                "hits_10s": 205,
+                "hits_any": 205,
+                "latency_5s": {
+                  "median": 2.323531150817871,
+                  "mean": 2.4739477493824102,
+                  "min": 0.30775022506713867,
+                  "max": 4.7428436279296875
+                }
+              },
+              "10.0": {
+                "events": 445,
+                "hits_5s": 260,
+                "hits_10s": 278,
+                "hits_any": 278,
+                "latency_5s": {
+                  "median": 2.1655311584472656,
+                  "mean": 2.3776830453139084,
+                  "min": 0.48331260681152344,
+                  "max": 4.986968994140625
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 76,
+                "hits_10s": 77,
+                "hits_any": 77,
+                "latency_5s": {
+                  "median": 2.060046911239624,
+                  "mean": 2.1470180844005786,
+                  "min": 1.2100939750671387,
+                  "max": 4.753687381744385
+                }
+              },
+              "20.0": {
+                "events": 445,
+                "hits_5s": 349,
+                "hits_10s": 355,
+                "hits_any": 355,
+                "latency_5s": {
+                  "median": 2.0921874046325684,
+                  "mean": 2.2476543697040197,
+                  "min": 0.3959686756134033,
+                  "max": 4.700031280517578
+                }
+              },
+              "30.0": {
+                "events": 405,
+                "hits_5s": 350,
+                "hits_10s": 352,
+                "hits_any": 352,
+                "latency_5s": {
+                  "median": 1.9831407070159912,
+                  "mean": 2.0339463431494575,
+                  "min": 0.31943750381469727,
+                  "max": 4.425093650817871
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 216,
+              "hits_10s": 232,
+              "hits_any": 242,
+              "latency_5s": {
+                "median": 1.8499999999999943,
+                "mean": 1.8643113425925923,
+                "min": 0.09999999999999432,
+                "max": 4.9
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 46,
+                "hits_10s": 49,
+                "hits_any": 51,
+                "latency_5s": {
+                  "median": 1.0999999999999972,
+                  "mean": 1.3847826086956514,
+                  "min": 0.09999999999999432,
+                  "max": 4.400000000000006
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 9,
+                "hits_10s": 9,
+                "hits_any": 9,
+                "latency_5s": {
+                  "median": 2.5,
+                  "mean": 2.5777777777777775,
+                  "min": 1.9,
+                  "max": 3.2
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 31,
+                "hits_10s": 35,
+                "hits_any": 35,
+                "latency_5s": {
+                  "median": 2.3000000000000114,
+                  "mean": 2.258064516129034,
+                  "min": 0.09999999999999964,
+                  "max": 4.0
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.2000000000000028,
+                  "mean": 1.28,
+                  "min": 0.5,
+                  "max": 2.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 43,
+                "hits_10s": 45,
+                "hits_any": 47,
+                "latency_5s": {
+                  "median": 2.2,
+                  "mean": 2.1486337209302326,
+                  "min": 0.10000000000000009,
+                  "max": 4.9
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 12,
+                "hits_10s": 14,
+                "hits_any": 14,
+                "latency_5s": {
+                  "median": 2.1499999999999986,
+                  "mean": 2.2583333333333306,
+                  "min": 0.7999999999999972,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 44,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8499999999999943,
+                  "mean": 1.3727272727272732,
+                  "min": 0.09999999999999432,
+                  "max": 4.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 26,
+                "hits_10s": 29,
+                "hits_any": 34,
+                "latency_5s": {
+                  "median": 2.4499999999999886,
+                  "mean": 2.2884615384615365,
+                  "min": 0.09999999999999964,
+                  "max": 4.699999999999989
+                }
+              }
+            }
+          }
+        },
+        "reviewed_matched": {
+          "setting": {
+            "family": "both",
+            "delta": 0.30000000000000004,
+            "target": 8,
+            "attained": 8
+          },
+          "thresholds": {
+            "explosion": [
+              0.42555752396583557,
+              -4.0209626197814945
+            ],
+            "glass_break": [
+              0.9964673519134521,
+              16.927362060546876
+            ],
+            "scream": [
+              0.9710931777954102,
+              9.899995422363281
+            ],
+            "alarm": [
+              0.9904043674468994,
+              19.290240859985353
+            ],
+            "baby_cry": [
+              0.9812390804290771,
+              11.146866416931152
+            ],
+            "siren": [
+              0.9959487915039062,
+              11.073485946655273
+            ],
+            "dog_bark": [
+              0.9874598979949951,
+              18.72657165527344
+            ],
+            "adult_cry": [
+              0.9938839077949524,
+              13.687970733642578
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                0.7490310606421524
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.849999999999994,
+            "episodes": 40,
+            "episodes_per_hour": 1.677148846960168,
+            "classes": {
+              "explosion": 9,
+              "glass_break": 2,
+              "scream": 5,
+              "alarm": 2,
+              "baby_cry": 13,
+              "siren": 2,
+              "dog_bark": 3,
+              "adult_cry": 4
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 6.475,
+              "episodes": 8,
+              "episodes_per_hour": 1.2355212355212355,
+              "classes": {
+                "explosion": 3,
+                "glass_break": 0,
+                "scream": 1,
+                "alarm": 1,
+                "baby_cry": 2,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            },
+            "test": {
+              "hours": 6.608333333333334,
+              "episodes": 14,
+              "episodes_per_hour": 2.1185372005044134,
+              "classes": {
+                "explosion": 1,
+                "glass_break": 0,
+                "scream": 1,
+                "alarm": 0,
+                "baby_cry": 8,
+                "siren": 1,
+                "dog_bark": 1,
+                "adult_cry": 2
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2185,
+              "hits_5s": 1369,
+              "hits_10s": 1422,
+              "hits_any": 1422,
+              "latency_5s": {
+                "median": 2.0737500190734863,
+                "mean": 2.2143953585816267,
+                "min": 0.06399989128112793,
+                "max": 4.986968994140625
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 134,
+                "hits_10s": 138,
+                "hits_any": 138,
+                "latency_5s": {
+                  "median": 1.2872812747955322,
+                  "mean": 1.6187005470048135,
+                  "min": 0.06399989128112793,
+                  "max": 4.622812271118164
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 257,
+                "hits_10s": 258,
+                "hits_any": 258,
+                "latency_5s": {
+                  "median": 1.9294686317443848,
+                  "mean": 1.975969358640886,
+                  "min": 1.1555311679840088,
+                  "max": 3.868312358856201
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 383,
+                "hits_10s": 384,
+                "hits_any": 384,
+                "latency_5s": {
+                  "median": 1.9401874542236328,
+                  "mean": 2.0330927602304802,
+                  "min": 0.5035314559936523,
+                  "max": 4.70284366607666
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 45,
+                "hits_10s": 56,
+                "hits_any": 56,
+                "latency_5s": {
+                  "median": 3.182374954223633,
+                  "mean": 3.1700979285769995,
+                  "min": 1.7152812480926514,
+                  "max": 4.986968994140625
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 137,
+                "hits_10s": 142,
+                "hits_any": 142,
+                "latency_5s": {
+                  "median": 2.5239686965942383,
+                  "mean": 2.662347167077726,
+                  "min": 1.353562593460083,
+                  "max": 4.864874839782715
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 144,
+                "hits_10s": 157,
+                "hits_any": 157,
+                "latency_5s": {
+                  "median": 1.8930000066757202,
+                  "mean": 2.1056256559160023,
+                  "min": 0.31943750381469727,
+                  "max": 4.709468841552734
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 269,
+                "hits_10s": 287,
+                "hits_any": 287,
+                "latency_5s": {
+                  "median": 2.5435314178466797,
+                  "mean": 2.667273818338671,
+                  "min": 1.1206562519073486,
+                  "max": 4.926968574523926
+                }
+              },
+              "adult_cry": {
+                "events": 0,
+                "hits_5s": 0,
+                "hits_10s": 0,
+                "hits_any": 0,
+                "latency_5s": null
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 354,
+                "hits_5s": 86,
+                "hits_10s": 99,
+                "hits_any": 99,
+                "latency_5s": {
+                  "median": 2.758500099182129,
+                  "mean": 2.8173364678094552,
+                  "min": 0.8756875991821289,
+                  "max": 4.926968574523926
+                }
+              },
+              "6.0": {
+                "events": 445,
+                "hits_5s": 214,
+                "hits_10s": 226,
+                "hits_any": 226,
+                "latency_5s": {
+                  "median": 2.3355000019073486,
+                  "mean": 2.4593717806807187,
+                  "min": 0.30775022506713867,
+                  "max": 4.980249881744385
+                }
+              },
+              "10.0": {
+                "events": 445,
+                "hits_5s": 274,
+                "hits_10s": 290,
+                "hits_any": 290,
+                "latency_5s": {
+                  "median": 2.1360000371932983,
+                  "mean": 2.3172690394150948,
+                  "min": 0.48331260681152344,
+                  "max": 4.986968994140625
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 77,
+                "hits_10s": 78,
+                "hits_any": 78,
+                "latency_5s": {
+                  "median": 1.9819687604904175,
+                  "mean": 2.1129797000389594,
+                  "min": 1.2100939750671387,
+                  "max": 4.046718597412109
+                }
+              },
+              "20.0": {
+                "events": 445,
+                "hits_5s": 361,
+                "hits_10s": 369,
+                "hits_any": 369,
+                "latency_5s": {
+                  "median": 2.048781394958496,
+                  "mean": 2.1297087078279406,
+                  "min": 0.06399989128112793,
+                  "max": 4.643218994140625
+                }
+              },
+              "30.0": {
+                "events": 405,
+                "hits_5s": 357,
+                "hits_10s": 360,
+                "hits_any": 360,
+                "latency_5s": {
+                  "median": 1.9329688549041748,
+                  "mean": 1.9508536453006649,
+                  "min": 0.26609373092651367,
+                  "max": 4.425093650817871
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 232,
+              "hits_10s": 247,
+              "hits_any": 257,
+              "latency_5s": {
+                "median": 1.75,
+                "mean": 1.7741002155172412,
+                "min": 0.09999999999999432,
+                "max": 4.9
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 53,
+                "hits_10s": 57,
+                "hits_any": 59,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 1.3547169811320745,
+                  "min": 0.09999999999999432,
+                  "max": 4.699999999999989
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 10,
+                "hits_10s": 10,
+                "hits_any": 10,
+                "latency_5s": {
+                  "median": 2.5,
+                  "mean": 2.54,
+                  "min": 1.9,
+                  "max": 3.2
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 33,
+                "hits_10s": 36,
+                "hits_any": 36,
+                "latency_5s": {
+                  "median": 2.0,
+                  "mean": 2.0909090909090917,
+                  "min": 0.10000000000000142,
+                  "max": 4.0
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 1.08,
+                  "min": 0.20000000000000284,
+                  "max": 2.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 46,
+                "hits_10s": 47,
+                "hits_any": 49,
+                "latency_5s": {
+                  "median": 1.9000000000000004,
+                  "mean": 1.9606793478260867,
+                  "min": 0.10000000000000009,
+                  "max": 4.9
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 13,
+                "hits_10s": 15,
+                "hits_any": 15,
+                "latency_5s": {
+                  "median": 2.0,
+                  "mean": 2.076923076923075,
+                  "min": 0.5,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 45,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.335555555555557,
+                  "min": 0.09999999999999432,
+                  "max": 4.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 27,
+                "hits_10s": 31,
+                "hits_any": 36,
+                "latency_5s": {
+                  "median": 2.5,
+                  "mean": 2.3222222222222197,
+                  "min": 0.1999999999999993,
+                  "max": 4.699999999999989
+                }
+              }
+            }
+          }
+        },
+        "test_matched": {
+          "setting": {
+            "family": "both",
+            "delta": 0.19999999999999996,
+            "target": 10,
+            "attained": 10
+          },
+          "thresholds": {
+            "explosion": [
+              0.4501660168170929,
+              -3.720962619781494
+            ],
+            "glass_break": [
+              0.9968024492263794,
+              17.227362060546874
+            ],
+            "scream": [
+              0.9737719297409058,
+              10.199995422363282
+            ],
+            "alarm": [
+              0.9913095235824585,
+              19.59024085998535
+            ],
+            "baby_cry": [
+              0.9829939603805542,
+              11.446866416931153
+            ],
+            "siren": [
+              0.9963328838348389,
+              11.373485946655274
+            ],
+            "dog_bark": [
+              0.9886397123336792,
+              19.026571655273436
+            ],
+            "adult_cry": [
+              0.9944626688957214,
+              13.987970733642578
+            ]
+          },
+          "source_params": {
+            "explosion": {
+              "offsets": [
+                -2.996124061731488,
+                0.7490310606421524
+              ]
+            }
+          },
+          "calibration": {
+            "hours": 23.849999999999994,
+            "episodes": 27,
+            "episodes_per_hour": 1.1320754716981134,
+            "classes": {
+              "explosion": 5,
+              "glass_break": 2,
+              "scream": 2,
+              "alarm": 2,
+              "baby_cry": 9,
+              "siren": 2,
+              "dog_bark": 2,
+              "adult_cry": 3
+            }
+          },
+          "background": {
+            "reviewed": {
+              "hours": 6.475,
+              "episodes": 7,
+              "episodes_per_hour": 1.0810810810810811,
+              "classes": {
+                "explosion": 3,
+                "glass_break": 0,
+                "scream": 1,
+                "alarm": 1,
+                "baby_cry": 1,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            },
+            "test": {
+              "hours": 6.608333333333334,
+              "episodes": 10,
+              "episodes_per_hour": 1.5132408575031524,
+              "classes": {
+                "explosion": 1,
+                "glass_break": 0,
+                "scream": 1,
+                "alarm": 0,
+                "baby_cry": 7,
+                "siren": 0,
+                "dog_bark": 1,
+                "adult_cry": 0
+              }
+            }
+          },
+          "mixtures": {
+            "overall": {
+              "events": 2185,
+              "hits_5s": 1347,
+              "hits_10s": 1399,
+              "hits_any": 1399,
+              "latency_5s": {
+                "median": 2.084718704223633,
+                "mean": 2.227104396402349,
+                "min": 0.06399989128112793,
+                "max": 4.986968994140625
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 380,
+                "hits_5s": 128,
+                "hits_10s": 133,
+                "hits_any": 133,
+                "latency_5s": {
+                  "median": 1.2540156245231628,
+                  "mean": 1.6288268901407719,
+                  "min": 0.06399989128112793,
+                  "max": 4.700031280517578
+                }
+              },
+              "glass_break": {
+                "events": 465,
+                "hits_5s": 255,
+                "hits_10s": 256,
+                "hits_any": 256,
+                "latency_5s": {
+                  "median": 1.9346561431884766,
+                  "mean": 1.989711522588543,
+                  "min": 1.1555311679840088,
+                  "max": 4.63743782043457
+                }
+              },
+              "scream": {
+                "events": 455,
+                "hits_5s": 379,
+                "hits_10s": 380,
+                "hits_any": 380,
+                "latency_5s": {
+                  "median": 1.9489375352859497,
+                  "mean": 2.034810181343461,
+                  "min": 0.5035314559936523,
+                  "max": 4.70284366607666
+                }
+              },
+              "alarm": {
+                "events": 85,
+                "hits_5s": 43,
+                "hits_10s": 54,
+                "hits_any": 54,
+                "latency_5s": {
+                  "median": 3.169968605041504,
+                  "mean": 3.1421104808186375,
+                  "min": 1.8236249685287476,
+                  "max": 4.986968994140625
+                }
+              },
+              "baby_cry": {
+                "events": 160,
+                "hits_5s": 132,
+                "hits_10s": 137,
+                "hits_any": 137,
+                "latency_5s": {
+                  "median": 2.5200624465942383,
+                  "mean": 2.6515108888799492,
+                  "min": 1.353562593460083,
+                  "max": 4.741125106811523
+                }
+              },
+              "siren": {
+                "events": 235,
+                "hits_5s": 142,
+                "hits_10s": 154,
+                "hits_any": 154,
+                "latency_5s": {
+                  "median": 1.9210313558578491,
+                  "mean": 2.1227062092700475,
+                  "min": 0.31943750381469727,
+                  "max": 4.709468841552734
+                }
+              },
+              "dog_bark": {
+                "events": 405,
+                "hits_5s": 268,
+                "hits_10s": 285,
+                "hits_any": 285,
+                "latency_5s": {
+                  "median": 2.6302030086517334,
+                  "mean": 2.710133631727589,
+                  "min": 1.1206562519073486,
+                  "max": 4.926968574523926
+                }
+              },
+              "adult_cry": {
+                "events": 0,
+                "hits_5s": 0,
+                "hits_10s": 0,
+                "hits_any": 0,
+                "latency_5s": null
+              }
+            },
+            "ebr": {
+              "0.0": {
+                "events": 354,
+                "hits_5s": 81,
+                "hits_10s": 92,
+                "hits_any": 92,
+                "latency_5s": {
+                  "median": 2.758718967437744,
+                  "mean": 2.8375979794396295,
+                  "min": 0.8756875991821289,
+                  "max": 4.926968574523926
+                }
+              },
+              "6.0": {
+                "events": 445,
+                "hits_5s": 206,
+                "hits_10s": 219,
+                "hits_any": 219,
+                "latency_5s": {
+                  "median": 2.3058749437332153,
+                  "mean": 2.4595320039582482,
+                  "min": 0.30775022506713867,
+                  "max": 4.788062572479248
+                }
+              },
+              "10.0": {
+                "events": 445,
+                "hits_5s": 270,
+                "hits_10s": 286,
+                "hits_any": 286,
+                "latency_5s": {
+                  "median": 2.137750029563904,
+                  "mean": 2.321891313570517,
+                  "min": 0.48331260681152344,
+                  "max": 4.986968994140625
+                }
+              },
+              "12.0": {
+                "events": 91,
+                "hits_5s": 77,
+                "hits_10s": 78,
+                "hits_any": 78,
+                "latency_5s": {
+                  "median": 1.9819687604904175,
+                  "mean": 2.1129797000389594,
+                  "min": 1.2100939750671387,
+                  "max": 4.046718597412109
+                }
+              },
+              "20.0": {
+                "events": 445,
+                "hits_5s": 357,
+                "hits_10s": 366,
+                "hits_any": 366,
+                "latency_5s": {
+                  "median": 2.0576562881469727,
+                  "mean": 2.16802424676612,
+                  "min": 0.06399989128112793,
+                  "max": 4.700031280517578
+                }
+              },
+              "30.0": {
+                "events": 405,
+                "hits_5s": 356,
+                "hits_10s": 358,
+                "hits_any": 358,
+                "latency_5s": {
+                  "median": 1.949062466621399,
+                  "mean": 1.9657467560151989,
+                  "min": 0.26609373092651367,
+                  "max": 4.425093650817871
+                }
+              }
+            }
+          },
+          "real": {
+            "overall": {
+              "events": 353,
+              "hits_5s": 224,
+              "hits_10s": 241,
+              "hits_any": 251,
+              "latency_5s": {
+                "median": 1.8000000000000007,
+                "mean": 1.814246651785714,
+                "min": 0.09999999999999432,
+                "max": 4.9
+              }
+            },
+            "classes": {
+              "explosion": {
+                "events": 66,
+                "hits_5s": 48,
+                "hits_10s": 53,
+                "hits_any": 55,
+                "latency_5s": {
+                  "median": 1.1500000000000015,
+                  "mean": 1.4229166666666657,
+                  "min": 0.09999999999999432,
+                  "max": 4.699999999999989
+                }
+              },
+              "glass_break": {
+                "events": 44,
+                "hits_5s": 10,
+                "hits_10s": 10,
+                "hits_any": 10,
+                "latency_5s": {
+                  "median": 2.5,
+                  "mean": 2.54,
+                  "min": 1.9,
+                  "max": 3.2
+                }
+              },
+              "scream": {
+                "events": 50,
+                "hits_5s": 31,
+                "hits_10s": 35,
+                "hits_any": 35,
+                "latency_5s": {
+                  "median": 2.3000000000000114,
+                  "mean": 2.216129032258066,
+                  "min": 0.10000000000000142,
+                  "max": 4.0
+                }
+              },
+              "alarm": {
+                "events": 6,
+                "hits_5s": 5,
+                "hits_10s": 5,
+                "hits_any": 6,
+                "latency_5s": {
+                  "median": 1.0,
+                  "mean": 1.08,
+                  "min": 0.20000000000000284,
+                  "max": 2.4000000000000004
+                }
+              },
+              "baby_cry": {
+                "events": 56,
+                "hits_5s": 46,
+                "hits_10s": 47,
+                "hits_any": 49,
+                "latency_5s": {
+                  "median": 2.1000000000000014,
+                  "mean": 2.047635869565217,
+                  "min": 0.10000000000000009,
+                  "max": 4.9
+                }
+              },
+              "siren": {
+                "events": 16,
+                "hits_5s": 12,
+                "hits_10s": 14,
+                "hits_any": 14,
+                "latency_5s": {
+                  "median": 2.0,
+                  "mean": 2.0916666666666637,
+                  "min": 0.5,
+                  "max": 4.5
+                }
+              },
+              "dog_bark": {
+                "events": 52,
+                "hits_5s": 45,
+                "hits_10s": 46,
+                "hits_any": 46,
+                "latency_5s": {
+                  "median": 0.8999999999999773,
+                  "mean": 1.335555555555557,
+                  "min": 0.09999999999999432,
+                  "max": 4.0
+                }
+              },
+              "adult_cry": {
+                "events": 63,
+                "hits_5s": 27,
+                "hits_10s": 31,
+                "hits_any": 36,
+                "latency_5s": {
+                  "median": 2.3999999999999773,
+                  "mean": 2.192592592592591,
+                  "min": 0.1999999999999993,
+                  "max": 4.699999999999989
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
