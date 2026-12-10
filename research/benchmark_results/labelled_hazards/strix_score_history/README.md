@@ -2,7 +2,7 @@
 
 The most promising result is specific to **adult crying at the hospital-like profile**. Using the previous two scores for that class adds two strictly labelled detections within 5 seconds across the 353 real events, with eight CochlScene Val background episodes in every calibration draw. The gain is small and the test mixtures contain no adult-crying positives. Keep the released configuration as the deployment reference.
 
-The follow-up tested a separate early-confirmation path, an identical current-score control, matched alarm counts, and background lead-in. [Step 2 recheck](recheck.md)
+The follow-up tested a separate early-confirmation path, an identical current-score control, matched alarm counts, and background lead-in. [Step 2 recheck](recheck.md) A subsequent run fixed the policies from development data before replaying the 98-recording final test. [Final evaluation](final_validation.md)
 
 ## Results
 

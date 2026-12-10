@@ -150,8 +150,7 @@ def real_stats(det, real, policy):
     return out
 
 
-def split_dev(ctx):
-    _, dev = old.training_data(ctx)
+def split_dev(dev):
     parts = [[], []]
     ids = [set(), set()]
     for g in dev:
@@ -172,7 +171,8 @@ def main(output):
     system = System(det.spec.hazards, det.spec.fallback, det.spec.budget_per_hour, det.spec.relabelling)
     ctx = BuildContext(system, data.FeatureCache(old.STRIX_35.features_key, det.layout, old.STRIX_35.window_features),
                        det.heads, det.heads)
-    tune, check = split_dev(ctx)
+    _, dev = old.training_data(ctx)
+    tune, check = split_dev(dev)
     profiles = [(HOME, [ctx.score(HOME.calibration_part)]),
                 (HOSPITAL, HOSPITAL._draws(ctx.score(data.TRAIN_STREAM)))]
     frozen, runs = {}, []
