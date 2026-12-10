@@ -1,0 +1,3511 @@
+{
+ "recordings": 98,
+ "strix_3.5": {
+  "home": {
+   "background_hours": 13.581072822146947,
+   "background_alarms": 0,
+   "mixtures": [
+    {
+     "hits": 148,
+     "events": 465
+    }
+   ],
+   "real": {
+    "hits": 16,
+    "events": 44,
+    "by_source": {
+     "Beirut_Explosion_Angle_918": [
+      1,
+      1
+     ],
+     "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+      1,
+      1
+     ],
+     "yt_-q5c3DzVRG8": [
+      0,
+      2
+     ],
+     "yt_0dOMXaUwTcQ": [
+      11,
+      37
+     ],
+     "yt_JPWIU4trJMA": [
+      1,
+      1
+     ],
+     "yt_mEohcczEg4U": [
+      1,
+      1
+     ],
+     "yt_zgyFRoKRs5M": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "hospital": {
+   "background_hours": 6.475,
+   "background_alarms": 2,
+   "mixtures": [
+    {
+     "hits": 119,
+     "events": 231
+    },
+    {
+     "hits": 119,
+     "events": 231
+    },
+    {
+     "hits": 119,
+     "events": 231
+    },
+    {
+     "hits": 119,
+     "events": 231
+    },
+    {
+     "hits": 119,
+     "events": 231
+    }
+   ],
+   "real": {
+    "hits": 7,
+    "events": 44,
+    "by_source": {
+     "Beirut_Explosion_Angle_918": [
+      1,
+      1
+     ],
+     "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+      0,
+      1
+     ],
+     "yt_-q5c3DzVRG8": [
+      0,
+      2
+     ],
+     "yt_0dOMXaUwTcQ": [
+      5,
+      37
+     ],
+     "yt_JPWIU4trJMA": [
+      0,
+      1
+     ],
+     "yt_mEohcczEg4U": [
+      0,
+      1
+     ],
+     "yt_zgyFRoKRs5M": [
+      1,
+      1
+     ]
+    }
+   }
+  }
+ },
+ "models": {
+  "nxp": {
+   "sha256": "d050ea03150ee80f72bcef57495ccae2f6d88b4d7da9d15a8ebe5622216eb347",
+   "bytes": 11368
+  },
+  "edge_impulse": {
+   "sha256": "978c6bdaf9b7ebafc78aa4153e67cce04886ea6fb7513c8cd71230a5fdfae135",
+   "bytes": 8079646
+  },
+  "infineon": {
+   "sha256": "95e7d14c61b7064f9e61bd03ab186d1f2e609e8fdbda6353f88fb885315f1202",
+   "bytes": 81204
+  },
+  "infineon_crop20": {
+   "sha256": "95e7d14c61b7064f9e61bd03ab186d1f2e609e8fdbda6353f88fb885315f1202",
+   "bytes": 81204
+  },
+  "nxp_before_softmax": {
+   "sha256": "d050ea03150ee80f72bcef57495ccae2f6d88b4d7da9d15a8ebe5622216eb347",
+   "bytes": 11368
+  }
+ },
+ "nxp": {
+  "home": {
+   "matched": {
+    "threshold": 0.9960938096046448,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       0,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 0.9960938096046448,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       0,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 465,
+      "by_ebr": {
+       "0.0": [
+        0,
+        93
+       ],
+       "6.0": [
+        0,
+        93
+       ],
+       "10.0": [
+        0,
+        93
+       ],
+       "20.0": [
+        0,
+        93
+       ],
+       "30.0": [
+        0,
+        93
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 0,
+   "background_windows": 48144,
+   "windows_at_maximum": 247,
+   "alarms_at_maximum": 125
+  },
+  "hospital": {
+   "matched": {
+    "threshold": 0.9960938096046448,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       0,
+       48
+      ],
+      "6.0": [
+       0,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       0,
+       47
+      ],
+      "30.0": [
+       0,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 0.9960938096046448,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       0,
+       48
+      ],
+      "6.0": [
+       0,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       0,
+       47
+      ],
+      "30.0": [
+       0,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 2,
+   "background_windows": 20979,
+   "windows_at_maximum": 23,
+   "alarms_at_maximum": 15
+  }
+ },
+ "edge_impulse": {
+  "home": {
+   "matched": {
+    "threshold": 0.9960938096046448,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       0,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 0.9960938096046448,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       0,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 465,
+      "by_ebr": {
+       "0.0": [
+        0,
+        93
+       ],
+       "6.0": [
+        0,
+        93
+       ],
+       "10.0": [
+        0,
+        93
+       ],
+       "20.0": [
+        0,
+        93
+       ],
+       "30.0": [
+        0,
+        93
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 0,
+   "background_windows": 48144,
+   "windows_at_maximum": 36352,
+   "alarms_at_maximum": 1341
+  },
+  "hospital": {
+   "matched": {
+    "threshold": 0.9960938096046448,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       0,
+       48
+      ],
+      "6.0": [
+       0,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       0,
+       47
+      ],
+      "30.0": [
+       0,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 0.9960938096046448,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       0,
+       48
+      ],
+      "6.0": [
+       0,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       0,
+       47
+      ],
+      "30.0": [
+       0,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9960938096046448,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 2,
+   "background_windows": 20979,
+   "windows_at_maximum": 3576,
+   "alarms_at_maximum": 893
+  }
+ },
+ "infineon": {
+  "home": {
+   "matched": {
+    "threshold": 6.915686048185408e-15,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 2,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       2,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 34,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       1,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       1,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       1,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       29,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       1,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       1,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 6.915686048185408e-15,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 4,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       4,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 31,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       1,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       1,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       1,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       26,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       1,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       1,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      5.295079297785673e-16,
+      null
+     ],
+     "background_alarms": 3,
+     "mixtures": {
+      "hits": 8,
+      "events": 465,
+      "by_ebr": {
+       "0.0": [
+        0,
+        93
+       ],
+       "6.0": [
+        0,
+        93
+       ],
+       "10.0": [
+        0,
+        93
+       ],
+       "20.0": [
+        2,
+        93
+       ],
+       "30.0": [
+        6,
+        93
+       ]
+      }
+     },
+     "real": {
+      "hits": 35,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        1,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        1,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        1,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        30,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        1,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        1,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 0,
+   "background_windows": 48144,
+   "windows_at_maximum": 2,
+   "alarms_at_maximum": 1
+  },
+  "hospital": {
+   "matched": {
+    "threshold": 3.593692235881463e-05,
+    "background_alarms": 2,
+    "mixtures": {
+     "hits": 0,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       0,
+       48
+      ],
+      "6.0": [
+       0,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       0,
+       47
+      ],
+      "30.0": [
+       0,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 3.593692235881463e-05,
+    "background_alarms": 2,
+    "mixtures": {
+     "hits": 0,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       0,
+       48
+      ],
+      "6.0": [
+       0,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       0,
+       47
+      ],
+      "30.0": [
+       0,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      7.76091983425431e-05,
+      -17.82465934753418
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      7.76091983425431e-05,
+      -17.82465934753418
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      7.647561142221093e-05,
+      -17.82465934753418
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      7.76091983425431e-05,
+      -17.82465934753418
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      7.76091983425431e-05,
+      -20.521608352661133
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 2,
+   "background_windows": 20979,
+   "windows_at_maximum": 2,
+   "alarms_at_maximum": 1
+  }
+ },
+ "infineon_crop20": {
+  "home": {
+   "matched": {
+    "threshold": 0.9966719746589661,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 1,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       1,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 2,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       1,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       1,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 0.9966719746589661,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 1,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       1,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 2,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       1,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       1,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      0.9911773204803467,
+      9.701171875
+     ],
+     "background_alarms": 4,
+     "mixtures": {
+      "hits": 1,
+      "events": 465,
+      "by_ebr": {
+       "0.0": [
+        0,
+        93
+       ],
+       "6.0": [
+        0,
+        93
+       ],
+       "10.0": [
+        0,
+        93
+       ],
+       "20.0": [
+        0,
+        93
+       ],
+       "30.0": [
+        1,
+        93
+       ]
+      }
+     },
+     "real": {
+      "hits": 9,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        1,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        7,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        1,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 0,
+   "background_windows": 48144,
+   "windows_at_maximum": 2,
+   "alarms_at_maximum": 1
+  },
+  "hospital": {
+   "matched": {
+    "threshold": 0.9994934797286987,
+    "background_alarms": 2,
+    "mixtures": {
+     "hits": 0,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       0,
+       48
+      ],
+      "6.0": [
+       0,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       0,
+       47
+      ],
+      "30.0": [
+       0,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 0.9994934797286987,
+    "background_alarms": 2,
+    "mixtures": {
+     "hits": 0,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       0,
+       48
+      ],
+      "6.0": [
+       0,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       0,
+       47
+      ],
+      "30.0": [
+       0,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      0.9999351501464844,
+      25.70892333984375
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9999351501464844,
+      25.70892333984375
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9999351501464844,
+      25.70892333984375
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9999351501464844,
+      25.70892333984375
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.9999256134033203,
+      25.70892333984375
+     ],
+     "background_alarms": 1,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 2,
+   "background_windows": 20979,
+   "windows_at_maximum": 2,
+   "alarms_at_maximum": 1
+  }
+ },
+ "nxp_before_softmax": {
+  "home": {
+   "matched": {
+    "threshold": 0.998309850692749,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       0,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 0.998309850692749,
+    "background_alarms": 0,
+    "mixtures": {
+     "hits": 0,
+     "events": 465,
+     "by_ebr": {
+      "0.0": [
+       0,
+       93
+      ],
+      "6.0": [
+       0,
+       93
+      ],
+      "10.0": [
+       0,
+       93
+      ],
+      "20.0": [
+       0,
+       93
+      ],
+      "30.0": [
+       0,
+       93
+      ]
+     }
+    },
+    "real": {
+     "hits": 0,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       0,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      0.998309850692749,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 465,
+      "by_ebr": {
+       "0.0": [
+        0,
+        93
+       ],
+       "6.0": [
+        0,
+        93
+       ],
+       "10.0": [
+        0,
+        93
+       ],
+       "20.0": [
+        0,
+        93
+       ],
+       "30.0": [
+        0,
+        93
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 0,
+   "background_windows": 48144,
+   "windows_at_maximum": 35,
+   "alarms_at_maximum": 21
+  },
+  "hospital": {
+   "matched": {
+    "threshold": 0.9978610873222351,
+    "background_alarms": 2,
+    "mixtures": {
+     "hits": 4,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       1,
+       48
+      ],
+      "6.0": [
+       1,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       1,
+       47
+      ],
+      "30.0": [
+       1,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 5,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       5,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "matched_two_of_three": {
+    "threshold": 0.9978610873222351,
+    "background_alarms": 2,
+    "mixtures": {
+     "hits": 1,
+     "events": 231,
+     "by_ebr": {
+      "0.0": [
+       1,
+       48
+      ],
+      "6.0": [
+       0,
+       46
+      ],
+      "10.0": [
+       0,
+       39
+      ],
+      "20.0": [
+       0,
+       47
+      ],
+      "30.0": [
+       0,
+       51
+      ]
+     }
+    },
+    "real": {
+     "hits": 3,
+     "events": 44,
+     "by_source": {
+      "Beirut_Explosion_Angle_918": [
+       0,
+       1
+      ],
+      "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+       0,
+       1
+      ],
+      "yt_-q5c3DzVRG8": [
+       0,
+       2
+      ],
+      "yt_0dOMXaUwTcQ": [
+       3,
+       37
+      ],
+      "yt_JPWIU4trJMA": [
+       0,
+       1
+      ],
+      "yt_mEohcczEg4U": [
+       0,
+       1
+      ],
+      "yt_zgyFRoKRs5M": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "nominal_draws": [
+    {
+     "thresholds": [
+      0.998309850692749,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.998309850692749,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.998309850692749,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.998309850692749,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "thresholds": [
+      0.998309850692749,
+      null
+     ],
+     "background_alarms": 0,
+     "mixtures": {
+      "hits": 0,
+      "events": 231,
+      "by_ebr": {
+       "0.0": [
+        0,
+        48
+       ],
+       "6.0": [
+        0,
+        46
+       ],
+       "10.0": [
+        0,
+        39
+       ],
+       "20.0": [
+        0,
+        47
+       ],
+       "30.0": [
+        0,
+        51
+       ]
+      }
+     },
+     "real": {
+      "hits": 0,
+      "events": 44,
+      "by_source": {
+       "Beirut_Explosion_Angle_918": [
+        0,
+        1
+       ],
+       "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn": [
+        0,
+        1
+       ],
+       "yt_-q5c3DzVRG8": [
+        0,
+        2
+       ],
+       "yt_0dOMXaUwTcQ": [
+        0,
+        37
+       ],
+       "yt_JPWIU4trJMA": [
+        0,
+        1
+       ],
+       "yt_mEohcczEg4U": [
+        0,
+        1
+       ],
+       "yt_zgyFRoKRs5M": [
+        0,
+        1
+       ]
+      }
+     }
+    }
+   ],
+   "device_index": 2,
+   "background_windows": 20979,
+   "windows_at_maximum": 1,
+   "alarms_at_maximum": 1
+  }
+ }
+}
