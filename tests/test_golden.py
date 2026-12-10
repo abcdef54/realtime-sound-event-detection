@@ -1,7 +1,7 @@
 """Golden snapshot of Strix 3.5, Tyto 3.5 and Bubo 3.5 (2026-12-09).
 
 tests/golden/real_life_fixture.npz
-    int8 inputs and exact float32 scores, fired and onset arrays (home and hospital threshold sets) of two real-life
+    int8 inputs and float32 scores, fired and onset arrays (home and hospital threshold sets) of two real-life
     recordings. Together they exercise every decision path: both relabelling rules, fallback-only fires, the
     calibrated-OR explosion score and the adult crying context head. Only model features are stored, no audio.
 tests/golden/real_life_digest.json
@@ -14,8 +14,9 @@ History: the Strix 3.2 / Tyto 3.2 snapshot (2026-12-03) was taken from the pre-r
 of the weight decay study (research/benchmark_results/head_weight_decay, arm "both_wd0.1"), built and run by that
 study's code, so the 3.4 recipes are checked against an independent run. 3.5 (same heads, hospital-like background without the
 clips in which a listener heard a hazard; Bubo added): freeze.json was taken from the listening study's own run, the
-real-life arrays from the 3.5 bundles. A refactor must reproduce these values bit for bit; a deliberate behaviour change
-updates them in its own commit.
+real-life arrays from the 3.5 bundles. A refactor must reproduce the decisions exactly and the scores within
+float32 summation-order tolerance (BLAS/libm differ by platform); a deliberate behaviour change updates them in
+its own commit.
 """
 from __future__ import annotations
 
@@ -69,7 +70,7 @@ MODELS = {"strix": ("Strix 3.5", "strix_3.5"), "tyto": ("Tyto 3.5", "tyto_3.5"),
 
 def _check(det, d, want, keys):
     perm = [det.keys.index(k) for k in keys]
-    assert np.array_equal(d.scores[:, perm], want["scores"])
+    np.testing.assert_allclose(d.scores[:, perm], want["scores"], atol=2e-6, rtol=0)
     assert np.array_equal(d.fired[:, perm], want["fired"])
     assert np.array_equal(d.onset, want["onset"])
 

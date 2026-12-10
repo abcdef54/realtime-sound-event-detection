@@ -19,6 +19,8 @@ class LinearHead:
     meta: dict | None = None
 
     def logits(self, x: np.ndarray, chunk: int = 65536) -> np.ndarray:
+        if chunk < 1:
+            raise ValueError("chunk must be positive")
         out = np.empty((len(x), len(self.keys)), dtype=np.float32)
         for i in range(0, len(x), chunk):
             z = (x[i:i + chunk].astype(np.float32) - self.mean) / self.std
@@ -33,8 +35,9 @@ class LinearHead:
         import json
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        np.savez(path, keys=np.array(self.keys), mean=self.mean, std=self.std, weight=self.weight, bias=self.bias,
-                 feature=np.array(self.feature), meta_json=np.array(json.dumps(self.meta or {}, default=float)))
+        with path.open("wb") as f:  # a file object: np.savez(path) would append .npz to a suffixless path
+            np.savez(f, keys=np.array(self.keys), mean=self.mean, std=self.std, weight=self.weight, bias=self.bias,
+                     feature=np.array(self.feature), meta_json=np.array(json.dumps(self.meta or {}, default=float)))
         return path
 
     @classmethod

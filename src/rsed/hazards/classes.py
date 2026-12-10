@@ -170,7 +170,8 @@ def by_key(hazards: tuple[Hazard, ...] = HAZARDS) -> dict[str, Hazard]:
 
 
 def canonical_key(key: str, hazards: tuple[Hazard, ...] = HAZARDS) -> str:
-    """Hazard key an event label belongs to now ('gunshot' -> 'explosion'); unknown / empty keys unchanged."""
+    """Hazard key an event label belongs to now (a key another hazard absorbs maps to that hazard);
+    unknown / empty keys unchanged."""
     for h in hazards:
         if key in h.absorbs:
             return h.key

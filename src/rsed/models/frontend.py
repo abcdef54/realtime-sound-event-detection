@@ -10,7 +10,7 @@ Deviations, all numerically equivalent in eval mode:
     (vtln_warp_factor=1.0, so the VTLN branch is a no-op). The matrix is a constant buffer computed
     once instead of on every forward call; this removes the torchaudio runtime dependency and makes
     the front-end trivially exportable (constant matrix) for TFLite Micro. Equality against
-    torchaudio is checked in tests/test_frontend.py.
+    torchaudio is checked in tests/test_frontend_audio.py.
   * `torch.stft(return_complex=False)` + sum of squares is replaced by the complex STFT's
     real^2 + imag^2 (same values; return_complex=False is deprecated).
   * Train-time augmentation (random fmin/fmax jitter, SpecAugment masking) is omitted: this

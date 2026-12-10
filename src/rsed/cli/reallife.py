@@ -133,7 +133,7 @@ class RealLifeVideo(Command):
     def run(self, args):
         from ..reallife.video import MIN_CORR, FFmpeg, VideoAttacher
         store = _store(args)
-        att = VideoAttacher(store, FFmpeg(), args.min_corr or MIN_CORR)
+        att = VideoAttacher(store, FFmpeg(), MIN_CORR if args.min_corr is None else args.min_corr)
         att.attach_all(store.slugs() if args.target == "all" else [args.target], args.redo)
 
 

@@ -31,6 +31,8 @@ OUT = CORE / "models"
 def flit(v) -> str:
     """A C float literal that round-trips float32 (always with a decimal point or exponent)."""
     v = float(np.float32(v))
+    if np.isnan(v):
+        return "NAN"
     if np.isinf(v):
         return "INFINITY" if v > 0 else "-INFINITY"
     s = f"{v:.9g}"

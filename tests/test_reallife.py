@@ -164,3 +164,8 @@ def test_fast_features_are_checked_against_tflite_micro(monkeypatch, wrong):
     else:
         assert run.int8_stream(det, pcm, starts)[0][:, 0].tolist() == [s // 10 for s in starts]
     assert seen == {"ref": 200, "tflm": 2}  # every window fast, 1 % again under TFLite Micro
+
+
+def test_a_verdict_is_not_reused_for_a_duplicate_episode_key():
+    eps = [{"t_on": 4.0, "span": [2.0, 5.0], "hazards": ["siren"]}] * 2
+    assert match_verdicts("home", eps, {"home@4.00": {"verdict": "ok"}}, {}) == ["ok", None]

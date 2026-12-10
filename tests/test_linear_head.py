@@ -37,7 +37,9 @@ def test_head_learns_its_outputs():
 def test_head_roundtrip(tmp_path):
     h = LinearHead(["a"], np.zeros(3, np.float32), np.ones(3, np.float32), np.ones((3, 1), np.float32),
                    np.zeros(1, np.float32), meta={"x": 1})
-    g = LinearHead.load(h.save(tmp_path / "h.npz"))
+    saved = h.save(tmp_path / "h")
+    assert saved.exists() and not (tmp_path / "h.npz").exists()
+    g = LinearHead.load(saved)
     assert g.keys == ["a"] and g.meta == {"x": 1} and np.allclose(g.logits(np.ones((2, 3))), 3.0)
 
 

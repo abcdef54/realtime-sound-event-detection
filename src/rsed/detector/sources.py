@@ -27,12 +27,15 @@ SOURCES: Registry[type["ScoreSource"]] = Registry("score source")
 
 def sigmoid(z: np.ndarray) -> np.ndarray:
     """Logistic function in the dtype of z (float32 throughout the detector)."""
-    return 1.0 / (1.0 + np.exp(-z))
+    with np.errstate(over="ignore"):  # exp(100) overflows to inf, and 1 / inf is the correct saturated 0
+        return 1.0 / (1.0 + np.exp(-z))
 
 
 def with_context(x: np.ndarray, row: np.ndarray, k: int) -> np.ndarray:
     """[x_t, mean of x over the last k windows of the same row]; at the start of a row the mean is over fewer
     windows. Rows contiguous and in time order."""
+    if k < 1:
+        raise ValueError("context windows k must be positive")
     if k == 1:
         return x
     c = np.cumsum(np.vstack([np.zeros((1, x.shape[1]), np.float64), x.astype(np.float64)]), 0)
@@ -180,5 +183,10 @@ class CalibratedOr(ScoreSource):
         offsets = []
         for i in range(raw.shape[1]):
             t = one_window_threshold(sigmoid(raw[:, i]), row, hours, budget)
-            offsets.append(math.log(t / (1 - t)))
+            if t <= 0:  # sigmoid underflowed: every window is at/above the threshold
+                offsets.append(float(raw[:, i].min()))
+            elif t >= 1:  # saturated, or the candidate above the largest score
+                offsets.append(float(np.nextafter(raw[:, i].max(), np.float32(np.inf))))
+            else:
+                offsets.append(math.log(t / (1 - t)))
         return {"offsets": offsets}

@@ -13,6 +13,7 @@ import mimetypes
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 
 from ..recordings import SLUG, RecordingStore, write_json
 
@@ -62,7 +63,7 @@ class RecordingsAPI:
 def make_handler(app: Path, data: Path, api) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):  # quiet: only errors
-            if args and str(args[1])[:1] in "45":
+            if len(args) > 1 and str(args[1])[:1] in "45":
                 super().log_message(fmt, *args)
 
         def send(self, code: int, body: bytes, ctype: str = "application/json; charset=utf-8", headers=None) -> None:
@@ -91,6 +92,8 @@ def make_handler(app: Path, data: Path, api) -> type[BaseHTTPRequestHandler]:
             if not (rng and (rng[1] or rng[2])):
                 return self.send(200, path.read_bytes(), ctype)
             size = path.stat().st_size
+            if size == 0 or len(rng[1]) > 18 or len(rng[2]) > 18:
+                return self.send(416, b"", ctype, {"Content-Range": f"bytes */{size}"})
             a, b = ((int(rng[1]), int(rng[2]) if rng[2] else min(size - 1, int(rng[1]) + CHUNK - 1)) if rng[1]
                     else (max(0, size - int(rng[2])), size - 1))
             b = min(b, size - 1)
@@ -102,12 +105,19 @@ def make_handler(app: Path, data: Path, api) -> type[BaseHTTPRequestHandler]:
             self.send(206, body, ctype, {"Content-Range": f"bytes {a}-{b}/{size}"})
 
         def api(self, method: str) -> None:
-            path = self.path.split("?")[0][len("/api/"):]
+            path = unquote(self.path.split("?")[0][len("/api/"):])
             try:
                 if method == "get":
                     doc = api.get(path)
                 else:
-                    n = int(self.headers.get("Content-Length", 0))
+                    try:
+                        n = int(self.headers.get("Content-Length", 0))
+                    except ValueError:
+                        raise Reply(400, {"error": "bad Content-Length"}) from None
+                    if n < 0:
+                        raise Reply(400, {"error": "bad Content-Length"})
+                    if n > 16 << 20:
+                        raise Reply(413, {"error": "request too large"})
                     try:
                         body = json.loads(self.rfile.read(n) or b"null")
                     except ValueError:
@@ -116,9 +126,11 @@ def make_handler(app: Path, data: Path, api) -> type[BaseHTTPRequestHandler]:
                 self.send(200, json.dumps(doc).encode())
             except Reply as r:
                 self.send(r.code, r.body)
+            except Exception:
+                self.send(500, b'{"error": "internal error"}')
 
         def do_GET(self) -> None:
-            p = self.path.split("?")[0]
+            p = unquote(self.path.split("?")[0])
             if p.startswith("/api/"):
                 return self.api("get")
             if p.startswith("/data/"):

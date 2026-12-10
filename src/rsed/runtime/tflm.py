@@ -42,6 +42,12 @@ class Int8FeatureModel(ABC):
 
     def segments(self, segs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """(n, window) float audio in [-1, 1] -> (n, D) main and (n, E) extra int8 outputs."""
+        segs = np.asarray(segs)
+        if segs.ndim != 2:
+            raise ValueError(f"segments must be a 2-D array, got shape {segs.shape}")
+        if len(segs) == 0:
+            return (np.empty((0, self.layout.n_main), np.int8),
+                    np.empty((0, self.layout.width - self.layout.n_main), np.int8))
         with self._torch.inference_mode():
             mel = self.frontend(self._torch.from_numpy(np.ascontiguousarray(segs, np.float32))).numpy()
         main, extra = [], []
@@ -54,15 +60,31 @@ class Int8FeatureModel(ABC):
 
     def stream(self, pcm: np.ndarray, starts: list[int], win: int, progress=None,
                chunk: int = 32) -> tuple[np.ndarray, np.ndarray]:
-        """(W, D) main and (W, E) extra int8 outputs of the windows pcm[s:s + win] (s in starts) of int16 audio."""
+        """(W, D) main and (W, E) extra int8 outputs of the windows pcm[s:s + win] (s in starts) of int16 audio.
+        A window running past the end of the audio is zero-padded (tile_starts' short-clip rule)."""
+        if chunk < 1:
+            raise ValueError("chunk must be positive")
+        if win < 1:
+            raise ValueError("win must be positive")
         main, extra = [], []
         for i in range(0, len(starts), chunk):
-            segs = np.stack([pcm[s:s + win] for s in starts[i:i + chunk]]).astype(np.float32) / 32768.0
+            batch = []
+            for s in starts[i:i + chunk]:
+                if s < 0:
+                    raise ValueError(f"window start must be non-negative, got {s}")
+                seg = np.zeros(win, np.int16)
+                part = pcm[s:s + win]
+                seg[:len(part)] = part
+                batch.append(seg)
+            segs = np.stack(batch).astype(np.float32) / 32768.0
             m, e = self.segments(segs)
             main.append(m)
             extra.append(e)
             if progress:
                 progress(min(i + chunk, len(starts)), len(starts))
+        if not main:
+            return (np.empty((0, self.layout.n_main), np.int8),
+                    np.empty((0, self.layout.width - self.layout.n_main), np.int8))
         return np.concatenate(main), np.concatenate(extra)
 
 

@@ -6,7 +6,7 @@ import sys
 
 import numpy as np
 
-from .base import Command, add_model_args, command, load_model
+from .base import Command, add_model_args, command, load_model, positive_int
 
 
 @command
@@ -42,7 +42,7 @@ class Infer(Command):
     def add_arguments(self, p):
         p.add_argument("inputs", nargs="+")
         add_model_args(p)
-        p.add_argument("--top-k", type=int, default=10)
+        p.add_argument("--top-k", type=positive_int, default=10)
         p.add_argument("--json", action="store_true")
 
     def run(self, args):

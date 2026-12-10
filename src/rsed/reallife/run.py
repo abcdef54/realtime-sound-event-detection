@@ -5,6 +5,7 @@ The whole recording is one stream: the k-of-n rules and the fallback history car
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import time
 from functools import lru_cache
@@ -34,6 +35,9 @@ def int8_stream(det: Detector, audio: np.ndarray, starts: list[int], progress=No
     """(main, extra) int8 outputs of the windows of int16 audio that begin at `starts`, from LiteRT's reference kernels
     or, with RSED_INT8_DELEGATE set, the host delegate. Both give TFLite Micro's bytes; a sample of the windows is
     checked against it and a difference is an error."""
+    if not starts:
+        return (np.empty((0, det.layout.n_main), np.int8),
+                np.empty((0, det.layout.width - det.layout.n_main), np.int8))
     fast, micro = _models(det.bundle / det.spec.feature_model, det.bundle / det.spec.feature_metadata)
     win = int(det.spec.window_seconds * SR)
     main, extra = fast.stream(audio, starts, win, progress)
@@ -48,19 +52,28 @@ def int8_stream(det: Detector, audio: np.ndarray, starts: list[int], progress=No
 def features(store: RecordingStore, slug: str, det: Detector, model: str, extract: bool = True,
              pcm: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
     """(main, extra) int8 outputs of the detector's feature model per window, cached in features_<model>.npz
-    (recomputed when the feature model changed). `pcm` replaces the recording's audio (no cache)."""
+    (recomputed when the audio, window/hop or feature model changed). `pcm` replaces the recording's audio
+    (no cache)."""
     path = store.features_file(slug, model)
     tflite = det.bundle / det.spec.feature_model
     sha = sha256(tflite)
-    if pcm is None and path.exists():
-        with np.load(path) as z:
-            if str(z["feature_model_sha256"]) == sha:
-                return z["main"], z["extra"]
-    if not extract:
-        raise FileNotFoundError(f"{path}: no features of this feature model (run without --no-extract)")
     audio = store.pcm(slug) if pcm is None else pcm
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
     starts = tile_starts(len(audio), win, hop)
+    key = hashlib.sha256(np.ascontiguousarray(audio).tobytes()).hexdigest()
+    key = f"{sha}:{sha256(det.bundle / det.spec.feature_metadata)}:{key}:{len(audio)}:{win}:{hop}"
+    if pcm is None and path.exists():
+        try:
+            with np.load(path) as z:
+                main, extra = z["main"], z["extra"]
+                if (str(z["feature_model_sha256"]) == sha and str(z["cache_key"]) == key
+                        and main.shape == (len(starts), det.layout.n_main)
+                        and extra.shape == (len(starts), det.layout.width - det.layout.n_main)):
+                    return main, extra
+        except (KeyError, OSError, ValueError):
+            pass  # an old or corrupt cache is recomputed below
+    if not extract:
+        raise FileNotFoundError(f"{path}: no features of this audio and feature model (run without --no-extract)")
     t0 = time.time()
 
     def progress(n, total):
@@ -69,7 +82,7 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
             print(f"  {n}/{total} windows, {el:.0f} s (about {el / n * total / 60:.1f} min in all)", flush=True)
     main, extra = int8_stream(det, audio, starts, progress)
     if pcm is None:
-        np.savez(path, main=main, extra=extra, feature_model_sha256=np.array(sha))
+        np.savez(path, main=main, extra=extra, feature_model_sha256=np.array(sha), cache_key=np.array(key))
     return main, extra
 
 

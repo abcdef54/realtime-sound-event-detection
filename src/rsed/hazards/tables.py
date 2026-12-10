@@ -43,6 +43,10 @@ class TableJob:
     overwrite: bool = False
     progress: bool = True
 
+    def __post_init__(self):
+        if self.limit is not None and self.limit < 1:
+            raise ValueError("limit must be positive (or None for all rows)")
+
 
 def _backgrounds(job: TableJob, source: str, split: str) -> list:
     if split == "val" and source != "cochl":
@@ -54,11 +58,11 @@ def _backgrounds(job: TableJob, source: str, split: str) -> list:
 def _rows(job: TableJob, events: list, bgs: list, source: str, split: str, kind: str) -> list[MixRow]:
     rows = (build_mixtures(events, bgs, split, source, repeats_tune=job.repeats_tune) if kind == "mix"
             else build_streams(bgs, split, source))
-    return rows[:job.limit] if job.limit else rows
+    return rows[:job.limit] if job.limit is not None else rows
 
 
 def _path(job: TableJob, tag: str, cond: str, split: str, kind: str) -> Path:
-    suffix = (f"_n{job.limit}" if job.limit else "") + job.cache_suffix
+    suffix = (f"_n{job.limit}" if job.limit is not None else "") + job.cache_suffix
     return Path(job.cache_dir) / (f"hazards_{tag}_{cond}_{split}_{kind}_w{job.window_seconds:g}_h{job.hop_seconds:g}"
                                   f"{suffix}.npz")
 

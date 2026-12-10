@@ -2,7 +2,7 @@
 
 librosa.load = soundfile decode -> float32 -> channel mean (mono) -> soxr resample with
 quality 'soxr_hq'. The same steps are done here with soundfile + soxr directly (no numba/librosa
-dependency); tests/test_audio.py checks equality against librosa when it is installed.
+dependency); tests/test_frontend_audio.py checks equality against librosa when it is installed.
 """
 from __future__ import annotations
 
