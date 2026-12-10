@@ -1,0 +1,1608 @@
+{
+  "rule_sha256": "57182e7ef0de0790dcd82fe26fbd5763356a0d53942f7c2b6aef8bffb401a980",
+  "baseline_sha256": "2cc3e673a539213ac53aed52762c45cc6c45cc9e472b4ba1f321c28ae7686e86",
+  "recordings": 98,
+  "events": 353,
+  "real": {
+    "home": {
+      "baseline": {
+        "all": {
+          "events": 353,
+          "hits_5s": 267,
+          "hits_10s": 283,
+          "hits_any_time": 289,
+          "any_class_hits_5s": 300,
+          "median_delay_5s": 1.5,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 58,
+          "hits_10s": 60,
+          "hits_any_time": 62,
+          "any_class_hits_5s": 63,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 16,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 24,
+          "median_delay_5s": 2.1,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 36,
+          "hits_10s": 39,
+          "hits_any_time": 39,
+          "any_class_hits_5s": 40,
+          "median_delay_5s": 2.05,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 50,
+          "hits_10s": 52,
+          "hits_any_time": 53,
+          "any_class_hits_5s": 56,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 48,
+          "hits_10s": 48,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 49,
+          "median_delay_5s": 0.8000000000000114,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 39,
+          "hits_10s": 47,
+          "hits_any_time": 49,
+          "any_class_hits_5s": 47,
+          "median_delay_5s": 2.0999999999999943,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.7710299075924076,
+        "glass_delay_5s": {
+          "median_s": 2.1,
+          "mean_s": 2.4312500000000004,
+          "min_s": 1.0,
+          "max_s": 4.699999999999999
+        },
+        "glass_episodes": 39,
+        "new_glass_episodes": [],
+        "changed_glass_events": []
+      },
+      "spectral_below": {
+        "all": {
+          "events": 353,
+          "hits_5s": 267,
+          "hits_10s": 283,
+          "hits_any_time": 289,
+          "any_class_hits_5s": 300,
+          "median_delay_5s": 1.5,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 58,
+          "hits_10s": 60,
+          "hits_any_time": 62,
+          "any_class_hits_5s": 63,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 16,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 24,
+          "median_delay_5s": 2.1,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 36,
+          "hits_10s": 39,
+          "hits_any_time": 39,
+          "any_class_hits_5s": 40,
+          "median_delay_5s": 2.05,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 50,
+          "hits_10s": 52,
+          "hits_any_time": 53,
+          "any_class_hits_5s": 56,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 48,
+          "hits_10s": 48,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 49,
+          "median_delay_5s": 0.8000000000000114,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 39,
+          "hits_10s": 47,
+          "hits_any_time": 49,
+          "any_class_hits_5s": 47,
+          "median_delay_5s": 2.0999999999999943,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.7710299075924076,
+        "glass_delay_5s": {
+          "median_s": 2.1,
+          "mean_s": 2.4312500000000004,
+          "min_s": 1.0,
+          "max_s": 4.699999999999999
+        },
+        "glass_episodes": 39,
+        "new_glass_episodes": [],
+        "changed_glass_events": []
+      },
+      "score_only_below": {
+        "all": {
+          "events": 353,
+          "hits_5s": 267,
+          "hits_10s": 283,
+          "hits_any_time": 289,
+          "any_class_hits_5s": 300,
+          "median_delay_5s": 1.5,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 58,
+          "hits_10s": 60,
+          "hits_any_time": 62,
+          "any_class_hits_5s": 63,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 16,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 24,
+          "median_delay_5s": 2.1,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 36,
+          "hits_10s": 39,
+          "hits_any_time": 39,
+          "any_class_hits_5s": 40,
+          "median_delay_5s": 2.05,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 50,
+          "hits_10s": 52,
+          "hits_any_time": 53,
+          "any_class_hits_5s": 56,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 48,
+          "hits_10s": 48,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 49,
+          "median_delay_5s": 0.8000000000000114,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 39,
+          "hits_10s": 47,
+          "hits_any_time": 49,
+          "any_class_hits_5s": 47,
+          "median_delay_5s": 2.0999999999999943,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.7710299075924076,
+        "glass_delay_5s": {
+          "median_s": 2.1,
+          "mean_s": 2.4312500000000004,
+          "min_s": 1.0,
+          "max_s": 4.699999999999999
+        },
+        "glass_episodes": 44,
+        "new_glass_episodes": [
+          {
+            "recording": "2fwJKCXApJU",
+            "first_alert_s": 847.0,
+            "last_alert_s": 847.0,
+            "matches_glass_label": false
+          },
+          {
+            "recording": "AX9tVKNHmGU",
+            "first_alert_s": 108.0,
+            "last_alert_s": 108.0,
+            "matches_glass_label": false
+          },
+          {
+            "recording": "AX9tVKNHmGU",
+            "first_alert_s": 171.0,
+            "last_alert_s": 171.0,
+            "matches_glass_label": false
+          },
+          {
+            "recording": "HUGE_EXPLOSIONS_COMPILATION",
+            "first_alert_s": 391.0,
+            "last_alert_s": 391.0,
+            "matches_glass_label": false
+          },
+          {
+            "recording": "lwlkGfTS5Q8",
+            "first_alert_s": 25.0,
+            "last_alert_s": 25.0,
+            "matches_glass_label": false
+          }
+        ],
+        "changed_glass_events": []
+      },
+      "spectral_all": {
+        "all": {
+          "events": 353,
+          "hits_5s": 267,
+          "hits_10s": 283,
+          "hits_any_time": 289,
+          "any_class_hits_5s": 300,
+          "median_delay_5s": 1.5,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 58,
+          "hits_10s": 60,
+          "hits_any_time": 62,
+          "any_class_hits_5s": 63,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 16,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 24,
+          "median_delay_5s": 2.1,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 36,
+          "hits_10s": 39,
+          "hits_any_time": 39,
+          "any_class_hits_5s": 40,
+          "median_delay_5s": 2.05,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 50,
+          "hits_10s": 52,
+          "hits_any_time": 53,
+          "any_class_hits_5s": 56,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 48,
+          "hits_10s": 48,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 49,
+          "median_delay_5s": 0.8000000000000114,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 39,
+          "hits_10s": 47,
+          "hits_any_time": 49,
+          "any_class_hits_5s": 47,
+          "median_delay_5s": 2.0999999999999943,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.7710299075924076,
+        "glass_delay_5s": {
+          "median_s": 2.1,
+          "mean_s": 2.4312500000000004,
+          "min_s": 1.0,
+          "max_s": 4.699999999999999
+        },
+        "glass_episodes": 39,
+        "new_glass_episodes": [],
+        "changed_glass_events": []
+      },
+      "score_only_all": {
+        "all": {
+          "events": 353,
+          "hits_5s": 267,
+          "hits_10s": 283,
+          "hits_any_time": 289,
+          "any_class_hits_5s": 300,
+          "median_delay_5s": 1.5,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 1,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 58,
+          "hits_10s": 60,
+          "hits_any_time": 62,
+          "any_class_hits_5s": 63,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 16,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 24,
+          "median_delay_5s": 2.05,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 1,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 36,
+          "hits_10s": 39,
+          "hits_any_time": 39,
+          "any_class_hits_5s": 40,
+          "median_delay_5s": 2.05,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 50,
+          "hits_10s": 52,
+          "hits_any_time": 53,
+          "any_class_hits_5s": 56,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 48,
+          "hits_10s": 48,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 49,
+          "median_delay_5s": 0.8000000000000114,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 39,
+          "hits_10s": 47,
+          "hits_any_time": 49,
+          "any_class_hits_5s": 47,
+          "median_delay_5s": 2.0999999999999943,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.7710299075924076,
+        "glass_delay_5s": {
+          "median_s": 2.05,
+          "mean_s": 2.3687500000000004,
+          "min_s": 1.0,
+          "max_s": 4.699999999999999
+        },
+        "glass_episodes": 39,
+        "new_glass_episodes": [],
+        "changed_glass_events": [
+          {
+            "recording": "yt_0dOMXaUwTcQ__11m12s-11m20s",
+            "onset_s": 5.3,
+            "before_s": 2.7,
+            "after_s": 1.7000000000000002
+          }
+        ]
+      }
+    },
+    "hospital": {
+      "baseline": {
+        "all": {
+          "events": 353,
+          "hits_5s": 227,
+          "hits_10s": 245,
+          "hits_any_time": 251,
+          "any_class_hits_5s": 259,
+          "median_delay_5s": 1.6999999999999886,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 46,
+          "hits_10s": 49,
+          "hits_any_time": 51,
+          "any_class_hits_5s": 53,
+          "median_delay_5s": 1.0999999999999972,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 7,
+          "hits_10s": 7,
+          "hits_any_time": 7,
+          "any_class_hits_5s": 15,
+          "median_delay_5s": 2.2,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 35,
+          "hits_10s": 37,
+          "hits_any_time": 37,
+          "any_class_hits_5s": 38,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 41,
+          "hits_10s": 47,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 50,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 45,
+          "hits_10s": 46,
+          "hits_any_time": 46,
+          "any_class_hits_5s": 46,
+          "median_delay_5s": 0.8999999999999773,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 33,
+          "hits_10s": 38,
+          "hits_any_time": 40,
+          "any_class_hits_5s": 36,
+          "median_delay_5s": 2.6999999999999886,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.6810288669663669,
+        "glass_delay_5s": {
+          "median_s": 2.2,
+          "mean_s": 2.2285714285714286,
+          "min_s": 1.9,
+          "max_s": 2.7
+        },
+        "glass_episodes": 9,
+        "new_glass_episodes": [],
+        "changed_glass_events": []
+      },
+      "spectral_below": {
+        "all": {
+          "events": 353,
+          "hits_5s": 228,
+          "hits_10s": 246,
+          "hits_any_time": 252,
+          "any_class_hits_5s": 260,
+          "median_delay_5s": 1.6999999999999886,
+          "gained_5s": 1,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 46,
+          "hits_10s": 49,
+          "hits_any_time": 51,
+          "any_class_hits_5s": 53,
+          "median_delay_5s": 1.0999999999999972,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 8,
+          "hits_10s": 8,
+          "hits_any_time": 8,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 2.2,
+          "gained_5s": 1,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 35,
+          "hits_10s": 37,
+          "hits_any_time": 37,
+          "any_class_hits_5s": 38,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 41,
+          "hits_10s": 47,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 50,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 45,
+          "hits_10s": 46,
+          "hits_any_time": 46,
+          "any_class_hits_5s": 46,
+          "median_delay_5s": 0.8999999999999773,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 33,
+          "hits_10s": 38,
+          "hits_any_time": 40,
+          "any_class_hits_5s": 36,
+          "median_delay_5s": 2.6999999999999886,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.6838697760572761,
+        "glass_delay_5s": {
+          "median_s": 2.2,
+          "mean_s": 2.325,
+          "min_s": 1.9,
+          "max_s": 3.0
+        },
+        "glass_episodes": 10,
+        "new_glass_episodes": [
+          {
+            "recording": "yt_0dOMXaUwTcQ__08m41s-08m47s",
+            "first_alert_s": 5.0,
+            "last_alert_s": 5.0,
+            "matches_glass_label": true
+          }
+        ],
+        "changed_glass_events": [
+          {
+            "recording": "yt_0dOMXaUwTcQ__08m41s-08m47s",
+            "onset_s": 2,
+            "before_s": null,
+            "after_s": 3.0
+          }
+        ]
+      },
+      "score_only_below": {
+        "all": {
+          "events": 353,
+          "hits_5s": 227,
+          "hits_10s": 245,
+          "hits_any_time": 251,
+          "any_class_hits_5s": 260,
+          "median_delay_5s": 1.6999999999999886,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 1,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 46,
+          "hits_10s": 49,
+          "hits_any_time": 51,
+          "any_class_hits_5s": 54,
+          "median_delay_5s": 1.0999999999999972,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 7,
+          "hits_10s": 7,
+          "hits_any_time": 7,
+          "any_class_hits_5s": 15,
+          "median_delay_5s": 2.2,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 1,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 35,
+          "hits_10s": 37,
+          "hits_any_time": 37,
+          "any_class_hits_5s": 38,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 41,
+          "hits_10s": 47,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 50,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 45,
+          "hits_10s": 46,
+          "hits_any_time": 46,
+          "any_class_hits_5s": 46,
+          "median_delay_5s": 0.8999999999999773,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 33,
+          "hits_10s": 38,
+          "hits_any_time": 40,
+          "any_class_hits_5s": 36,
+          "median_delay_5s": 2.6999999999999886,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.6810288669663669,
+        "glass_delay_5s": {
+          "median_s": 2.2,
+          "mean_s": 2.085714285714286,
+          "min_s": 1.1,
+          "max_s": 2.7
+        },
+        "glass_episodes": 12,
+        "new_glass_episodes": [
+          {
+            "recording": "AX9tVKNHmGU",
+            "first_alert_s": 68.0,
+            "last_alert_s": 68.0,
+            "matches_glass_label": false
+          },
+          {
+            "recording": "D_v_phng_con_m_sao_d_la_to_d_d_Xem_Qu_Nhp_Trng_2_trn_Galaxy_Play",
+            "first_alert_s": 47.0,
+            "last_alert_s": 47.0,
+            "matches_glass_label": false
+          },
+          {
+            "recording": "HUGE_EXPLOSIONS_COMPILATION",
+            "first_alert_s": 294.0,
+            "last_alert_s": 294.0,
+            "matches_glass_label": false
+          }
+        ],
+        "changed_glass_events": [
+          {
+            "recording": "yt_0dOMXaUwTcQ__19m16s-19m22s",
+            "onset_s": 2.9,
+            "before_s": 2.1,
+            "after_s": 1.1
+          }
+        ]
+      },
+      "spectral_all": {
+        "all": {
+          "events": 353,
+          "hits_5s": 228,
+          "hits_10s": 246,
+          "hits_any_time": 252,
+          "any_class_hits_5s": 260,
+          "median_delay_5s": 1.6999999999999886,
+          "gained_5s": 1,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 46,
+          "hits_10s": 49,
+          "hits_any_time": 51,
+          "any_class_hits_5s": 53,
+          "median_delay_5s": 1.0999999999999972,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 8,
+          "hits_10s": 8,
+          "hits_any_time": 8,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 2.2,
+          "gained_5s": 1,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 35,
+          "hits_10s": 37,
+          "hits_any_time": 37,
+          "any_class_hits_5s": 38,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 41,
+          "hits_10s": 47,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 50,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 45,
+          "hits_10s": 46,
+          "hits_any_time": 46,
+          "any_class_hits_5s": 46,
+          "median_delay_5s": 0.8999999999999773,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 33,
+          "hits_10s": 38,
+          "hits_any_time": 40,
+          "any_class_hits_5s": 36,
+          "median_delay_5s": 2.6999999999999886,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.6838697760572761,
+        "glass_delay_5s": {
+          "median_s": 2.2,
+          "mean_s": 2.325,
+          "min_s": 1.9,
+          "max_s": 3.0
+        },
+        "glass_episodes": 10,
+        "new_glass_episodes": [
+          {
+            "recording": "yt_0dOMXaUwTcQ__08m41s-08m47s",
+            "first_alert_s": 5.0,
+            "last_alert_s": 5.0,
+            "matches_glass_label": true
+          }
+        ],
+        "changed_glass_events": [
+          {
+            "recording": "yt_0dOMXaUwTcQ__08m41s-08m47s",
+            "onset_s": 2,
+            "before_s": null,
+            "after_s": 3.0
+          }
+        ]
+      },
+      "score_only_all": {
+        "all": {
+          "events": 353,
+          "hits_5s": 228,
+          "hits_10s": 246,
+          "hits_any_time": 252,
+          "any_class_hits_5s": 261,
+          "median_delay_5s": 1.6999999999999886,
+          "gained_5s": 1,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "explosion": {
+          "events": 66,
+          "hits_5s": 46,
+          "hits_10s": 49,
+          "hits_any_time": 51,
+          "any_class_hits_5s": 53,
+          "median_delay_5s": 1.0999999999999972,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "glass_break": {
+          "events": 44,
+          "hits_5s": 8,
+          "hits_10s": 8,
+          "hits_any_time": 8,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 2.1500000000000004,
+          "gained_5s": 1,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "scream": {
+          "events": 50,
+          "hits_5s": 35,
+          "hits_10s": 37,
+          "hits_any_time": 37,
+          "any_class_hits_5s": 39,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "alarm": {
+          "events": 6,
+          "hits_5s": 5,
+          "hits_10s": 5,
+          "hits_any_time": 6,
+          "any_class_hits_5s": 5,
+          "median_delay_5s": 1.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "baby_cry": {
+          "events": 56,
+          "hits_5s": 41,
+          "hits_10s": 47,
+          "hits_any_time": 48,
+          "any_class_hits_5s": 50,
+          "median_delay_5s": 2.0,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "siren": {
+          "events": 16,
+          "hits_5s": 15,
+          "hits_10s": 16,
+          "hits_any_time": 16,
+          "any_class_hits_5s": 16,
+          "median_delay_5s": 1.4000000000000004,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "dog_bark": {
+          "events": 52,
+          "hits_5s": 45,
+          "hits_10s": 46,
+          "hits_any_time": 46,
+          "any_class_hits_5s": 46,
+          "median_delay_5s": 0.8999999999999773,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "adult_cry": {
+          "events": 63,
+          "hits_5s": 33,
+          "hits_10s": 38,
+          "hits_any_time": 40,
+          "any_class_hits_5s": 36,
+          "median_delay_5s": 2.6999999999999886,
+          "gained_5s": 0,
+          "lost_5s": 0,
+          "faster": 0,
+          "slower": 0,
+          "median_paired_delay_change_s": 0.0
+        },
+        "macro_recall_5s": 0.6838697760572761,
+        "glass_delay_5s": {
+          "median_s": 2.1500000000000004,
+          "mean_s": 2.1375,
+          "min_s": 1.5,
+          "max_s": 2.7
+        },
+        "glass_episodes": 10,
+        "new_glass_episodes": [
+          {
+            "recording": "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn",
+            "first_alert_s": 31.0,
+            "last_alert_s": 31.0,
+            "matches_glass_label": true
+          }
+        ],
+        "changed_glass_events": [
+          {
+            "recording": "Ch_em_Lan_Ngc_-_Kaity_Nguyn_t_nh_ng_ch_ri_b_trn",
+            "onset_s": 29.5,
+            "before_s": null,
+            "after_s": 1.5
+          }
+        ]
+      }
+    }
+  },
+  "cochlscene_test": {
+    "all_classes_events": 2185,
+    "arms": {
+      "baseline": {
+        "glass": {
+          "events": 465,
+          "hits_5s": 240,
+          "gained_5s": 0,
+          "accelerated_5s": 0,
+          "by_ebr": {
+            "0.0": [
+              14,
+              93
+            ],
+            "6.0": [
+              30,
+              93
+            ],
+            "10.0": [
+              51,
+              93
+            ],
+            "20.0": [
+              68,
+              93
+            ],
+            "30.0": [
+              77,
+              93
+            ]
+          }
+        },
+        "all_classes_5s": 1347,
+        "background": {
+          "hours": 6.608333333333334,
+          "episodes": 10,
+          "episodes_per_hour": 1.5132408575031524,
+          "standalone_new_episodes": 0,
+          "glass_episodes": 3,
+          "new_glass_windows": 0
+        }
+      },
+      "spectral_below": {
+        "glass": {
+          "events": 465,
+          "hits_5s": 240,
+          "gained_5s": 0,
+          "accelerated_5s": 0,
+          "by_ebr": {
+            "0.0": [
+              14,
+              93
+            ],
+            "6.0": [
+              30,
+              93
+            ],
+            "10.0": [
+              51,
+              93
+            ],
+            "20.0": [
+              68,
+              93
+            ],
+            "30.0": [
+              77,
+              93
+            ]
+          }
+        },
+        "all_classes_5s": 1347,
+        "background": {
+          "hours": 6.608333333333334,
+          "episodes": 11,
+          "episodes_per_hour": 1.6645649432534677,
+          "standalone_new_episodes": 1,
+          "glass_episodes": 4,
+          "new_glass_windows": 1
+        }
+      },
+      "score_only_below": {
+        "glass": {
+          "events": 465,
+          "hits_5s": 245,
+          "gained_5s": 5,
+          "accelerated_5s": 3,
+          "by_ebr": {
+            "0.0": [
+              14,
+              93
+            ],
+            "6.0": [
+              31,
+              93
+            ],
+            "10.0": [
+              53,
+              93
+            ],
+            "20.0": [
+              70,
+              93
+            ],
+            "30.0": [
+              77,
+              93
+            ]
+          }
+        },
+        "all_classes_5s": 1352,
+        "background": {
+          "hours": 6.608333333333334,
+          "episodes": 11,
+          "episodes_per_hour": 1.6645649432534677,
+          "standalone_new_episodes": 1,
+          "glass_episodes": 4,
+          "new_glass_windows": 1
+        }
+      },
+      "spectral_all": {
+        "glass": {
+          "events": 465,
+          "hits_5s": 240,
+          "gained_5s": 0,
+          "accelerated_5s": 0,
+          "by_ebr": {
+            "0.0": [
+              14,
+              93
+            ],
+            "6.0": [
+              30,
+              93
+            ],
+            "10.0": [
+              51,
+              93
+            ],
+            "20.0": [
+              68,
+              93
+            ],
+            "30.0": [
+              77,
+              93
+            ]
+          }
+        },
+        "all_classes_5s": 1347,
+        "background": {
+          "hours": 6.608333333333334,
+          "episodes": 10,
+          "episodes_per_hour": 1.5132408575031524,
+          "standalone_new_episodes": 0,
+          "glass_episodes": 3,
+          "new_glass_windows": 0
+        }
+      },
+      "score_only_all": {
+        "glass": {
+          "events": 465,
+          "hits_5s": 250,
+          "gained_5s": 10,
+          "accelerated_5s": 23,
+          "by_ebr": {
+            "0.0": [
+              16,
+              93
+            ],
+            "6.0": [
+              33,
+              93
+            ],
+            "10.0": [
+              55,
+              93
+            ],
+            "20.0": [
+              69,
+              93
+            ],
+            "30.0": [
+              77,
+              93
+            ]
+          }
+        },
+        "all_classes_5s": 1357,
+        "background": {
+          "hours": 6.608333333333334,
+          "episodes": 10,
+          "episodes_per_hour": 1.5132408575031524,
+          "standalone_new_episodes": 0,
+          "glass_episodes": 3,
+          "new_glass_windows": 0
+        }
+      }
+    }
+  }
+}
