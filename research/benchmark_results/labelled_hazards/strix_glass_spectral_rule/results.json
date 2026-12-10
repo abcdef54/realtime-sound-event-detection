@@ -1,0 +1,513 @@
+{
+  "baseline_sha256": "2cc3e673a539213ac53aed52762c45cc6c45cc9e472b4ba1f321c28ae7686e86",
+  "cues": [
+    "onset_flux",
+    "onset_band_fraction",
+    "onset_high_to_mid",
+    "tail_flux",
+    "tail_bursts",
+    "tail_high_decay",
+    "tail_available"
+  ],
+  "gate_below_primary_logit": 1.0,
+  "sites": {
+    "home": {
+      "fit_windows": {
+        "glass": 53,
+        "negative": 118
+      },
+      "fit": {
+        "mean": [
+          6.77774629327986,
+          0.9616228071918265,
+          2.8284632879042486,
+          0.4547968607025537,
+          1.7660818713450293,
+          4.637109081007606,
+          0.9280701758917312
+        ],
+        "scale": [
+          3.240402241514604,
+          0.09821879749364944,
+          1.9180304611451677,
+          0.2035775731085892,
+          2.274500491212334,
+          2.894138502485921,
+          0.18159483648464586
+        ],
+        "weights": [
+          -0.16241712868213654,
+          1.0356920957565308,
+          0.6321220397949219,
+          -0.10665498673915863,
+          -0.36493992805480957,
+          -0.7799984812736511,
+          -0.2975117564201355
+        ],
+        "intercept": -0.3454146385192871
+      },
+      "primary_probability": 0.9451146721839905,
+      "arms": {
+        "spectral_below": {
+          "cutoff": 2.7946577072143555,
+          "calibration_candidates": 78,
+          "calibration_hours": 23.969291390313046,
+          "review_background_candidates": 39,
+          "development_events": {
+            "events": 54,
+            "hits_5s": 51,
+            "gained_5s": 0,
+            "accelerated_5s": 0,
+            "by_ebr": {
+              "0.0": [
+                5,
+                8
+              ],
+              "6.0": [
+                15,
+                15
+              ],
+              "10.0": [
+                9,
+                9
+              ],
+              "20.0": [
+                10,
+                10
+              ],
+              "30.0": [
+                12,
+                12
+              ]
+            }
+          },
+          "review_background": {
+            "hours": 13.581072822146947,
+            "episodes": 5,
+            "episodes_per_hour": 0.36815942786540345,
+            "standalone_new_episodes": 0,
+            "glass_episodes": 0,
+            "new_glass_windows": 0
+          }
+        },
+        "score_only_below": {
+          "cutoff": 2.810007333755493,
+          "calibration_candidates": 78,
+          "calibration_hours": 23.969291390313046,
+          "review_background_candidates": 39,
+          "development_events": {
+            "events": 54,
+            "hits_5s": 52,
+            "gained_5s": 1,
+            "accelerated_5s": 0,
+            "by_ebr": {
+              "0.0": [
+                6,
+                8
+              ],
+              "6.0": [
+                15,
+                15
+              ],
+              "10.0": [
+                9,
+                9
+              ],
+              "20.0": [
+                10,
+                10
+              ],
+              "30.0": [
+                12,
+                12
+              ]
+            }
+          },
+          "review_background": {
+            "hours": 13.581072822146947,
+            "episodes": 6,
+            "episodes_per_hour": 0.44179131343848416,
+            "standalone_new_episodes": 1,
+            "glass_episodes": 1,
+            "new_glass_windows": 1
+          }
+        },
+        "spectral_all": {
+          "cutoff": 2.7946577072143555,
+          "calibration_candidates": 104,
+          "calibration_hours": 23.969291390313046,
+          "review_background_candidates": 48,
+          "development_events": {
+            "events": 54,
+            "hits_5s": 51,
+            "gained_5s": 0,
+            "accelerated_5s": 0,
+            "by_ebr": {
+              "0.0": [
+                5,
+                8
+              ],
+              "6.0": [
+                15,
+                15
+              ],
+              "10.0": [
+                9,
+                9
+              ],
+              "20.0": [
+                10,
+                10
+              ],
+              "30.0": [
+                12,
+                12
+              ]
+            }
+          },
+          "review_background": {
+            "hours": 13.581072822146947,
+            "episodes": 5,
+            "episodes_per_hour": 0.36815942786540345,
+            "standalone_new_episodes": 0,
+            "glass_episodes": 0,
+            "new_glass_windows": 0
+          }
+        },
+        "score_only_all": {
+          "cutoff": 5.113481521606445,
+          "calibration_candidates": 104,
+          "calibration_hours": 23.969291390313046,
+          "review_background_candidates": 48,
+          "development_events": {
+            "events": 54,
+            "hits_5s": 51,
+            "gained_5s": 0,
+            "accelerated_5s": 16,
+            "by_ebr": {
+              "0.0": [
+                5,
+                8
+              ],
+              "6.0": [
+                15,
+                15
+              ],
+              "10.0": [
+                9,
+                9
+              ],
+              "20.0": [
+                10,
+                10
+              ],
+              "30.0": [
+                12,
+                12
+              ]
+            }
+          },
+          "review_background": {
+            "hours": 13.581072822146947,
+            "episodes": 5,
+            "episodes_per_hour": 0.36815942786540345,
+            "standalone_new_episodes": 0,
+            "glass_episodes": 0,
+            "new_glass_windows": 0
+          }
+        }
+      },
+      "candidate_upper_bound": {
+        "below": 2,
+        "all": 2
+      },
+      "baseline": {
+        "development_events": {
+          "events": 54,
+          "hits_5s": 51,
+          "gained_5s": 0,
+          "accelerated_5s": 0,
+          "by_ebr": {
+            "0.0": [
+              5,
+              8
+            ],
+            "6.0": [
+              15,
+              15
+            ],
+            "10.0": [
+              9,
+              9
+            ],
+            "20.0": [
+              10,
+              10
+            ],
+            "30.0": [
+              12,
+              12
+            ]
+          }
+        },
+        "review_background": {
+          "hours": 13.581072822146947,
+          "episodes": 5,
+          "episodes_per_hour": 0.36815942786540345,
+          "standalone_new_episodes": 0,
+          "glass_episodes": 0,
+          "new_glass_windows": 0
+        }
+      }
+    },
+    "hospital": {
+      "fit_windows": {
+        "glass": 45,
+        "negative": 18
+      },
+      "fit": {
+        "mean": [
+          7.359499726976667,
+          0.9828042340657067,
+          3.2800456503672257,
+          0.48849150065391783,
+          1.507936507936508,
+          4.406303463474153,
+          0.9198412701251015
+        ],
+        "scale": [
+          2.97798801225104,
+          0.041920471168388075,
+          1.7125833696057042,
+          0.17885059700732092,
+          1.651098872882012,
+          2.53279652186818,
+          0.18693214105674563
+        ],
+        "weights": [
+          -0.5834012031555176,
+          -0.648318350315094,
+          1.6012966632843018,
+          0.061116479337215424,
+          -1.0408754348754883,
+          -0.7769953608512878,
+          -0.3076784908771515
+        ],
+        "intercept": 0.6070197820663452
+      },
+      "primary_probability": 0.9922911524772644,
+      "arms": {
+        "spectral_below": {
+          "cutoff": 6.596385478973389,
+          "calibration_candidates": 57,
+          "calibration_hours": 23.849999999999994,
+          "review_background_candidates": 20,
+          "development_events": {
+            "events": 54,
+            "hits_5s": 41,
+            "gained_5s": 0,
+            "accelerated_5s": 0,
+            "by_ebr": {
+              "0.0": [
+                4,
+                8
+              ],
+              "6.0": [
+                9,
+                15
+              ],
+              "10.0": [
+                8,
+                9
+              ],
+              "20.0": [
+                8,
+                10
+              ],
+              "30.0": [
+                12,
+                12
+              ]
+            }
+          },
+          "review_background": {
+            "hours": 6.475,
+            "episodes": 11,
+            "episodes_per_hour": 1.698841698841699,
+            "standalone_new_episodes": 3,
+            "glass_episodes": 5,
+            "new_glass_windows": 3
+          }
+        },
+        "score_only_below": {
+          "cutoff": 4.749068260192871,
+          "calibration_candidates": 57,
+          "calibration_hours": 23.849999999999994,
+          "review_background_candidates": 20,
+          "development_events": {
+            "events": 54,
+            "hits_5s": 41,
+            "gained_5s": 0,
+            "accelerated_5s": 1,
+            "by_ebr": {
+              "0.0": [
+                4,
+                8
+              ],
+              "6.0": [
+                9,
+                15
+              ],
+              "10.0": [
+                8,
+                9
+              ],
+              "20.0": [
+                8,
+                10
+              ],
+              "30.0": [
+                12,
+                12
+              ]
+            }
+          },
+          "review_background": {
+            "hours": 6.475,
+            "episodes": 10,
+            "episodes_per_hour": 1.5444015444015444,
+            "standalone_new_episodes": 2,
+            "glass_episodes": 4,
+            "new_glass_windows": 2
+          }
+        },
+        "spectral_all": {
+          "cutoff": 8.867886543273926,
+          "calibration_candidates": 80,
+          "calibration_hours": 23.849999999999994,
+          "review_background_candidates": 30,
+          "development_events": {
+            "events": 54,
+            "hits_5s": 41,
+            "gained_5s": 0,
+            "accelerated_5s": 0,
+            "by_ebr": {
+              "0.0": [
+                4,
+                8
+              ],
+              "6.0": [
+                9,
+                15
+              ],
+              "10.0": [
+                8,
+                9
+              ],
+              "20.0": [
+                8,
+                10
+              ],
+              "30.0": [
+                12,
+                12
+              ]
+            }
+          },
+          "review_background": {
+            "hours": 6.475,
+            "episodes": 10,
+            "episodes_per_hour": 1.5444015444015444,
+            "standalone_new_episodes": 2,
+            "glass_episodes": 4,
+            "new_glass_windows": 2
+          }
+        },
+        "score_only_all": {
+          "cutoff": 6.391929626464844,
+          "calibration_candidates": 80,
+          "calibration_hours": 23.849999999999994,
+          "review_background_candidates": 30,
+          "development_events": {
+            "events": 54,
+            "hits_5s": 41,
+            "gained_5s": 0,
+            "accelerated_5s": 1,
+            "by_ebr": {
+              "0.0": [
+                4,
+                8
+              ],
+              "6.0": [
+                9,
+                15
+              ],
+              "10.0": [
+                8,
+                9
+              ],
+              "20.0": [
+                8,
+                10
+              ],
+              "30.0": [
+                12,
+                12
+              ]
+            }
+          },
+          "review_background": {
+            "hours": 6.475,
+            "episodes": 9,
+            "episodes_per_hour": 1.38996138996139,
+            "standalone_new_episodes": 1,
+            "glass_episodes": 3,
+            "new_glass_windows": 1
+          }
+        }
+      },
+      "candidate_upper_bound": {
+        "below": 3,
+        "all": 6
+      },
+      "baseline": {
+        "development_events": {
+          "events": 54,
+          "hits_5s": 41,
+          "gained_5s": 0,
+          "accelerated_5s": 0,
+          "by_ebr": {
+            "0.0": [
+              4,
+              8
+            ],
+            "6.0": [
+              9,
+              15
+            ],
+            "10.0": [
+              8,
+              9
+            ],
+            "20.0": [
+              8,
+              10
+            ],
+            "30.0": [
+              12,
+              12
+            ]
+          }
+        },
+        "review_background": {
+          "hours": 6.475,
+          "episodes": 8,
+          "episodes_per_hour": 1.2355212355212355,
+          "standalone_new_episodes": 0,
+          "glass_episodes": 2,
+          "new_glass_windows": 0
+        }
+      }
+    }
+  }
+}
