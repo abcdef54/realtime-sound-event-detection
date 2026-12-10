@@ -14,6 +14,8 @@ Event metrics use the 5-second detection deadline. Mixtures require the exact cl
 
 The PC experiment graph is 1,238,472 bytes, compared with 965,856 bytes for the production feature graph. The [results report](results.md) lists detection and background counts by hazard.
 
+The [selected-logit experiment](selected.md) compares a separate glass or alarm output against the 23-logit base.
+
 ## Reproduction
 
 Use the repository data root with the source datasets, checkpoints, stock Strix caches and real-life recording caches. The project export Python environment and optional exact INT8 delegate work with these scripts. The generated graph, feature cache and intermediate reports live under `results/strix_full_audioset`.
