@@ -153,7 +153,7 @@ def exact_match(system, site, target, g, p, tune, budget, cap):
                                                          target_class_cap=cap, class_episodes=within)
 
 
-def real_inputs(system, detector, base_heads, cache, readouts):
+def real_inputs(system, detector, base_heads, cache, readouts, transform=bench.sigmoid):
     store = bench.RecordingStore.named()
     rows = []
     for slug in store.slugs():
@@ -165,7 +165,7 @@ def real_inputs(system, detector, base_heads, cache, readouts):
         common = Features(detector.layout, wide.x[:, :215].copy(order="C"), wide.row)
         x = bench.ScoringContext(common, base_heads)
         base = {h.key: h.source.raw(x) for h in system.hazards}
-        extras = {name: bench.sigmoid(head.scores(wide)[:, 0]) for name, head in readouts.items()}
+        extras = {name: transform(head.scores(wide)[:, 0]) for name, head in readouts.items()}
         events = bench.labelled_events(json.loads(label.read_text()), {"label_map": detector.spec.label_map()})
         starts = store.window_starts(slug, 2, 1)
         assert len(starts) == len(wide)

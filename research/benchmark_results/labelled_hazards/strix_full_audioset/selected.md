@@ -98,6 +98,8 @@ These points match on the original calibration stream and then transfer to separ
 | hospital | alarm · refit23 | 15 | 8 | 10 | 5 | 62 |
 | hospital | alarm · alarm2 | 15 | 8 | 10 | 5 | 62 |
 
+The [three-rule follow-up](selected_early.md) replays these glass fits with the locked early-alert branch.
+
 ## Reproduction
 
 Create the full feature cache, real cache and 23-logit reference results with the commands in the [experiment setup](README.md).
