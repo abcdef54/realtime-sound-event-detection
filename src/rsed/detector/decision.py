@@ -14,7 +14,8 @@ LOGIT_CLIP = 1e-6  # log-odds are clipped at +-log((1 - 1e-6) / 1e-6) = +-13.8
 
 def row_starts(row: np.ndarray) -> np.ndarray:
     """(W,) bool: the window starts a new row."""
-    return np.r_[True, row[1:] != row[:-1]]
+    row = np.asarray(row)
+    return np.r_[True, row[1:] != row[:-1]] if len(row) else np.empty(0, bool)
 
 
 def episode_starts(alert: np.ndarray, row: np.ndarray) -> np.ndarray:
@@ -74,7 +75,8 @@ class EvidenceFallback:
         z = v.copy()
         for lag in range(1, self.windows):
             z[lag:] += w[lag] * v[:-lag] * (segment[lag:] == segment[:-lag])
-        eligible = ~primary & np.r_[False, (~primary[:-1]) & (row[1:] == row[:-1])]
+        eligible = ~primary & (np.r_[False, (~primary[:-1]) & (row[1:] == row[:-1])]
+                               if len(primary) else np.empty(0, bool))
         return np.where(eligible, z, -np.inf)
 
 

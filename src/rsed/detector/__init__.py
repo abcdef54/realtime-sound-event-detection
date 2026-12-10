@@ -24,7 +24,7 @@ def bundle_names() -> list[str]:
 def bundle_path(name: str) -> Path:
     """Directory of a detector bundle shipped with the package (e.g. "strix_3.5")."""
     path = BUNDLES / name
-    if not (path / "spec.json").exists():
+    if name not in bundle_names():
         raise FileNotFoundError(f"no detector bundle '{name}' (have: {', '.join(bundle_names()) or 'none'})")
     return path
 

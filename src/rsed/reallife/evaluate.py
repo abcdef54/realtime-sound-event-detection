@@ -57,7 +57,7 @@ def match_verdicts(site: str, eps: list[dict], verdicts: dict, label_map: dict) 
     used, out = set(), []
     for e in eps:
         key = f"{site}@{e['t_on']:.2f}"
-        if key in pool:
+        if key in pool and key not in used:
             used.add(key)
             out.append(pool[key]["verdict"])
         else:

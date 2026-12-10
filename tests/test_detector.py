@@ -118,3 +118,22 @@ def test_detector_refuses_old_specs_and_heads_of_another_width():
         Detector(det.spec, det.layout, {**det.heads, "main": short})
     adult = det.heads["adult_cry"]
     assert len(h.mean) == det.layout.width and len(adult.mean) == 2 * det.layout.width  # context: [x_t, mean]
+
+
+def test_empty_stream_shapes_and_saturated_calibrated_or():
+    from rsed.detector.decision import row_starts
+    assert row_starts(np.empty(0, np.int64)).shape == (0,)
+    assert episode_starts(np.empty(0, bool), np.empty(0, np.int64)).shape == (0,)
+    z = EvidenceFallback().score(np.empty(0, np.float32), np.empty(0, np.int64), np.empty(0, bool))
+    assert z.shape == (0,)
+    src = CalibratedOr(("a",), ((0,),))
+    for raw in (-100.0, 100.0):  # sigmoid saturates to exactly 0 / 1 in float32
+        offsets = src.site_params(np.full((10, 1), raw, np.float32), np.zeros(10, np.int64), 1.0, 0.5)["offsets"]
+        assert np.isfinite(offsets).all()
+    # threshold exactly 1.0: two saturated windows (separate rows) fit a budget of 2 per hour, so they still fire
+    raw = np.r_[np.zeros(20), [100.0, 100.0]].astype(np.float32)[:, None]
+    params = src.site_params(raw, np.arange(22), 1.0, 2.0)
+    z = src.combine(raw, params)
+    assert (z[20:] >= 0).all() and (z[:20] < 0).all()
+    with pytest.raises(FileNotFoundError):
+        bundle_path("../tyto_3.5")

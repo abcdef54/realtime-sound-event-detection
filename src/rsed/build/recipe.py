@@ -29,7 +29,8 @@ class HeadRecipe:
     """One linear head: its outputs, what it trains on and how its weight decay is set.
 
     fit "fixed": one weight decay; the frozen ("final") head trains on everything, the "held" head without the hold-out.
-    fit "hold_out_ap": the weight decay with the best hold-out average precision; both heads train without the hold-out.
+    fit "hold_out_ap": the weight decay with the best hold-out average precision; the final head then refits on
+    train + hold-out, the held head trains without the hold-out.
     The head reads the window's feature vector, with its mean over the last `context_windows` windows appended when
     that is more than 1."""
     name: str

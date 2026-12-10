@@ -68,6 +68,14 @@ def main(argv: list[str] | None = None) -> None:
 
 
 # ---------------------------------------------------------------- shared options / helpers
+def positive_int(value: str) -> int:
+    """argparse type for counts that must be at least 1 (a negative slice would silently mean something else)."""
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {value!r}")
+    return n
+
+
 def add_model_args(p: argparse.ArgumentParser) -> None:
     from ..config import DEFAULT_MODEL, MODEL_SPECS
     p.add_argument("--model", default=DEFAULT_MODEL, choices=list(MODEL_SPECS), help="pretrained model")

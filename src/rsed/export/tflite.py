@@ -206,7 +206,7 @@ class TFLiteRunner:
         if dt in (np.int8, np.int16):
             s, z = self.inp["quantization"]
             info = np.iinfo(dt)
-            x = np.clip(np.round(x / s + z), info.min, info.max).astype(dt)
+            x = np.clip(np.round(x / s) + z, info.min, info.max).astype(dt)
         return x
 
     def raw(self, mel: np.ndarray) -> dict[str, np.ndarray]:

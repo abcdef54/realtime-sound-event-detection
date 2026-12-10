@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .base import Command, command, group
+from .base import Command, command, group, positive_int
 
 
 def _event_roots(p) -> None:
@@ -85,7 +85,7 @@ class HazardsExtract(Command):
         _event_roots(p)
         p.add_argument("--window-seconds", type=float, default=1.0)
         p.add_argument("--hop-seconds", type=float, default=0.5)
-        p.add_argument("--limit", type=int, default=None, help="only the first n rows of each set (smoke test)")
+        p.add_argument("--limit", type=positive_int, default=None, help="only the first n rows of each set (smoke test)")
         p.add_argument("--cache-dir", default="cache")
         p.add_argument("--device", default="auto")
         p.add_argument("--checkpoint-dir", default=None)

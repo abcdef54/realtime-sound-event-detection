@@ -3,7 +3,7 @@ clips (44.1 kHz mono) of 13 acoustic scenes from 831 users, with an official Tra
 user and no recording occurs in two splits.
 
 The split ZIP volumes are kept as downloaded (CochlScene.z01..z05 + CochlScene.zip, e.g. on an external drive)
-and members are read directly (scripts/anomaly_datasets/split_zip.py); nothing is extracted.
+and members are read directly from the split ZIP volumes; nothing is extracted.
 Member names: CochlScene/<Train|Val|Test>/<Scene>/<Scene>_user<id>_<recording>_<segment>.wav
 
 Scene groups (decided after listening to 8 Train clips per scene, research/listening_reviews/cochlscene_scene_review.csv):

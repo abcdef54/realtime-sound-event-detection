@@ -44,7 +44,7 @@ def quantize(x: np.ndarray, detail: dict) -> np.ndarray:
         return x.astype(np.float32)
     s, z = detail["quantization_parameters"]["scales"][0], detail["quantization_parameters"]["zero_points"][0]
     info = np.iinfo(dt)
-    return np.clip(np.round(x / s + z), info.min, info.max).astype(dt)
+    return np.clip(np.round(x / s) + z, info.min, info.max).astype(dt)
 
 
 def symbol(name: str) -> str:

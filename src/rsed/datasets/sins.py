@@ -1,6 +1,6 @@
 """SINS Node 1 (Dekkers et al. 2017, https://zenodo.org/records/2546677): one week of continuous audio in a
 home, first microphone channel, 16 kHz FLAC, one file per minute: <root>/Node1/audio/Node1_<YYYYMMDD>_<HHMMSS>_<ms>_audio.flac
-(downloaded by scripts/anomaly_datasets/download.py).
+(downloaded by `rsed data download sins`).
 
 Because the audio is 16 kHz, it only holds content up to 8 kHz: use it in band-limited (8 kHz) conditions only.
 
@@ -37,7 +37,7 @@ def list_files(root: str | Path = "data/sins", split: str | None = None, stride:
     (contiguous, as after installing a device) and every `stride`-th file."""
     audio = Path(root) / "Node1" / "audio"
     if not audio.is_dir():
-        raise FileNotFoundError(f"{audio} not found - run scripts/anomaly_datasets/download.py sins")
+        raise FileNotFoundError(f"{audio} not found - run `rsed data download sins`")
     days = None if split is None else set(SPLIT_DAYS[split])
     files = []
     for p in sorted(audio.glob("Node1_*_audio.flac")):
