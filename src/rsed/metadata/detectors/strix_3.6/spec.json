@@ -1,0 +1,308 @@
+{
+ "schema_version": 3,
+ "name": "Strix 3.6",
+ "backbone": "mn04",
+ "window_seconds": 2.0,
+ "hop_seconds": 1.0,
+ "feature_model": "features_int8.tflite",
+ "feature_metadata": "features.json",
+ "heads": {
+  "main": "head_main.npz",
+  "baby_cry": "head_baby_cry.npz",
+  "adult_cry": "head_adult_cry.npz",
+  "glass": "head_glass.npz"
+ },
+ "hazards": [
+  {
+   "key": "explosion",
+   "source": {
+    "type": "calibrated_or",
+    "part_names": [
+     "explosion",
+     "fireworks"
+    ],
+    "part_classes": [
+     [
+      426,
+      436
+     ],
+     [
+      432,
+      433
+     ]
+    ]
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "glass_break",
+   "source": {
+    "type": "head",
+    "head": "glass",
+    "output": "glass_break"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "scream",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "scream"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "alarm",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "alarm"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "baby_cry",
+   "source": {
+    "type": "head",
+    "head": "baby_cry",
+    "output": "baby_cry"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "siren",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "siren"
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "dog_bark",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "dog_bark"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "adult_cry",
+   "source": {
+    "type": "context_head",
+    "head": "adult_cry",
+    "context_windows": 2
+   },
+   "rule": [
+    2,
+    2
+   ]
+  }
+ ],
+ "fallback": {
+  "windows": 3,
+  "weights": "equal",
+  "values": "logit"
+ },
+ "relabelling": [
+  {
+   "rename": "dog_bark",
+   "to": "adult_cry",
+   "theta": 0.99
+  },
+  {
+   "rename": "scream",
+   "to": "baby_cry",
+   "theta": 0.99
+  }
+ ],
+ "sites": {
+  "home": {
+   "description": "Quiet place (home, quiet hospital ward): SINS Node1, first 24 h of the site's recording",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -4.556605339050293
+    ],
+    "glass_break": [
+     0.9205586314201355,
+     8.390626487731934
+    ],
+    "scream": [
+     0.9684776663780212,
+     8.083725929260254
+    ],
+    "alarm": [
+     0.9941914677619934,
+     17.775917053222656
+    ],
+    "baby_cry": [
+     0.9216652512550354,
+     7.480687141418457
+    ],
+    "siren": [
+     0.9899196624755859,
+     8.929386138916016
+    ],
+    "dog_bark": [
+     0.9748693108558655,
+     13.709672927856445
+    ],
+    "adult_cry": [
+     0.9821240305900574,
+     12.077698707580566
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -2.996124061731488,
+      -1.9974159957072648
+     ]
+    }
+   },
+   "early_alerts": {
+    "glass_break": {
+     "threshold": 6.568366527557373,
+     "windows": 8,
+     "weights": [
+      0.3229824900627136,
+      0.49607348442077637,
+      0.589263916015625
+     ]
+    },
+    "scream": {
+     "threshold": 9.240416526794434,
+     "windows": 8,
+     "weights": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    },
+    "dog_bark": {
+     "threshold": 8.694878578186035,
+     "windows": 2,
+     "weights": [
+      0.005789006128907204,
+      0.2524472773075104,
+      0.8087704181671143
+     ]
+    }
+   }
+  },
+  "hospital": {
+   "description": "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, calibration users, 24 h draw 2 of 5, without the clips in which a listener heard a hazard",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -3.120962619781494
+    ],
+    "glass_break": [
+     0.9910209774971008,
+     12.638265991210936
+    ],
+    "scream": [
+     0.9616985321044922,
+     8.255921363830566
+    ],
+    "alarm": [
+     0.9415660500526428,
+     13.585616111755371
+    ],
+    "baby_cry": [
+     0.9780279994010925,
+     9.871136665344238
+    ],
+    "siren": [
+     0.9978996515274048,
+     7.988093376159668
+    ],
+    "dog_bark": [
+     0.9866275191307068,
+     17.311059951782227
+    ],
+    "adult_cry": [
+     0.9947822690010071,
+     15.905136108398438
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -2.996124061731488,
+      0.7490310606421524
+     ]
+    }
+   },
+   "early_alerts": {
+    "glass_break": {
+     "threshold": 7.162023544311523,
+     "windows": 0,
+     "weights": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "scream": {
+     "threshold": 6.22673225402832,
+     "windows": 8,
+     "weights": [
+      0.18930821120738983,
+      0.34685733914375305,
+      0.29423293471336365
+     ]
+    },
+    "dog_bark": {
+     "threshold": 15.97657585144043,
+     "windows": 8,
+     "weights": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ },
+ "budget_per_hour": 0.0625,
+ "info": {
+  "description": "MN04 INT8 with three alert rules and six additional AudioSet inputs for the shared glass head",
+  "parent": "strix_3.5",
+  "early_policy_sha256": "2cc3e673a539213ac53aed52762c45cc6c45cc9e472b4ba1f321c28ae7686e86",
+  "development_results_sha256": "344e6ac3719fc7f16c3bc2a80efea9557467bb510b3171eed551e387b6cd46ec",
+  "glass_selection": "thresholds selected on calibration audio"
+ },
+ "files_sha256": {
+  "features_int8.tflite": "72776bcf8743374bb7e7dc0708b89f856db7028f6707fb8c1adef6ef185d1170",
+  "features.json": "d6fec0fa64a15e3dfa7e6e7bf1a9b0d9d450fab1d6ae31875df6b5af1c341311",
+  "head_main.npz": "e9fdc3f248b7e31069c806bdf719be0c079c2e922afac2f3957ed959c946b520",
+  "head_baby_cry.npz": "80fac7f2c4f99df7aadd3c0b4500e1e73ab827acb315832a82cae8c0c11867c1",
+  "head_adult_cry.npz": "1a85eaa51c00f6f9040e77b49f325913830bab1f2aeccb8c56d49c0c9d3ce691",
+  "head_glass.npz": "3ac773b7e335194d184591c99750dffeab91576e7162acae490cdcdf316e2e50"
+ }
+}

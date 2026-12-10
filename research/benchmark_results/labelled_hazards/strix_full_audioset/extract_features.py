@@ -25,7 +25,7 @@ def recipe():
                    window_features=OUT / "cache")
 
 
-def export():
+def export(model_path=None, metadata_path=None, classes=None):
     from tensorflow.lite.python import schema_py_generated as schema
     from tensorflow.lite.tools import flatbuffer_utils as flat
     from rsed.models import EfficientATExtractor
@@ -34,8 +34,10 @@ def export():
     m = flat.read_model(str(detector.bundle / detector.spec.feature_model))
     meta = json.loads((detector.bundle / detector.spec.feature_metadata).read_text())
     old = set(meta["direct_audioset_classes"] + meta["extra_audioset_classes"])
-    classes = sorted(set(range(527)) - old)
-    assert len(classes) == 504
+    unused = set(range(527)) - old
+    classes = sorted(unused) if classes is None else list(classes)
+    if not classes or not set(classes) <= unused or len(classes) != len(set(classes)):
+        raise ValueError("additional logits must be a nonempty, unique subset of unused AudioSet classes")
     g = m.subgraphs[0]
     direct_output = next(x.tensorIndex for x in m.signatureDefs[0].outputs if x.name == b"direct")
     reshape = next(op for op in g.operators if direct_output in op.outputs)
@@ -87,10 +89,12 @@ def export():
     meta["additional_audioset_classes"] = classes
     meta["int8"]["outputs"][ADDITIONAL] = dict(scale=float(scale), zero_point=zero, dtype="int8",
                                               shape=[1, 1, 1, len(w)])
-    OUT.mkdir(parents=True, exist_ok=True)
-    flat.write_model(m, str(recipe().feature_model))
-    meta["int8_bytes"] = recipe().feature_model.stat().st_size
-    recipe().feature_metadata.write_text(json.dumps(meta, indent=2) + "\n")
+    model_path = Path(model_path or recipe().feature_model)
+    metadata_path = Path(metadata_path or recipe().feature_metadata)
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    flat.write_model(m, str(model_path))
+    meta["int8_bytes"] = model_path.stat().st_size
+    metadata_path.write_text(json.dumps(meta, indent=2) + "\n")
 
 
 def run(parts, workers):

@@ -137,3 +137,13 @@ def test_empty_stream_shapes_and_saturated_calibrated_or():
     assert (z[20:] >= 0).all() and (z[:20] < 0).all()
     with pytest.raises(FileNotFoundError):
         bundle_path("../tyto_3.5")
+
+
+def test_early_history_resets_at_recording_boundary():
+    from rsed.detector.decision import EarlyAlert
+
+    z = np.array([0, 2, 0, 2, 2], dtype=np.float32)
+    row = np.array([0, 0, 0, 1, 1])
+    rule = EarlyAlert(3.0, 8, (1.0, 0.0, 0.0))
+    np.testing.assert_array_equal(rule.fires(z, row), [False, True, False, False, False])
+    np.testing.assert_array_equal(rule.fires(z[:2], row[:2]), rule.fires(z, row)[:2])

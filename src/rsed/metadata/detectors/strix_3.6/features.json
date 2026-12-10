@@ -1,0 +1,378 @@
+{
+  "name": "strix_3.6",
+  "backbone": "mn04",
+  "window_seconds": 2.0,
+  "direct_audioset_classes": [
+    23,
+    74,
+    75,
+    77,
+    79,
+    310,
+    322,
+    323,
+    324,
+    325,
+    396,
+    397,
+    399,
+    400,
+    426,
+    432,
+    433,
+    436,
+    481
+  ],
+  "block_order": [
+    "b5",
+    "b11",
+    "b13",
+    "b15"
+  ],
+  "block_dims": [
+    16,
+    48,
+    64,
+    64
+  ],
+  "calibration": {
+    "neutral": {
+      "source": "neutral",
+      "n_windows": 400,
+      "window_seconds": 2.0,
+      "background": "CochlScene Train, 13 scenes, 400 distinct users",
+      "event_windows": 132,
+      "events": "FSD50K dev clips (test-event Freesound IDs excluded: 489) mixed at SNR U(-6.0, 12.0) dB",
+      "seed": 0
+    },
+    "hazard_windows": 200,
+    "hazard_source": "cache/v6/hazards_mn04_cochl_full_tune_mix_w2_h1_r3.npz (FSD50K dev + CochlScene Train)"
+  },
+  "int8": {
+    "input": {
+      "scale": 0.01795027032494545,
+      "zero_point": -50,
+      "dtype": "int8",
+      "shape": [
+        1,
+        128,
+        200,
+        1
+      ]
+    },
+    "outputs": {
+      "b11": {
+        "scale": 0.007128199562430382,
+        "zero_point": -5,
+        "dtype": "int8",
+        "shape": [
+          1,
+          48
+        ]
+      },
+      "as22": {
+        "scale": 0.0941176488995552,
+        "zero_point": 63,
+        "dtype": "int8",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "as25": {
+        "scale": 0.0941176488995552,
+        "zero_point": 63,
+        "dtype": "int8",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "b15": {
+        "scale": 0.013176875188946724,
+        "zero_point": -8,
+        "dtype": "int8",
+        "shape": [
+          1,
+          64
+        ]
+      },
+      "as24": {
+        "scale": 0.0941176488995552,
+        "zero_point": 63,
+        "dtype": "int8",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "b13": {
+        "scale": 0.007137988694012165,
+        "zero_point": -5,
+        "dtype": "int8",
+        "shape": [
+          1,
+          64
+        ]
+      },
+      "direct": {
+        "scale": 0.06241925060749054,
+        "zero_point": 99,
+        "dtype": "int8",
+        "shape": [
+          1,
+          19
+        ]
+      },
+      "b5": {
+        "scale": 0.011913967318832874,
+        "zero_point": 0,
+        "dtype": "int8",
+        "shape": [
+          1,
+          16
+        ]
+      },
+      "as38": {
+        "scale": 0.0941176488995552,
+        "zero_point": 63,
+        "dtype": "int8",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "audioset_additional": {
+        "scale": 0.125,
+        "zero_point": 64,
+        "dtype": "int8",
+        "shape": [
+          1,
+          1,
+          1,
+          6
+        ]
+      }
+    },
+    "output_order": [
+      "b11",
+      "as22",
+      "as25",
+      "b15",
+      "as24",
+      "b13",
+      "direct",
+      "b5",
+      "as38",
+      "audioset_additional"
+    ],
+    "ops": [
+      "ADD",
+      "CONV_2D",
+      "DEPTHWISE_CONV_2D",
+      "HARD_SWISH",
+      "LOGISTIC",
+      "MEAN",
+      "MUL",
+      "PAD",
+      "RESHAPE"
+    ]
+  },
+  "float32": {
+    "input": {
+      "scale": 0.0,
+      "zero_point": 0,
+      "dtype": "float32",
+      "shape": [
+        1,
+        128,
+        200,
+        1
+      ]
+    },
+    "outputs": {
+      "b11": {
+        "scale": 0.0,
+        "zero_point": 0,
+        "dtype": "float32",
+        "shape": [
+          1,
+          48
+        ]
+      },
+      "as22": {
+        "scale": 0.0,
+        "zero_point": 0,
+        "dtype": "float32",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "as25": {
+        "scale": 0.0,
+        "zero_point": 0,
+        "dtype": "float32",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "b15": {
+        "scale": 0.0,
+        "zero_point": 0,
+        "dtype": "float32",
+        "shape": [
+          1,
+          64
+        ]
+      },
+      "as24": {
+        "scale": 0.0,
+        "zero_point": 0,
+        "dtype": "float32",
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "b13": {
+        "scale": 0.0,
+        "zero_point": 0,
+        "dtype": "float32",
+        "shape": [
+          1,
+          64
+        ]
+      },
+      "direct": {
+        "scale": 0.0,
+        "zero_point": 0,
+        "dtype": "float32",
+        "shape": [
+          1,
+          19
+        ]
+      },
+      "b5": {
+        "scale": 0.0,
+        "zero_point": 0,
+        "dtype": "float32",
+        "shape": [
+          1,
+          16
+        ]
+      },
+      "as38": {
+        "scale": 0.0,
+        "zero_point": 0,
+        "dtype": "float32",
+        "shape": [
+          1,
+          1
+        ]
+      }
+    },
+    "output_order": [
+      "b11",
+      "as22",
+      "as25",
+      "b15",
+      "as24",
+      "b13",
+      "direct",
+      "b5",
+      "as38"
+    ],
+    "ops": [
+      "ADD",
+      "CONV_2D",
+      "DEPTHWISE_CONV_2D",
+      "HARD_SWISH",
+      "LOGISTIC",
+      "MEAN",
+      "MUL",
+      "PAD",
+      "RESHAPE"
+    ]
+  },
+  "float32_bytes": 2915184,
+  "int8_bytes": 969552,
+  "checks": {
+    "tf_graph_vs_torch_max_abs": {
+      "b5": 2.3245811462402344e-06,
+      "b11": 1.8328428268432617e-06,
+      "b13": 2.0563602447509766e-06,
+      "b15": 4.023313522338867e-06,
+      "direct": 1.239776611328125e-05
+    },
+    "int8_block_rel_error": 0.35967203974723816,
+    "int8_direct_mean_abs_logit_error": 0.42585211992263794,
+    "int8_direct_range": [
+      -14.169169887900352,
+      1.747739017009735
+    ],
+    "existing_outputs_byte_identical_on_check_windows": true,
+    "existing_outputs_same_quantisation": true,
+    "extra": {
+      "as22": {
+        "mean_abs_logit_error": 0.42710211873054504,
+        "max_abs_logit_error": 2.183943748474121,
+        "range": [
+          -17.976470939815044,
+          6.023529529571533
+        ]
+      },
+      "as24": {
+        "mean_abs_logit_error": 0.3799978196620941,
+        "max_abs_logit_error": 1.63336181640625,
+        "range": [
+          -17.976470939815044,
+          6.023529529571533
+        ]
+      },
+      "as25": {
+        "mean_abs_logit_error": 0.49174967408180237,
+        "max_abs_logit_error": 1.7678136825561523,
+        "range": [
+          -17.976470939815044,
+          6.023529529571533
+        ]
+      },
+      "as38": {
+        "mean_abs_logit_error": 0.39160752296447754,
+        "max_abs_logit_error": 1.5114693641662598,
+        "range": [
+          -17.976470939815044,
+          6.023529529571533
+        ]
+      }
+    }
+  },
+  "extra_audioset_classes": [
+    22,
+    24,
+    25,
+    38
+  ],
+  "extra_outputs": [
+    "as22",
+    "as24",
+    "as25",
+    "as38",
+    "audioset_additional"
+  ],
+  "extra_range": [
+    -18.0,
+    6.0
+  ],
+  "derived_from": "35ab73f9b1f4a2a9ea7e2605fa30ff27017340d847ee248e94b51024ef8c6550",
+  "additional_audioset_classes": [
+    442,
+    441,
+    470,
+    443,
+    364,
+    365
+  ]
+}

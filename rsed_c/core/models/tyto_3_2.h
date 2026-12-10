@@ -595,4 +595,5 @@ static const rsed_detector_cfg_t rsed_cfg_tyto_3_2 = {
          {rsed_tyto_3_2_s1_or0_logit, NULL, NULL, NULL, NULL, NULL, NULL, NULL},
          {rsed_tyto_3_2_s1_or0_score, NULL, NULL, NULL, NULL, NULL, NULL, NULL}},
     },
+    NULL,
 };

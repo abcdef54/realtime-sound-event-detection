@@ -142,6 +142,23 @@ def _sites(det: Detector, sg: _Segments, or_hazards: dict, s: str) -> tuple[list
     return arrays, lines
 
 
+def _early_alerts(det: Detector, slug: str) -> tuple[list[str], str]:
+    if not any(site.early_alerts for site in det.spec.sites.values()):
+        return [], "NULL"
+    var = f"rsed_{slug}_early_alerts"
+    rows = []
+    for site in det.spec.sites.values():
+        policies = []
+        for key in det.keys:
+            early = site.early_alerts.get(key)
+            vals = ", ".join(flit(v) for v in early.weights) if early else "0"
+            policies.append(f"        {{{int(early is not None)}, "
+                            f"{early.windows if early else 0}, {flit(early.threshold if early else 0)}, {{{vals}}}}},")
+        rows.append("    {\n" + "\n".join(policies) + "\n    },")
+    array = f"static const rsed_early_alert_t {var}[][RSED_MAX_HAZARDS] = {{\n" + "\n".join(rows) + "\n};"
+    return [array], var
+
+
 def header(bundle: str) -> tuple[str, str]:
     """(file name, text) of the C header of a bundle."""
     det = Detector.load(bundle_path(bundle))
@@ -150,6 +167,7 @@ def header(bundle: str) -> tuple[str, str]:
     head_names, head_arrays, head_lines = _heads(det, _head_contexts(bundle, det), sg, s)
     hz_lines, or_hazards = _hazards(det, head_names)
     site_arrays, site_lines = _sites(det, sg, or_hazards, s)
+    early_arrays, early_alerts = _early_alerts(det, s)
     keys = spec.keys
     rel = [f"{{{keys.index(r.rename)}, {keys.index(r.to)}, {flit(r.theta)}}}" for r in spec.relabelling]
     fb = spec.fallback
@@ -169,7 +187,7 @@ def header(bundle: str) -> tuple[str, str]:
 #error "{spec.name}: more features than RSED_MAX_FEATURES"
 #endif
 
-{nl.join(head_arrays + site_arrays)}
+{nl.join(head_arrays + site_arrays + early_arrays)}
 
 static const rsed_detector_cfg_t rsed_cfg_{s} = {{
     "{spec.name}",
@@ -194,6 +212,7 @@ static const rsed_detector_cfg_t rsed_cfg_{s} = {{
     {{
 {nl.join(site_lines)}
     }},
+    {early_alerts},
 }};
 """
     return f"{s}.h", text

@@ -81,8 +81,38 @@ static float fallback_value(const rsed_detector_cfg_t* c, float s)
     return logf(p / (1.0f - p));
 }
 
-static void decide_site(rsed_detector_t* d, int si, const float* head_score, const int8_t* direct_q,
-                        rsed_decision_t* out)
+static uint8_t early_alert(const rsed_early_alert_t* policy, rsed_hazard_state_t* state, float z)
+{
+    if (!policy || !policy->early_enabled) {
+        return 0;
+    }
+    float value = z;
+    if (state->n_early) {
+        float sum = 0.f, peak = -INFINITY;
+        int positive = 0;
+        for (int i = 0; i < state->n_early; i++) {
+            const float prior = state->early_history[i];
+            sum += prior;
+            peak = prior > peak ? prior : peak;
+            positive += prior >= 0.f;
+        }
+        const float change = (float)((double)z - (double)sum / state->n_early);
+        const float persistence = (float)((double)positive / state->n_early);
+        value += (change * policy->history_weights[0] + (peak - z) * policy->history_weights[1])
+                 + persistence * policy->history_weights[2];
+    }
+    if (policy->history_windows) {
+        const int last = state->n_early < policy->history_windows ? state->n_early++ : policy->history_windows - 1;
+        for (int i = last; i > 0; i--) {
+            state->early_history[i] = state->early_history[i - 1];
+        }
+        state->early_history[0] = z;
+    }
+    return value > policy->early_threshold;
+}
+
+static void decide_site(rsed_detector_t* d, int si, const float* head_score,
+                        float z[RSED_MAX_HEADS][RSED_MAX_HAZARDS], const int8_t* direct_q, rsed_decision_t* out)
 {
     const rsed_detector_cfg_t* c = d->cfg;
     const rsed_site_t* site = &c->sites[si];
@@ -91,7 +121,12 @@ static void decide_site(rsed_detector_t* d, int si, const float* head_score, con
     for (int i = 0; i < c->n_hazards; i++) {
         const rsed_hazard_t* hz = &c->hazards[i];
         rsed_hazard_state_t* s = &st->h[i];
+        const rsed_early_alert_t* policy = c->early_alerts ? &c->early_alerts[si][i] : NULL;
         float score = head_score[i];
+        float raw = 0.f;
+        if (hz->source == RSED_SOURCE_HEAD) {
+            raw = z[hz->head][hz->output];
+        }
         if (hz->source == RSED_SOURCE_CALIBRATED_OR) {  // the part with the highest calibrated logit
             float best = -INFINITY;
             for (int p = 0; p < hz->n_parts; p++) {
@@ -106,6 +141,7 @@ static void decide_site(rsed_detector_t* d, int si, const float* head_score, con
                     score = site->or_score[i][p * 256 + qmax + 128];
                 }
             }
+            raw = best;
         }
 
         // primary: k of the last n windows at or above the threshold
@@ -142,7 +178,8 @@ static void decide_site(rsed_detector_t* d, int si, const float* head_score, con
         out->score[i] = score;
         out->primary[i] = primary;
         out->fallback[i] = fallback;
-        out->fired[i] = primary || fallback;
+        const uint8_t early = early_alert(policy, s, raw);
+        out->fired[i] = primary || fallback || early;
         out->any |= out->fired[i];
     }
     out->onset = out->any && !st->prev_any;  // relabelling moves a decision between hazards, never removes one
@@ -172,7 +209,7 @@ void rsed_detector_step(rsed_detector_t* d, const int8_t* const* outputs, rsed_d
     }
     const int8_t* direct_q = outputs[c->segments[c->direct_segment].tflm_output];
     for (int si = 0; si < c->n_sites; si++) {
-        decide_site(d, si, head_score, direct_q, &out[si]);
+        decide_site(d, si, head_score, z, direct_q, &out[si]);
     }
     // the window's features become context for the next windows
     const int n = c->n_main + c->n_extra;

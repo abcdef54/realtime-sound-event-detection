@@ -6,7 +6,7 @@
 `spec.json` lists the sha256 of every file; `DetectorSpec.load` checks them, the schema version and that the spec is
 complete (every hazard has thresholds at every site, sources point at existing heads, relabelling at existing
 hazards). Nothing is copied from older specs: a spec holds only what the detector runs on.
-Schema 2: every head reads the whole feature vector (rsed.detector.features); schema 1 heads read part of it.
+Schema 2 heads read the whole feature vector. Schema 3 adds optional per-site early alerts.
 """
 from __future__ import annotations
 
@@ -16,10 +16,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
 
-from .decision import EvidenceFallback, HazardRule, KofN, Relabel
+from .decision import EarlyAlert, EvidenceFallback, HazardRule, KofN, Relabel
 from .sources import ScoreSource
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+LEGACY_SCHEMA_VERSION = 2
 SPEC_FILE = "spec.json"
 
 
@@ -49,14 +50,22 @@ class Site:
     thresholds: Mapping[str, tuple[float, float]]
     params: Mapping[str, Mapping] = field(default_factory=dict)
 
+    early_alerts: Mapping[str, EarlyAlert] = field(default_factory=dict)
+
     def to_json(self) -> dict:
-        return {"description": self.description, "thresholds": {k: list(v) for k, v in self.thresholds.items()},
-                "params": {k: dict(v) for k, v in self.params.items()}}
+        out = {"description": self.description, "thresholds": {k: list(v) for k, v in self.thresholds.items()},
+               "params": {k: dict(v) for k, v in self.params.items()}}
+        if self.early_alerts:
+            out["early_alerts"] = {k: {"threshold": r.threshold, "windows": r.windows, "weights": list(r.weights)}
+                                   for k, r in self.early_alerts.items()}
+        return out
 
     @classmethod
     def from_json(cls, name: str, d: Mapping) -> "Site":
         return cls(name, d["description"], {k: (float(v[0]), float(v[1])) for k, v in d["thresholds"].items()},
-                   {k: dict(v) for k, v in d.get("params", {}).items()})
+                   {k: dict(v) for k, v in d.get("params", {}).items()},
+                   {k: EarlyAlert(float(v["threshold"]), int(v.get("windows", 0)), tuple(v.get("weights", (0, 0, 0))))
+                    for k, v in d.get("early_alerts", {}).items()})
 
 
 @dataclass(frozen=True)
@@ -110,9 +119,13 @@ class DetectorSpec:
             if set(s.thresholds) != set(keys):
                 raise ValueError(f"{self.name}: site {s.name} has thresholds for {sorted(s.thresholds)}, not {keys}")
 
+            if set(s.early_alerts) - set(keys):
+                raise ValueError(f"{self.name}: site {s.name} defines early alerts for unknown hazards")
+
     # --------------------------------------------------------------------------------------------- (de)serialise
     def to_json(self) -> dict:
-        return {"schema_version": SCHEMA_VERSION, "name": self.name, "backbone": self.backbone,
+        version = SCHEMA_VERSION if any(s.early_alerts for s in self.sites.values()) else LEGACY_SCHEMA_VERSION
+        return {"schema_version": version, "name": self.name, "backbone": self.backbone,
                 "window_seconds": self.window_seconds, "hop_seconds": self.hop_seconds,
                 "feature_model": self.feature_model, "feature_metadata": self.feature_metadata, "heads": dict(self.heads),
                 "hazards": [h.to_json() for h in self.hazards],
@@ -124,8 +137,11 @@ class DetectorSpec:
 
     @classmethod
     def from_json(cls, d: Mapping) -> "DetectorSpec":
-        if d.get("schema_version") != SCHEMA_VERSION:
-            raise ValueError(f"spec schema {d.get('schema_version')} is not {SCHEMA_VERSION}")
+        if d.get("schema_version") not in (LEGACY_SCHEMA_VERSION, SCHEMA_VERSION):
+            raise ValueError(f"unsupported spec schema {d.get('schema_version')}")
+        if d["schema_version"] == LEGACY_SCHEMA_VERSION and any(
+                "early_alerts" in s for s in d["sites"].values()):
+            raise ValueError("site early alerts require schema 3")
         spec = cls(d["name"], d["backbone"], float(d["window_seconds"]), float(d["hop_seconds"]), d["feature_model"],
                    d["feature_metadata"], dict(d["heads"]), tuple(HazardSpec.from_json(h) for h in d["hazards"]),
                    EvidenceFallback(**d["fallback"]), tuple(Relabel(**r) for r in d["relabelling"]),
