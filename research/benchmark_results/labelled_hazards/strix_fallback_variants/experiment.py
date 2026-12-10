@@ -62,6 +62,14 @@ def last_three(v: np.ndarray, seg: np.ndarray) -> np.ndarray:
 
 
 @dataclass(frozen=True)
+class Released(EvidenceFallback):
+    """The released formula itself, at another length or weighting."""
+
+    def label(self):
+        return f"{self.windows} windows, {self.weights}, {self.values}"
+
+
+@dataclass(frozen=True)
 class FlooredLogit(EvidenceFallback):
     """Variant 1: the released 3-window equal-weight logit sum, each window's log-odds floored at `floor`."""
     floor: float = 0.0
@@ -129,6 +137,10 @@ FAMILIES = {
     "leaky_cusum": [LeakyCusum(gamma=g, mu=m) for g in (0.6, 0.75) for m in (-1.0, 0.0, 1.0, 2.0)],
     "local_contrast": [LocalContrast(k=k, z_min=z) for k in (3, 5, 8) for z in (-1.0, 0.0, 1.0)],
 }
+
+# The released formula over more windows: every point is frozen and evaluated (one per family).
+LENGTHS = {f"{w} windows, {weights}": [Released(windows=w, weights=weights, values="logit")]
+           for weights in ("equal", "decay0.7") for w in (3, 5, 8, 12)}
 
 
 # ----------------------------------------------------------------------------------------------- calibration
@@ -391,8 +403,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="Directory for the frozen calibration and evaluation JSON")
     parser.add_argument("--smoke", action="store_true", help="one parameter per formula, released budget only")
+    parser.add_argument("--sweep", choices=("formulas", "length"), default="formulas",
+                        help="the three changed formulas, or the released formula over 3 to 12 windows")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
+    if args.sweep == "length":
+        FAMILIES.clear()
+        FAMILIES.update(LENGTHS)
     if args.smoke:
         global BUDGETS
         BUDGETS = {"1_per_day": None}
