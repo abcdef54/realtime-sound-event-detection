@@ -38,6 +38,25 @@ class Spectrograms:
         self.frontend = LogMelFrontend().eval()
 
     @torch.inference_mode()
+    def from_waveform(self, y, starts):
+        out = np.full((len(starts), len(CUES)), np.nan, dtype=np.float32)
+        if not len(starts):
+            return out
+        window_len = 2 * SR
+        pad = max(0, int(starts[-1]) + window_len - len(y))
+        if pad:
+            y = np.pad(y, (0, pad))
+        for offset in range(0, len(starts), 32):
+            batch = starts[offset:offset + 32]
+            wav = np.stack([y[start:start + window_len] for start in batch]).astype(np.float32)
+            if y.dtype == np.int16:
+                wav /= 32768.0
+            for index, mel in enumerate(self.frontend(torch.from_numpy(wav)).numpy(), offset):
+                x = signature(mel)
+                if x is not None:
+                    out[index] = x
+        return out
+
     def cues(self, hw, windows):
         out = np.full((len(windows), len(CUES)), np.nan, dtype=np.float32)
         window_rows = hw.row[windows]
@@ -49,14 +68,7 @@ class Spectrograms:
             if hw.meta["bandwidth"] == "8k":
                 y = band_limit(y)
             starts = np.rint(hw.start_s[windows[positions]] * SR).astype(int)
-            window_len = 2 * SR
-            y = np.pad(y, (0, max(0, int(starts[-1]) + window_len - len(y))))
-            wav = np.stack([y[start:start + window_len] for start in starts])
-            mels = self.frontend(torch.from_numpy(wav)).numpy()
-            for pos, mel in zip(positions, mels):
-                x = signature(mel)
-                if x is not None:
-                    out[pos] = x
+            out[positions] = self.from_waveform(y, starts)
         return out
 
 
@@ -80,6 +92,12 @@ class Replay:
         return alerts
 
 
+def glass_candidates(logits, probs, glass, threshold):
+    logit_threshold = np.log(threshold / (1 - threshold))
+    windows = np.flatnonzero(~glass & (logits >= logit_threshold - BELOW_PRIMARY))
+    return windows, probs[windows] < threshold
+
+
 def replay(det, system, site, weights, draw, scored, spectra):
     hw = scored.hw
     if (hw.meta["window_seconds"], hw.meta["hop_seconds"]) != (2, 1):
@@ -91,12 +109,10 @@ def replay(det, system, site, weights, draw, scored, spectra):
     glass_index = det.keys.index(GLASS)
     glass = fired[:, glass_index]
     threshold = site.thresholds[GLASS][0]
-    logit_threshold = np.log(threshold / (1 - threshold))
     logits = raw[GLASS]
-    eligible = np.flatnonzero(~glass & (logits >= logit_threshold - BELOW_PRIMARY))
+    eligible, below = glass_candidates(logits, frame.p[:, glass_index], glass, threshold)
     cues = spectra.cues(hw, eligible)
-    return Replay(hw, glass, fired.any(axis=1), eligible, logits[eligible],
-                  frame.p[eligible, glass_index] < threshold, cues)
+    return Replay(hw, glass, fired.any(axis=1), eligible, logits[eligible], below, cues)
 
 
 def labelled_windows(replay, hazards):
