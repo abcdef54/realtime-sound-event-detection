@@ -36,6 +36,7 @@ extern "C" {
 #define RSED_MAX_SITES 4
 #define RSED_MAX_RELABEL 4
 #define RSED_MAX_CONTEXT 4
+#define RSED_MAX_EARLY_HISTORY 8
 #define RSED_MAX_FEATURES 272
 
 typedef struct {
@@ -85,6 +86,13 @@ typedef struct {
 } rsed_relabel_t;
 
 typedef struct {
+    int early_enabled;
+    int history_windows;
+    float early_threshold;    // raw logit plus the weighted history correction
+    float history_weights[3]; // rise from mean, previous peak minus current, positive fraction
+} rsed_early_alert_t;
+
+typedef struct {
     const char* name;
     const char* bundle_sha256;         // sha256 of the bundle's spec.json
     const char* feature_model_sha256;  // the int8 feature model the detector reads
@@ -104,6 +112,7 @@ typedef struct {
     rsed_relabel_t relabel[RSED_MAX_RELABEL];
     int n_sites;
     rsed_site_t sites[RSED_MAX_SITES];
+    const rsed_early_alert_t (*early_alerts)[RSED_MAX_HAZARDS];
 } rsed_detector_cfg_t;
 
 typedef struct {
@@ -111,6 +120,8 @@ typedef struct {
     uint8_t pos, count;
     uint8_t prev_primary, have_prev;
     float hist[RSED_MAX_FALLBACK];  // fallback values of the previous windows of the current segment, newest first
+    float early_history[RSED_MAX_EARLY_HISTORY];
+    uint8_t n_early;
 } rsed_hazard_state_t;
 
 typedef struct {

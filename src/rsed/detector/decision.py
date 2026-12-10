@@ -81,6 +81,33 @@ class EvidenceFallback:
 
 
 @dataclass(frozen=True)
+class EarlyAlert:
+    """An auxiliary threshold on raw logit plus a linear correction from past windows."""
+    threshold: float
+    windows: int = 0
+    weights: tuple[float, float, float] = (0.0, 0.0, 0.0)
+
+    def __post_init__(self):
+        if (not np.isfinite(self.threshold) or not 0 <= self.windows <= 8
+                or len(self.weights) != 3 or not np.isfinite(self.weights).all()):
+            raise ValueError(f"invalid early alert: {self}")
+
+    def fires(self, z: np.ndarray, row: np.ndarray) -> np.ndarray:
+        if not self.windows or not len(z):
+            return z > self.threshold
+        past = np.full((self.windows, len(z)), -np.inf, dtype=np.float32)
+        for lag in range(1, min(len(z), self.windows + 1)):
+            past[lag - 1, lag:] = np.where(row[lag:] == row[:-lag], z[:-lag], -np.inf)
+        valid = np.isfinite(past)
+        n = valid.sum(axis=0)
+        divisor = np.maximum(n, 1)
+        mean = np.where(valid, past, 0).sum(axis=0) / divisor
+        features = np.column_stack((np.where(n, z - mean, 0), np.where(n, past.max(axis=0) - z, 0),
+                                    (past >= 0).sum(axis=0) / divisor)).astype(np.float32)
+        return z + features @ np.asarray(self.weights, np.float32) > self.threshold
+
+
+@dataclass(frozen=True)
 class Relabel:
     """A window where `rename` fires and the score of `to` is at least `theta` is reported as `to` only
     (e.g. a dog bark that the crying head also scores high is adult crying)."""

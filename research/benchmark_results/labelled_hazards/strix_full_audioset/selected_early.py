@@ -238,6 +238,15 @@ def run():
         initial = {arm: (lock if arm == "base" else centre(detector, cal, background_frames["calibration"], arm, margin))
                    for arm in ARMS}
         reports["recalibrated"] = {arm: summarize(arm, limits) for arm, limits in initial.items()}
+        if profile is bench.HOME:
+            # Reserve one glass episode on the 24-hour calibration stream for
+            # the unified quiet-room release. Selection sees development events only.
+            target = base["background"]["calibration"]
+            chosen = select(detector, background_frames["calibration"], development, "glass6",
+                            initial["glass6"], lock, target["episodes"] - 1, 1)
+            reports["home_release"] = summarize("glass6", chosen)
+            print(name, "home_release", reports["home_release"]["real"]["classes"][KEY]["hits_5s"],
+                  reports["home_release"]["background"], flush=True)
         for split, current in background_frames.items():
             target = base["background"][split]
             cap = target["classes"][KEY]

@@ -12,10 +12,13 @@ RSED detects explosions, breaking glass, screams, alarms, baby crying, sirens, d
 |---|---|---:|---|
 | [Tyto 3.6](src/rsed/metadata/detectors/tyto_3.6) | MN02 | 54 | [Release and results](research/benchmark_results/labelled_hazards/tyto_3.6/README.md) |
 | [Tyto 3.5](src/rsed/metadata/detectors/tyto_3.5) | MN02 | 118 | [Results](research/benchmark_results/labelled_hazards/tyto_3.5/results.json) |
+| [Strix 3.6](src/rsed/metadata/detectors/strix_3.6) | MN04 | 221 | [Development and comparison](research/benchmark_results/labelled_hazards/strix_3.6/README.md) |
 | [Strix 3.5](src/rsed/metadata/detectors/strix_3.5) | MN04 | 215 | [Results](research/benchmark_results/labelled_hazards/strix_3.5/results.json) |
 | [Bubo 3.5](src/rsed/metadata/detectors/bubo_3.5) | MN05 | 263 | [Results](research/benchmark_results/labelled_hazards/bubo_3.5/results.json) |
 
-Each detector converts mono 32 kHz audio to log-mel features using 2-second windows and a 1-second hop. The INT8 EfficientAT backbone returns pooled features and selected AudioSet logits. Three linear heads score hazards, baby crying and adult crying. The detector applies site-specific thresholds, a k-of-n rule, an evidence fallback and relabelling rules to produce alert episodes. A bundle contains the TFLite model, its quantization metadata, the head weights and a specification used to verify those files by SHA-256. [EfficientAT](https://github.com/fschmid56/EfficientAT) · [Python detector](src/rsed/detector)
+Each detector converts mono 32 kHz audio to log-mel features using 2-second windows and a 1-second hop. The INT8 EfficientAT backbone returns pooled features and selected AudioSet logits. Linear heads score the eight hazards. The detector applies site-specific thresholds, a k-of-n rule, an evidence fallback and relabelling rules to produce alert episodes. A bundle contains the TFLite model, its quantization metadata, the head weights and a specification used to verify those files by SHA-256. [EfficientAT](https://github.com/fschmid56/EfficientAT) · [Python detector](src/rsed/detector)
+
+Strix 3.6 uses one +6-logit glass head in both sites. Its early-alert branch supplements k-of-n and evidence accumulation, and each site has its own thresholds. [Strix 3.6 release report](research/benchmark_results/labelled_hazards/strix_3.6/README.md)
 
 Tyto 3.6 uses `b5`, `b11` and the selected AudioSet logits. It ships both `home` and `hospital` thresholds at the nominal budget of two false alarms per day per hazard. [MN02 block sweep](research/benchmark_results/labelled_hazards/mn02_block_sweep/README.md)
 
@@ -50,9 +53,9 @@ Open [the local review app](http://127.0.0.1:8765) to listen, inspect alerts, an
 The recording's feature cache stores the TFLite outputs as two INT8 arrays in window order.
 
 - `main` contains the pooled backbone features and the selected direct AudioSet logits.
-- `extra` contains four AudioSet logits for crying/sobbing, whimpering, wailing/moaning and groaning.
+- `extra` contains the four crying-related logits. Strix 3.6 appends six glass and kitchen logits.
 
-`Detector.features()` combines and dequantizes the two arrays into the shared feature vector used by all three heads. Strix 3.5 has 211 `main` values and four `extra` values per window. [Feature layout](src/rsed/detector/features.py)
+`Detector.features()` combines and dequantizes the two arrays into the shared feature vector used by the heads. Strix 3.5 has 211 `main` values and four `extra` values per window. Strix 3.6 has 211 and ten. [Feature layout](src/rsed/detector/features.py)
 
 ```python
 import numpy as np

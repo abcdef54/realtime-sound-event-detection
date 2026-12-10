@@ -53,23 +53,33 @@ class Detector:
         """Feature vectors of int8 model outputs (main: blocks + direct logits, extra: one-value outputs)."""
         return self.layout.dequantise(main, extra, row)
 
-    def scores(self, features: Features, site: str | Site) -> np.ndarray:
-        """(W, H) float32 hazard scores; a source with site parameters makes them depend on the site."""
+    def logits(self, features: Features, site: str | Site) -> np.ndarray:
+        """(W, H) float32 logits with the site's score-source parameters."""
         site = self.site(site) if isinstance(site, str) else site
         ctx = ScoringContext(features, self.heads)
         z = [h.source.logits(ctx, site.params.get(h.key, {})) for h in self.spec.hazards]
-        return np.column_stack([sigmoid(np.asarray(v, np.float32)) for v in z])
+        return np.column_stack(z).astype(np.float32, copy=False)
 
-    def decide(self, scores: np.ndarray, row: np.ndarray, site: str | Site) -> Decisions:
+    def scores(self, features: Features, site: str | Site) -> np.ndarray:
+        """(W, H) float32 hazard probabilities at the given site."""
+        return sigmoid(self.logits(features, site))
+
+    def decide(self, scores: np.ndarray, row: np.ndarray, site: str | Site, *,
+               logits: np.ndarray | None = None) -> Decisions:
         site = self.site(site) if isinstance(site, str) else site
+        if site.early_alerts and (logits is None or logits.shape != scores.shape):
+            raise ValueError("early alerts require the raw logits corresponding to scores")
         primary = np.zeros(scores.shape, bool)
         fired = np.zeros(scores.shape, bool)
         for i, k in enumerate(self.keys):
             primary[:, i], fired[:, i] = self.spec.rule(k).decide(scores[:, i], row, *site.thresholds[k])
+            if k in site.early_alerts:
+                fired[:, i] |= site.early_alerts[k].fires(logits[:, i], row)
         onset = episode_starts(fired.any(1), row)  # relabelling moves a decision between hazards, never removes one
         for r in self.spec.relabelling:
             r.apply(fired, scores, self.keys)
         return Decisions(self.keys, scores, primary, fired, onset)
 
     def run(self, features: Features, site: str | Site) -> Decisions:
-        return self.decide(self.scores(features, site), features.row, site)
+        z = self.logits(features, site)
+        return self.decide(sigmoid(z), features.row, site, logits=z)
