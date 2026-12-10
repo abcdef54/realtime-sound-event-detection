@@ -1,0 +1,1508 @@
+{
+  "home": {
+    "background": {
+      "5": {
+        "target": 5,
+        "candidates": 215,
+        "chosen": {
+          "family": "primary",
+          "offset": 0.33,
+          "background": 5
+        },
+        "development_hits": 397,
+        "mix_hits": 1193,
+        "mix_classes": {
+          "explosion": 134,
+          "glass_break": 163,
+          "scream": 337,
+          "alarm": 44,
+          "baby_cry": 96,
+          "siren": 157,
+          "dog_bark": 234,
+          "adult_cry": 28
+        },
+        "real_hits": 280,
+        "real_classes": {
+          "explosion": 60,
+          "glass_break": 21,
+          "scream": 37,
+          "alarm": 5,
+          "baby_cry": 51,
+          "siren": 15,
+          "dog_bark": 48,
+          "adult_cry": 43
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "4": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "5": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "6": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "7": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "567": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "4567": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "rise_only": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "matched": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 2,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          }
+        }
+      },
+      "6": {
+        "target": 5,
+        "candidates": 215,
+        "chosen": {
+          "family": "primary",
+          "offset": 0.33,
+          "background": 5
+        },
+        "development_hits": 397,
+        "mix_hits": 1193,
+        "mix_classes": {
+          "explosion": 134,
+          "glass_break": 163,
+          "scream": 337,
+          "alarm": 44,
+          "baby_cry": 96,
+          "siren": 157,
+          "dog_bark": 234,
+          "adult_cry": 28
+        },
+        "real_hits": 280,
+        "real_classes": {
+          "explosion": 60,
+          "glass_break": 21,
+          "scream": 37,
+          "alarm": 5,
+          "baby_cry": 51,
+          "siren": 15,
+          "dog_bark": 48,
+          "adult_cry": 43
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "4": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "5": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "6": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "7": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "567": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "4567": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "rise_only": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "matched": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 2,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          }
+        }
+      },
+      "7": {
+        "target": 9,
+        "candidates": 21,
+        "chosen": {
+          "family": "primary",
+          "offset": 0.59,
+          "background": 9
+        },
+        "development_hits": 404,
+        "mix_hits": 1225,
+        "mix_classes": {
+          "explosion": 139,
+          "glass_break": 170,
+          "scream": 347,
+          "alarm": 45,
+          "baby_cry": 102,
+          "siren": 159,
+          "dog_bark": 234,
+          "adult_cry": 29
+        },
+        "real_hits": 286,
+        "real_classes": {
+          "explosion": 60,
+          "glass_break": 22,
+          "scream": 38,
+          "alarm": 5,
+          "baby_cry": 52,
+          "siren": 15,
+          "dog_bark": 48,
+          "adult_cry": 46
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "4": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "5": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "6": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "7": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "567": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "4567": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "rise_only": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "matched": {
+            "explosion": 0,
+            "glass_break": 2,
+            "scream": 0,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 3
+          }
+        }
+      },
+      "567": {
+        "target": 9,
+        "candidates": 21,
+        "chosen": {
+          "family": "primary",
+          "offset": 0.59,
+          "background": 9
+        },
+        "development_hits": 404,
+        "mix_hits": 1225,
+        "mix_classes": {
+          "explosion": 139,
+          "glass_break": 170,
+          "scream": 347,
+          "alarm": 45,
+          "baby_cry": 102,
+          "siren": 159,
+          "dog_bark": 234,
+          "adult_cry": 29
+        },
+        "real_hits": 286,
+        "real_classes": {
+          "explosion": 60,
+          "glass_break": 22,
+          "scream": 38,
+          "alarm": 5,
+          "baby_cry": 52,
+          "siren": 15,
+          "dog_bark": 48,
+          "adult_cry": 46
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "4": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "5": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "6": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "7": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "567": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "4567": {
+            "explosion": 0,
+            "glass_break": 4,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "rise_only": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          },
+          "matched": {
+            "explosion": 0,
+            "glass_break": 2,
+            "scream": 0,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 3
+          }
+        }
+      }
+    }
+  },
+  "hospital": {
+    "background": {
+      "5": {
+        "target": 9,
+        "candidates": 40,
+        "chosen": {
+          "family": "fallback",
+          "offset": 0.22,
+          "background": 9,
+          "test_background": 13
+        },
+        "development_hits": 325,
+        "mix_hits": 1374,
+        "mix_classes": {
+          "explosion": 123,
+          "glass_break": 243,
+          "scream": 373,
+          "alarm": 62,
+          "baby_cry": 132,
+          "siren": 180,
+          "dog_bark": 261,
+          "adult_cry": 0
+        },
+        "real_hits": 235,
+        "real_classes": {
+          "explosion": 49,
+          "glass_break": 8,
+          "scream": 36,
+          "alarm": 5,
+          "baby_cry": 43,
+          "siren": 15,
+          "dog_bark": 45,
+          "adult_cry": 34
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 2,
+            "glass_break": 2,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4": {
+            "explosion": 2,
+            "glass_break": 5,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "5": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "6": {
+            "explosion": 3,
+            "glass_break": 4,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "7": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "567": {
+            "explosion": 3,
+            "glass_break": 5,
+            "scream": 4,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4567": {
+            "explosion": 3,
+            "glass_break": 7,
+            "scream": 4,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "rise_only": {
+            "explosion": 3,
+            "glass_break": 2,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "matched": {
+            "explosion": 2,
+            "glass_break": 2,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          }
+        }
+      },
+      "6": {
+        "target": 12,
+        "candidates": 12,
+        "chosen": {
+          "family": "all",
+          "offset": 0.22,
+          "background": 12,
+          "test_background": 13
+        },
+        "development_hits": 333,
+        "mix_hits": 1399,
+        "mix_classes": {
+          "explosion": 129,
+          "glass_break": 255,
+          "scream": 377,
+          "alarm": 63,
+          "baby_cry": 132,
+          "siren": 180,
+          "dog_bark": 263,
+          "adult_cry": 0
+        },
+        "real_hits": 241,
+        "real_classes": {
+          "explosion": 51,
+          "glass_break": 8,
+          "scream": 38,
+          "alarm": 5,
+          "baby_cry": 43,
+          "siren": 15,
+          "dog_bark": 45,
+          "adult_cry": 36
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 2,
+            "glass_break": 2,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4": {
+            "explosion": 2,
+            "glass_break": 5,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "5": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "6": {
+            "explosion": 3,
+            "glass_break": 4,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "7": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "567": {
+            "explosion": 3,
+            "glass_break": 5,
+            "scream": 4,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4567": {
+            "explosion": 3,
+            "glass_break": 7,
+            "scream": 4,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "rise_only": {
+            "explosion": 3,
+            "glass_break": 2,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "matched": {
+            "explosion": 3,
+            "glass_break": 4,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          }
+        }
+      },
+      "7": {
+        "target": 10,
+        "candidates": 39,
+        "chosen": {
+          "family": "all",
+          "offset": 0.14,
+          "background": 10,
+          "test_background": 11
+        },
+        "development_hits": 327,
+        "mix_hits": 1383,
+        "mix_classes": {
+          "explosion": 123,
+          "glass_break": 251,
+          "scream": 374,
+          "alarm": 63,
+          "baby_cry": 130,
+          "siren": 180,
+          "dog_bark": 262,
+          "adult_cry": 0
+        },
+        "real_hits": 235,
+        "real_classes": {
+          "explosion": 48,
+          "glass_break": 8,
+          "scream": 36,
+          "alarm": 5,
+          "baby_cry": 42,
+          "siren": 15,
+          "dog_bark": 45,
+          "adult_cry": 36
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 2,
+            "glass_break": 2,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4": {
+            "explosion": 2,
+            "glass_break": 5,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "5": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "6": {
+            "explosion": 3,
+            "glass_break": 4,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "7": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "567": {
+            "explosion": 3,
+            "glass_break": 5,
+            "scream": 4,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4567": {
+            "explosion": 3,
+            "glass_break": 7,
+            "scream": 4,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "rise_only": {
+            "explosion": 3,
+            "glass_break": 2,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "matched": {
+            "explosion": 3,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          }
+        }
+      },
+      "567": {
+        "target": 14,
+        "candidates": 7,
+        "chosen": {
+          "family": "all",
+          "offset": 0.26,
+          "background": 14,
+          "test_background": 14
+        },
+        "development_hits": 334,
+        "mix_hits": 1411,
+        "mix_classes": {
+          "explosion": 134,
+          "glass_break": 257,
+          "scream": 378,
+          "alarm": 63,
+          "baby_cry": 132,
+          "siren": 182,
+          "dog_bark": 265,
+          "adult_cry": 0
+        },
+        "real_hits": 244,
+        "real_classes": {
+          "explosion": 53,
+          "glass_break": 8,
+          "scream": 38,
+          "alarm": 5,
+          "baby_cry": 43,
+          "siren": 15,
+          "dog_bark": 45,
+          "adult_cry": 37
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 2,
+            "glass_break": 2,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4": {
+            "explosion": 2,
+            "glass_break": 5,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "5": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "6": {
+            "explosion": 3,
+            "glass_break": 4,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "7": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "567": {
+            "explosion": 3,
+            "glass_break": 5,
+            "scream": 4,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4567": {
+            "explosion": 3,
+            "glass_break": 7,
+            "scream": 4,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "rise_only": {
+            "explosion": 3,
+            "glass_break": 2,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "matched": {
+            "explosion": 3,
+            "glass_break": 4,
+            "scream": 3,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 1
+          }
+        }
+      }
+    },
+    "test_background": {
+      "5": {
+        "target": 10,
+        "candidates": 122,
+        "chosen": {
+          "family": "early",
+          "offset": 0.38,
+          "background": 9,
+          "test_background": 10
+        },
+        "development_hits": 320,
+        "mix_hits": 1356,
+        "mix_classes": {
+          "explosion": 114,
+          "glass_break": 247,
+          "scream": 367,
+          "alarm": 62,
+          "baby_cry": 126,
+          "siren": 179,
+          "dog_bark": 261,
+          "adult_cry": 0
+        },
+        "real_hits": 228,
+        "real_classes": {
+          "explosion": 46,
+          "glass_break": 8,
+          "scream": 35,
+          "alarm": 5,
+          "baby_cry": 41,
+          "siren": 15,
+          "dog_bark": 45,
+          "adult_cry": 33
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4": {
+            "explosion": 1,
+            "glass_break": 4,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "5": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "6": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "7": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "567": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4567": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "rise_only": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "matched": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          }
+        }
+      },
+      "6": {
+        "target": 14,
+        "candidates": 25,
+        "chosen": {
+          "family": "all",
+          "offset": 0.26,
+          "background": 14,
+          "test_background": 14
+        },
+        "development_hits": 334,
+        "mix_hits": 1411,
+        "mix_classes": {
+          "explosion": 134,
+          "glass_break": 257,
+          "scream": 378,
+          "alarm": 63,
+          "baby_cry": 132,
+          "siren": 182,
+          "dog_bark": 265,
+          "adult_cry": 0
+        },
+        "real_hits": 244,
+        "real_classes": {
+          "explosion": 53,
+          "glass_break": 8,
+          "scream": 38,
+          "alarm": 5,
+          "baby_cry": 43,
+          "siren": 15,
+          "dog_bark": 45,
+          "adult_cry": 37
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4": {
+            "explosion": 1,
+            "glass_break": 4,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "5": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "6": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "7": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "567": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4567": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "rise_only": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "matched": {
+            "explosion": 1,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 5,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          }
+        }
+      },
+      "7": {
+        "target": 13,
+        "candidates": 49,
+        "chosen": {
+          "family": "all",
+          "offset": 0.22,
+          "background": 12,
+          "test_background": 13
+        },
+        "development_hits": 333,
+        "mix_hits": 1399,
+        "mix_classes": {
+          "explosion": 129,
+          "glass_break": 255,
+          "scream": 377,
+          "alarm": 63,
+          "baby_cry": 132,
+          "siren": 180,
+          "dog_bark": 263,
+          "adult_cry": 0
+        },
+        "real_hits": 241,
+        "real_classes": {
+          "explosion": 51,
+          "glass_break": 8,
+          "scream": 38,
+          "alarm": 5,
+          "baby_cry": 43,
+          "siren": 15,
+          "dog_bark": 45,
+          "adult_cry": 36
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4": {
+            "explosion": 1,
+            "glass_break": 4,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "5": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "6": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "7": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "567": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4567": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "rise_only": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "matched": {
+            "explosion": 1,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          }
+        }
+      },
+      "567": {
+        "target": 17,
+        "candidates": 7,
+        "chosen": {
+          "family": "all",
+          "offset": 0.33,
+          "background": 17,
+          "test_background": 17
+        },
+        "development_hits": 335,
+        "mix_hits": 1427,
+        "mix_classes": {
+          "explosion": 135,
+          "glass_break": 263,
+          "scream": 382,
+          "alarm": 63,
+          "baby_cry": 133,
+          "siren": 182,
+          "dog_bark": 269,
+          "adult_cry": 0
+        },
+        "real_hits": 245,
+        "real_classes": {
+          "explosion": 53,
+          "glass_break": 9,
+          "scream": 38,
+          "alarm": 5,
+          "baby_cry": 43,
+          "siren": 15,
+          "dog_bark": 45,
+          "adult_cry": 37
+        },
+        "background_classes": {
+          "baseline": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4": {
+            "explosion": 1,
+            "glass_break": 4,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "5": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "6": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "7": {
+            "explosion": 1,
+            "glass_break": 3,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "567": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "4567": {
+            "explosion": 2,
+            "glass_break": 4,
+            "scream": 4,
+            "alarm": 1,
+            "baby_cry": 4,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "rise_only": {
+            "explosion": 2,
+            "glass_break": 3,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 1,
+            "adult_cry": 0
+          },
+          "matched": {
+            "explosion": 2,
+            "glass_break": 5,
+            "scream": 4,
+            "alarm": 2,
+            "baby_cry": 5,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          }
+        }
+      }
+    }
+  }
+}
