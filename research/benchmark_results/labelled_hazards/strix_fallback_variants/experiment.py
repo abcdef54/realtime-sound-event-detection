@@ -32,7 +32,8 @@ from rsed.recordings import RecordingStore
 ROOT = Path(__file__).resolve().parents[4]
 COCHL_TEST_MIX = "cochl_full_test_mix_w2_h1_hospital"
 COCHL_TEST_STREAM = "cochl_full_test_stream_w2_h1_hospital"
-BUDGETS = {"released_1.5_per_day": None, "1_per_day": 1 / 24, "2_per_day": 2 / 24}
+# Nominal n alarms per hazard per day is (n + 0.5) / 24 per hour, as in the recipe: 1/day is the released budget.
+BUDGETS = {"1_per_day": None, "2_per_day": 2.5 / 24}
 REFERENCE = "strix_3.5"
 
 
@@ -287,7 +288,7 @@ def fit(ctx, det, output):
         assert again.thresholds == released.thresholds, protocol.name
 
         # Select each formula's parameters on the released draw and budget, development mixtures only.
-        bg, base = draws[device], bases["released_1.5_per_day"][device]
+        bg, base = draws[device], bases["1_per_day"][device]
         ref_weighted, ref_hits, ref_records = development(system, groups, base, weights)
         grid_report = {REFERENCE: dict(dev_weighted=ref_weighted, dev_hits=ref_hits,
                                        calibration_episodes=system.false_alarms(bg, base),
@@ -373,7 +374,7 @@ def evaluate(ctx, det, arms, frozen):
                             entry["real_changes"] = real_changes(records, real_base)
                     by_arm[name] = entry
                 ref = by_arm[REFERENCE]
-                if budget_name == "released_1.5_per_day" and draw == protocol.device_index:
+                if budget_name == "1_per_day" and draw == protocol.device_index:
                     expected = ((5, 1142, 267) if protocol is HOME else (8, 1330, 227))
                     got = (ref["background"]["episodes"], ref["mixtures"]["all"]["class_hits_5s"],
                            ref["real"]["all"]["class_hits_5s"])
@@ -394,7 +395,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     if args.smoke:
         global BUDGETS
-        BUDGETS = {"released_1.5_per_day": None}
+        BUDGETS = {"1_per_day": None}
         for family in FAMILIES:
             FAMILIES[family] = FAMILIES[family][:1]
     det = Detector.load(bundle_path(STRIX_35.name))
