@@ -17,7 +17,7 @@ const anomalyWindows = ["So sánh backbone", "Độ dài cửa sổ"];
 const audioSetWindow = ["Baseline AudioSet", "Độ dài cửa sổ", "SINS · nhà", "TUT ASC 2016"];
 const siteWindows = ["Baseline AudioSet", "Hiệu chuẩn ngưỡng", "Luật cảnh báo", "Độ dài cửa sổ", "SINS · nhà",
   "TUT ASC 2016"];
-const scoreHistory = ["Strix", "Luật cảnh báo", "SINS · nhà", "CochlScene · giống bệnh viện", "Bản ghi thực tế"];
+const alertRuleStudy = ["Strix", "Luật cảnh báo", "SINS · nhà", "CochlScene · giống bệnh viện", "Bản ghi thực tế"];
 
 export const reportTags = {
   "aob_zero_shot_window_sweep/report.md": ["Baseline AudioSet", "Độ dài cửa sổ", "So sánh backbone"],
@@ -90,6 +90,8 @@ export const reportTags = {
   "labelled_hazards/strix_compact_latency_with_mn01.md": ["Tốc độ", "So sánh backbone", "Strix", "Tyto", "Micrathene"],
   "labelled_hazards/strix_evidence_24h_48h_fp32.md": ["Luật cảnh báo", "Hiệu chuẩn ngưỡng", "So sánh backbone", "Strix",
     "Tyto", "SINS · nhà"],
+  "labelled_hazards/strix_fallback_length/README.md": alertRuleStudy,
+  "labelled_hazards/strix_fallback_variants/README.md": alertRuleStudy,
   "labelled_hazards/strix_fixed_background_fp32.md": ["Trộn dữ liệu thử", "Strix", "Tyto", "SINS · nhà",
     "CochlScene · giống bệnh viện", "TUT ASC 2016"],
   "labelled_hazards/strix_hospital_calibration_fp32.md": ["Hiệu chuẩn ngưỡng", "Strix", "Tyto",
@@ -98,9 +100,9 @@ export const reportTags = {
     "SINS · nhà"],
   "labelled_hazards/strix_joint_calibration/README.md": ["Hiệu chuẩn ngưỡng", "Strix", "SINS · nhà",
     "CochlScene · giống bệnh viện", "Bản ghi thực tế"],
-  "labelled_hazards/strix_score_history/README.md": scoreHistory,
-  "labelled_hazards/strix_score_history/final_validation.md": scoreHistory,
-  "labelled_hazards/strix_score_history/recheck.md": scoreHistory,
+  "labelled_hazards/strix_score_history/README.md": alertRuleStudy,
+  "labelled_hazards/strix_score_history/final_validation.md": alertRuleStudy,
+  "labelled_hazards/strix_score_history/recheck.md": alertRuleStudy,
   "labelled_hazards/strix_sins_fallback.md": ["Model Version", "Luật cảnh báo", "Strix", "Tyto", "SINS · nhà"],
   "labelled_hazards/strix_sins_fallback_48h.md": ["Luật cảnh báo", "Hiệu chuẩn ngưỡng", "Strix", "Tyto", "SINS · nhà"],
   "labelled_hazards/strix_site_transfer.md": ["Hiệu chuẩn ngưỡng", "Strix", "SINS · nhà",
