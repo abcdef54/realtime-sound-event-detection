@@ -20,6 +20,28 @@ const categories = {
   esp32s3_detector: "Triển khai ESP32-S3",
 };
 
+// Tags put a report in a category besides its folder's. "Model Version": reports whose subject is one released
+// version (its definition, or a full evaluation of that frozen version), not studies that only compare against one.
+export const tags = {
+  "Model Version": [
+    "labelled_hazards/selected_models_2026-11-28.md",
+    "labelled_hazards/strix_sins_fallback.md",
+    "labelled_hazards/strix_int8_board_24h.md",
+    "labelled_hazards/gen2_heads_int8.md",
+    "labelled_hazards/gen2_hospital_cochlscene.md",
+    "labelled_hazards/adult_cry/README.md",
+    "labelled_hazards/strix22/README.md",
+    "labelled_hazards/strix3/README.md",
+    "labelled_hazards/strix_3.2/README.md",
+    "labelled_hazards/tyto_3.2/README.md",
+    "labelled_hazards/tyto_3.6/README.md",
+    "real_life_review/strix_3.2/README.md",
+    "real_life_review/strix_3.2_board/README.md",
+    "real_life_review/tyto_3.2/README.md",
+    "esp32s3_detector/README.md",
+  ],
+};
+
 export function searchText(text) {
   return text.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d");
 }
@@ -28,8 +50,9 @@ export const reports = Object.entries(markdown).map(([file, body]) => {
   const id = file.replace("../benchmark_results/", "");
   const title = body.match(/^#\s+(.+)$/m)?.[1] ?? id;
   const category = categories[id.split("/")[0]] ?? "Tổng quan";
+  const tagged = Object.keys(tags).filter(name => tags[name].includes(id));
   return {
-    id, title, category, body,
+    id, title, category, categories: [category, ...tagged], body,
     search: searchText([title, id.replaceAll("_", " "), category, body].join(" ")),
   };
 }).sort((a, b) => a.title.localeCompare(b.title, "vi"));
