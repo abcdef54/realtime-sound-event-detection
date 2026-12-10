@@ -25,6 +25,19 @@ Relative to released Strix, history reports ten events one second earlier at eac
 
 Of the 17 hospital-like mixture hits added over Strix, 14 are glass break. The selected auxiliary glass-break score for this profile uses the current score. The difference between the history and current arms is three loud mixture hits.
 
+## Three-rule latency baseline
+
+The three-rule PC replay uses the released k-of-n and evidence-accumulation rules plus the locked auxiliary early-alert policy (`history`). The comparison uses the same 98 recordings and 353 annotated events. Delay runs from the labelled onset to the end of the first matching window under the repository's class-aware matching rule. Missed events are excluded from the delay statistics. Each cell gives released Strix 3.5 → three-rule replay.
+
+| Detected events included | Profile | Count | Median (s) | Mean (s) | Min (s) | Max (s) |
+|---|---|---:|---:|---:|---:|---:|
+| Within 5 s | Home | 267 → 267 | 1.60 → 1.50 | 1.740 → 1.703 | 0.10 → 0.10 | 5.00 → 5.00 |
+| Within 5 s | Hospital-like | 227 → 227 | 1.70 → 1.70 | 1.873 → 1.829 | 0.10 → 0.10 | 5.00 → 5.00 |
+| All matched detections | Home | 289 → 289 | 1.70 → 1.60 | 2.271 → 2.236 | 0.10 → 0.10 | 16.90 → 16.90 |
+| All matched detections | Hospital-like | 250 → 251 | 1.95 → 1.90 | 2.533 → 2.518 | 0.10 → 0.10 | 23.20 → 23.20 |
+
+The five-second rows compare identical event sets within each profile. Ten events per profile moved one second earlier, giving mean paired savings of 37 ms at home and 44 ms for the hospital-like profile. The median paired saving was zero in both. The all-detections hospital-like row includes one additional event at 8.6 s with the three-rule policy.
+
 ## Development and lock
 
 - Refit the two- and eight-score corrections using the original training split. Reuse the causal auxiliary scoring rules from the earlier recheck. Group the 921 development mixture events by source clip, leaving 511 for selection and 410 for a separate development check.
