@@ -42,7 +42,7 @@ function App() {
   const [saved, setSaved] = useState(readSaved);
   const [organization, setOrganization] = useState(readOrganization);
   const [family, setFamily] = useState("all");
-  const [filters, setFilters] = useState({ query: "", folder: "", savedOnly: false });
+  const [filters, setFilters] = useState({ query: "", tags: [], match: "all", savedOnly: false });
   const route = readRoute(hash);
   const report = reportsById.get(route.reportId);
 

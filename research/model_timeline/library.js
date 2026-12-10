@@ -1,3 +1,5 @@
+import { reportTags, tagGroups as extraTagGroups } from "./report-tags";
+
 const benchmarkDirectory = "research/benchmark_results/";
 const repo = "https://github.com/abcdef54/realtime-sound-event-detection/blob/main/";
 const markdown = import.meta.glob("../benchmark_results/**/*.md", {
@@ -28,11 +30,17 @@ export const reports = Object.entries(markdown).map(([file, body]) => {
   const id = file.replace("../benchmark_results/", "");
   const title = body.match(/^#\s+(.+)$/m)?.[1] ?? id;
   const category = categories[id.split("/")[0]] ?? "Tổng quan";
-  return {
-    id, title, category, body,
-    search: searchText([title, id.replaceAll("_", " "), category, body].join(" ")),
-  };
+  return { id, title, category, categories: [...new Set([category, ...(reportTags[id] ?? [])])], body };
 }).sort((a, b) => a.title.localeCompare(b.title, "vi"));
+
+const areas = [...new Set(reports.map(report => report.category))].sort((a, b) => a.localeCompare(b, "vi"));
+
+// Built-in tags by dimension, in their default order: Model Version, the folder categories, then the rest.
+export const tagGroups = [extraTagGroups[0], ["Hướng nghiên cứu", areas], ...extraTagGroups.slice(1)];
+
+// Built-in tag -> ids of the reports that carry it besides their folder category.
+export const tags = Object.fromEntries(extraTagGroups.flatMap(([, names]) => names).map(name =>
+  [name, reports.filter(report => report.categories.slice(1).includes(name)).map(report => report.id)]));
 
 export const reportsById = new Map(reports.map(report => [report.id, report]));
 

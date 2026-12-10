@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tagGroups } from "./library";
 
 function CategoryForm({ categories, onCreate }) {
   const [name, setName] = useState("");
@@ -71,6 +72,44 @@ export function ReportCategoryPicker({ categories, assigned, onToggle, onCreate 
         ))}
       </fieldset>
       <CategoryForm categories={categories} onCreate={onCreate} />
+    </details>
+  );
+}
+
+export function TagFilter({ order, counts, selected, match, onToggle, onMatch, onClear }) {
+  const builtIn = new Set(tagGroups.flatMap(([, names]) => names));
+  const groups = [
+    ...tagGroups.map(([label, names]) => [label, names.filter(name => order.includes(name))]),
+    ["Danh mục của bạn", order.filter(name => !builtIn.has(name))],
+  ].filter(([, names]) => names.length);
+  return (
+    <details className="categories">
+      <summary>Lọc theo tag{selected.length ? ` · ${selected.length} đã chọn` : ""}</summary>
+      <div className="mt-2 grid gap-1 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="radio" name="tag-match" checked={match === "all"} onChange={() => onMatch("all")} />
+          Có tất cả tag đã chọn
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="tag-match" checked={match === "any"} onChange={() => onMatch("any")} />
+          Có ít nhất một tag đã chọn
+        </label>
+      </div>
+      {selected.length > 0 && <button type="button" className="save-button mt-2" onClick={onClear}>Bỏ chọn tất cả</button>}
+      {groups.map(([label, names]) => (
+        <fieldset key={label} className="mt-3">
+          <legend className="text-xs font-semibold uppercase text-muted">{label}</legend>
+          <div className="mt-1 grid gap-1">
+            {names.map(name => (
+              <label key={name} className="flex min-w-0 items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-1 shrink-0" checked={selected.includes(name)}
+                  onChange={() => onToggle(name)} />
+                <span className="wrap-break-word">{name} <span className="text-muted">({counts.get(name) ?? 0})</span></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
     </details>
   );
 }
