@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -51,11 +52,13 @@ def split_events(store: RecordingStore, slug: str, det: Detector, model: str) ->
                             and z["main"].shape == (len(starts), det.layout.n_main)
                             and z["extra"].shape == (len(starts), det.layout.width - det.layout.n_main)):
                         main, extra = z["main"], z["extra"]
-            except (KeyError, OSError, ValueError):
+            except (KeyError, OSError, ValueError, EOFError, zipfile.BadZipFile):
                 pass
         if main is None:
             main, extra = int8_stream(det, seg, starts)
-            np.savez(f_npz, main=main, extra=extra, cache_key=np.array(key))
+            tmp = f_npz.with_suffix(".tmp.npz")  # atomic: an interrupted run leaves no truncated cache behind
+            np.savez(tmp, main=main, extra=extra, cache_key=np.array(key))
+            tmp.replace(f_npz)
         f = det.features(main, extra)
         doc = model_document(det, [s / SR for s in starts], {s: det.run(f, s) for s in det.spec.sites}, "pc")
         dur = e["end"] - e["start"]

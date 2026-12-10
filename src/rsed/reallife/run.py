@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import math
 import time
+import zipfile
 from functools import lru_cache
 from pathlib import Path
 
@@ -63,15 +64,20 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
     key = hashlib.sha256(np.ascontiguousarray(audio).tobytes()).hexdigest()
     key = f"{sha}:{sha256(det.bundle / det.spec.feature_metadata)}:{key}:{len(audio)}:{win}:{hop}"
     if pcm is None and path.exists():
+        fits = False
         try:
             with np.load(path) as z:
                 main, extra = z["main"], z["extra"]
-                if (str(z["feature_model_sha256"]) == sha and str(z["cache_key"]) == key
+                old_key = str(z["cache_key"]) if "cache_key" in z.files else None
+                fits = (str(z["feature_model_sha256"]) == sha and old_key in (key, None)
                         and main.shape == (len(starts), det.layout.n_main)
-                        and extra.shape == (len(starts), det.layout.width - det.layout.n_main)):
-                    return main, extra
-        except (KeyError, OSError, ValueError):
-            pass  # an old or corrupt cache is recomputed below
+                        and extra.shape == (len(starts), det.layout.width - det.layout.n_main))
+        except (KeyError, OSError, ValueError, EOFError, zipfile.BadZipFile):
+            pass  # a corrupt cache is recomputed below
+        if fits and (old_key is not None or len(audio) >= win):
+            if old_key is None:  # written before cache keys: same feature model and windows, so add the key
+                _save_features(path, main, extra, sha, key)
+            return main, extra
     if not extract:
         raise FileNotFoundError(f"{path}: no features of this audio and feature model (run without --no-extract)")
     t0 = time.time()
@@ -82,8 +88,15 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
             print(f"  {n}/{total} windows, {el:.0f} s (about {el / n * total / 60:.1f} min in all)", flush=True)
     main, extra = int8_stream(det, audio, starts, progress)
     if pcm is None:
-        np.savez(path, main=main, extra=extra, feature_model_sha256=np.array(sha), cache_key=np.array(key))
+        _save_features(path, main, extra, sha, key)
     return main, extra
+
+
+def _save_features(path: Path, main: np.ndarray, extra: np.ndarray, sha: str, key: str) -> None:
+    """Atomic write: an interrupted run leaves no truncated cache behind."""
+    tmp = path.with_suffix(".tmp.npz")
+    np.savez(tmp, main=main, extra=extra, feature_model_sha256=np.array(sha), cache_key=np.array(key))
+    tmp.replace(path)
 
 
 def run(store: RecordingStore, slug: str, det: Detector, model: str, extract: bool = True,

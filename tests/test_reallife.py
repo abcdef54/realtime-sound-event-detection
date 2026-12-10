@@ -169,3 +169,53 @@ def test_fast_features_are_checked_against_tflite_micro(monkeypatch, wrong):
 def test_a_verdict_is_not_reused_for_a_duplicate_episode_key():
     eps = [{"t_on": 4.0, "span": [2.0, 5.0], "hazards": ["siren"]}] * 2
     assert match_verdicts("home", eps, {"home@4.00": {"verdict": "ok"}}, {}) == ["ok", None]
+
+
+def _feature_cache(tmp_path, monkeypatch):
+    """A one-recording store with 5 s of audio and the Tyto 3.5 detector; int8_stream returns constant features."""
+    from importlib import import_module
+
+    from rsed.detector import Detector, bundle_path
+    from rsed.detector.spec import sha256
+    run = import_module("rsed.reallife.run")
+    store = RecordingStore("t", tmp_path / "rec", tmp_path / "labels")
+    store.path("clip").mkdir(parents=True)
+    np.save(store.path("clip") / "pcm.npy", np.zeros(5 * 32000, np.int16))
+    det = Detector.load(bundle_path("tyto_3.5"))
+    calls = []
+
+    def fake_stream(det_, audio, starts, progress=None):
+        calls.append(len(starts))
+        return (np.ones((len(starts), det.layout.n_main), np.int8),
+                np.ones((len(starts), det.layout.width - det.layout.n_main), np.int8))
+    monkeypatch.setattr(run, "int8_stream", fake_stream)
+    return run, store, det, sha256(det.bundle / det.spec.feature_model), calls
+
+
+def test_a_feature_cache_written_before_cache_keys_is_kept_and_upgraded(tmp_path, monkeypatch):
+    run, store, det, sha, calls = _feature_cache(tmp_path, monkeypatch)
+    path = store.features_file("clip", "m")
+    n = len(run.tile_starts(5 * 32000, int(det.spec.window_seconds * 32000), int(det.spec.hop_seconds * 32000)))
+    main = np.full((n, det.layout.n_main), 7, np.int8)
+    extra = np.full((n, det.layout.width - det.layout.n_main), 7, np.int8)
+    np.savez(path, main=main, extra=extra, feature_model_sha256=np.array(sha))  # the format before cache keys
+    got = run.features(store, "clip", det, "m", extract=False)
+    assert calls == [] and (got[0] == 7).all() and (got[1] == 7).all()
+    with np.load(path) as z:
+        assert "cache_key" in z.files and str(z["feature_model_sha256"]) == sha
+    assert run.features(store, "clip", det, "m", extract=False)[0].shape == main.shape and calls == []
+    np.savez(path, main=main[:-1], extra=extra[:-1], feature_model_sha256=np.array(sha))  # other windows
+    with pytest.raises(FileNotFoundError):
+        run.features(store, "clip", det, "m", extract=False)
+
+
+@pytest.mark.parametrize("damage", ["empty", "truncated"])
+def test_a_corrupt_feature_cache_is_recomputed(tmp_path, monkeypatch, damage):
+    run, store, det, sha, calls = _feature_cache(tmp_path, monkeypatch)
+    path = store.features_file("clip", "m")
+    run.features(store, "clip", det, "m")
+    data = path.read_bytes()
+    path.write_bytes(b"" if damage == "empty" else data[:len(data) // 2])
+    assert (run.features(store, "clip", det, "m")[0] == 1).all() and len(calls) == 2
+    assert run.features(store, "clip", det, "m", extract=False)[0].shape[0] == calls[0]  # rewritten whole
+    assert sorted(p.name for p in path.parent.iterdir()) == ["features_m.npz", "pcm.npy"]  # no temporary left

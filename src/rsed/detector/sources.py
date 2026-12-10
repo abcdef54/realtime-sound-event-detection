@@ -182,11 +182,14 @@ class CalibratedOr(ScoreSource):
         from .calibration import one_window_threshold
         offsets = []
         for i in range(raw.shape[1]):
-            t = one_window_threshold(sigmoid(raw[:, i]), row, hours, budget)
+            s = sigmoid(raw[:, i])
+            t = one_window_threshold(s, row, hours, budget)
             if t <= 0:  # sigmoid underflowed: every window is at/above the threshold
                 offsets.append(float(raw[:, i].min()))
-            elif t >= 1:  # saturated, or the candidate above the largest score
-                offsets.append(float(np.nextafter(raw[:, i].max(), np.float32(np.inf))))
+            elif t >= 1:  # saturated: the windows at 1.0 fire, or none when t is the candidate above them all
+                hit = s >= t
+                offsets.append(float(raw[hit, i].min()) if hit.any()
+                               else float(np.nextafter(raw[:, i].max(), np.float32(np.inf))))
             else:
                 offsets.append(math.log(t / (1 - t)))
         return {"offsets": offsets}
