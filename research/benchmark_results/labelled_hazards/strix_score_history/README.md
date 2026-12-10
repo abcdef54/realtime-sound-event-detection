@@ -2,6 +2,8 @@
 
 The most promising result is specific to **adult crying at the hospital-like profile**. Using the previous two scores for that class adds two strictly labelled detections within 5 seconds across the 353 real events, with eight CochlScene Val background episodes in every calibration draw. The gain is small and the test mixtures contain no adult-crying positives. Keep the released configuration as the deployment reference.
 
+The follow-up tested a separate early-confirmation path, an identical current-score control, matched alarm counts, and background lead-in. [Step 2 recheck](recheck.md)
+
 ## Results
 
 All rows use the released MN04 INT8 feature model and heads, with 2 s audio windows and a 1 s hop. The table uses the shipped hospital calibration draw. Both profiles replay the same 98 real recordings and 353 labels. The alarm counts come from 13.58 h of SINS test for home and 6.475 h of reviewed CochlScene Val for hospital-like settings.
