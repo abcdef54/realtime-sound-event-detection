@@ -1,10 +1,11 @@
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
-import { reportHref, reports, searchText, sourceHref } from "./library";
+import { reportHref, reports, sourceHref } from "./library";
+import { indexReport, parseQuery, scoreReport } from "./search";
 
-import { CategoryManager, ReportCategoryPicker } from "./ReportCategories";
-import { reportCategories } from "./report-organization";
+import { CategoryManager, ReportCategoryPicker, TagFilter } from "./ReportCategories";
+import { matchesTags, reportCategories } from "./report-organization";
 import { useReaderFullscreen } from "./reader-fullscreen";
 const stripTitle = /^#\s+[^\n]+\r?\n(?:\r?\n)*/;
 
@@ -48,22 +49,35 @@ function ReportReader({ report, isSaved, toggleSaved, categoryPicker }) {
 }
 
 export default function Research({ route, report, saved, toggleSaved, filters, setFilters, organization, setOrganization }) {
-  const { query, folder, savedOnly } = filters;
+  const { query, tags: selected, match, savedOnly } = filters;
   const { order } = organization;
-  const words = searchText(query.trim()).split(/\s+/).filter(Boolean);
-  const groups = new Map([...order, ""].map(name => [name, []]));
-  let matchCount = 0;
+  const parsed = parseQuery(query);
+  const searching = parsed.words.length > 0 || parsed.phrases.length > 0;
+  const counts = new Map();
+  const matches = [];
   for (const item of reports) {
     const assigned = reportCategories(organization, item);
-    if (folder && !assigned.includes(folder)) continue;
+    for (const name of assigned) counts.set(name, (counts.get(name) ?? 0) + 1);
+    if (!matchesTags(assigned, selected, match)) continue;
     if (savedOnly && !saved.includes(item.id)) continue;
-    const search = item.search + " " + searchText(assigned.join(" "));
-    if (!words.every(word => search.includes(word))) continue;
-    groups.get(folder || assigned[0] || "").push({ item, assigned });
-    matchCount += 1;
+    const score = searching ? scoreReport(indexReport(item), assigned, parsed) : 1;
+    if (score) matches.push({ item, assigned, score });
+  }
+  const matchCount = matches.length;
+  // While searching: one list, best match first. Otherwise each report under its first category.
+  const groups = new Map(searching ? [["Phù hợp nhất trước", []]] : [...order, ""].map(name => [name, []]));
+  if (searching) {
+    matches.sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, "vi"));
+    groups.get("Phù hợp nhất trước").push(...matches);
+  } else {
+    for (const found of matches) groups.get(found.assigned[0] ?? "").push(found);
   }
 
   const update = (field, value) => setFilters(previous => ({ ...previous, [field]: value }));
+  const toggleFilterTag = name => setFilters(previous => ({
+    ...previous,
+    tags: previous.tags.includes(name) ? previous.tags.filter(tag => tag !== name) : [...previous.tags, name],
+  }));
 
   function addCategory(name, toReport) {
     setOrganization(previous => ({
@@ -100,19 +114,15 @@ export default function Research({ route, report, saved, toggleSaved, filters, s
         <aside className={report ? "report-index hidden lg:block" : "report-index"} aria-label="Danh sách báo cáo">
           <div className="grid gap-3">
             <label className="field">Tìm báo cáo
-              <input type="search" value={query} onChange={event => update("query", event.target.value)} placeholder="Ví dụ: SINS, hospital, INT8" />
-            </label>
-            <label className="field">Danh mục
-              <select value={folder} onChange={event => update("folder", event.target.value)}>
-                <option value="">Tất cả danh mục</option>
-                {order.map(name => <option key={name}>{name}</option>)}
-              </select>
+              <input type="search" value={query} onChange={event => update("query", event.target.value)} placeholder='Ví dụ: Strix 3.5, INT8, "kính vỡ"' />
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={savedOnly} onChange={event => update("savedOnly", event.target.checked)} />
               Chỉ hiện đã lưu
             </label>
           </div>
+          <TagFilter order={order} counts={counts} selected={selected} match={match} onToggle={toggleFilterTag}
+            onMatch={value => update("match", value)} onClear={() => update("tags", [])} />
           <CategoryManager categories={order} onCreate={addCategory} onMove={moveCategory} />
           <p role="status" className="mt-4 text-sm text-muted">{matchCount} báo cáo</p>
           <div className="report-list">
