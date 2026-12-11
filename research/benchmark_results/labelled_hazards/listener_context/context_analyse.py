@@ -67,8 +67,9 @@ def load_part(arm: str, name: str, seed: int | None = None) -> zsa.Part:
     return zsa.Part(hw, raw, STRIX_SOURCES if arm == T.STRIX else IDENTITY)
 
 
-def real_recordings(arm: str, store: RecordingStore, seed: int | None = None) -> list[SimpleNamespace]:
-    with np.load(T.score_file(arm, "real")) as z:
+def real_recordings(arm: str, store: RecordingStore, seed: int | None = None,
+                    name: str = "real") -> list[SimpleNamespace]:
+    with np.load(T.score_file(arm, name)) as z:
         if arm == T.STRIX:
             index = json.loads(str(z["index"]))
         else:
@@ -177,6 +178,47 @@ def seed_hits(arm: str, store: RecordingStore, rules: dict[str, KofN]) -> dict:
     return out
 
 
+def positions() -> dict:
+    """Positive training windows of each hazard by their index in the 10 s mixture (0-8): the 10 s arms know the index
+    from how many windows of history they see, so a skewed table lets them learn where events tend to be."""
+    out = {}
+    for name in ("train_mix", "dev_cry", "dev_baby"):
+        hw = T.windows(name)
+        y, m, _ = T.labels(name, hw)
+        first = np.r_[0, np.flatnonzero(hw.row[1:] != hw.row[:-1]) + 1]
+        index = np.arange(len(hw.row)) - np.repeat(first, np.diff(np.r_[first, len(hw.row)]))
+        for j, k in enumerate(KEYS):
+            sel = (y[:, j] == 1) & m[:, j]
+            if sel.any():
+                out[k] = (np.asarray(out.get(k, np.zeros(9, int))) + np.bincount(index[sel], minlength=9)[:9]).tolist()
+    return out
+
+
+def reset_context(arm: str, short: str, rules: dict[str, KofN], hits: dict, false: dict, store: RecordingStore,
+                  event_groups, rec_groups, rec_hours) -> dict:
+    """The 10 s arm on the real recordings with its history cut every 10 s (each window sees only the windows of its
+    own 10 s block, as in training and calibration), against the 2 s arm as analysed."""
+    with np.load(T.score_file(short, "real")) as a, np.load(T.score_file(short, "real_reset10")) as b:
+        assert np.array_equal(a["logits"], b["logits"]), "a 2 s arm must not depend on the history"
+    draws = draws_of(arm)
+    recs = real_recordings(arm, store, name="real_reset10")
+    out = {}
+    for budget in BUDGETS:
+        reals = [zsa.real(recs, zsa.calibrate(d, rules, budget), rules) for d in draws]
+        h = np.stack([r["delays"] <= 5 for r in reals])
+        f = np.stack([r["false"] for r in reals])
+        hb, fb = hits[short][budget], false[short][budget]
+        out[f"budget_{budget}"] = dict(
+            real=reals[HOSPITAL_DRAW]["summary"]["all"], classes=summary_counts(reals[HOSPITAL_DRAW]["summary"]),
+            inferred_false_per_hour=reals[HOSPITAL_DRAW]["summary"]["alerts"]["inferred_false_per_hour"],
+            against_2s=dict(delta_points=float(100 * (h[HOSPITAL_DRAW].mean() - hb[HOSPITAL_DRAW].mean())),
+                            ci95=zsa.bootstrap(h, hb, event_groups, np.ones(h.shape[1])),
+                            real_inferred_fa_per_h_delta=float((f[HOSPITAL_DRAW].sum() - fb[HOSPITAL_DRAW].sum())
+                                                               / rec_hours.sum()),
+                            real_inferred_fa_per_h_delta_ci95=zsa.bootstrap(f, fb, rec_groups, rec_hours, scale=1)))
+    return out
+
+
 def contrast(a: str, b: str, hits, false, events, event_groups, rec_groups, rec_hours, results) -> dict:
     out = {}
     for budget in BUDGETS:
@@ -256,6 +298,10 @@ def analyse() -> None:
                                                                    - seeds["dymn20_2s"][s][b].mean())) for s in T.SEEDS}
                               for b in BUDGETS}
     out["verdict"] = verdict(out["results_by_contrast"])
+    out["position_check"] = dict(
+        positive_training_windows_by_index=positions(),
+        reset_every_10s={a: reset_context(a, s, rules[a], hits, false, store, event_groups, rec_groups, rec_hours)
+                         for a, s in (("dymn20_10s", "dymn20_2s"), ("mn04_10s", "mn04_2s"))})
     out["source_videos"] = int(len(np.unique(rec_groups)))
     out["strix_3_6_as_shipped"] = zsa.strix_reference(store)
     T.save_json(T.HERE / "results.json", zsa.finite(out))

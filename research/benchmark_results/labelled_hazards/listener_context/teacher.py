@@ -512,7 +512,9 @@ def run_train(arms: list[str]) -> None:
 
 
 # ---------------------------------------------------------------------------------------------- scoring
-SCORED_PARTS = tuple(PARTS) + ("real",)
+SCORED_PARTS = tuple(PARTS) + ("real", "real_reset10")
+# real_reset10 (diagnostic): the real recordings with the history cut every 10 s, so each window sees at most the
+# windows of its own 10 s block, as in the 10 s training mixtures and the 10 s CochlScene calibration clips
 
 
 def score_file(arm: str, name: str) -> Path:
@@ -536,13 +538,17 @@ def run_score(arms: list[str]) -> None:
         for name in SCORED_PARTS:
             if all(score_file(a, name).exists() for a in mine):
                 continue
-            hw, x = part_inputs(tagger, name)
-            if name == "real":
+            hw, x = part_inputs(tagger, "real" if name == "real_reset10" else name)
+            if name in ("real", "real_reset10"):
+                from rsed.recordings import RecordingStore
+                store = RecordingStore.named()
                 z = np.load(tagger_file(tagger, "real"))
                 index = json.loads(str(z["index"]))
                 row = np.zeros(len(x), np.int64)
-                for i, (a, b) in enumerate(index[s] for s in sorted(index)):
-                    row[a:b] = i
+                for i, slug in enumerate(sorted(index)):
+                    a, b = index[slug]
+                    block = np.floor(np.asarray(store.window_starts(slug, 2, 1)) / 10).astype(np.int64)
+                    row[a:b] = i * 100000 + (block if name == "real_reset10" else 0)
             else:
                 row = hw.row
                 assert np.all(np.diff(row) >= 0) and all(np.all(np.diff(hw.start_s[row == r]) > 0)

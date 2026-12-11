@@ -8271,6 +8271,232 @@
   }
  },
  "verdict": "inconclusive",
+ "position_check": {
+  "positive_training_windows_by_index": {
+   "explosion": [
+    178,
+    295,
+    400,
+    485,
+    544,
+    483,
+    377,
+    288,
+    164
+   ],
+   "glass_break": [
+    128,
+    228,
+    288,
+    311,
+    320,
+    289,
+    271,
+    200,
+    110
+   ],
+   "scream": [
+    124,
+    209,
+    269,
+    292,
+    306,
+    291,
+    275,
+    217,
+    127
+   ],
+   "alarm": [
+    69,
+    78,
+    80,
+    84,
+    86,
+    90,
+    86,
+    79,
+    63
+   ],
+   "siren": [
+    38,
+    39,
+    40,
+    46,
+    47,
+    45,
+    42,
+    41,
+    37
+   ],
+   "dog_bark": [
+    123,
+    180,
+    207,
+    213,
+    207,
+    210,
+    204,
+    187,
+    130
+   ],
+   "adult_cry": [
+    437,
+    486,
+    537,
+    581,
+    603,
+    591,
+    567,
+    504,
+    456
+   ],
+   "baby_cry": [
+    850,
+    1003,
+    1116,
+    1180,
+    1190,
+    1195,
+    1147,
+    1031,
+    861
+   ]
+  },
+  "reset_every_10s": {
+   "dymn20_10s": {
+    "budget_1": {
+     "real": {
+      "events": 355,
+      "hits_5s": 157,
+      "hits_10s": 178,
+      "recall_5s": 0.4422535211267606,
+      "median_delay_5s": 1.6000000000000014
+     },
+     "classes": {
+      "adult_cry": 11,
+      "alarm": 2,
+      "baby_cry": 44,
+      "dog_bark": 46,
+      "explosion": 27,
+      "glass_break": 3,
+      "scream": 17,
+      "siren": 7
+     },
+     "inferred_false_per_hour": 24.64798796369112,
+     "against_2s": {
+      "delta_points": -15.774647887323939,
+      "ci95": [
+       -23.850901253918494,
+       -8.713620657249844
+      ],
+      "real_inferred_fa_per_h_delta": -3.6070226288328473,
+      "real_inferred_fa_per_h_delta_ci95": [
+       -13.918841987923983,
+       8.129440736460303
+      ]
+     }
+    },
+    "budget_2": {
+     "real": {
+      "events": 355,
+      "hits_5s": 169,
+      "hits_10s": 189,
+      "recall_5s": 0.476056338028169,
+      "median_delay_5s": 1.6999999999999886
+     },
+     "classes": {
+      "adult_cry": 16,
+      "alarm": 2,
+      "baby_cry": 44,
+      "dog_bark": 50,
+      "explosion": 28,
+      "glass_break": 3,
+      "scream": 19,
+      "siren": 7
+     },
+     "inferred_false_per_hour": 24.04681752555231,
+     "against_2s": {
+      "delta_points": -15.492957746478881,
+      "ci95": [
+       -23.22589783423193,
+       -9.442870848371332
+      ],
+      "real_inferred_fa_per_h_delta": -3.6070226288328473,
+      "real_inferred_fa_per_h_delta_ci95": [
+       -11.763221674982873,
+       4.656220301173872
+      ]
+     }
+    }
+   },
+   "mn04_10s": {
+    "budget_1": {
+     "real": {
+      "events": 355,
+      "hits_5s": 112,
+      "hits_10s": 124,
+      "recall_5s": 0.3154929577464789,
+      "median_delay_5s": 1.3999999999999886
+     },
+     "classes": {
+      "adult_cry": 6,
+      "alarm": 0,
+      "baby_cry": 30,
+      "dog_bark": 47,
+      "explosion": 9,
+      "glass_break": 2,
+      "scream": 10,
+      "siren": 8
+     },
+     "inferred_false_per_hour": 33.06437409763443,
+     "against_2s": {
+      "delta_points": -9.859154929577462,
+      "ci95": [
+       -16.84229805282437,
+       -2.663420347579409
+      ],
+      "real_inferred_fa_per_h_delta": 6.011704381388078,
+      "real_inferred_fa_per_h_delta_ci95": [
+       -8.65958722980583,
+       23.602477206203698
+      ]
+     }
+    },
+    "budget_2": {
+     "real": {
+      "events": 355,
+      "hits_5s": 135,
+      "hits_10s": 146,
+      "recall_5s": 0.38028169014084506,
+      "median_delay_5s": 1.6000000000000227
+     },
+     "classes": {
+      "adult_cry": 9,
+      "alarm": 1,
+      "baby_cry": 31,
+      "dog_bark": 47,
+      "explosion": 17,
+      "glass_break": 3,
+      "scream": 18,
+      "siren": 9
+     },
+     "inferred_false_per_hour": 34.266714973912045,
+     "against_2s": {
+      "delta_points": -4.788732394366196,
+      "ci95": [
+       -13.698729981229281,
+       1.2396694214876034
+      ],
+      "real_inferred_fa_per_h_delta": 6.011704381388078,
+      "real_inferred_fa_per_h_delta_ci95": [
+       -9.776923144511064,
+       21.679406786244453
+      ]
+     }
+    }
+   }
+  }
+ },
  "source_videos": 54,
  "strix_3_6_as_shipped": {
   "hospital": {
