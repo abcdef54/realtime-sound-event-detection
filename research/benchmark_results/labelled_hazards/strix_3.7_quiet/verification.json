@@ -1,0 +1,184 @@
+{
+  "recordings": 98,
+  "feature_parity_windows": 5909,
+  "c_parity_windows": 5909,
+  "feature_bytes": 970632,
+  "real": {
+    "overall": {
+      "events": 353,
+      "hits_5s": 282,
+      "hits_10s": 296,
+      "hits_any": 301,
+      "latency_5s": {
+        "median": 1.5,
+        "mean": 1.6886524822695033,
+        "min": 0.09999999999999432,
+        "max": 5.0
+      }
+    },
+    "classes": {
+      "explosion": {
+        "events": 66,
+        "hits_5s": 58,
+        "hits_10s": 60,
+        "hits_any": 62,
+        "latency_5s": {
+          "median": 1.0,
+          "mean": 1.2758620689655165,
+          "min": 0.09999999999999432,
+          "max": 4.1
+        }
+      },
+      "glass_break": {
+        "events": 44,
+        "hits_5s": 23,
+        "hits_10s": 23,
+        "hits_any": 23,
+        "latency_5s": {
+          "median": 2.0999999999999996,
+          "mean": 2.1478260869565218,
+          "min": 1.0,
+          "max": 4.699999999999999
+        }
+      },
+      "scream": {
+        "events": 50,
+        "hits_5s": 36,
+        "hits_10s": 39,
+        "hits_any": 39,
+        "latency_5s": {
+          "median": 1.9000000000000057,
+          "mean": 1.9833333333333338,
+          "min": 0.09999999999999964,
+          "max": 4.099999999999994
+        }
+      },
+      "alarm": {
+        "events": 6,
+        "hits_5s": 5,
+        "hits_10s": 5,
+        "hits_any": 6,
+        "latency_5s": {
+          "median": 1.0,
+          "mean": 0.8800000000000001,
+          "min": 0.29999999999999716,
+          "max": 1.4000000000000004
+        }
+      },
+      "baby_cry": {
+        "events": 56,
+        "hits_5s": 50,
+        "hits_10s": 52,
+        "hits_any": 53,
+        "latency_5s": {
+          "median": 2.0,
+          "mean": 1.7740000000000002,
+          "min": 0.10000000000000009,
+          "max": 3.8999999999999986
+        }
+      },
+      "siren": {
+        "events": 16,
+        "hits_5s": 15,
+        "hits_10s": 16,
+        "hits_any": 16,
+        "latency_5s": {
+          "median": 1.4000000000000004,
+          "mean": 1.999999999999998,
+          "min": 0.09999999999999432,
+          "max": 4.5
+        }
+      },
+      "dog_bark": {
+        "events": 52,
+        "hits_5s": 48,
+        "hits_10s": 48,
+        "hits_any": 48,
+        "latency_5s": {
+          "median": 0.8999999999999879,
+          "mean": 1.2895833333333346,
+          "min": 0.09999999999999432,
+          "max": 5.0
+        }
+      },
+      "adult_cry": {
+        "events": 63,
+        "hits_5s": 47,
+        "hits_10s": 53,
+        "hits_any": 54,
+        "latency_5s": {
+          "median": 2.0,
+          "mean": 2.0510638297872323,
+          "min": 0.09999999999999964,
+          "max": 4.299999999999997
+        }
+      }
+    },
+    "alerts": {
+      "hours": 1.663421779513889,
+      "episodes": 444,
+      "inferred_false": 90,
+      "inferred_false_per_hour": 54.1053394324927,
+      "inferred_wrong_class": 34,
+      "matched_listening_verdicts": {
+        "ok": 258,
+        "unmatched": 122,
+        "bad": 58,
+        "unsure": 6
+      },
+      "matched_listened_false_per_hour": 34.86788541205085
+    }
+  },
+  "background": {
+    "calibration": {
+      "hours": 23.969291390313046,
+      "episodes": 12,
+      "classes": {
+        "explosion": 1,
+        "glass_break": 1,
+        "scream": 2,
+        "alarm": 1,
+        "baby_cry": 2,
+        "siren": 2,
+        "dog_bark": 2,
+        "adult_cry": 1
+      },
+      "episodes_per_hour": 0.5006405823431928,
+      "class_episodes_per_hour": {
+        "explosion": 0.041720048528599396,
+        "glass_break": 0.041720048528599396,
+        "scream": 0.08344009705719879,
+        "alarm": 0.041720048528599396,
+        "baby_cry": 0.08344009705719879,
+        "siren": 0.08344009705719879,
+        "dog_bark": 0.08344009705719879,
+        "adult_cry": 0.041720048528599396
+      }
+    },
+    "sins_test": {
+      "hours": 13.581072822146947,
+      "episodes": 6,
+      "classes": {
+        "explosion": 0,
+        "glass_break": 2,
+        "scream": 0,
+        "alarm": 0,
+        "baby_cry": 1,
+        "siren": 1,
+        "dog_bark": 1,
+        "adult_cry": 1
+      },
+      "episodes_per_hour": 0.44179131343848416,
+      "class_episodes_per_hour": {
+        "explosion": 0.0,
+        "glass_break": 0.14726377114616138,
+        "scream": 0.0,
+        "alarm": 0.0,
+        "baby_cry": 0.07363188557308069,
+        "siren": 0.07363188557308069,
+        "dog_bark": 0.07363188557308069,
+        "adult_cry": 0.07363188557308069
+      }
+    }
+  }
+}

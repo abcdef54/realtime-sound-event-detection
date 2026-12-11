@@ -195,6 +195,9 @@ function renderHeader() {
     + `${fmt0(S.meta.duration)} · ${S.meta.parts.length} phần · mô hình ${esc(M().model)}`;
   renderRecList();
   $("source").innerHTML = Object.keys(S.models).map(s => `<option value="${s}"${s === S.source ? " selected" : ""}>${esc(S.models[s].model)}${S.models[s].source === "board" ? " · chạy trên ESP32-S3" : ""}</option>`).join("");
+  const sites = Object.keys(M().decisions);
+  if (!sites.includes(S.set)) S.set = sites[0];
+  for (const option of $("set").options) option.disabled = !sites.includes(option.value);
   $("set").value = S.set;
   $("setnote").textContent = SET_NOTE[S.set];
   $("l-hazard").innerHTML = [...M().hazards, "other"].map(k => `<option value="${k}">${NAMES[k]}</option>`).join("");
