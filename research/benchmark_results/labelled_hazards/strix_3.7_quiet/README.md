@@ -6,7 +6,9 @@ The adult-cry thresholds come from the **12 total / 1 adult-cry episode** calibr
 
 ## Real recordings and quiet background
 
-| Measure | Strix 3.6 at shipping thresholds | Strix 3.7 Quiet |
+Both columns use the quiet (`home`) profile and each bundle’s shipping thresholds.
+
+| Measure | Strix 3.6 (quiet) | Strix 3.7 Quiet |
 |---|---:|---:|
 | Real adult crying in five seconds | 39/63 | 47/63 |
 | All real events in five seconds | 274/353 | 282/353 |

@@ -8,10 +8,10 @@ RSED detects explosions, breaking glass, screams, alarms, baby crying, sirens, d
 
 ## Detector bundles
 
-| Detector | Recommended profile | EfficientAT backbone | Features per window | Dataset evaluation |
+| Detector | Available profiles | EfficientAT backbone | Features per window | Dataset evaluation |
 |---|---|---|---:|---|
 | [Strix 3.7 Quiet](src/rsed/metadata/detectors/strix_3.7_quiet) | Quiet | MN04 | 223 | [Quiet profile verification](research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) |
-| [Strix 3.6](src/rsed/metadata/detectors/strix_3.6) | Hospital-like | MN04 | 221 | [Development and comparison](research/benchmark_results/labelled_hazards/strix_3.6/README.md) |
+| [Strix 3.6](src/rsed/metadata/detectors/strix_3.6) | Quiet and hospital-like | MN04 | 221 | [Development and comparison](research/benchmark_results/labelled_hazards/strix_3.6/README.md) |
 | [Tyto 3.6](src/rsed/metadata/detectors/tyto_3.6) | Quiet and hospital-like | MN02 | 54 | [Release and results](research/benchmark_results/labelled_hazards/tyto_3.6/README.md) |
 
 Each detector converts mono 32 kHz audio to log-mel features using 2-second windows and a 1-second hop. The INT8 EfficientAT backbone returns pooled features and selected AudioSet logits. Linear heads score the eight hazards. The detector applies site-specific thresholds, a k-of-n rule, an evidence fallback and relabelling rules to produce alert episodes. A bundle contains the TFLite model, its quantization metadata, the head weights and a specification used to verify those files by SHA-256. [EfficientAT](https://github.com/fschmid56/EfficientAT) · [Python detector](src/rsed/detector)
