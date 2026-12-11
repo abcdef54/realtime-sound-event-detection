@@ -69,7 +69,7 @@ def _path(job: TableJob, tag: str, cond: str, split: str, kind: str) -> Path:
 
 def render_tables(job: TableJob) -> list[Path]:
     """Renders every missing table of the job; returns the tables written."""
-    from ..config import MODEL_SPECS
+    from ..config import DYMN_SPECS, MODEL_SPECS
     from ..taggers import load_tagger
     from .events import read_events
     events = read_events(job.events)
@@ -77,7 +77,7 @@ def render_tables(job: TableJob) -> list[Path]:
     for cond in job.conditions:
         source, bw = CONDITIONS[cond]
         by_source.setdefault(source, []).append((cond, bw))
-    checkpoints = {n: MODEL_SPECS[n].sha256 for n in job.taggers}
+    checkpoints = {n: {**MODEL_SPECS, **DYMN_SPECS}[n].sha256 for n in job.taggers}
     loaded: dict = {}
 
     def tagger(name: str):
