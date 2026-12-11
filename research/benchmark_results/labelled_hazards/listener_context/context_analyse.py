@@ -39,18 +39,27 @@ from rsed.recordings import RecordingStore
 KEYS = T.KEYS
 BUDGETS = zsa.BUDGETS
 BAR_POINTS = zsa.BAR_POINTS
-ARMS = (T.STRIX, "mn04_2s", "mn04_10s", "dymn20_2s", "dymn20_10s")
+LINEAR = ("mn04_linear", "dymn20_linear")  # Strix's head recipe on FP32 feature vectors (linear.py)
+ARMS = (T.STRIX, "mn04_2s", "mn04_10s", "dymn20_2s", "dymn20_10s") + LINEAR
 TRAINED = tuple(T.ARMS)
 CONTRASTS = {"context": ("dymn20_10s", "dymn20_2s"), "listener": ("dymn20_2s", T.STRIX),
              "listener_10s": ("dymn20_10s", T.STRIX)}
 DIAGNOSTICS = {"student_backbone_context": ("mn04_10s", "mn04_2s"), "backbone_same_network": ("dymn20_2s", "mn04_2s"),
                "network_against_strix_heads": ("mn04_2s", T.STRIX)}
+# Follow-up, fixed before its results were read: Strix's head recipe on both backbones (same bar)
+STRIX_RECIPE = {"recipe_check": ("mn04_linear", T.STRIX), "listener_strix_recipe": ("dymn20_linear", "mn04_linear"),
+                "dymn20_strix_recipe_vs_strix": ("dymn20_linear", T.STRIX)}
 IDENTITY = {k: CalibratedOr((k,), ((-1,),)) for k in KEYS}  # one raw column per hazard: the score is its logit
 STRIX_SOURCES = {**IDENTITY, "explosion": zsa.SOURCES["explosion"]}  # Strix's explosion: calibrated OR of 4 logits
 
 
+def strix_layout(arm: str) -> bool:
+    """Arms whose raw scores are in Strix's layout (explosion's two AudioSet parts, then one logit per hazard)."""
+    return arm == T.STRIX or arm.removesuffix("_held") in LINEAR
+
+
 def _raw(arm: str, z: np.lib.npyio.NpzFile, seed: int | None) -> dict[str, np.ndarray]:
-    if arm == T.STRIX:
+    if strix_layout(arm):
         r = z["raw"]
         return {"explosion": r[:, :2], **{k: r[:, 1 + j:2 + j] for j, k in enumerate(KEYS) if k != "explosion"}}
     logits = z["logits"]
@@ -64,13 +73,13 @@ def load_part(arm: str, name: str, seed: int | None = None) -> zsa.Part:
     with np.load(T.score_file(arm, name)) as z:
         assert np.array_equal(z["row"], hw.row), f"{arm} {name}: windows differ"
         raw = _raw(arm, z, seed)
-    return zsa.Part(hw, raw, STRIX_SOURCES if arm == T.STRIX else IDENTITY)
+    return zsa.Part(hw, raw, STRIX_SOURCES if strix_layout(arm) else IDENTITY)
 
 
 def real_recordings(arm: str, store: RecordingStore, seed: int | None = None,
                     name: str = "real") -> list[SimpleNamespace]:
     with np.load(T.score_file(arm, name)) as z:
-        if arm == T.STRIX:
+        if strix_layout(arm):
             index = json.loads(str(z["index"]))
         else:
             with np.load(T.tagger_file(T.ARMS[arm][0], "real")) as e:
@@ -83,7 +92,7 @@ def real_recordings(arm: str, store: RecordingStore, seed: int | None = None,
         assert len(starts) == b - a
         hw = HazardWindows(np.zeros((b - a, 0), np.float16), np.zeros(b - a, np.int32), np.asarray(starts, np.float32),
                            np.full(1, np.nan, np.float32), np.full(1, np.nan, np.float32), [], {"window_seconds": 2.0})
-        part = zsa.Part(hw, {k: v[a:b] for k, v in raw.items()}, STRIX_SOURCES if arm == T.STRIX else IDENTITY)
+        part = zsa.Part(hw, {k: v[a:b] for k, v in raw.items()}, STRIX_SOURCES if strix_layout(arm) else IDENTITY)
         recs.append(SimpleNamespace(slug=slug, part=part, starts=starts,
                                     events=labelled_events(store.labels_of(slug), {"label_map": T.LABEL_MAP}),
                                     seconds=store.meta(slug)["duration"], group=zsa.source_group(store, slug)))
@@ -119,8 +128,13 @@ def summary_counts(s: dict) -> dict:
 def evaluate(arm: str, store: RecordingStore) -> tuple[dict, dict, dict, np.ndarray, dict]:
     """The arm's results; its timely hits and inferred false alerts per draw on the real recordings (hospital)."""
     draws = draws_of(arm)
+    dev_device = None
     if arm == T.STRIX:
         rules, rule_report, dev = strix_rules(), "Strix 3.6's own rules", None
+    elif arm in LINEAR:  # rules and development results from the heads fitted without the hold-out
+        dev = development(f"{arm}_held")
+        dev_device = draws_of(f"{arm}_held")[HOSPITAL_DRAW]
+        rules, rule_report = zsa.choose_rules(dev, dev_device)
     else:
         dev = development(arm)
         rules, rule_report = zsa.choose_rules(dev, draws[HOSPITAL_DRAW])
@@ -150,7 +164,8 @@ def evaluate(arm: str, store: RecordingStore) -> tuple[dict, dict, dict, np.ndar
                 for k, p in hosp_tests.items()},
             calibration_background=zsa.background(draws[HOSPITAL_DRAW], device, rules),
             test_mixtures=zsa.mixtures(test_mix, device, rules),
-            development_mixtures=zsa.mixtures(dev, device, rules) if dev else None,
+            development_mixtures=(zsa.mixtures(dev, zsa.calibrate(dev_device, rules, budget) if dev_device else device,
+                                               rules) if dev else None),
             thresholds={k: device.thresholds[k] for k in KEYS})
         home_c = zsa.calibrate(home_cal, rules, budget)
         home = dict(real=zsa.real(recs, home_c, rules)["summary"], background=zsa.background(home_bg, home_c, rules),
@@ -293,6 +308,10 @@ def analyse() -> None:
     args = (hits, false, events, event_groups, rec_groups, rec_hours, out["results"])
     out["results_by_contrast"] = {n: contrast(a, b, *args) for n, (a, b) in CONTRASTS.items()}
     out["diagnostics_by_contrast"] = {n: contrast(a, b, *args) for n, (a, b) in DIAGNOSTICS.items()}
+    recipe = {n: contrast(a, b, *args) for n, (a, b) in STRIX_RECIPE.items()}
+    out["strix_recipe"] = dict(contrasts={k: list(v) for k, v in STRIX_RECIPE.items()}, results_by_contrast=recipe,
+                               passes_bar={n: passes(c) for n, c in recipe.items()},
+                               training=json.loads((T.WORK / "linear_log.json").read_text()))
     seeds = {a: seed_hits(a, store, rules[a]) for a in ("dymn20_2s", "dymn20_10s")}
     out["context_by_seed"] = {f"budget_{b}": {str(s): float(100 * (seeds["dymn20_10s"][s][b].mean()
                                                                    - seeds["dymn20_2s"][s][b].mean())) for s in T.SEEDS}

@@ -34,6 +34,7 @@ Phases (run from the repository root):
     score     every arm's per-window hazard logits on every part (per seed)
     strix     Strix 3.6's score sources on every part from its cached INT8 features (and a parity check of the real
               recordings against its stored real-life runs)
+    linear    Strix's head recipe on the dymn20 and MN04 FP32 feature vectors (linear.py)
     analyse   rules, calibration, tests, contrasts, results.json (listener_context/analyse.py)
 """
 from __future__ import annotations
@@ -635,7 +636,7 @@ def run_strix() -> dict:
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("phase", choices=("plan", "extract", "real", "train", "score", "strix", "analyse"))
+    p.add_argument("phase", choices=("plan", "extract", "real", "train", "score", "strix", "linear", "analyse"))
     p.add_argument("--parts", nargs="+", default=list(PARTS), choices=list(PARTS))
     p.add_argument("--arms", nargs="+", default=list(ARMS), choices=list(ARMS))
     p.add_argument("--workers", type=int, default=4)
@@ -657,6 +658,10 @@ def main():
         run_score(args.arms)
     elif args.phase == "strix":
         run_strix()
+    elif args.phase == "linear":
+        sys.path.insert(0, str(HERE))
+        from linear import run
+        run()
     else:
         sys.path.insert(0, str(HERE))
         from context_analyse import analyse
