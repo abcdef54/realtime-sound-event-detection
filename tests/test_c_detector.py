@@ -12,7 +12,7 @@ from rsed.detector import Detector, bundle_names, bundle_path
 from rsed.runtime.cdetector import OUT, header, run
 
 GOLD = Path(__file__).parent / "golden"
-TAGS = {"strix_3.5": "strix", "strix_3.6": "strix", "tyto_3.5": "tyto", "tyto_3.6": "tyto", "bubo_3.5": "bubo"}
+TAGS = {"strix_3.5": "strix", "strix_3.6": "strix", "strix_3.7_quiet": "strix", "tyto_3.5": "tyto", "tyto_3.6": "tyto", "bubo_3.5": "bubo"}
 
 
 @pytest.mark.parametrize("bundle", bundle_names())
@@ -35,7 +35,7 @@ def test_c_detector_decides_like_python_on_the_fixture(bundle):
         original = Detector.load(bundle_path("tyto_3.5")).layout
         # Tyto 3.6 exposes the first two of the old pooled blocks and the same logits.
         main = np.hstack([main[:, :det.layout.n_blocks], main[:, original.n_blocks:]])
-    if bundle == "strix_3.6":
+    if bundle in ("strix_3.6", "strix_3.7_quiet"):
         # Exercise the wider release layout on the historical shared-feature fixture.
         n_added = det.layout.width - main.shape[1] - extra.shape[1]
         extra = np.column_stack([extra, np.full((len(main), n_added), 64, dtype=np.int8)])

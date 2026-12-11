@@ -18,7 +18,7 @@ import numpy as np
 from ..audio import tile_starts
 from ..detector import Detector
 from ..detector.spec import sha256
-from .evaluate import DELAYS, ENVS, detection_delays, labelled_events
+from .evaluate import DELAYS, detection_delays, labelled_events, recorded_sites
 from ..recordings import SR, RecordingStore, model_document, write_json
 from .run import int8_stream
 
@@ -27,6 +27,7 @@ OUT = Path("results/real_life_split")
 
 def split_events(store: RecordingStore, slug: str, det: Detector, model: str) -> dict:
     full = json.loads(store.model_file(slug, model).read_text())
+    sites = tuple(site for site in recorded_sites(full) if site in det.spec.sites)
     events = sorted(labelled_events(store.labels_of(slug), full), key=lambda e: e["start"])
     pcm = store.pcm(slug)
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
@@ -63,11 +64,11 @@ def split_events(store: RecordingStore, slug: str, det: Detector, model: str) ->
         doc = model_document(det, [s / SR for s in starts], {s: det.run(f, s) for s in det.spec.sites}, "pc")
         dur = e["end"] - e["start"]
         rows.append({"event": n, "hazard": e["hazard"], "start": e["start"], "end": e["end"],
-                     "split": {env: detection_delays(doc, env, e["hazard"], 0.0, dur) for env in ENVS},
-                     "full": {env: detection_delays(full, env, e["hazard"], e["start"], e["end"]) for env in ENVS}})
+                     "split": {env: detection_delays(doc, env, e["hazard"], 0.0, dur) for env in sites},
+                     "full": {env: detection_delays(full, env, e["hazard"], e["start"], e["end"]) for env in sites}})
     summary = {"slug": slug, "model": model, "events": len(rows), "recall": {}}
     for run in ("split", "full"):
-        for env in ENVS:
+        for env in sites:
             for case in ("aware", "any"):
                 for lim in DELAYS:
                     hits = sum(r[run][env][case] is not None and r[run][env][case] <= lim for r in rows)

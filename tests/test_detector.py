@@ -88,7 +88,8 @@ def test_bundled_spec_round_trips_and_loads(name):
     spec = DetectorSpec.load(bundle_path(name))
     assert DetectorSpec.from_json(json.loads(json.dumps(spec.to_json()))) == spec
     det = Detector.load(bundle_path(name))
-    assert det.keys == spec.keys and set(spec.sites) == {"home", "hospital"}
+    sites = {"home"} if name == "strix_3.7_quiet" else {"home", "hospital"}
+    assert det.keys == spec.keys and set(spec.sites) == sites
 
 
 def test_spec_rejects_a_changed_file_and_an_incomplete_site(tmp_path):

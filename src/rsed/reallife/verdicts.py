@@ -11,9 +11,9 @@ A model's precision then uses the user's verdict where one matches the alert, el
 from __future__ import annotations
 
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 
-from .evaluate import ENVS, LAG_S, labelled_events, match_verdicts
+from .evaluate import ENVS, LAG_S, labelled_events, match_verdicts, recorded_sites
 from ..recordings import RecordingStore
 
 PAIRS = {"alarm": {"siren"}, "siren": {"alarm"}, "scream": {"adult_cry"}, "adult_cry": {"scream"}}
@@ -33,25 +33,28 @@ def compare(store: RecordingStore, models: list[str]) -> dict:
     slugs = [s for s in store.slugs() if store.labels_of(s) and all(store.model_file(s, m).exists() for m in models)]
     res = {}
     for model in models:
-        agree, tally, name = Counter(), {env: Counter() for env in ENVS}, None
+        agree, tally, name = Counter(), defaultdict(Counter), None
         for slug in slugs:
             m = json.loads(store.model_file(slug, model).read_text())
             name = name or m["model"].removesuffix(" (int8)")
             lab = store.labels_of(slug)
             events = labelled_events(lab, m)
-            for env in ENVS:
+            for env in recorded_sites(m):
+                counts = tally[env]
                 eps = m["episodes"][env]
                 for e, v in zip(eps, match_verdicts(env, eps, lab["verdicts"], m.get("label_map", {}))):
                     auto = inferred(e, events)
                     if v in ("ok", "bad"):
                         agree[(v, auto)] += 1
                     final = v if v in ("ok", "bad") else auto
-                    tally[env][f"{'user' if v in ('ok', 'bad') else 'inferred'}_{final}"] += 1
-                    tally[env][final] += 1
+                    counts[f"{'user' if v in ('ok', 'bad') else 'inferred'}_{final}"] += 1
+                    counts[final] += 1
 
         def judged(t):
             return max(1, t["ok"] + t["bad"] + t["other_class"])
 
+        if not tally:
+            tally.update({env: Counter() for env in ENVS})
         res[name] = {"user_vs_inferred": {f"user {a} / inferred {b}": n for (a, b), n in sorted(agree.items())},
                      "precision": {env: {**dict(sorted(t.items())), "ok_share": t["ok"] / judged(t),
                                          "ok_or_other_share": (t["ok"] + t["other_class"]) / judged(t)}

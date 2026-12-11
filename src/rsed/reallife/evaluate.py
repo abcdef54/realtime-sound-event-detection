@@ -99,12 +99,18 @@ def recall(delays: list[dict]) -> dict:
     return out
 
 
+def recorded_sites(model: dict) -> tuple[str, ...]:
+    """Available sites, with the usual evaluation order for home and hospital."""
+    decisions = model["decisions"]
+    return tuple(site for site in dict.fromkeys((*ENVS, *decisions)) if site in decisions)
+
+
 def evaluate(store: RecordingStore, model: str, background_fa: dict | None = None) -> dict:
     """Recall and verdict counts of `model` (its model_<model>.json) over every labelled recording."""
     recs, seconds, windows, unlabelled, name = [], 0.0, 0, [], None
-    det = {env: defaultdict(list) for env in ENVS}
-    prec = {env: defaultdict(Counter) for env in ENVS}
-    totals = {env: Counter() for env in ENVS}
+    det = defaultdict(lambda: defaultdict(list))
+    prec = defaultdict(lambda: defaultdict(Counter))
+    totals = defaultdict(Counter)
     for slug in store.slugs():
         mf = store.model_file(slug, model)
         if not mf.exists():
@@ -118,9 +124,10 @@ def evaluate(store: RecordingStore, model: str, background_fa: dict | None = Non
         recs.append(slug)
         seconds += store.meta(slug)["duration"]
         windows += len(m["window_starts"])
-        for env in ENVS:
+        for env in recorded_sites(m):
+            delays = det[env]
             for ev in labelled_events(lab, m):
-                det[env][ev["hazard"]].append(detection_delays(m, env, ev["hazard"], ev["start"], ev["end"]))
+                delays[ev["hazard"]].append(detection_delays(m, env, ev["hazard"], ev["start"], ev["end"]))
             eps = m["episodes"][env]
             for e, v in zip(eps, match_verdicts(env, eps, lab["verdicts"], m.get("label_map", {}))):
                 v = v or "unjudged"
@@ -129,7 +136,7 @@ def evaluate(store: RecordingStore, model: str, background_fa: dict | None = Non
                     prec[env][k][v] += 1
     res = {"model": name, "recordings": len(recs), "minutes": round(seconds / 60, 1), "windows": windows,
            "max_delay_s": MAX_DELAY_S, "delays_s": list(DELAYS), "swap_pairs_both_high": BOTH_HIGH, "env": {}}
-    for env in ENVS:
+    for env in tuple(det) or ENVS:
         per = {k: recall(v) for k, v in sorted(det[env].items(), key=lambda kv: (-len(kv[1]), kv[0]))}
         res["env"][env] = {
             "event_recall": {"all": recall([x for v in det[env].values() for x in v]), "per_hazard": per},
@@ -153,8 +160,8 @@ def summary(res: dict) -> str:
     """A few lines for the terminal: event recall (class-aware / any hazard, 5 s and 10 s) and the share of the
     alerts the user judged that were right."""
     lines = [f"{res['model']}: {res['recordings']} recordings, {res['minutes']} min"]
-    for env in ENVS:
-        e, v = res["env"][env]["event_recall"]["all"], res["env"][env]["alert_verdicts"]["all"]
+    for env, result in res["env"].items():
+        e, v = result["event_recall"]["all"], result["alert_verdicts"]["all"]
         rec = ", ".join(f"{c} @{d}s {pct(e[f'class_{c}_at_{d}s'], e['events'])}" for c in ("aware", "agnostic") for d in (5, 10))
         lines.append(f"  {env} thresholds: recall {rec}; alerts the user judged ok {precision(v)} "
                      "(precision with inferred verdicts: rsed real-life verdicts)")
