@@ -63,6 +63,10 @@ TAGGERS = ("dymn20", "mn04")
 CONTEXT = 9  # windows the 10 s arms see: the current 2 s window and the 8 before it (hop 1 s)
 ARMS = {"dymn20_2s": ("dymn20", 1), "dymn20_10s": ("dymn20", CONTEXT),
         "mn04_2s": ("mn04", 1), "mn04_10s": ("mn04", CONTEXT)}
+# the same arms trained on the realistic sequences (sequences.py) instead of the 10 s mixtures
+SEQ_ARMS = {"dymn20_2s_seq": ("dymn20", 1), "dymn20_10s_seq": ("dymn20", CONTEXT),
+            "mn04_2s_seq": ("mn04", 1), "mn04_10s_seq": ("mn04", CONTEXT)}
+ALL_ARMS = {**ARMS, **SEQ_ARMS}
 SEEDS = (0, 1, 2)
 TRAIN_PARTS = ("train_mix", "train_bg", "dev_cry", "dev_laugh", "dev_baby")
 OUT_OF_SCOPE = {"gunshot", "fire", "shout_yell"}  # mixture events of hazards Strix does not detect: left out
@@ -422,7 +426,7 @@ def train_arm(arm: str, seed: int, x, y, m, held, ctx, max_epochs: int = 40, pat
               lr: float = 1e-3, weight_decay: float = 1e-2) -> tuple[dict, dict]:
     import torch
     import torch.nn.functional as F
-    tagger, k = ARMS[arm]
+    tagger, k = ALL_ARMS[arm]
     train = ~held & m.any(1)
     rows = np.flatnonzero(train)
     s1, s2 = np.zeros(x.shape[1]), np.zeros(x.shape[1])
@@ -493,24 +497,55 @@ def run_train(arms: list[str]) -> None:
     log_path = WORK / "train_log.json"
     log = json.loads(log_path.read_text()) if log_path.exists() else {}
     for tagger in TAGGERS:
-        todo = [a for a in arms if ARMS[a][0] == tagger and not all(model_file(a, s).exists() for s in SEEDS)]
-        if not todo:
-            continue
+        for group in (ARMS, SEQ_ARMS):
+            todo = [a for a in arms if a in group and group[a][0] == tagger
+                    and not all(model_file(a, s).exists() for s in SEEDS)]
+            if todo:
+                train_group(tagger, todo, group is SEQ_ARMS, log, log_path)
+
+
+def train_group(tagger: str, todo: list[str], on_sequences: bool, log: dict, log_path: Path) -> None:
+    import torch
+    if on_sequences:
+        import sequences
+        x, y, m, held, ctx, report = sequences.training_data(tagger)
+        log.setdefault("data_sequences", {})[tagger] = report
+    else:
         x, y, m, held, ctx, report = training_data(tagger)
         log.setdefault("data", {})[tagger] = report
-        for arm in todo:
-            log.setdefault(arm, {})
-            for seed in SEEDS:
-                if model_file(arm, seed).exists():
-                    continue
-                state, rep = train_arm(arm, seed, x, y, m, held, ctx)
-                model_file(arm, seed).parent.mkdir(parents=True, exist_ok=True)
-                torch.save(state, model_file(arm, seed))
-                log[arm][str(seed)] = rep
-                save_json(log_path, log)
-                torch.cuda.empty_cache()
-        del x, y, m, held, ctx
+    for arm in todo:
+        log.setdefault(arm, {})
+        for seed in SEEDS:
+            if model_file(arm, seed).exists():
+                continue
+            state, rep = train_arm(arm, seed, x, y, m, held, ctx)
+            model_file(arm, seed).parent.mkdir(parents=True, exist_ok=True)
+            torch.save(state, model_file(arm, seed))
+            log[arm][str(seed)] = rep
+            save_json(log_path, log)
+            torch.cuda.empty_cache()
+    del x, y, m, held, ctx
 
+
+STREAM_PARTS = ("hosp_cal", "hosp_val", "test_bg", "home_cal", "home_bg")
+
+
+def _successor(prev: str, cur: str) -> bool:
+    """Whether background clip `cur` continues `prev` in time: the next segment of the same CochlScene recording, or
+    the next SINS minute."""
+    if prev.startswith("cochl/"):
+        (a, i), (b, j) = (k.rsplit("/", 1)[1].rsplit("_", 1) for k in (prev, cur))
+        return a == b and int(j) == int(i) + 1
+    from datetime import datetime
+    t0, t1 = (datetime.strptime(k.split("/", 1)[1], "%Y%m%d_%H%M%S") for k in (prev, cur))
+    return 55 <= (t1 - t0).total_seconds() <= 65
+
+
+def continuity_rows(hw) -> np.ndarray:
+    """Per window, the stretch of continuous audio it belongs to: consecutive clips of one recording are joined, so
+    an arm trained on long sequences keeps its history across clip boundaries (episodes are still counted per clip)."""
+    link = np.r_[False, [_successor(a.bg_key, b.bg_key) for a, b in zip(hw.rows[:-1], hw.rows[1:])]]
+    return np.cumsum(~link)[hw.row]
 
 # ---------------------------------------------------------------------------------------------- scoring
 SCORED_PARTS = tuple(PARTS) + ("real", "real_reset10")
@@ -532,7 +567,7 @@ def load_model(arm: str, seed: int):
 
 def run_score(arms: list[str]) -> None:
     for tagger in TAGGERS:
-        mine = [a for a in arms if ARMS[a][0] == tagger]
+        mine = [a for a in arms if ALL_ARMS[a][0] == tagger]
         if not mine:
             continue
         models = {a: [load_model(a, s) for s in SEEDS] for a in mine}
@@ -555,10 +590,12 @@ def run_score(arms: list[str]) -> None:
                 assert np.all(np.diff(row) >= 0) and all(np.all(np.diff(hw.start_s[row == r]) > 0)
                                                           for r in np.unique(row)[:50])
             ctx = context_index(row, CONTEXT)
+            ctx_seq = context_index(continuity_rows(hw), CONTEXT) if name in STREAM_PARTS else ctx
             for arm in mine:
                 z = []
                 for model, s in models[arm]:
-                    z.append(run_model(model, Batches(x, ctx, s["mean"], s["std"], s["k"]), len(x)))
+                    c = ctx_seq if arm in SEQ_ARMS else ctx
+                    z.append(run_model(model, Batches(x, c, s["mean"], s["std"], s["k"]), len(x)))
                 path = score_file(arm, name)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 np.savez(path, logits=np.stack(z).astype(np.float32), row=row)
@@ -636,9 +673,10 @@ def run_strix() -> dict:
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("phase", choices=("plan", "extract", "real", "train", "score", "strix", "linear", "analyse"))
+    p.add_argument("phase", choices=("plan", "extract", "real", "train", "score", "strix", "linear", "seqplan",
+                                     "seqextract", "analyse"))
     p.add_argument("--parts", nargs="+", default=list(PARTS), choices=list(PARTS))
-    p.add_argument("--arms", nargs="+", default=list(ARMS), choices=list(ARMS))
+    p.add_argument("--arms", nargs="+", default=list(ARMS), choices=list(ALL_ARMS))
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--limit", type=int, default=None, help="smoke test: only the first n selected rows, nothing saved")
     args = p.parse_args()
@@ -658,6 +696,10 @@ def main():
         run_score(args.arms)
     elif args.phase == "strix":
         run_strix()
+    elif args.phase in ("seqplan", "seqextract"):
+        sys.path.insert(0, str(HERE))
+        import sequences
+        sequences.plan() if args.phase == "seqplan" else sequences.run_extract(args.workers, args.limit)
     elif args.phase == "linear":
         sys.path.insert(0, str(HERE))
         from linear import run

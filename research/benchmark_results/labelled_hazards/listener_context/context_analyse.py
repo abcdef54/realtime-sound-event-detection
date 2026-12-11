@@ -40,8 +40,9 @@ KEYS = T.KEYS
 BUDGETS = zsa.BUDGETS
 BAR_POINTS = zsa.BAR_POINTS
 LINEAR = ("mn04_linear", "dymn20_linear")  # Strix's head recipe on FP32 feature vectors (linear.py)
-ARMS = (T.STRIX, "mn04_2s", "mn04_10s", "dymn20_2s", "dymn20_10s") + LINEAR
-TRAINED = tuple(T.ARMS)
+SEQ = tuple(T.SEQ_ARMS)  # the trained arms again, trained on the realistic sequences (sequences.py)
+ARMS = (T.STRIX, "mn04_2s", "mn04_10s", "dymn20_2s", "dymn20_10s") + LINEAR + SEQ
+TRAINED = tuple(T.ALL_ARMS)
 CONTRASTS = {"context": ("dymn20_10s", "dymn20_2s"), "listener": ("dymn20_2s", T.STRIX),
              "listener_10s": ("dymn20_10s", T.STRIX)}
 DIAGNOSTICS = {"student_backbone_context": ("mn04_10s", "mn04_2s"), "backbone_same_network": ("dymn20_2s", "mn04_2s"),
@@ -49,6 +50,14 @@ DIAGNOSTICS = {"student_backbone_context": ("mn04_10s", "mn04_2s"), "backbone_sa
 # Follow-up, fixed before its results were read: Strix's head recipe on both backbones (same bar)
 STRIX_RECIPE = {"recipe_check": ("mn04_linear", T.STRIX), "listener_strix_recipe": ("dymn20_linear", "mn04_linear"),
                 "dymn20_strix_recipe_vs_strix": ("dymn20_linear", T.STRIX)}
+# Context retry on realistic training sequences, fixed before its results were read: the same bar and the same decision
+# rule, with the sequence-trained arms in place of the mixture-trained ones (context_seq is the primary contrast)
+SEQUENCE_RETRY = {"context_seq": ("dymn20_10s_seq", "dymn20_2s_seq"), "listener_seq": ("dymn20_2s_seq", T.STRIX),
+                  "listener_10s_seq": ("dymn20_10s_seq", T.STRIX),
+                  "sequences_vs_mixtures_2s": ("dymn20_2s_seq", "dymn20_2s")}
+SEQUENCE_DIAGNOSTICS = {"student_backbone_context_seq": ("mn04_10s_seq", "mn04_2s_seq"),
+                        "sequences_vs_mixtures_10s": ("dymn20_10s_seq", "dymn20_10s"),
+                        "student_backbone_seq_vs_strix": ("mn04_2s_seq", T.STRIX)}
 IDENTITY = {k: CalibratedOr((k,), ((-1,),)) for k in KEYS}  # one raw column per hazard: the score is its logit
 STRIX_SOURCES = {**IDENTITY, "explosion": zsa.SOURCES["explosion"]}  # Strix's explosion: calibrated OR of 4 logits
 
@@ -82,7 +91,7 @@ def real_recordings(arm: str, store: RecordingStore, seed: int | None = None,
         if strix_layout(arm):
             index = json.loads(str(z["index"]))
         else:
-            with np.load(T.tagger_file(T.ARMS[arm][0], "real")) as e:
+            with np.load(T.tagger_file(T.ALL_ARMS[arm][0], "real")) as e:
                 index = json.loads(str(e["index"]))
         raw = _raw(arm, z, seed)
     recs = []
@@ -270,30 +279,32 @@ def below_bar(c: dict) -> bool:
     return all(c[f"budget_{b}"]["ci95"][1] < BAR_POINTS for b in BUDGETS)
 
 
-def verdict(c: dict[str, dict]) -> str:
-    if passes(c["context"]):
+def verdict(c: dict[str, dict], suffix: str = "") -> str:
+    context, listeners = f"context{suffix}", (f"listener{suffix}", f"listener_10s{suffix}")
+    if passes(c[context]):
         return ("inconclusive: the context gain comes with more false alarms on the real recordings"
-                if more_false_alarms(c["context"]) else "longer context wins: build the temporal student")
-    won = [n for n in ("listener", "listener_10s") if passes(c[n])]
+                if more_false_alarms(c[context]) else "longer context wins: build the temporal student")
+    won = [n for n in listeners if passes(c[n])]
     if won:
         return ("inconclusive: the listener gain comes with more false alarms on the real recordings"
                 if all(more_false_alarms(c[n]) for n in won)
                 else "a stronger listener wins without a clear context gain: a better representation is the direction")
-    if below_bar(c["listener"]) and below_bar(c["listener_10s"]):
+    if all(below_bar(c[n]) for n in listeners):
         return "neither teacher wins: stop this direction and look at the training data"
     return "inconclusive"
 
 
 def analyse() -> None:
     store = RecordingStore.named()
-    out = dict(arms={a: (dict(backbone=T.ARMS[a][0], windows_seen=T.ARMS[a][1]) if a in T.ARMS else "Strix 3.6 frozen")
-                     for a in ARMS},
+    out = dict(arms={a: (dict(backbone=T.ALL_ARMS[a][0], windows_seen=T.ALL_ARMS[a][1],
+                              trained_on="sequences" if a in SEQ else "10 s mixtures") if a in T.ALL_ARMS
+                         else "Strix's head recipe" if a in LINEAR else "Strix 3.6 frozen") for a in ARMS},
                budgets_per_day_per_hazard=list(BUDGETS), rule_candidates=[list(r) for r in zsa.RULES],
                contrasts={k: list(v) for k, v in CONTRASTS.items()}, diagnostics={k: list(v) for k, v in DIAGNOSTICS.items()},
                bar_points=BAR_POINTS, labels=zsa.labels_digest(store),
                extraction=json.loads((T.WORK / "extract_log.json").read_text()),
                training={a: {s: {k: v for k, v in r.items() if k != "history"} for s, r in log.items()}
-                         for a, log in json.loads((T.WORK / "train_log.json").read_text()).items() if a in T.ARMS},
+                         for a, log in json.loads((T.WORK / "train_log.json").read_text()).items() if a in T.ALL_ARMS},
                training_data=json.loads((T.WORK / "train_log.json").read_text())["data"],
                strix_features=json.loads((T.WORK / "strix_log.json").read_text()), results={})
     hits, false, rules, events = {}, {}, {}, None
@@ -312,10 +323,18 @@ def analyse() -> None:
     out["strix_recipe"] = dict(contrasts={k: list(v) for k, v in STRIX_RECIPE.items()}, results_by_contrast=recipe,
                                passes_bar={n: passes(c) for n, c in recipe.items()},
                                training=json.loads((T.WORK / "linear_log.json").read_text()))
-    seeds = {a: seed_hits(a, store, rules[a]) for a in ("dymn20_2s", "dymn20_10s")}
-    out["context_by_seed"] = {f"budget_{b}": {str(s): float(100 * (seeds["dymn20_10s"][s][b].mean()
-                                                                   - seeds["dymn20_2s"][s][b].mean())) for s in T.SEEDS}
-                              for b in BUDGETS}
+    seq = {n: contrast(a, b, *args) for n, (a, b) in SEQUENCE_RETRY.items()}
+    out["sequence_retry"] = dict(
+        contrasts={k: list(v) for k, v in SEQUENCE_RETRY.items()}, results_by_contrast=seq,
+        diagnostics_by_contrast={n: contrast(a, b, *args) for n, (a, b) in SEQUENCE_DIAGNOSTICS.items()},
+        passes_bar={n: passes(c) for n, c in seq.items()}, verdict=verdict(seq, "_seq"),
+        training_data=json.loads((T.WORK / "train_log.json").read_text())["data_sequences"],
+        rendering=json.loads((T.WORK / "sequence_log.json").read_text()))
+    seeds = {a: seed_hits(a, store, rules[a]) for a in ("dymn20_2s", "dymn20_10s", "dymn20_2s_seq", "dymn20_10s_seq")}
+    out["context_by_seed"] = {f"{tag}budget_{b}": {str(s): float(100 * (seeds[f"dymn20_10s{sfx}"][s][b].mean()
+                                                                         - seeds[f"dymn20_2s{sfx}"][s][b].mean()))
+                                                   for s in T.SEEDS}
+                              for sfx, tag in (("", ""), ("_seq", "sequences_")) for b in BUDGETS}
     out["verdict"] = verdict(out["results_by_contrast"])
     out["position_check"] = dict(
         positive_training_windows_by_index=positions(),
@@ -325,4 +344,6 @@ def analyse() -> None:
     out["strix_3_6_as_shipped"] = zsa.strix_reference(store)
     T.save_json(T.HERE / "results.json", zsa.finite(out))
     print(json.dumps(zsa.finite({k: out[k] for k in ("results_by_contrast", "context_by_seed", "verdict")}), indent=1),
+          flush=True)
+    print(json.dumps(zsa.finite({k: v for k, v in out["sequence_retry"].items() if k != "rendering"}), indent=1),
           flush=True)
