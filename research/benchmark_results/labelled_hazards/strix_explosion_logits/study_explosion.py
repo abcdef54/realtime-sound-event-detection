@@ -34,7 +34,6 @@ BASES = ("strix_3.6", "strix_3.7_quiet")
 CORE = (426, 436, 432, 433)
 ADDED = (434, 466)
 CUES = {"refit": (), "burst": (434,), "bang": (466,), "burst_bang": ADDED}
-ARMS = (STOCK, *CUES)
 WORK = Path("results/strix_explosion_logits")
 
 
@@ -113,7 +112,7 @@ class ExplosionStudy(study.Study):
         own = json.loads((det.bundle / det.spec.feature_metadata).read_text())
         self.cols = np.r_[np.arange(215), optional_columns(meta, own["additional_audioset_classes"])]
         assert len(self.cols) == det.layout.width
-        self.inputs = {arm: input_columns(layout, meta, cues) for arm, cues in CUES.items()}
+        self.inputs = {arm: input_columns(layout, meta, CUES[arm]) for arm in fits}
         self.target = det.keys.index(KEY)
         self.rule = det.spec.rule(KEY)
         assert all(KEY not in (r.rename, r.to) for r in det.spec.relabelling)
@@ -142,18 +141,19 @@ class ExplosionStudy(study.Study):
     def centre(self, g, scores):
         return calibrate(scores, g.row, study.stream_hours(g.hw), self.det.spec.budget_per_hour, self.rule)
 
-    def options(self, bg, dev, site, centres):
+    def options(self, bg, dev, site, centres, cap=None):
         assert KEY not in site.early_alerts
         original = site.thresholds[KEY]
-        observed = self.background(bg, site, STOCK, original)
-        cap = (observed["episodes"], observed["classes"][KEY])
+        if cap is None:
+            observed = self.background(bg, site, STOCK, original)
+            cap = observed["episodes"], observed["classes"][KEY]
         any_other = self.decide(bg.raw, bg.row, site, STOCK, (np.inf, np.inf)).fired.any(1)
         feasible = {}
-        for arm in ARMS:
+        for arm, initial in centres.items():
             p = self.scores_for(bg, site, arm)
             pd = self.scores_for(dev, site, arm)
             candidates = [(np.inf, np.inf)]
-            for t, u in (centres[arm], self.centre(bg, p)):
+            for t, u in (initial, self.centre(bg, p)):
                 candidates.append((t, u))
                 logit = np.log(t / (1 - t)) if 0 < t < 1 else (np.inf if t else -np.inf)
                 for delta in np.linspace(-3, 3, 121):
@@ -177,7 +177,7 @@ class ExplosionStudy(study.Study):
                         continue
                     timely = study.bench.event_delays(dev.hw, primary_dev | (fb_dev >= u))
                     timely = timely[timely <= 5]
-                    distance = sum(abs(a - b) for a, b in zip((t, u), centres[arm], strict=True) if a != b)
+                    distance = sum(abs(a - b) for a, b in zip((t, u), initial, strict=True) if a != b)
                     rank = (len(timely), -float(timely.sum()), -distance, -order)
                     if counts not in best or rank > best[counts][0]:
                         best[counts] = (rank, (t, u))

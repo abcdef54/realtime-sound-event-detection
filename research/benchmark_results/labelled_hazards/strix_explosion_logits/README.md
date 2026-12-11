@@ -14,6 +14,8 @@ The refits use the same INT8 input bytes, training windows, seed and regularizat
 
 ## Evaluation
 
+The [quiet refit follow-up](quiet_refit.md) tests the four-input refit with quiet development mixtures and additional SINS background.
+
 Calibration comparisons select thresholds on the default SINS calibration stream or the selected CochlScene Train draw. Matched Test diagnostics choose the largest common episode pair within each stock budget. They match **total episodes and explosion episodes**. The direct cross-base diagnostic intersects attainable episode pairs across both bases. Candidate thresholds are ranked by timely recall and delay on held-out Dev explosion/fireworks mixtures. The existing event labels and release thresholds are retained for the original baseline replay.
 
 The 98 real recordings and Test event labels are opened after threshold selection. Recall measures correct-class detection within five seconds, with the total pooled across 353 events. Quiet background rates come from SINS Test and hospital-like background rates from reviewed CochlScene Val and unreviewed CochlScene Test. The separate FSD50K Eval challenge uses predominant thunder and door slams with no labelled explosion, boom, fireworks or gunshot. Its rows are dataset-labelled clips, and the result counts clips in which the explosion output fired.
