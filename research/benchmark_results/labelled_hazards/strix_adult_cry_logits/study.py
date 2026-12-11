@@ -2,7 +2,7 @@
 import csv
 import hashlib
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import replace
 from pathlib import Path
 import sys
@@ -27,8 +27,10 @@ from rsed.detector.features import FeatureLayout, Features
 from rsed.detector.head import LinearHead
 from rsed.detector.sources import ScoringContext, sigmoid, with_context
 from rsed.hazards.mixtures import EVENT_ROOTS, EventAudio, HazardWindows, MixRow
-from rsed.reallife.evaluate import detection_delays, labelled_events
+from rsed.reallife.evaluate import detection_delays, labelled_events, match_verdicts
+from rsed.reallife.verdicts import inferred
 from rsed.recordings import RecordingStore
+from rsed.recordings.document import episodes
 from rsed.runtime.tflm import TFLMFeatureModel
 
 KEY = "adult_cry"
@@ -163,9 +165,8 @@ class Study:
 
     def background(self, g, site, arm, limits):
         d = self.decide(g.raw, g.row, site, arm, limits)
-        return dict(hours=stream_hours(g.hw), episodes=int(d.onset.sum()),
-                    classes={k: int(episode_starts(d.fired[:, i], g.row).sum())
-                             for i, k in enumerate(self.det.keys)})
+        counts = {k: int(episode_starts(d.fired[:, i], g.row).sum()) for i, k in enumerate(self.det.keys)}
+        return background_rates(dict(hours=stream_hours(g.hw), episodes=int(d.onset.sum()), classes=counts))
 
     def policies(self, bg, dev, site, centres):
         """Use the largest episode pair attainable by every arm within the release counts."""
@@ -249,15 +250,36 @@ class Study:
 
     def real_stats(self, recs, site, arm, limits):
         delays = defaultdict(list)
-        for raw, starts, events in recs:
+        automatic, listening = Counter(), Counter()
+        total_seconds = 0.0
+        label_map = self.det.spec.label_map()
+        for raw, starts, events, verdicts, seconds in recs:
             d = self.decide(raw, np.zeros(len(starts), int), site, arm, limits)
+            total_seconds += seconds
+            alerts = episodes(d, starts, self.det.spec.window_seconds)
+            automatic.update(inferred(alert, events) for alert in alerts)
+            listening.update(v or "unmatched" for v in match_verdicts(site.name, alerts, verdicts, label_map))
             doc = dict(hazards=self.det.keys, window_seconds=2, window_starts=starts,
                        decisions={"x": {"fired": d.fired}}, scores_by_set={"x": d.scores})
             for e in events:
                 k = e["hazard"]
                 delays[k].append(detection_delays(doc, "x", k, e["start"], e["end"])["aware"])
+        hours = total_seconds / 3600
+        assert sum(automatic.values()) == sum(listening.values())
         return dict(overall=bench.metrics([t for a in delays.values() for t in a]),
-                    classes={k: bench.metrics(delays[k]) for k in self.det.keys})
+                    classes={k: bench.metrics(delays[k]) for k in self.det.keys},
+                    alerts=dict(hours=hours, episodes=sum(automatic.values()),
+                                inferred_false=automatic["bad"],
+                                inferred_false_per_hour=automatic["bad"] / hours,
+                                inferred_wrong_class=automatic["other_class"],
+                                matched_listening_verdicts=dict(listening),
+                                matched_listened_false_per_hour=listening["bad"] / hours))
+
+
+def background_rates(background):
+    hours = background["hours"]
+    return {**background, "episodes_per_hour": background["episodes"] / hours,
+            "class_episodes_per_hour": {k: n / hours for k, n in background["classes"].items()}}
 
 
 def real(study, wide):
@@ -269,8 +291,9 @@ def real(study, wide):
             f = wide.dequantise(z["main"], z["extra"])
         starts = store.window_starts(slug, 2, 1)
         assert len(starts) == len(f)
-        events = labelled_events(json.loads(label.read_text()), {"label_map": study.det.spec.label_map()})
-        recs.append((study.raw(f), starts, events))
+        labels = json.loads(label.read_text())
+        events = labelled_events(labels, {"label_map": study.det.spec.label_map()})
+        recs.append((study.raw(f), starts, events, labels.get("verdicts", {}), store.meta(slug)["duration"]))
     assert (len(recs), sum(len(r[2]) for r in recs)) == (98, 353)
     return recs
 

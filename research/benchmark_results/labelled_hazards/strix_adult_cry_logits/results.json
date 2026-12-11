@@ -198,6 +198,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5423606308717922,
+              "class_episodes_per_hour": {
+                "explosion": 0.041720048528599396,
+                "glass_break": 0.041720048528599396,
+                "scream": 0.08344009705719879,
+                "alarm": 0.041720048528599396,
+                "baby_cry": 0.08344009705719879,
+                "siren": 0.08344009705719879,
+                "dog_bark": 0.08344009705719879,
+                "adult_cry": 0.08344009705719879
               }
             },
             "reviewed": {
@@ -212,6 +223,17 @@
                 "siren": 1,
                 "dog_bark": 1,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5154231990115649,
+              "class_episodes_per_hour": {
+                "explosion": 0.0,
+                "glass_break": 0.14726377114616138,
+                "scream": 0.0,
+                "alarm": 0.0,
+                "baby_cry": 0.07363188557308069,
+                "siren": 0.07363188557308069,
+                "dog_bark": 0.07363188557308069,
+                "adult_cry": 0.14726377114616138
               }
             }
           },
@@ -325,6 +347,20 @@
                   "max": 4.700000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 439,
+              "inferred_false": 84,
+              "inferred_false_per_hour": 50.498316803659854,
+              "inferred_wrong_class": 33,
+              "matched_listening_verdicts": {
+                "ok": 270,
+                "unmatched": 105,
+                "bad": 57,
+                "unsure": 7
+              },
+              "matched_listened_false_per_hour": 34.266714973912045
             }
           },
           "mixtures": {
@@ -655,6 +691,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5423606308717922,
+              "class_episodes_per_hour": {
+                "explosion": 0.041720048528599396,
+                "glass_break": 0.041720048528599396,
+                "scream": 0.08344009705719879,
+                "alarm": 0.041720048528599396,
+                "baby_cry": 0.08344009705719879,
+                "siren": 0.08344009705719879,
+                "dog_bark": 0.08344009705719879,
+                "adult_cry": 0.08344009705719879
               }
             },
             "reviewed": {
@@ -669,6 +716,17 @@
                 "siren": 1,
                 "dog_bark": 1,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5154231990115649,
+              "class_episodes_per_hour": {
+                "explosion": 0.0,
+                "glass_break": 0.14726377114616138,
+                "scream": 0.0,
+                "alarm": 0.0,
+                "baby_cry": 0.07363188557308069,
+                "siren": 0.07363188557308069,
+                "dog_bark": 0.07363188557308069,
+                "adult_cry": 0.14726377114616138
               }
             }
           },
@@ -782,6 +840,20 @@
                   "max": 4.200000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 450,
+              "inferred_false": 101,
+              "inferred_false_per_hour": 60.718214252019585,
+              "inferred_wrong_class": 30,
+              "matched_listening_verdicts": {
+                "ok": 253,
+                "unmatched": 133,
+                "bad": 59,
+                "unsure": 5
+              },
+              "matched_listened_false_per_hour": 35.46905585018966
             }
           },
           "mixtures": {
@@ -1112,6 +1184,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5423606308717922,
+              "class_episodes_per_hour": {
+                "explosion": 0.041720048528599396,
+                "glass_break": 0.041720048528599396,
+                "scream": 0.08344009705719879,
+                "alarm": 0.041720048528599396,
+                "baby_cry": 0.08344009705719879,
+                "siren": 0.08344009705719879,
+                "dog_bark": 0.08344009705719879,
+                "adult_cry": 0.08344009705719879
               }
             },
             "reviewed": {
@@ -1126,6 +1209,17 @@
                 "siren": 1,
                 "dog_bark": 1,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5154231990115649,
+              "class_episodes_per_hour": {
+                "explosion": 0.0,
+                "glass_break": 0.14726377114616138,
+                "scream": 0.0,
+                "alarm": 0.0,
+                "baby_cry": 0.07363188557308069,
+                "siren": 0.07363188557308069,
+                "dog_bark": 0.07363188557308069,
+                "adult_cry": 0.14726377114616138
               }
             }
           },
@@ -1239,6 +1333,20 @@
                   "max": 4.200000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 450,
+              "inferred_false": 99,
+              "inferred_false_per_hour": 59.51587337574197,
+              "inferred_wrong_class": 29,
+              "matched_listening_verdicts": {
+                "ok": 255,
+                "unmatched": 131,
+                "bad": 58,
+                "unsure": 6
+              },
+              "matched_listened_false_per_hour": 34.86788541205085
             }
           },
           "mixtures": {
@@ -1569,6 +1677,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5423606308717922,
+              "class_episodes_per_hour": {
+                "explosion": 0.041720048528599396,
+                "glass_break": 0.041720048528599396,
+                "scream": 0.08344009705719879,
+                "alarm": 0.041720048528599396,
+                "baby_cry": 0.08344009705719879,
+                "siren": 0.08344009705719879,
+                "dog_bark": 0.08344009705719879,
+                "adult_cry": 0.08344009705719879
               }
             },
             "reviewed": {
@@ -1583,6 +1702,17 @@
                 "siren": 1,
                 "dog_bark": 1,
                 "adult_cry": 1
+              },
+              "episodes_per_hour": 0.44179131343848416,
+              "class_episodes_per_hour": {
+                "explosion": 0.0,
+                "glass_break": 0.14726377114616138,
+                "scream": 0.0,
+                "alarm": 0.0,
+                "baby_cry": 0.07363188557308069,
+                "siren": 0.07363188557308069,
+                "dog_bark": 0.07363188557308069,
+                "adult_cry": 0.07363188557308069
               }
             }
           },
@@ -1696,6 +1826,20 @@
                   "max": 4.200000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 443,
+              "inferred_false": 94,
+              "inferred_false_per_hour": 56.51002118504793,
+              "inferred_wrong_class": 31,
+              "matched_listening_verdicts": {
+                "ok": 254,
+                "unmatched": 125,
+                "bad": 58,
+                "unsure": 6
+              },
+              "matched_listened_false_per_hour": 34.86788541205085
             }
           },
           "mixtures": {
@@ -2028,6 +2172,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 7
+              },
+              "episodes_per_hour": 0.7509608735147891,
+              "class_episodes_per_hour": {
+                "explosion": 0.041720048528599396,
+                "glass_break": 0.041720048528599396,
+                "scream": 0.08344009705719879,
+                "alarm": 0.041720048528599396,
+                "baby_cry": 0.08344009705719879,
+                "siren": 0.08344009705719879,
+                "dog_bark": 0.08344009705719879,
+                "adult_cry": 0.2920403397001958
               }
             },
             "reviewed": {
@@ -2042,6 +2197,17 @@
                 "siren": 1,
                 "dog_bark": 1,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5154231990115649,
+              "class_episodes_per_hour": {
+                "explosion": 0.0,
+                "glass_break": 0.14726377114616138,
+                "scream": 0.0,
+                "alarm": 0.0,
+                "baby_cry": 0.07363188557308069,
+                "siren": 0.07363188557308069,
+                "dog_bark": 0.07363188557308069,
+                "adult_cry": 0.14726377114616138
               }
             }
           },
@@ -2155,6 +2321,20 @@
                   "max": 4.700000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 442,
+              "inferred_false": 87,
+              "inferred_false_per_hour": 52.30182811807628,
+              "inferred_wrong_class": 32,
+              "matched_listening_verdicts": {
+                "ok": 266,
+                "unmatched": 112,
+                "bad": 57,
+                "unsure": 7
+              },
+              "matched_listened_false_per_hour": 34.266714973912045
             }
           },
           "mixtures": {
@@ -2485,6 +2665,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 9
+              },
+              "episodes_per_hour": 0.7926809220433886,
+              "class_episodes_per_hour": {
+                "explosion": 0.041720048528599396,
+                "glass_break": 0.041720048528599396,
+                "scream": 0.08344009705719879,
+                "alarm": 0.041720048528599396,
+                "baby_cry": 0.08344009705719879,
+                "siren": 0.08344009705719879,
+                "dog_bark": 0.08344009705719879,
+                "adult_cry": 0.37548043675739456
               }
             },
             "reviewed": {
@@ -2499,6 +2690,17 @@
                 "siren": 1,
                 "dog_bark": 1,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5154231990115649,
+              "class_episodes_per_hour": {
+                "explosion": 0.0,
+                "glass_break": 0.14726377114616138,
+                "scream": 0.0,
+                "alarm": 0.0,
+                "baby_cry": 0.07363188557308069,
+                "siren": 0.07363188557308069,
+                "dog_bark": 0.07363188557308069,
+                "adult_cry": 0.14726377114616138
               }
             }
           },
@@ -2612,6 +2814,20 @@
                   "max": 4.699999999999989
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 444,
+              "inferred_false": 107,
+              "inferred_false_per_hour": 64.32523688085243,
+              "inferred_wrong_class": 26,
+              "matched_listening_verdicts": {
+                "ok": 240,
+                "unmatched": 144,
+                "bad": 54,
+                "unsure": 6
+              },
+              "matched_listened_false_per_hour": 32.46320365949562
             }
           },
           "mixtures": {
@@ -2942,6 +3158,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 9
+              },
+              "episodes_per_hour": 0.7926809220433886,
+              "class_episodes_per_hour": {
+                "explosion": 0.041720048528599396,
+                "glass_break": 0.041720048528599396,
+                "scream": 0.08344009705719879,
+                "alarm": 0.041720048528599396,
+                "baby_cry": 0.08344009705719879,
+                "siren": 0.08344009705719879,
+                "dog_bark": 0.08344009705719879,
+                "adult_cry": 0.37548043675739456
               }
             },
             "reviewed": {
@@ -2956,6 +3183,17 @@
                 "siren": 1,
                 "dog_bark": 1,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5154231990115649,
+              "class_episodes_per_hour": {
+                "explosion": 0.0,
+                "glass_break": 0.14726377114616138,
+                "scream": 0.0,
+                "alarm": 0.0,
+                "baby_cry": 0.07363188557308069,
+                "siren": 0.07363188557308069,
+                "dog_bark": 0.07363188557308069,
+                "adult_cry": 0.14726377114616138
               }
             }
           },
@@ -3069,6 +3307,20 @@
                   "max": 4.699999999999989
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 446,
+              "inferred_false": 106,
+              "inferred_false_per_hour": 63.72406644271363,
+              "inferred_wrong_class": 29,
+              "matched_listening_verdicts": {
+                "ok": 243,
+                "unmatched": 142,
+                "bad": 55,
+                "unsure": 6
+              },
+              "matched_listened_false_per_hour": 33.06437409763443
             }
           },
           "mixtures": {
@@ -3399,6 +3651,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 10
+              },
+              "episodes_per_hour": 0.8761210191005874,
+              "class_episodes_per_hour": {
+                "explosion": 0.041720048528599396,
+                "glass_break": 0.041720048528599396,
+                "scream": 0.08344009705719879,
+                "alarm": 0.041720048528599396,
+                "baby_cry": 0.08344009705719879,
+                "siren": 0.08344009705719879,
+                "dog_bark": 0.08344009705719879,
+                "adult_cry": 0.41720048528599396
               }
             },
             "reviewed": {
@@ -3413,6 +3676,17 @@
                 "siren": 1,
                 "dog_bark": 1,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5154231990115649,
+              "class_episodes_per_hour": {
+                "explosion": 0.0,
+                "glass_break": 0.14726377114616138,
+                "scream": 0.0,
+                "alarm": 0.0,
+                "baby_cry": 0.07363188557308069,
+                "siren": 0.07363188557308069,
+                "dog_bark": 0.07363188557308069,
+                "adult_cry": 0.14726377114616138
               }
             }
           },
@@ -3526,6 +3800,20 @@
                   "max": 4.699999999999989
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 445,
+              "inferred_false": 106,
+              "inferred_false_per_hour": 63.72406644271363,
+              "inferred_wrong_class": 28,
+              "matched_listening_verdicts": {
+                "ok": 243,
+                "unmatched": 140,
+                "bad": 56,
+                "unsure": 6
+              },
+              "matched_listened_false_per_hour": 33.665544535773236
             }
           },
           "mixtures": {
@@ -3858,6 +4146,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5423606308717922,
+              "class_episodes_per_hour": {
+                "explosion": 0.041720048528599396,
+                "glass_break": 0.041720048528599396,
+                "scream": 0.08344009705719879,
+                "alarm": 0.041720048528599396,
+                "baby_cry": 0.08344009705719879,
+                "siren": 0.08344009705719879,
+                "dog_bark": 0.08344009705719879,
+                "adult_cry": 0.08344009705719879
               }
             },
             "reviewed": {
@@ -3872,6 +4171,17 @@
                 "siren": 1,
                 "dog_bark": 1,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.5154231990115649,
+              "class_episodes_per_hour": {
+                "explosion": 0.0,
+                "glass_break": 0.14726377114616138,
+                "scream": 0.0,
+                "alarm": 0.0,
+                "baby_cry": 0.07363188557308069,
+                "siren": 0.07363188557308069,
+                "dog_bark": 0.07363188557308069,
+                "adult_cry": 0.14726377114616138
               }
             }
           },
@@ -3985,6 +4295,20 @@
                   "max": 4.700000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 439,
+              "inferred_false": 84,
+              "inferred_false_per_hour": 50.498316803659854,
+              "inferred_wrong_class": 33,
+              "matched_listening_verdicts": {
+                "ok": 270,
+                "unmatched": 105,
+                "bad": 57,
+                "unsure": 7
+              },
+              "matched_listened_false_per_hour": 34.266714973912045
             }
           },
           "mixtures": {
@@ -4319,6 +4643,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.6289308176100631,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.0838574423480084
               }
             },
             "reviewed": {
@@ -4333,6 +4668,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 1
+              },
+              "episodes_per_hour": 1.38996138996139,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.15444015444015444
               }
             },
             "test": {
@@ -4347,6 +4693,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.5132408575031524,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.0
               }
             }
           },
@@ -4460,6 +4817,20 @@
                   "max": 4.700000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 404,
+              "inferred_false": 74,
+              "inferred_false_per_hour": 44.486612422271776,
+              "inferred_wrong_class": 33,
+              "matched_listening_verdicts": {
+                "ok": 221,
+                "bad": 36,
+                "unmatched": 138,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 21.64213577299708
             }
           },
           "mixtures": {
@@ -4724,6 +5095,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.6289308176100631,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.0838574423480084
               }
             },
             "reviewed": {
@@ -4738,6 +5120,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -4752,6 +5145,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.5132408575031524,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.0
               }
             }
           },
@@ -4865,6 +5269,20 @@
                   "max": 4.900000000000006
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 389,
+              "inferred_false": 72,
+              "inferred_false_per_hour": 43.28427154599416,
+              "inferred_wrong_class": 29,
+              "matched_listening_verdicts": {
+                "ok": 213,
+                "unmatched": 137,
+                "bad": 30,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 18.035113144164235
             }
           },
           "mixtures": {
@@ -5129,6 +5547,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.6289308176100631,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.0838574423480084
               }
             },
             "reviewed": {
@@ -5143,6 +5572,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -5157,6 +5597,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 1
+              },
+              "episodes_per_hour": 1.6645649432534677,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.15132408575031522
               }
             }
           },
@@ -5270,6 +5721,20 @@
                   "max": 4.900000000000006
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 393,
+              "inferred_false": 74,
+              "inferred_false_per_hour": 44.486612422271776,
+              "inferred_wrong_class": 31,
+              "matched_listening_verdicts": {
+                "ok": 214,
+                "unmatched": 139,
+                "bad": 31,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 18.63628358230304
             }
           },
           "mixtures": {
@@ -5534,6 +5999,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.6289308176100631,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.0838574423480084
               }
             },
             "reviewed": {
@@ -5548,6 +6024,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -5562,6 +6049,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 1
+              },
+              "episodes_per_hour": 1.6645649432534677,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.15132408575031522
               }
             }
           },
@@ -5675,6 +6173,20 @@
                   "max": 4.900000000000006
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 385,
+              "inferred_false": 73,
+              "inferred_false_per_hour": 43.88544198413297,
+              "inferred_wrong_class": 29,
+              "matched_listening_verdicts": {
+                "ok": 209,
+                "unmatched": 136,
+                "bad": 31,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 18.63628358230304
             }
           },
           "mixtures": {
@@ -5941,6 +6453,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.6289308176100631,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.0838574423480084
               }
             },
             "reviewed": {
@@ -5955,6 +6478,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -5969,6 +6503,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.5132408575031524,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.0
               }
             }
           },
@@ -6082,6 +6627,20 @@
                   "max": 4.700000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 400,
+              "inferred_false": 73,
+              "inferred_false_per_hour": 43.88544198413297,
+              "inferred_wrong_class": 34,
+              "matched_listening_verdicts": {
+                "ok": 221,
+                "bad": 36,
+                "unmatched": 134,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 21.64213577299708
             }
           },
           "mixtures": {
@@ -6346,6 +6905,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 21
+              },
+              "episodes_per_hour": 1.425576519916143,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.8805031446540883
               }
             },
             "reviewed": {
@@ -6360,6 +6930,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -6374,6 +6955,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 6
+              },
+              "episodes_per_hour": 2.4211853720050436,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.9079445145018914
               }
             }
           },
@@ -6487,6 +7079,20 @@
                   "max": 4.199999999999999
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 421,
+              "inferred_false": 82,
+              "inferred_false_per_hour": 49.29597592738224,
+              "inferred_wrong_class": 34,
+              "matched_listening_verdicts": {
+                "ok": 212,
+                "bad": 34,
+                "unmatched": 166,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 20.439794896719466
             }
           },
           "mixtures": {
@@ -6751,6 +7357,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 27
+              },
+              "episodes_per_hour": 1.677148846960168,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 1.1320754716981134
               }
             },
             "reviewed": {
@@ -6765,6 +7382,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -6779,6 +7407,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 7
+              },
+              "episodes_per_hour": 2.572509457755359,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 1.0592686002522067
               }
             }
           },
@@ -6892,6 +7531,20 @@
                   "max": 4.199999999999999
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 417,
+              "inferred_false": 81,
+              "inferred_false_per_hour": 48.69480548924343,
+              "inferred_wrong_class": 34,
+              "matched_listening_verdicts": {
+                "ok": 212,
+                "bad": 33,
+                "unmatched": 163,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 19.838624458580657
             }
           },
           "mixtures": {
@@ -7156,6 +7809,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 27
+              },
+              "episodes_per_hour": 1.677148846960168,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 1.1320754716981134
               }
             },
             "reviewed": {
@@ -7170,6 +7834,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -7184,6 +7859,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 4
+              },
+              "episodes_per_hour": 2.1185372005044134,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.6052963430012609
               }
             }
           },
@@ -7297,6 +7983,20 @@
                   "max": 4.0
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 419,
+              "inferred_false": 82,
+              "inferred_false_per_hour": 49.29597592738224,
+              "inferred_wrong_class": 36,
+              "matched_listening_verdicts": {
+                "ok": 209,
+                "bad": 34,
+                "unmatched": 167,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 20.439794896719466
             }
           },
           "mixtures": {
@@ -7563,6 +8263,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 5
+              },
+              "episodes_per_hour": 0.7547169811320756,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.209643605870021
               }
             },
             "reviewed": {
@@ -7577,6 +8288,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 1.5444015444015444,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.3088803088803089
               }
             },
             "test": {
@@ -7591,6 +8313,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.5132408575031524,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.0
               }
             }
           },
@@ -7704,6 +8437,20 @@
                   "max": 4.700000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 406,
+              "inferred_false": 74,
+              "inferred_false_per_hour": 44.486612422271776,
+              "inferred_wrong_class": 31,
+              "matched_listening_verdicts": {
+                "ok": 219,
+                "bad": 36,
+                "unmatched": 142,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 21.64213577299708
             }
           },
           "mixtures": {
@@ -7968,6 +8715,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 4
+              },
+              "episodes_per_hour": 0.7127882599580715,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.1677148846960168
               }
             },
             "reviewed": {
@@ -7982,6 +8740,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -7996,6 +8765,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.5132408575031524,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.0
               }
             }
           },
@@ -8109,6 +8889,20 @@
                   "max": 4.900000000000006
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 395,
+              "inferred_false": 73,
+              "inferred_false_per_hour": 43.88544198413297,
+              "inferred_wrong_class": 30,
+              "matched_listening_verdicts": {
+                "ok": 214,
+                "unmatched": 140,
+                "bad": 32,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 19.23745402044185
             }
           },
           "mixtures": {
@@ -8373,6 +9167,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 1
+              },
+              "episodes_per_hour": 0.5870020964360588,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.0419287211740042
               }
             },
             "reviewed": {
@@ -8387,6 +9192,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -8401,6 +9217,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.5132408575031524,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.0
               }
             }
           },
@@ -8514,6 +9341,20 @@
                   "max": 4.900000000000006
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 384,
+              "inferred_false": 73,
+              "inferred_false_per_hour": 43.88544198413297,
+              "inferred_wrong_class": 27,
+              "matched_listening_verdicts": {
+                "ok": 211,
+                "unmatched": 134,
+                "bad": 30,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 18.035113144164235
             }
           },
           "mixtures": {
@@ -8778,6 +9619,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 1
+              },
+              "episodes_per_hour": 0.5870020964360588,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.0419287211740042
               }
             },
             "reviewed": {
@@ -8792,6 +9644,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -8806,6 +9669,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.5132408575031524,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.0
               }
             }
           },
@@ -8919,6 +9793,20 @@
                   "max": 4.900000000000006
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 384,
+              "inferred_false": 73,
+              "inferred_false_per_hour": 43.88544198413297,
+              "inferred_wrong_class": 27,
+              "matched_listening_verdicts": {
+                "ok": 209,
+                "unmatched": 136,
+                "bad": 30,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 18.035113144164235
             }
           },
           "mixtures": {
@@ -9185,6 +10073,17 @@
                 "siren": 2,
                 "dog_bark": 2,
                 "adult_cry": 2
+              },
+              "episodes_per_hour": 0.6289308176100631,
+              "class_episodes_per_hour": {
+                "explosion": 0.0419287211740042,
+                "glass_break": 0.0838574423480084,
+                "scream": 0.0838574423480084,
+                "alarm": 0.0838574423480084,
+                "baby_cry": 0.0838574423480084,
+                "siren": 0.0838574423480084,
+                "dog_bark": 0.0838574423480084,
+                "adult_cry": 0.0838574423480084
               }
             },
             "reviewed": {
@@ -9199,6 +10098,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.2355212355212355,
+              "class_episodes_per_hour": {
+                "explosion": 0.3088803088803089,
+                "glass_break": 0.3088803088803089,
+                "scream": 0.3088803088803089,
+                "alarm": 0.0,
+                "baby_cry": 0.15444015444015444,
+                "siren": 0.0,
+                "dog_bark": 0.15444015444015444,
+                "adult_cry": 0.0
               }
             },
             "test": {
@@ -9213,6 +10123,17 @@
                 "siren": 0,
                 "dog_bark": 1,
                 "adult_cry": 0
+              },
+              "episodes_per_hour": 1.5132408575031524,
+              "class_episodes_per_hour": {
+                "explosion": 0.15132408575031522,
+                "glass_break": 0.4539722572509457,
+                "scream": 0.30264817150063045,
+                "alarm": 0.15132408575031522,
+                "baby_cry": 0.30264817150063045,
+                "siren": 0.0,
+                "dog_bark": 0.15132408575031522,
+                "adult_cry": 0.0
               }
             }
           },
@@ -9326,6 +10247,20 @@
                   "max": 4.700000000000003
                 }
               }
+            },
+            "alerts": {
+              "hours": 1.663421779513889,
+              "episodes": 394,
+              "inferred_false": 72,
+              "inferred_false_per_hour": 43.28427154599416,
+              "inferred_wrong_class": 34,
+              "matched_listening_verdicts": {
+                "ok": 221,
+                "bad": 36,
+                "unmatched": 128,
+                "unsure": 9
+              },
+              "matched_listened_false_per_hour": 21.64213577299708
             }
           },
           "mixtures": {
