@@ -134,7 +134,7 @@ def compare_outputs(det, archive, cols):
     return checked
 
 
-def bootstrap(runner, recordings, site, base, arm, limits):
+def bootstrap(runner, recordings, site, base, arm, limits, target=KEY):
     """Paired resampling by recording source, retaining all excerpts of the same source."""
     sources = {}
     store = RecordingStore.named()
@@ -145,7 +145,7 @@ def bootstrap(runner, recordings, site, base, arm, limits):
         group = video if len(video) == 11 else label.stem
         before = runner.real_stats([rec], site, STOCK, base)
         after = runner.real_stats([rec], site, arm, limits)
-        b, a = before["classes"][KEY], after["classes"][KEY]
+        b, a = before["classes"][target], after["classes"][target]
         counters = np.array([b["events"], a["hits_5s"] - b["hits_5s"], before["alerts"]["hours"],
                              after["alerts"]["inferred_false"] - before["alerts"]["inferred_false"]])
         sources[group] = sources.get(group, np.zeros(4)) + counters
