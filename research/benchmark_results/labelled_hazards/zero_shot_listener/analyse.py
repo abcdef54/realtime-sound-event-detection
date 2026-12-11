@@ -17,7 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
@@ -68,6 +68,7 @@ SOURCES = _sources()
 class Part:
     hw: HazardWindows  # without logits
     raw: dict[str, np.ndarray]  # hazard -> (W, parts) float32 logits
+    sources: dict[str, CalibratedOr] = field(default_factory=lambda: SOURCES)  # how each hazard's raw becomes a score
 
     @property
     def row(self) -> np.ndarray:
@@ -82,7 +83,7 @@ class Part:
 
     def select(self, keep_rows: np.ndarray) -> "Part":
         w = np.asarray(keep_rows, bool)[self.hw.row]
-        return Part(self.hw.select_rows(keep_rows), {k: v[w] for k, v in self.raw.items()})
+        return Part(self.hw.select_rows(keep_rows), {k: v[w] for k, v in self.raw.items()}, self.sources)
 
 
 def load_part(tagger: str, name: str) -> Part:
@@ -105,12 +106,12 @@ def budget_per_hour(bg: Part, budget_day: float) -> float:
 
 def calibrate_one(bg: Part, key: str, rule: KofN, budget_day: float) -> tuple[dict, float]:
     hours, b = stream_hours(bg.hw), budget_per_hour(bg, budget_day)
-    params = SOURCES[key].site_params(bg.raw[key], bg.row, hours, b)
+    params = bg.sources[key].site_params(bg.raw[key], bg.row, hours, b)
     return params, primary_threshold(score(bg, key, params), bg.row, hours, b, rule)
 
 
 def score(part: Part, key: str, params: dict) -> np.ndarray:
-    return sigmoid(np.asarray(SOURCES[key].combine(part.raw[key], params), np.float32))
+    return sigmoid(np.asarray(part.sources[key].combine(part.raw[key], params), np.float32))
 
 
 def calibrate(bg: Part, rules: dict[str, KofN], budget_day: float) -> Calibration:
