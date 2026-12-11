@@ -168,11 +168,12 @@ class Study:
         counts = {k: int(episode_starts(d.fired[:, i], g.row).sum()) for i, k in enumerate(self.det.keys)}
         return background_rates(dict(hours=stream_hours(g.hw), episodes=int(d.onset.sum()), classes=counts))
 
-    def policies(self, bg, dev, site, centres):
-        """Use the largest episode pair attainable by every arm within the release counts."""
+    def policies(self, bg, dev, site, centres, cap=None):
+        """Use the largest episode pair attainable by every arm within the supplied or release counts."""
         limits = site.thresholds[KEY]
-        baseline = self.background(bg, site, STOCK, limits)
-        cap = (baseline["episodes"], baseline["classes"][KEY])
+        if cap is None:
+            baseline = self.background(bg, site, STOCK, limits)
+            cap = (baseline["episodes"], baseline["classes"][KEY])
         z = self.logits(bg.raw, site)
         # Disable adult crying and undo its postprocessing when measuring the fixed other-class decisions.
         fixed = replace(site, thresholds={**site.thresholds, KEY: (np.inf, np.inf)})

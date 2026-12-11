@@ -13,6 +13,8 @@ All refitted heads use the same positive and negative windows, fixed weight deca
 
 ## Evaluation
 
+The [quiet-profile follow-up](quiet.md) compares the same heads at a tighter matched budget and on additional SINS background.
+
 The calibration operating point matches the four arms on the default SINS or CochlScene Train calibration streams. The diagnostic operating points match retrospectively on SINS Test, reviewed CochlScene Val, and CochlScene Test background. Each match uses the highest common pair of total and adult-cry alert counts that fits within the released counts. Adult-cry alert counts include alerts relabelled from dog barking. Threshold candidates are ranked by recall and delay on crying mixtures from the five held-out FSD50K Dev event clips. The published control is shown at its original thresholds and also as a retuned comparator. Each match records the achieved budget and reports how it transfers to the other background streams.
 
 The 98 real recordings and their 353 event labels are opened after thresholds have been selected. They use the project's class-aware matching and a five-second deadline. SINS Test mixtures and CochlScene Test mixtures report all available classes. Adult crying also has a fixed FSD50K Eval supplement of 90 mixtures on each site, covering the same 18 source clips at five levels with different backgrounds. CochlScene Test background episodes are counts of alerts on unreviewed audio.
