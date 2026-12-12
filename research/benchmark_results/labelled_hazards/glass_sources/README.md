@@ -39,3 +39,26 @@ Secondary options include 271 dog bark/howl intervals and 129 combined
 siren/alarm intervals in DataSED polyphonic labels. Separate mixed classes
 before use. Kaggle noisy training has 300 tags each for Bark and Screaming.
 Neither vocabulary explicitly labels adult crying.
+
+## Local glass subset
+
+The complete releases are in `data/glass_sources/` with the Zenodo record
+JSON files (15346092.json and 3612637.json). From the repository root, run
+`.venv/bin/python research/benchmark_results/labelled_hazards/glass_sources/prepare.py`
+to verify all archive checksums and rebuild `data/glass_review/`. Rerunning
+overwrites generated WAVs and manifest.csv. Keep listening decisions separately.
+
+| Folder | WAVs | Purpose |
+|---|---:|---|
+| review/datased | 120 | Polyphonic glass intervals from 17 recordings |
+| review/train_noisy | 300 | Whole Flickr clips tagged Shatter |
+| fsd50k_overlap/train_curated | 75 | Check prior reviews and split assignments by Freesound ID |
+| held_out/test | 63 | Kaggle evaluation only |
+| conflict/datased | 1 | Disputed S-0026 interval |
+
+The 420 primary candidates span about 80 minutes. Use manifest.csv for
+source IDs, labels and time bounds. Listen for physical breakage and mark
+the shattering onset before training. Keep verified clinks, dishes and
+rattling without breakage as hard negatives. Set uncertain examples aside.
+The labels alone do not certify shattering. Keep clips from the same
+recording together and check for duplicates across sources before splitting.
