@@ -55,3 +55,17 @@ def test_glass_candidates_separate_from_test_and_overlap(tmp_path):
     with file.open() as handle:
         row, = csv.DictReader(handle)
     assert (row["split"], row["start"], row["label"]) == ("Polyphonic", "0.0", "negative")
+
+
+def test_normal_is_specific_to_candidates(tmp_path):
+    api = _api(tmp_path)
+    with pytest.raises(Reply):
+        api.put("verdicts", {"11": {"label": "normal"}})
+    manifest = {"candidates": True, "clips": list(api.clips.values())}
+    candidates = ReviewCSVAPI("glass_break", manifest, tmp_path / "candidates.csv")
+    candidates.put("verdicts", {"11": {"label": "negative"}, "22": {"label": "drop"}})
+    saved = candidates.get("verdicts")
+    saved["33"] = {"label": "normal", "note": "bước chân trên sỏi", "reviewed": "2026-12-12"}
+    candidates.put("verdicts", saved)
+    assert candidates.get("verdicts") == saved
+    assert api.get("verdicts") == {}

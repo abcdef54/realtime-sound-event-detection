@@ -150,6 +150,9 @@ class ReviewCSVAPI:
 
     def __init__(self, hazard: str, manifest: dict, file: Path | None = None):
         self.hazard, self.file = hazard, file or review_csv(hazard)
+        self.allowed = {hazard, *OTHER_LABELS}
+        if manifest.get("candidates"):
+            self.allowed.add("normal")
         self.clips = {c["fname"]: c for c in manifest["clips"]}
 
     def get(self, path: str):
@@ -166,13 +169,12 @@ class ReviewCSVAPI:
         from .server import Reply
         if path != "verdicts" or not isinstance(doc, dict):
             raise Reply(404 if path != "verdicts" else 400)
-        allowed = {self.hazard, *OTHER_LABELS}
         rows = []
         for fname, c in self.clips.items():  # manifest order; clips without a verdict or note are not written
             v = doc.get(fname) or {}
             label, note = v.get("label") or "", str(v.get("note") or "").strip()
-            if label and label not in allowed:
-                raise Reply(400, {"error": f"label {label!r} not in {sorted(allowed)}"})
+            if label and label not in self.allowed:
+                raise Reply(400, {"error": f"label {label!r} not in {sorted(self.allowed)}"})
             if label or note:
                 rows.append({"split": c.get("split", "dev"), "fname": fname, "label": label, "start": c["start"] or "",
                              "end": c["end"] or "", "duration": f"{c['duration']:.2f}", "note": note,

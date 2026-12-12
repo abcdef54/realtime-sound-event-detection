@@ -46,3 +46,6 @@ main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 1rem; pa
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } .list { position: static; max-height: 260px; } .meta { grid-template-columns: 1fr; } }
 .chip.parent { opacity: .6; }
 .chip.other { background: #e8e1f5; }
+
+.item.v-normal .mark { color: #69419b; }
+.v-normal { background: #efe6fb; }

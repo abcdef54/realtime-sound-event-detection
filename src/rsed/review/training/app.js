@@ -1,13 +1,13 @@
 // Listening app for one hazard's training clips (served by rsed.review.server, `rsed review training`).
-// Each clip gets one of three verdicts, saved to the hazard's review CSV: keep (the hazard), negative (sounds like it
-// but is not: a hard negative) or drop. Plain JS, no build step.
+// Each clip gets a verdict, saved to the hazard's review CSV: keep (the hazard), negative (sounds like it
+// but is not: a hard negative) or drop. Candidate queues also support normal sounds. Plain JS, no build step.
 "use strict";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
 const KINDS = ["keep", "negative", "drop"];
-const MARK = { keep: "✓", negative: "↺", drop: "✗" };
+const MARK = { keep: "✓", negative: "↺", drop: "✗", normal: "♫" };
 const S = { doc: null, clips: [], verdicts: {}, view: [], i: 0, stopAt: null, timer: null };
 const audio = $("audio");
 const labelOf = kind => kind === "keep" ? S.doc.hazard : kind;  // UI kind -> CSV label
@@ -29,7 +29,8 @@ function save() {
 function renderProgress() {
   const n = k => S.clips.filter(c => kindOf(c) === k).length;
   const done = S.clips.filter(c => kindOf(c)).length;
-  $("progress").textContent = `Đã nghe ${done}/${S.clips.length} · ${S.doc.text.keep}: ${n("keep")} · mẫu âm: ${n("negative")} · bỏ: ${n("drop")}`;
+  $("progress").textContent = `Đã nghe ${done}/${S.clips.length} · ${S.doc.text.keep}: ${n("keep")} · mẫu âm: ${n("negative")} · bỏ: ${n("drop")}` +
+    (S.doc.candidates ? ` · bình thường: ${n("normal")}` : "");
 }
 function renderList() {
   S.view = filtered();
@@ -112,7 +113,8 @@ function setVerdict(kind) {
 }
 
 function setup() {
-  const t = S.doc.text;
+  const t = { ...S.doc.text, normal: "Âm thanh bình thường" };
+  if (S.doc.candidates) KINDS.push("normal");
   document.title = `Dữ liệu huấn luyện: ${t.name}`;
   $("title").textContent = `${t.name}: các clip mô hình học`;
   $("f-verdict").innerHTML = `<option value="">Tất cả</option><option value="todo">Chưa nghe</option>` +
@@ -129,7 +131,7 @@ function setup() {
     $("c-used").hidden = true;
     $("play-used").textContent = "▶ Nghe cả clip";
     $("play-full").hidden = true;
-    $("hint").textContent = "Space hoặc F nghe cả clip, 1–3 đánh giá, N / P clip tiếp / trước. Bấm vào phổ để nghe từ chỗ đó. Nếu có tiếng kính vỡ, ghi thời điểm vào ghi chú.";
+    $("hint").textContent = "Space hoặc F nghe cả clip, 1–4 đánh giá, N / P clip tiếp / trước. Bấm vào phổ để nghe từ chỗ đó. Ghi chú có thể ghi thời điểm kính vỡ hoặc loại âm thanh bình thường (ví dụ: bước chân trên sỏi, nhạc).";
   }
   document.querySelectorAll("#verdict button").forEach(b => { b.onclick = () => setVerdict(b.dataset.v); });
 }
@@ -158,7 +160,7 @@ document.addEventListener("keydown", ev => {
   else if (k === "f") $("play-full").click();
   else if (k === "n") step(1);
   else if (k === "p") step(-1);
-  else if ("123".includes(k) && k.length === 1) setVerdict(KINDS[Number(k) - 1]);
+  else if (/^[1-4]$/.test(k) && Number(k) <= KINDS.length) setVerdict(KINDS[Number(k) - 1]);
 });
 
 (async () => {
