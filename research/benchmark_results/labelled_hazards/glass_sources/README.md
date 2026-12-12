@@ -62,3 +62,11 @@ the shattering onset before training. Keep verified clinks, dishes and
 rattling without breakage as hard negatives. Set uncertain examples aside.
 The labels alone do not certify shattering. Keep clips from the same
 recording together and check for duplicates across sources before splitting.
+
+Open the existing training listening app with
+`.venv/bin/python -m rsed review training --hazard glass_break --source glass-review`.
+Visit http://127.0.0.1:8766 and press Space for the whole clip. Keys 1, 2
+and 3 mark shattering, a hard negative or drop. Record any shattering
+onset in the note relative to the displayed clip. The app keeps source
+times in `src/rsed/metadata/glass_candidates_review.csv` alongside the
+verdict and note. The default FSD50K queue and verdicts stay separate.

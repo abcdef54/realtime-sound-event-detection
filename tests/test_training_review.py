@@ -28,3 +28,30 @@ def test_verdicts_round_trip_in_manifest_order(tmp_path):
 def test_unknown_label_is_refused(tmp_path):
     with pytest.raises(Reply):
         _api(tmp_path).put("verdicts", {"11": {"label": "scream"}})
+
+
+def test_glass_candidates_separate_from_test_and_overlap(tmp_path):
+    import numpy as np
+    import soundfile as sf
+    from rsed.review.training_clips import prepare_glass
+
+    root = tmp_path / "glass"
+    folder = root / "review/datased"
+    folder.mkdir(parents=True)
+    sf.write(folder / "a.wav", np.zeros(32000), 32000)
+    (root / "manifest.csv").write_text(
+        "path,split,recording,start_s,end_s,labels,license,source\n"
+        "review/datased/a.wav,Polyphonic,a.wav,0.0,1.0,Glass breaking,see record,15346092\n"
+        "held_out/test/b.wav,test,b.wav,,,Shatter,cc0,111\n"
+        "fsd50k_overlap/train_curated/c.wav,train_curated,c.wav,,,Shatter,cc0,222\n"
+        "conflict/datased/d.wav,Monophonic,d.wav,0,1,Glass breaking,see record,15346092\n"
+    )
+    doc = prepare_glass(tmp_path / "media", root)
+    clip, = doc["clips"]
+    assert clip["used"] == [0, 1.0]
+    file = tmp_path / "candidates.csv"
+    api = ReviewCSVAPI("glass_break", doc, file)
+    api.put("verdicts", {clip["fname"]: {"label": "negative", "note": "clink"}})
+    with file.open() as handle:
+        row, = csv.DictReader(handle)
+    assert (row["split"], row["start"], row["label"]) == ("Polyphonic", "0.0", "negative")

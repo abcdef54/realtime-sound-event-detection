@@ -1,4 +1,4 @@
-// Listening app for one hazard's FSD50K training clips (served by rsed.review.server, `rsed review training`).
+// Listening app for one hazard's training clips (served by rsed.review.server, `rsed review training`).
 // Each clip gets one of three verdicts, saved to the hazard's review CSV: keep (the hazard), negative (sounds like it
 // but is not: a hard negative) or drop. Plain JS, no build step.
 "use strict";
@@ -50,9 +50,9 @@ function renderClip() {
   const v = S.verdicts[c.fname] ?? {};
   const pos = S.view.indexOf(c);
   $("pos").textContent = pos >= 0 ? `${pos + 1} / ${S.view.length}` : "";
-  $("c-kicker").textContent = `FSD50K ${c.fname}${c.hold_out ? " · phần giữ lại (hold-out)" : ""}`;
+  $("c-kicker").textContent = c.source || `FSD50K ${c.fname}${c.hold_out ? " · phần giữ lại (hold-out)" : ""}`;
   $("c-title").textContent = c.title || c.fname;
-  $("c-links").innerHTML = `<a href="${esc(c.freesound)}" target="_blank" rel="noopener">Freesound</a> · ${esc(c.uploader)} · ${c.duration.toFixed(1)} s`;
+  $("c-links").innerHTML = c.source ? `${c.duration.toFixed(1)} s` : `<a href="${esc(c.freesound)}" target="_blank" rel="noopener">Freesound</a> · ${esc(c.uploader)} · ${c.duration.toFixed(1)} s`;
   $("c-img").src = `/data/${c.image}`;
   const [a, b] = c.used;
   $("c-used").style.left = `${(a / c.duration) * 100}%`;
@@ -65,7 +65,10 @@ function renderClip() {
   document.querySelectorAll("#verdict button").forEach(el => el.classList.toggle("on", el.dataset.v === k));
   $("note").value = v.note ?? "";
   const rating = S.doc.watch.map(w => c.ratings?.[w] ? `${w}: ${c.ratings[w].map(x => x === 1 ? "nổi bật" : x === 0.5 ? "có nhưng không nổi bật" : x === 0 ? "không chắc" : x).join(", ")}` : null).filter(Boolean);
-  $("c-meta").innerHTML = `
+  $("c-meta").innerHTML = S.doc.candidates ? `
+    <dt>Nhãn gốc</dt><dd>${esc(c.labels.join(", "))}</dd>
+    <dt>Nguồn</dt><dd>${esc(c.description)}</dd>
+    <dt>Giấy phép</dt><dd>${esc(c.license)}</dd>` : `
     <dt>Đoạn mô hình học</dt><dd>${a.toFixed(1)}–${b.toFixed(1)} s (${(b - a).toFixed(1)} s), trộn vào ${c.mixtures} hỗn hợp với âm nền khác nhau</dd>
     <dt>Nhãn FSD50K</dt><dd>${c.labels.map(l => `<span class="chip ${S.doc.watch.includes(l) ? "own" : PARENT.has(l) ? "parent" : "other"}">${esc(l.replace(/_/g, " "))}</span>`).join(" ")}</dd>
     <dt>Người chấm FSD50K</dt><dd>${esc(rating.join(" · ") || "không có")}</dd>
@@ -120,6 +123,14 @@ function setup() {
   $("hint").innerHTML = `Phím tắt: Space nghe đoạn dùng để huấn luyện, F nghe cả clip, 1–3 đánh giá, N / P clip tiếp / trước.
     Bấm vào phổ để nghe từ chỗ đó. Mô hình chỉ học <b>đoạn được tô</b>: đã cắt bỏ khoảng lặng hai đầu và giữ
     ${S.doc.cap_seconds} giây to nhất, rồi trộn vào âm nền ở nhiều mức to nhỏ khác nhau.`;
+  if (S.doc.candidates) {
+    document.querySelector(".top .kicker").textContent = "DataSED · FSDKaggle2019";
+    $("title").textContent = "Kính vỡ · Clip cần duyệt";
+    $("c-used").hidden = true;
+    $("play-used").textContent = "▶ Nghe cả clip";
+    $("play-full").hidden = true;
+    $("hint").textContent = "Space hoặc F nghe cả clip, 1–3 đánh giá, N / P clip tiếp / trước. Bấm vào phổ để nghe từ chỗ đó. Nếu có tiếng kính vỡ, ghi thời điểm vào ghi chú.";
+  }
   document.querySelectorAll("#verdict button").forEach(b => { b.onclick = () => setVerdict(b.dataset.v); });
 }
 

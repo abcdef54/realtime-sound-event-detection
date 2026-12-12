@@ -60,15 +60,59 @@ def clips(hazard: str) -> list[dict]:
     return out
 
 
-def prepare(hazard: str, out: Path = OUT) -> dict:
-    """Writes the clips' audio, images and manifest.json under out/<hazard>/; returns the manifest."""
+def _media(d, fname, y, fe):
     import soundfile as sf
     import torch
+    from ..recordings.spectrogram import spectrogram_png
+
+    if not (d / f"{fname}.mp3").exists() or not (d / f"{fname}.png").exists():
+        sf.write(d / f"{fname}.mp3", y * (0.89 / max(float(np.abs(y).max()), 1e-6)), SR, format="MP3")
+        with torch.inference_mode():
+            spectrogram_png(d / f"{fname}.png", fe(torch.from_numpy(y)[None]).numpy()[0])
+
+
+def prepare_glass(out: Path, root: Path = Path("data/glass_review")) -> dict:
+    """Listen to complete candidate clips, excluding test, overlap and disputed rows."""
+    import soundfile as sf
+    import soxr
+    from ..models.frontend import LogMelFrontend
+
+    out.mkdir(parents=True, exist_ok=True)
+    fe = LogMelFrontend().eval()
+    items = []
+    with (root / "manifest.csv").open() as f:
+        for row in csv.DictReader(f):
+            path = Path(row["path"])
+            if path.parent not in (Path("review/datased"), Path("review/train_noisy")):
+                continue
+            source = "DataSED" if path.parent.name == "datased" else "FSDKaggle2019"
+            fname = f"{source}_{path.stem}"
+            y, sr = sf.read(root / path, dtype="float32", always_2d=True)
+            y = soxr.resample(y.mean(axis=1), sr, SR)
+            _media(out, fname, y, fe)
+            duration = len(y) / SR
+            title = row["recording"]
+            if row["start_s"]:
+                title += f" · {row['start_s']}–{row['end_s']} s"
+            items.append(dict(fname=fname, source=source, split=row["split"], title=title,
+                              start=row["start_s"], end=row["end_s"], duration=duration,
+                              used=[0, duration], audio=f"{fname}.mp3", image=f"{fname}.png",
+                              labels=row["labels"].split(","), license=row["license"],
+                              description=row["source"]))
+    if not items or len({c["fname"] for c in items}) != len(items):
+        raise ValueError("Empty or duplicate glass candidates")
+    doc = dict(hazard="glass_break", candidates=True, watch=["Glass breaking", "Shatter"],
+               text=VERDICT_TEXT["glass_break"], clips=items)
+    (out / "manifest.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
+    return doc
+
+
+def prepare(hazard: str, out: Path = OUT) -> dict:
+    """Writes the clips' audio, images and manifest.json under out/<hazard>/; returns the manifest."""
 
     from ..hazards import by_key
     from ..hazards.mixtures import MAX_EVENT_SECONDS, MAX_EVENT_SECONDS_CONTINUOUS, EventAudio, event_bounds
     from ..models.frontend import LogMelFrontend
-    from ..recordings.spectrogram import spectrogram_png
     hz = by_key()[hazard]
     with open(FSD / "FSD50K.ground_truth/vocabulary.csv") as f:
         vocab = {r[1]: r[2] for r in csv.reader(f) if r}
@@ -86,10 +130,7 @@ def prepare(hazard: str, out: Path = OUT) -> dict:
         fname = c["clip"].split("/")[1]
         y = events.load("fsd50k", c["ref"])
         a, b = event_bounds(y, c["start"], c["end"], cap)
-        if not (d / f"{fname}.mp3").exists():
-            sf.write(d / f"{fname}.mp3", y * (0.89 / max(float(np.abs(y).max()), 1e-6)), SR, format="MP3")
-            with torch.inference_mode():
-                spectrogram_png(d / f"{fname}.png", fe(torch.from_numpy(y)[None]).numpy()[0])
+        _media(d, fname, y, fe)
         meta = info.get(fname, {})
         c.update({"fname": fname, "duration": len(y) / SR, "used": [a / SR, b / SR], "audio": f"{fname}.mp3",
                   "image": f"{fname}.png", "labels": labels.get(fname, []),
@@ -133,7 +174,7 @@ class ReviewCSVAPI:
             if label and label not in allowed:
                 raise Reply(400, {"error": f"label {label!r} not in {sorted(allowed)}"})
             if label or note:
-                rows.append({"split": "dev", "fname": fname, "label": label, "start": c["start"] or "",
+                rows.append({"split": c.get("split", "dev"), "fname": fname, "label": label, "start": c["start"] or "",
                              "end": c["end"] or "", "duration": f"{c['duration']:.2f}", "note": note,
                              "title": c["title"], "license": c["license"], "reviewed": v.get("reviewed", "")})
         tmp = self.file.with_suffix(".tmp")

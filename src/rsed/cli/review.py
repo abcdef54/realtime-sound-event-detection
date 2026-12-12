@@ -51,11 +51,12 @@ class ReviewFalseAlarms(Command):
 @command
 class ReviewTraining(Command):
     path = ("review", "training")
-    help = "listen to a hazard's FSD50K training clips and sort them: the hazard, a hard negative, or drop"
+    help = "listen to training clips and sort them: the hazard, a hard negative, or drop"
 
     def add_arguments(self, p):
         from ..hazards import by_key
         p.add_argument("--hazard", required=True, choices=sorted(by_key()))
+        p.add_argument("--source", choices=("fsd50k", "glass-review"), default="fsd50k")
         p.add_argument("--data", type=Path, default=Path("results/training_audio_review"))
         p.add_argument("--port", type=int, default=8766)
         p.add_argument("--prepare", action="store_true", help="extract the clips again (MP3 + image + manifest)")
@@ -64,14 +65,19 @@ class ReviewTraining(Command):
         import json
 
         from ..review.server import serve
-        from ..review.training_clips import ReviewCSVAPI, prepare, review_csv
-        manifest = args.data / args.hazard / "manifest.json"
+        from ..review.training_clips import METADATA, ReviewCSVAPI, prepare, prepare_glass, review_csv
+        candidates = args.source == "glass-review"
+        if candidates and args.hazard != "glass_break":
+            raise SystemExit("--source glass-review requires --hazard glass_break")
+        directory = args.data / ("glass_candidates" if candidates else args.hazard)
+        manifest = directory / "manifest.json"
         if args.prepare or not manifest.exists():
-            doc = prepare(args.hazard, args.data)
+            doc = prepare_glass(directory) if candidates else prepare(args.hazard, args.data)
             print(f"wrote {manifest} ({len(doc['clips'])} clips)", flush=True)
         doc = json.loads(manifest.read_text())
-        print(f"verdicts: {review_csv(args.hazard)}", flush=True)
-        serve("training", args.data / args.hazard, ReviewCSVAPI(args.hazard, doc), args.port)
+        file = METADATA / "glass_candidates_review.csv" if candidates else review_csv(args.hazard)
+        print(f"verdicts: {file}", flush=True)
+        serve("training", directory, ReviewCSVAPI(args.hazard, doc, file), args.port)
 
 
 @command
