@@ -1,0 +1,7 @@
+detector,false_alarms_per_day_per_hazard_budget,head,audioset_screaming_fp32,calibrated_or,standardised_sum
+strix,1,68,32,64,60
+strix,2,70,32,72,62
+strix,4,74,38,74,64
+bubo,1,34,40,42,62
+bubo,2,50,44,46,66
+bubo,4,60,44,50,68

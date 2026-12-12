@@ -1,0 +1,7 @@
+false_alarms_per_day_per_hazard_budget,scream_score,dataset_home_scream,dataset_home_all,home_false_alarms_13.6h,dataset_hospital_scream,dataset_hospital_all,hospital_false_alarms_6.5h,real_life_hospital_scream,real_life_hospital_all,real_life_home_scream,real_life_home_all
+1,Bubo 3.5 head,80.0,55.8,4,69.2,56.2,3,34,50,80,72
+1,heads trained with the Screaming output,82.6,56.4,2,71.8,56.7,3,38,51,76,72
+1,Bubo 3.5 head + fixed weight x Screaming,59.1,51.6,2,70.8,56.4,2,52,54,54,67
+2,Bubo 3.5 head,84.4,59.5,7,70.3,61.0,8,50,58,86,76
+2,heads trained with the Screaming output,86.6,59.7,6,74.9,61.2,8,54,59,84,76
+2,Bubo 3.5 head + fixed weight x Screaming,65.1,55.5,3,72.2,61.3,6,54,59,58,72
