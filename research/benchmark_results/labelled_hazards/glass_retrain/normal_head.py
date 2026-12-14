@@ -47,25 +47,31 @@ def fit_heads(det):
     negative = np.vstack([home_events, cochl_events])
     heads = {"off": None}
     for name, fractions in POOLS.items():
-        parts = [(p, w) for p, w in zip(sources, fractions) if w]
-        pos = np.vstack([p for p, _ in parts])
-        x = np.vstack([pos, negative]).astype(np.float64)
-        y = np.r_[np.ones(len(pos)), np.zeros(len(negative))]
-        weights = np.concatenate([np.full(len(p), w*len(negative)/len(p)) for p, w in parts]
-                                 + [np.ones(len(negative))])
-        assert np.isclose(weights @ y, weights.sum()/2)
-        mean = np.average(x, weights=weights, axis=0)
-        std = np.sqrt(np.average((x-mean)**2, weights=weights, axis=0)) + .001
-        model = LogisticRegression(C=.01, max_iter=1000, tol=1e-7)
-        model.fit((x-mean)/std, y, sample_weight=weights)
-        assert model.n_iter_[0] < model.max_iter
-        params = [p.astype(np.float32) for p in (mean, std, model.coef_.T, model.intercept_)]
-        head = LinearHead(["normal"], *params, det.heads["glass"].feature, dict(fractions=fractions))
-        head.save(WORK / f"{name}.npz")
-        heads[name] = LinearHead.load(WORK / f"{name}.npz")
-        np.testing.assert_allclose(heads[name].logits(x)[:, 0], model.decision_function((x-mean)/std),
-                                   atol=1e-4, rtol=1e-5)
+        heads[name] = fit_one(det, sources, negative, fractions, WORK / f"{name}.npz", len(negative))
     return heads, report
+
+
+def fit_one(det, sources, negative, fractions, path, mass):
+    """Preserve class weight and regularization strength when adding gain variants."""
+    parts = [(p, w) for p, w in zip(sources, fractions, strict=True) if w]
+    pos = np.vstack([p for p, _ in parts])
+    x = np.vstack([pos, negative]).astype(np.float64)
+    y = np.r_[np.ones(len(pos)), np.zeros(len(negative))]
+    weights = np.concatenate([np.full(len(p), w*mass/len(p)) for p, w in parts]
+                             + [np.full(len(negative), mass/len(negative))])
+    assert np.isclose(weights @ y, mass) and np.isclose(weights.sum(), 2*mass)
+    mean = np.average(x, weights=weights, axis=0)
+    std = np.sqrt(np.average((x-mean)**2, weights=weights, axis=0)) + .001
+    model = LogisticRegression(C=.01, max_iter=1000, tol=1e-7)
+    model.fit((x-mean)/std, y, sample_weight=weights)
+    assert model.n_iter_[0] < model.max_iter
+    params = [p.astype(np.float32) for p in (mean, std, model.coef_.T, model.intercept_)]
+    head = LinearHead(["normal"], *params, det.heads["glass"].feature, dict(fractions=fractions))
+    head.save(path)
+    saved = LinearHead.load(path)
+    np.testing.assert_allclose(saved.logits(x)[:, 0], model.decision_function((x-mean)/std),
+                               atol=1e-4, rtol=1e-5)
+    return saved
 
 
 def adjust(det, logits, x, head):
@@ -76,7 +82,7 @@ def adjust(det, logits, x, head):
     return logits - penalty * np.array([k != "explosion" for k in det.keys], np.float32)
 
 
-def evaluate_site(site, heads):
+def evaluate_site(site, heads, *, references=None):
     det = Detector.load(bundle_path("strix_3.6"))
     if site == "hospital":
         det.heads["glass"] = LinearHead.load(HERE / "hospital_heads" / f"{GLASS}.npz")
@@ -103,7 +109,7 @@ def evaluate_site(site, heads):
     assert result["events"] == previous["events"]
     previous = previous[site]["arms"]["A"]
     glass = json.loads((HERE / "hospital.json").read_text())[site]["arms"][GLASS if site == "hospital" else "A"]
-    baseline = {}
+    hits = {}
     fixed = det.keys.index("explosion")
     explosion = det.run(Features(det.layout, rx, rr), site).fired[:, fixed]
     part = data.SINS_PARTS["home_bg"] if site == "home" else data.VAL_STREAM
@@ -123,17 +129,21 @@ def evaluate_site(site, heads):
             assert np.array_equal(real.fired[:, fixed], explosion)
             challenge = isolated(det, site, scores[-1][:, j], vr, selected, dict(shift=delta[j]))
             clips = len(np.unique(nr[normal.onset]))
+            hits[name, mode] = hit
+            ref = (references or {}).get(name, "off")
             if name == "off":
-                baseline[mode] = hit
                 original = previous[mode]["real"]["by_class"].copy()
                 original[KEY] = glass[mode]["real"]["hits"]
                 assert measures["by_class"] == original and challenge == glass[mode]["isolated"]
                 assert delta[j] == glass[mode]["shift"]
-            assert cal.onset.sum() == previous[mode]["calibration"]["episodes"]
+            # shifts() verifies each learned class separately before relabelling.
+            # Simultaneous alerts can merge into fewer system episodes.
+            if references is None or name == "off":
+                assert cal.onset.sum() == previous[mode]["calibration"]["episodes"]
             arms[mode] = dict(shifts=dict(zip(det.keys, delta)), calibration=counts(cal, cr),
                               background=counts(bg, br), normal_clips=clips, real=measures,
                               screened_background_episodes=int(bg.onset[keep_bg].sum()),
-                              paired=paired(events, hit, baseline[mode]), glass_trials=challenge)
+                              paired=paired(events, hit, hits[ref, mode]), glass_trials=challenge)
             print(site, name, mode, measures["hits"], measures["by_class"][KEY], clips,
                   bg.onset.sum(), challenge["glass"], challenge["negative"], flush=True)
     return result

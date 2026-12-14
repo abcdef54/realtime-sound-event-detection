@@ -19,7 +19,7 @@ WORK = OUT / "normal_head"
 AUDIO = EventAudio(EVENT_ROOTS)
 
 
-def pair(job):
+def waveforms(job):
     row, glass, home, cochl = job
     sound = segment(glass) if glass else AUDIO.load(row.event_source, row.event_ref)
     event = prepare_event(sound, None if glass else row.event_start, None if glass else row.event_end,
@@ -43,6 +43,11 @@ def pair(job):
             mixed, bg = band_limit(mixed), band_limit(bg)
         gain = min(1., .99 / max(float(abs(mixed).max()), float(abs(bg).max()), 1e-8))
         frames.extend(y[start:start+2*SR] * gain for y in (bg, mixed))
+    return frames
+
+
+def pair(job):
+    frames = waveforms(job)
     d = detector()
     return d.features(*int8_stream(d, to_int16(np.concatenate(frames)), [i*2*SR for i in range(4)])).x
 

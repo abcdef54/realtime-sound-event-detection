@@ -69,6 +69,8 @@ for Home. This matches the glass targets of the two profiles. Total calibration 
    site stream at each budget. The normal score is a relative signal and has no calibrated probability
    interpretation. Both the positive weighting and the size of this adjustment are experimental choices.
 
+The [volume augmentation study](gain.md) compares the original samples with quieter and louder versions.
+
 ## Digital silence check
 
 The [30-second WAV](silence_30s_32k.wav) contains 960,000 zero-valued mono PCM16 samples at 32 kHz.
