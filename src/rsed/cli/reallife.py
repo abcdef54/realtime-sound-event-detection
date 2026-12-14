@@ -1,16 +1,16 @@
 """`rsed real-life ...`: real-world recordings through a frozen detector, and their evaluation.
 
     rsed real-life prepare data/real_life/clip.wav [--parts 10]   # decode, parts (MP3 + log-mel image)
-    rsed real-life run all --model strix_3.5                      # int8 features + detector
-    rsed real-life eval --model strix_3.5                         # event recall, alert precision
-    rsed real-life verdicts --models strix_3.5 tyto_3.5           # inferred vs the user's alert verdicts
+    rsed real-life run all --model strix_3.8.1                      # int8 features + detector
+    rsed real-life eval --model strix_3.8.1                         # event recall, alert precision
+    rsed real-life verdicts --models strix_3.8.1 tyto_3.5           # inferred vs the user's alert verdicts
     rsed real-life video [slug | all]                             # aligned video for the review app
-    rsed real-life split <slug> --model strix_3.5                 # each labelled event as its own stream
-    rsed real-life board all --model strix_3.5                    # the same recordings through the ESP32-S3
-    rsed real-life eval --model strix_3.5 --source board          # evaluate the board's decisions
+    rsed real-life split <slug> --model strix_3.8.1                 # each labelled event as its own stream
+    rsed real-life board all --model strix_3.8.1                    # the same recordings through the ESP32-S3
+    rsed real-life eval --model strix_3.8.1 --source board          # evaluate the board's decisions
 
 Feature extraction (run on audio without cached features) needs LiteRT and tflite-micro: the export environment,
-    .venv-export/bin/python -m rsed real-life run all --model strix_3.5
+    .venv-export/bin/python -m rsed real-life run all --model strix_3.8.1
 RSED_INT8_DELEGATE=build/host-int8/librsed_int8.so makes it faster with the same bytes (rsed_c/host/int8/README.md).
 """
 from __future__ import annotations
@@ -35,7 +35,7 @@ def _model_args(p, many: bool = False):
     if many:
         p.add_argument("--models", nargs="+", default=names, choices=names, help="detector bundles")
     else:
-        p.add_argument("--model", default=names[0], choices=names, help="detector bundle")
+        p.add_argument("--model", default="strix_3.8.1", choices=names, help="detector bundle (default: %(default)s)")
     p.add_argument("--store", default=STORE, help="recording store under results/ (default: real_life)")
 
 

@@ -45,12 +45,30 @@
         <span id="clock" class="clock">0:00.0</span>
         <audio id="audio" preload="auto"></audio>
       </div>
+      <div id="timing" hidden>
+        <div id="legacy-warning" hidden>Bản cũ chỉ lưu nhãn cuối cho cả clip. Mốc thời gian còn nguyên. Nghe từng đoạn, sửa nhãn bên cạnh nếu cần, rồi xác nhận.</div>
+        <div class="bounds">
+          <label>Từ (s) <input id="start" type="number" min="0" step="0.001"></label>
+          <label>Đến (s) <input id="end" type="number" min="0" step="0.001"></label>
+          <button id="preview">▶ Nghe đoạn chọn</button>
+          <button id="add">+ Thêm đoạn</button>
+          <button id="reset">Bỏ chọn</button>
+          <button id="whole">Chọn cả đoạn</button>
+        </div>
+        <div id="spans"></div>
+      </div>
       <div class="verdict" id="verdict"></div>
       <input id="note" type="text" class="note" placeholder="Ghi chú (ví dụ: ly cụng nhau, có nhạc nền, hiệu ứng phim…)">
+      <div id="confirm" hidden>
+        <button id="commit" class="primary">Lưu và tiếp tục ↵</button>
+        <button id="undo">Hoàn tác thay đổi</button>
+        <span id="feedback" role="status"></span>
+      </div>
       <dl class="meta" id="c-meta"></dl>
       <p class="hint muted small" id="hint"></p>
     </section>
   </main>
+  <script src="timing.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

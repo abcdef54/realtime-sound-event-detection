@@ -137,8 +137,9 @@ def _sites(det: Detector, sg: _Segments, or_hazards: dict, s: str) -> tuple[list
             or_logit[i], or_score[i] = f"rsed_{s}_s{si}_or{i}_logit", f"rsed_{s}_s{si}_or{i}_score"
         prim = ", ".join(flit(site.thresholds[h.key][0]) for h in spec.hazards)
         fall = ", ".join(flit(site.thresholds[h.key][1]) for h in spec.hazards)
+        shifts = ", ".join(flit(site.params.get(h.key, {}).get("logit_shift", 0.)) for h in spec.hazards)
         lines.append(f'        {{"{sname}", {{{prim}}},\n         {{{fall}}},\n         {{{", ".join(or_logit)}}},\n'
-                     f'         {{{", ".join(or_score)}}}}},')
+                     f'         {{{", ".join(or_score)}}},\n         {{{shifts}}}}},')
     return arrays, lines
 
 

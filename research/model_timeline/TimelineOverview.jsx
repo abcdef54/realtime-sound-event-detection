@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { animate, stagger } from "animejs";
+import Icon from "./Icon";
 import { stages } from "./timeline-data";
 import "./timeline-overview.css";
 
@@ -19,16 +21,35 @@ export default function TimelineOverview({ section }) {
   const active = (preview?.section === section && preview?.milestone)
     || milestones.find(milestone => milestone.id === section) || latest;
 
+  const overview = useRef(null);
+  const previewText = useRef(null);
+
+  useLayoutEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const markers = animate(overview.current.querySelectorAll(".milestone-dot"), {
+      scale: [0, 1], delay: stagger(60, { start: 160 }), duration: 500, ease: "outBack",
+    });
+    return () => markers.revert();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const reveal = animate(previewText.current, {
+      opacity: [0.3, 1], y: [5, 0], duration: 280, ease: "out(3)",
+    });
+    return () => reveal.revert();
+  }, [active]);
+
   return (
-    <nav className="timeline-overview" aria-labelledby="milestones-title">
+    <nav ref={overview} className="timeline-overview" aria-labelledby="milestones-title">
       <div className="timeline-overview-heading">
-        <h2 id="milestones-title">Các mốc nổi bật</h2>
-        <p><time dateTime={milestones[0].date}>{shortDate(milestones[0].date)}</time>{" – "}
+        <h2 id="milestones-title"><Icon name="activity" size={24} />Các mốc nổi bật</h2>
+        <p><Icon name="calendar" size={16} /><time dateTime={milestones[0].date}>{shortDate(milestones[0].date)}</time>{" – "}
           <time dateTime={latest.date}>{shortDate(latest.date)}/{latest.date.slice(0, 4)}</time></p>
       </div>
       <ol className="milestones" role="list" style={{ "--milestone-count": milestones.length }}>
-        {milestones.map((milestone, index) => (
-          <li key={milestone.id} className="milestone" style={{ "--milestone-index": index }}>
+        {milestones.map(milestone => (
+          <li key={milestone.id} className="milestone">
             <a
               href={"#" + milestone.id}
               aria-current={section === milestone.id ? "location" : undefined}
@@ -50,12 +71,13 @@ export default function TimelineOverview({ section }) {
         ))}
       </ol>
       <div className="milestone-preview">
-        <div className="milestone-preview-text" key={active.id}>
+        <div className="preview-art"><Icon name="layers" size={28} /></div>
+        <div className="milestone-preview-text" ref={previewText}>
           <h3>{active.title}</h3>
           <p>{active.summary}</p>
         </div>
         <a href={"#" + active.id} aria-label={"Đọc chi tiết · " + active.title}>
-          Đọc chi tiết <span aria-hidden="true">↓</span>
+          Đọc chi tiết <Icon name="down" size={16} />
         </a>
       </div>
     </nav>

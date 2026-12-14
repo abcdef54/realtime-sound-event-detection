@@ -1,0 +1,351 @@
+{
+ "schema_version": 4,
+ "name": "Strix 3.8",
+ "backbone": "mn04",
+ "window_seconds": 2.0,
+ "hop_seconds": 1.0,
+ "feature_model": "features_int8.tflite",
+ "feature_metadata": "features.json",
+ "heads": {
+  "main": "head_main.npz",
+  "baby_cry": "head_baby_cry.npz",
+  "adult_cry": "head_adult_cry.npz",
+  "glass": "head_glass.npz"
+ },
+ "hazards": [
+  {
+   "key": "explosion",
+   "source": {
+    "type": "calibrated_or",
+    "part_names": [
+     "explosion",
+     "fireworks"
+    ],
+    "part_classes": [
+     [
+      426,
+      436
+     ],
+     [
+      432,
+      433
+     ]
+    ]
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "glass_break",
+   "source": {
+    "type": "head",
+    "head": "glass",
+    "output": "glass_break"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "scream",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "scream"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "alarm",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "alarm"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "baby_cry",
+   "source": {
+    "type": "head",
+    "head": "baby_cry",
+    "output": "baby_cry"
+   },
+   "rule": [
+    2,
+    3
+   ]
+  },
+  {
+   "key": "siren",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "siren"
+   },
+   "rule": [
+    1,
+    1
+   ]
+  },
+  {
+   "key": "dog_bark",
+   "source": {
+    "type": "head",
+    "head": "main",
+    "output": "dog_bark"
+   },
+   "rule": [
+    3,
+    4
+   ]
+  },
+  {
+   "key": "adult_cry",
+   "source": {
+    "type": "context_head",
+    "head": "adult_cry",
+    "context_windows": 2
+   },
+   "rule": [
+    2,
+    2
+   ]
+  }
+ ],
+ "fallback": {
+  "windows": 3,
+  "weights": "equal",
+  "values": "logit"
+ },
+ "relabelling": [
+  {
+   "rename": "dog_bark",
+   "to": "adult_cry",
+   "theta": 0.99
+  },
+  {
+   "rename": "scream",
+   "to": "baby_cry",
+   "theta": 0.99
+  }
+ ],
+ "sites": {
+  "home": {
+   "description": "Quiet place (home, quiet hospital ward): SINS Node1, first 24 h of the site's recording",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -4.556605339050293
+    ],
+    "glass_break": [
+     0.9205586314201355,
+     8.390626487731934
+    ],
+    "scream": [
+     0.9684776663780212,
+     8.083725929260254
+    ],
+    "alarm": [
+     0.9941914677619934,
+     17.775917053222656
+    ],
+    "baby_cry": [
+     0.9216652512550354,
+     7.480687141418457
+    ],
+    "siren": [
+     0.9899196624755859,
+     8.929386138916016
+    ],
+    "dog_bark": [
+     0.9748693108558655,
+     13.709672927856445
+    ],
+    "adult_cry": [
+     0.9821240305900574,
+     12.077698707580566
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -2.996124061731488,
+      -1.9974159957072648
+     ]
+    },
+    "glass_break": {
+     "logit_shift": 0.6927299499511719
+    },
+    "scream": {
+     "logit_shift": -0.451080322265625
+    },
+    "alarm": {
+     "logit_shift": 1.933441162109375
+    },
+    "baby_cry": {
+     "logit_shift": -0.010990142822265625
+    },
+    "siren": {
+     "logit_shift": 0.4731941223144531
+    },
+    "dog_bark": {
+     "logit_shift": -0.24985885620117188
+    },
+    "adult_cry": {
+     "logit_shift": -0.05820465087890625
+    }
+   },
+   "early_alerts": {
+    "glass_break": {
+     "threshold": 6.568366527557373,
+     "windows": 8,
+     "weights": [
+      0.3229824900627136,
+      0.49607348442077637,
+      0.589263916015625
+     ]
+    },
+    "scream": {
+     "threshold": 9.240416526794434,
+     "windows": 8,
+     "weights": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    },
+    "dog_bark": {
+     "threshold": 8.694878578186035,
+     "windows": 2,
+     "weights": [
+      0.005789006128907204,
+      0.2524472773075104,
+      0.8087704181671143
+     ]
+    }
+   }
+  },
+  "hospital": {
+   "description": "Crowded hospital-like place: CochlScene Train scenes Cafe, CrowdedIndoor, Elevator and Restaurant, calibration users, 24 h draw 2 of 5, without the clips in which a listener heard a hazard",
+   "thresholds": {
+    "explosion": [
+     0.5000000596046448,
+     -3.120962619781494
+    ],
+    "glass_break": [
+     0.9910209774971008,
+     12.638265991210936
+    ],
+    "scream": [
+     0.9616985321044922,
+     8.255921363830566
+    ],
+    "alarm": [
+     0.9415660500526428,
+     13.585616111755371
+    ],
+    "baby_cry": [
+     0.9780279994010925,
+     9.871136665344238
+    ],
+    "siren": [
+     0.9978996515274048,
+     7.988093376159668
+    ],
+    "dog_bark": [
+     0.9866275191307068,
+     17.311059951782227
+    ],
+    "adult_cry": [
+     0.9947822690010071,
+     15.905136108398438
+    ]
+   },
+   "params": {
+    "explosion": {
+     "offsets": [
+      -2.996124061731488,
+      0.7490310606421524
+     ]
+    },
+    "glass_break": {
+     "logit_shift": 0.4229850769042969
+    },
+    "scream": {
+     "logit_shift": -0.7350921630859375
+    },
+    "alarm": {
+     "logit_shift": -0.3393287658691406
+    },
+    "baby_cry": {
+     "logit_shift": -0.07805252075195312
+    },
+    "siren": {
+     "logit_shift": 0.09610366821289062
+    },
+    "dog_bark": {
+     "logit_shift": 0.6028823852539062
+    },
+    "adult_cry": {
+     "logit_shift": 0.41510772705078125
+    }
+   },
+   "early_alerts": {
+    "glass_break": {
+     "threshold": 7.162023544311523,
+     "windows": 0,
+     "weights": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "scream": {
+     "threshold": 6.22673225402832,
+     "windows": 8,
+     "weights": [
+      0.18930821120738983,
+      0.34685733914375305,
+      0.29423293471336365
+     ]
+    },
+    "dog_bark": {
+     "threshold": 15.97657585144043,
+     "windows": 8,
+     "weights": [
+      0.5,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ },
+ "budget_per_hour": 0.0625,
+ "info": {
+  "parent": "strix_3.6",
+  "description": "MN04 INT8 with N_all heads shared by Quiet and Hospital",
+  "selection": "glass_retrain/components.json, base",
+  "selection_sha256": "4c999106605a6a4f8dabdeb8734cdb20ffaff4f6311e70f74cd40cbd90f4bb0f",
+  "calibration": "SINS Tune 12 episodes, CochlScene Train draw 2 with 15 episodes",
+  "limitation": "Hospital calibration and training share background recordings"
+ },
+ "files_sha256": {
+  "features_int8.tflite": "72776bcf8743374bb7e7dc0708b89f856db7028f6707fb8c1adef6ef185d1170",
+  "features.json": "c8a85ca958b457a667caae1679664dc5a05d1367510c7fc1b02d96f72bb7055e",
+  "head_main.npz": "71d349f640a2ae183ebb0f7a917af1b4eada33a3fb97af940a9ea9f27afbb5be",
+  "head_baby_cry.npz": "514a3f018e4e2002d1b1449e359baadc10959bf4500a7dfa2283d1e4aaaf1087",
+  "head_adult_cry.npz": "7c1b2778ce4b556748d70ded35e4cd30448f90930c8f474d390af48b0ef0b66b",
+  "head_glass.npz": "c520c84823bc69a6ed0dff656495eded15947ea4ebbafd685c2d442622545a05"
+ }
+}

@@ -7,11 +7,13 @@
 complete (every hazard has thresholds at every site, sources point at existing heads, relabelling at existing
 hazards). Nothing is copied from older specs: a spec holds only what the detector runs on.
 Schema 2 heads read the whole feature vector. Schema 3 adds optional per-site early alerts.
+Schema 4 adds a per-site logit shift for learned heads, before scoring and early alerts.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
@@ -19,7 +21,8 @@ from typing import Mapping
 from .decision import EarlyAlert, EvidenceFallback, HazardRule, KofN, Relabel
 from .sources import ScoreSource
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
+EARLY_ALERT_SCHEMA_VERSION = 3
 LEGACY_SCHEMA_VERSION = 2
 SPEC_FILE = "spec.json"
 
@@ -121,10 +124,18 @@ class DetectorSpec:
 
             if set(s.early_alerts) - set(keys):
                 raise ValueError(f"{self.name}: site {s.name} defines early alerts for unknown hazards")
+            for key, params in s.params.items():
+                if "logit_shift" in params:
+                    value = params["logit_shift"]
+                    if (key not in keys or not self.hazard(key).source.heads()
+                            or type(value) not in (int, float) or not math.isfinite(value) or abs(value) > 3.4e38):
+                        raise ValueError(f"{self.name}: invalid head logit shift for {s.name}/{key}")
 
     # --------------------------------------------------------------------------------------------- (de)serialise
     def to_json(self) -> dict:
-        version = SCHEMA_VERSION if any(s.early_alerts for s in self.sites.values()) else LEGACY_SCHEMA_VERSION
+        version = EARLY_ALERT_SCHEMA_VERSION if any(s.early_alerts for s in self.sites.values()) else LEGACY_SCHEMA_VERSION
+        if any("logit_shift" in p for s in self.sites.values() for p in s.params.values()):
+            version = SCHEMA_VERSION
         return {"schema_version": version, "name": self.name, "backbone": self.backbone,
                 "window_seconds": self.window_seconds, "hop_seconds": self.hop_seconds,
                 "feature_model": self.feature_model, "feature_metadata": self.feature_metadata, "heads": dict(self.heads),
@@ -137,8 +148,11 @@ class DetectorSpec:
 
     @classmethod
     def from_json(cls, d: Mapping) -> "DetectorSpec":
-        if d.get("schema_version") not in (LEGACY_SCHEMA_VERSION, SCHEMA_VERSION):
+        if d.get("schema_version") not in (LEGACY_SCHEMA_VERSION, EARLY_ALERT_SCHEMA_VERSION, SCHEMA_VERSION):
             raise ValueError(f"unsupported spec schema {d.get('schema_version')}")
+        if d["schema_version"] < SCHEMA_VERSION and any(
+                "logit_shift" in p for s in d["sites"].values() for p in s.get("params", {}).values()):
+            raise ValueError("head logit shifts require schema 4")
         if d["schema_version"] == LEGACY_SCHEMA_VERSION and any(
                 "early_alerts" in s for s in d["sites"].values()):
             raise ValueError("site early alerts require schema 3")

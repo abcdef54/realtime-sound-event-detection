@@ -92,6 +92,54 @@ def test_bundled_spec_round_trips_and_loads(name):
     assert det.keys == spec.keys and set(spec.sites) == sites
 
 
+def test_strix381_only_changes_hospital_scream_and_baby_early_alerts():
+    from dataclasses import replace
+    from rsed.detector.decision import EarlyAlert
+
+    old = DetectorSpec.load(bundle_path("strix_3.8"))
+    new = DetectorSpec.load(bundle_path("strix_3.8.1"))
+    hospital = old.sites["hospital"]
+    early = dict(hospital.early_alerts)
+    early["scream"] = replace(early["scream"], threshold=5.6)
+    early["baby_cry"] = EarlyAlert(5.6)
+    sites = {**old.sites, "hospital": replace(hospital, early_alerts=early)}
+    for filename in (old.feature_model, *old.heads.values()):
+        assert old.files_sha256[filename] == new.files_sha256[filename]
+    assert new == replace(old, name="Strix 3.8.1", sites=sites, info=new.info, files_sha256=new.files_sha256)
+
+
+def test_strix38_shares_heads_and_applies_each_sites_shift_before_decisions():
+    from dataclasses import replace
+    from rsed.detector.sources import sigmoid
+
+    det = Detector.load(bundle_path("strix_3.8"))
+    values = np.random.default_rng(38).integers(-128, 128, size=(32, det.layout.width), dtype=np.int8)
+    f = det.features(values[:, :det.layout.n_main], values[:, det.layout.n_main:])
+    shifts = []
+    for site in det.spec.sites.values():
+        unshifted = replace(site, params={"explosion": site.params["explosion"]})
+        delta = np.array([site.params[k].get("logit_shift", 0.) for k in det.keys], dtype=np.float32)
+        shifts.append(delta)
+        expected = det.logits(f, unshifted) + delta
+        np.testing.assert_array_equal(det.logits(f, site), expected)
+        wanted = det.decide(sigmoid(expected), f.row, site, logits=expected)
+        np.testing.assert_array_equal(det.run(f, site).fired, wanted.fired)
+    assert not np.array_equal(*shifts)
+
+
+def test_head_shift_requires_schema_four_and_a_valid_head():
+    spec = DetectorSpec.load(bundle_path("strix_3.8"))
+    doc = spec.to_json()
+    assert doc["schema_version"] == 4
+    with pytest.raises(ValueError, match="schema 4"):
+        DetectorSpec.from_json({**doc, "schema_version": 3})
+    for key, value in (("explosion", 1.), ("oops", 1.), ("scream", float("nan")), ("glass_break", "1")):
+        doc = spec.to_json()
+        doc["sites"]["home"]["params"][key] = {"logit_shift": value}
+        with pytest.raises(ValueError, match="invalid head logit shift"):
+            DetectorSpec.from_json(doc)
+
+
 def test_spec_rejects_a_changed_file_and_an_incomplete_site(tmp_path):
     shutil.copytree(bundle_path("tyto_3.5"), tmp_path / "b")
     spec = DetectorSpec.load(tmp_path / "b")

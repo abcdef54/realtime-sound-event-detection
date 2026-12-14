@@ -1,7 +1,10 @@
-import { Fragment } from "react";
+import { Fragment, lazy, Suspense } from "react";
 import { families, stages } from "./timeline-data";
 import { sourceHref } from "./library";
+import Icon from "./Icon";
 import TimelineOverview from "./TimelineOverview";
+
+const SoundWave = lazy(() => import("./SoundWave"));
 
 const comparisons = ["base-calibration", "accumulation", "calibration"];
 const orderedStages = [
@@ -41,19 +44,25 @@ function ResultTable({ stage, rows }) {
   );
 }
 
-export default function Timeline({ family, setFamily, section }) {
+export default function Timeline({ family, setFamily, section, light }) {
   const from = "research/model_timeline/index.html";
   return (
     <>
       <section className="intro timeline-intro" id="timeline">
-        <h1>Tiến trình phát triển mô hình</h1>
-        <p>Từ EfficientAT với 527 nhãn AudioSet đến Tyto, Strix và Bubo 3.5. Theo dõi các thay đổi về kiến trúc, cách hiệu chuẩn và những thử nghiệm trên PC, ESP32-S3.</p>
+        <div className="intro-copy">
+          <div className="eyebrow">Real-time sound event detection</div>
+          <h1>Tiến trình<br /> phát triển <span>mô hình</span></h1>
+          <p>Từ EfficientAT với 527 nhãn AudioSet đến Tyto, Strix và Bubo 3.5. Theo dõi các thay đổi về kiến trúc, cách hiệu chuẩn và những thử nghiệm trên PC, ESP32-S3.</p>
+        </div>
+        <Suspense fallback={<div className="wave" aria-hidden="true" />}>
+          <SoundWave light={light} />
+        </Suspense>
       </section>
       <TimelineOverview section={section} />
       <div className="layout">
         <aside className="stage-nav">
           <nav aria-label="Các mốc phát triển">
-            <h2>Các mốc phát triển</h2>
+            <h2><Icon name="list" size={21} />Các mốc phát triển</h2>
             <ol>{orderedStages.map(stage => <li key={stage.id}><a href={"#" + stage.id}>{stage.short}</a></li>)}</ol>
           </nav>
           <details className="methods">
@@ -64,6 +73,7 @@ export default function Timeline({ family, setFamily, section }) {
         </aside>
         <section className="min-w-0" aria-label="Chi tiết các mốc phát triển">
           <div className="filters" role="group" aria-label="Lọc theo họ mô hình">
+            <Icon name="filter" />
             {["all", ...Object.keys(families)].map(id => (
               <button key={id} aria-pressed={family === id} onClick={() => setFamily(id)}>{families[id] ?? "Tất cả"}</button>
             ))}

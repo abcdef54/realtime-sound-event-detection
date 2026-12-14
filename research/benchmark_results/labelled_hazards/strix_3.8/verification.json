@@ -1,0 +1,716 @@
+{
+  "recordings": 98,
+  "windows": 5909,
+  "real_events": {
+    "baby_cry": 56,
+    "dog_bark": 52,
+    "explosion": 66,
+    "scream": 51,
+    "adult_cry": 64,
+    "siren": 16,
+    "glass_break": 44,
+    "alarm": 6
+  },
+  "mix_events": {
+    "siren": 235,
+    "scream": 455,
+    "explosion": 380,
+    "glass_break": 465,
+    "dog_bark": 405,
+    "alarm": 85,
+    "baby_cry": 160,
+    "adult_cry": 90
+  },
+  "feature_bytes": {
+    "Strix 3.6": 969552,
+    "Strix 3.7 Quiet": 970632,
+    "Strix 3.8": 969552
+  },
+  "spec_sha256": "85935c650646cb17b811959c2222065e61d90797eb4c7c1b80a711e8f4fbc91f",
+  "c_parity_sites": [
+    "home",
+    "hospital"
+  ],
+  "home": {
+    "calibration_hours": 23.969291390313042,
+    "background_hours": 21.569963447146943,
+    "models": {
+      "Strix 3.8": {
+        "real": {
+          "hits": 287,
+          "any_hits": 310,
+          "exact": 280,
+          "inferred_episodes": {
+            "ok": 319,
+            "other_class": 35,
+            "bad": 94
+          },
+          "by_class": {
+            "explosion": 58,
+            "glass_break": 25,
+            "scream": 41,
+            "alarm": 5,
+            "baby_cry": 54,
+            "siren": 15,
+            "dog_bark": 45,
+            "adult_cry": 44
+          }
+        },
+        "mixtures": {
+          "levels": {
+            "loud": [
+              714,
+              886
+            ],
+            "mid": [
+              446,
+              1017
+            ],
+            "zero": [
+              38,
+              372
+            ],
+            "all": [
+              1198,
+              2275
+            ]
+          },
+          "by_class": {
+            "explosion": 130,
+            "glass_break": 175,
+            "scream": 328,
+            "alarm": 37,
+            "baby_cry": 102,
+            "siren": 156,
+            "dog_bark": 242,
+            "adult_cry": 28
+          }
+        },
+        "calibration": {
+          "episodes": 12,
+          "by_class": {
+            "explosion": 1,
+            "glass_break": 1,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 2,
+            "adult_cry": 1
+          }
+        },
+        "background": {
+          "episodes": 7,
+          "by_class": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 1,
+            "dog_bark": 0,
+            "adult_cry": 2
+          }
+        },
+        "normal_clips": 9,
+        "glass_trials": {
+          "glass": 115,
+          "negative": 39,
+          "negative_full": 42,
+          "glass_source_pct": 66.18,
+          "negative_source_pct": 33.56,
+          "by_db": {
+            "0": [
+              9,
+              4
+            ],
+            "6": [
+              19,
+              6
+            ],
+            "10": [
+              23,
+              6
+            ],
+            "20": [
+              30,
+              10
+            ],
+            "30": [
+              34,
+              13
+            ]
+          },
+          "prior": 0,
+          "control": 0
+        },
+        "extra": {
+          "episodes": 5,
+          "by_class": {
+            "explosion": 0,
+            "glass_break": 1,
+            "scream": 1,
+            "alarm": 0,
+            "baby_cry": 2,
+            "siren": 0,
+            "dog_bark": 0,
+            "adult_cry": 2
+          }
+        },
+        "episodes": 12
+      },
+      "Strix 3.7 Quiet": {
+        "real": {
+          "hits": 283,
+          "any_hits": 308,
+          "exact": 278,
+          "inferred_episodes": {
+            "ok": 321,
+            "other_class": 34,
+            "bad": 89
+          },
+          "by_class": {
+            "explosion": 58,
+            "glass_break": 23,
+            "scream": 37,
+            "alarm": 5,
+            "baby_cry": 50,
+            "siren": 15,
+            "dog_bark": 48,
+            "adult_cry": 47
+          }
+        },
+        "mixtures": {
+          "levels": {
+            "loud": [
+              723,
+              886
+            ],
+            "mid": [
+              422,
+              1017
+            ],
+            "zero": [
+              40,
+              372
+            ],
+            "all": [
+              1185,
+              2275
+            ]
+          },
+          "by_class": {
+            "explosion": 130,
+            "glass_break": 189,
+            "scream": 329,
+            "alarm": 39,
+            "baby_cry": 91,
+            "siren": 153,
+            "dog_bark": 229,
+            "adult_cry": 25
+          }
+        },
+        "calibration": {
+          "episodes": 12,
+          "by_class": {
+            "explosion": 1,
+            "glass_break": 1,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 2,
+            "adult_cry": 1
+          }
+        },
+        "background": {
+          "episodes": 6,
+          "by_class": {
+            "explosion": 0,
+            "glass_break": 2,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 1
+          }
+        },
+        "normal_clips": 8,
+        "glass_trials": {
+          "glass": 105,
+          "negative": 36,
+          "negative_full": 41,
+          "glass_source_pct": 58.31,
+          "negative_source_pct": 31.78,
+          "by_db": {
+            "0": [
+              4,
+              3
+            ],
+            "6": [
+              18,
+              5
+            ],
+            "10": [
+              22,
+              6
+            ],
+            "20": [
+              29,
+              10
+            ],
+            "30": [
+              32,
+              12
+            ]
+          },
+          "prior": 0,
+          "control": 0
+        },
+        "extra": {
+          "episodes": 1,
+          "by_class": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 0,
+            "adult_cry": 1
+          }
+        },
+        "episodes": 7
+      },
+      "Strix 3.6": {
+        "real": {
+          "hits": 275,
+          "any_hits": 305,
+          "exact": 268,
+          "inferred_episodes": {
+            "ok": 323,
+            "other_class": 33,
+            "bad": 83
+          },
+          "by_class": {
+            "explosion": 58,
+            "glass_break": 23,
+            "scream": 37,
+            "alarm": 5,
+            "baby_cry": 50,
+            "siren": 15,
+            "dog_bark": 48,
+            "adult_cry": 39
+          }
+        },
+        "mixtures": {
+          "levels": {
+            "loud": [
+              723,
+              886
+            ],
+            "mid": [
+              423,
+              1017
+            ],
+            "zero": [
+              41,
+              372
+            ],
+            "all": [
+              1187,
+              2275
+            ]
+          },
+          "by_class": {
+            "explosion": 130,
+            "glass_break": 189,
+            "scream": 329,
+            "alarm": 39,
+            "baby_cry": 91,
+            "siren": 153,
+            "dog_bark": 229,
+            "adult_cry": 27
+          }
+        },
+        "calibration": {
+          "episodes": 13,
+          "by_class": {
+            "explosion": 1,
+            "glass_break": 1,
+            "scream": 2,
+            "alarm": 1,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 2,
+            "adult_cry": 2
+          }
+        },
+        "background": {
+          "episodes": 7,
+          "by_class": {
+            "explosion": 0,
+            "glass_break": 2,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 1,
+            "dog_bark": 1,
+            "adult_cry": 2
+          }
+        },
+        "normal_clips": 8,
+        "glass_trials": {
+          "glass": 105,
+          "negative": 36,
+          "negative_full": 41,
+          "glass_source_pct": 58.31,
+          "negative_source_pct": 31.78,
+          "by_db": {
+            "0": [
+              4,
+              3
+            ],
+            "6": [
+              18,
+              5
+            ],
+            "10": [
+              22,
+              6
+            ],
+            "20": [
+              29,
+              10
+            ],
+            "30": [
+              32,
+              12
+            ]
+          },
+          "prior": 0,
+          "control": 0
+        },
+        "extra": {
+          "episodes": 1,
+          "by_class": {
+            "explosion": 0,
+            "glass_break": 0,
+            "scream": 0,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 0,
+            "adult_cry": 1
+          }
+        },
+        "episodes": 8
+      }
+    },
+    "vs_previous": {
+      "Strix 3.7 Quiet": {
+        "real": {
+          "hits": 287,
+          "gained": 15,
+          "lost": 11,
+          "largest_source_hits": 41,
+          "pp": 1.13,
+          "ci95": [
+            -2.11,
+            4.86
+          ]
+        },
+        "mixtures": {
+          "hits": 1198,
+          "gained": 62,
+          "lost": 49,
+          "largest_source_hits": 5,
+          "pp": 0.57,
+          "ci95": [
+            -0.39,
+            1.54
+          ]
+        }
+      },
+      "Strix 3.6": {
+        "real": {
+          "hits": 287,
+          "gained": 18,
+          "lost": 6,
+          "largest_source_hits": 41,
+          "pp": 3.38,
+          "ci95": [
+            0.0,
+            7.75
+          ]
+        },
+        "mixtures": {
+          "hits": 1198,
+          "gained": 60,
+          "lost": 49,
+          "largest_source_hits": 5,
+          "pp": 0.48,
+          "ci95": [
+            -0.44,
+            1.45
+          ]
+        }
+      }
+    }
+  },
+  "hospital": {
+    "calibration_hours": 23.85,
+    "background_hours": 6.466666666666667,
+    "models": {
+      "Strix 3.8": {
+        "real": {
+          "hits": 247,
+          "any_hits": 271,
+          "exact": 239,
+          "inferred_episodes": {
+            "ok": 298,
+            "other_class": 23,
+            "bad": 61
+          },
+          "by_class": {
+            "explosion": 46,
+            "glass_break": 15,
+            "scream": 38,
+            "alarm": 5,
+            "baby_cry": 47,
+            "siren": 15,
+            "dog_bark": 45,
+            "adult_cry": 36
+          }
+        },
+        "mixtures": {
+          "levels": {
+            "loud": [
+              727,
+              886
+            ],
+            "mid": [
+              555,
+              1017
+            ],
+            "zero": [
+              87,
+              372
+            ],
+            "all": [
+              1369,
+              2275
+            ]
+          },
+          "by_class": {
+            "explosion": 114,
+            "glass_break": 267,
+            "scream": 356,
+            "alarm": 54,
+            "baby_cry": 127,
+            "siren": 159,
+            "dog_bark": 266,
+            "adult_cry": 26
+          }
+        },
+        "calibration": {
+          "episodes": 15,
+          "by_class": {
+            "explosion": 1,
+            "glass_break": 2,
+            "scream": 2,
+            "alarm": 2,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 2,
+            "adult_cry": 2
+          }
+        },
+        "background": {
+          "episodes": 6,
+          "by_class": {
+            "explosion": 2,
+            "glass_break": 1,
+            "scream": 1,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          }
+        },
+        "normal_clips": 1,
+        "glass_trials": {
+          "glass": 108,
+          "negative": 13,
+          "negative_full": 18,
+          "glass_source_pct": 53.4,
+          "negative_source_pct": 8.89,
+          "by_db": {
+            "0": [
+              14,
+              0
+            ],
+            "6": [
+              18,
+              3
+            ],
+            "10": [
+              20,
+              2
+            ],
+            "20": [
+              26,
+              3
+            ],
+            "30": [
+              30,
+              5
+            ]
+          },
+          "prior": 0,
+          "control": 0
+        },
+        "episodes": 4
+      },
+      "Strix 3.6": {
+        "real": {
+          "hits": 235,
+          "any_hits": 265,
+          "exact": 225,
+          "inferred_episodes": {
+            "ok": 289,
+            "other_class": 34,
+            "bad": 71
+          },
+          "by_class": {
+            "explosion": 46,
+            "glass_break": 14,
+            "scream": 36,
+            "alarm": 5,
+            "baby_cry": 41,
+            "siren": 15,
+            "dog_bark": 45,
+            "adult_cry": 33
+          }
+        },
+        "mixtures": {
+          "levels": {
+            "loud": [
+              747,
+              886
+            ],
+            "mid": [
+              569,
+              1017
+            ],
+            "zero": [
+              82,
+              372
+            ],
+            "all": [
+              1398,
+              2275
+            ]
+          },
+          "by_class": {
+            "explosion": 114,
+            "glass_break": 286,
+            "scream": 366,
+            "alarm": 65,
+            "baby_cry": 118,
+            "siren": 169,
+            "dog_bark": 257,
+            "adult_cry": 23
+          }
+        },
+        "calibration": {
+          "episodes": 15,
+          "by_class": {
+            "explosion": 1,
+            "glass_break": 2,
+            "scream": 2,
+            "alarm": 2,
+            "baby_cry": 2,
+            "siren": 2,
+            "dog_bark": 2,
+            "adult_cry": 2
+          }
+        },
+        "background": {
+          "episodes": 8,
+          "by_class": {
+            "explosion": 2,
+            "glass_break": 2,
+            "scream": 2,
+            "alarm": 0,
+            "baby_cry": 1,
+            "siren": 0,
+            "dog_bark": 1,
+            "adult_cry": 0
+          }
+        },
+        "normal_clips": 2,
+        "glass_trials": {
+          "glass": 100,
+          "negative": 14,
+          "negative_full": 18,
+          "glass_source_pct": 43.66,
+          "negative_source_pct": 9.78,
+          "by_db": {
+            "0": [
+              12,
+              0
+            ],
+            "6": [
+              16,
+              1
+            ],
+            "10": [
+              21,
+              1
+            ],
+            "20": [
+              23,
+              5
+            ],
+            "30": [
+              28,
+              7
+            ]
+          },
+          "prior": 0,
+          "control": 0
+        },
+        "episodes": 6
+      }
+    },
+    "vs_previous": {
+      "Strix 3.6": {
+        "real": {
+          "hits": 247,
+          "gained": 14,
+          "lost": 2,
+          "largest_source_hits": 41,
+          "pp": 3.38,
+          "ci95": [
+            1.06,
+            6.55
+          ]
+        },
+        "mixtures": {
+          "hits": 1369,
+          "gained": 52,
+          "lost": 81,
+          "largest_source_hits": 5,
+          "pp": -1.27,
+          "ci95": [
+            -2.53,
+            -0.04
+          ]
+        }
+      }
+    }
+  }
+}
