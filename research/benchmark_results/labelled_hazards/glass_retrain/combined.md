@@ -44,6 +44,9 @@ heads used training backgrounds shared with calibration. The original sample inc
 windows. The new split also changes mixture backgrounds and reduces shared-head training from 219,921
 to 111,297 windows with the same normal additions. The score gap cannot be attributed to overlap alone.
 
+The [quiet benchmark](quiet_transfer.md#hospital-candidates-with-the-original-n_all-heads)
+compares these three variants with Strix 3.7 Quiet on SINS.
+
 ## Training and reproduction
 
 - Keep [B on 13 scenes](hospital.md), seed 0, and the [gain-augmented N1](gain.md) fixed. Refit the

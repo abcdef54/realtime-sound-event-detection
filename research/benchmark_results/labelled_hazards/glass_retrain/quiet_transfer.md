@@ -45,3 +45,37 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 .venv/bin/python "$study/quiet_transfer.py"
 diff -u "$study/quiet_transfer.json" results/glass_retrain/normal_head/gain/hospital/quiet_transfer.json
 ```
+
+## Hospital candidates with the original N_all heads
+
+The [245 and 246 candidates](combined.md#historical-replay) keep the original N_all shared,
+baby and adult heads and replace glass with B. Only the 245 candidate adds N1. The numbers
+refer to Hospital detections on 355 events in mixed environments. The quiet benchmark below
+uses the same 2,275 SINS mixtures and 21.57 background hours for every row.
+
+| Weights | Profile | Timely hits | Recall | Glass /465 | Background alerts |
+|---|---|---:|---:|---:|---:|
+| Strix 3.7 Quiet | Shipped | 1,185 | 52.09% | 189 | 7 |
+| B + N1 (245) | Hospital | 1,017 | 44.70% | 109 | 5 |
+| B (246) | Hospital | 986 | 43.34% | 98 | 2 |
+| Original N_all (247) | Hospital | 993 | 43.65% | 105 | 2 |
+| B + N1 (245) | Home, SINS calibration | 1,154 | 50.73% | 132 | 9 |
+| B (246) | Home, SINS calibration | 1,154 | 50.73% | 131 | 11 |
+| Original N_all (247) | Home, SINS calibration | 1,198 | 52.66% | 175 | 12 |
+
+With Home rules and the same calibration counts as Quiet, B + N1 detected 57 fewer glass breaks
+and 26 more events across the other classes. The net difference was −1.36 percentage points
+(95% interval −2.57 to −0.18). With N1 off, replacing B with the original N_all glass head gained
+44 glass detections and left all other class counts unchanged. Original N_all exceeded Quiet by
+0.57 points (−0.39 to +1.54) with five more background alerts. These alerts include unreviewed audio.
+
+The [comparison](quiet_combined.json) uses the protocol above, with budget 2 offsets from
+[the combined study](combined.json). SINS Tune alone sets Home offsets. The original Hospital
+offsets retain the historical overlap described in that study. Mixture intervals use 10,000
+paired bootstrap draws over 460 event clips, keeping all variants of a clip together. They
+describe uncertainty over event clips within this home recording series. Run after the steps above.
+
+```bash
+.venv/bin/python "$study/quiet_combined.py"
+diff -u "$study/quiet_combined.json" results/glass_retrain/normal_head/gain/hospital/quiet_combined.json
+```
