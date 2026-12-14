@@ -79,3 +79,39 @@ describe uncertainty over event clips within this home recording series. Run aft
 .venv/bin/python "$study/quiet_combined.py"
 diff -u "$study/quiet_combined.json" results/glass_retrain/normal_head/gain/hospital/quiet_combined.json
 ```
+
+## What the November headline measured
+
+The [30 November report](../../../model_timeline/web-reports/2026-11-30/Report.jsx)
+displayed Strix 2's **loud** SINS result, 648/850 (76.2%). Its three bands together give
+1,041/2,185 (47.64%). The current Quiet headline, 1,185/2,275 (52.09%), includes all three
+bands and 90 additional adult crying trials. These mixtures are separate from the 98 real recordings.
+
+| SINS scoring | Loud (+20, +30 dB) | Medium (+6, +10, +12 dB) | 0 dB | All levels |
+|---|---:|---:|---:|---:|
+| Strix 2, November scoring | 648/850 | 360/981 | 33/354 | 1,041/2,185 |
+| Strix 2, five seconds, original classes | 632/850 | 340/981 | 29/354 | 1,001/2,185 |
+| Strix 2, five seconds, merged explosion class | 634/850 | 340/981 | 29/354 | 1,003/2,185 |
+| Strix 3.7 Quiet, same 2,185 trials | 704/850 | 417/981 | 39/354 | 1,160/2,185 |
+| B with or without N1, same 2,185 trials | 671/850 | 420/981 | 35/354 | 1,126/2,185 |
+| Original N_all, same 2,185 trials | 695/850 | 438/981 | 37/354 | 1,170/2,185 |
+| Strix 3.7 Quiet, current set | 723/886 | 422/1,017 | 40/372 | 1,185/2,275 |
+| B with or without N1, current set | 690/886 | 428/1,017 | 36/372 | 1,154/2,275 |
+| Original N_all, current set | 714/886 | 446/1,017 | 38/372 | 1,198/2,275 |
+
+The November scorer counted primary and fallback episode starts separately, allowed confirmation
+time based on each class rule and had no fixed five-second deadline. The current scorer checks
+class activity within five seconds, with a two-second allowance after the event ends. To match the
+current label map on the same trials, the third row accepts either Strix 2 explosion or fireworks
+output for both labels. Each model retains its own quiet calibration. B and N_all use the fixed
+Home offsets from the comparison above.
+
+The [replay](quiet_levels.py) reads the frozen Strix 2 head and metadata from Git revision
+`e14d6b0`, checks its hash and feature layout, and reproduces all three published band scores
+and all eight loud class scores. The [results](quiet_levels.json) give hits and trials in that order.
+Run after the quiet comparison above with the November revision available locally.
+
+```bash
+.venv/bin/python "$study/quiet_levels.py"
+diff -u "$study/quiet_levels.json" results/glass_retrain/normal_head/gain/hospital/quiet_levels.json
+```
