@@ -4,6 +4,8 @@
 to the other hazard heads reduced timely detections from 229 to 227 at budget 2. The combined version
 triggered on one fewer ordinary clip. Both produced five episodes on the screened background.
 
+The [follow-up study](restored.md) restores the original training counts with additional real backgrounds.
+
 ## Matched Hospital comparison
 
 All rows use the same 98 recordings and 355 events, a five-second deadline, the same calibration draw
