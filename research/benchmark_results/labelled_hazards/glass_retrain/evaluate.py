@@ -164,13 +164,12 @@ def paired(events, hit, ref):
                 pp=round(100*d.mean(), 2), ci95=np.round(np.percentile(100*diffs, [2.5, 97.5]), 2).tolist())
 
 
-def main():
-    det = Detector.load(bundle_path("strix_3.6"))
-    heads = {a: LinearHead.load(OUT/f"{a}.npz") for a in "ABCD"}
+def evaluate(det, heads, training, comparisons=()):
+    """Replay named heads against shipped A and optionally pair other arms on the same events."""
     for field in ("mean", "std", "weight", "bias"):
         assert np.array_equal(getattr(heads["A"], field), getattr(det.heads["glass"], field))
     cache = view(det)
-    results = {"training": json.loads((OUT/"training.json").read_text())}
+    results = {"training": training}
     for site in SITES:
         cx, cr, hours = background(cache, site, True)
         rates = {a: calibrate(det, site, h.logits(cx)[:, 0], cr) for a, h in heads.items()}
@@ -194,7 +193,7 @@ def main():
         selected = [trials[i] for i in keep]
         x = vx[keep].reshape(-1, vx.shape[-1])
         row = np.repeat(np.arange(2 * len(keep)), 29)
-        baseline = {}
+        hits = {}
         for a, h in heads.items():
             bz, rz, nz, vz = [h.logits(m)[:, 0] for m in (bx, rx, nx, x)]
             for setting, measures in results[site]["arms"][a].items():
@@ -204,16 +203,28 @@ def main():
                 fresh = episode_starts(alerts, rr)
                 hit = np.array([alerts[i].any() for _, i, _ in events])
                 strict = distinct_hits(fresh, events)
-                if a == "A":
-                    baseline[setting] = hit, strict
+                hits[a, setting] = hit, strict
+                baseline = hits["A", setting]
                 count = int(episode_starts(fire(det, site, bz, br, measures), br).sum())
-                measures.update(real=paired(events, hit, baseline[setting][0]),
-                                fresh=paired(events, strict, baseline[setting][1]),
+                measures.update(real=paired(events, hit, baseline[0]),
+                                fresh=paired(events, strict, baseline[1]),
                                 bg_count=count, bg_daily=round(count * 24 / hours, 2),
                                 normal=len(np.unique(nr[fire(det, site, nz, nr, measures)])),
                                 isolated=isolated(det, site, vz, row, selected, measures))
                 print(site, a, setting, hit.sum(), strict.sum(), count, measures["normal"], measures["isolated"])
+        if comparisons:
+            results[site]["paired_real"] = {
+                f"{a} vs {b}": {s: paired(events, hits[a, s][0], hits[b, s][0]) for s in ("1", "2")}
+                for a, b in comparisons
+            }
         del bx
+    return results
+
+
+def main():
+    det = Detector.load(bundle_path("strix_3.6"))
+    heads = {a: LinearHead.load(OUT/f"{a}.npz") for a in "ABCD"}
+    results = evaluate(det, heads, json.loads((OUT/"training.json").read_text()))
     (OUT/"results.json").write_text(json.dumps(results, indent=2) + "\n")
 
 

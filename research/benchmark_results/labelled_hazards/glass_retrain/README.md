@@ -4,6 +4,7 @@ Keep Strix 3.6 as the reference. None of the three changes reliably gained five 
 glass recall at a matched calibration budget. Adding positives helped on isolated shatters. Adding negatives
 and ordinary audio together reduced some false alerts at home, with a substantial loss on real events.
 The [follow-up experiment](separate.md) separates these additions and tests all eight hazards.
+A [matched training study](hospital.md) compares A and B on four versus 13 scenes with separate calibration users.
 
 ## What changed
 
