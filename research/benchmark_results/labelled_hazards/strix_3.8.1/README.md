@@ -19,20 +19,25 @@ Hospital gained four labelled events across three recordings. One window detecte
 
 ## Model asset
 
-The file named `strix_3.8.zip` contains the **3.8.1** bundle. Extract it into an empty directory and run `sha256sum -c SHA256SUMS` there. Keep the entire `strix_3.8.1/` directory together. The TFLite file extracts 221 features per two-second window with a one-second hop at 32 kHz mono. The weights and decision rules in the other files produce the alerts.
+The release asset `strix_3.8.1.zip` follows the Strix 3.6 layout. It contains a single top-level directory with two paths relative to the repository root.
 
-With the project's schema 4 Python runtime installed, load the extracted directory directly.
+- `src/rsed/metadata/detectors/strix_3.8.1/` contains the INT8 feature model, quantization metadata, four head files and `spec.json`.
+- `rsed_c/core/models/strix_3_8_1.h` contains the matching ESP32-S3 detector configuration.
+
+The optional checksum file sits beside the ZIP. Run `sha256sum -c strix_3.8.1.zip.sha256` from the download directory. Extract the ZIP, then copy the `src/` and `rsed_c/` trees from inside `strix_3.8.1/` to the root of a checkout with schema 4 support. Strix 3.8.1 uses the runtime from Strix 3.8 or later.
+
+With the project's Python runtime installed, you can also load the extracted bundle directly from the download directory.
 
 ```python
 from rsed.detector import Detector
 
-detector = Detector.load("strix_3.8.1")
+detector = Detector.load("strix_3.8.1/src/rsed/metadata/detectors/strix_3.8.1")
 print(detector.spec.name, list(detector.spec.sites))
 ```
 
 The matching source checkout already includes this bundle. Use `rsed real-life run clip --model strix_3.8.1` on a prepared recording in the export environment. The profile names are `home` for Quiet and `hospital` for Hospital.
 
-For the ESP32-S3 detect build, use `RSED_DETECTOR=strix_3_8_1` with the included `rsed_c/core/models/strix_3_8_1.h`, C core and `strix_3.8.1/features_int8.tflite`. Follow the ESP32-S3 setup in the repository README. The archive contains model files and source code. Building and flashing firmware are separate steps.
+For the ESP32-S3 detect build, stage `src/rsed/metadata/detectors/strix_3.8.1/features_int8.tflite` and set `RSED_DETECTOR=strix_3_8_1`. Use the matching header from the ZIP with the C core from the source checkout. Follow the ESP32-S3 setup in the repository README.
 
 ## Reproduce the release from the repository
 

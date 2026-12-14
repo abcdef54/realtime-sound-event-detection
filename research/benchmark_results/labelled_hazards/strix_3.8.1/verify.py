@@ -5,7 +5,6 @@ import sys
 import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
 
 import numpy as np
 
@@ -26,7 +25,7 @@ NAME = "strix_3.8.1"
 
 
 def verify(directory):
-    path = directory / NAME
+    path = directory / "src/rsed/metadata/detectors" / NAME
     det = Detector.load(path)
     parent = Detector.load(bundle_path("strix_3.8"))
     selected = dict(variants(parent.site("hospital")))["both_5.6"]
@@ -45,11 +44,9 @@ def verify(directory):
     np.testing.assert_array_equal(rr, np.repeat(np.arange(len(raw)), [len(m) for m, _ in raw]))
     f = det.features(main, extra, rr)
     np.testing.assert_array_equal(f.x, rx[:, :det.layout.width])
-    core = directory / "rsed_c/core"
-    with patch.object(cdetector, "CORE", core):
-        name, text = cdetector.header(NAME)
-        assert (core / "models" / name).read_text() == text
-        c = cdetector.run(NAME, main, extra, rr)
+    name, text = cdetector.header(NAME)
+    assert (directory / "rsed_c/core/models" / name).read_bytes() == text.encode()
+    c = cdetector.run(NAME, main, extra, rr)
     assert c.sites == ["home", "hospital"]
     val = data.manifest(data.VAL_STREAM).rows
     hw, mx, _ = mixtures(cache, det.keys, val)
@@ -85,16 +82,19 @@ def verify(directory):
 
 
 if __name__ == "__main__":
-    archive = Path("exports/strix_3.8.zip")
+    archive = Path("exports") / f"{NAME}.zip"
     assert sha256(archive) == archive.with_suffix(".zip.sha256").read_text().split()[0]
     with TemporaryDirectory() as tmp, zipfile.ZipFile(archive) as z:
         root = Path(tmp)
         assert z.testzip() is None
+        bundle = bundle_path(NAME)
+        files = {f"{NAME}/src/rsed/metadata/detectors/{NAME}/{f}": bundle / f
+                 for f in ("spec.json", *Detector.load(bundle).spec.files)}
+        files[f"{NAME}/rsed_c/core/models/strix_3_8_1.h"] = cdetector.OUT / "strix_3_8_1.h"
+        directories = {f"{p.as_posix()}/" for f in files for p in Path(f).parents if p.parts}
+        assert sorted(z.namelist()) == sorted(directories | files.keys())
+        for member, source in files.items():
+            assert z.read(member) == source.read_bytes(), member
         z.extractall(root)
-        checks = (root / "SHA256SUMS").read_text().splitlines()
-        assert len(checks) == len(z.namelist()) - 1
-        for line in checks:
-            digest, filename = line.split("  ")
-            assert sha256(root / filename) == digest
-        report = verify(root)
+        report = verify(root / NAME)
     (HERE / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
