@@ -75,8 +75,10 @@ class RecordingStore:
         return self.path(slug) / f"features_{model}.npz"
 
     def models(self, slug: str) -> list[str]:
-        """Models with an output for this recording."""
-        return sorted(p.stem[len("model_"):] for p in self.path(slug).glob("model_*.json"))
+        """Available outputs, with the default detector first for the review app."""
+        from ..detector import DEFAULT_BUNDLE
+        names = (p.stem[len("model_"):] for p in self.path(slug).glob("model_*.json"))
+        return sorted(names, key=lambda name: (name != DEFAULT_BUNDLE, name))
 
     def window_starts(self, slug: str, window_s: float, hop_s: float) -> list[float]:
         n = len(np.load(self.path(slug) / "pcm.npy", mmap_mode="r"))

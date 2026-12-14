@@ -11,7 +11,7 @@ rsed_c/
 │               (rsed build c-header)
 ├── firmware/   ESP-IDF project, two apps (idf.py -D RSED_APP=bench|detect):
 │   │             bench   times staged models, checks them against golden outputs
-│   │             detect  the complete detector of a bundle (default strix_3_2), every site on every window; its
+│   │             detect  the complete detector of a bundle (default strix_4_0), every site on every window; its
 │   │                     MEL and MODEL commands return the board's int8 mel input and the feature model's output
 │   ├── models/     staged .tflite + golden files (gitignored, made by host/stage_models.py)
 │   └── variants/   extra sdkconfig defaults (e.g. a 32 KB data cache)
@@ -30,12 +30,12 @@ exactly as it does (`rsed_c/tests/check_detector.py`).
 ## Detector on the board
 
 ```bash
-.venv/bin/python -m rsed build c-header strix_3.2      # rsed_c/core/models/strix_3_2.h
-.venv-export/bin/python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_3.2/features_int8.tflite
+.venv/bin/python -m rsed build c-header strix_4.0      # rsed_c/core/models/strix_4_0.h
+.venv-export/bin/python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_4.0/features_int8.tflite
 . ~/esp/esp-idf/export.sh
 (cd rsed_c/firmware && idf.py -B build_detect -D SDKCONFIG=build_detect/sdkconfig -D RSED_APP=detect \
-    -D RSED_DETECTOR=strix_3_2 -p /dev/ttyACM0 flash)
-.venv/bin/python -m rsed real-life board all --model strix_3.2
+    -D RSED_DETECTOR=strix_4_0 -p /dev/ttyACM0 flash)
+.venv/bin/python -m rsed real-life board all --model strix_4.0
 ```
 
 The board checks at start that the staged model is the bundle's feature model (sha256), and the replay refuses a
@@ -48,7 +48,7 @@ On ESP32-S3, build `detect` with `-D RSED_DETECT_DUAL_CORE=ON` to enable the ESP
 
 ```bash
 .venv-export/bin/python rsed_c/host/stage_models.py \
-    src/rsed/metadata/detectors/strix_3.2/features_int8.tflite        # any .tflite files
+    src/rsed/metadata/detectors/strix_4.0/features_int8.tflite        # any .tflite files
 . ~/esp/esp-idf/export.sh
 (cd rsed_c/firmware && idf.py build && idf.py -p /dev/ttyACM0 flash)
 python rsed_c/host/collect_bench.py --label mylabel --out research/benchmark_results/esp32s3_latency

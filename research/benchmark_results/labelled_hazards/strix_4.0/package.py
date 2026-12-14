@@ -1,4 +1,4 @@
-"""Freeze Strix 3.8.1 and build the GitHub model asset from an explicit file list."""
+"""Freeze Strix 4.0 and build the GitHub model asset from an explicit file list."""
 import json
 import shutil
 import zipfile
@@ -12,7 +12,7 @@ from rsed.runtime import cdetector
 
 HERE = Path(__file__).resolve().parent
 PREVIOUS = HERE.parent / "strix_3.8"
-NAME = "strix_3.8.1"
+NAME = "strix_4.0"
 REFERENCE = PREVIOUS / "hospital_early.json"
 
 
@@ -36,7 +36,7 @@ def build():
         shutil.copyfile(parent.bundle / filename, path / filename)
     metadata = path / spec.feature_metadata
     metadata.write_text(json.dumps({**json.loads(metadata.read_text()), "name": NAME}, indent=2) + "\n")
-    replace(spec, name="Strix 3.8.1", sites=sites, info=info).save(path)
+    replace(spec, name="Strix 4.0", sites=sites, info=info).save(path)
     packaged = Detector.load(path)
     assert packaged.site("home") == parent.site("home")
     print(path, cdetector.write_header(NAME), sep="\n")
@@ -44,7 +44,7 @@ def build():
 
 
 def archive(det):
-    header = cdetector.OUT / "strix_3_8_1.h"
+    header = cdetector.OUT / "strix_4_0.h"
     paths = [header, *(det.bundle / name for name in ("spec.json", *det.spec.files))]
     files = {f"{NAME}/{p.relative_to(cdetector.ROOT).as_posix()}": p for p in paths}
     directories = {f"{parent.as_posix()}/" for name in files for parent in Path(name).parents if parent.parts}

@@ -21,7 +21,7 @@ PREVIOUS = HERE.parent / "strix_3.8"
 sys.path.insert(0, str(PREVIOUS))
 from hospital_early import background, mix_stats, mixtures, real_inputs, real_metrics, variants, view
 
-NAME = "strix_3.8.1"
+NAME = "strix_4.0"
 
 
 def verify(directory):
@@ -90,7 +90,7 @@ if __name__ == "__main__":
         bundle = bundle_path(NAME)
         files = {f"{NAME}/src/rsed/metadata/detectors/{NAME}/{f}": bundle / f
                  for f in ("spec.json", *Detector.load(bundle).spec.files)}
-        files[f"{NAME}/rsed_c/core/models/strix_3_8_1.h"] = cdetector.OUT / "strix_3_8_1.h"
+        files[f"{NAME}/rsed_c/core/models/strix_4_0.h"] = cdetector.OUT / "strix_4_0.h"
         directories = {f"{p.as_posix()}/" for f in files for p in Path(f).parents if p.parts}
         assert sorted(z.namelist()) == sorted(directories | files.keys())
         for member, source in files.items():

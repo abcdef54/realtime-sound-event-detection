@@ -1,5 +1,5 @@
 // Laptop driver of the C detector (rsed_c/host/cdetector.py builds and runs it).
-//   detector_cli <in.bin> <out.bin>   (compiled with -DRSED_MODEL_HEADER='"models/strix_3_2.h"' -DRSED_CFG=rsed_cfg_strix_3_2)
+//   detector_cli <in.bin> <out.bin>   (compiled with -DRSED_MODEL_HEADER='"models/strix_4_0.h"' -DRSED_CFG=rsed_cfg_strix_4_0)
 // in:  int32 n_windows, int32 n_features, then per window: int32 stream id, int8 features[n_features]
 //      (feature order: the config's segments, i.e. main outputs then extra outputs)
 // out: per window and site: float score[H], uint8 primary[H], uint8 fallback[H], uint8 fired[H], uint8 onset

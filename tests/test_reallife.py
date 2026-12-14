@@ -66,6 +66,11 @@ def store(tmp_path, monkeypatch):
     return s
 
 
+def test_review_prefers_strix40_when_available(store):
+    store.model_file("rec1", "strix_4.0").write_text("{}")
+    assert RecordingsAPI(store).get("recordings")[0]["sources"] == ["strix_4.0", "strix_3.2"]
+
+
 def test_recordings_api_labels(store):
     api = RecordingsAPI(store)
     assert api.get("recordings")[0]["sources"] == ["strix_3.2"]

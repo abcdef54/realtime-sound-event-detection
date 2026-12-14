@@ -1,7 +1,7 @@
 {
   "recordings": 98,
   "windows": 5909,
-  "spec_sha256": "8d2bbed315cd97f6f07d5bc6ee8e389512d9f43e1f86580615c016a68048bee7",
+  "spec_sha256": "0e9aebeb66e17ce6e6735262e5b58de5b234d8692c2807f10c7267af81906267",
   "c_parity_sites": [
     "home",
     "hospital"
