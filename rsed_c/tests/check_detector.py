@@ -1,6 +1,6 @@
 """The C detector (gcc on the laptop) against rsed.detector on the same int8 features: every decision, both sites.
 
-    .venv/bin/python rsed_c/tests/check_detector.py [strix_3.5 tyto_3.5 bubo_3.5]
+    .venv/bin/python rsed_c/tests/check_detector.py [strix_4.0 strix_3.5 tyto_3.5 bubo_3.5]
 
 Streams: every prepared real-life recording (results/real_life) and the dataset streams of the evaluation (SINS
 test background and mixtures, the adult crying test mixtures, CochlScene Val hospital-like), one stream per row.
@@ -37,6 +37,9 @@ def streams(bundle: str):
                 rows.append(np.full(len(z["main"]), i))
     if mains:
         yield "real life", np.vstack(mains), np.vstack(extras), np.concatenate(rows)
+    # Release-only bundles have real recordings but no build-recipe dataset cache.
+    if bundle not in RECIPES:
+        return
     r = RECIPES.get(bundle)
     for part in PARTS:
         f = r.window_features / f"feat_{part}.npz"
@@ -62,7 +65,7 @@ def margins(det: Detector, site: str, d, c, s, row, keys) -> list[str]:
 
 def main() -> None:
     ok = True
-    for bundle in sys.argv[1:] or ["strix_3.5", "tyto_3.5", "bubo_3.5"]:
+    for bundle in sys.argv[1:] or ["strix_4.0", "strix_3.5", "tyto_3.5", "bubo_3.5"]:
         det = Detector.load(bundle_path(bundle))
         import tempfile
         from pathlib import Path

@@ -1,6 +1,6 @@
 {
  "schema_version": 4,
- "name": "Strix 3.8.1",
+ "name": "Strix 4.0",
  "backbone": "mn04",
  "window_seconds": 2.0,
  "hop_seconds": 1.0,
@@ -351,7 +351,7 @@
  },
  "files_sha256": {
   "features_int8.tflite": "72776bcf8743374bb7e7dc0708b89f856db7028f6707fb8c1adef6ef185d1170",
-  "features.json": "4bb8670dc386d02a2c0a157a6cca1fad784e181cb6cfd7b03342965647059aa2",
+  "features.json": "3f19369a418fc3e767e1c96e6c12cdb3e9972973ee0e5fa579cd9128fa1ea52a",
   "head_main.npz": "71d349f640a2ae183ebb0f7a917af1b4eada33a3fb97af940a9ea9f27afbb5be",
   "head_baby_cry.npz": "514a3f018e4e2002d1b1449e359baadc10959bf4500a7dfa2283d1e4aaaf1087",
   "head_adult_cry.npz": "7c1b2778ce4b556748d70ded35e4cd30448f90930c8f474d390af48b0ef0b66b",
