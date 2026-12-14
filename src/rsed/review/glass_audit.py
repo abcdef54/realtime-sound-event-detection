@@ -17,6 +17,11 @@ class GlassAuditAPI:
         directory.mkdir(parents=True, exist_ok=True)
         self.reviews = json.loads(self.file.read_text()) if self.file.exists() else {}
         for name, review in self.reviews.items():
+            if "format" not in review:
+                # The old UI only persisted the last label selected for the clip.
+                spans = review["segments"]
+                review["segments"] = [[a, b, review["label"]] for a, b in spans]
+                review.update(format=2, needs_confirmation=len(spans) > 1)
             self.validate(self.clips[name], review)
         self.export()
 
@@ -29,18 +34,21 @@ class GlassAuditAPI:
     def validate(clip, doc):
         if not isinstance(doc, dict) or not isinstance(doc.get("note", ""), str):
             raise Reply(400)
-        label, spans = doc.get("label"), doc.get("segments")
-        if label not in ("glass_break", "negative", "normal", "drop") or not isinstance(spans, list):
+        if doc.get("format") != 2:
+            raise Reply(400, {"error": "Reload the page for per-segment labels"})
+        labels = ("glass_break", "negative", "normal", "drop")
+        spans = doc.get("segments")
+        if not isinstance(spans, list):
             raise Reply(400)
-        if bool(spans) != (label != "drop"):
+        if not spans and doc.get("label") != "drop":
             raise Reply(400)
         last = 0
         for span in spans:
-            if not isinstance(span, list) or len(span) != 2:
+            if not isinstance(span, list) or len(span) != 3 or span[2] not in labels:
                 raise Reply(400)
-            if not all(type(x) in (int, float) and math.isfinite(x) for x in span):
+            if not all(type(x) in (int, float) and math.isfinite(x) for x in span[:2]):
                 raise Reply(400)
-            a, b = span
+            a, b, _ = span
             if not last <= a < b <= clip["limit"]:
                 raise Reply(400)
             last = b
@@ -54,7 +62,9 @@ class GlassAuditAPI:
             version = self.reviews.get(name, {}).get("version", 0)
             if version != doc.get("version", 0):
                 raise Reply(409)
-            row = dict(label=doc["label"], segments=doc["segments"], note=doc.get("note", "").strip(),
+            labels = {s[2] for s in doc["segments"]}
+            summary = "mixed" if len(labels) > 1 else next(iter(labels), "drop")
+            row = dict(format=2, label=summary, segments=doc["segments"], note=doc.get("note", "").strip(),
                        version=version + 1)
             updated = {**self.reviews, name: row}
             write_json(self.file, updated)
@@ -73,9 +83,12 @@ class GlassAuditAPI:
                 saved = self.reviews.get(name)
                 if saved is None and c["reason"]:
                     continue
-                label = saved["label"] if saved else c["label"]
-                spans = saved["segments"] if saved else [[0, c["limit"]]]
-                for a, b in spans:
+                if saved and saved.get("needs_confirmation"):
+                    continue
+                spans = saved["segments"] if saved else [[0, c["limit"], c["label"]]]
+                for a, b, label in spans:
+                    if label == "drop":
+                        continue
                     w.writerow([name, c["split"], label, c["path"], a, b, c["recording"],
                                 round(a + c["offset"], 8), round(b + c["offset"], 8),
                                 "manual" if saved else "original"])

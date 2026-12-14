@@ -2,9 +2,12 @@
 const A = { label: "", spans: [], dirty: false, saving: false };
 const focusReasons = ["Kính vỡ dài", "Bỏ sót 10/10", "Báo nhầm lặp lại"];
 const current = () => S.clips[S.i];
+const legacy = c => S.verdicts[c.fname]?.needs_confirmation;
+const spanNames = {glass_break: "Kính vỡ", negative: "Dễ nhầm", normal: "Bình thường", drop: "Bỏ đoạn"};
 const pending = c => c.reason && !S.verdicts[c.fname];
 
 function auditFilter(value) {
+  if (value === "legacy") return S.clips.filter(legacy);
   if (value === "focus") return S.clips.filter(c => pending(c) && focusReasons.includes(c.reason));
   if (value === "pending") return S.clips.filter(pending);
   if (value === "done") return S.clips.filter(c => S.verdicts[c.fname]);
@@ -12,7 +15,7 @@ function auditFilter(value) {
 }
 function auditProgress() {
   const left = S.clips.filter(pending);
-  $("progress").textContent = `Còn ${left.filter(c => focusReasons.includes(c.reason)).length} ưu tiên · ${left.length} cần kiểm tra`;
+  $("progress").textContent = `${S.clips.filter(legacy).length} cần xác nhận · Còn ${left.filter(c => focusReasons.includes(c.reason)).length} ưu tiên · ${left.length} cần kiểm tra`;
 }
 function auditLeave() {
   return !A.saving && (!A.dirty || confirm("Bỏ thay đổi chưa lưu của clip này?"));
@@ -33,9 +36,9 @@ function selection() {
 }
 function draw() {
   $("spec").querySelectorAll(".region").forEach(el => el.remove());
-  function region([a, b], draft) {
+  function region([a, b, label], draft) {
     const div = document.createElement("div");
-    div.className = draft ? "region draft" : "region";
+    div.className = draft ? "region draft" : "region " + label;
     div.style.left = `${100 * a / current().duration}%`;
     div.style.width = `${100 * (b - a) / current().duration}%`;
     $("spec").append(div);
@@ -45,11 +48,19 @@ function draw() {
     region(span, false);
     const listen = document.createElement("button"), remove = document.createElement("button");
     listen.textContent = `▶ ${span[0]} – ${span[1]} s`;
-    listen.onclick = () => play(...span);
+    listen.onclick = () => play(span[0], span[1]);
+    const group = document.createElement("div"), select = document.createElement("select");
+    group.className = "segment";
+    select.setAttribute("aria-label", "Nhãn đoạn " + (i + 1));
+    for (const [key, text] of Object.entries(spanNames)) select.add(new Option(text, key));
+    select.value = span[2];
+    select.className = "v-" + (span[2] === "glass_break" ? "keep" : span[2]);
+    select.onchange = () => { span[2] = select.value; changed(); draw(); };
     remove.textContent = "×";
     remove.title = "Xóa đoạn này";
     remove.onclick = () => { A.spans.splice(i, 1); changed(); draw(); };
-    $("spans").append(listen, remove);
+    group.append(listen, select, remove);
+    $("spans").append(group);
   });
   if (selection()) region(selection(), true);
 }
@@ -59,11 +70,13 @@ function draft(a = "", b = "") {
 }
 function auditOpen(c) {
   const saved = S.verdicts[c.fname];
-  A.label = saved?.label ?? c.label;
-  A.spans = [...(saved?.segments ?? [])];
+  A.spans = (saved?.segments ?? []).map(span => [...span]);
+  auditLabel(c.label === "glass_break" ? "keep" : c.label);
   A.dirty = false;
   $("feedback").textContent = "";
-  $("save").textContent = saved ? "Đã lưu" : "";
+  $("save").textContent = legacy(c) ? "Chờ xác nhận" : saved ? "Đã lưu" : "";
+  $("legacy-warning").hidden = !legacy(c);
+  $("commit").textContent = legacy(c) ? "Xác nhận và tiếp tục ↵" : "Lưu và tiếp tục ↵";
   $("start").max = $("end").max = c.limit;
   $("c-kicker").textContent = `${c.source} · ${c.reason || "Đã phân loại"} · ${c.split}`;
   $("whole").hidden = c.limit > 5;
@@ -78,7 +91,7 @@ function addSpan() {
     $("feedback").textContent = `Chọn đoạn không chồng lấn trong khoảng 0 – ${current().limit} s.`;
     return false;
   }
-  A.spans.push(span);
+  A.spans.push([...span, A.label]);
   A.spans.sort((a,b) => a[0]-b[0]);
   changed(); draft();
   return true;
@@ -86,14 +99,12 @@ function addSpan() {
 async function auditCommit() {
   if (A.saving) return;
   const c = current(), name = c.fname;
-  if (A.label !== "drop") {
-    if (($("start").value || $("end").value) && !addSpan()) return;
-    if (!A.spans.length) {
-      $("feedback").textContent = "Kéo trên phổ để chọn đoạn âm thanh trước khi lưu.";
-      return;
-    }
+  if (($("start").value || $("end").value) && !addSpan()) return;
+  if (!A.spans.length && A.label !== "drop") {
+    $("feedback").textContent = "Kéo trên phổ để chọn đoạn âm thanh trước khi lưu.";
+    return;
   }
-  const body = {label: A.label, note: $("note").value, segments: A.label === "drop" ? [] : A.spans,
+  const body = {format: 2, label: A.label, note: $("note").value, segments: A.spans,
                 version: S.verdicts[name]?.version ?? 0};
   A.saving = true;
   $("save").textContent = "Đang lưu…";
@@ -130,16 +141,18 @@ function auditSetup() {
   document.querySelector(".top .kicker").textContent = "DataSED · FSDKaggle2019 · FSD50K";
   $("title").textContent = "Kính vỡ · Đánh dấu thời gian";
   $("timing").hidden = $("confirm").hidden = false;
-  $("hint").textContent = "Kéo trên phổ để chọn đoạn hoặc nhập số giây. R nghe đoạn chọn, Space nghe cả clip. Nếu có nhiều lần vỡ, thêm từng đoạn. Phím 1–4 đổi nhãn, Enter lưu. N / P chuyển clip.";
+  $("hint").textContent = "Kéo chọn → chọn nhãn (1–4) → Thêm đoạn. Sửa nhãn từng đoạn ngay cạnh nút nghe. R nghe đoạn chọn, Space nghe cả clip, Enter lưu.";
+  $("verdict").querySelector("span").textContent = "Nhãn cho đoạn mới";
+  $("timing").querySelector(".bounds").before($("verdict"));
   $("timing").prepend($("hint"));
   const filter = $("f-verdict");
   filter.replaceChildren();
-  for (const [k,v] of [["focus","Ưu tiên chưa xong"],["pending","Tất cả cần kiểm tra"],["done","Đã lưu mốc"],["","Tất cả clip"]]) {
+  for (const [k,v] of [["legacy","Xác nhận nhãn cũ"],["focus","Ưu tiên chưa xong"],["pending","Tất cả cần kiểm tra"],["done","Đã lưu mốc"],["","Tất cả clip"]]) {
     filter.add(new Option(v, k));
   }
   for (const reason of new Set(S.clips.map(c => c.reason).filter(Boolean))) filter.add(new Option(reason, reason));
   const target = S.clips.find(c => c.fname === location.hash.slice(1));
-  let previous = ["focus","pending",""].find(k => target ? auditFilter(k).includes(target) : auditFilter(k).length);
+  let previous = ["legacy","focus","pending",""].find(k => target ? auditFilter(k).includes(target) : auditFilter(k).length);
   filter.value = previous;
   filter.onchange = () => {
     if (!auditLeave()) { filter.value = previous; return; }

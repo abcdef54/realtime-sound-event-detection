@@ -58,3 +58,10 @@ main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 1rem; pa
 .bounds input { width: 6.8rem; padding: .25rem; border: 1px solid var(--line); border-radius: 5px; }
 #spans button { background: #e3f4e6; }
 #feedback { color: #9f361c; }
+#legacy-warning { background: #fff3d6; color: #794318; padding: .45rem .7rem; border-radius: 6px; }
+.segment { display: inline-flex; align-items: center; gap: .2rem; padding: .2rem; background: #f3f5f2; border-radius: 6px; }
+#spans .segment button { background: white; font-size: .86rem; }
+.segment select { font-size: .88rem; }
+.audit .region.negative { border-color: #1757ac; background: #1757ac33; }
+.audit .region.normal { border-color: #69419b; background: #69419b33; }
+.audit .region.drop { border-color: #b52a2b; background: #b52a2b33; }

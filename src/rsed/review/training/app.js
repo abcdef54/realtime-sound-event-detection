@@ -41,7 +41,7 @@ function renderList() {
     const k = kindOf(c);
     const extra = S.doc.audit ? [c.reason || "Đã phân loại"] : c.labels.filter(l => !S.doc.watch.includes(l) && !PARENT.has(l));
     return `<button data-k="${esc(c.fname)}" class="item ${c === cur ? "cur" : ""} ${k ? "v-" + k : ""}">
-      <span class="mark">${S.doc.audit ? (S.verdicts[c.fname] ? "✓" : "○") : k ? MARK[k] : "○"}</span>
+      <span class="mark">${S.doc.audit ? (legacy(c) ? "?" : S.verdicts[c.fname] ? "✓" : "○") : k ? MARK[k] : "○"}</span>
       <span class="t">${esc(c.title || c.fname)}</span>
       <small>${c.duration.toFixed(1)} s${extra.length ? ` · ${esc(extra.join(", ").replace(/_/g, " "))}` : ""}</small></button>`;
   }).join("") || `<p class="muted small">Không có clip nào khớp bộ lọc.</p>`;

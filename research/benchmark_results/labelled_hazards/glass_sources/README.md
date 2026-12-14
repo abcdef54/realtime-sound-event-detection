@@ -80,15 +80,24 @@ FSD50K training clips. The first-pass reviews stay unchanged.
 
 1. Listen to the full clip with Space. Drag on the spectrogram to select
    one sound or type its clip-relative start and end in seconds. R previews
-   the selection. Click **Thêm đoạn** for additional, non-overlapping impacts.
-2. Keep the displayed label or change it with 1–4. Choose 3 to discard
-   a clip without selecting any interval. For clips up to five seconds,
+   the selection. Choose the label for this selection with 1–4 and click
+   **Thêm đoạn**. Each interval stores its own label. Use the selector
+   beside a saved interval to change just its label.
+2. Choose 3 to exclude a selected interval. With no intervals or selection,
+   3 discards the whole clip. For clips up to five seconds,
    **Chọn cả đoạn** selects the whole clip.
 3. Press Enter or click **Lưu và tiếp tục** to save. Existing saved intervals
    have separate play and remove controls. Use the filter to return to them.
    When reviewing misses, keep actual shattering even if Strix stayed silent.
    For false alerts, mark the confusable sound. Displayed model times are
    window ends, never authoritative event boundaries.
+
+Older multi-interval saves contain only the final clip label. The
+**Xác nhận nhãn cũ** filter lists these clips first. Existing times and
+notes are preserved. Check each label and confirm before export. Single
+intervals from older saves inherit their original label automatically.
+The version 2 JSON stores each interval as [start, end, label]. The CSV
+exports individual labels and omits dropped or unconfirmed intervals.
 
 ### Findings before the second pass
 

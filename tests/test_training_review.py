@@ -81,18 +81,19 @@ def test_glass_audit_multiple_ranges_and_original_times(tmp_path):
     file = tmp_path / "segments.csv"
     with file.open() as f:
         assert [r["fname"] for r in csv.DictReader(f)] == ["b"]
-    doc = dict(label="glass_break", segments=[[0, 1.5], [8.2, 9]], note="hai lần")
+    doc = dict(format=2, segments=[[0, 1.5, "glass_break"], [8.2, 9, "negative"]], note="hai lần")
     saved = api.put("segments/a", doc)
     assert GlassAuditAPI(manifest, tmp_path).get("verdicts") == {"a": saved}
     with file.open() as f:
         rows = list(csv.DictReader(f))
     assert [r["source_start"] for r in rows] == ["9.38", "17.58", "9.38"]
     assert all(r["split"] == "validation" for r in rows)
+    assert [r["label"] for r in rows] == ["glass_break", "negative", "negative"]
     assert rows[1]["source_end"] == "18.38"
     with pytest.raises(Reply) as conflict:
         api.put("segments/a", doc)
     assert conflict.value.code == 409
-    api.put("segments/b", dict(label="drop", segments=[]))
+    api.put("segments/b", dict(format=2, label="drop", segments=[]))
     with file.open() as f:
         assert [r["fname"] for r in csv.DictReader(f)] == ["a", "a"]
 
@@ -104,6 +105,29 @@ def test_glass_audit_rejects_bad_times(tmp_path, spans):
 
     api = GlassAuditAPI({"clips": [dict(fname="a", limit=3, reason="long")]}, tmp_path)
     with pytest.raises(Reply) as error:
-        api.put("segments/a", dict(label="negative", segments=spans))
+        api.put("segments/a", dict(format=2, segments=[[*s, "negative"] for s in spans]))
     assert error.value.code == 400
     assert not api.get("verdicts")
+
+
+def test_legacy_mixed_review_keeps_times_until_confirmed(tmp_path):
+    import json
+    from rsed.review.glass_audit import GlassAuditAPI
+
+    clip = dict(fname="a", limit=5, reason="long", split="train", path="a.wav", recording="r.wav", offset=0)
+    old = dict(label="negative", segments=[[0, 1], [2, 3], [4, 5]], note="old", version=1)
+    (tmp_path / "reviews.json").write_text(json.dumps({"a": old}))
+    api = GlassAuditAPI({"clips": [clip]}, tmp_path)
+    entry = api.get("verdicts")["a"]
+    assert entry["needs_confirmation"]
+    assert [span[:2] for span in entry["segments"]] == old["segments"]
+    with (tmp_path / "segments.csv").open() as f:
+        assert not list(csv.DictReader(f))
+    with pytest.raises(Reply):
+        api.put("segments/a", old)
+    saved = api.put("segments/a", dict(entry, segments=[[0, 1, "normal"], [2, 3, "glass_break"], [4, 5, "drop"]]))
+    assert saved["label"] == "mixed" and saved["note"] == "old"
+    assert not saved.get("needs_confirmation")
+    assert GlassAuditAPI({"clips": [clip]}, tmp_path).get("verdicts")["a"] == saved
+    with (tmp_path / "segments.csv").open() as f:
+        assert [r["label"] for r in csv.DictReader(f)] == ["normal", "glass_break"]
