@@ -1,0 +1,422 @@
+{
+  "quiet_shifts": {
+    "explosion": 0.0,
+    "glass_break": -0.5237770080566406,
+    "scream": 0.11574935913085938,
+    "alarm": 0.01788330078125,
+    "baby_cry": 0.12006759643554688,
+    "siren": 0.3062324523925781,
+    "dog_bark": 0.22088241577148438,
+    "adult_cry": 0.09936904907226562
+  },
+  "hospital_shifts": {
+    "explosion": 0.0,
+    "glass_break": 0.7651901245117188,
+    "scream": 0.37834930419921875,
+    "alarm": 0.08462142944335938,
+    "baby_cry": 0.2865447998046875,
+    "siren": 0.4073638916015625,
+    "dog_bark": 0.572906494140625,
+    "adult_cry": 0.8657760620117188
+  },
+  "calibration": {
+    "hours": 23.969291390313042,
+    "arms": {
+      "quiet37": {
+        "episodes": 12,
+        "by_class": {
+          "explosion": 1,
+          "glass_break": 1,
+          "scream": 2,
+          "alarm": 1,
+          "baby_cry": 2,
+          "siren": 2,
+          "dog_bark": 2,
+          "adult_cry": 1
+        }
+      },
+      "hospital": {
+        "episodes": 36,
+        "by_class": {
+          "explosion": 0,
+          "glass_break": 1,
+          "scream": 4,
+          "alarm": 26,
+          "baby_cry": 0,
+          "siren": 3,
+          "dog_bark": 1,
+          "adult_cry": 1
+        }
+      },
+      "recalibrated": {
+        "episodes": 12,
+        "by_class": {
+          "explosion": 1,
+          "glass_break": 1,
+          "scream": 2,
+          "alarm": 1,
+          "baby_cry": 2,
+          "siren": 2,
+          "dog_bark": 2,
+          "adult_cry": 1
+        }
+      }
+    }
+  },
+  "sins_test": {
+    "hours": 13.581072822146945,
+    "arms": {
+      "quiet37": {
+        "episodes": 6,
+        "by_class": {
+          "explosion": 0,
+          "glass_break": 2,
+          "scream": 0,
+          "alarm": 0,
+          "baby_cry": 1,
+          "siren": 1,
+          "dog_bark": 1,
+          "adult_cry": 1
+        }
+      },
+      "hospital": {
+        "episodes": 19,
+        "by_class": {
+          "explosion": 0,
+          "glass_break": 0,
+          "scream": 1,
+          "alarm": 16,
+          "baby_cry": 0,
+          "siren": 0,
+          "dog_bark": 0,
+          "adult_cry": 2
+        }
+      },
+      "recalibrated": {
+        "episodes": 4,
+        "by_class": {
+          "explosion": 0,
+          "glass_break": 0,
+          "scream": 0,
+          "alarm": 0,
+          "baby_cry": 1,
+          "siren": 1,
+          "dog_bark": 0,
+          "adult_cry": 2
+        }
+      }
+    }
+  },
+  "extra": {
+    "hours": 7.988890624999999,
+    "arms": {
+      "quiet37": {
+        "episodes": 1,
+        "by_class": {
+          "explosion": 0,
+          "glass_break": 0,
+          "scream": 0,
+          "alarm": 0,
+          "baby_cry": 1,
+          "siren": 0,
+          "dog_bark": 0,
+          "adult_cry": 1
+        }
+      },
+      "hospital": {
+        "episodes": 9,
+        "by_class": {
+          "explosion": 0,
+          "glass_break": 0,
+          "scream": 1,
+          "alarm": 7,
+          "baby_cry": 0,
+          "siren": 0,
+          "dog_bark": 0,
+          "adult_cry": 1
+        }
+      },
+      "recalibrated": {
+        "episodes": 4,
+        "by_class": {
+          "explosion": 0,
+          "glass_break": 0,
+          "scream": 1,
+          "alarm": 0,
+          "baby_cry": 2,
+          "siren": 0,
+          "dog_bark": 0,
+          "adult_cry": 2
+        }
+      }
+    }
+  },
+  "release": {
+    "events": {
+      "baby_cry": 56,
+      "dog_bark": 52,
+      "explosion": 66,
+      "scream": 50,
+      "adult_cry": 63,
+      "siren": 16,
+      "glass_break": 44,
+      "alarm": 6
+    },
+    "arms": {
+      "quiet37": {
+        "hits": 282,
+        "any_hits": 307,
+        "exact": 277,
+        "inferred_episodes": {
+          "ok": 320,
+          "other_class": 34,
+          "bad": 90
+        },
+        "by_class": {
+          "explosion": 58,
+          "glass_break": 23,
+          "scream": 36,
+          "alarm": 5,
+          "baby_cry": 50,
+          "siren": 15,
+          "dog_bark": 48,
+          "adult_cry": 47
+        },
+        "vs_quiet": {
+          "hits": 282,
+          "gained": 0,
+          "lost": 0,
+          "largest_source_hits": 43,
+          "pp": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hospital": {
+        "hits": 241,
+        "any_hits": 274,
+        "exact": 233,
+        "inferred_episodes": {
+          "ok": 291,
+          "other_class": 34,
+          "bad": 72
+        },
+        "by_class": {
+          "explosion": 46,
+          "glass_break": 15,
+          "scream": 36,
+          "alarm": 5,
+          "baby_cry": 42,
+          "siren": 15,
+          "dog_bark": 46,
+          "adult_cry": 36
+        },
+        "vs_quiet": {
+          "hits": 241,
+          "gained": 2,
+          "lost": 43,
+          "largest_source_hits": 41,
+          "pp": -11.61,
+          "ci95": [
+            -16.91,
+            -7.18
+          ]
+        }
+      },
+      "recalibrated": {
+        "hits": 266,
+        "any_hits": 291,
+        "exact": 259,
+        "inferred_episodes": {
+          "ok": 318,
+          "other_class": 26,
+          "bad": 61
+        },
+        "by_class": {
+          "explosion": 58,
+          "glass_break": 19,
+          "scream": 35,
+          "alarm": 5,
+          "baby_cry": 49,
+          "siren": 15,
+          "dog_bark": 48,
+          "adult_cry": 37
+        },
+        "vs_quiet": {
+          "hits": 266,
+          "gained": 3,
+          "lost": 19,
+          "largest_source_hits": 43,
+          "pp": -4.53,
+          "ci95": [
+            -7.69,
+            -1.9
+          ]
+        }
+      }
+    }
+  },
+  "current": {
+    "events": {
+      "baby_cry": 56,
+      "dog_bark": 52,
+      "explosion": 66,
+      "scream": 51,
+      "adult_cry": 64,
+      "siren": 16,
+      "glass_break": 44,
+      "alarm": 6
+    },
+    "arms": {
+      "quiet37": {
+        "hits": 283,
+        "any_hits": 308,
+        "exact": 278,
+        "inferred_episodes": {
+          "ok": 321,
+          "other_class": 34,
+          "bad": 89
+        },
+        "by_class": {
+          "explosion": 58,
+          "glass_break": 23,
+          "scream": 37,
+          "alarm": 5,
+          "baby_cry": 50,
+          "siren": 15,
+          "dog_bark": 48,
+          "adult_cry": 47
+        },
+        "vs_quiet": {
+          "hits": 283,
+          "gained": 0,
+          "lost": 0,
+          "largest_source_hits": 43,
+          "pp": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hospital": {
+        "hits": 242,
+        "any_hits": 275,
+        "exact": 234,
+        "inferred_episodes": {
+          "ok": 292,
+          "other_class": 34,
+          "bad": 71
+        },
+        "by_class": {
+          "explosion": 46,
+          "glass_break": 15,
+          "scream": 37,
+          "alarm": 5,
+          "baby_cry": 42,
+          "siren": 15,
+          "dog_bark": 46,
+          "adult_cry": 36
+        },
+        "vs_quiet": {
+          "hits": 242,
+          "gained": 2,
+          "lost": 43,
+          "largest_source_hits": 41,
+          "pp": -11.55,
+          "ci95": [
+            -16.82,
+            -7.12
+          ]
+        }
+      },
+      "recalibrated": {
+        "hits": 266,
+        "any_hits": 291,
+        "exact": 259,
+        "inferred_episodes": {
+          "ok": 318,
+          "other_class": 26,
+          "bad": 61
+        },
+        "by_class": {
+          "explosion": 58,
+          "glass_break": 19,
+          "scream": 35,
+          "alarm": 5,
+          "baby_cry": 49,
+          "siren": 15,
+          "dog_bark": 48,
+          "adult_cry": 37
+        },
+        "vs_quiet": {
+          "hits": 266,
+          "gained": 3,
+          "lost": 20,
+          "largest_source_hits": 43,
+          "pp": -4.79,
+          "ci95": [
+            -8.0,
+            -2.17
+          ]
+        }
+      }
+    }
+  },
+  "mixtures": {
+    "events": {
+      "siren": 235,
+      "scream": 455,
+      "explosion": 380,
+      "glass_break": 465,
+      "dog_bark": 405,
+      "alarm": 85,
+      "baby_cry": 160,
+      "adult_cry": 90
+    },
+    "clips": 460,
+    "arms": {
+      "quiet37": {
+        "hits": 1185,
+        "by_class": {
+          "explosion": 130,
+          "glass_break": 189,
+          "scream": 329,
+          "alarm": 39,
+          "baby_cry": 91,
+          "siren": 153,
+          "dog_bark": 229,
+          "adult_cry": 25
+        }
+      },
+      "hospital": {
+        "hits": 1046,
+        "by_class": {
+          "explosion": 54,
+          "glass_break": 109,
+          "scream": 352,
+          "alarm": 60,
+          "baby_cry": 69,
+          "siren": 164,
+          "dog_bark": 213,
+          "adult_cry": 25
+        }
+      },
+      "recalibrated": {
+        "hits": 1148,
+        "by_class": {
+          "explosion": 130,
+          "glass_break": 132,
+          "scream": 339,
+          "alarm": 39,
+          "baby_cry": 94,
+          "siren": 157,
+          "dog_bark": 230,
+          "adult_cry": 27
+        }
+      }
+    }
+  }
+}

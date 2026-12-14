@@ -4,6 +4,7 @@ The Hospital recipe with 5% synthetic quiet, 85% CochlScene and 10% labelled nor
 detected one additional scream after augmentation. It also triggered on one more glass confuser.
 The difference in real detections was +0.28 percentage points (paired 95% interval 0 to +1.05).
 Keep both variants for further testing. No deployment settings changed.
+The [quiet transfer comparison](quiet_transfer.md) tests Hospital N1 against Strix 3.7 Quiet on SINS.
 
 ## Replay
 
