@@ -5,6 +5,7 @@ glass recall at a matched calibration budget. Adding positives helped on isolate
 and ordinary audio together reduced some false alerts at home, with a substantial loss on real events.
 The [follow-up experiment](separate.md) separates these additions and tests all eight hazards.
 A [matched training study](hospital.md) compares A and B on four versus 13 scenes with separate calibration users.
+The [normal head study](normal.md) uses B on 13 scenes for Hospital and evaluates SINS and CochlScene backgrounds.
 
 ## What changed
 
