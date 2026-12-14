@@ -49,3 +49,12 @@ main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 1rem; pa
 
 .item.v-normal .mark { color: #69419b; }
 .v-normal { background: #efe6fb; }
+.audit .spec { cursor: crosshair; touch-action: none; user-select: none; }
+.audit .spec img { pointer-events: none; }
+.audit .region { position: absolute; inset-block: 0; background: #16855a33; border-inline: 2px solid #116b42; pointer-events: none; }
+.audit .region.draft { background: #ffb33133; border-color: #a65300; }
+.audit .playhead { z-index: 1; }
+.bounds, #spans, #confirm:not([hidden]) { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin: .65rem 0; }
+.bounds input { width: 6.8rem; padding: .25rem; border: 1px solid var(--line); border-radius: 5px; }
+#spans button { background: #e3f4e6; }
+#feedback { color: #9f361c; }

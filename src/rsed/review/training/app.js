@@ -11,11 +11,12 @@ const MARK = { keep: "✓", negative: "↺", drop: "✗", normal: "♫" };
 const S = { doc: null, clips: [], verdicts: {}, view: [], i: 0, stopAt: null, timer: null };
 const audio = $("audio");
 const labelOf = kind => kind === "keep" ? S.doc.hazard : kind;  // UI kind -> CSV label
-const kindOf = c => { const l = S.verdicts[c.fname]?.label; return !l ? null : l === S.doc.hazard ? "keep" : l; };
+const kindOf = c => { const l = S.verdicts[c.fname]?.label ?? c.label; return !l ? null : l === S.doc.hazard ? "keep" : l; };
 const PARENT = new Set(["Domestic_sounds_and_home_sounds"]);  // FSD50K parent classes: not another sound
 
 function filtered() {
   const v = $("f-verdict").value;
+  if (S.doc.audit) return auditFilter(v);
   return S.clips.filter(c => !v || (v === "todo" ? !kindOf(c) : kindOf(c) === v));
 }
 function save() {
@@ -27,6 +28,7 @@ function save() {
   }, 300);
 }
 function renderProgress() {
+  if (S.doc.audit) return auditProgress();
   const n = k => S.clips.filter(c => kindOf(c) === k).length;
   const done = S.clips.filter(c => kindOf(c)).length;
   $("progress").textContent = `Đã nghe ${done}/${S.clips.length} · ${S.doc.text.keep}: ${n("keep")} · mẫu âm: ${n("negative")} · bỏ: ${n("drop")}` +
@@ -37,11 +39,11 @@ function renderList() {
   const cur = S.clips[S.i];
   $("list").innerHTML = S.view.map(c => {
     const k = kindOf(c);
-    const extra = c.labels.filter(l => !S.doc.watch.includes(l) && !PARENT.has(l));
+    const extra = S.doc.audit ? [c.reason || "Đã phân loại"] : c.labels.filter(l => !S.doc.watch.includes(l) && !PARENT.has(l));
     return `<button data-k="${esc(c.fname)}" class="item ${c === cur ? "cur" : ""} ${k ? "v-" + k : ""}">
-      <span class="mark">${k ? MARK[k] : "○"}</span>
+      <span class="mark">${S.doc.audit ? (S.verdicts[c.fname] ? "✓" : "○") : k ? MARK[k] : "○"}</span>
       <span class="t">${esc(c.title || c.fname)}</span>
-      <small>${c.duration.toFixed(1)} s${extra.length ? ` · thêm: ${esc(extra.join(", ").replace(/_/g, " "))}` : ""}</small></button>`;
+      <small>${c.duration.toFixed(1)} s${extra.length ? ` · ${esc(extra.join(", ").replace(/_/g, " "))}` : ""}</small></button>`;
   }).join("") || `<p class="muted small">Không có clip nào khớp bộ lọc.</p>`;
   renderProgress();
 }
@@ -76,9 +78,11 @@ function renderClip() {
     <dt>Tag Freesound</dt><dd class="small">${esc(c.tags.join(", "))}</dd>
     <dt>Mô tả</dt><dd class="small desc">${esc(c.description.replace(/<[^>]+>/g, "")).slice(0, 600)}</dd>
     <dt>Giấy phép</dt><dd class="small">${esc(c.license)}</dd>`;
+  if (S.doc.audit) auditOpen(c);
   updatePlayhead();
 }
 function openClip(i) {
+  if (S.doc.audit && !auditLeave()) return;
   audio.pause();
   S.i = i; S.stopAt = null;
   const c = S.clips[i];
@@ -105,6 +109,7 @@ function updatePlayhead() {
   $("clock").textContent = `${fmt(audio.currentTime || 0)} / ${fmt(c.duration)}`;
 }
 function setVerdict(kind) {
+  if (S.doc.audit) return auditLabel(kind);
   const c = S.clips[S.i], cur = S.verdicts[c.fname] ?? {};
   const label = kindOf(c) === kind ? "" : labelOf(kind);
   S.verdicts[c.fname] = { ...cur, label, reviewed: new Date().toISOString().slice(0, 10) };
@@ -133,6 +138,7 @@ function setup() {
     $("play-full").hidden = true;
     $("hint").textContent = "Space hoặc F nghe cả clip, 1–4 đánh giá, N / P clip tiếp / trước. Bấm vào phổ để nghe từ chỗ đó. Ghi chú có thể ghi thời điểm kính vỡ hoặc loại âm thanh bình thường (ví dụ: bước chân trên sỏi, nhạc).";
   }
+  if (S.doc.audit) auditSetup();
   document.querySelectorAll("#verdict button").forEach(b => { b.onclick = () => setVerdict(b.dataset.v); });
 }
 
@@ -154,7 +160,12 @@ $("spec").onclick = ev => {
 };
 audio.onpause = audio.onseeked = audio.ontimeupdate = updatePlayhead;
 document.addEventListener("keydown", ev => {
+  if (!S.doc) return;
+  if (S.doc.audit && ev.key === "Enter" && !ev.target.matches("button, select")) {
+    ev.preventDefault(); return auditCommit();
+  }
   if (ev.target.matches("input, textarea, select")) return;
+  if (S.doc.audit && ev.key.toLowerCase() === "r") return $("preview").click();
   const k = ev.key.toLowerCase();
   if (k === " ") { ev.preventDefault(); audio.paused ? $("play-used").click() : audio.pause(); }
   else if (k === "f") $("play-full").click();
@@ -170,5 +181,5 @@ document.addEventListener("keydown", ev => {
   setup();
   const i = S.clips.findIndex(c => c.fname === decodeURIComponent(location.hash.slice(1)));
   renderList();
-  openClip(i >= 0 ? i : 0);
+  openClip(i >= 0 ? i : Math.max(0, S.clips.indexOf(S.view[0])));
 })();

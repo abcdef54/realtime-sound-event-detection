@@ -71,3 +71,82 @@ Optionally describe it in the note before voting. Record any shattering
 onset in the note relative to the displayed clip. The app keeps source
 times in `src/rsed/metadata/glass_candidates_review.csv` alongside the
 verdict and note. The default FSD50K queue and verdicts stay separate.
+
+## Second listening pass and grouped split
+
+Open the existing training app in timing mode at http://127.0.0.1:8769/.
+The second pass combines the 286 retained clips and the original 232
+FSD50K training clips. The first-pass reviews stay unchanged.
+
+1. Listen to the full clip with Space. Drag on the spectrogram to select
+   one sound or type its clip-relative start and end in seconds. R previews
+   the selection. Click **Thêm đoạn** for additional, non-overlapping impacts.
+2. Keep the displayed label or change it with 1–4. Choose 3 to discard
+   a clip without selecting any interval. For clips up to five seconds,
+   **Chọn cả đoạn** selects the whole clip.
+3. Press Enter or click **Lưu và tiếp tục** to save. Existing saved intervals
+   have separate play and remove controls. Use the filter to return to them.
+   When reviewing misses, keep actual shattering even if Strix stayed silent.
+   For false alerts, mark the confusable sound. Displayed model times are
+   window ends, never authoritative event boundaries.
+
+### Findings before the second pass
+
+The [old data audit](fsd50k_audit.csv) reconstructs glass supervision from
+the original training window table with the main head’s overlap rule.
+The 2,145 positive windows match the count in the packaged Strix 3.6 glass
+head. Of 232 source clips, 77 were subsequently marked negative. Of those,
+73 contributed 540 positive windows (25.2% of all glass positives), and
+four had no qualifying windows. The other 155 clips contributed 1,605.
+Original-level standalone replay of the 77 negatives triggered glass on
+27 at home and 23 at hospital settings. Strix saw this source pool during
+training. Treat these counts as diagnostics only.
+
+The [inventory](audit_index.csv) keeps each recording on one side of the
+split. All original FSD50K clips remain on the training side. Four of the
+17 DataSED recordings were chosen by matching the positive and negative
+counts to 20% without consulting predictions. For the new Kaggle pool,
+a deterministic hash ranks recording IDs within each label. Exact duplicate
+mono 32 kHz PCM was checked across all 518 retained clips. This does not
+rule out edited copies. The table gives assigned counts before time review.
+
+| Partition | Glass | Hard negative | Normal |
+|---|---:|---:|---:|
+| Train | 224 | 128 | 109 |
+| Validation | 18 | 12 | 27 |
+
+The initial priority queue covers 18 long new positives, three misses in all
+ten isolated trials, and 20 repeated false alarms (14 hard negatives and
+six normal clips). The last group combines the 19 consistent replay errors
+with clips triggering at least eight of ten isolated trials, counting each
+clip once. The full pending queue has 227 clips including these 41.
+Other reasons include long negatives, individual replay errors and older
+training clips needing timing review.
+
+### Rebuild and local files
+
+Run from the repository root after extracting the WAVs. The first command
+needs the original cached training window table and FSD50K dev volumes.
+The second uses the checked-in replay tables and local media. It creates
+the existing app's preview files when absent.
+
+```bash
+OMP_NUM_THREADS=1 .venv-export/bin/python research/benchmark_results/labelled_hazards/glass_sources/audit_old.py
+OMP_NUM_THREADS=1 .venv/bin/python research/benchmark_results/labelled_hazards/glass_sources/prepare_audit.py
+.venv/bin/python -m rsed review training --hazard glass_break --source glass-audit --port 8769
+```
+
+Under `results/training_audio_review/` the app keeps local second-pass edits
+in `glass_labels/reviews.json` and rebuilds `glass_labels/segments.csv`
+after saves. This CSV refers to original-level WAVs and includes clip and
+source recording times. Unflagged clips retain the first-pass bounds.
+Pending clips and drops are excluded. At launch only 291 unflagged clips
+are eligible. Do not report validation performance on this partial export,
+since selection depends on Strix errors. The original three normal audio
+cutoffs still apply. Use the split assigned to the recording for every crop.
+
+The `glass_confusions/windows.csv` index covers 322 firing windows on 55
+hard negatives and 29 normal clips in standalone replay. Each WAV contains
+the window's intersection with the reviewed audio, without synthetic padding.
+Matching decisions from both profiles share one WAV. These overlapping
+windows are diagnostic excerpts, not independent labelled events.

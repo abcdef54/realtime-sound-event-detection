@@ -56,7 +56,7 @@ class ReviewTraining(Command):
     def add_arguments(self, p):
         from ..hazards import by_key
         p.add_argument("--hazard", required=True, choices=sorted(by_key()))
-        p.add_argument("--source", choices=("fsd50k", "glass-review"), default="fsd50k")
+        p.add_argument("--source", choices=("fsd50k", "glass-review", "glass-audit"), default="fsd50k")
         p.add_argument("--data", type=Path, default=Path("results/training_audio_review"))
         p.add_argument("--port", type=int, default=8766)
         p.add_argument("--prepare", action="store_true", help="extract the clips again (MP3 + image + manifest)")
@@ -66,6 +66,16 @@ class ReviewTraining(Command):
 
         from ..review.server import serve
         from ..review.training_clips import METADATA, ReviewCSVAPI, prepare, prepare_glass, review_csv
+        if args.source == "glass-audit":
+            from ..review.glass_audit import GlassAuditAPI
+            directory = args.data / "glass_audit"
+            manifest = directory / "manifest.json"
+            if args.hazard != "glass_break":
+                raise SystemExit("Glass audit requires --hazard glass_break")
+            if args.prepare or not manifest.exists():
+                raise SystemExit("Run research/benchmark_results/labelled_hazards/glass_sources/prepare_audit.py first")
+            api = GlassAuditAPI(json.loads(manifest.read_text()), args.data / "glass_labels")
+            return serve("training", directory, api, args.port)
         candidates = args.source == "glass-review"
         if candidates and args.hazard != "glass_break":
             raise SystemExit("--source glass-review requires --hazard glass_break")

@@ -69,3 +69,41 @@ def test_normal_is_specific_to_candidates(tmp_path):
     candidates.put("verdicts", saved)
     assert candidates.get("verdicts") == saved
     assert api.get("verdicts") == {}
+
+
+def test_glass_audit_multiple_ranges_and_original_times(tmp_path):
+    from rsed.review.glass_audit import GlassAuditAPI
+
+    c = dict(fname="a", label="glass_break", limit=12, recording="r.wav", offset=9.38,
+             split="validation", reason="long", path="a.wav")
+    manifest = {"clips": [c, dict(c, fname="b", reason="", path="b.wav", label="negative", limit=1.0)]}
+    api = GlassAuditAPI(manifest, tmp_path)
+    file = tmp_path / "segments.csv"
+    with file.open() as f:
+        assert [r["fname"] for r in csv.DictReader(f)] == ["b"]
+    doc = dict(label="glass_break", segments=[[0, 1.5], [8.2, 9]], note="hai lần")
+    saved = api.put("segments/a", doc)
+    assert GlassAuditAPI(manifest, tmp_path).get("verdicts") == {"a": saved}
+    with file.open() as f:
+        rows = list(csv.DictReader(f))
+    assert [r["source_start"] for r in rows] == ["9.38", "17.58", "9.38"]
+    assert all(r["split"] == "validation" for r in rows)
+    assert rows[1]["source_end"] == "18.38"
+    with pytest.raises(Reply) as conflict:
+        api.put("segments/a", doc)
+    assert conflict.value.code == 409
+    api.put("segments/b", dict(label="drop", segments=[]))
+    with file.open() as f:
+        assert [r["fname"] for r in csv.DictReader(f)] == ["a", "a"]
+
+
+@pytest.mark.parametrize("spans", [[], [[0, 0]], [[-1, 1]], [[1, 4]], [[0, 2], [1, 3]],
+                                  [[0, float("nan")]], [[0, True]], [[0, "1"]]])
+def test_glass_audit_rejects_bad_times(tmp_path, spans):
+    from rsed.review.glass_audit import GlassAuditAPI
+
+    api = GlassAuditAPI({"clips": [dict(fname="a", limit=3, reason="long")]}, tmp_path)
+    with pytest.raises(Reply) as error:
+        api.put("segments/a", dict(label="negative", segments=spans))
+    assert error.value.code == 400
+    assert not api.get("verdicts")
