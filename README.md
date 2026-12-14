@@ -10,12 +10,15 @@ RSED detects explosions, breaking glass, screams, alarms, baby crying, sirens, d
 
 | Detector | Available profiles | EfficientAT backbone | Features per window | Dataset evaluation |
 |---|---|---|---:|---|
+| [Strix 3.8.1](src/rsed/metadata/detectors/strix_3.8.1) | Quiet and hospital-like | MN04 | 221 | [Release notes and benchmarks](research/benchmark_results/labelled_hazards/strix_3.8.1/README.md) |
 | [Strix 3.8](src/rsed/metadata/detectors/strix_3.8) | Quiet and hospital-like | MN04 | 221 | [Release report (VI)](research/benchmark_results/labelled_hazards/strix_3.8/README.md) |
 | [Strix 3.7 Quiet](src/rsed/metadata/detectors/strix_3.7_quiet) | Quiet | MN04 | 223 | [Quiet profile verification](research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) |
 | [Strix 3.6](src/rsed/metadata/detectors/strix_3.6) | Quiet and hospital-like | MN04 | 221 | [Development and comparison](research/benchmark_results/labelled_hazards/strix_3.6/README.md) |
 | [Tyto 3.6](src/rsed/metadata/detectors/tyto_3.6) | Quiet and hospital-like | MN02 | 54 | [Release and results](research/benchmark_results/labelled_hazards/tyto_3.6/README.md) |
 
 Each detector converts mono 32 kHz audio to log-mel features using 2-second windows and a 1-second hop. The INT8 EfficientAT backbone returns pooled features and selected AudioSet logits. Linear heads score the eight hazards. The detector applies site-specific thresholds, a k-of-n rule, an evidence fallback and relabelling rules to produce alert episodes. A bundle contains the TFLite model, its quantization metadata, the head weights and a specification used to verify those files by SHA-256. [EfficientAT](https://github.com/fschmid56/EfficientAT) · [Python detector](src/rsed/detector)
+
+**Strix 3.8.1** is the latest detector and the default for single-model `rsed real-life` commands. It updates the Hospital early alerts for screams and baby crying. The Quiet profile and the four trained heads are unchanged from 3.8. [Hospital study](research/benchmark_results/labelled_hazards/strix_3.8/hospital_early.md) · [98-recording evaluation](research/benchmark_results/real_life_review/strix_3.8.1/results.json)
 
 Strix 3.8 shares the four N_all heads across both profiles. Use `--model strix_3.8` and the schema 4 runtime from this checkout. For ESP32-S3, pair the `strix_3_8` C header and updated detector core with the bundle's `features_int8.tflite`. [Verification](research/benchmark_results/labelled_hazards/strix_3.8/verification.json)
 
@@ -47,25 +50,25 @@ Use any of the bundled model IDs. The example assumes the input file is named `c
 
 ```bash
 .venv/bin/python -m rsed real-life prepare /path/to/clip.wav
-.venv-export/bin/python -m rsed real-life run clip --model strix_3.5
+.venv-export/bin/python -m rsed real-life run clip --model strix_3.8.1
 .venv/bin/python -m rsed review real-life
 ```
 
-Open [the local review app](http://127.0.0.1:8765) to listen, inspect alerts, and mark events. Prepared audio, cached features and detector output go to `results/real_life/<recording>/`. The review app saves labels under `research/real_life_labels/`. Use `run all` to process all prepared recordings. Once you have event labels, `rsed real-life eval --model strix_3.5` reports event recall and alert precision.
+Open [the local review app](http://127.0.0.1:8765) to listen, inspect alerts, and mark events. Prepared audio, cached features and detector output go to `results/real_life/<recording>/`. The review app saves labels under `research/real_life_labels/`. Use `run all` to process all prepared recordings. Once you have event labels, `rsed real-life eval --model strix_3.8.1` reports event recall and alert precision.
 
 The recording's feature cache stores the TFLite outputs as two INT8 arrays in window order.
 
 - `main` contains the pooled backbone features and the selected direct AudioSet logits.
-- `extra` contains the four crying-related logits. Strix 3.6 and 3.8 append six glass and kitchen logits. Strix 3.7 Quiet also appends Speech and Laughter.
+- `extra` contains the four crying-related logits. Strix 3.6, 3.8 and 3.8.1 append six glass and kitchen logits. Strix 3.7 Quiet also appends Speech and Laughter.
 
-`Detector.features()` combines and dequantizes the two arrays into the shared feature vector used by the heads. Strix 3.5 has 211 `main` values and four `extra` values per window. Strix 3.6 and 3.8 have 211 and ten. Strix 3.7 Quiet has 211 and twelve. [Feature layout](src/rsed/detector/features.py)
+`Detector.features()` combines and dequantizes the two arrays into the shared feature vector used by the heads. Strix 3.5 has 211 `main` values and four `extra` values per window. Strix 3.6, 3.8 and 3.8.1 have 211 and ten. Strix 3.7 Quiet has 211 and twelve. [Feature layout](src/rsed/detector/features.py)
 
 ```python
 import numpy as np
 from rsed.detector import Detector, bundle_path
 
-detector = Detector.load(bundle_path("strix_3.5"))
-with np.load("results/real_life/clip/features_strix_3.5.npz") as cached:
+detector = Detector.load(bundle_path("strix_3.8.1"))
+with np.load("results/real_life/clip/features_strix_3.8.1.npz") as cached:
     features = detector.features(cached["main"], cached["extra"])
 decisions = detector.run(features, "hospital")  # or "home"
 ```
@@ -76,14 +79,14 @@ The reference hardware is an ESP32-S3 N16R8 with 16 MB flash and 8 MB PSRAM. The
 
 ```bash
 .venv/bin/python -m rsed data download esc50
-.venv/bin/python -m rsed build c-header strix_3.5
+.venv/bin/python -m rsed build c-header strix_3.8.1
 .venv-export/bin/python rsed_c/host/stage_models.py \
-  src/rsed/metadata/detectors/strix_3.5/features_int8.tflite
+  src/rsed/metadata/detectors/strix_3.8.1/features_int8.tflite
 
 source ~/esp/esp-idf/export.sh
 (cd rsed_c/firmware && idf.py -B build_detect -D SDKCONFIG=build_detect/sdkconfig \
-  -D RSED_APP=detect -D RSED_DETECTOR=strix_3_5 -p /dev/ttyACM0 flash)
-.venv/bin/python -m rsed real-life board clip --model strix_3.5 --port /dev/ttyACM0
+  -D RSED_APP=detect -D RSED_DETECTOR=strix_3_8_1 -p /dev/ttyACM0 flash)
+.venv/bin/python -m rsed real-life board clip --model strix_3.8.1 --port /dev/ttyACM0
 ```
 
 Use the serial device path assigned by your system. The detector uses one core by default. Add `-D RSED_DETECT_DUAL_CORE=ON` to use the second core when the ESP-NN worker is available. The board timing reports identify the model files and test conditions. Published MN05 board timings cover an earlier speed-test feature model. [Firmware and WSL setup](rsed_c/README.md) · [ESP32-S3 latency](research/benchmark_results/esp32s3_latency/README.md) · [Board replay and parity](research/benchmark_results/esp32s3_detector/README.md)
