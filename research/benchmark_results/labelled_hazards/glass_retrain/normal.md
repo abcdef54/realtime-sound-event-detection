@@ -69,6 +69,15 @@ for Home. This matches the glass targets of the two profiles. Total calibration 
    site stream at each budget. The normal score is a relative signal and has no calibrated probability
    interpretation. Both the positive weighting and the size of this adjustment are experimental choices.
 
+## Digital silence check
+
+The [30-second WAV](silence_30s_32k.wav) contains 960,000 zero-valued mono PCM16 samples at 32 kHz.
+All 29 overlapping windows produced the same Strix feature vector. The shipped detector and every
+study arm produced zero alerts on both profiles at the tested settings. Normal scores varied from
+0.011 for labels alone to 0.682 for CochlScene and 0.982 for SINS. Use this clip to check a silent
+input. A quiet microphone recording will also contain noise. Repeating this clip in training only
+increases the weight of one example.
+
 ## Reproduction
 
 Run after the [original extraction](README.md#reproduction) with SINS, CochlScene, FSD50K development
