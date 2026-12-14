@@ -14,7 +14,7 @@ from rsed.detector.sources import with_context
 WORK = OUT / "separate"
 
 
-def fit(det, name, tag, x, y, validation=(None, None)):
+def fit(det, name, tag, x, y, validation=(None, None), *, directory=WORK):
     ref = det.heads[name]
     h, stats = train_linear_head(x, y, list(ref.keys), *validation, feature=ref.feature,
                                  weight_decays=(ref.meta["weight_decay"],), device="cpu")
@@ -27,7 +27,7 @@ def fit(det, name, tag, x, y, validation=(None, None)):
         mean[idx], std[idx], weight[idx] = h.mean, h.std, h.weight
         h = replace(h, mean=mean, std=std, weight=weight)
     print(tag, stats, flush=True)
-    h.save(WORK / f"{tag}.npz")
+    h.save(directory / f"{tag}.npz")
     return h
 
 

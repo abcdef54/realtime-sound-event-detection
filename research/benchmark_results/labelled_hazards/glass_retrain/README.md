@@ -6,6 +6,7 @@ and ordinary audio together reduced some false alerts at home, with a substantia
 The [follow-up experiment](separate.md) separates these additions and tests all eight hazards.
 A [matched training study](hospital.md) compares A and B on four versus 13 scenes with separate calibration users.
 The [normal head study](normal.md) uses B on 13 scenes for Hospital and evaluates SINS and CochlScene backgrounds.
+The [combined experiment](combined.md) tests normal negatives and N1 together after separating background users.
 
 ## What changed
 

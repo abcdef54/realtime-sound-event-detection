@@ -82,7 +82,7 @@ def adjust(det, logits, x, head):
     return logits - penalty * np.array([k != "explosion" for k in det.keys], np.float32)
 
 
-def evaluate_site(site, heads, *, references=None):
+def evaluate_site(site, heads, *, references=None, detectors=None, comparisons=()):
     det = Detector.load(bundle_path("strix_3.6"))
     if site == "hospital":
         det.heads["glass"] = LinearHead.load(HERE / "hospital_heads" / f"{GLASS}.npz")
@@ -102,7 +102,6 @@ def evaluate_site(site, heads, *, references=None):
         vx = z["x"][keep].reshape(-1, 221)
         vr = np.repeat(np.arange(len(keep)*2), 29)
     inputs = [(cx, cr), (bx, br), (rx, rr), (nx, nr), (vx, vr)]
-    raw = [det.logits(Features(det.layout, x, r), site) for x, r in inputs]
     result = dict(cal_hours=ch, bg_hours=bh, events=dict(Counter(k for _, k in events)),
                   normal_clips=len(np.unique(nr)), arms={})
     previous = json.loads((HERE / "separate.json").read_text())
@@ -118,7 +117,14 @@ def evaluate_site(site, heads, *, references=None):
     keep_bg = np.array([r.bg_key not in blocked for r in data.manifest(part).rows])[br]
     result["excluded_background_rows"] = len(np.unique(br[~keep_bg]))
     j = det.keys.index(KEY)
+    default = det
+    last = None
     for name, head in heads.items():
+        det = (detectors or {}).get(name, default)
+        if det is not last:
+            assert det.keys == default.keys
+            raw = [det.logits(Features(det.layout, x, r), site) for x, r in inputs]
+            last = det
         scores = [adjust(det, z, x, head) for z, (x, _) in zip(raw, inputs)]
         offsets = [shifts(det, site, k, scores[0][:, i], cr) for i, k in enumerate(det.keys)]
         arms = result["arms"][name] = {}
@@ -146,6 +152,11 @@ def evaluate_site(site, heads, *, references=None):
                               paired=paired(events, hit, hits[ref, mode]), glass_trials=challenge)
             print(site, name, mode, measures["hits"], measures["by_class"][KEY], clips,
                   bg.onset.sum(), challenge["glass"], challenge["negative"], flush=True)
+    if comparisons:
+        result["contrasts"] = {
+            f"{a} vs {b}": {mode: paired(events, hits[a, mode], hits[b, mode]) for mode in ("1", "2")}
+            for a, b in comparisons
+        }
     return result
 
 
