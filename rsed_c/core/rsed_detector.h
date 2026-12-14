@@ -78,6 +78,7 @@ typedef struct {
     // (index q + 128) with the site's offset of the part; NULL for other sources
     const float* or_logit[RSED_MAX_HAZARDS];
     const float* or_score[RSED_MAX_HAZARDS];
+    float head_shift[RSED_MAX_HAZARDS];  // per-site logit correction before sigmoid and early alerts
 } rsed_site_t;
 
 typedef struct {

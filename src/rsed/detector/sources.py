@@ -76,7 +76,7 @@ class ScoreSource(ABC):
 
     def combine(self, raw: np.ndarray, params: Mapping) -> np.ndarray:
         """(W,) the hazard's logits from the raw logits and the site's parameters of this source."""
-        return raw[:, 0]
+        return raw[:, 0] + np.float32(params["logit_shift"]) if "logit_shift" in params else raw[:, 0]
 
     def site_params(self, raw: np.ndarray, row: np.ndarray, hours: float, budget: float) -> dict:
         """The site's parameters of this source, calibrated on the raw logits of its background recording."""

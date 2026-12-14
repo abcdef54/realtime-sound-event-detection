@@ -805,7 +805,8 @@ static const rsed_detector_cfg_t rsed_cfg_strix_3_7_quiet = {
         {"home", {0.50000006f, 0.920558631f, 0.968477666f, 0.994191468f, 0.921665251f, 0.989919662f, 0.974869311f, 0.983647883f},
          {-4.55660534f, 8.39062691f, 8.08372593f, 17.7759171f, 7.48068714f, 8.92938614f, 13.7096729f, 13.5372505f},
          {rsed_strix_3_7_quiet_s0_or0_logit, NULL, NULL, NULL, NULL, NULL, NULL, NULL},
-         {rsed_strix_3_7_quiet_s0_or0_score, NULL, NULL, NULL, NULL, NULL, NULL, NULL}},
+         {rsed_strix_3_7_quiet_s0_or0_score, NULL, NULL, NULL, NULL, NULL, NULL, NULL},
+         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
     },
     rsed_strix_3_7_quiet_early_alerts,
 };

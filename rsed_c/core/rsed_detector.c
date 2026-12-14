@@ -111,7 +111,7 @@ static uint8_t early_alert(const rsed_early_alert_t* policy, rsed_hazard_state_t
     return value > policy->early_threshold;
 }
 
-static void decide_site(rsed_detector_t* d, int si, const float* head_score,
+static void decide_site(rsed_detector_t* d, int si,
                         float z[RSED_MAX_HEADS][RSED_MAX_HAZARDS], const int8_t* direct_q, rsed_decision_t* out)
 {
     const rsed_detector_cfg_t* c = d->cfg;
@@ -122,10 +122,11 @@ static void decide_site(rsed_detector_t* d, int si, const float* head_score,
         const rsed_hazard_t* hz = &c->hazards[i];
         rsed_hazard_state_t* s = &st->h[i];
         const rsed_early_alert_t* policy = c->early_alerts ? &c->early_alerts[si][i] : NULL;
-        float score = head_score[i];
+        float score = 0.f;
         float raw = 0.f;
         if (hz->source == RSED_SOURCE_HEAD) {
-            raw = z[hz->head][hz->output];
+            raw = z[hz->head][hz->output] + site->head_shift[i];
+            score = sigmoidf(raw);
         }
         if (hz->source == RSED_SOURCE_CALIBRATED_OR) {  // the part with the highest calibrated logit
             float best = -INFINITY;
@@ -202,14 +203,9 @@ void rsed_detector_step(rsed_detector_t* d, const int8_t* const* outputs, rsed_d
     for (int h = 0; h < c->n_heads; h++) {
         head_logits(d, &c->heads[h], x, z[h]);
     }
-    float head_score[RSED_MAX_HAZARDS];
-    for (int i = 0; i < c->n_hazards; i++) {
-        const rsed_hazard_t* hz = &c->hazards[i];
-        head_score[i] = hz->source == RSED_SOURCE_HEAD ? sigmoidf(z[hz->head][hz->output]) : 0.f;
-    }
     const int8_t* direct_q = outputs[c->segments[c->direct_segment].tflm_output];
     for (int si = 0; si < c->n_sites; si++) {
-        decide_site(d, si, head_score, z, direct_q, &out[si]);
+        decide_site(d, si, z, direct_q, &out[si]);
     }
     // the window's features become context for the next windows
     const int n = c->n_main + c->n_extra;

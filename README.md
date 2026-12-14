@@ -10,11 +10,14 @@ RSED detects explosions, breaking glass, screams, alarms, baby crying, sirens, d
 
 | Detector | Available profiles | EfficientAT backbone | Features per window | Dataset evaluation |
 |---|---|---|---:|---|
+| [Strix 3.8](src/rsed/metadata/detectors/strix_3.8) | Quiet and hospital-like | MN04 | 221 | [Release report (VI)](research/benchmark_results/labelled_hazards/strix_3.8/README.md) |
 | [Strix 3.7 Quiet](src/rsed/metadata/detectors/strix_3.7_quiet) | Quiet | MN04 | 223 | [Quiet profile verification](research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) |
 | [Strix 3.6](src/rsed/metadata/detectors/strix_3.6) | Quiet and hospital-like | MN04 | 221 | [Development and comparison](research/benchmark_results/labelled_hazards/strix_3.6/README.md) |
 | [Tyto 3.6](src/rsed/metadata/detectors/tyto_3.6) | Quiet and hospital-like | MN02 | 54 | [Release and results](research/benchmark_results/labelled_hazards/tyto_3.6/README.md) |
 
 Each detector converts mono 32 kHz audio to log-mel features using 2-second windows and a 1-second hop. The INT8 EfficientAT backbone returns pooled features and selected AudioSet logits. Linear heads score the eight hazards. The detector applies site-specific thresholds, a k-of-n rule, an evidence fallback and relabelling rules to produce alert episodes. A bundle contains the TFLite model, its quantization metadata, the head weights and a specification used to verify those files by SHA-256. [EfficientAT](https://github.com/fschmid56/EfficientAT) · [Python detector](src/rsed/detector)
+
+Strix 3.8 shares the four N_all heads across both profiles. Use `--model strix_3.8` and the schema 4 runtime from this checkout. For ESP32-S3, pair the `strix_3_8` C header and updated detector core with the bundle's `features_int8.tflite`. [Verification](research/benchmark_results/labelled_hazards/strix_3.8/verification.json)
 
 Strix 3.7 Quiet adds Speech and Laughter to the adult-cry head for the quiet profile. [Strix 3.7 Quiet release report](research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md)
 
@@ -53,9 +56,9 @@ Open [the local review app](http://127.0.0.1:8765) to listen, inspect alerts, an
 The recording's feature cache stores the TFLite outputs as two INT8 arrays in window order.
 
 - `main` contains the pooled backbone features and the selected direct AudioSet logits.
-- `extra` contains the four crying-related logits. Strix 3.6 appends six glass and kitchen logits. Strix 3.7 Quiet also appends Speech and Laughter.
+- `extra` contains the four crying-related logits. Strix 3.6 and 3.8 append six glass and kitchen logits. Strix 3.7 Quiet also appends Speech and Laughter.
 
-`Detector.features()` combines and dequantizes the two arrays into the shared feature vector used by the heads. Strix 3.5 has 211 `main` values and four `extra` values per window. Strix 3.6 has 211 and ten. Strix 3.7 Quiet has 211 and twelve. [Feature layout](src/rsed/detector/features.py)
+`Detector.features()` combines and dequantizes the two arrays into the shared feature vector used by the heads. Strix 3.5 has 211 `main` values and four `extra` values per window. Strix 3.6 and 3.8 have 211 and ten. Strix 3.7 Quiet has 211 and twelve. [Feature layout](src/rsed/detector/features.py)
 
 ```python
 import numpy as np
