@@ -18,9 +18,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .base import Command, command, group
+from .base import Command, command, group, positive_int
+from ..detector import DEFAULT_BUNDLE, bundle_names
 
-group("real-life", "real-world recordings: prepare, run a frozen detector, evaluate")
+group("real-life", "Prepare recordings, detect events and evaluate alerts",
+      "real-life prepare clip.wav", "real-life run clip", "review real-life",
+      "real-life eval --out results/evaluation", "real-life board clip --port /dev/ttyACM0")
 STORE = "real_life"
 
 
@@ -29,14 +32,20 @@ def _store(args):
     return RecordingStore.named(args.store)
 
 
+def _store_arg(p):
+    p.add_argument("--store", default=STORE, metavar="NAME",
+                   help="Recording folder under results/ (default: %(default)s)")
+
+
 def _model_args(p, many: bool = False):
-    from ..detector import DEFAULT_BUNDLE, bundle_names
     names = bundle_names()
     if many:
-        p.add_argument("--models", nargs="+", default=names, choices=names, help="detector bundles")
+        p.add_argument("--models", nargs="+", default=names, choices=names, metavar="ID",
+                       help="Detector IDs from 'rsed detectors' (default: all)")
     else:
-        p.add_argument("--model", default=DEFAULT_BUNDLE, choices=names, help="detector bundle (default: %(default)s)")
-    p.add_argument("--store", default=STORE, help="recording store under results/ (default: real_life)")
+        p.add_argument("--model", default=DEFAULT_BUNDLE, choices=names, metavar="ID",
+                       help="Detector ID from 'rsed detectors' (default: %(default)s)")
+    _store_arg(p)
 
 
 def _detector(name: str):
@@ -47,12 +56,16 @@ def _detector(name: str):
 @command
 class RealLifePrepare(Command):
     path = ("real-life", "prepare")
-    help = "decode recordings as the model hears them and cut the display parts (MP3 + log-mel image)"
+    help = "Prepare recordings for detection and review"
+    description = ("Decode audio to 32 kHz mono and save playback clips and spectrograms.\n"
+                   "Use the folder name printed for each recording as its ID.")
+    examples = ("real-life prepare clip.wav", "real-life prepare a.wav b.mp3 --parts 1")
 
     def add_arguments(self, p):
-        p.add_argument("audio", nargs="+", type=Path)
-        p.add_argument("--parts", type=int, default=10)
-        p.add_argument("--store", default=STORE)
+        p.add_argument("audio", nargs="+", type=Path, metavar="FILE", help="One or more audio files")
+        p.add_argument("--parts", type=positive_int, default=10, metavar="N",
+                       help="Playback segments per recording (default: %(default)s)")
+        _store_arg(p)
 
     def run(self, args):
         store = _store(args)
@@ -64,12 +77,16 @@ class RealLifePrepare(Command):
 @command
 class RealLifeRun(Command):
     path = ("real-life", "run")
-    help = "run a frozen detector over prepared recordings (one stream each, every site's thresholds)"
+    help = "Detect events in prepared recordings on the PC"
+    description = ("Run every profile of the selected detector on each recording.\n"
+                   "Results go to results/<store>/<ID>/model_<detector>.json.\n"
+                   "Open 'rsed review real-life' to listen and inspect alerts.")
+    examples = ("real-life prepare clip.wav", "real-life run clip", f"real-life run all --model {DEFAULT_BUNDLE}")
 
     def add_arguments(self, p):
-        p.add_argument("target", help="a recording slug, or 'all'")
+        p.add_argument("target", metavar="TARGET", help="Recording ID from 'prepare' or 'all'")
         _model_args(p)
-        p.add_argument("--no-extract", action="store_true", help="only use cached features")
+        p.add_argument("--no-extract", action="store_true", help="Fail if cached features are missing or stale")
 
     def run(self, args):
         from ..reallife import run
@@ -82,13 +99,17 @@ class RealLifeRun(Command):
 @command
 class RealLifeEval(Command):
     path = ("real-life", "eval")
-    help = "event-level recall and alert precision of a detector on the labelled recordings"
+    help = "Measure event recall and alert precision against your labels"
+    description = ("Score the alerts saved by 'rsed real-life run' or 'rsed real-life board'.\n"
+                   "Label events and judge alerts in 'rsed review real-life' first.")
+    examples = ("real-life eval --out results/evaluation", "real-life eval --source board")
 
     def add_arguments(self, p):
         _model_args(p)
-        p.add_argument("--source", default="pc", choices=["pc", "board"], help="the PC run or the board run")
+        p.add_argument("--source", default="pc", choices=["pc", "board"], help="Results to score (default: %(default)s)")
         p.add_argument("--out", type=Path, default=None,
-                       help="default: research/benchmark_results/real_life_review/<model>[_board]")
+                       metavar="DIR", help="Write results.json here (default: "
+                       "research/benchmark_results/real_life_review/<model>[_board])")
 
     def run(self, args):
         from ..detector import bundle_path
@@ -105,11 +126,14 @@ class RealLifeEval(Command):
 @command
 class RealLifeVerdicts(Command):
     path = ("real-life", "verdicts")
-    help = "alert verdicts inferred from the labels vs the user's verdicts, and precision with inferred verdicts"
+    help = "Compare manual alert judgments with those inferred from labels"
+    examples = (f"real-life verdicts --models {DEFAULT_BUNDLE} tyto_3.6",)
 
     def add_arguments(self, p):
         _model_args(p, many=True)
-        p.add_argument("--out", type=Path, default=Path("research/benchmark_results/real_life_review/auto_verdicts.json"))
+        p.add_argument("--out", type=Path, metavar="FILE",
+                       default=Path("research/benchmark_results/real_life_review/auto_verdicts.json"),
+                       help="Write comparison JSON (default: %(default)s)")
 
     def run(self, args):
         from ..reallife.verdicts import compare
@@ -122,13 +146,17 @@ class RealLifeVerdicts(Command):
 @command
 class RealLifeVideo(Command):
     path = ("real-life", "video")
-    help = "attach a video aligned with the recording's audio, for the review app"
+    help = "Align a video with a recording for playback in the review app"
+    description = ("Match video to prepared audio using cross-correlation.\n"
+                   "Requires ffmpeg on PATH or the RSED_FFMPEG environment variable.")
+    examples = ("real-life video clip",)
 
     def add_arguments(self, p):
-        p.add_argument("target", nargs="?", default="all", help="a recording slug, or 'all'")
-        p.add_argument("--redo", action="store_true", help="make the video again")
-        p.add_argument("--min-corr", type=float, default=None, help="lowest accepted alignment correlation")
-        p.add_argument("--store", default=STORE)
+        p.add_argument("target", nargs="?", default="all", metavar="TARGET",
+                       help="Recording ID from 'prepare' (default: all)")
+        p.add_argument("--redo", action="store_true", help="Replace existing aligned videos")
+        p.add_argument("--min-corr", type=float, default=None, help="Minimum correlation for accepting a match")
+        _store_arg(p)
 
     def run(self, args):
         from ..reallife.video import MIN_CORR, FFmpeg, VideoAttacher
@@ -140,10 +168,11 @@ class RealLifeVideo(Command):
 @command
 class RealLifeSplit(Command):
     path = ("real-life", "split")
-    help = "run each labelled event of a compilation recording as its own stream and compare with the full run"
+    help = "Compare isolated events with the original recording"
+    examples = ("real-life split clip",)
 
     def add_arguments(self, p):
-        p.add_argument("slug")
+        p.add_argument("slug", metavar="ID", help="Prepared recording with labeled events")
         _model_args(p)
 
     def run(self, args):
@@ -156,14 +185,19 @@ class RealLifeSplit(Command):
 @command
 class RealLifeBoard(Command):
     path = ("real-life", "board")
-    help = "stream prepared recordings through the detect firmware on the ESP32-S3 and compare with the PC"
+    help = "Replay recordings on an ESP32-S3 and compare with the PC"
+    description = ("Flash the detect firmware with the same detector and connect it over USB.\n"
+                   "Run 'rsed real-life run' first to cache PC features for comparison.")
+    examples = ("real-life run clip", "real-life board clip --port /dev/ttyACM0",
+                "real-life board all --summary results/replay.json")
 
     def add_arguments(self, p):
-        p.add_argument("target", help="a recording slug, or 'all'")
+        p.add_argument("target", metavar="TARGET", help="Recording ID from 'prepare' or 'all'")
         _model_args(p)
-        p.add_argument("--port", default="/dev/ttyACM0")
+        p.add_argument("--port", default="/dev/ttyACM0", help="USB serial port (default: %(default)s)")
         p.add_argument("--summary", type=Path, default=None,
-                       help="default: research/benchmark_results/esp32s3_detector/replay_<model>.json")
+                       metavar="FILE", help="Replay JSON for target 'all' (default: "
+                       "research/benchmark_results/esp32s3_detector/replay_<model>.json)")
 
     def run(self, args):
         from ..reallife.board import check_board, replay_summary, run_board

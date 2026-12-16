@@ -101,7 +101,16 @@ On PC, Strix 4.0 caught two more screams and two more baby cries within five sec
 
 ## Detector bundles
 
-Pass a bundle ID to `--model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
+Use `rsed detectors` to find IDs for `rsed real-life run --model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
+
+```bash
+rsed detectors                   # List installed detectors and profiles
+rsed detectors strix_4.0         # Inspect sound classes, features and timing
+rsed models                      # List EfficientAT backbones for rsed infer
+rsed real-life run --help        # Show options and examples for a command
+```
+
+Add `--json` to `rsed detectors` or `rsed models` for scripts. Use `rsed --help` for all commands.
 
 | Bundle ID | Backbone | Profiles | When to use it |
 |---|---|---|---|
@@ -110,8 +119,6 @@ Pass a bundle ID to `--model`. Each [bundle](src/rsed/metadata/detectors) contai
 | [`strix_3.8`](research/benchmark_results/labelled_hazards/strix_3.8/README.md) | MN04 | Both | Compare the previous alert thresholds |
 | [`strix_3.7_quiet`](research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) | MN04 | Quiet | Compare adult crying detection in quiet rooms |
 | [`strix_3.6`](research/benchmark_results/labelled_hazards/strix_3.6/README.md) | MN04 | Both | Reproduce the glass-break study |
-
-Run `rsed real-life run --help` for all available IDs, including Strix, Tyto and Bubo 3.5.
 
 ### How it works
 

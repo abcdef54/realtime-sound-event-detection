@@ -19,6 +19,8 @@ from ..registry import Registry
 class Command(ABC):
     path: ClassVar[tuple[str, ...]]  # 1 level (top-level command) or 2 levels (group + subcommand)
     help: ClassVar[str]
+    description: ClassVar[str] = ""
+    examples: ClassVar[tuple[str, ...]] = ()
 
     def add_arguments(self, p: argparse.ArgumentParser) -> None:
         pass
@@ -28,12 +30,12 @@ class Command(ABC):
 
 
 COMMANDS: Registry[type[Command]] = Registry("command")
-GROUPS: dict[str, str] = {}  # group name -> help text
+GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {}
 
 
-def group(name: str, help: str) -> None:
+def group(name: str, help: str, *examples: str) -> None:
     """Declare a command group (`rsed <name> <subcommand>`)."""
-    GROUPS[name] = help
+    GROUPS[name] = help, examples
 
 
 def command(cls: type[Command]) -> type[Command]:
@@ -44,28 +46,57 @@ def command(cls: type[Command]) -> type[Command]:
     return cls
 
 
-def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="rsed", description="EfficientAT (HEAR) embeddings, AudioSet tagging, "
-                                                          "ESC-50 evaluation")
-    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    sub = ap.add_subparsers(dest="command", required=True)
+def _examples(lines: tuple[str, ...], parent: str = "") -> str:
+    sections = []
+    if lines:
+        sections.append("Examples\n" + "\n".join(f"  rsed {line}" for line in lines))
+    if parent:
+        sections.append(f"Run 'rsed {parent} --help' for command details.")
+    return "\n\n".join(sections)
+
+
+def build_parser(*, argv: list[str] | None = None) -> argparse.ArgumentParser:
+    """Build the full CLI, or only load argument definitions for the requested command."""
+    from ..detector import DEFAULT_BUNDLE
+    ap = argparse.ArgumentParser(
+        prog="rsed", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="RSED — Real-time Sound Event Detection\n"
+                    "Detect and timestamp sounds on a PC or ESP32-S3.\n"
+                    f"Default detector: {DEFAULT_BUNDLE}",
+        epilog=_examples(("detectors", "real-life prepare clip.wav", "real-life run clip",
+                          "review real-life"), "COMMAND"),
+    )
+    ap.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}",
+                    help="Show the RSED package version and exit")
+    sub = ap.add_subparsers(dest="command", title="commands", metavar="COMMAND", required=True)
     groups: dict[str, argparse._SubParsersAction] = {}
     for _, cls in COMMANDS.items():  # registration order = order in --help
         cmd = cls()
-        if len(cls.path) == 1:
-            p = sub.add_parser(cls.path[0], help=cls.help)
-        else:
+        parent = sub
+        if len(cls.path) == 2:
             g = cls.path[0]
             if g not in groups:
-                groups[g] = sub.add_parser(g, help=GROUPS[g]).add_subparsers(dest=f"{g}_cmd", required=True)
-            p = groups[g].add_parser(cls.path[1], help=cls.help)
-        cmd.add_arguments(p)
-        p.set_defaults(func=cmd.run)
+                summary, examples = GROUPS[g]
+                group_parser = sub.add_parser(
+                    g, help=summary, description=summary, formatter_class=argparse.RawDescriptionHelpFormatter,
+                    epilog=_examples(examples, f"{g} COMMAND"))
+                groups[g] = group_parser.add_subparsers(dest=f"{g}_cmd", title="commands",
+                                                         metavar="COMMAND", required=True)
+            parent = groups[g]
+        p = parent.add_parser(cls.path[-1], help=cls.help, description=cls.description or cls.help,
+                              formatter_class=argparse.RawDescriptionHelpFormatter, epilog=_examples(cls.examples))
+        # Training argument choices import PyTorch. Keep discovery and help lightweight.
+        if argv is None or tuple(argv[:len(cls.path)]) == cls.path:
+            cmd.add_arguments(p)
+            p.set_defaults(func=cmd.run)
     return ap
 
 
 def main(argv: list[str] | None = None) -> None:
-    args = build_parser().parse_args(argv)
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv or (len(argv) == 1 and argv[0] in GROUPS):
+        argv = [*argv, "--help"]
+    args = build_parser(argv=argv).parse_args(argv)
     args.func(args)
 
 
@@ -78,14 +109,17 @@ def positive_int(value: str) -> int:
     return n
 
 
-def add_model_args(p: argparse.ArgumentParser) -> None:
+def add_model_args(p: argparse.ArgumentParser, *, download_only: bool = False) -> None:
     from ..config import DEFAULT_MODEL, MODEL_SPECS
-    p.add_argument("--model", default=DEFAULT_MODEL, choices=list(MODEL_SPECS), help="pretrained model")
-    p.add_argument("--device", default="auto", help="auto | cpu | cuda | cuda:N")
+    p.add_argument("--model", default=DEFAULT_MODEL, choices=list(MODEL_SPECS), metavar="BACKBONE",
+                   help="EfficientAT ID from 'rsed models' (default: %(default)s)")
+    # Accept older download commands that supplied inference-only flags.
+    p.add_argument("--device", default="auto", help=argparse.SUPPRESS if download_only else
+                   "Compute device (auto, cpu, cuda or cuda:N, default: %(default)s)")
     p.add_argument("--precision", default="fp32", choices=["fp32", "fp16"],
-                   help="fp32 (default, device-independent) or fp16 = CUDA autocast as in the official "
-                        "EfficientAT inference (CUDA only)")
-    p.add_argument("--checkpoint-dir", default=None, help="default: $RSED_CHECKPOINT_DIR or ./checkpoints")
+                   help=argparse.SUPPRESS if download_only else "Use fp16 for CUDA autocast (default: %(default)s)")
+    p.add_argument("--checkpoint-dir", default=None, metavar="DIR",
+                   help="Checkpoint directory (default: $RSED_CHECKPOINT_DIR or ./checkpoints)")
 
 
 def load_model(args):

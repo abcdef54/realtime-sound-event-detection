@@ -6,7 +6,7 @@ from rsed.cli import COMMANDS, build_parser
 from rsed.registry import Registry
 
 EXPECTED = {
-    "models": [], "download-model": [], "infer": ["x.wav"],
+    "detectors": [], "models": [], "download-model": [], "infer": ["x.wav"],
     "data download": [], "data verify": [],
     "hazards list": [], "hazards select": [], "hazards extract": [],
     "build recipes": [], "build export": ["--recipe", "strix_3.5"], "build mixtures": [], "build features": ["--recipe", "strix_3.5"],
@@ -46,8 +46,13 @@ def test_cli_exposes_every_command():
     assert set(COMMANDS.names()) == set(EXPECTED)
     ap = build_parser()
     for path, extra in EXPECTED.items():  # every path parses to its own command's run()
-        args = ap.parse_args(path.split() + extra)
+        argv = path.split() + extra
+        args = ap.parse_args(argv)
         assert args.func.__self__.path == tuple(path.split())
+        selected = build_parser(argv=argv).parse_args(argv)
+        assert selected.func.__self__.path == args.func.__self__.path
+        assert {k: v for k, v in vars(selected).items() if k != "func"} == {
+            k: v for k, v in vars(args).items() if k != "func"}
 
 
 def test_no_source_file_is_git_ignored():

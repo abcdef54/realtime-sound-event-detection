@@ -17,13 +17,17 @@ The dataset parts themselves (cache/v6) are rendered by `rsed hazards extract`. 
 from __future__ import annotations
 
 from .base import Command, command, group
+from ..detector import DEFAULT_BUNDLE
 
-group("build", "build frozen detectors from recipes (heads, calibration, evaluation, bundle)")
+group("build", "Train, calibrate and export detectors for PC and ESP32-S3",
+      "build recipes", "build features --recipe strix_3.5 --check",
+      f"build c-header {DEFAULT_BUNDLE}")
 
 
 def _recipe_arg(p):
     from ..build.recipe import RECIPES
-    p.add_argument("--recipe", required=True, choices=RECIPES.names())
+    p.add_argument("--recipe", required=True, choices=RECIPES.names(), metavar="NAME",
+                   help="Training recipe from 'rsed build recipes' (%(choices)s)")
 
 
 def _recipe(args):
@@ -34,7 +38,10 @@ def _recipe(args):
 @command
 class BuildRecipes(Command):
     path = ("build", "recipes")
-    help = "list the recipes"
+    help = "List available training recipes"
+    description = ("List recipes accepted by --recipe. Some releases have separate build scripts.\n"
+                   "Use 'rsed detectors' to list installed detectors.")
+    examples = ("build recipes",)
 
     def run(self, args):
         from ..build.recipe import RECIPES
@@ -45,12 +52,13 @@ class BuildRecipes(Command):
 @command
 class BuildExport(Command):
     path = ("build", "export")
-    help = "convert the recipe's int8 feature model (TFLite) and write its metadata (needs TensorFlow)"
+    help = "Export an INT8 TFLite feature model and metadata with TensorFlow"
+    examples = ("build export --recipe strix_3.5",)
 
     def add_arguments(self, p):
         _recipe_arg(p)
         from ..datasets import cochlscene
-        p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
+        p.add_argument("--cochl-root", default=cochlscene.ROOT, metavar="DIR", help="CochlScene ZIP directory")
 
     def run(self, args):
         from ..build.export import export
@@ -61,13 +69,15 @@ class BuildExport(Command):
 @command
 class BuildMixtures(Command):
     path = ("build", "mixtures")
-    help = "write the mixture lists of the crying, laughter and baby crying parts"
+    help = "Prepare mixture lists for crying, laughter and baby cries"
+    examples = ("build mixtures", "build mixtures --parts baby_train")
 
     def add_arguments(self, p):
         from ..build import data
         from ..datasets import cochlscene
-        p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.CRYING_PARTS)
-        p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
+        p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.CRYING_PARTS,
+                       metavar="PART", help="Choose from %(choices)s (default: all)")
+        p.add_argument("--cochl-root", default=cochlscene.ROOT, metavar="DIR", help="CochlScene ZIP directory")
 
     def run(self, args):
         from ..build import mixtures
@@ -77,14 +87,15 @@ class BuildMixtures(Command):
 @command
 class BuildFeatures(Command):
     path = ("build", "features")
-    help = "run the recipe's int8 feature model over every window of the build parts (cached per part)"
+    help = "Extract or verify cached INT8 features for a recipe"
+    examples = ("build features --recipe strix_3.5", "build features --recipe strix_3.5 --check 20")
 
     def add_arguments(self, p):
         _recipe_arg(p)
-        p.add_argument("--parts", nargs="+", default=None, help="default: every build part")
-        p.add_argument("--workers", type=int, default=12)
+        p.add_argument("--parts", nargs="+", metavar="PART", help="Limit extraction to named parts (default: all)")
+        p.add_argument("--workers", type=int, default=12, help="Worker processes (default: %(default)s)")
         p.add_argument("--check", type=int, nargs="?", const=40, default=None, metavar="ROWS",
-                       help="instead: re-extract the first ROWS rows of every cached part and compare")
+                       help="Check the first ROWS of every cached part with TFLite Micro (default: %(const)s)")
 
     def run(self, args):
         from ..build import extract
@@ -96,11 +107,12 @@ class BuildFeatures(Command):
 @command
 class BuildHeads(Command):
     path = ("build", "heads")
-    help = "train the heads of a recipe (final and held-out); reused when nothing they depend on changed"
+    help = "Train classifiers and reuse unchanged ones from the cache"
+    examples = ("build heads --recipe strix_3.5",)
 
     def add_arguments(self, p):
         _recipe_arg(p)
-        p.add_argument("--retrain", action="store_true", help="train even if the cached heads are up to date")
+        p.add_argument("--retrain", action="store_true", help="Train even if the cached heads are up to date")
 
     def run(self, args):
         import json
@@ -117,12 +129,13 @@ class BuildHeads(Command):
 @command
 class BuildFreeze(Command):
     path = ("build", "freeze")
-    help = "freeze a recipe into a detector bundle and write its dataset evaluation"
+    help = "Calibrate a detector, save the bundle and evaluate it"
+    examples = ("build freeze --recipe strix_3.5",)
 
     def add_arguments(self, p):
         _recipe_arg(p)
-        p.add_argument("--retrain", action="store_true", help="retrain the heads")
-        p.add_argument("--frozen", default=None, help="freeze date written into the spec (default: today)")
+        p.add_argument("--retrain", action="store_true", help="Retrain the classifier heads")
+        p.add_argument("--frozen", default=None, metavar="DATE", help="Date saved in the spec (default: today)")
 
     def run(self, args):
         from ..build.freeze import freeze
@@ -133,7 +146,8 @@ class BuildFreeze(Command):
 @command
 class BuildFalseAlarms(Command):
     path = ("build", "false-alarms")
-    help = "cut the frozen bundle's background false alarms out for listening (rsed review false-alarms)"
+    help = "Cut background alerts into clips for 'rsed review false-alarms'"
+    examples = ("build false-alarms --recipe strix_3.5", "review false-alarms --model strix_3.5")
 
     def add_arguments(self, p):
         _recipe_arg(p)
@@ -149,11 +163,13 @@ class BuildFalseAlarms(Command):
 @command
 class BuildCHeader(Command):
     path = ("build", "c-header")
-    help = "write a detector bundle as the C configuration header of the board's detector (rsed_c/core/models/)"
+    help = "Generate ESP32-S3 detector headers in rsed_c/core/models/"
+    examples = (f"build c-header {DEFAULT_BUNDLE}",)
 
     def add_arguments(self, p):
         from ..detector import bundle_names
-        p.add_argument("bundles", nargs="+", choices=bundle_names())
+        p.add_argument("bundles", nargs="+", choices=bundle_names(), metavar="ID",
+                       help="One or more detector IDs from 'rsed detectors'")
 
     def run(self, args):
         from ..runtime.cdetector import write_header
