@@ -30,10 +30,22 @@
   .dec16 .wr-switch button { padding: .4rem .1rem; }
   .dec16 .wr-tiles { grid-template-columns: 1fr; }
   .dec-row { grid-template-columns: 1fr; }
-  .dec16 .wr-figure table { width: 100%; min-width: 0; font-size: .76rem; }
-  .dec16 .wr-figure :is(td, th) { padding: .3rem .12rem; }
+  .dec16 .scroll table { width: 100%; min-width: 0; font-size: .76rem; }
+  .dec16 .scroll :is(td, th) { padding: .3rem .12rem; }
   .dec-meter { min-width: 0; padding: .15rem; }
 }
 @media (max-width: 380px) {
-  .dec16 .wr-table-view :is(th, td) { white-space: normal; line-height: 1.3; }
+  .dec16 .scroll :is(th, td) { white-space: normal; line-height: 1.3; }
+}
+
+.dec-clips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.6rem; }
+.dec-clip { border-top: 1px solid #e4e8e4; min-width: 0; font-size: .85rem; }
+.dec-clip h3 { display: flex; justify-content: space-between; align-items: center; gap: .3rem; flex-wrap: wrap; margin: .75rem 0 .2rem; }
+.dec-clip h3 small { font: 500 .8rem Inter, sans-serif; color: #525d55; }
+.dec-clip .dec-wave { height: 96px; margin-top: .6rem; }
+.dec-clip .wr-note { font-size: .8rem; }
+.dec-clip audio { display: block; margin-bottom: .35rem; }
+.dec16 #tien-bo .scroll td { padding-block: .27rem; }
+@media (max-width: 780px) {
+  .dec-clips { grid-template-columns: minmax(0, 1fr); }
 }

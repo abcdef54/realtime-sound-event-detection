@@ -18,7 +18,8 @@ const names = {
   adult_cry: "Người lớn khóc", alarm: "Chuông báo động", siren: "Còi hú",
   baby_cry: "Trẻ khóc", dog_bark: "Chó sủa",
 };
-const [base, previous] = data.series;
+const base = data.series.find(m => m.version === "MN04");
+const previous = data.series.find(m => m.version === "3.2");
 const current = data.series.at(-1);
 const count = current.hospital.events;
 const delta = v => (v > 0 ? "+" : "") + num(100 * v, 2);
@@ -34,28 +35,29 @@ function Switch({ label, options, value, onChange }) {
   );
 }
 
-function Recall() {
+function Recall({ n, reference, label }) {
   const [mode, setMode] = useState("class_aware_any");
   const rows = Object.entries(names);
+  const title = label + " vs Strix 4.0";
   return (
-    <Figure n={1} title={"Recall theo loại âm thanh · " + modes[mode]}
-      caption="Thanh màu cho biết tỉ lệ Strix 4.0 phát hiện được. Vạch đen đánh dấu kết quả 3.2. Chuông báo động chỉ có 6 mẫu và còi hú có 16 mẫu."
-      table={{ head: ["Âm thanh", "Ngưỡng", "3.2", "4.0", "Điểm %"],
-        rows: [["all", "Tổng"], ...rows].flatMap(([key, name]) => Object.entries(sites).map(([site, label]) => {
-          const [a, b] = [previous, current].map(m => key === "all" ? m[site] : m[site].classes[key]);
-          return [name, label, a[mode] + "/" + a.events, b[mode] + "/" + b.events, delta((b[mode] - a[mode]) / b.events)];
+    <Figure n={n} title={title}
+      caption={`Recall theo loại âm thanh · ${modes[mode]}. Vạch đen là kết quả của ${label}, thanh màu là Strix 4.0.`}
+      table={{ head: ["Âm thanh", "Ngưỡng", label, "Strix 4.0", "Điểm %"],
+        rows: [["all", "Tổng"], ...rows].flatMap(([key, name]) => Object.entries(sites).map(([site, siteName]) => {
+          const [a, b] = [reference, current].map(m => key === "all" ? m[site] : m[site].classes[key]);
+          return [name, siteName, a[mode] + "/" + a.events, b[mode] + "/" + b.events, delta((b[mode] - a[mode]) / b.events)];
         })) }}>
-      <Switch label="Cách tính recall" options={modes} value={mode} onChange={setMode} />
+      <Switch label={"Cách tính recall · " + title} options={modes} value={mode} onChange={setMode} />
       <div className="wr-tiles" aria-live="polite">
-        {Object.entries(sites).map(([site, label]) => {
-          const a = previous[site][mode], b = current[site][mode];
-          const { gained, lost } = data.changes[site][mode];
+        {Object.entries(sites).map(([site, siteName]) => {
+          const a = reference[site][mode], b = current[site][mode];
+          const { gained, lost } = data.changes[reference.version][site][mode];
           return (
             <div key={site} className={"wr-tile dec-" + site}>
-              <strong><i className="dec-dot" />{label}</strong>
+              <strong><i className="dec-dot" />{siteName}</strong>
               <div className="dec-score">{pct(a/count, 2)} → <b>{pct(b/count, 2)}</b></div>
               <div>{a} → {b}/{count} · <strong>{delta((b-a)/count)} điểm %</strong></div>
-              <div className="wr-tile-note">Bắt thêm {gained} · Bỏ sót {lost} sự kiện 3.2 từng bắt được</div>
+              <div className="wr-tile-note">Bắt thêm {gained} · Bỏ sót {lost} sự kiện {label} từng bắt được</div>
             </div>
           );
         })}
@@ -63,16 +65,16 @@ function Recall() {
       <div className="wr-legend">
         <span><i style={{ background: C.s2 }} />4.0 · Bệnh viện</span>
         <span><i style={{ background: C.s1 }} />4.0 · Yên tĩnh</span>
-        <span><i className="dec-marker" />3.2 · cùng môi trường</span>
+        <span><i className="dec-marker" />{label} · cùng môi trường</span>
       </div>
       {rows.map(([key, name]) => (
         <div className="dec-row" key={key}>
           <div>{name} <small>({current.hospital.classes[key].events})</small></div>
           <div>
-            {Object.entries(sites).map(([site, label]) => {
-              const a = previous[site].classes[key], b = current[site].classes[key];
+            {Object.entries(sites).map(([site, siteName]) => {
+              const a = reference[site].classes[key], b = current[site].classes[key];
               const old = a[mode]/a.events, now = b[mode]/b.events;
-              const text = label + " · " + name + " · 3.2 " + pct(old) + " → 4.0 " + pct(now);
+              const text = siteName + " · " + name + " · " + label + " " + pct(old) + " → 4.0 " + pct(now);
               return (
                 <div key={site} className={"dec-bar dec-" + site} title={text} role="img" aria-label={text}>
                   <div><span style={{ width: now * 100 + "%" }} /><i style={{ left: old * 100 + "%" }} /></div>
@@ -97,30 +99,32 @@ function Progress() {
   const initial = measures(base[site]);
   const gains = measures(current[site]).map((v, i) => v - initial[i]);
   return (
-    <Figure n={3} title="Từ MN04 đến Strix 4.0 · Class-aware @any"
+    <Figure n={4} title="Từ MN04 đến Strix 4.0 · Class-aware @any"
       caption={`So với MN04, Strix 4.0 tăng ${num(gains[0]*100, 2)} điểm phần trăm recall và ${num(gains[2]*100, 2)} điểm F1. Các thanh dùng cùng thang 0–100%.`}
       table={{ head: ["Mô hình", "Sự kiện bắt được", "Cảnh báo đúng", "F1"],
-        rows: data.series.map(m => [m.version, m[site].class_aware_any + "/" + count,
-          m[site].correct + "/" + m[site].alerts, pct(measures(m[site])[2], 2)]) }}>
+        rows: data.series.map(m => m[site] ? [m.version, m[site].class_aware_any + "/" + count,
+          m[site].correct + "/" + m[site].alerts, pct(measures(m[site])[2], 2)] : [m.version, "—", "—", "—"]) }}>
       <Switch label="Ngưỡng trong bảng tiến bộ" options={sites} value={site} onChange={setSite} />
+      <p className="wr-note">MN04 là backbone gốc. Base là bản đầu tiên trong bảng được huấn luyện thêm.
+        {site === "hospital" && " Dấu — nghĩa là chỉ có kết quả trong bảng Yên tĩnh."}</p>
       <Table head={["Mô hình", "Recall", "Precision", "F1"]} highlight={r => r[0] === "4.0"}
-        rows={data.series.map(m => [m.version, ...measures(m[site]).map((v, i) => (
+        rows={data.series.map(m => !m[site] ? [m.version, "—", "—", "—"] : [m.version, ...measures(m[site]).map((v, i) => (
           <div key={i} className="dec-meter" style={{ "--score": (v*100) + "%" }}>{pct(v)}</div>
         ))])} />
     </Figure>
   );
 }
 
-function Clip({ example }) {
-  const { key, site, url, duration, start, end, alert, peaks } = example;
+function Clip({ example, index }) {
+  const { id, key, site, url, duration, start, end, alert, peaks } = example;
   const player = useRef(null);
   const [time, setTime] = useState(0);
-  const src = audio["./media/" + key + ".mp3"];
+  const src = audio["./media/" + id + ".mp3"];
   const x = t => (100 * t / duration) + "%";
   return (
-    <>
-      <p><strong>{sites[site]} · {names[key]}</strong> từ {num(start)} đến {num(end)} giây.
-        Strix 3.2 không báo. Strix 4.0 báo đúng sau <strong>{num(alert-start)} giây</strong>.</p>
+    <section className={"dec-clip dec-" + site}>
+      <h3>{index + 1}. {names[key]} <small><i className="dec-dot" />{sites[site]}</small></h3>
+      <div>Âm thanh từ {num(start)} đến {num(end)} giây · <strong>Báo sau {num(alert-start)} giây</strong></div>
       <div className="dec-wave">
         <div className="dec-region" style={{ left: x(start), width: x(end-start) }} />
         <svg viewBox="0 0 640 200" preserveAspectRatio="none" role="img" aria-label={"Dạng sóng của đoạn " + names[key]}>
@@ -132,22 +136,26 @@ function Clip({ example }) {
             onChange={e => { player.current.currentTime = +e.target.value; setTime(+e.target.value); }} /></>}
       </div>
       <div className="dec-scale">{Array.from({ length: duration+1 }, (_, i) => <span key={i}>{i} s</span>)}</div>
-      {src && <audio className="rl-audio" ref={player} controls preload="metadata" src={src}
+      {src && <audio className="rl-audio" ref={player} controls preload="metadata" src={src} aria-label={names[key] + " · " + sites[site]}
         onTimeUpdate={e => setTime(Math.min(duration, e.currentTarget.currentTime))} />}
       <div className="wr-note"><a href={url} target="_blank" rel="noopener noreferrer">{src ? "Mở video gốc" : "Nghe trên YouTube"}</a>
-        {key === "scream" && " · Tiếng hét này là một trong hai nhãn bổ sung sau 02/12."}</div>
-    </>
+        {id === "mxflmacwql02" && " · Nhãn bổ sung sau 02/12."}</div>
+    </section>
   );
 }
 
 function Listening() {
-  const [key, setKey] = useState(data.examples[0].key);
+  const playing = useRef(null);
+  function playOne(e) {
+    if (playing.current !== e.target) playing.current?.pause();
+    playing.current = e.target;
+  }
   return (
-    <Figure n={2} title="Cùng một đoạn âm thanh, hai kết quả"
+    <Figure n={3} title="Sáu lần Strix 3.2 không báo và Strix 4.0 báo đúng loại"
       caption="Vùng cam là khoảng người nghe đánh dấu. Vạch xanh là lúc 4.0 phát cảnh báo. Thời gian tính từ đầu đoạn trích, kết quả lấy từ lần chạy trên toàn bản ghi.">
-      <Switch label="Đoạn nghe thử" options={Object.fromEntries(data.examples.map(e => [e.key, names[e.key]]))}
-        value={key} onChange={setKey} />
-      <Clip key={key} example={data.examples.find(e => e.key === key)} />
+      <div className="dec-clips" onPlayCapture={playOne}>
+        {data.examples.map((example, index) => <Clip key={example.id} example={example} index={index} />)}
+      </div>
     </Figure>
   );
 }
@@ -189,20 +197,33 @@ export default function Report() {
             Độ trễ tính đến cuối đoạn. Có hai cặp âm dễ nhầm là chuông báo động với còi hú và tiếng hét với tiếng người lớn khóc.
             Nếu mô hình báo âm còn lại trong cặp, điểm của loại được gán nhãn phải đạt ít nhất 0,9 mới được tính đúng.</p>
         </details>
-        <Recall />
+        <Recall n={1} reference={previous} label="Strix 3.2" />
         <p>Ở Class-aware @any với ngưỡng Bệnh viện, mức tăng lớn nhất đến từ <strong>trẻ khóc</strong> (38 → 52/56),
           <strong> người lớn khóc</strong> (34 → 45/64) và <strong>tiếng hét</strong> (31 → 41/51).
           Kính vỡ tăng từ 9 lên 15/44, vẫn là loại khó phát hiện nhất.</p>
+        <p><strong>Backbone</strong> là mô hình nhận dạng âm thanh nền tảng MN04. Khi dùng trực tiếp điểm nhận dạng của MN04,
+          hệ thống bắt được 176 sự kiện ở ngưỡng Bệnh viện và 194 ở ngưỡng Yên tĩnh theo Class-aware @any.
+          Strix 4.0 tăng lần lượt <strong>96 và 111 sự kiện</strong>.</p>
+        <Recall n={2} reference={base} label="Backbone" />
       </section>
 
       <section className="wr-section" id="nghe-thu">
         <h2>2. Những âm thanh Strix 3.2 bỏ sót</h2>
+        <p>Trong các sự kiện 4.0 bắt thêm theo Class-aware @any, Strix 3.2 có hai kiểu bỏ sót.</p>
+        <Table head={["Ngưỡng", "Không báo", "Báo sai loại", "Tổng"]}
+          rows={Object.entries(sites).map(([site, name]) => {
+            const { gained, silent } = data.changes["3.2"][site].class_aware_any;
+            return [name, silent, gained - silent, gained];
+          })} />
         <Listening />
       </section>
 
       <section className="wr-section" id="tien-bo">
         <h2>3. Từ mô hình gốc đến Strix 4.0</h2>
         <ul className="wr-points">
+          <li><strong>Base và Strix 1</strong> học thêm cách nhận diện kính vỡ, tiếng hét và lửa. Strix 1 cộng điểm qua nhiều đoạn âm thanh để bắt các âm yếu.</li>
+          <li><strong>Strix 2</strong> chạy toàn bộ quá trình trên ESP32-S3. Bản 2.1 thêm tiếng khóc người lớn, bản 2.2 học cách phân biệt trẻ khóc với tiếng hét.</li>
+          <li><strong>Strix 3 và 3.1</strong> dùng thêm tín hiệu về tiếng khóc và cộng bằng chứng qua ba đoạn liên tiếp. Từ 3.2, tiếng nổ và pháo được tính chung.</li>
           <li><strong>3.6</strong> học cách phân biệt kính vỡ với tiếng bát đĩa và dao kéo. So với 3.5, mỗi bộ ngưỡng bắt thêm 7 lần kính vỡ trong 5 giây đầu.</li>
           <li><strong>3.8</strong> dùng chung bốn bộ phân loại cho cả hai môi trường. Nhóm rà lại thời điểm kính vỡ trong 232 tệp và bổ sung 109 đoạn âm thanh bình thường để dạy mô hình khi nào nên bỏ qua.</li>
           <li><strong>4.0</strong> báo sớm hơn khi có tiếng hét và trẻ khóc ở ngưỡng Bệnh viện, nâng số sự kiện phát hiện trong 5 giây từ 247 lên 251. Ngưỡng Yên tĩnh giữ nguyên.</li>
@@ -217,8 +238,10 @@ export default function Report() {
           <p>MN04 là mô hình nhận dạng âm thanh nền tảng của Strix. Nhóm dùng trực tiếp điểm của các loại âm thanh có sẵn
             trong MN04 bản 8 bit, chưa huấn luyện thêm bộ phân loại riêng. Nhóm đặt ngưỡng với mục tiêu tối đa hai đợt cảnh báo mỗi loại
             trên một ngày âm nền của từng môi trường. Đây là mốc đối chiếu dựng lại trên cùng {count} sự kiện.</p>
-          <p>Bảng chỉ gồm các phiên bản có kết quả cho cả hai ngưỡng. Bản 3.7 chỉ có Yên tĩnh.
-            Mức 76,2% trong <a href="#reports/2026-11-30">báo cáo 30/11</a> đo trên âm thanh phối với nền SINS (tiếng sinh hoạt trong nhà) nên không đưa vào bảng này.</p>
+          <p>Nhóm chạy lại Base và Strix 1 ở độ chính xác 32 bit. Từ Strix 2 đến 3.1, nhóm áp dụng các bộ phân loại và ngưỡng đã lưu lên đặc trưng âm thanh 8 bit của cùng 98 bản ghi. Để so trên cùng 355 sự kiện, nhóm gộp cảnh báo pháo với tiếng nổ sau khi mô hình quyết định.
+            Base, 1 và 2 chưa có lớp người lớn khóc nên 64 sự kiện này vẫn nằm trong mẫu số và được tính là bỏ sót.
+            Base, 1 và 3.7 chỉ có ngưỡng Yên tĩnh trong bảng này.</p>
+          <p>Mức 76,2% trong <a href="#reports/2026-11-30">báo cáo 30/11</a> đo trên âm thanh phối với nền SINS (tiếng sinh hoạt trong nhà) nên không đưa vào bảng này.</p>
         </details>
       </section>
     </article>
