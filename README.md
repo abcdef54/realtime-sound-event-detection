@@ -45,7 +45,9 @@ rsed --version
 
 ### Open the terminal dashboard (optional)
 
-[Preview the dashboard](docs/terminal.png) · From the repository root with the virtual environment active, install the UI once and launch it.
+![RSED terminal dashboard showing Strix 4.0 recall on PC and ESP32-S3](docs/terminal.png)
+
+From the repository root with the virtual environment active, install the UI once and launch it.
 
 ```bash
 python -m pip install -e '.[export,tui]'
