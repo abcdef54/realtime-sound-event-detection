@@ -25,6 +25,8 @@ class Tui(Command):
                        help="Initial detector from 'rsed detectors' (default: %(default)s)")
         p.add_argument("--store", type=store_name, default="real_life",
                        help="Recording folder under results/ (default: %(default)s)")
+        p.add_argument("--theme", choices=("paper", "graphite"), default="paper",
+                       help="Light or dark appearance (press L to switch)")
         p.add_argument("--port", default="/dev/ttyACM0", help="ESP32-S3 serial port (default: %(default)s)")
 
     def run(self, args):
@@ -34,4 +36,4 @@ class Tui(Command):
             if exc.name not in ("textual", "rich"):
                 raise
             raise SystemExit("Install the terminal UI with python -m pip install -e '.[export,tui]'") from exc
-        RsedApp(args.model, args.store, args.port).run()
+        RsedApp(args.model, args.store, args.port, args.theme).run()

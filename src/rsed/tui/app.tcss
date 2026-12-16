@@ -1,69 +1,95 @@
-$canvas: #0d1522;
-$plate: #131f31;
-$line: #293d53;
-$soft: #9eb1c8;
-$mint: #5be2c2;
-$ink: #e1eaf7;
-
-Screen { background: $canvas; color: $ink; }
-#top { height: 3; background: #18273b; padding: 0 2; align-vertical: middle; }
-#logo { width: 1fr; color: $mint; text-style: bold; height: 1; }
-#active { width: auto; color: $ink; height: 1; }
-#workspace { height: 1fr; }
-#rail { width: 20; height: 1fr; background: $plate; padding-top: 1; }
-Button { border: none !important; min-width: 0; width: auto; height: 3; background: #20334a; color: $ink; padding: 0 2; }
-Button:hover { background: #314962; }
-Button:focus { text-style: bold underline; color: $mint; }
-#rail Button { width: 100%; text-align: left; content-align: left middle; background: $plate; color: $soft; }
-#rail Button:hover { background: #20334a; }
-#rail Button.current { color: $mint; background: #173b40; text-style: bold; padding-left: 2; }
-#rail Button:focus { text-style: underline bold; color: $ink; }
-#views { width: 1fr; height: 1fr; }
-.page { height: 1fr; padding: 0 2; scrollbar-size: 1 1; }
-.title { color: $mint; text-style: bold; height: 2; content-align: left bottom; }
-.note { color: $soft; height: auto; margin: 1 0; }
-.card { height: auto; background: $plate; padding: 1 2; margin-top: 1; }
-#overview { margin-top: 1; height: 6; }
-#overview .card { margin-top: 0; }
-Screen.small #overview { height: 4; }
-Screen.narrow #overview { height: auto; }
-#summary { width: 3fr; margin-right: 1; }
-#library { width: 2fr; }
-#actions, .tools { height: 3; margin-top: 1; }
-.tools Button, #actions Button { margin-right: 1; }
-#profile, #source { width: 14; }
-#deadline { width: 10; }
-.primary { background: $mint; color: #0a2028; text-style: bold; }
-.primary:hover, .primary:focus { background: #9af5db; color: #0a2028; }
-DataTable { background: $plate; height: 1fr; min-height: 5; margin-top: 1; scrollbar-size: 1 1; }
-DataTable > .datatable--header { background: #20334a; color: #c0cee5; text-style: bold; }
-DataTable > .datatable--cursor { background: #23415b; color: white; }
-DataTable:focus > .datatable--cursor { background: #21565a; color: #b9ffec; text-style: bold; }
-DataTable > .datatable--odd-row { background: #172538; }
-#clips { height: 2fr; }
-#events { height: 1fr; margin: 0; }
-#selected { color: #c0cee5; margin-top: 1; height: auto; max-height: 3; }
-#status { height: 1; background: #18273b; color: $soft; padding: 0 2; }
-#status.working { color: #ffcf88; }
-#keys { background: #111b2a; padding: 0 2; height: 1; color: $soft; }
-#help-box, #prompt-box {
-    width: 66; max-width: 95%; height: auto; max-height: 95%;
-    background: $plate; border: round $mint; padding: 1 2;
+Screen {
+    background: $background; color: $foreground;
+    align-horizontal: center;
+    scrollbar-color: $line; scrollbar-background: $surface;
+    scrollbar-color-hover: $primary; scrollbar-color-active: $primary;
 }
-ModalScreen { align: center middle; background: #050911 75%; }
-Input { margin: 1 0; }
-Screen.small #workspace { layout: vertical; }
-Screen.small #rail { layout: horizontal; width: 100%; height: 1; padding: 0; }
-Screen.small #rail Button { width: 1fr; padding: 0; text-align: center; content-align: center middle; }
-Screen.small #rail Button.current { padding: 0; border-left: none; }
-Screen.small .page { padding: 0 1; }
-Screen.small Button { padding: 0 1; }
+#top, #nav, #views, #activity, #keys { max-width: 126; width: 100%; }
+#top { height: 3; padding: 0 2; align-vertical: middle; }
+#logo { width: auto; color: $primary; text-style: bold; margin-right: 3; }
+#active, #selected, #status { width: 1fr; height: 1; }
+#nav { height: 2; border-bottom: solid $line; padding: 0 2; }
+Button {
+    border: none !important; min-width: 0; width: auto; height: 1;
+    background: $surface; color: $foreground; padding: 0 1; text-style: none;
+}
+#top Button, #nav Button { background: $background; color: $quiet; }
+#nav Button { width: 1fr; }
+#nav Button.current { color: $primary; text-style: bold; background: $picked; }
+Button:hover, #top Button:hover, #nav Button:hover { background: $panel; color: $foreground; }
+Button:focus, #nav Button:focus, #top Button:focus {
+    text-style: bold underline; background: $picked; color: $primary;
+}
+Button.primary, #stop { background: $primary; color: $contrast; text-style: bold; }
+Button.primary:hover, Button.primary:focus { background: $secondary; color: $contrast; text-style: bold underline; }
+#views { height: 1fr; }
+.page { padding: 0 3; height: 1fr; scrollbar-size: 1 1; }
+.heading { height: auto; margin-top: 1; text-style: bold; }
+.muted { color: $quiet; }
+.info { height: auto; margin: 1 0; padding-left: 2; border-left: thick $primary; }
+.hint { margin-top: 1; height: auto; }
+#hero {
+    height: auto; padding: 1 2; margin-top: 1; border: round $line;
+    align-vertical: middle;
+}
+#owl { width: 13; margin-right: 2; color: $primary; text-style: bold; }
+#summary { width: 3fr; }
+#library { width: 2fr; }
+#chart-title { margin: 2 0 1 0; color: $primary; }
+#recall { height: auto; }
+.tools { height: 3; margin-top: 1; }
+.tools Button { height: 3; padding: 0 2; margin-right: 1; }
+#profile { width: 17; }
+#mode { width: 23; }
+#deadline { width: 13; }
+#results-bar { height: 1; margin: 1 0; }
+#results-bar Button { margin-left: 1; }
+#selected { text-style: bold; }
+#differences { width: 16; }
+#source { width: 12; }
+DataTable { background: $background; height: 1fr; min-height: 4; margin-top: 1; scrollbar-size: 1 1; }
+DataTable > .datatable--header { background: $panel; color: $foreground; text-style: bold; }
+DataTable > .datatable--cursor { background: $panel; color: $foreground; }
+DataTable:focus > .datatable--cursor { background: $picked; color: $foreground; text-style: bold; }
+DataTable > .datatable--odd-row { background: $surface; }
+DataTable > .datatable--hover { background: $panel; color: $foreground; }
+#clips { height: 1fr; }
+#events { height: 1fr; margin-top: 0; }
+#activity { height: 2; border-top: solid $line; padding: 0 2; }
+#stop { display: none; }
+#stop.running { display: block; }
+#status.working { color: $primary; text-style: bold; }
+#keys { height: 1; padding: 0 2; color: $quiet; }
+ModalScreen { align: center middle; background: $foreground 20%; }
+.dialog {
+    width: 80; max-width: 96%; height: auto; max-height: 95%;
+    background: $background; border: round $primary; padding: 1 2;
+}
+.dialog .heading { margin: 0 0 1 0; color: $primary; }
+Input { margin-top: 1; background: $surface; border: tall $line; }
+Input:focus { border: tall $primary; }
+#commands { height: 26; }
+#commands Input { margin-top: 0; }
+OptionList { border: none; background: $background; margin: 1 0; }
+OptionList > .option-list--option-highlighted { color: $foreground; background: $picked; text-style: bold; }
 Screen.small #top { height: 1; padding: 0 1; }
-Screen.small .card { padding: 0 1; }
-Screen.small #keys, Screen.small #status { padding: 0 1; }
-Screen.small .tools, Screen.small #actions { height: 1; }
-Screen.small Button { height: 1; }
-
-Screen.narrow #overview { layout: vertical; }
-Screen.narrow #summary, Screen.narrow #library { width: 100%; }
-Screen.narrow #active { display: none; }
+Screen.small #logo { margin-right: 2; }
+Screen.small #nav { height: 1; border: none; padding: 0; }
+Screen.small #nav Button { padding: 0; }
+Screen.small .page { padding: 0 1; }
+Screen.small #hero { padding: 0 1; }
+Screen.small #owl { margin-right: 0; }
+Screen.small .tools, Screen.small .tools Button { height: 1; }
+Screen.small .tools Button { padding: 0; }
+Screen.small #profile { width: 13; }
+Screen.small #mode { width: 19; }
+Screen.small #deadline { width: 9; }
+Screen.small #chart-title { margin-top: 1; }
+Screen.small #activity { height: 1; border: none; background: $surface; padding: 0 1; }
+Screen.small #keys { padding: 0 1; }
+Screen.small .info { padding-left: 1; margin-bottom: 0; }
+Screen.narrow #active, Screen.narrow #library { display: none; }
+Screen.narrow .tools { layout: grid; grid-size: 3; grid-rows: 1; height: 2; }
+Screen.narrow .tools Button { width: 100% !important; padding: 0; }
+Screen.narrow #results-bar { height: 2; margin-bottom: 0; }
+Screen.narrow #selected { height: 2; }

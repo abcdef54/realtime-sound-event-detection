@@ -45,24 +45,26 @@ rsed --version
 
 ### Open the terminal dashboard (optional)
 
-From the repository root with the virtual environment active, install the UI once and launch it.
+[Preview the dashboard](docs/terminal.png) · From the repository root with the virtual environment active, install the UI once and launch it.
 
 ```bash
 python -m pip install -e '.[export,tui]'
 rsed tui
 ```
 
-Select **Run sample** to detect breaking glass on the PC. Use `rsed tui --store demo` to keep test runs separate from `results/real_life`. Press `?` for shortcuts, `Esc` to stop a run and `Q` to quit.
+Press `S` to try the sample or `A` to paste your own file path. Use `rsed tui --store demo` to keep test runs separate. Click a control or press its key. Use `Tab` and `Shift+Tab` to move focus, `?` or `Ctrl+P` to find commands, `L` to switch themes, `Esc` to stop a run and `Q` to quit.
 
-| Key | Page | What you can do |
+| Key | Page | Actions |
 |---|---|---|
-| 1 | Dashboard | See saved recall for Quiet and Hospital |
-| 2 | Detectors | Select a detector for this session with Enter |
-| 3 | Recordings | Import audio with `A`, filter with `/`, run on PC with `R` and inspect alerts |
-| 4 | Benchmark | Switch profile with `P`, toggle class-aware recall between @any and @5s with `T`, score local labeled PC runs with `E` |
-| 5 | ESP32-S3 | Check memory and replay the selected PC recording on a board running matching [detect firmware](#esp32-s3) |
+| 1 | Home | See published recall for Quiet and Hospital |
+| 2 | Detectors | Use ↑↓ and Enter to pick a detector for this session |
+| 3 | Recordings | Find a clip with `/`, run on PC with `R` or run on both devices with `B` |
+| 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
+| 5 | ESP32-S3 | `O` edit port, `U` check firmware and memory, `Y` replay a previous PC run |
 
-Benchmark shows saved reports separately from local scores. **Manual** uses reviewed alerts for precision. **All** fills in missing judgments from event labels. Use the review app below to listen and label recordings.
+**Run both** runs the PC first, then sends the same clip to a board with [matching firmware](#esp32-s3). A match requires the same alert time, profile and sound types. Press `D` to isolate differences, `V` to switch views or `X` to save all alerts as a new CSV in the recording folder. If USB fails, the PC result stays available.
+
+**Benchmark** defaults to Class-aware @any. Class-aware checks the sound type. Class-agnostic accepts any detected type. @5s requires detection within five seconds of the event start. @any removes this deadline. Precision uses alert judgments, including inferred judgments where available. F1 combines that precision with the selected recall. A dash means the report lacks compatible data.
 
 ### Run a detector on a recording
 

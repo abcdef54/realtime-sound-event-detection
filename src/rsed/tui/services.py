@@ -3,15 +3,13 @@ from __future__ import annotations
 
 import json
 from contextlib import closing
-from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from tempfile import TemporaryDirectory
 
 from ..detector import Detector, bundle_path
-from ..reallife import evaluate, run
+from ..reallife import run
 from ..reallife.board import check_board, run_board
 from ..reallife.run import features
-from ..reallife.verdicts import compare
 from ..recordings.store import RecordingStore, slug_of
 from ..runtime.board import DetectBoard
 
@@ -28,85 +26,15 @@ def read_json(path: Path) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-@dataclass(frozen=True)
-class Score:
-    model: str
-    source: str
-    profile: str
-    recordings: int
-    events: int
-    hits: int
-    precision: float | None
-    inferred: bool
-
-    @property
-    def recall(self) -> float | None:
-        return self.hits / self.events if self.events else None
-
-    @property
-    def f1(self) -> float | None:
-        p, r = self.precision, self.recall
-        if p is None or r is None:
-            return None
-        return 2 * p * r / (p + r) if p + r else 0.0
-
-
-def scores(model: str, source: str, result: dict, verdicts: dict, metric: str) -> list[Score]:
-    rows = []
-    for site, env in result.get("env", {}).items():
-        counts = env["event_recall"]["all"]
-        if metric not in counts:
-            continue
-        # Only attach inferred precision when its alert counts match the saved evaluation.
-        manual = env["alert_verdicts"]["all"]
-        judged = manual.get("ok", 0) + manual.get("bad", 0)
-        precision = manual.get("ok", 0) / judged if judged else None
-        v = verdicts.get("precision", {}).get(site, {})
-        inferred = ("ok_share" in v and sum(manual.values()) > 0
-                    and sum(v.get(k, 0) for k in ("ok", "bad", "other_class")) == sum(manual.values())
-                    and all(v.get("user_" + k, 0) == manual.get(k, 0) for k in ("ok", "bad")))
-        rows.append(Score(model, source, site, result["recordings"], counts["events"], counts[metric],
-                          v["ok_share"] if inferred else precision, inferred))
-    return rows
-
-
-def published(metric: str, root: Path = REPORTS) -> list[Score]:
-    rows = []
-    for path in sorted((root / "real_life_review").glob("*/results.json"), reverse=True):
-        key = path.parent.name
-        model = key.removesuffix("_board")
-        board = key.endswith("_board")
-        verdicts = read_json(root / "esp32s3_detector" / model / "verdicts.json")
-        try:
-            rows.extend(scores(model, "ESP32" if board else "PC", read_json(path),
-                               verdicts.get("board" if board else "pc", {}), metric))
-        except (KeyError, TypeError, AttributeError, ValueError):
-            continue  # A malformed local report should not hide other reports.
-    # The journal rescored older Strix versions on the same 355 events as Strix 4.0.
-    # Keep board results and any newer standalone PC evaluations.
-    journal = read_json(root.parent / "model_timeline/web-reports/2026-12-16/data.json")
-    indexed = {(s.model, s.profile, s.source): s for s in rows}
-    for entry in journal.get("series", []):
-        version = entry["version"]
-        model = {"MN04": "MN04", "3.7": "strix_3.7_quiet"}.get(version, f"strix_{version.lower()}")
-        for profile in PROFILES:
-            item = entry.get(profile)
-            if not item or metric not in item:
-                continue
-            key = (model, profile, "PC")
-            current = indexed.get(key)
-            if current and (current.inferred or current.events > item["events"]):
-                continue
-            indexed[key] = Score(model, "PC", profile, journal["recordings"], item["events"], item[metric],
-                                 item["correct"] / item["alerts"] if item["alerts"] else None, True)
-    return list(indexed.values())
-
-
-def local_results(store: RecordingStore, model: str) -> tuple[dict, dict]:
-    result = evaluate(store, model)
-    if not result["recordings"]:
-        raise ValueError("No labeled PC results for this detector. Run detection and label events in rsed review real-life.")
-    return result, next(iter(compare(store, [model]).values()))
+def audio_path(value: str) -> Path:
+    """Accept a path pasted from a file manager, including Windows paths under WSL."""
+    value = value.strip()
+    if len(value) > 1 and value[0] in ("'", '"') and value[-1] == value[0]:
+        value = value[1:-1]
+    win = PureWindowsPath(value)
+    if Path("/mnt").is_dir() and win.is_absolute() and len(win.drive) == 2:
+        return Path("/mnt", win.drive[0].lower(), *win.parts[1:])
+    return Path(value).expanduser()
 
 
 def import_audio(store: RecordingStore, path: Path) -> str:
@@ -148,6 +76,9 @@ def replay(store: RecordingStore, slug: str, model: str, port: str, progress=Non
     except FileNotFoundError as exc:
         raise ValueError("Run this recording on the PC with the selected detector first.") from exc
     with closing(DetectBoard(port)) as board:
-        info = check_board(board, detector)
+        try:
+            info = check_board(board, detector)
+        except RuntimeError as exc:
+            raise ValueError(f"Check the board firmware. It must match {detector.spec.name}.") from exc
         doc = run_board(store, slug, detector, model, board, progress=progress)
         return info, doc
