@@ -19,7 +19,7 @@ GUIDE = (
     "Recall measures how many labeled events were found. Precision measures how many judged alerts were correct. "
     "F1 balances the two. Compare rows on the same recordings. C changes sound matching, T changes the deadline "
     "and P changes the environment.",
-    "O lists serial ports. U reads board details. Use matching detector firmware and run on PC before replaying with Y.",
+    "Auto connects while this tab is open. O switches ports. U checks again. Run on PC before replaying with Y.",
     "Choose an input and press R to record. Esc saves the audio and alerts. X discards the recording.",
     "Filter recordings on tab 3 with /. P changes the target for new tasks. K adds one recording, A adds all visible. "
     "R starts, pauses or resumes. Y retries one failed row. Enter opens results. Removing tasks keeps saved results.",
@@ -62,6 +62,8 @@ class WorkspaceActions:
         if self.port != values["port"]:
             self.board_info, self.last_replay = {}, None
             self.missing_port = False
+            self.connection_hint = ""
+            self.retry_usb_after = 0.
         if "microphone" in values:
             self.mic.devices = []
         self.theme = values["theme"]

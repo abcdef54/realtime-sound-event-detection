@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import sys
-from contextlib import closing
 from pathlib import Path, PureWindowsPath
 from tempfile import TemporaryDirectory
 
@@ -13,7 +12,7 @@ from ..reallife.board import check_board, run_board
 from ..reallife.run import features
 from ..reallife.video import FFmpeg, MediaTracks
 from ..recordings.store import RecordingStore, slug_of, write_json
-from ..runtime.board import DetectBoard
+from .connection import connected, probe as probe
 
 REPORTS = Path("research/benchmark_results")
 SAMPLE = Path("research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3")
@@ -92,21 +91,16 @@ def detect(store: RecordingStore, slug: str, model: str, progress=None) -> dict:
     return run(store, slug, Detector.load(bundle_path(model)), model, progress=progress)
 
 
-def probe(port: str) -> dict:
-    with closing(DetectBoard(port, timeout=3)) as board:
-        return board.info()
-
-
 def replay(store: RecordingStore, slug: str, model: str, port: str, progress=None) -> tuple[dict, dict]:
     detector = Detector.load(bundle_path(model))
     try:
         features(store, slug, detector, model, extract=False)
     except FileNotFoundError as exc:
         raise ValueError("Run this recording on the PC with the selected detector first.") from exc
-    with closing(DetectBoard(port)) as board:
+    with connected(port) as (device, board):
         try:
             info = check_board(board, detector)
         except RuntimeError as exc:
             raise ValueError(f"Check the board firmware. It must match {detector.spec.name}.") from exc
         doc = run_board(store, slug, detector, model, board, progress=progress)
-        return info, doc
+        return dict(info, serial_port=device), doc

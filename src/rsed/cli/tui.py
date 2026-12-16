@@ -38,7 +38,7 @@ class Tui(Command):
         p.add_argument("--theme", choices=("paper", "graphite"),
                        help="Light or dark appearance (press L to switch)")
         p.add_argument("--port", default=DEFAULT_PORT, action=PortOverride,
-                       help="ESP32-S3 serial port (overrides saved setting)")
+                       help="auto discovers the ESP32-S3, or specify a serial port to override saved settings")
 
     def run(self, args):
         try:

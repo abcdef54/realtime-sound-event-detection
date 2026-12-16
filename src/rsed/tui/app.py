@@ -5,7 +5,7 @@ import errno
 import os
 from pathlib import Path
 from threading import Event
-from time import time
+from time import monotonic, time
 
 from rich.text import Text
 from textual import events, on
@@ -15,6 +15,7 @@ from textual.widgets import Button, ContentSwitcher, DataTable, Static
 from ..detector import DetectorSpec, FeatureLayout, bundle_names, bundle_path
 from ..recordings import RecordingStore
 from . import benchmark, services as svc
+from .connection import AUTO, ConnectionIssue, NO_BOARD
 from .comparison import compare_alerts, export_alerts
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
 from .events import group_events
@@ -84,6 +85,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.job_name = ""
         self.board_info = {}
         self.missing_port = False
+        self.connection_hint = ""
+        self.checking_usb = False
+        self.retry_usb_after = 0.
         self.last_replay = None
         self.specs = {}
         self.scores = []
@@ -100,6 +104,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.action_reload()
         self.action_page(1)
         self.report_config_error()
+        self.set_interval(3, self.watch_board)
 
     def translate(self) -> None:
         translate_workspace(self, self.tr)
@@ -270,6 +275,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.query_one(focus).focus()
         self.stop_control()
         self.sync_controls()
+        if page == 5:
+            self.call_after_refresh(self.watch_board)
 
     def action_reload(self) -> None:
         if self.busy:
@@ -831,18 +838,77 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if not self.busy:
             self.push_screen(PortPicker(), self.edit_port)
 
+    @property
+    def port_label(self):
+        if self.port != AUTO:
+            return self.port
+        actual = self.board_info.get("serial_port")
+        return self.tr("Automatic") + (f" · {actual}" if actual else "")
+
+    def watch_board(self):
+        """Poll only on the device tab. Do not occupy the foreground job slot."""
+        if (self.page != 5 or self.port != AUTO or self.busy or self.checking_usb
+                or self.screen is not self.screen_stack[0] or monotonic() < self.retry_usb_after):
+            return
+        previous = self.board_info
+        current = previous.get("serial_port")
+        self.checking_usb = True
+
+        def checked(info, error):
+            self.checking_usb = False
+            if self.port != AUTO or self.board_info is not previous or self.busy:
+                return
+            if error:
+                # Avoid sending repeated requests to a busy or incompatible board.
+                if error != NO_BOARD:
+                    self.retry_usb_after = monotonic() + 10
+                if not previous and self.connection_hint == error:
+                    return
+                self.board_info = {}
+                self.connection_hint = error
+            elif info:
+                self.board_info = info
+                self.connection_hint = ""
+            else:
+                return
+            self.show_device()
+            self.dashboard()
+            if self.page == 5:
+                self.status(self.tr.error(error) if error else
+                            self.tr("Read device on {port}", port=self.port_label))
+
+        def scan():
+            try:
+                info = svc.probe(AUTO, current=current) if current else svc.probe(AUTO)
+            except Exception as exc:
+                self.call_from_thread(checked, None, str(exc))
+            else:
+                self.call_from_thread(checked, info, "")
+
+        self.run_worker(scan, thread=True, group="usb-watch")
+
     def action_probe(self) -> None:
         if self.busy:
             return
         self.action_page(5)
+        if self.checking_usb and self.port == AUTO:
+            return
+        self.retry_usb_after = 0.
+        self.connection_hint = ""
         self.board_info = {}
         self.missing_port = False
         self.show_device()
         self.dashboard()
-        self.start_job(self.tr("Reading {port}", port=self.port), lambda: svc.probe(self.port),
+        self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: svc.probe(self.port),
                        self.device_result, on_error=self.handle_probe_error)
 
     def handle_probe_error(self, error) -> bool:
+        if isinstance(error, ConnectionIssue):
+            self.connection_hint = str(error)
+            self.retry_usb_after = monotonic() + (3 if str(error) == NO_BOARD else 10)
+            self.show_device()
+            self.status(self.tr.error(str(error)))
+            return True
         # pyserial wraps a missing device in SerialException but retains the POSIX errno.
         if not isinstance(error, OSError) or error.errno != errno.ENOENT:
             return False
@@ -853,15 +919,21 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
 
     def show_device(self) -> None:
         self.query_one("#port", Static).update(
-            self.tr("Port    {port}\nClip    {clip}", port=self.port, clip=self.slug or self.tr("Choose on page 3")))
+            self.tr("Port    {port}\nClip    {clip}", port=self.port_label, clip=self.slug or self.tr("Choose on page 3")))
         info = self.board_info
         if info:
-            lines = [self.tr("Last device read    {model}    /    {cores} inference core(s)",
+            heading = ("Connected    {model}    /    {cores} inference core(s)" if self.port == AUTO else
+                       "Last device read    {model}    /    {cores} inference core(s)")
+            lines = [self.tr(heading,
                              model=info.get("detector", self.tr("Unknown")), cores=info.get("inference_cores", "?"))]
             for name, key in (("Tensor arena used", "arena"), ("Internal heap free", "internal_free"),
                               ("PSRAM free", "psram_free")):
                 if str(info.get(key, "")).isdigit():
                     lines.append(f"{self.tr(name):<24}{int(info[key])/1024:,.1f} KiB")
+        elif self.connection_hint:
+            lines = [self.tr.error(self.connection_hint)]
+        elif self.port == AUTO:
+            lines = [self.tr("Looking for an ESP32-S3…")]
         elif self.missing_port:
             lines = [self.tr("Serial port {port} not found.", port=self.port)]
             if os.environ.get("WSL_DISTRO_NAME"):
@@ -887,6 +959,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
     def edit_port(self, value: str | None) -> None:
         if value:
             self.port = value
+            self.connection_hint = ""
+            self.retry_usb_after = 0.
             self.remember(port=value)
             self.board_info = {}
             self.missing_port = False
@@ -895,13 +969,15 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.tasks_panel.controls()
             self.show_device()
             self.dashboard()
+            self.watch_board()
 
     def device_result(self, info) -> None:
         self.board_info = info
+        self.connection_hint = ""
         self.missing_port = False
         self.show_device()
         self.dashboard()
-        self.status(self.tr("Read device on {port}", port=self.port))
+        self.status(self.tr("Read device on {port}", port=self.port_label))
 
     def action_replay(self) -> None:
         if not self.slug:
@@ -928,7 +1004,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.status(self.tr("Replay complete    /    {windows} windows    /    {slug}",
                                     windows=doc["board"]["comparison"]["windows"], slug=slug))
         stage = "2/2  ESP32" if paired else "ESP32"
-        self.start_job(f"{stage}   /   {port}   /   {slug}",
+        self.start_job(f"{stage}   /   {self.port_label}   /   {slug}",
                        lambda: svc.replay(self.store, slug, model, port, self.progress), complete,
                        can_stop=True, fallback=self.tr("PC saved. ") if paired else "")
 

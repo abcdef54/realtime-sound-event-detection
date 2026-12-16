@@ -96,7 +96,9 @@ Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CON
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
 
-**ESP32 on WSL 2** uses a Linux serial port. If Windows sees the board but tab 5 cannot find it, run `usbipd list` in PowerShell. For a shared board, run `usbipd attach --wsl --busid <BUSID>` using its current BUSID. Press `O` to select the Linux port, then `U` to retry. Repeat the attachment after unplugging the board if needed.
+**Automatic ESP32 connection** works with the board’s native USB Serial/JTAG port on Windows, Linux and WSL 2. Open tab 5 to connect and watch for reconnection. Replay and batch jobs also find the board on demand. Press `O` to pin a port for USB adapters or multiple boards. Choose **Automatic connection** to switch back, or launch with `rsed tui --port auto`.
+
+**WSL 2** needs usbipd-win on Windows. Run `usbipd list` in PowerShell. If the ESP32 is not shared, run `usbipd bind --busid <BUSID>` once in administrator PowerShell using its current BUSID. RSED attaches a single shared ESP32 automatically. Windows cannot use that COM port while WSL has it.
 
 **Add recordings** with `A`. Paste a path, drop files into the path field if your terminal supports it, or press ↓ to browse. Use Space to mark files, Backspace to go up, then **Add** or `Ctrl+Enter`. **Add folder** includes subfolders. Duplicate names get a suffix. Choose once per import whether to keep video previews.
 

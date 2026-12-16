@@ -12,6 +12,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Select, Static
 
 from .. import __version__
+from .connection import AUTO
 from .player import ffplay
 from .preferences import Preferences
 from .services import FFmpeg, PROFILES
@@ -28,7 +29,7 @@ def ports():
 def diagnostics(app):
     tr = app.tr
     body = Text(f"RSED {__version__}   /   Python {sys.version.split()[0]}   /   {sys.platform}\n", "bold")
-    body.append(f"{app.model}   ·   {app.port}   ·   {app.board_info.get('detector') or tr('USB not checked')}\n\n", "not bold")
+    body.append(f"{app.model}   ·   {app.port_label}   ·   {app.board_info.get('detector') or tr('USB not checked')}\n\n", "not bold")
     try:
         ff = FFmpeg()
         video = shutil.which(ff.exe) and shutil.which(ff.probe_exe)
@@ -72,7 +73,7 @@ class Settings(ModalScreen):
                         yield Static(tr(label))
                         yield Select(values, value=current[key], allow_blank=False, compact=True, id="pref-"+key)
                 yield Static(tr("USB serial port"), classes="muted")
-                yield Input(value=app.port, id="pref-port")
+                yield Input(value=app.port, id="pref-port", placeholder=tr("auto or a serial port"))
                 yield Static(tr("Last input") + "   " + (app.state.prefs.microphone or "—"), markup=False)
                 yield Static(tr("Choose a microphone on page 6. Changes are saved on this computer."), classes="muted")
             with Horizontal(classes="dialog-actions"):
@@ -94,7 +95,7 @@ class Settings(ModalScreen):
     @on(Button.Pressed, "#apply")
     def apply(self):
         values = {select.id.removeprefix("pref-"): select.value for select in self.query(Select)}
-        values["port"] = self.query_one(Input).value.strip() or self.app.port
+        values["port"] = self.query_one(Input).value.strip() or AUTO
         if self.reset:
             values.update(microphone="", folders=(), volume=Preferences.volume)
         self.dismiss(values)
@@ -108,10 +109,9 @@ class PortPicker(ModalScreen):
         with Vertical(classes="dialog"):
             yield Static(tr("USB serial port"), classes="heading")
             available = ports()
-            if available:
-                yield Select([(name, name) for name in available], prompt=tr("Serial ports"), compact=True)
-            else:
-                yield Static(tr("No ports found. Connect a board or enter the port manually."))
+            choices = [(tr("Automatic connection"), AUTO), *((name, name) for name in available)]
+            yield Select(choices, prompt=tr("Serial ports"), compact=True)
+            yield Static(tr("Auto finds the native ESP32 USB port. For a USB adapter, select or enter its port."))
             yield Input(value=self.app.port)
             with Horizontal(classes="dialog-actions"):
                 yield Button(tr("Save"), id="use-port", flat=True, classes="primary")
@@ -125,7 +125,7 @@ class PortPicker(ModalScreen):
     @on(Input.Submitted)
     @on(Button.Pressed, "#use-port")
     def save(self):
-        self.dismiss(self.query_one(Input).value.strip())
+        self.dismiss(self.query_one(Input).value.strip() or AUTO)
 
 
 class History(ModalScreen):

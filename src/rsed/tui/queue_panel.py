@@ -135,7 +135,7 @@ class QueuePanel(VerticalScroll):
     def controls(self):
         tr = self.app.tr
         target = "PC + ESP32" if self.board else "PC"
-        port = f"   ·   {self.app.port}" if self.board else ""
+        port = f"   ·   {self.app.port_label}" if self.board else ""
         self.query_one("#queue-title", Static).update(
             f"{tr('Task queue')}   /   {self.app.model}   ·   {target}{port}")
         clip = self.app.slug or "—"

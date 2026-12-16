@@ -37,6 +37,7 @@ class Translator:
 
 
 ERROR_PREFIXES = {
+    "Share the ESP32 once in administrator PowerShell. Run ": "Chia sẻ ESP32 một lần trong PowerShell với quyền quản trị. Chạy ",
     "Audio file not found: ": "Không tìm thấy tệp âm thanh  ",
     "Cannot read media streams from ": "Không đọc được dữ liệu từ ",
     "Could not extract media. ": "Không thể tách âm thanh. ",
@@ -46,6 +47,24 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "RSED firmware responded but failed to load its detector.": "Firmware RSED đã phản hồi nhưng không tải được mô hình.",
+    "Connected    {model}    /    {cores} inference core(s)": "Đã kết nối    {model}    /    {cores} lõi suy luận",
+    "Automatic": "Tự động",
+    "Automatic connection": "Kết nối tự động",
+    "auto or a serial port": "auto hoặc tên cổng nối tiếp",
+    "Auto finds the native ESP32 USB port. For a USB adapter, select or enter its port.": "Ứng dụng tự tìm cổng USB tích hợp của ESP32. Nếu dùng bộ chuyển đổi USB, chọn hoặc nhập cổng của thiết bị.",
+    "Auto connects while this tab is open. O switches ports. U checks again. Run on PC before replaying with Y.": "Ở chế độ tự động, ứng dụng tìm bo mạch khi mở tab này. Nhấn O để đổi cổng, U để kiểm tra lại. Chạy trên PC trước khi nhấn Y để phát lại trên bo mạch.",
+    "Looking for an ESP32-S3…": "Đang tìm ESP32-S3…",
+    "Waiting for an ESP32-S3. For a USB adapter, press O to select its port.": "Đang chờ ESP32-S3. Nếu dùng bộ chuyển đổi USB, nhấn O để chọn cổng.",
+    "Multiple ESP32 boards found. Press O to select a port.": "Tìm thấy nhiều bo mạch ESP32. Nhấn O để chọn cổng.",
+    "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O.": "WSL cần usbipd-win để kết nối USB. Cài công cụ này trên Windows hoặc nhấn O để chọn cổng.",
+    "Cannot read USB devices. Check usbipd list in PowerShell.": "Không đọc được danh sách USB. Chạy usbipd list trong PowerShell để kiểm tra.",
+    "No RSED reply. Check the detect firmware and close other serial monitors.": "Không nhận được phản hồi từ RSED. Kiểm tra firmware detect và đóng các ứng dụng khác đang dùng cổng này.",
+    "WSL could not attach the ESP32. Close Windows serial apps and press U.": "WSL không kết nối được với ESP32. Đóng ứng dụng đang dùng cổng trên Windows rồi nhấn U.",
+    "Multiple ESP32 boards on Windows. Attach the intended board to WSL with usbipd.": "Windows nhận nhiều bo mạch ESP32. Dùng usbipd để kết nối bo mạch cần dùng với WSL.",
+    "ESP32 already attached but no serial port is visible. Check usbipd list.": "ESP32 đã được kết nối nhưng chưa thấy cổng nối tiếp. Kiểm tra bằng usbipd list.",
+    "No serial access. Check device permissions and dialout membership.": "Không có quyền truy cập cổng. Kiểm tra quyền thiết bị và nhóm dialout.",
+    "Cannot open the ESP32. Check permissions and close other serial apps.": "Không mở được cổng ESP32. Kiểm tra quyền truy cập và đóng các ứng dụng khác đang dùng cổng này.",
     "Port {port} not found. See tab 5.": "Không thấy cổng {port}. Xem tab 5.",
     "Serial port {port} not found.": "Không tìm thấy cổng {port}.",
     "In PowerShell, run usbipd list and find the ESP32 BUSID.": "Trong PowerShell, chạy usbipd list để tìm BUSID của ESP32.",

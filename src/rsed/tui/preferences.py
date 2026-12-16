@@ -10,6 +10,7 @@ from pathlib import Path
 from ..detector import DEFAULT_BUNDLE, bundle_names
 from ..recordings import write_json
 from ..runtime.board import DEFAULT_PORT
+from .connection import AUTO
 
 
 def config_dir() -> Path:
@@ -26,7 +27,7 @@ class Preferences:
     aware: bool = True
     deadline: str = "@any"
     microphone: str = ""
-    port: str = DEFAULT_PORT
+    port: str = AUTO
     volume: int = 75
     folders: tuple[str, ...] = ()
 
@@ -43,6 +44,9 @@ class LocalState:
         choices = dict(lang=("en", "vi"), theme=("paper", "graphite"), model=bundle_names(),
                        profile=("home", "hospital"), deadline=("@5s", "@any"))
         data = self._read("settings")
+        # Earlier versions wrote the platform fallback even if no port was chosen.
+        if "port_mode" not in data and data.get("port") == DEFAULT_PORT:
+            data["port"] = AUTO
         for name, default in asdict(self.prefs).items():
             value = data.get(name)
             if name == "folders" and isinstance(value, list):
@@ -77,7 +81,8 @@ class LocalState:
     def remember(self, **changed):
         for key, value in changed.items():
             setattr(self.prefs, key, value)
-        self._write("settings", asdict(self.prefs))
+        mode = "auto" if self.prefs.port == AUTO else "manual"
+        self._write("settings", dict(asdict(self.prefs), port_mode=mode))
 
     def log(self, entry: str):
         self.messages = [*self.messages[-49:], entry]

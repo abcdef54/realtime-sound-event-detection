@@ -96,7 +96,9 @@ Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặ
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
 | 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
 
-**ESP32 trên WSL 2** dùng cổng nối tiếp của Linux. Nếu Windows nhận bo mạch nhưng tab 5 không tìm thấy cổng, chạy `usbipd list` trong PowerShell. Nếu trạng thái là `Shared`, chạy `usbipd attach --wsl --busid <BUSID>` với BUSID hiện tại của bo mạch. Nhấn `O` để chọn cổng Linux, rồi `U` để thử lại. Sau khi rút và cắm lại USB, bạn có thể cần kết nối lại với WSL.
+**Tự động kết nối ESP32** qua cổng USB Serial/JTAG tích hợp trên bo mạch, hỗ trợ Windows, Linux và WSL 2. Mở tab 5 để ứng dụng tìm bo mạch và tự kết nối lại khi cắm lại USB. Khi chạy trên ESP32 hoặc chạy hàng loạt, ứng dụng cũng tự tìm cổng. Nếu dùng bộ chuyển đổi USB hoặc có nhiều bo mạch, nhấn `O` để chọn cổng cố định. Chọn **Kết nối tự động** để chuyển lại hoặc chạy `rsed tui --port auto`.
+
+**WSL 2** cần usbipd-win trên Windows. Chạy `usbipd list` trong PowerShell. Nếu ESP32 chưa được chia sẻ, mở PowerShell với quyền quản trị và chạy `usbipd bind --busid <BUSID>` một lần với BUSID hiện tại của bo mạch. RSED tự kết nối khi chỉ có một ESP32 đã chia sẻ. Windows không dùng được cổng COM đó trong lúc WSL giữ kết nối.
 
 **Thêm bản ghi** bằng phím `A`. Dán đường dẫn, kéo tệp vào ô đường dẫn nếu terminal hỗ trợ, hoặc nhấn ↓ để duyệt. Dùng Space để đánh dấu từng tệp, Backspace để lên thư mục cha rồi chọn **Thêm** hoặc nhấn `Ctrl+Enter`. **Thêm thư mục** bao gồm cả thư mục con. Tệp trùng tên được thêm hậu tố. Lựa chọn giữ video áp dụng cho cả lần thêm.
 
