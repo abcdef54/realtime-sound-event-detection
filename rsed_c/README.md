@@ -42,7 +42,11 @@ The board checks at start that the staged model is the bundle's feature model (s
 board that runs another bundle. Replay results: model_<bundle>_board.json per recording (a source of the review app,
 `rsed real-life eval --source board`) and research/benchmark_results/esp32s3_detector/replay_<bundle>.json.
 
-On ESP32-S3, build `detect` with `-D RSED_DETECT_DUAL_CORE=ON` to enable the ESP-NN worker on the second core. The USB `INFO` response reports `inference_cores 2` when the worker is active, or `inference_cores 1` if it could not start. The default detector build uses one core for inference.
+The default detector uses one core for inference. Build with `-D RSED_DETECT_DUAL_CORE=ON` to enable the ESP-NN worker on the second core. USB `INFO` reports the active core count in `inference_cores`, even if the worker could not start.
+
+`INFO` also reports memory in bytes. `arena` is the tensor memory used inside the `arena_reserved` allocation. For both `internal` and `psram`, the fields give the total 8-bit heap, current free space, minimum free space since boot and largest free block. Read them after streaming to include runtime allocations.
+
+[Strix 4.0 measurements and replay instructions](../research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 
 ## Speed benchmark
 

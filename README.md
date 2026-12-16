@@ -43,18 +43,20 @@ After marking events and judging alerts in the review app, run `rsed real-life e
 
 ## Strix 4.0 results
 
-Both profiles ran on the same **98 recordings with 355 labeled events** from YouTube, film and television. Recall is the share of labeled events the detector found.
+The PC and ESP32-S3 processed the same **98 recordings with 355 labeled events** from YouTube, film and television. Recall is the share of labeled events the detector found.
 
-| Profile | Class-aware @5s | Class-aware @any |
-|---|---:|---:|
-| Quiet (`home`) | 287/355 (80.85%) | 305/355 (85.92%) |
-| Crowded indoor (`hospital`) | 251/355 (70.70%) | 272/355 (76.62%) |
+| Profile | Platform | Class-aware @5s | Class-aware @any |
+|---|---|---:|---:|
+| Quiet (`home`) | PC | 287/355 (80.85%) | 305/355 (85.92%) |
+| Quiet | ESP32-S3 | 284/355 (80.00%) | 303/355 (85.35%) |
+| Crowded indoor (`hospital`) | PC | 251/355 (70.70%) | 272/355 (76.62%) |
+| Crowded indoor | ESP32-S3 | 244/355 (68.73%) | 270/355 (76.06%) |
 
 **Class-aware** checks the sound type, with [limited exceptions for similar sounds](src/rsed/reallife/evaluate.py). **@5s** counts detections within five seconds of the event starting. **@any** removes that deadline but still requires a time match.
 
-Compared with 3.8, Strix 4.0 caught two more screams and two more baby cries within five seconds under the `hospital` profile. Quiet results stayed the same. The team used these recordings to tune the detector. Performance in a new hospital remains unverified.
+On PC, Strix 4.0 caught two more screams and two more baby cries within five seconds than 3.8 under the `hospital` profile. Quiet results stayed the same. The team used these recordings to tune the detector. Performance in a new hospital remains unverified.
 
-[Release notes](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [Per-class results](research/benchmark_results/real_life_review/strix_4.0/results.json) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
+[Release notes](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [PC results](research/benchmark_results/real_life_review/strix_4.0/results.json) · [ESP32-S3 results](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
 ## Detector bundles
 
@@ -96,7 +98,14 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-The reference board is an ESP32-S3 N16R8 with 16 MB flash and 8 MB PSRAM. The `detect` firmware processes audio streamed from the PC over USB. The `bench` firmware measures inference time.
+The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firmware receives audio over USB and evaluates both profiles on the board. The following measurements cover 247 streaming windows from 31 clips and exclude USB transfer time.
+
+| Inference cores | Median per 1 s of audio | 95th percentile | Free internal heap after replay |
+|---|---:|---:|---:|
+| 1 (default) | 344.4 ms | 344.5 ms | 104.9 KiB |
+| 2 | 319.2 ms | 319.8 ms | 75.3 KiB |
+
+The application takes **1.35 MiB** of 16 MiB flash and leaves **6.87 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks.
 
 After the quick start, run `rsed data download esc50` for the firmware test clip. Follow the [build and flash guide](rsed_c/README.md#detector-on-the-board) using the Strix 4.0 header and TFLite model. If you only created `.venv-export`, replace `.venv/bin/python` with `.venv-export/bin/python` in the guide.
 
@@ -106,7 +115,7 @@ Replay the sample and compare the board's decisions with the PC results. Replace
 .venv-export/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
 ```
 
-[Board timing](research/benchmark_results/esp32s3_latency/README.md) · [PC and board comparisons](research/benchmark_results/esp32s3_detector/README.md)
+[Strix 4.0 board measurements and raw data](research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](research/benchmark_results/esp32s3_detector/README.md)
 
 ## Development
 

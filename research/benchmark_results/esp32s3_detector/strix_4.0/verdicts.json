@@ -1,0 +1,74 @@
+{
+  "pc": {
+    "user_vs_inferred": {
+      "user bad / inferred bad": 35,
+      "user bad / inferred ok": 29,
+      "user bad / inferred other_class": 27,
+      "user ok / inferred bad": 7,
+      "user ok / inferred ok": 456,
+      "user ok / inferred other_class": 7
+    },
+    "precision": {
+      "hospital": {
+        "bad": 83,
+        "inferred_bad": 50,
+        "inferred_ok": 72,
+        "inferred_other_class": 11,
+        "ok": 291,
+        "other_class": 11,
+        "user_bad": 33,
+        "user_ok": 219,
+        "ok_share": 0.7558441558441559,
+        "ok_or_other_share": 0.7844155844155845
+      },
+      "home": {
+        "bad": 121,
+        "inferred_bad": 63,
+        "inferred_ok": 63,
+        "inferred_other_class": 13,
+        "ok": 314,
+        "other_class": 13,
+        "user_bad": 58,
+        "user_ok": 251,
+        "ok_share": 0.7008928571428571,
+        "ok_or_other_share": 0.7299107142857143
+      }
+    }
+  },
+  "board": {
+    "user_vs_inferred": {
+      "user bad / inferred bad": 35,
+      "user bad / inferred ok": 29,
+      "user bad / inferred other_class": 25,
+      "user ok / inferred bad": 8,
+      "user ok / inferred ok": 452,
+      "user ok / inferred other_class": 6
+    },
+    "precision": {
+      "hospital": {
+        "bad": 75,
+        "inferred_bad": 44,
+        "inferred_ok": 74,
+        "inferred_other_class": 9,
+        "ok": 291,
+        "other_class": 9,
+        "user_bad": 31,
+        "user_ok": 217,
+        "ok_share": 0.776,
+        "ok_or_other_share": 0.8
+      },
+      "home": {
+        "bad": 116,
+        "inferred_bad": 58,
+        "inferred_ok": 64,
+        "inferred_other_class": 13,
+        "ok": 313,
+        "other_class": 13,
+        "user_bad": 58,
+        "user_ok": 249,
+        "ok_share": 0.7081447963800905,
+        "ok_or_other_share": 0.7375565610859729
+      }
+    }
+  }
+}
