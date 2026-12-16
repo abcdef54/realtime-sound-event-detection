@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="RSED nhận diện âm thanh nguy hiểm ngay trên ESP32-S3. Nghe thử và khám phá kết quả nghiên cứu.">
     <title>Research Journal</title>
-    <script type="module" crossorigin src="./assets/index-9tqm3aIj.js"></script>
+    <script type="module" crossorigin src="./assets/index-DPgptXnJ.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DUjHZjTj.js">
     <link rel="modulepreload" crossorigin href="./assets/aob_zero_shot_window_sweep-DgE2TmL4.js">
     <link rel="modulepreload" crossorigin href="./assets/context_scene_event_matrix-BtHdztB5.js">
@@ -13,36 +13,44 @@
     <link rel="modulepreload" crossorigin href="./assets/esp32s3_detector-q-_GP2xf.js">
     <link rel="modulepreload" crossorigin href="./assets/esp32s3_latency-C1rhZ9SX.js">
     <link rel="modulepreload" crossorigin href="./assets/esp32s3_parity-BBu5cdS8.js">
-    <link rel="modulepreload" crossorigin href="./assets/labelled_hazards-I8u_fcWR.js">
+    <link rel="modulepreload" crossorigin href="./assets/labelled_hazards-qp7lpdJN.js">
     <link rel="modulepreload" crossorigin href="./assets/real_life_review-B_O9wTuf.js">
     <link rel="modulepreload" crossorigin href="./assets/sins_node1_normal_baseline-CVuinB-d.js">
     <link rel="modulepreload" crossorigin href="./assets/tut_rare2017_anomaly-AeuDCwam.js">
     <link rel="modulepreload" crossorigin href="./assets/tut_rare2017_tagger_alerts-DvnHVGpb.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BzMmwBDl.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-MBiVv9UG.css">
   </head>
   <body>
-    <div id="launch">
-      <div role="status" aria-label="Đang tải RSED">
-        <svg class="boot-logo" viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="100" cy="100" r="98" opacity=".15" />
-          <circle cx="100" cy="100" r="86" stroke-dasharray="1 5" opacity=".45" />
-          <circle class="boot-orbit" cx="100" cy="100" r="98" stroke-dasharray="62 246" stroke-width="2" />
-          <circle cx="100" cy="100" r="67" opacity=".13" />
-          <g class="boot-waves" stroke-width="8" stroke-linecap="round">
-            <path style="--delay:-120ms" d="M65 93v14" />
-            <path style="--delay:-420ms" d="M79 76v48" />
-            <path style="--delay:-650ms" d="M93 61v78" />
-            <path style="--delay:-300ms" d="M107 83v34" />
-            <path style="--delay:-510ms" d="M121 72v56" />
-            <path style="--delay:-190ms" d="M135 92v16" />
-          </g>
-        </svg>
-        <strong>RSED</strong>
-        <div class="boot-track"><div></div></div>
+    <template id="launch-template">
+      <div id="launch">
+        <div role="status" aria-label="Đang tải RSED">
+          <svg class="boot-logo" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="98" opacity=".15" />
+            <circle cx="100" cy="100" r="86" stroke-dasharray="1 5" opacity=".45" />
+            <circle class="boot-orbit" cx="100" cy="100" r="98" stroke-dasharray="62 246" stroke-width="2" />
+            <circle cx="100" cy="100" r="67" opacity=".13" />
+            <g class="boot-waves" stroke-width="8" stroke-linecap="round">
+              <path style="--delay:-120ms" d="M65 93v14" />
+              <path style="--delay:-420ms" d="M79 76v48" />
+              <path style="--delay:-650ms" d="M93 61v78" />
+              <path style="--delay:-300ms" d="M107 83v34" />
+              <path style="--delay:-510ms" d="M121 72v56" />
+              <path style="--delay:-190ms" d="M135 92v16" />
+            </g>
+          </svg>
+          <strong>RSED</strong>
+          <div class="boot-track"><div></div></div>
+        </div>
+        <button type="button">Bỏ qua →</button>
       </div>
-      <button type="button">Bỏ qua →</button>
-    </div>
-    <noscript><style>#launch{display:none}</style></noscript>
+    </template>
+    <script>
+      // Skip the splash for the general reports tab and direct links to its reports.
+      if (!/^#reports(?:[/#]|$)/.test(location.hash)) {
+        const launch = document.getElementById("launch-template");
+        launch.replaceWith(launch.content);
+      }
+    </script>
     <div id="root"></div>
     <noscript>Hãy bật JavaScript để khám phá RSED và thư viện nghiên cứu.</noscript>
   </body>
