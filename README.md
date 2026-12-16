@@ -83,13 +83,17 @@ rsed tui
 
 Press `G` to switch languages or launch in Vietnamese with `rsed tui --lang vi`. Press `S` to try the sample or `A` to paste your own file path. Use `rsed tui --store demo` to keep test runs separate. Click a control or press its key. Use `Tab` and `Shift+Tab` to move focus, `?` or `Ctrl+P` to find commands, `L` to switch themes, `Esc` to stop a run and `Q` to quit.
 
+Use `F1` for page help, `F2` for settings, `F3` to check installed tools and serial ports, and `F4` to review or clear the last 50 task messages. `Ctrl+Y` copies the focused row or status in supported terminals. Click a benchmark column to sort, or press `Z` to cycle through recall, precision and F1.
+
+Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (usually `~/.config/rsed`) on Linux. History may include filenames and error details. Launch flags override saved settings for the session. To reset preferences, choose **Restore defaults** and **Save** in Settings.
+
 | Key | Page | Actions |
 |---|---|---|
 | 1 | Home | See published recall for Quiet and Hospital |
 | 2 | Detectors | Use ↑↓ and Enter to select a detector, or `I` to inspect its scores by sound |
 | 3 | Recordings | `/` find, `R` run on PC, `B` run on both devices, `W` open web review |
 | 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
-| 5 | ESP32-S3 | `O` edit port, `U` check firmware and memory, `Y` replay a previous PC run |
+| 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
 
 **Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts on this PC after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones.

@@ -109,3 +109,17 @@ LiveMic.capturing #mic-start, LiveMic.capturing #mic-rescan { display: none; }
 #mic-history { height: auto; }
 Screen.narrow #page-1 .tools { grid-size: 2; }
 Screen.narrow LiveMic .tools { grid-size: 2; height: 1; }
+
+/* Global dialogs and returning-user shortcuts */
+Screen.compact #settings { display: none; }
+Button:disabled { color: $quiet; text-style: dim; background: $surface; }
+.dialog-actions { height: 1; margin-top: 1; }
+.dialog-actions Button { margin-right: 1; padding: 0; }
+#settings-panel, #messages { height: 24; }
+.setting { height: 1; }
+.setting Static { width: 18; }
+.setting Select { width: 1fr; max-width: 100%; }
+#pref-port { margin: 0 0 1 0; }
+#home-hint { margin-top: 1; }
+.recent { width: 100%; text-align: left; content-align: left middle; background: $background; }
+Screen.small #chart-title { margin-bottom: 0; }

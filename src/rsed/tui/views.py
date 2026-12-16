@@ -28,6 +28,7 @@ def workspace(mic) -> ComposeResult:
         yield note("active")
         yield button("language")
         yield button("theme_switch")
+        yield button("settings")
         yield button("help")
     with Horizontal(id="nav"):
         for i, name in enumerate(PAGES, 1):
@@ -43,9 +44,11 @@ def workspace(mic) -> ComposeResult:
                 yield button("microphone")
                 yield button("sample")
                 yield Button("4  Benchmark", id="compare", action="app.page(4)", flat=True)
+            yield note("home-hint", "muted hint")
+            for index in range(2):
+                yield Button(id=f"recent-{index}", flat=True, classes="recent", action=f"app.recent({index})")
             yield note("chart-title", "heading")
             yield note("recall", "")
-            yield note("home-hint", "muted hint")
         with VerticalScroll(id="page-2", classes="page"):
             yield note("model-title", "heading")
             yield table("models")
@@ -102,7 +105,7 @@ def translate_workspace(app, tr) -> None:
     compare.refresh(layout=True)
     for widget, text in (
         ("home-hint", "Record from a microphone, import a file or try the 10 s sample."),
-        ("model-title", "Detectors   /   Choose a row and press Enter to use it for this session"),
+        ("model-title", "Detectors   /   Choose a row and press Enter to use this detector"),
         ("board-title", "ESP32-S3   /   USB connection"),
     ):
         app.query_one("#" + widget, Static).update(tr(text))

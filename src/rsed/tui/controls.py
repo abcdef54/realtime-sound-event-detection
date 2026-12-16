@@ -53,10 +53,16 @@ COMMANDS = {
     "evaluate": Command("e", "Score local", "Score saved PC and ESP32 runs with your labels"),
     "breakdown": Command("i", "By sound", "See recall, precision and F1 for each sound"),
     "probe": Command("u", "Check board", "Check the firmware and available memory over USB"),
-    "port": Command("o", "Edit port", "Change the serial port for this session"),
+    "port": Command("o", "Edit port", "Choose a detected port or enter one manually"),
     "replay": Command("y", "Run on ESP32", "Replay a clip after running it on PC"),
     "language": Command("g", "Tiếng Việt", "Switch between English and Vietnamese"),
     "theme_switch": Command("l", "Theme", "Switch between light and dark themes"),
+    "sort": Command("z", "Sort results", "Cycle through recall, precision and F1"),
+    "guide": Command("f1", "Page help", "Explain this page and its shortcuts"),
+    "settings": Command("f2", "Settings", "Change saved preferences or restore defaults"),
+    "diagnostics": Command("f3", "System check", "About RSED, detector, ports and dependencies"),
+    "history": Command("f4", "Activity history", "Review recent messages and errors"),
+    "copy_selection": Command("ctrl+y", "Copy selection", "Copy the current result or status"),
     "reload": Command("f5", "Refresh", "Rescan recordings and reset local scores"),
     "help": Command("question_mark", "Commands", "Find an action or keyboard shortcut"),
     "cancel_job": Command("escape", "Stop", "Stop inference or USB replay"),
@@ -128,8 +134,11 @@ class CommandMenu(ModalScreen[str]):
                 continue
             line = f"{cmd.shortcut:<4}{self.app.command_label(action):<15}  {tr(cmd.description)}"
             if query in search_text(f"{line} {tr(cmd.label)} {cmd.label} {cmd.description}"):
-                options.add_option(Option(Text(line), id=action))
-        options.highlighted = 0 if options.option_count else None
+                reason = self.app.unavailable(action)
+                if reason:
+                    line = f"{cmd.shortcut:<4}{self.app.command_label(action):<15}  {reason}"
+                options.add_option(Option(Text(line), id=action, disabled=bool(reason)))
+        options.highlighted = next((i for i in range(options.option_count) if not options.get_option_at_index(i).disabled), None)
 
     def on_mount(self) -> None:
         self.search()
@@ -137,12 +146,16 @@ class CommandMenu(ModalScreen[str]):
     def action_move(self, step: int) -> None:
         options = self.query_one(OptionList)
         if options.option_count:
-            options.highlighted = ((options.highlighted or 0) + step) % options.option_count
+            for i in range(1, options.option_count + 1):
+                index = ((options.highlighted or 0) + i * step) % options.option_count
+                if not options.get_option_at_index(index).disabled:
+                    options.highlighted = index
+                    break
 
     @on(Input.Submitted)
     def select(self) -> None:
         options = self.query_one(OptionList)
-        if options.highlighted is not None:
+        if options.highlighted is not None and not options.get_option_at_index(options.highlighted).disabled:
             self.dismiss(options.get_option_at_index(options.highlighted).id)
 
     @on(OptionList.OptionSelected)
@@ -162,7 +175,13 @@ class Details(ModalScreen):
         with VerticalScroll(classes="dialog"):
             yield Static(self.title_text, classes="heading", markup=False)
             yield Static(self.body)
-            yield Button(tr("Esc  Close"), action="screen.dismiss", flat=True, classes="primary")
+            with Horizontal(classes="dialog-actions"):
+                yield Button(tr("Esc  Close"), action="screen.dismiss", flat=True, classes="primary")
+                yield Button(tr("Copy"), id="copy-info", flat=True)
+
+    @on(Button.Pressed, "#copy-info")
+    def copy_info(self):
+        self.app.copy_to_clipboard(self.body.plain)
 
 
 class VideoChoice(ModalScreen[bool]):

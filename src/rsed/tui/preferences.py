@@ -1,0 +1,88 @@
+"""Small, local per-user settings. CLI overrides live only for the current session."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from ..detector import DEFAULT_BUNDLE, bundle_names
+from ..recordings import write_json
+from ..runtime.board import DEFAULT_PORT
+
+
+def config_dir() -> Path:
+    base = os.getenv("APPDATA" if sys.platform == "win32" else "XDG_CONFIG_HOME")
+    return Path(base or Path.home() / ".config") / "rsed"
+
+
+@dataclass
+class Preferences:
+    lang: str = "en"
+    theme: str = "paper"
+    model: str = DEFAULT_BUNDLE
+    profile: str = "home"
+    aware: bool = True
+    deadline: str = "@any"
+    microphone: str = ""
+    port: str = DEFAULT_PORT
+    volume: int = 75
+    folders: tuple[str, ...] = ()
+
+
+class LocalState:
+    """Only persist explicit changes. Embedded users may opt into an in-memory session."""
+    def __init__(self, folder: Path | None):
+        self.folder = folder
+        self.prefs = Preferences()
+        self.error = ""
+        self.messages = []
+        if folder is None:
+            return
+        choices = dict(lang=("en", "vi"), theme=("paper", "graphite"), model=bundle_names(),
+                       profile=("home", "hospital"), deadline=("@5s", "@any"))
+        data = self._read("settings")
+        for name, default in asdict(self.prefs).items():
+            value = data.get(name)
+            if name == "folders" and isinstance(value, list):
+                self.prefs.folders = tuple(x for x in value[:6] if isinstance(x, str) and x and "\0" not in x)
+            elif (type(value) is type(default) and value in choices.get(name, (value,))
+                  and (not isinstance(value, str) or (value.strip() and "\0" not in value))
+                  and (name != "volume" or 0 <= value <= 100)):
+                setattr(self.prefs, name, value)
+        entries = self._read("history").get("entries")
+        if isinstance(entries, list):
+            self.messages = [e for e in entries[-50:] if isinstance(e, str)]
+
+    def _read(self, key: str) -> dict:
+        try:
+            doc = json.loads((self.folder / f"{key}.json").read_text(encoding="utf-8"))
+            if isinstance(doc, dict):
+                return doc
+            self.error = f"{key}.json"
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError) as exc:
+            self.error = str(exc)
+        return {}
+
+    def _write(self, key, data):
+        if self.folder:
+            try:
+                write_json(self.folder / f"{key}.json", data)
+            except OSError as exc:
+                self.error = str(exc)
+
+    def remember(self, **changed):
+        for key, value in changed.items():
+            setattr(self.prefs, key, value)
+        self._write("settings", asdict(self.prefs))
+
+    def log(self, entry: str):
+        self.messages = [*self.messages[-49:], entry]
+        self._write("history", {"entries": self.messages})
+
+    def clear(self):
+        self.messages.clear()
+        self._write("history", {"entries": []})

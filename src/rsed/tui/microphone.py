@@ -101,7 +101,9 @@ class LiveMic(VerticalScroll):
                 self.query_one("#mic-rescan").focus()
             return
         select.set_options((Text(tr(m.name)), i) for i, m in enumerate(devices))
-        select.value = devices.index(previous) if previous in devices else 0
+        preferred = self.app.state.prefs.microphone
+        default = next((i for i, device in enumerate(devices) if device.name == preferred), 0)
+        select.value = devices.index(previous) if previous in devices else default
         select.disabled = self.query_one("#mic-start").disabled = False
         if self.display:
             self.query_one("#mic-start").focus()
@@ -123,7 +125,9 @@ class LiveMic(VerticalScroll):
         self.query_one("#mic-stop").focus()
         self.message(self.app.tr("Loading detector and opening microphone…"))
         self.indicator("● MIC")
-        return self.devices[self.query_one(Select).value]
+        device = self.devices[self.query_one(Select).value]
+        self.app.remember(microphone=device.name)
+        return device
 
     def indicator(self, text: str) -> None:
         self.app.query_one("#mic-indicator", Static).update(text)

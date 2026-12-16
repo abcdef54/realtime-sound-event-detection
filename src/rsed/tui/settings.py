@@ -1,0 +1,153 @@
+"""Session settings, local capabilities and help. Never opens a device on startup."""
+from __future__ import annotations
+
+import shutil
+import sys
+from importlib.util import find_spec
+
+from rich.text import Text
+from textual import on
+from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.screen import ModalScreen
+from textual.widgets import Button, Input, Select, Static
+
+from .. import __version__
+from .preferences import Preferences
+from .services import FFmpeg, PROFILES
+
+
+def ports():
+    try:
+        from serial.tools.list_ports import comports
+        return sorted({p.device for p in comports()})
+    except (ImportError, OSError):
+        return []
+
+
+def diagnostics(app):
+    tr = app.tr
+    body = Text(f"RSED {__version__}   /   Python {sys.version.split()[0]}   /   {sys.platform}\n", "bold")
+    body.append(f"{app.model}   ·   {app.port}   ·   {app.board_info.get('detector') or tr('USB not checked')}\n\n", "not bold")
+    try:
+        ff = FFmpeg()
+        video = shutil.which(ff.exe) and shutil.which(ff.probe_exe)
+    except FileNotFoundError:
+        video = False
+    checks = [
+        ("Detector", app.model in app.specs, "Check the model files."),
+        ("LiteRT", find_spec("ai_edge_litert"), "Install the desktop extra."),
+        ("C compiler", any(shutil.which(c) for c in ("gcc", "cc", "clang")), "Add GCC to PATH."),
+        ("Video", video, "Install FFmpeg and FFprobe."),
+        ("USB", find_spec("serial"), "Install pyserial."),
+    ]
+    for name, present, hint in checks:
+        body.append(f"{'✓' if present else '○'}  {tr(name):<18}  {tr('Available') if present else tr(hint)}\n", "not bold")
+    body.append(f"\n{tr('Serial ports')}   {', '.join(ports()) or tr('None found')}\n", "not bold")
+    body.append(f"{tr('Recordings')}   {app.store.root.resolve()}\n{tr('Settings')}   {app.state_dir or '—'}\n", "not bold")
+    return body
+
+
+class Settings(ModalScreen):
+    BINDINGS = [("escape", "dismiss", "Cancel")]
+
+    def compose(self):
+        app, tr = self.app, self.app.tr
+        current = dict(lang=tr.lang, theme=app.theme, model=app.model, profile=app.profile,
+                       aware=app.aware, deadline=app.deadline)
+        options = [
+            ("lang", "Language", [("English", "en"), ("Tiếng Việt", "vi")]),
+            ("theme", "Theme", [(tr("Light"), "paper"), (tr("Dark"), "graphite")]),
+            ("model", "Detector", [(name, name) for name in dict.fromkeys([*app.specs, app.model])]),
+            ("profile", "Profile", [(tr(name), key) for key, name in PROFILES.items()]),
+            ("aware", "Class", [(tr("Correct sound type"), True), (tr("Any sound type"), False)]),
+            ("deadline", "Time", [(tr("no delay limit"), "@any"), (tr("within 5 s of the event start"), "@5s")]),
+        ]
+        with Vertical(classes="dialog", id="settings-panel"):
+            yield Static(tr("Settings"), classes="heading")
+            with VerticalScroll(id="settings-fields"):
+                for key, label, values in options:
+                    with Horizontal(classes="setting"):
+                        yield Static(tr(label))
+                        yield Select(values, value=current[key], allow_blank=False, compact=True, id="pref-"+key)
+                yield Static(tr("USB serial port"), classes="muted")
+                yield Input(value=app.port, id="pref-port")
+                yield Static(tr("Last input") + "   " + (app.state.prefs.microphone or "—"), markup=False)
+                yield Static(tr("Choose a microphone on page 6. Changes are saved on this computer."), classes="muted")
+            with Horizontal(classes="dialog-actions"):
+                yield Button(tr("Save"), id="apply", flat=True, classes="primary")
+                yield Button(tr("Restore defaults"), id="defaults", flat=True)
+                yield Button(tr("Cancel"), action="screen.dismiss", flat=True)
+        self.reset = False
+
+    @on(Button.Pressed, "#defaults")
+    def defaults(self):
+        defaults = Preferences()
+        for select in self.query(Select):
+            select.value = getattr(defaults, select.id.removeprefix("pref-"))
+        self.query_one(Input).value = defaults.port
+        self.reset = True
+        self.query_one("#apply").focus()
+        self.notify(self.app.tr("Save to reset preferences, including recent folders and microphone."))
+
+    @on(Button.Pressed, "#apply")
+    def apply(self):
+        values = {select.id.removeprefix("pref-"): select.value for select in self.query(Select)}
+        values["port"] = self.query_one(Input).value.strip() or self.app.port
+        if self.reset:
+            values.update(microphone="", folders=(), volume=Preferences.volume)
+        self.dismiss(values)
+
+
+class PortPicker(ModalScreen):
+    BINDINGS = [("escape", "dismiss", "Cancel")]
+
+    def compose(self):
+        tr = self.app.tr
+        with Vertical(classes="dialog"):
+            yield Static(tr("USB serial port"), classes="heading")
+            available = ports()
+            if available:
+                yield Select([(name, name) for name in available], prompt=tr("Serial ports"), compact=True)
+            else:
+                yield Static(tr("No ports found. Connect a board or enter the port manually."))
+            yield Input(value=self.app.port)
+            with Horizontal(classes="dialog-actions"):
+                yield Button(tr("Save"), id="use-port", flat=True, classes="primary")
+                yield Button(tr("Cancel"), action="screen.dismiss", flat=True)
+
+    @on(Select.Changed)
+    def choose(self, event):
+        if isinstance(event.value, str):
+            self.query_one(Input).value = event.value
+
+    @on(Input.Submitted)
+    @on(Button.Pressed, "#use-port")
+    def save(self):
+        self.dismiss(self.query_one(Input).value.strip())
+
+
+class History(ModalScreen):
+    BINDINGS = [("escape", "dismiss", "Close")]
+
+    def compose(self):
+        tr = self.app.tr
+        with Vertical(classes="dialog", id="messages"):
+            yield Static(tr("Activity history"), classes="heading")
+            with VerticalScroll():
+                yield Static(self.messages(), markup=False, id="message-list")
+            with Horizontal(classes="dialog-actions"):
+                yield Button(tr("Copy"), id="copy-log", flat=True)
+                yield Button(tr("Clear history"), id="clear-log", flat=True)
+                yield Button(tr("Esc  Close"), action="screen.dismiss", flat=True)
+
+    def messages(self):
+        return "\n\n".join(reversed(self.app.state.messages)) or self.app.tr("Nothing here yet.")
+
+    @on(Button.Pressed, "#copy-log")
+    def copy(self):
+        self.app.copy_to_clipboard(self.messages())
+
+    @on(Button.Pressed, "#clear-log")
+    def clear(self):
+        self.app.state.clear()
+        self.query_one("#message-list").update(self.messages())

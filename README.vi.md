@@ -83,6 +83,10 @@ rsed tui --lang vi
 
 Nhấn `G` để chuyển giữa tiếng Việt và tiếng Anh. Nhấn `S` để chạy mẫu hoặc `A` để dán đường dẫn đến tệp của bạn. Dùng `rsed tui --lang vi --store demo` để lưu riêng các lần chạy thử. Bạn có thể bấm chuột hoặc dùng phím tắt. Dùng `Tab` và `Shift+Tab` để di chuyển giữa các mục, `?` hoặc `Ctrl+P` để tìm lệnh, `L` để đổi giao diện sáng/tối, `Esc` để dừng tác vụ và `Q` để thoát.
 
+Nhấn `F1` để xem trợ giúp theo tab, `F2` để mở cài đặt, `F3` để kiểm tra công cụ và cổng kết nối, `F4` để xem hoặc xóa 50 thông báo tác vụ gần nhất. `Ctrl+Y` sao chép dòng đang chọn hoặc trạng thái nếu terminal hỗ trợ. Bấm tiêu đề cột để sắp xếp bảng đánh giá hoặc nhấn `Z` để lần lượt sắp xếp theo Recall, Precision và F1.
+
+Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_HOME/rsed` (thường là `~/.config/rsed`) trên Linux. Lịch sử có thể chứa tên tệp và chi tiết lỗi. Tham số khi khởi chạy được ưu tiên trong phiên đó. Để đặt lại cài đặt, chọn **Về mặc định** rồi **Lưu**.
+
 | Phím | Màn hình | Thao tác |
 |---|---|---|
 | 1 | Trang chủ | Xem tỷ lệ phát hiện đã công bố cho môi trường yên tĩnh và bệnh viện |
