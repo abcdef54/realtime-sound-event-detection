@@ -37,26 +37,26 @@ class Command:
 
 
 COMMANDS = {
-    "import_audio": Command("a", "Import", "Add audio or extract sound from a video"),
+    "import_audio": Command("a", "Add file", "Import audio or extract sound from a video"),
     "microphone": Command("m", "Live mic", "Record a microphone and detect sounds live on PC"),
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
     "filter": Command("slash", "Find", "Search recordings by title or ID"),
-    "detect": Command("r", "Run PC", "Run the selected recording on this computer"),
-    "both": Command("b", "Run both", "Run on PC, then ESP32-S3 and compare alerts"),
-    "view": Command("v", "View", "Cycle between side by side, PC and ESP32"),
-    "differences": Command("d", "Differences", "Show only alerts that differ or show all"),
-    "review": Command("w", "Web UI", "Open the spectrogram and detections. Run PC if needed"),
-    "export": Command("x", "Save CSV", "Export all alerts for the selected recording"),
+    "detect": Command("r", "Run on PC", "Run the selected recording on this computer"),
+    "both": Command("b", "Run PC + ESP32", "Run on PC, then ESP32-S3 and compare alerts"),
+    "view": Command("v", "Switch view", "Cycle through PC, ESP32 and side-by-side results"),
+    "differences": Command("d", "Show mismatched alerts", "Toggle between all alerts and differences in time or sound"),
+    "review": Command("w", "Web review", "Open the spectrogram and detections. Run PC if needed"),
+    "export": Command("x", "Export CSV", "Export all alerts for the selected recording"),
     "profile": Command("p", "Profile", "Switch Quiet and Hospital thresholds"),
     "mode": Command("c", "Class", "Require the correct sound type or accept any"),
     "deadline": Command("t", "Time", "Switch between @any and @5s recall"),
     "evaluate": Command("e", "Score local", "Score saved PC and ESP32 runs with your labels"),
     "breakdown": Command("i", "By sound", "See recall, precision and F1 for each sound"),
-    "probe": Command("u", "Read device", "Check the firmware and available memory over USB"),
+    "probe": Command("u", "Check board", "Check the firmware and available memory over USB"),
     "port": Command("o", "Edit port", "Change the serial port for this session"),
-    "replay": Command("y", "Run ESP32", "Replay a clip after running it on PC"),
+    "replay": Command("y", "Run on ESP32", "Replay a clip after running it on PC"),
     "language": Command("g", "Tiếng Việt", "Switch between English and Vietnamese"),
-    "theme_switch": Command("l", "Theme", "Switch between Paper and Graphite"),
+    "theme_switch": Command("l", "Theme", "Switch between light and dark themes"),
     "reload": Command("f5", "Refresh", "Rescan recordings and reset local scores"),
     "help": Command("question_mark", "Commands", "Find an action or keyboard shortcut"),
     "cancel_job": Command("escape", "Stop", "Stop inference or USB replay"),
@@ -69,13 +69,16 @@ def button(action: str, widget_id: str | None = None, *, primary=False) -> Butto
                   flat=True, classes="primary" if primary else "")
 
 
-def translate_buttons(container, tr) -> None:
-    for item in container.query(Button):
+def translate_buttons(app, selector: str = "Button") -> None:
+    for item in app.query(selector):
         action = (item.action or "").removeprefix("app.")
         if action in COMMANDS:
             cmd = COMMANDS[action]
-            item.label = f"{cmd.shortcut}  {tr(cmd.label)}"
-            item.tooltip = tr(cmd.description)
+            label = f"{cmd.shortcut}  {app.command_label(action)}"
+            if item.label.plain != label:
+                item.label = label
+                item.refresh(layout=True)
+            item.tooltip = app.tr(cmd.description)
 
 
 class Prompt(ModalScreen[str]):
@@ -123,8 +126,8 @@ class CommandMenu(ModalScreen[str]):
         for action, cmd in COMMANDS.items():
             if action in ("help", "cancel_job"):
                 continue
-            line = f"{cmd.shortcut:<4}{tr(cmd.label):<15}{tr(cmd.description)}"
-            if query in search_text(f"{line} {cmd.label} {cmd.description}"):
+            line = f"{cmd.shortcut:<4}{self.app.command_label(action):<15}  {tr(cmd.description)}"
+            if query in search_text(f"{line} {tr(cmd.label)} {cmd.label} {cmd.description}"):
                 options.add_option(Option(Text(line), id=action))
         options.highlighted = 0 if options.option_count else None
 

@@ -13,11 +13,14 @@ from ..recordings import RecordingStore
 from ..runtime.board import DEFAULT_PORT
 from . import benchmark, services as svc
 from .comparison import compare_alerts, export_alerts
-from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, VideoChoice
+from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, VideoChoice, translate_buttons
 from .i18n import Translator, search_text
 from .microphone import LiveMic
 from .review import ReviewSession
 from .views import alert_table, by_sound, recall_chart, sound, translate_workspace, workspace
+
+NEXT_VIEW = {"both": "pc", "pc": "board", "board": "both"}
+VIEW_ACTION = {"pc": "Show PC only", "board": "Show ESP32 only", "both": "Compare PC + ESP32"}
 
 
 class RsedApp(App):
@@ -100,16 +103,17 @@ class RsedApp(App):
         self.status(self.tr("English   ·   Press G to switch languages"))
 
     def navigation(self, width: int) -> None:
-        names = PAGES if width >= 86 else ("Start", "Models", "Audio", "Scores", "USB", "Mic")
+        names = PAGES if width >= 94 else ("Start", "Models", "Audio", "Scores", "USB", "Mic")
         if width < 72:
             names = ("Start", "Model", "Clips", "Scores", "USB", "Mic")
+        gap = " " if width < 72 else "  "
         for i, item in enumerate(self.screen_stack[0].query("#nav Button"), 1):
-            item.label = f"{i}  {self.tr(names[i - 1])}"
+            item.label = f"{i}{gap}{self.tr(names[i - 1])}"
 
     def on_resize(self, event) -> None:
         root = self.screen_stack[0]
         root.set_class(event.size.width < 100 or event.size.height < 30, "small")
-        root.set_class(event.size.width < 75, "narrow")
+        root.set_class(event.size.width < 81, "narrow")
         self.navigation(event.size.width)
         if self.specs and self.screen is root:
             self.dashboard(event.size.width)
@@ -118,11 +122,14 @@ class RsedApp(App):
 
     def shortcuts(self) -> None:
         mic = "Esc Save   X Discard" if self.mic.recording else "R Record   F5 Inputs"
-        actions = ("A Import   M Mic   S Sample", "↑↓ Browse   Enter Select", "Enter Alerts   V View",
+        actions = ("A Add file   M Mic   S Sample", "↑↓ Browse   Enter Select", "Enter Alerts   V Switch view",
                    "C Class   T Time   P Profile", "U Read   Y Replay", mic)
         parts = [self.tr("1–6 Pages"), self.tr(actions[self.page - 1]), self.tr("? Commands"), self.tr("Q Quit")]
-        if self.size.width >= 82:
-            parts.insert(1, self.tr("Tab Focus"))
+        focus = self.tr("Tab Focus")
+        if len("   ".join(parts + [focus])) <= self.size.width - 4:
+            parts.insert(1, focus)
+        elif len("   ".join(parts)) > self.size.width - 2:
+            parts.remove(self.tr("? Commands"))
         self.query_one("#keys", Static).update("   ".join(parts))
 
     def status(self, message: str) -> None:
@@ -149,10 +156,22 @@ class RsedApp(App):
                 await self.run_action(action)
         self.push_screen(CommandMenu(), execute)
 
+    def command_label(self, action: str) -> str:
+        """Name the next action in both the toolbar and the command menu."""
+        if action == "theme_switch":
+            return self.tr("Light" if self.theme == GRAPHITE.name else "Dark")
+        if len(self.available) == 2:
+            if action == "view":
+                return self.tr(VIEW_ACTION[NEXT_VIEW[self.source]])
+            if action == "differences" and self.source == "both" and self.diff_only:
+                return self.tr("Show all alerts")
+        return self.tr(COMMANDS[action].label)
+
     def action_theme_switch(self) -> None:
         self.theme = GRAPHITE.name if self.theme == PAPER.name else PAPER.name
+        translate_buttons(self, "#theme-switch")
         self.dashboard()
-        self.status(self.tr("{theme} theme   ·   Press L to switch", theme=self.theme.title()))
+        self.status(self.tr("Dark mode on" if self.theme == GRAPHITE.name else "Light mode on"))
 
     def action_page(self, page: int) -> None:
         self.page = page
@@ -317,30 +336,29 @@ class RsedApp(App):
         view = self.source if paired else next(iter(self.available), "pc")
         comparing = view == "both" and paired
         grid = self.query_one("#events", DataTable)
-        titles = {"pc": "PC", "board": "ESP32", "both": "Both"}
-        self.query_one("#source", Button).label = f"V  {self.tr(titles[view])}"
-        self.query_one("#differences", Button).label = self.tr(
-            "D  Show all" if comparing and self.diff_only else "D  Diff only")
-        self.query_one("#source").disabled = self.query_one("#differences").disabled = not paired
+        self.query_one("#results-bar").set_class(paired, "paired")
+        if paired:
+            translate_buttons(self, "#alert-controls Button")
         padding = 2 if self.size.width < 100 or self.size.height < 30 else 6
         width = min(self.size.width, 126) - padding
         totals = alert_table(grid, self.alerts, view, self.diff_only, width, self.tr)
         label = self.query_one("#selected", Static)
         if not self.available:
             if self.slug:
-                label.update(self.tr("No runs yet. Press R for PC or B for both."))
+                label.update(self.tr("No results yet. R runs on PC, B runs on PC + ESP32."))
             elif self.filter_text:
                 label.update(self.tr("No results. Clear the search with /."))
             else:
-                label.update(self.tr("A  Import audio   ·   S  Run sample"))
+                label.update(self.tr("A  Add file   ·   S  Run sample"))
             return
 
-        label.update(totals if comparing else f"{titles[view]}   /   {totals}   ·   {self.slug}")
+        device = "PC" if view == "pc" else "ESP32"
+        label.update(totals if comparing else f"{device}   /   {totals}   ·   {self.slug}")
 
     def action_view(self) -> None:
         self.action_page(3)
         if len(self.available) == 2:
-            self.source = {"both": "pc", "pc": "board", "board": "both"}[self.source]
+            self.source = NEXT_VIEW[self.source]
             self.diff_only = False
             self.render_alerts()
         else:
@@ -467,7 +485,7 @@ class RsedApp(App):
                 self.start_job(self.tr("Checking media tracks"), lambda: svc.FFmpeg().tracks(path), choose)
             else:
                 prepare(False)
-        self.push_screen(Prompt("Import audio or video", "Paste a Linux or Windows path, e.g. C:\\Audio\\clip.mp4"), selected)
+        self.push_screen(Prompt("Add an audio or video file", "Paste a Linux or Windows path, e.g. C:\\Audio\\clip.mp4"), selected)
 
     def imported(self, slug: str) -> None:
         self.filter_text = ""
@@ -647,7 +665,7 @@ class RsedApp(App):
                     lines.append(f"{self.tr(name):<24}{int(info[key])/1024:,.1f} KiB")
         else:
             lines = [self.tr("No device reading. Connect a board running the detect firmware."),
-                     self.tr("Select Read device to request memory and firmware details.")]
+                     self.tr("Select Check board to see memory and firmware details.")]
         self.query_one("#device", Static).update("\n".join(lines))
         if self.last_replay is None:
             self.query_one("#replay-result", Static).update("")

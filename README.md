@@ -100,7 +100,7 @@ Press `G` to switch languages or launch in Vietnamese with `rsed tui --lang vi`.
 
 For recordings shorter than 2 seconds, RSED appends silence for one full detection window on both PC and ESP32-S3. The Recordings tab shows how much silence is added. The original file and playback stay unchanged.
 
-**Run both** runs the PC first, then sends the same clip to a board with [matching firmware](#esp32-s3). A match requires the same alert time, profile and sound types. Press `D` to isolate differences, `V` to switch views or `X` to save all alerts as a new CSV in the recording folder. If USB fails, the PC result stays available.
+**Run PC + ESP32** (`B`) runs detection on the PC first, then sends the same clip to a board with [matching firmware](#esp32-s3). A match requires the same alert time, profile and sound types. Press `V` to cycle through PC, ESP32 and side-by-side results. Press `D` to show only mismatched alerts or press it again to restore all alerts. `X` saves all alerts to a new CSV in the recording folder. If USB fails, the PC result stays available.
 
 **Benchmark** defaults to Class-aware @any. Class-aware checks the sound type. Class-agnostic accepts any detected type. @5s requires detection within five seconds of the event start. @any removes this deadline. Precision uses alert judgments, including inferred judgments where available. F1 combines that precision with the selected recall. Press `I` for recall, precision and F1 per sound. A multi-sound alert counts once for each predicted sound. A group approval alone cannot verify every type, so each type is checked against event labels. A dash means the metric is unavailable.
 

@@ -63,8 +63,9 @@ def workspace(mic) -> ComposeResult:
             yield table("clips")
             with Horizontal(id="results-bar"):
                 yield note("selected", "")
-                yield button("view", "source")
-                yield button("differences")
+                with Horizontal(id="alert-controls"):
+                    yield button("view", "source")
+                    yield button("differences")
             yield table("events")
         with VerticalScroll(id="page-4", classes="page"):
             yield note("metric-title", "heading")
@@ -95,10 +96,10 @@ def workspace(mic) -> ComposeResult:
 
 
 def translate_workspace(app, tr) -> None:
-    translate_buttons(app, tr)
-    app.query_one("#compare", Button).label = "4  " + tr("Benchmark")
-    for button in app.query(Button):
-        button.refresh(layout=True)
+    translate_buttons(app)
+    compare = app.query_one("#compare", Button)
+    compare.label = "4  " + tr("Benchmark")
+    compare.refresh(layout=True)
     for widget, text in (
         ("home-hint", "Record from a microphone, import a file or try the 10 s sample."),
         ("model-title", "Detectors   /   Choose a row and press Enter to use it for this session"),
@@ -165,5 +166,11 @@ def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int,
         grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)), *labels, tr(row.verdict), height=None)
     pc = sum(bool(row.pc) for row in alerts)
     board = sum(bool(row.board) for row in alerts)
-    return tr("PC {pc}  ·  ESP32 {board}  ·  {matches} match  ·  {diff} differ",
+    if diff_only:
+        if not alerts:
+            return tr("Neither device reported any alerts.")
+        if not grid.row_count:
+            return tr("All alerts match.")
+        return tr("Differences only  ·  {count} of {total} rows", count=grid.row_count, total=len(alerts))
+    return tr("PC {pc}  ·  ESP32 {board}  ·  Matched {matches}  ·  Unmatched {diff}",
               pc=pc, board=board, matches=matches, diff=len(alerts) - matches)
