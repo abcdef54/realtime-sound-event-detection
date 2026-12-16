@@ -1,5 +1,7 @@
 # Real-time Sound Event Detection
 
+**English** · [Tiếng Việt](README.vi.md)
+
 RSED detects and timestamps sounds on a PC or an ESP32-S3. It recognizes explosions (including fireworks), breaking glass, screams, alarms, baby crying, sirens, dog barking and adult crying or distress.
 
 The default detector, **Strix 4.0**, uses one model with separate alert thresholds for quiet rooms and crowded indoor spaces.
@@ -42,6 +44,35 @@ rsed --version
 ```
 
 `rsed --version` prints the installed RSED package version. The default detector has its own version, Strix 4.0.
+
+### Open the terminal dashboard (optional)
+
+![RSED terminal dashboard showing Strix 4.0 recall on PC and ESP32-S3](docs/terminal.png)
+
+From the repository root with the virtual environment active, install the UI once and launch it.
+
+```bash
+python -m pip install -e '.[export,tui]'
+rsed tui
+```
+
+Press `S` to try the sample or `A` to paste your own file path. Use `rsed tui --store demo` to keep test runs separate. Click a control or press its key. Use `Tab` and `Shift+Tab` to move focus, `?` or `Ctrl+P` to find commands, `L` to switch themes, `Esc` to stop a run and `Q` to quit.
+
+| Key | Page | Actions |
+|---|---|---|
+| 1 | Home | See published recall for Quiet and Hospital |
+| 2 | Detectors | Use ↑↓ and Enter to select a detector, or `I` to inspect its scores by sound |
+| 3 | Recordings | `/` find, `R` run on PC, `B` run on both devices, `W` open web review |
+| 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
+| 5 | ESP32-S3 | `O` edit port, `U` check firmware and memory, `Y` replay a previous PC run |
+
+**Video import** needs FFmpeg and FFprobe (`sudo apt install ffmpeg` on Ubuntu, or the Windows tools on the WSL PATH). Press `A` and paste a path to an MP4, MOV, MKV or WebM file. Choose `Y` for a synced preview or `N` for audio only. Both extract the first audio track for detection and keep your original file untouched.
+
+**Web review** opens the selected recording, detector and profile in your browser. Use `V` to choose PC or ESP32 before pressing `W`. The combined view opens PC results. Missing runs trigger PC inference. Keep the TUI open and use `[` and `]` in the browser to step through windows, inspect scores and follow the spectrogram.
+
+**Run both** runs the PC first, then sends the same clip to a board with [matching firmware](#esp32-s3). A match requires the same alert time, profile and sound types. Press `D` to isolate differences, `V` to switch views or `X` to save all alerts as a new CSV in the recording folder. If USB fails, the PC result stays available.
+
+**Benchmark** defaults to Class-aware @any. Class-aware checks the sound type. Class-agnostic accepts any detected type. @5s requires detection within five seconds of the event start. @any removes this deadline. Precision uses alert judgments, including inferred judgments where available. F1 combines that precision with the selected recall. Press `I` for recall, precision and F1 per sound. A multi-sound alert counts once for each predicted sound. A group approval alone cannot verify every type, so each type is checked against event labels. A dash means the metric is unavailable.
 
 ### Run a detector on a recording
 

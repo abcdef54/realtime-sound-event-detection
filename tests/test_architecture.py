@@ -6,7 +6,7 @@ from rsed.cli import COMMANDS, build_parser
 from rsed.registry import Registry
 
 EXPECTED = {
-    "detectors": [], "models": [], "download-model": [], "infer": ["x.wav"],
+    "tui": [], "detectors": [], "models": [], "download-model": [], "infer": ["x.wav"],
     "data download": [], "data verify": [],
     "hazards list": [], "hazards select": [], "hazards extract": [],
     "build recipes": [], "build export": ["--recipe", "strix_3.5"], "build mixtures": [], "build features": ["--recipe", "strix_3.5"],

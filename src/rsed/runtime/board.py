@@ -110,7 +110,7 @@ class DetectBoard:
         self._expect(b"RSMO")
         return np.frombuffer(self._read(self._u32()), np.int8).copy()
 
-    def stream(self, pcm: np.ndarray, hop: int = 32000) -> list[BoardWindow]:
+    def stream(self, pcm: np.ndarray, hop: int = 32000, *, progress=None) -> list[BoardWindow]:
         """A whole recording as one stream: reset, then 1 s chunks (the last one may be shorter)."""
         self.reset()
         out = []
@@ -118,4 +118,6 @@ class DetectBoard:
             w = self.audio(pcm[a:a + hop])
             if w is not None:
                 out.append(w)
+            if progress is not None:
+                progress(min(a + hop, len(pcm)), len(pcm))
         return out

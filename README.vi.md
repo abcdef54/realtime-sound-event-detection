@@ -1,0 +1,260 @@
+# Phát hiện sự kiện âm thanh theo thời gian thực
+
+[English](README.md) · **Tiếng Việt**
+
+RSED nhận diện âm thanh và ghi lại thời điểm phát hiện trên PC hoặc ESP32-S3. Hệ thống nhận biết 8 nhóm âm thanh gồm tiếng nổ (kể cả pháo hoa), kính vỡ, tiếng hét, chuông báo động, tiếng trẻ khóc, còi hú, tiếng chó sủa và tiếng người lớn khóc hoặc kêu đau.
+
+Bộ phát hiện mặc định **Strix 4.0** dùng chung một mô hình với hai bộ ngưỡng cảnh báo. **Quiet** dành cho phòng yên tĩnh, **Hospital** dành cho không gian trong nhà đông người.
+
+[Nghe 6 ví dụ](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu) · [Xem kết quả đánh giá](#kết-quả-của-strix-40) · [Chạy trên ESP32-S3](#esp32-s3) · [Đọc nhật ký nghiên cứu](https://abcdef54.github.io/realtime-sound-event-detection/)
+
+## Bắt đầu nhanh
+
+Bạn có thể chạy thử Strix 4.0 trên đoạn âm thanh kính vỡ dài 10 giây đi kèm dự án. Chỉ cần CPU. Mô hình đã có sẵn nên bạn có thể bỏ qua bước huấn luyện và cài đặt ESP32.
+
+### Windows 10 hoặc 11 (x64)
+
+Dùng [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) vì [`tflite-micro`](https://pypi.org/project/tflite-micro/#files) chỉ cung cấp gói cài đặt biên dịch sẵn cho Linux x86-64. Nếu đã có Ubuntu 24.04 trong WSL, hãy mở Ubuntu và chuyển sang mục tiếp theo. Nếu chưa, mở **PowerShell với quyền quản trị viên** và chạy lệnh sau.
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Khởi động lại máy nếu được yêu cầu. Mở **Ubuntu 24.04** từ menu Start, rồi tạo tên người dùng và mật khẩu Linux. Chạy tất cả các lệnh còn lại trong **terminal của Ubuntu**.
+
+### Linux và WSL 2 (x86-64)
+
+Bạn cần Git, Python 3.12 và mô-đun `venv`. Trên Ubuntu 24.04, chạy các lệnh dưới đây. Với các bản phân phối Linux khác, dùng trình quản lý gói tương ứng.
+
+```bash
+sudo apt update
+sudo apt install -y git python3.12 python3.12-venv
+```
+
+Tải mã nguồn và cài đặt RSED một lần. Nếu đã tải mã nguồn bằng Git, hãy mở thư mục dự án và bắt đầu từ dòng `python3.12 -m venv`.
+
+```bash
+cd ~
+git clone https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+python3.12 -m venv .venv-export
+source .venv-export/bin/activate
+python -m pip install -e '.[export,board]'
+rsed --version
+```
+
+`rsed --version` hiển thị phiên bản gói RSED đã cài. Bộ phát hiện có số phiên bản riêng, mặc định là Strix 4.0.
+
+### Mở giao diện terminal (tùy chọn)
+
+![Giao diện terminal của RSED hiển thị tỷ lệ phát hiện của Strix 4.0 trên PC và ESP32-S3](docs/terminal.png)
+
+Sau khi kích hoạt môi trường ảo, hãy chạy các lệnh sau từ thư mục gốc của dự án. Bạn chỉ cần cài giao diện một lần.
+
+```bash
+python -m pip install -e '.[export,tui]'
+rsed tui
+```
+
+Nhấn `S` để chạy mẫu hoặc `A` để dán đường dẫn đến tệp của bạn. Dùng `rsed tui --store demo` để lưu riêng các lần chạy thử. Bạn có thể bấm chuột hoặc dùng phím tắt. Dùng `Tab` và `Shift+Tab` để di chuyển giữa các mục, `?` hoặc `Ctrl+P` để tìm lệnh, `L` để đổi giao diện sáng/tối, `Esc` để dừng tác vụ và `Q` để thoát.
+
+| Phím | Màn hình | Thao tác |
+|---|---|---|
+| 1 | Home | Xem tỷ lệ phát hiện đã công bố cho Quiet và Hospital |
+| 2 | Detectors | Dùng ↑↓ và Enter để chọn bộ phát hiện, nhấn `I` để xem điểm từng loại âm thanh |
+| 3 | Recordings | `/` tìm bản ghi, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
+| 4 | Benchmark | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
+| 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
+
+**Nhập video** cần FFmpeg và FFprobe. Trên Ubuntu, chạy `sudo apt install ffmpeg`. Nếu dùng bản Windows, hãy thêm thư mục chứa hai chương trình vào `PATH` của WSL. Nhấn `A` rồi dán đường dẫn đến tệp MP4, MOV, MKV hoặc WebM. Chọn `Y` để giữ video phát đồng bộ hoặc `N` để chỉ lấy âm thanh. Cả hai lựa chọn đều dùng đường âm thanh đầu tiên để chạy mô hình và giữ nguyên tệp gốc.
+
+**Xem trên web** bằng cách nhấn `W`. Trình duyệt sẽ mở đúng bản ghi, bộ phát hiện và cấu hình môi trường đang chọn. Dùng `V` trước khi nhấn `W` để chọn kết quả PC hoặc ESP32. Nếu đang xem song song, trang web sẽ mở kết quả PC. Nếu chưa có kết quả, RSED sẽ chạy mô hình trên PC. Giữ giao diện terminal mở và dùng `[` hoặc `]` trong trình duyệt để duyệt từng cửa sổ âm thanh, xem điểm và theo dõi phổ âm.
+
+**Run both** chạy trên PC trước, sau đó gửi cùng bản ghi đến bo mạch có [firmware tương ứng](#esp32-s3). Hai cảnh báo khớp khi có cùng thời điểm, cấu hình môi trường và các loại âm thanh. Nhấn `D` để chỉ xem khác biệt, `V` để đổi chế độ xem hoặc `X` để xuất tất cả cảnh báo thành tệp CSV mới trong thư mục bản ghi. Nếu kết nối USB gặp lỗi, bạn vẫn có thể xem kết quả PC.
+
+**Benchmark** mặc định dùng **Class-aware @any**. Class-aware yêu cầu nhận diện đúng loại âm thanh. Class-agnostic chấp nhận bất kỳ loại âm thanh nào được phát hiện. @5s giới hạn thời gian phát hiện trong 5 giây kể từ khi sự kiện bắt đầu. @any bỏ giới hạn này.
+
+- **Recall** là tỷ lệ sự kiện đã gắn nhãn mà mô hình phát hiện được.
+- **Precision** là tỷ lệ cảnh báo đúng trong số cảnh báo được đánh giá. Khi có đủ dữ liệu, hệ thống dùng nhãn sự kiện để suy ra kết quả cho các cảnh báo chưa được người nghe đánh giá.
+- **F1** là trung bình điều hòa của precision và recall theo chế độ đang chọn.
+
+Nhấn `I` để xem ba chỉ số theo từng loại âm thanh. Nếu một cảnh báo có nhiều loại, mỗi loại được tính một lần và đối chiếu riêng với nhãn sự kiện. Dấu gạch ngang cho biết chưa đủ dữ liệu để tính chỉ số.
+
+### Chạy thử trên bản ghi mẫu
+
+```bash
+sample=01-home-hit-glass_break
+rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/$sample.mp3" --parts 1
+rsed real-life run "$sample"
+rsed review real-life
+```
+
+Mở [giao diện web trên máy của bạn](http://127.0.0.1:8765), chọn bản ghi và nhấn phát. Với mỗi cấu hình, bạn sẽ thấy một cảnh báo kính vỡ ở **giây thứ 6**. Nhấn `Ctrl+C` trong terminal để dừng máy chủ.
+
+**Ở những lần sau**, mở terminal Linux hoặc Ubuntu rồi kích hoạt lại môi trường ảo. Điều chỉnh đường dẫn nếu bạn đã tải mã nguồn vào thư mục khác.
+
+```bash
+cd ~/realtime-sound-event-detection
+source .venv-export/bin/activate
+rsed review real-life
+```
+
+### Dùng tệp âm thanh của bạn
+
+Dừng máy chủ web bằng `Ctrl+C` trước. Trong WSL, tệp Windows `C:\Audio\clip.wav` có đường dẫn `/mnt/c/Audio/clip.wav`.
+
+```bash
+rsed real-life prepare "/path/to/clip.wav"
+rsed real-life run clip --model strix_4.0
+rsed review real-life
+```
+
+Dùng tên thư mục cuối cùng trong đường dẫn mà lệnh `prepare` in ra làm mã bản ghi (trong ví dụ này là `clip`). Để xử lý tất cả bản ghi đã chuẩn bị, chạy `rsed real-life run all`.
+
+| Dữ liệu | Vị trí |
+|---|---|
+| Thời điểm cảnh báo và loại âm thanh | `results/real_life/clip/model_strix_4.0.json` |
+| Đặc trưng mô hình đã lưu để dùng lại | `results/real_life/clip/features_strix_4.0.npz` |
+| Nhãn sự kiện và đánh giá cảnh báo của bạn | `research/real_life_labels/clip.json` |
+
+Sau khi gắn nhãn sự kiện và đánh giá cảnh báo trên web, chạy `rsed real-life eval --out results/my-evaluation` để tính recall của sự kiện và precision của cảnh báo.
+
+## Kết quả của Strix 4.0
+
+PC và ESP32-S3 đã xử lý cùng **98 bản ghi với 355 sự kiện được gắn nhãn** từ YouTube, phim và chương trình truyền hình. Bảng dưới đây cho biết số sự kiện phát hiện được và tỷ lệ tương ứng (recall).
+
+| Cấu hình | Thiết bị | Class-aware @5s | Class-aware @any |
+|---|---|---:|---:|
+| Quiet (`home`) | PC | 287/355 (80,85%) | 305/355 (85,92%) |
+| Quiet | ESP32-S3 | 284/355 (80,00%) | 303/355 (85,35%) |
+| Hospital (`hospital`) | PC | 251/355 (70,70%) | 272/355 (76,62%) |
+| Hospital | ESP32-S3 | 244/355 (68,73%) | 270/355 (76,06%) |
+
+**Class-aware** kiểm tra loại âm thanh, với [một số ngoại lệ cho các âm thanh tương tự nhau](src/rsed/reallife/evaluate.py). **@5s** tính các lần phát hiện trong 5 giây đầu kể từ khi sự kiện bắt đầu. **@any** bỏ giới hạn 5 giây nhưng vẫn yêu cầu thời điểm phát hiện khớp với sự kiện.
+
+Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường hợp tiếng hét và 2 trường hợp trẻ khóc trong vòng 5 giây so với Strix 3.8. Kết quả ở Quiet giữ nguyên. Nhóm đã dùng các bản ghi này để tinh chỉnh bộ phát hiện. Hiệu quả tại một bệnh viện mới vẫn chưa được kiểm chứng.
+
+[Ghi chú phát hành](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [Kết quả PC](research/benchmark_results/real_life_review/strix_4.0/results.json) · [Kết quả ESP32-S3](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [So sánh 16 phiên bản mô hình](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
+
+## Các gói mô hình phát hiện
+
+Chạy `rsed detectors` để tìm mã mô hình dùng với `rsed real-life run --model`. Mỗi [gói](src/rsed/metadata/detectors) gồm mô hình trích xuất đặc trưng, cấu hình, các bộ phân loại đã huấn luyện và quy tắc cảnh báo.
+
+```bash
+rsed detectors                   # Liệt kê bộ phát hiện và cấu hình đã cài
+rsed detectors strix_4.0         # Xem các loại âm thanh, đặc trưng và độ dài và bước trượt của cửa sổ
+rsed models                      # Liệt kê các mạng EfficientAT dùng cho rsed infer
+rsed real-life run --help        # Xem các tùy chọn và ví dụ của lệnh
+```
+
+Khi viết tập lệnh, thêm `--json` vào `rsed detectors` hoặc `rsed models` để nhận kết quả dạng JSON. Dùng `rsed --help` để xem tất cả các lệnh.
+
+| Mã gói | Backbone | Cấu hình | Khi nào nên dùng |
+|---|---|---|---|
+| [`strix_4.0`](src/rsed/metadata/detectors/strix_4.0) | MN04 | Cả hai | Bắt đầu với bản ghi mới |
+| [`tyto_3.6`](research/benchmark_results/labelled_hazards/tyto_3.6/README.md) | MN02 | Cả hai | Thử mô hình nhỏ hơn với 54 đặc trưng mỗi cửa sổ |
+| [`strix_3.8`](research/benchmark_results/labelled_hazards/strix_3.8/README.md) | MN04 | Cả hai | So sánh với ngưỡng cảnh báo của phiên bản trước |
+| [`strix_3.7_quiet`](research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) | MN04 | Quiet | So sánh khả năng phát hiện tiếng người lớn khóc trong phòng yên tĩnh |
+| [`strix_3.6`](research/benchmark_results/labelled_hazards/strix_3.6/README.md) | MN04 | Cả hai | Tái lập thí nghiệm phát hiện tiếng kính vỡ |
+
+### Nguyên lý hoạt động
+
+RSED chuyển âm thanh về một kênh (mono) ở 32 kHz. Mỗi giây, hệ thống phân tích một cửa sổ âm thanh dài 2 giây. Mạng nền (backbone) [EfficientAT](https://github.com/fschmid56/EfficientAT) 8 bit trích xuất đặc trưng. [Bộ phát hiện](src/rsed/detector) tính điểm cho từng loại âm thanh, kiểm tra các cửa sổ gần nhất rồi gộp những lần phát hiện liên tiếp thành một cảnh báo.
+
+<details>
+<summary>Chạy quy tắc ra quyết định bằng Python với đặc trưng đã lưu</summary>
+
+Sau khi xử lý `clip.wav` ở trên, bạn có thể đổi cấu hình môi trường mà không cần xử lý lại âm thanh.
+
+```python
+import numpy as np
+from rsed.detector import Detector, bundle_path
+
+detector = Detector.load(bundle_path("strix_4.0"))
+with np.load("results/real_life/clip/features_strix_4.0.npz") as cache:
+    features = detector.features(cache["main"], cache["extra"])
+
+for profile in ("home", "hospital"):
+    decisions = detector.run(features, profile)
+    print(profile, decisions.onset.sum(), "alerts")
+```
+
+</details>
+
+## ESP32-S3
+
+**ESP32-S3 N16R8** chạy Strix 4.0 theo thời gian thực ở 240 MHz. Firmware `detect` nhận âm thanh qua USB và đánh giá cả hai cấu hình ngay trên bo mạch. Các số đo dưới đây dựa trên 247 cửa sổ từ 31 đoạn âm thanh truyền liên tục, không tính thời gian truyền qua USB.
+
+| Số lõi chạy mô hình | Thời gian trung vị cho 1 giây âm thanh | Phân vị thứ 95 | Bộ nhớ heap nội còn trống sau khi chạy |
+|---|---:|---:|---:|
+| 1 (mặc định) | 344,4 ms | 344,5 ms | 104,9 KiB |
+| 2 | 319,2 ms | 319,8 ms | 75,3 KiB |
+
+Ứng dụng chiếm **1,35 MiB** trong tổng số 16 MiB flash. Bộ nhớ PSRAM còn trống **6,87 MiB** trên tổng số 8 MiB. Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác.
+
+Sau khi hoàn tất phần bắt đầu nhanh, chạy `rsed data download esc50` để tải đoạn âm thanh kiểm thử firmware. Làm theo [hướng dẫn biên dịch và nạp firmware](rsed_c/README.md#detector-on-the-board) với tệp tiêu đề (header) và mô hình TFLite của Strix 4.0. Nếu chỉ tạo môi trường `.venv-export`, hãy thay `.venv/bin/python` trong hướng dẫn bằng `.venv-export/bin/python`.
+
+Chạy lại đoạn mẫu trên bo mạch và so sánh các quyết định với kết quả PC. Thay tên cổng nối tiếp nếu cần.
+
+```bash
+.venv-export/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
+```
+
+[Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch](research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Các thử nghiệm trước trên bo mạch](research/benchmark_results/esp32s3_detector/README.md)
+
+## Phát triển
+
+Tạo một môi trường riêng dùng Python 3.10 trở lên để huấn luyện và kiểm thử. Giữ môi trường Python 3.12 ở trên để xuất mô hình và chạy suy luận.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev,board]'
+.venv/bin/python -m pytest
+.venv-export/bin/python -m pytest tests/test_export.py
+```
+
+### Tạo lại bộ phát hiện
+
+Chạy `rsed build recipes` để xem những mô hình có thể huấn luyện và hiệu chuẩn bằng dòng lệnh. Ví dụ dưới đây tạo lại Strix 3.5. Strix 4.0 có [các tập lệnh phát hành và kiểm chứng riêng](research/benchmark_results/labelled_hazards/strix_4.0).
+
+<details>
+<summary>Chuẩn bị dữ liệu và chạy quy trình tạo Strix 3.5</summary>
+
+Trước tiên, hãy thiết lập cả hai môi trường Python. Các tệp trọng số được tải vào `checkpoints/`, trừ khi bạn đặt biến môi trường `RSED_CHECKPOINT_DIR`.
+
+- Đặt các phần của [CochlScene](https://zenodo.org/records/7080122) từ `CochlScene.z01` đến `.z05` cùng với `CochlScene.zip` trong một thư mục.
+- Lưu siêu dữ liệu của [Dataset-AOB](https://zenodo.org/records/4319802) tại `data/aob/downloads/metadata_DatasetEVAL-AOB.csv` và giải nén âm thanh đánh giá vào `data/aob/extracted/EVALUATION_dataset_AOB/`.
+- Lệnh tải dữ liệu sẽ tải [SINS Node 1](https://zenodo.org/records/2546677), [FSD50K](https://zenodo.org/records/4060432) và [ESC-50](https://github.com/karolpiczak/ESC-50).
+
+```bash
+export RSED_COCHLSCENE=/path/to/cochlscene
+.venv/bin/rsed data download all
+.venv/bin/rsed hazards select
+
+render_windows() {
+  .venv/bin/rsed hazards extract --taggers mn04 --cache-dir cache/v6 \
+    --window-seconds 2 --hop-seconds 1 "$@"
+}
+
+render_windows --conditions sins_8k --splits tune --kinds stream \
+  --sins-stride 1 --sins-first-hours 24 --cache-suffix _first24h
+render_windows --conditions sins_8k --splits test --kinds mix stream
+render_windows --conditions cochl_full --splits tune --kinds mix \
+  --repeats-tune 3 --cache-suffix _r3
+render_windows --conditions cochl_full --splits tune val --kinds stream
+
+.venv/bin/rsed build mixtures
+.venv-export/bin/rsed build export --recipe strix_3.5
+.venv-export/bin/rsed build features --recipe strix_3.5
+.venv/bin/rsed build freeze --recipe strix_3.5
+```
+
+[Quy trình đánh giá theo môi trường](src/rsed/build/sites.py) dùng SINS cho phòng yên tĩnh và CochlScene cho không gian đông người. Hệ thống đo recall trên các đoạn âm thanh đã phối trộn và đo số cảnh báo sai trên các bản ghi âm nền.
+
+</details>
+
+### Nhật ký nghiên cứu
+
+[Xem dòng thời gian và thư viện kết quả đánh giá bằng tiếng Việt](https://abcdef54.github.io/realtime-sound-event-detection/). Để chạy nhật ký trên máy, dùng `npm --prefix research/model_timeline ci`, sau đó chạy `npm --prefix research/model_timeline run dev`.
+
+[Mã nguồn Python](src/rsed) · [Quy trình tạo mô hình](src/rsed/build/recipe.py) · [Mã C chạy trên thiết bị](rsed_c) · [Kiểm thử](tests) · [Báo cáo đánh giá](research/benchmark_results)

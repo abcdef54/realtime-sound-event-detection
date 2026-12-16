@@ -57,7 +57,20 @@
           <figcaption class="muted small" id="video-cap"></figcaption>
         </figure>
       </div>
-      <p class="hint muted">Bấm vào phổ / biểu đồ để nhảy tới thời điểm đó. Kéo chuột trên phổ để chọn một đoạn rồi gán nhãn.
+      <div class="window-nav">
+        <button id="prev-window" title="Phím [">‹ Cửa sổ trước</button>
+        <strong id="window-time"></strong>
+        <button id="next-window" title="Phím ]">Cửa sổ sau ›</button>
+        <span id="window-alerts"></span>
+      </div>
+      <details class="window-detail">
+        <summary>Điểm và quyết định từng loại âm thanh trong cửa sổ này</summary>
+        <table class="list">
+          <thead><tr><th>Âm thanh</th><th>Điểm</th><th>Ngưỡng chính</th><th>Phát hiện</th></tr></thead>
+          <tbody id="window-scores"></tbody>
+        </table>
+      </details>
+      <p class="hint muted">Dùng phím [ và ] để xem từng cửa sổ. Bấm vào phổ / biểu đồ để nhảy tới thời điểm đó. Kéo chuột trên phổ để chọn một đoạn rồi gán nhãn.
         Bấm vào tên một loại ở các dòng bên trái để xem đường điểm của loại đó. Phím tắt: Space phát/dừng, ← → 5 giây,
         S đặt điểm bắt đầu, E đặt điểm kết thúc, Enter thêm nhãn, N bản ghi tiếp, P bản ghi trước, V bật/tắt video.
         Video không có tiếng: tiếng phát từ trình phát của app, video chạy theo cùng thời điểm.</p>

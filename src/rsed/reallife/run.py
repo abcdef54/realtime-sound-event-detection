@@ -51,7 +51,7 @@ def int8_stream(det: Detector, audio: np.ndarray, starts: list[int], progress=No
 
 
 def features(store: RecordingStore, slug: str, det: Detector, model: str, extract: bool = True,
-             pcm: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+             pcm: np.ndarray | None = None, *, progress=None) -> tuple[np.ndarray, np.ndarray]:
     """(main, extra) int8 outputs of the detector's feature model per window, cached in features_<model>.npz
     (recomputed when the audio, window/hop or feature model changed). `pcm` replaces the recording's audio
     (no cache)."""
@@ -82,11 +82,11 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
         raise FileNotFoundError(f"{path}: no features of this audio and feature model (run without --no-extract)")
     t0 = time.time()
 
-    def progress(n, total):
+    def print_progress(n, total):
         if n % 320 == 0 or n == total:
             el = time.time() - t0
             print(f"  {n}/{total} windows, {el:.0f} s (about {el / n * total / 60:.1f} min in all)", flush=True)
-    main, extra = int8_stream(det, audio, starts, progress)
+    main, extra = int8_stream(det, audio, starts, progress if progress is not None else print_progress)
     if pcm is None:
         _save_features(path, main, extra, sha, key)
     return main, extra
@@ -100,9 +100,9 @@ def _save_features(path: Path, main: np.ndarray, extra: np.ndarray, sha: str, ke
 
 
 def run(store: RecordingStore, slug: str, det: Detector, model: str, extract: bool = True,
-        out: Path | None = None, pcm: np.ndarray | None = None) -> dict:
+        out: Path | None = None, pcm: np.ndarray | None = None, *, progress=None) -> dict:
     """Runs the detector at every site and writes model_<model>.json (or `out`); returns the document."""
-    main, extra = features(store, slug, det, model, extract, pcm)
+    main, extra = features(store, slug, det, model, extract, pcm, progress=progress)
     f = det.features(main, extra)
     n = len(store.pcm(slug)) if pcm is None else len(pcm)
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)

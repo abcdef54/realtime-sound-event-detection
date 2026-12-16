@@ -1,0 +1,39 @@
+"""Keep Textual optional, including when formatting CLI help."""
+import argparse
+from pathlib import PureWindowsPath
+
+from ..detector import DEFAULT_BUNDLE, bundle_names
+from .base import Command, command
+
+
+def store_name(value: str) -> str:
+    if not value.strip() or value in (".", "..") or PureWindowsPath(value).name != value:
+        raise argparse.ArgumentTypeError("use a folder name under results/, e.g. demo")
+    return value
+
+
+@command
+class Tui(Command):
+    path = ("tui",)
+    help = "Open the interactive terminal dashboard"
+    description = ("Browse detectors, run recordings, compare benchmarks and inspect an ESP32-S3.\n"
+                   "Install with python -m pip install -e '.[export,tui]' from the repository root.")
+    examples = ("tui", "tui --model tyto_3.6 --store demo", "tui --port /dev/ttyACM0")
+
+    def add_arguments(self, p):
+        p.add_argument("--model", choices=bundle_names(), default=DEFAULT_BUNDLE, metavar="ID",
+                       help="Initial detector from 'rsed detectors' (default: %(default)s)")
+        p.add_argument("--store", type=store_name, default="real_life",
+                       help="Recording folder under results/ (default: %(default)s)")
+        p.add_argument("--theme", choices=("paper", "graphite"), default="paper",
+                       help="Light or dark appearance (press L to switch)")
+        p.add_argument("--port", default="/dev/ttyACM0", help="ESP32-S3 serial port (default: %(default)s)")
+
+    def run(self, args):
+        try:
+            from ..tui.app import RsedApp
+        except ModuleNotFoundError as exc:
+            if exc.name not in ("textual", "rich"):
+                raise
+            raise SystemExit("Install the terminal UI with python -m pip install -e '.[export,tui]'") from exc
+        RsedApp(args.model, args.store, args.port, args.theme).run()
