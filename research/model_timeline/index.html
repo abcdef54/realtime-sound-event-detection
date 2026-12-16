@@ -32,8 +32,8 @@
       </div>
     </template>
     <script>
-      // Decide before the first paint, including direct links to research reports.
-      if (!/^#research(?:[/#]|$)/.test(location.hash)) {
+      // Skip the splash for the general reports tab and direct links to its reports.
+      if (!/^#reports(?:[/#]|$)/.test(location.hash)) {
         const launch = document.getElementById("launch-template");
         launch.replaceWith(launch.content);
       }
