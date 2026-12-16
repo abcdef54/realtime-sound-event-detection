@@ -6,6 +6,7 @@ The whole recording is one stream: the k-of-n rules and the fallback history car
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import math
 import time
 import zipfile
@@ -29,7 +30,9 @@ def _models(tflite: Path, metadata: Path):
     from ..detector.features import FeatureLayout
     from ..runtime.tflm import FEATURE_MODELS
     layout = FeatureLayout.load(metadata)
-    return FEATURE_MODELS["ref"](tflite, layout), FEATURE_MODELS["tflm"](tflite, layout)
+    fast = FEATURE_MODELS["ref"](tflite, layout)
+    micro = FEATURE_MODELS["tflm"](tflite, layout) if importlib.util.find_spec("tflite_micro") else None
+    return fast, micro
 
 
 def feature_models(det: Detector):
@@ -39,14 +42,16 @@ def feature_models(det: Detector):
 
 def int8_stream(det: Detector, audio: np.ndarray, starts: list[int], progress=None) -> tuple[np.ndarray, np.ndarray]:
     """(main, extra) int8 outputs of the windows of int16 audio that begin at `starts`, from LiteRT's reference kernels
-    or, with RSED_INT8_DELEGATE set, the host delegate. Both give TFLite Micro's bytes; a sample of the windows is
-    checked against it and a difference is an error."""
+    or, with RSED_INT8_DELEGATE set, the host delegate. When TFLite Micro is installed, verify a sample of
+    windows against it and fail on any difference."""
     if not starts:
         return (np.empty((0, det.layout.n_main), np.int8),
                 np.empty((0, det.layout.width - det.layout.n_main), np.int8))
     fast, micro = feature_models(det)
     win = int(det.spec.window_seconds * SR)
     main, extra = fast.stream(audio, starts, win, progress)
+    if micro is None:
+        return main, extra
     n = math.ceil(SPOT_CHECK_SHARE * len(starts))
     pick = np.sort(np.random.default_rng(len(starts)).choice(len(starts), n, replace=False))
     m, e = micro.stream(audio, [starts[i] for i in pick], win)
@@ -60,15 +65,17 @@ def feature_key(det: Detector, audio: np.ndarray) -> tuple[str, str]:
     sha = sha256(det.bundle / det.spec.feature_model)
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
     key = hashlib.sha256(np.ascontiguousarray(audio)).hexdigest()
-    return sha, f"{sha}:{sha256(det.bundle / det.spec.feature_metadata)}:{key}:{len(audio)}:{win}:{hop}"
+    return sha, f"c-mel-v1:{sha}:{sha256(det.bundle / det.spec.feature_metadata)}:{key}:{len(audio)}:{win}:{hop}"
 
 
 def features(store: RecordingStore, slug: str, det: Detector, model: str, extract: bool = True,
              pcm: np.ndarray | None = None, *, progress=None) -> tuple[np.ndarray, np.ndarray]:
-    """(main, extra) int8 outputs of the detector's feature model per window, cached in features_<model>.npz
+    """(main, extra) int8 outputs of the detector's feature model per window, cached in features_c_<model>.npz
     (recomputed when the audio, window/hop or feature model changed). `pcm` replaces the recording's audio
     (no cache)."""
     path = store.features_file(slug, model)
+    if not extract and not path.exists():
+        path = store.path(slug) / f"features_{model}.npz"
     audio = store.pcm(slug) if pcm is None else pcm
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
     starts = tile_starts(len(audio), win, hop)
@@ -79,14 +86,14 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
             with np.load(path) as z:
                 main, extra = z["main"], z["extra"]
                 old_key = str(z["cache_key"]) if "cache_key" in z.files else None
-                fits = (str(z["feature_model_sha256"]) == sha and old_key in (key, None)
+                # Offline replay may read old Torch features. Never relabel them as native.
+                legacy = old_key == key.removeprefix("c-mel-v1:") or (old_key is None and len(audio) >= win)
+                fits = (str(z["feature_model_sha256"]) == sha and (old_key == key or (not extract and legacy))
                         and main.shape == (len(starts), det.layout.n_main)
                         and extra.shape == (len(starts), det.layout.width - det.layout.n_main))
         except (KeyError, OSError, ValueError, EOFError, zipfile.BadZipFile):
             pass  # a corrupt cache is recomputed below
-        if fits and (old_key is not None or len(audio) >= win):
-            if old_key is None:  # written before cache keys: same feature model and windows, so add the key
-                save_features(path, main, extra, sha, key)
+        if fits:
             return main, extra
     if not extract:
         raise FileNotFoundError(f"{path}: no features of this audio and feature model (run without --no-extract)")
@@ -113,12 +120,24 @@ def run(store: RecordingStore, slug: str, det: Detector, model: str, extract: bo
         out: Path | None = None, pcm: np.ndarray | None = None, *, progress=None) -> dict:
     """Runs the detector at every site and writes model_<model>.json (or `out`); returns the document."""
     main, extra = features(store, slug, det, model, extract, pcm, progress=progress)
-    f = det.features(main, extra)
     n = len(store.pcm(slug)) if pcm is None else len(pcm)
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
-    starts = [s / SR for s in tile_starts(n, win, hop)]
-    assert len(starts) == len(f), (slug, len(starts), len(f))
-    by_site = {name: det.run(f, name) for name in det.spec.sites}
-    doc = model_document(det, starts, by_site, "pc")
+    doc = _document(det, tile_starts(n, win, hop), main, extra)
     write_json(out or store.model_file(slug, model), doc, indent=None)
     return doc
+
+
+def detect(det: Detector, pcm: np.ndarray) -> dict:
+    """Analyse one in-memory recording without writing any files."""
+    if not len(pcm):
+        raise ValueError("empty audio file")
+    win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
+    starts = tile_starts(len(pcm), win, hop)
+    return _document(det, starts, *int8_stream(det, pcm, starts))
+
+
+def _document(det: Detector, starts: list[int], main: np.ndarray, extra: np.ndarray) -> dict:
+    f = det.features(main, extra)
+    assert len(starts) == len(f)
+    by_site = {name: det.run(f, name) for name in det.spec.sites}
+    return model_document(det, [s / SR for s in starts], by_site, "pc")

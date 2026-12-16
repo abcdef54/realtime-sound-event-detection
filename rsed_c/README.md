@@ -31,7 +31,7 @@ exactly as it does (`rsed_c/tests/check_detector.py`).
 
 ```bash
 .venv/bin/python -m rsed build c-header strix_4.0      # rsed_c/core/models/strix_4_0.h
-.venv-export/bin/python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_4.0/features_int8.tflite
+.venv/bin/python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_4.0/features_int8.tflite
 . ~/esp/esp-idf/export.sh
 (cd rsed_c/firmware && idf.py -B build_detect -D SDKCONFIG=build_detect/sdkconfig -D RSED_APP=detect \
     -D RSED_DETECTOR=strix_4_0 -p /dev/ttyACM0 flash)
@@ -51,7 +51,7 @@ The default detector uses one core for inference. Build with `-D RSED_DETECT_DUA
 ## Speed benchmark
 
 ```bash
-.venv-export/bin/python rsed_c/host/stage_models.py \
+.venv/bin/python rsed_c/host/stage_models.py \
     src/rsed/metadata/detectors/strix_4.0/features_int8.tflite        # any .tflite files
 . ~/esp/esp-idf/export.sh
 (cd rsed_c/firmware && idf.py build && idf.py -p /dev/ttyACM0 flash)

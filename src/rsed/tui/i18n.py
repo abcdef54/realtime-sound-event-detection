@@ -239,6 +239,7 @@ VI = {
     # USB
     "ESP32-S3   /   USB connection": "ESP32-S3   /   Kết nối USB",
     "USB serial port": "Cổng USB nối tiếp",
+    "Example   COM3": "Ví dụ   COM3",
     "Example   /dev/ttyACM0": "Ví dụ   /dev/ttyACM0",
     "Reading {port}": "Đang đọc cổng {port}",
     "Port    {port}\nClip    {clip}": "Cổng      {port}\nBản ghi   {clip}",

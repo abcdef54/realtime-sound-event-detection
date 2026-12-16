@@ -115,7 +115,7 @@ def evaluate(store: RecordingStore, model: str, background_fa: dict | None = Non
         mf = store.model_file(slug, model)
         if not mf.exists():
             continue
-        m = json.loads(mf.read_text())
+        m = json.loads(mf.read_text(encoding="utf-8"))
         name = name or m["model"].removesuffix(" (int8)")
         lab = store.labels_of(slug)
         if lab is None:  # not labelled yet: neither its events nor its alerts can be scored
@@ -170,4 +170,4 @@ def summary(res: dict) -> str:
 
 def write(res: dict, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
+    (out_dir / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

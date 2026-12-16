@@ -7,11 +7,13 @@ gives one window, a shorter final chunk ends the clip with one window on its las
 from __future__ import annotations
 
 import struct
+import sys
 import time
 from dataclasses import dataclass
 
 import numpy as np
 
+DEFAULT_PORT = "COM3" if sys.platform == "win32" else "/dev/ttyACM0"
 CMD_INFO, CMD_RESET, CMD_AUDIO, CMD_MEL, CMD_MODEL = 1, 4, 5, 6, 7
 
 
@@ -28,7 +30,7 @@ class BoardWindow:
 
 
 class DetectBoard:
-    def __init__(self, port: str = "/dev/ttyACM0", timeout: float = 10.0):
+    def __init__(self, port: str = DEFAULT_PORT, timeout: float = 10.0):
         import serial
         self.s = serial.Serial()
         self.s.port, self.s.baudrate, self.s.timeout = port, 115200, timeout

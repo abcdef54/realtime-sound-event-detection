@@ -12,47 +12,72 @@ The default detector, **Strix 4.0**, uses one model with separate alert threshol
 
 Run Strix 4.0 on the included 10-second glass-break sample. A CPU is enough. The repository includes the model, so you can skip training and ESP32 setup.
 
-### Windows 10 or 11 (x64)
+### Windows 10 or 11 (x64) · PowerShell
 
-Use [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) because [`tflite-micro`](https://pypi.org/project/tflite-micro/#files) only provides prebuilt packages for Linux x86-64. If you already have Ubuntu 24.04 in WSL, open it and continue below. Otherwise, run this command in **PowerShell as Administrator**.
+Lite and Desktop run natively. Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and a C compiler. With [MSYS2](https://www.msys2.org/), run [`pacman -S mingw-w64-ucrt-x86_64-gcc`](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-gcc) once in **MSYS2 UCRT64**. Then open PowerShell.
 
 ```powershell
-wsl --install -d Ubuntu-24.04
+$env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+uv sync --locked --python 3.12 --extra desktop --no-editable
+.\.venv\Scripts\rsed.exe --version
+.\.venv\Scripts\rsed.exe detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
+.\.venv\Scripts\rsed.exe tui
 ```
 
-Restart if prompted, open **Ubuntu 24.04** from the Start menu and create your Linux username and password. Run all remaining commands in the **Ubuntu terminal**.
+Adjust the MSYS2 path if needed. `--no-editable` supports folder names with Vietnamese characters. After source updates repeat the sync command with `--reinstall-package rsed`. In the examples below use `.\.venv\Scripts\rsed.exe` for `rsed`. Specify the board port from Device Manager, e.g. `--port COM3`. Add FFmpeg and FFprobe to `PATH` for microphone or video input. Use Linux or WSL 2 for training and model export.
 
 ### Linux and WSL 2 (x86-64)
 
-You need Git, Python 3.12 and its `venv` module. On Ubuntu 24.04, run the commands below. On other distributions, install these prerequisites with your package manager.
+Install Git, a C compiler (`sudo apt install build-essential` on Ubuntu) and [uv](https://docs.astral.sh/uv/getting-started/installation/). In a fresh terminal, fetch the current snapshot without the Git history and create a Python 3.12 environment from `uv.lock`.
 
 ```bash
-sudo apt update
-sudo apt install -y git python3.12 python3.12-venv
-```
-
-Clone the repository and install RSED once. If you already cloned it, open the repository directory and start at `python3.12 -m venv`.
-
-```bash
-cd ~
-git clone https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
-python3.12 -m venv .venv-export
-source .venv-export/bin/activate
-python -m pip install -e '.[export,board]'
+uv sync --locked --python 3.12 --extra desktop
+source .venv/bin/activate
 rsed --version
 ```
 
-`rsed --version` prints the installed RSED package version. The default detector has its own version, Strix 4.0.
+### Choose an install profile
+
+Replace `desktop` with one profile below. Add `--branch <tag>` to the clone command to select a specific release. Older versions may have different setup instructions.
+
+| Profile | Use |
+|---|---|
+| `desktop` | CPU detection, terminal dashboard, mic, web review and USB |
+| `lite` | CPU recording analysis from the CLI |
+| `research` | CPU training and evaluation |
+| `cuda` | Linux research with an NVIDIA GPU and compatible driver |
+| `export` | CPU model export with TensorFlow |
+| `full` | Desktop, research, export and tests on CPU |
+
+Lite and Desktop use C for audio processing and LiteRT for inference, with no PyTorch, TensorFlow or CUDA downloads. For pip, run `python -m pip install '.[desktop]'` in a Python 3.12 environment.
+
+Use `rsed detect clip.wav` for alerts from both profiles without saving a recording. Add `--json` for scores per window.
+
+<details>
+<summary>Download a smaller PC checkout</summary>
+
+Use these commands in place of the clone step. Lite needs the first three lines. For Desktop, include the last line to fetch the sample and dashboard benchmarks.
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+git sparse-checkout set src/rsed rsed_c/core
+git sparse-checkout add research/benchmark_results/real_life_review research/benchmark_results/esp32s3_detector research/model_timeline/web-reports/2026-11-30/audio research/model_timeline/web-reports/2026-12-16
+```
+
+Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` to restore the full source tree.
+
+</details>
 
 ### Open the terminal dashboard (optional)
 
 ![RSED terminal dashboard showing Strix 4.0 recall on PC and ESP32-S3](docs/terminal.png)
 
-From the repository root with the virtual environment active, install the UI once and launch it.
-
 ```bash
-python -m pip install -e '.[export,tui]'
 rsed tui
 ```
 
@@ -79,20 +104,19 @@ Press `G` to switch languages or launch in Vietnamese with `rsed tui --lang vi`.
 
 ### Run a detector on a recording
 
-```bash
-sample=01-home-hit-glass_break
-rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/$sample.mp3" --parts 1
-rsed real-life run "$sample"
+```sh
+rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3" --parts 1
+rsed real-life run 01-home-hit-glass_break
 rsed review real-life
 ```
 
 Open the [local review app](http://127.0.0.1:8765), select the recording and press play. Both profiles should report one glass-break alert at **6 seconds**. Press `Ctrl+C` in the terminal to stop the server.
 
-**Next time**, open a Linux or Ubuntu terminal and reactivate the environment. Adjust the path if you cloned elsewhere.
+**On Linux or WSL**, reactivate the environment next time. Adjust the path if you cloned elsewhere.
 
 ```bash
 cd ~/realtime-sound-event-detection
-source .venv-export/bin/activate
+source .venv/bin/activate
 rsed review real-life
 ```
 
@@ -126,6 +150,8 @@ The PC and ESP32-S3 processed the same **98 recordings with 355 labeled events**
 | Quiet | ESP32-S3 | 284/355 (80.00%) | 303/355 (85.35%) |
 | Crowded indoor (`hospital`) | PC | 251/355 (70.70%) | 272/355 (76.62%) |
 | Crowded indoor | ESP32-S3 | 244/355 (68.73%) | 270/355 (76.06%) |
+
+The table shows the original Strix 4.0 release. RSED 0.5.0 switched PC audio processing to C. Replaying the same 98 recordings on Linux gave Quiet **289/355 @5s and 306/355 @any**. Both Hospital counts stayed the same.
 
 **Class-aware** checks the sound type, with [limited exceptions for similar sounds](src/rsed/reallife/evaluate.py). **@5s** counts detections within five seconds of the event starting. **@any** removes that deadline but still requires a time match.
 
@@ -180,6 +206,17 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
+**Only need ESP32-S3 sources and the model?** Use Git and Python 3 to create a standalone C/C++ ZIP. An existing checkout only needs the last command.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/metadata/detectors/strix_4.0
+python3 rsed_c/host/package_embedded.py
+```
+
+In PowerShell replace `python3` with `py -3`. Extract `exports/rsed-embedded-strix_4.0.zip` and follow the ESP-IDF 6.1 build instructions inside.
+
 The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firmware receives audio over USB and evaluates both profiles on the board. The following measurements cover 247 streaming windows from 31 clips and exclude USB transfer time.
 
 | Inference cores | Median per 1 s of audio | 95th percentile | Free internal heap after replay |
@@ -189,25 +226,23 @@ The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firm
 
 The application takes **1.35 MiB** of 16 MiB flash and leaves **6.87 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks.
 
-After the quick start, run `rsed data download esc50` for the firmware test clip. Follow the [build and flash guide](rsed_c/README.md#detector-on-the-board) using the Strix 4.0 header and TFLite model. If you only created `.venv-export`, replace `.venv/bin/python` with `.venv-export/bin/python` in the guide.
+With the Full profile, run `rsed data download esc50` for the firmware test clip. Follow the [build and flash guide](rsed_c/README.md#detector-on-the-board) using the Strix 4.0 header and TFLite model.
 
 Replay the sample and compare the board's decisions with the PC results. Replace the serial port if needed.
 
 ```bash
-.venv-export/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
+.venv/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
 ```
 
 [Strix 4.0 board measurements and raw data](research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](research/benchmark_results/esp32s3_detector/README.md)
 
 ## Development
 
-Use a separate Python 3.10+ environment for training and tests. Keep the Python 3.12 environment above for export and inference.
+To rebuild models and run tests on Linux, switch to Full.
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[dev,board]'
+uv sync --locked --python 3.12 --extra full
 .venv/bin/python -m pytest
-.venv-export/bin/python -m pytest tests/test_export.py
 ```
 
 ### Rebuild a detector
@@ -217,7 +252,7 @@ Run `rsed build recipes` to list the models you can train and calibrate with the
 <details>
 <summary>Prepare datasets and run the Strix 3.5 recipe</summary>
 
-Set up both environments first. Checkpoints download to `checkpoints/` unless you set `RSED_CHECKPOINT_DIR`.
+Checkpoints download to `checkpoints/` unless you set `RSED_CHECKPOINT_DIR`.
 
 - Put the [CochlScene](https://zenodo.org/records/7080122) volumes `CochlScene.z01` through `.z05` and `CochlScene.zip` in one directory.
 - Place [Dataset-AOB](https://zenodo.org/records/4319802) metadata at `data/aob/downloads/metadata_DatasetEVAL-AOB.csv` and extract the evaluation audio to `data/aob/extracted/EVALUATION_dataset_AOB/`.
@@ -241,8 +276,8 @@ render_windows --conditions cochl_full --splits tune --kinds mix \
 render_windows --conditions cochl_full --splits tune val --kinds stream
 
 .venv/bin/rsed build mixtures
-.venv-export/bin/rsed build export --recipe strix_3.5
-.venv-export/bin/rsed build features --recipe strix_3.5
+.venv/bin/rsed build export --recipe strix_3.5
+.venv/bin/rsed build features --recipe strix_3.5
 .venv/bin/rsed build freeze --recipe strix_3.5
 ```
 

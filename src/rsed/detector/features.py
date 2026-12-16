@@ -45,7 +45,7 @@ class FeatureLayout:
 
     @classmethod
     def load(cls, path: str | Path) -> "FeatureLayout":
-        return cls.from_metadata(json.loads(Path(path).read_text()))
+        return cls.from_metadata(json.loads(Path(path).read_text(encoding="utf-8")))
 
     def quantise_input(self, mel: np.ndarray) -> np.ndarray:
         """The model's int8 input of a float32 log-mel image: round(mel / scale) + zero_point, saturated. (Not

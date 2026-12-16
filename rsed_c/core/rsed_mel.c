@@ -145,7 +145,11 @@ static inline float fast_logf(float x)
 void rsed_mel_frame(const int16_t* pcm, int n_samples, int t, float* out, int stride)
 {
     // z is the 1024-sample windowed frame; read as interleaved complex it is z[n] = x[2n] + i x[2n+1].
+#ifdef _MSC_VER
+    __declspec(align(16)) float z[RSED_N_FFT];
+#else
     float z[RSED_N_FFT] __attribute__((aligned(16)));
+#endif
     float power[HALF];
     float mel[RSED_N_MELS];
     uint32_t last_ = prof_clock ? prof_clock() : 0;

@@ -40,7 +40,6 @@ def test_linux_inputs_include_default_and_skip_monitors(monkeypatch):
 
 @pytest.mark.parametrize("length", [SR // 2, 10 * SR, 23 * SR + 137])
 def test_live_matches_independent_file_run(tmp_path, monkeypatch, length):
-    pytest.importorskip("tflite_micro")
     pytest.importorskip("ai_edge_litert")
     store = RecordingStore("demo", tmp_path / "audio", tmp_path / "labels")
     pcm = np.resize(to_int16(load_audio(SAMPLE)), length)

@@ -14,6 +14,7 @@ the detector's main features (blocks + direct logits) and extra outputs.
 from __future__ import annotations
 
 import os
+from functools import cached_property
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -26,12 +27,7 @@ ARENA_BYTES = 4 << 20
 
 class Int8FeatureModel(ABC):
     def __init__(self, layout: FeatureLayout):
-        import torch
-
-        from ..models.frontend import LogMelFrontend
-        self._torch = torch
         self.layout = layout
-        self.frontend = LogMelFrontend().eval()
         order = list(layout.output_order)
         self.main_idx = [order.index(n) for n in layout.main_outputs]
         self.extra_idx = [order.index(n) for n in layout.extra_outputs]
@@ -39,6 +35,12 @@ class Int8FeatureModel(ABC):
     @abstractmethod
     def _invoke(self, q: np.ndarray) -> list[np.ndarray]:
         """One quantised input (1, mel, frames, 1) int8 -> the model's outputs in the model's output order."""
+
+    @cached_property
+    def frontend(self):
+        # Float research mixtures retain the training frontend and precision.
+        from ..models.frontend import LogMelFrontend
+        return LogMelFrontend().eval()
 
     def segments(self, segs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """(n, window) float audio in [-1, 1] -> (n, D) main and (n, E) extra int8 outputs."""
@@ -48,8 +50,12 @@ class Int8FeatureModel(ABC):
         if len(segs) == 0:
             return (np.empty((0, self.layout.n_main), np.int8),
                     np.empty((0, self.layout.width - self.layout.n_main), np.int8))
-        with self._torch.inference_mode():
-            mel = self.frontend(self._torch.from_numpy(np.ascontiguousarray(segs, np.float32))).numpy()
+        import torch
+        with torch.inference_mode():
+            mel = self.frontend(torch.from_numpy(np.ascontiguousarray(segs, np.float32))).numpy()
+        return self._outputs(mel)
+
+    def _outputs(self, mel):
         main, extra = [], []
         for x in mel:
             out = self._invoke(self.layout.quantise_input(x)[None, ..., None])
@@ -62,6 +68,7 @@ class Int8FeatureModel(ABC):
                chunk: int = 32) -> tuple[np.ndarray, np.ndarray]:
         """(W, D) main and (W, E) extra int8 outputs of the windows pcm[s:s + win] (s in starts) of int16 audio.
         A window running past the end of the audio is zero-padded (tile_starts' short-clip rule)."""
+        from .mel import log_mel
         if chunk < 1:
             raise ValueError("chunk must be positive")
         if win < 1:
@@ -76,8 +83,7 @@ class Int8FeatureModel(ABC):
                 part = pcm[s:s + win]
                 seg[:len(part)] = part
                 batch.append(seg)
-            segs = np.stack(batch).astype(np.float32) / 32768.0
-            m, e = self.segments(segs)
+            m, e = self._outputs(map(log_mel, batch))
             main.append(m)
             extra.append(e)
             if progress:
@@ -113,7 +119,7 @@ class TFLiteRefFeatureModel(Int8FeatureModel):
             if ai_edge_litert.__version__ != "2.4.0":
                 raise RuntimeError("RSED_INT8_DELEGATE requires ai-edge-litert==2.4.0")
             delegates.append(load_delegate(str(Path(library).resolve(strict=True))))
-        self.interp = Interpreter(model_path=str(tflite), num_threads=1,
+        self.interp = Interpreter(model_content=Path(tflite).read_bytes(), num_threads=1,
                                   experimental_delegates=delegates,
                                   experimental_op_resolver_type=OpResolverType.BUILTIN_REF)
         self.interp.allocate_tensors()

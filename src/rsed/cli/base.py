@@ -60,10 +60,10 @@ def build_parser(*, argv: list[str] | None = None) -> argparse.ArgumentParser:
     from ..detector import DEFAULT_BUNDLE
     ap = argparse.ArgumentParser(
         prog="rsed", formatter_class=argparse.RawDescriptionHelpFormatter,
-        description="RSED — Real-time Sound Event Detection\n"
+        description="RSED - Real-time Sound Event Detection\n"
                     "Detect and timestamp sounds on a PC or ESP32-S3.\n"
                     f"Default detector: {DEFAULT_BUNDLE}",
-        epilog=_examples(("tui", "detectors", "real-life prepare clip.wav", "real-life run clip",
+        epilog=_examples(("tui", "detectors", "detect clip.wav", "real-life prepare clip.wav", "real-life run clip",
                           "review real-life"), "COMMAND"),
     )
     ap.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}",
@@ -96,11 +96,24 @@ def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     if not argv or (len(argv) == 1 and argv[0] in GROUPS):
         argv = [*argv, "--help"]
-    args = build_parser(argv=argv).parse_args(argv)
-    args.func(args)
+    try:
+        args = build_parser(argv=argv).parse_args(argv)
+        args.func(args)
+    except ModuleNotFoundError as exc:
+        profiles = {"torch": "research", "sklearn": "research", "pyloudnorm": "research",
+                    "tqdm": "research", "tensorflow": "export", "ai_edge_litert": "desktop"}
+        if exc.name not in profiles:
+            raise
+        profile = "export" if argv[:2] == ["build", "export"] else profiles[exc.name]
+        raise SystemExit(f"Missing {exc.name}. Run {install_command(profile)}") from exc
 
 
 # ---------------------------------------------------------------- shared options / helpers
+def install_command(profile: str) -> str:
+    flags = " --no-editable" if sys.platform == "win32" else ""
+    return f"uv sync --locked --python 3.12 --extra {profile}{flags}"
+
+
 def positive_int(value: str) -> int:
     """argparse type for counts that must be at least 1 (a negative slice would silently mean something else)."""
     n = int(value)

@@ -67,6 +67,39 @@ class Detectors(Command):
 
 
 @command
+class Detect(Command):
+    path = ("detect",)
+    help = "Detect events in one audio file without saving a recording"
+    examples = ("detect clip.wav", "detect clip.mp3 --json")
+
+    def add_arguments(self, p):
+        p.add_argument("file", metavar="FILE", help="Audio file, e.g. WAV, FLAC or MP3")
+        p.add_argument("--model", default=DEFAULT_BUNDLE, choices=bundle_names(), metavar="ID",
+                       help="Detector from 'rsed detectors' (default: %(default)s)")
+        p.add_argument("--json", action="store_true", help="Include scores and decisions for every window")
+
+    def run(self, args):
+        from ..audio import load_audio, to_int16
+        from ..detector import Detector
+        from ..reallife.run import detect
+        from ..recordings import SR
+
+        try:
+            pcm = to_int16(load_audio(args.file, SR))
+            doc = detect(Detector.load(bundle_path(args.model)), pcm)
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise SystemExit(f"Cannot analyse {args.file}: {exc}") from exc
+        if args.json:
+            print(json.dumps(doc))
+            return
+        print(f"{doc['model']}  {len(pcm) / SR:.2f} s")
+        for site, alerts in doc["episodes"].items():
+            print(f"{site}  {len(alerts)} alert(s)")
+            for alert in alerts:
+                print(f"  {alert['t_on']:.2f} s  {', '.join(alert['hazards'])}")
+
+
+@command
 class Models(Command):
     path = ("models",)
     help = "List EfficientAT backbones for AudioSet tagging"
@@ -107,7 +140,7 @@ class Infer(Command):
     path = ("infer",)
     help = "Predict AudioSet labels for audio files or directories"
     description = ("Rank AudioSet labels for each recording as a whole.\n"
-                   "For timestamped alerts, use 'rsed real-life run'.")
+                   "For timestamped alerts, use 'rsed detect clip.wav'.")
     examples = ("infer clip.wav --model mn04 --top-k 5", "infer recordings/ --json")
 
     def add_arguments(self, p):

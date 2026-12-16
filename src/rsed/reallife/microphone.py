@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from queue import Empty, Full, Queue
 from tempfile import TemporaryFile
@@ -105,4 +106,8 @@ def blocks(mic: Microphone, stop: Event) -> Iterator[np.ndarray]:
                 except (OSError, subprocess.TimeoutExpired):
                     process.kill()
                     process.wait()
+            # On Windows a closed child pipe can raise EINVAL on the final
+            # flush. Preserve the original disconnect reason for the user.
+            with suppress(OSError):
+                process.stdin.close()
             reader.join()

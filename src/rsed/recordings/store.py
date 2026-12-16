@@ -2,7 +2,7 @@
 
 A store is a set of folders, relative to the repository root:
     results/<name>/<slug>/          pcm.npy (int16, 32 kHz: what the model hears), meta.json, part_XX.{mp3,png},
-                                    features_<model>.npz (int8 feature-model outputs), model_<model>.json (detector
+                                    features_c_<model>.npz (int8 feature-model outputs), model_<model>.json (detector
                                     output for the review app), video.mp4 (optional)
     research/<name>_labels/<slug>.json      the user's labels and alert verdicts (review app)
 "real_life" holds the YouTube recordings; "false_alarm_review_<bundle>" the false alarms of one detector, cut from the
@@ -59,20 +59,20 @@ class RecordingStore:
         return self.root / slug
 
     def meta(self, slug: str) -> dict:
-        return json.loads((self.path(slug) / "meta.json").read_text())
+        return json.loads((self.path(slug) / "meta.json").read_text(encoding="utf-8"))
 
     def pcm(self, slug: str) -> np.ndarray:
         return np.load(self.path(slug) / "pcm.npy")
 
     def labels_of(self, slug: str) -> dict | None:
         f = self.labels / f"{slug}.json"
-        return json.loads(f.read_text()) if f.exists() else None
+        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
     def model_file(self, slug: str, model: str) -> Path:
         return self.path(slug) / f"model_{model}.json"
 
     def features_file(self, slug: str, model: str) -> Path:
-        return self.path(slug) / f"features_{model}.npz"
+        return self.path(slug) / f"features_c_{model}.npz"
 
     def models(self, slug: str) -> list[str]:
         """Available outputs, with the default detector first for the review app."""
@@ -89,27 +89,26 @@ class RecordingStore:
         """Decodes `src` as the model hears it (channel mean, 32 kHz, int16) and writes pcm.npy, meta.json and per
         display part one MP3 (one gain for the whole file) and one log-mel image."""
         import soundfile as sf
-        import torch
-
-        from ..models.frontend import LogMelFrontend
+        from ..runtime.mel import log_mel
         src = Path(src)
         slug = slug or slug_of(src)
         out = self.path(slug)
         out.mkdir(parents=True, exist_ok=True)
         pcm = to_int16(load_audio(src, SR))
+        if not pcm.size:
+            raise ValueError("empty audio file")
+        parts = min(parts, len(pcm))
         np.save(out / "pcm.npy", pcm)
         dur = len(pcm) / SR
         edges = np.linspace(0.0, dur, parts + 1)
         listen = pcm.astype(np.float32) / 32768.0
         gain = 0.89 / max(float(np.abs(listen).max()), 1e-6)
-        fe = LogMelFrontend().eval()
         meta_parts = []
         for i in range(parts):
             a, b = int(round(edges[i] * SR)), int(round(edges[i + 1] * SR))
             seg = listen[a:b]
             sf.write(out / f"part_{i + 1:02d}.mp3", seg * gain, SR, format="MP3")
-            with torch.inference_mode():
-                mel = fe(torch.from_numpy(seg)[None]).numpy()[0]
+            mel = log_mel(pcm[a:b])
             spectrogram_png(out / f"part_{i + 1:02d}.png", mel)
             meta_parts.append({"index": i + 1, "start": a / SR, "end": b / SR, "audio": f"part_{i + 1:02d}.mp3",
                                "image": f"part_{i + 1:02d}.png"})

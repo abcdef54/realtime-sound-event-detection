@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from contextlib import closing
 from pathlib import Path, PureWindowsPath
 from tempfile import TemporaryDirectory
@@ -33,7 +34,7 @@ def audio_path(value: str) -> Path:
     if len(value) > 1 and value[0] in ("'", '"') and value[-1] == value[0]:
         value = value[1:-1]
     win = PureWindowsPath(value)
-    if Path("/mnt").is_dir() and win.is_absolute() and len(win.drive) == 2:
+    if sys.platform == "linux" and Path("/mnt").is_dir() and win.is_absolute() and len(win.drive) == 2:
         return Path("/mnt", win.drive[0].lower(), *win.parts[1:])
     return Path(value).expanduser()
 
