@@ -122,8 +122,13 @@ def test_sample_alerts_and_local_score(app):
             await wait_for_jobs(app)
             await pilot.pause()
             assert app.page == 3 and app.slug == svc.SAMPLE.stem
-            assert app.query_one("#events").row_count == 2
+            assert app.query_one("#events").row_count == 1
+            assert app.query_one("#events").get_row_at(0)[1] == "Quiet + Hospital"
+            assert len(app.groups[0].hits) == 2
             doc = svc.read_json(app.store.model_file(app.slug, app.model))
+            from rsed.tui.events import evidence
+            hit = evidence(doc, "home", 6, "glass_break")
+            assert hit.early and not hit.primary and hit.early_rule["value"] > hit.early_rule["threshold"]
             for profile in ("hospital", "home"):
                 episode, = doc["episodes"][profile]
                 assert episode["t_on"] == 6 and episode["hazards"] == ["glass_break"]

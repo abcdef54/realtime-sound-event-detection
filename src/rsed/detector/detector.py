@@ -21,6 +21,7 @@ class Decisions:
     primary: np.ndarray  # (W, H) bool, k-of-n rule
     fired: np.ndarray  # (W, H) bool, primary or fallback, after relabelling
     onset: np.ndarray  # (W,) bool, an alert episode starts
+    trace: dict[str, np.ndarray] | None = None  # optional pre-relabel rule masks for saved recordings
 
 
 class Detector:
@@ -65,21 +66,32 @@ class Detector:
         return sigmoid(self.logits(features, site))
 
     def decide(self, scores: np.ndarray, row: np.ndarray, site: str | Site, *,
-               logits: np.ndarray | None = None) -> Decisions:
+               logits: np.ndarray | None = None, trace: bool = False) -> Decisions:
         site = self.site(site) if isinstance(site, str) else site
         if site.early_alerts and (logits is None or logits.shape != scores.shape):
             raise ValueError("early alerts require the raw logits corresponding to scores")
         primary = np.zeros(scores.shape, bool)
         fired = np.zeros(scores.shape, bool)
+        evidence = {"early": np.zeros_like(fired), "fallback": np.zeros_like(fired)} if trace else None
         for i, k in enumerate(self.keys):
             primary[:, i], fired[:, i] = self.spec.rule(k).decide(scores[:, i], row, *site.thresholds[k])
+            if evidence is not None:
+                evidence["fallback"][:, i] = fired[:, i] & ~primary[:, i]
             if k in site.early_alerts:
-                fired[:, i] |= site.early_alerts[k].fires(logits[:, i], row)
+                rule = site.early_alerts[k]
+                adjusted = rule.score(logits[:, i], row)
+                early = adjusted > rule.threshold
+                fired[:, i] |= early
+                if evidence is not None:
+                    evidence["early"][:, i] = early
+                    evidence[f"adjusted:{k}"] = adjusted[early]
         onset = episode_starts(fired.any(1), row)  # relabelling moves a decision between hazards, never removes one
         for r in self.spec.relabelling:
-            r.apply(fired, scores, self.keys)
-        return Decisions(self.keys, scores, primary, fired, onset)
+            moved = r.apply(fired, scores, self.keys)
+            if evidence is not None:
+                evidence[f"{r.rename}>{r.to}"] = moved
+        return Decisions(self.keys, scores, primary, fired, onset, evidence)
 
-    def run(self, features: Features, site: str | Site) -> Decisions:
+    def run(self, features: Features, site: str | Site, *, trace: bool = False) -> Decisions:
         z = self.logits(features, site)
-        return self.decide(sigmoid(z), features.row, site, logits=z)
+        return self.decide(sigmoid(z), features.row, site, logits=z, trace=trace)

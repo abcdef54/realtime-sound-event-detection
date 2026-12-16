@@ -65,6 +65,7 @@ def workspace(mic) -> ComposeResult:
                 yield button("export")
             with Horizontal(id="library-actions"):
                 yield button("listen")
+                yield button("timeline")
                 yield button("manage")
                 yield button("restore")
                 yield button("sort", "sort-clips")
@@ -146,19 +147,21 @@ def by_sound(row, theme, tr) -> Text:
     return text
 
 
-def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int, tr) -> str:
+def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int, tr, groups) -> str:
     """Keep the result column visible by wrapping long lists of sounds."""
     grid.clear(columns=True)
     grid.add_column(tr("Time"), width=max(len(tr("Time")), 6, max((len(f"{a.time:.2f}s") for a in alerts), default=0)))
-    grid.add_column(tr("Profile"), width=max(8, len(tr("Profile"))))
     if view != "both":
-        grid.add_column("PC" if view == "pc" else "ESP32", width=max(16, width - 30))
-        for index, row in enumerate(alerts):
-            labels = getattr(row, view)
-            if labels:
-                grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)),
-                             ", ".join(tr(sound(k)) for k in labels), height=None, key=str(index))
-        return tr("{count} alerts", count=grid.row_count)
+        grid.add_column(tr("Profile"), width=20)
+        grid.add_column("PC" if view == "pc" else "ESP32", width=max(14, width - 37))
+        for point in groups:
+            profiles = " + ".join(tr(PROFILES.get(hit.profile, hit.profile)) for hit in point.hits)
+            grid.add_row(f"{point.time:.2f}s", profiles, ", ".join(tr(sound(k)) for k in point.sounds),
+                         height=None, key=str(point.hits[0].row))
+        count = sum(len(point.hits) for point in groups)
+        return tr("Events {total}  ·  Profile alerts {count}", total=len(groups), count=count)
+
+    grid.add_column(tr("Profile"), width=max(8, len(tr("Profile"))))
 
     column = max(11, (width - 40) // 2)
     grid.add_column("PC", width=column)

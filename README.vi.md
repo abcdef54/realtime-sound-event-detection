@@ -100,6 +100,10 @@ Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặ
 
 **Nghe** bằng phím `Space` ngay cả khi chưa chạy mô hình. Nhấn Enter trên bản ghi, chọn dòng cảnh báo rồi nhấn Space để nghe ba giây trước và sau cảnh báo. Khi đang nghe, dùng Space để tạm dừng hoặc phát tiếp, ←/→ để tua, `[` và `]` để chuyển cảnh báo, `L` để lặp, `S` để đổi tốc độ, `+`/`-` để chỉnh âm lượng, `F` để phát cả bản ghi và Esc để đóng. Thêm `ffplay` của FFmpeg vào PATH hoặc đặt biến `RSED_FFPLAY`. Nhấn `F3` để kiểm tra.
 
+**Xem chi tiết cảnh báo** bằng `N` hoặc nhấn Enter trên một sự kiện. Bấm vào dấu trên biểu đồ hoặc dùng ←/→, phóng to và thu nhỏ bằng `+`/`-`. Nhấn `P` để chuyển kết quả giữa thiết bị và môi trường, Space để nghe, `W` để xem trên web. Khi xem riêng một thiết bị, các cảnh báo trùng thời điểm và cùng nhóm âm thanh được gộp thành một sự kiện. Bảng so sánh và CSV vẫn tách riêng từng môi trường.
+
+Phần chi tiết hiển thị cửa sổ đầu tiên phát hiện từng âm thanh, các điểm gần nhất và quy tắc đã kích hoạt cảnh báo. Điểm mô hình chưa được hiệu chuẩn thành mức độ tin cậy. Kết quả cũ hoặc từ bo mạch có thể thiếu chi tiết quy tắc. Chạy lại trên PC để lưu đầy đủ.
+
 **Quản lý** bằng phím `J` để đổi tên, mở thư mục hoặc gỡ bản ghi. Tệp gốc và nhãn được giữ nguyên. Dữ liệu đã gỡ vẫn chiếm dung lượng tại `results/<store>/.removed`. Nhấn `Ctrl+U` để khôi phục bản ghi vừa gỡ. Bấm tiêu đề cột hoặc nhấn `Z` để sắp xếp.
 
 **Thu âm trực tiếp** cần có FFmpeg trong `PATH`. Nhấn `6` hoặc `M`, chọn mic rồi nhấn `R` để bắt đầu. Strix 4.0 chạy trên PC, hiển thị kết quả Yên tĩnh và Bệnh viện khi thu đủ 2 giây, sau đó cập nhật mỗi giây. Mic vẫn thu khi bạn chuyển tab. Sau khi lưu, nhấn `3` để xem bản ghi và cảnh báo hoặc `W` để xem phổ âm thanh. Nếu dùng WSL, thêm `ffmpeg.exe` vào `PATH` để chọn mic của Windows.

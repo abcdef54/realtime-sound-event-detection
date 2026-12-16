@@ -15,6 +15,8 @@ from ..recordings import RecordingStore
 from . import benchmark, services as svc
 from .comparison import compare_alerts, export_alerts
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
+from .events import group_events
+from .timeline import Timeline
 from .i18n import Translator, search_text
 from .library import LibraryActions, removed_clips
 from .microphone import LiveMic
@@ -58,6 +60,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.source = "both"
         self.diff_only = False
         self.alerts = []
+        self.groups = []
+        self.documents = {}
         self.available = set()
         self.profile = prefs.profile
         self.aware = prefs.aware
@@ -248,7 +252,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
     def dashboard(self, screen_width: int | None = None) -> None:
         screen_width = screen_width or self.size.width
         self.recent_activity()
-        active = f"{self.model}   /   {self.store.name}" if screen_width >= 92 else self.model
+        active = f"{self.model}   /   {self.store.name}" if screen_width >= 106 else self.model
         self.query_one("#active", Static).update(active)
         summary = Text()
         if self.model in self.specs:
@@ -340,8 +344,24 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             table.focus()
 
     @on(DataTable.RowSelected, "#events")
-    def play_alert(self) -> None:
-        self.action_listen()
+    def inspect_alert(self) -> None:
+        self.action_timeline()
+
+    def action_timeline(self):
+        if not self.groups or not self.slug:
+            self.notify(self.tr("No visible alerts to inspect."))
+            return
+        grid = self.query_one("#events", DataTable)
+        row = int(grid.ordered_rows[grid.cursor_row].key.value)
+        screen = Timeline(self.groups, self.documents, self.store.path(self.slug),
+                          self.clips[self.slug]["duration"], row, self.profile)
+
+        def open_hit(selected):
+            if selected:
+                hit, timestamp = selected
+                self.open_review(hit.source, hit.profile, timestamp)
+
+        self.push_screen(screen, open_hit)
 
     def visible_alerts(self):
         table = self.query_one("#events", DataTable)
@@ -358,6 +378,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.notify(self.tr("Select or import a recording first."))
             return
         alert = self.selected_alert() if self.focused is self.query_one("#events") else None
+        self.play_at(alert.time if alert else None, [a.time for a in self.visible_alerts()])
+
+    def play_at(self, timestamp, points):
         try:
             audio = Playback(self.store.path(self.slug) / "pcm.npy", self.state.prefs.volume)
         except (OSError, ValueError, EOFError) as exc:
@@ -365,7 +388,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.notify(self.tr.error(str(exc)), severity="error", markup=False)
             return
         title = self.clips[self.slug].get("title") or self.slug
-        self.push_screen(Player(audio, title, [a.time for a in self.visible_alerts()], alert.time if alert else None))
+        self.push_screen(Player(audio, title, points, timestamp))
 
     def padding_note(self, slug: str | None, model: str) -> str:
         if slug not in self.clips or model not in self.specs:
@@ -389,10 +412,11 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 doc = svc.read_json(self.store.model_file(self.slug, self.model + suffix))
                 if isinstance(doc.get("episodes"), dict):
                     docs[source] = doc
+        self.documents = docs
         self.available = set(docs)
-        self.sync_controls()
         self.alerts = compare_alerts(docs.get("pc", {}), docs.get("board", {}))
         self.render_alerts()
+        self.sync_controls()
 
     def render_alerts(self) -> None:
         paired = len(self.available) == 2
@@ -407,7 +431,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         selection = (self.model, self.slug, view, self.diff_only)
         previous = grid.cursor_row if selection == self.alert_selection else 0
         self.alert_selection = selection
-        totals = alert_table(grid, self.alerts, view, self.diff_only, width, self.tr)
+        self.groups = group_events(self.alerts, view, self.diff_only)
+        self.query_one("#timeline").disabled = not self.groups
+        totals = alert_table(grid, self.alerts, view, self.diff_only, width, self.tr, self.groups)
         if grid.row_count:
             grid.move_cursor(row=min(previous, grid.row_count - 1), animate=False)
         grid.display = bool(grid.row_count)
@@ -422,7 +448,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             return
 
         device = "PC" if view == "pc" else "ESP32"
-        label.update(totals if comparing else f"{device}   /   {totals}   ·   {self.slug}")
+        label.update(totals if comparing else f"{device}   /   {totals}")
 
     def action_view(self) -> None:
         self.action_page(3)
@@ -482,15 +508,18 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         alert = self.selected_alert()
         board = ("pc" not in self.available or (self.source == "board" and "board" in self.available)
                  or (alert and not alert.pc and "board" in self.available))
-        source = self.model + ("_board" if board and "board" in self.available else "")
-        slug, profile = self.slug, alert.profile if alert else self.profile
+        self.open_review("board" if board else "pc", alert.profile if alert else self.profile,
+                         alert.time if alert else None)
+
+    def open_review(self, device, profile, timestamp):
+        slug = self.slug
+        source = self.model + ("_board" if device == "board" else "")
 
         def opened(result):
             url, launched = result
             self.status(f"{self.tr('Web UI running')}   /   {url.split('?')[0]}   ·   {self.tr('Keep RSED open')}")
             if not launched:
                 self.push_screen(Details(self.tr("Open this address in your browser"), Text(f"{url}\n\n{self.tr('Keep RSED open')}.\n")))
-        timestamp = alert.time if alert else None
         self.start_job(self.tr("Opening web review"),
                        lambda: self.review.open(slug, source, profile, timestamp), opened)
 

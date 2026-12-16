@@ -100,6 +100,10 @@ Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CON
 
 **Listen** with `Space` on a recording, even before running detection. Press Enter on a recording and select an alert, then Space to hear three seconds on either side. In the player, Space pauses, ←/→ seek, `[` and `]` jump between alert times, `L` loops, `S` changes speed, `+`/`-` adjust volume, `F` plays the full clip and Esc closes. Install `ffplay` from FFmpeg on PATH or set `RSED_FFPLAY`. Use `F3` to check availability.
 
+**Explore a detection** with `N` or Enter on an event. Click a marker or use ←/→, zoom with `+`/`-`, cycle device and profile results with `P`, listen with Space or open the selected result with `W`. A single-device view groups alerts with identical onset times and sound sets. The comparison table and CSV keep each profile separate.
+
+The inspector shows the first firing window for each sound, its recent scores and the saved trigger rule. Scores are model outputs, not calibrated confidence estimates. Older recordings and board runs can lack rule details. Run on PC again to save a full trace.
+
 **Manage** with `J` to rename a recording, open its folder or remove it from the library. The original file and labels stay in place. Removed data stays in `results/<store>/.removed` and still uses disk space. `Ctrl+U` restores the most recent removal. Sort with the column headers or `Z`.
 
 **Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts on this PC after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones.

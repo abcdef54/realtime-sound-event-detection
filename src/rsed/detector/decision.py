@@ -93,8 +93,11 @@ class EarlyAlert:
             raise ValueError(f"invalid early alert: {self}")
 
     def fires(self, z: np.ndarray, row: np.ndarray) -> np.ndarray:
+        return self.score(z, row) > self.threshold
+
+    def score(self, z: np.ndarray, row: np.ndarray) -> np.ndarray:
         if not self.windows or not len(z):
-            return z > self.threshold
+            return z
         past = np.full((self.windows, len(z)), -np.inf, dtype=np.float32)
         for lag in range(1, min(len(z), self.windows + 1)):
             past[lag - 1, lag:] = np.where(row[lag:] == row[:-lag], z[:-lag], -np.inf)
@@ -104,7 +107,7 @@ class EarlyAlert:
         mean = np.where(valid, past, 0).sum(axis=0) / divisor
         features = np.column_stack((np.where(n, z - mean, 0), np.where(n, past.max(axis=0) - z, 0),
                                     (past >= 0).sum(axis=0) / divisor)).astype(np.float32)
-        return z + features @ np.asarray(self.weights, np.float32) > self.threshold
+        return z + features @ np.asarray(self.weights, np.float32)
 
 
 @dataclass(frozen=True)

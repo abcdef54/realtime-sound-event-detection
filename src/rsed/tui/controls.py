@@ -41,6 +41,7 @@ COMMANDS = {
     "microphone": Command("m", "Live mic", "Record a microphone and detect sounds live on PC"),
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
     "listen": Command("space", "Listen", "Play the recording or listen around the selected alert"),
+    "timeline": Command("n", "Timeline", "Explore events, profiles, scores and trigger rules"),
     "manage": Command("j", "Manage", "Rename, open the folder or remove this recording"),
     "restore": Command("ctrl+u", "Restore", "Restore the last removed recording"),
     "filter": Command("slash", "Find", "Search recordings by title or ID"),

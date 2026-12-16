@@ -46,6 +46,21 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "N opens the timeline. Enter on a row inspects an event. P cycles its results.": "N mở dòng thời gian. Nhấn Enter trên một sự kiện để xem chi tiết, P để chuyển kết quả.",
+    "Timeline": "Dòng thời gian",
+    "Explore events, profiles, scores and trigger rules": "Xem sự kiện, môi trường, điểm số và quy tắc cảnh báo",
+    "Events {total}  ·  Profile alerts {count}": "Sự kiện {total}  ·  Cảnh báo theo môi trường {count}",
+    "Window data unavailable.": "Không có dữ liệu cửa sổ.",
+    "Score": "Điểm",
+    "Threshold {value}   ·   {k} of {n} windows": "Ngưỡng {value}   ·   {k} trên {n} cửa sổ",
+    "Primary rule": "Quy tắc chính",
+    "Accumulated evidence · {count} windows · threshold {value}": "Điểm tích lũy · {count} cửa sổ · ngưỡng {value}",
+    "Early rule · adjusted logit {value} > {limit}": "Cảnh báo sớm · logit đã chỉnh {value} > {limit}",
+    "Also detected": "Cũng phát hiện",
+    "Relabeled from {source} at threshold {value}": "Đổi nhãn từ {source} với ngưỡng {value}",
+    "Fired · rule details unavailable": "Có cảnh báo · thiếu dữ liệu quy tắc",
+    "Next result": "Kết quả khác",
+    "No visible alerts to inspect.": "Không có cảnh báo nào trong chế độ xem này.",
     "Scan this folder and its subfolders?": "Quét thư mục này và các thư mục con?",
     "Scan": "Quét",
     "Listen": "Nghe",

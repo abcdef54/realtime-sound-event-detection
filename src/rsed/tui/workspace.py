@@ -84,6 +84,7 @@ class WorkspaceActions:
         if not self.busy:
             text = Text(self.tr(GUIDE[self.page - 1]) + "\n\n")
             if self.page == 3:
+                text.append(self.tr("N opens the timeline. Enter on a row inspects an event. P cycles its results.") + "\n")
                 text.append(self.tr("Space plays a recording. Enter selects its alerts. Press Space on an alert to hear "
                                     "three seconds either side of it, or W to see it on the spectrogram. "
                                     "J manages the recording. Ctrl+U restores it.") + "\n\n")
@@ -107,6 +108,8 @@ class WorkspaceActions:
             return self.tr("A task is already running.")
         if action == "sort" and self.page not in (3, 4):
             return self.tr("Open Recordings or Benchmark to sort.")
+        if action == "timeline" and not self.groups:
+            return self.tr("No visible alerts to inspect.")
         if action == "restore" and not self.removed:
             return self.tr("No recordings to restore.")
         if action in ("both", "detect", "replay", "review", "export", "listen", "manage") and not self.slug:
@@ -123,6 +126,7 @@ class WorkspaceActions:
 
     def sync_controls(self):
         self.query_one("#restore", Button).display = bool(self.removed)
+        self.query_one("#library-actions").set_class(bool(self.removed), "with-trash")
         for button in self.query("#library-actions Button, #page-3 .tools Button, "
                                  "#page-5 .tools Button, #page-1 .tools Button, #settings"):
             action = (button.action or "").removeprefix("app.")
