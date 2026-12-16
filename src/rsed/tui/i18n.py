@@ -199,6 +199,8 @@ VI = {
     "Preparing sample": "Đang chuẩn bị mẫu",
     "Press A to import a recording first.": "Nhấn A để nhập bản ghi trước.",
     "PC alerts": "Cảnh báo trên PC",
+    "Detection adds {ms} ms of silence": "Thêm {ms} ms im lặng khi phân tích",
+    "Replay complete": "Đã chạy lại",
     "Result": "Kết quả",
     "Match": "Khớp",
     "Different": "Khác",

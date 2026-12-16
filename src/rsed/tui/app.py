@@ -253,6 +253,7 @@ class RsedApp(App):
         grid = self.query_one("#clips", DataTable)
         grid.clear()
         visible = []
+        window = self.specs[self.model][0].window_seconds if self.model in self.specs else 0
         query = search_text(self.filter_text)
         for slug, meta in self.clips.items():
             if query and query not in search_text(f"{slug} {meta.get('title', '')}"):
@@ -260,12 +261,10 @@ class RsedApp(App):
             visible.append(slug)
             results = ["✓" if self.store.model_file(slug, key).exists() else "—"
                        for key in (self.model, self.model + "_board")]
+            duration = meta["duration"]
+            length = f"{duration:.3f}s" if duration < window else f"{duration:.1f}s"
             grid.add_row(Text(slug if len(slug) <= 32 else slug[:24] + "…" + slug[-7:]),
-                         f"{meta['duration']:.1f}s", *results, "✓" if meta.get("video") else "—", key=slug)
-        label = self.tr("Recordings   /   {visible} of {total}", visible=len(visible), total=len(self.clips))
-        if self.filter_text:
-            label += f"    /    {self.filter_text}"
-        self.query_one("#recording-title", Static).update(label)
+                         length, *results, "✓" if meta.get("video") else "—", key=slug)
         if self.slug not in visible:
             self.slug = visible[0] if visible else None
         if self.slug:
@@ -287,8 +286,22 @@ class RsedApp(App):
     def focus_clips(self) -> None:
         self.query_one("#clips").focus()
 
+    def padding_note(self, slug: str | None, model: str) -> str:
+        if slug not in self.clips or model not in self.specs:
+            return ""
+        duration = self.clips[slug]["duration"]
+        window = self.specs[model][0].window_seconds
+        if not 0 < duration < window:
+            return ""
+        ms = round((window - duration) * 1000)
+        return self.tr("Detection adds {ms} ms of silence", ms=ms or "<1")
+
     def show_alerts(self) -> None:
         self.show_device()
+        count = self.query_one("#clips", DataTable).row_count
+        title = self.tr("Recordings   /   {visible} of {total}", visible=count, total=len(self.clips))
+        note = self.padding_note(self.slug, self.model)
+        self.query_one("#recording-title", Static).update("    /    ".join(filter(None, (title, note, self.filter_text))))
         docs = {}
         if self.slug:
             for source, suffix in (("pc", ""), ("board", "_board")):
@@ -677,8 +690,12 @@ class RsedApp(App):
             if paired:
                 self.action_page(3)
                 self.focus_alerts()
-            self.status(self.tr("Replay complete    /    {windows} windows    /    {slug}",
-                                windows=doc["board"]["comparison"]["windows"], slug=slug))
+            note = self.padding_note(slug, model)
+            if note:
+                self.status(f"{self.tr('Replay complete')}   /   {note}")
+            else:
+                self.status(self.tr("Replay complete    /    {windows} windows    /    {slug}",
+                                    windows=doc["board"]["comparison"]["windows"], slug=slug))
         stage = "2/2  ESP32" if paired else "ESP32"
         self.start_job(f"{stage}   /   {port}   /   {slug}",
                        lambda: svc.replay(self.store, slug, model, port, self.progress), complete,

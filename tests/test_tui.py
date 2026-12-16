@@ -208,6 +208,24 @@ def test_command_menu_themes_and_metric_controls(app, monkeypatch):
     asyncio.run(exercise())
 
 
+def test_short_clip_padding_notice_tracks_selection_and_language(app):
+    write_json(app.store.path("a") / "meta.json", {"duration": 63422 / 32000})
+    write_json(app.store.path("b") / "meta.json", {"duration": 2.0})
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("3")
+            title = app.query_one("#recording-title")
+            assert "18 ms of silence" in str(title.content)
+            assert app.query_one("#clips").get_row_at(0)[1] == "1.982s"
+            await pilot.press("down")
+            assert "silence" not in str(title.content)
+            await pilot.press("up", "g")
+            assert "18 ms im lặng" in str(title.content)
+
+    asyncio.run(exercise())
+
+
 @pytest.mark.parametrize("connected", [True, False])
 def test_run_both_and_recover_from_usb_failure(app, monkeypatch, connected):
     from textual.widgets import DataTable

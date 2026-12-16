@@ -91,13 +91,14 @@ def test_each_detector_gets_its_own_false_alarm_store():
 
 
 class _FakeSerial:
-    """Replies like the detect firmware: INFO text, RESET, one window per full 1 s chunk once 2 s are held, and the
+    """Replies like the detect firmware: INFO text, RESET, one window per chunk once 2 s are held, and the
     MEL / MODEL diagnostics (here: the first bytes of the request, negated)."""
 
     def __init__(self, n_sites=2, n_hazards=3, n_features=5):
         import struct
         self.struct, self.buf, self.have = struct, b"", 0
         self.S, self.H, self.D = n_sites, n_hazards, n_features
+        self.chunks = []
 
     def write(self, b):
         st = self.struct
@@ -107,13 +108,16 @@ class _FakeSerial:
             self.buf += b"RSIF" + st.pack("<I", len(text)) + text
         elif cmd == 4:
             self.have = 0
+            self.chunks.clear()
             self.buf += b"RSOK"
         elif cmd in (6, 7):
             body = (-np.frombuffer(b[16:16 + (2 * n if cmd == 6 else n)], "<i2" if cmd == 6 else np.int8)[:4]).astype(np.int8)
             self.buf += (b"RSIN" if cmd == 6 else b"RSMO") + st.pack("<I", len(body)) + body.tobytes()
         else:
-            self.have = min(2, self.have + 1)
-            if self.have < 2:
+            assert 0 < n <= 32000 and len(b) == 16 + 2 * n
+            self.chunks.append(np.frombuffer(b[16:], "<i2"))
+            self.have += n
+            if self.have < 64000:
                 self.buf += b"RSDT" + st.pack("<I", 0)
                 return
             out = b"RSDT" + st.pack("<IIIII", 1, 40000, 320000, 50, self.S)
@@ -142,6 +146,30 @@ def test_board_client_decodes_info_and_windows():
     assert (w.mel_us, w.invoke_us, w.detector_us) == (40000, 320000, 50)
     assert b.mel_input(np.array([1, 2, 3, 4, 5], np.int16)).tolist() == [-1, -2, -3, -4]
     assert b.model(np.array([5, 6, 7, 8, 9], np.int8)).tolist() == [-5, -6, -7, -8]
+
+
+@pytest.mark.parametrize("samples", [1, 32000, 63422, 63999, 64000, 64100, 96000])
+def test_board_replay_pads_only_short_recordings(tmp_path, monkeypatch, samples):
+    from rsed.reallife.board import run_board
+    from rsed.runtime.board import DetectBoard
+
+    run, store, det, _, _ = _feature_cache(tmp_path, monkeypatch)
+    path = store.path("clip") / "pcm.npy"
+    pcm = np.arange(samples, dtype=np.int16)
+    np.save(path, pcm)
+    before = path.read_bytes()
+    pc = run.run(store, "clip", det, "m")
+    board = DetectBoard.__new__(DetectBoard)
+    board.s = _FakeSerial(len(det.spec.sites), len(det.keys), det.layout.width)
+    doc = run_board(store, "clip", det, "m", board)
+
+    sent = np.concatenate(board.s.chunks)
+    assert len(sent) == max(samples, 64000)
+    np.testing.assert_array_equal(sent[:samples], pcm)
+    assert not sent[samples:].any()
+    assert doc["window_starts"] == pc["window_starts"]
+    assert doc["board"]["comparison"]["windows"] == (1 if samples <= 64000 else 2)
+    assert path.read_bytes() == before
 
 
 @pytest.mark.parametrize("wrong", [False, True])

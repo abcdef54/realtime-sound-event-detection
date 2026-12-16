@@ -98,6 +98,8 @@ Nhấn `G` để chuyển giữa tiếng Việt và tiếng Anh. Nhấn `S` đ�
 
 **Xem trên web** bằng cách nhấn `W`. Trình duyệt sẽ mở đúng bản ghi, bộ phát hiện và cấu hình môi trường đang chọn. Dùng `V` trước khi nhấn `W` để chọn kết quả PC hoặc ESP32. Nếu đang xem song song, trang web sẽ mở kết quả PC. Nếu chưa có kết quả, RSED sẽ chạy mô hình trên PC. Giữ giao diện terminal mở và dùng `[` hoặc `]` trong trình duyệt để duyệt từng cửa sổ âm thanh, xem điểm và theo dõi phổ âm.
 
+Với bản ghi ngắn hơn 2 giây, RSED thêm khoảng lặng vào cuối để đủ một cửa sổ khi chạy trên PC và ESP32-S3. Tab Bản ghi hiển thị thời lượng thêm vào. Tệp gốc và âm thanh phát lại vẫn giữ nguyên.
+
 **Run both** chạy trên PC trước, sau đó gửi cùng bản ghi đến bo mạch có [firmware tương ứng](#esp32-s3). Hai cảnh báo khớp khi có cùng thời điểm, cấu hình môi trường và các loại âm thanh. Nhấn `D` để chỉ xem khác biệt, `V` để đổi chế độ xem hoặc `X` để xuất tất cả cảnh báo thành tệp CSV mới trong thư mục bản ghi. Nếu kết nối USB gặp lỗi, bạn vẫn có thể xem kết quả PC.
 
 **Benchmark** mặc định dùng **Class-aware @any**. Class-aware yêu cầu nhận diện đúng loại âm thanh. Class-agnostic chấp nhận bất kỳ loại âm thanh nào được phát hiện. @5s giới hạn thời gian phát hiện trong 5 giây kể từ khi sự kiện bắt đầu. @any bỏ giới hạn này.
