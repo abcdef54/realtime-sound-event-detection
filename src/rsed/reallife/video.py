@@ -15,11 +15,12 @@ import os
 import re
 import shutil
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from ..recordings import RecordingStore, write_json
+from ..recordings import SR, RecordingStore, write_json
 
 DATA = Path("data/real_life")
 CORR_SR = 8000
@@ -27,9 +28,17 @@ MIN_CORR = 0.6
 VIDEO_SIDE = 480  # shorter side of the app video, in pixels
 
 
+@dataclass(frozen=True)
+class MediaTracks:
+    has_video: bool
+    audio_end: float | None = None
+
+
 class FFmpeg:
     def __init__(self, exe: str | None = None):
         self.exe = exe or os.environ.get("RSED_FFMPEG") or shutil.which("ffmpeg")
+        if not self.exe and os.environ.get("WSL_DISTRO_NAME"):
+            self.exe = shutil.which("ffmpeg.exe")
         if not self.exe:
             raise FileNotFoundError("ffmpeg not found: put it on PATH or set RSED_FFMPEG")
         self.probe_exe = re.sub(r"ffmpeg(\.exe)?$", lambda m: "ffprobe" + (m[1] or ""), self.exe)
@@ -37,11 +46,58 @@ class FFmpeg:
     def host(self, p: Path) -> str:
         """A path as the ffmpeg build sees it (Windows path for the Windows build)."""
         if self.exe.endswith(".exe"):
-            return subprocess.check_output(["wslpath", "-w", str(p)], text=True).strip()
+            return subprocess.check_output(["wslpath", "-w", str(p.resolve())], text=True).strip()
         return str(p)
 
     def __call__(self, *args: str) -> None:
         subprocess.run([self.exe, "-hide_banner", "-loglevel", "error", "-y", *args], check=True)
+
+    def tracks(self, path: Path) -> MediaTracks:
+        """Check the actual streams. Embedded cover art is not a video track."""
+        cmd = [self.probe_exe, "-v", "error", "-show_entries",
+               "stream=codec_type,start_time,duration:stream_disposition=attached_pic:format=start_time",
+               "-of", "json", self.host(path)]
+        try:
+            info = subprocess.run(cmd, capture_output=True, check=True)
+        except FileNotFoundError as exc:
+            raise FileNotFoundError("Install ffprobe alongside ffmpeg to import video.") from exc
+        except subprocess.CalledProcessError as exc:
+            raise ValueError(f"Cannot read media streams from {path.name}.") from exc
+        data = json.loads(info.stdout)
+        streams = data.get("streams", [])
+        audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+        if not audio:
+            raise ValueError("This file has no audio track. Choose a recording with sound.")
+        video = any(s.get("codec_type") == "video" and not s.get("disposition", {}).get("attached_pic")
+                    for s in streams)
+        # An incomplete last AAC frame may otherwise add a spurious final window.
+        end = None
+        if audio.get("duration") not in (None, "N/A"):
+            origin = float(data.get("format", {}).get("start_time", 0))
+            end = float(audio["duration"]) + float(audio.get("start_time", origin)) - origin
+        return MediaTracks(video, end)
+
+    def extract(self, path: Path, audio: Path, preview: Path | None, tracks: MediaTracks) -> None:
+        """Decode the first audio track and optionally a muted, browser-ready preview.
+
+        Both filters use the same input time origin, including a late first
+        audio packet or video frame. Do not independently reset the two clocks.
+        """
+        args = [self.exe, "-nostdin", "-v", "error", "-i", self.host(path), "-map", "0:a:0",
+                "-af", f"aresample={SR}:async=1:first_pts=0", "-ac", "1", "-c:a", "pcm_s16le"]
+        if tracks.audio_end and tracks.audio_end > 0:
+            args += ["-t", str(tracks.audio_end)]
+        args.append(self.host(audio))
+        if preview is not None:
+            args += ["-map", "0:V:0", "-an", "-vf",
+                     "fps=30:start_time=0,scale='min(960,iw)':'min(540,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p",
+                     "-movflags", "+faststart", self.host(preview)]
+        try:
+            subprocess.run(args, capture_output=True, check=True)
+        except subprocess.CalledProcessError as exc:
+            detail = exc.stderr.decode(errors="replace").strip().splitlines()
+            raise ValueError("Could not extract media. " + (detail[-1] if detail else "Check the file.")) from exc
 
     def probe(self, p: Path) -> dict:
         out = subprocess.check_output([self.probe_exe, "-v", "error", "-select_streams", "v:0", "-show_entries",

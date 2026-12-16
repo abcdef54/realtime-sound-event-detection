@@ -1,7 +1,9 @@
 """Read benchmark archives and compute scores from existing local runs."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+import csv
+from collections import defaultdict
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ..reallife import evaluate
@@ -11,16 +13,10 @@ from .services import PROFILES, REPORTS, read_json
 
 
 @dataclass(frozen=True)
-class Score:
-    model: str
-    source: str
-    profile: str
-    recordings: int
+class Metrics:
     events: int
     hits: int
     precision: float | None
-    inferred: bool
-    breakdown: tuple[tuple[str, int, int], ...]
 
     @property
     def recall(self) -> float | None:
@@ -34,8 +30,51 @@ class Score:
         return 2 * p * r / (p + r) if p + r else 0.0
 
 
-def breakdown(classes: dict, metric: str) -> tuple[tuple[str, int, int], ...]:
-    return tuple((key, row[metric], row["events"]) for key, row in sorted(classes.items()) if metric in row)
+@dataclass(frozen=True)
+class SoundScore(Metrics):
+    key: str
+    correct: int
+    alerts: int
+
+
+@dataclass(frozen=True)
+class Score(Metrics):
+    model: str
+    source: str
+    profile: str
+    recordings: int
+    inferred: bool
+    breakdown: tuple[SoundScore, ...]
+
+
+def breakdown(classes: dict, metric: str, verdicts: dict) -> tuple[SoundScore, ...]:
+    rows = []
+    for key in sorted(classes.keys() | verdicts.keys()):
+        events = classes.get(key, {})
+        counts = verdicts.get(key, {})
+        correct = counts.get("ok", 0)
+        if metric.startswith("class_agnostic_"):
+            correct += counts.get("other_class", 0)
+        total = sum(counts.get(k, 0) for k in ("ok", "other_class", "bad"))
+        rows.append(SoundScore(events.get("events", 0), events.get(metric, 0),
+                               correct / total if total else None, key, correct, total))
+    return tuple(rows)
+
+
+def attach_breakdowns(indexed: dict, path: Path, metric: str) -> None:
+    """Only attach archived class scores to the matching evaluation."""
+    if not path.is_file():
+        return
+    groups = defaultdict(dict)
+    with path.open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            key = row["model"], row["profile"], row["source"]
+            groups[key][row["sound"]] = {k: int(row[k]) for k in ("events", metric, "ok", "bad", "other_class")}
+    for key, classes in groups.items():
+        score = indexed.get(key)
+        if (score and sum(r["events"] for r in classes.values()) == score.events
+                and sum(r[metric] for r in classes.values()) == score.hits):
+            indexed[key] = replace(score, breakdown=breakdown(classes, metric, classes))
 
 
 def scores(model: str, source: str, result: dict, verdicts: dict, metric: str) -> list[Score]:
@@ -54,9 +93,10 @@ def scores(model: str, source: str, result: dict, verdicts: dict, metric: str) -
         inferred = (share in v and sum(manual.values()) > 0
                     and sum(v.get(k, 0) for k in ("ok", "bad", "other_class")) == sum(manual.values())
                     and all(v.get("user_" + k, 0) == manual.get(k, 0) for k in ("ok", "bad")))
-        rows.append(Score(model, source, site, result["recordings"], counts["events"], counts[metric],
-                          v[share] if inferred else precision, inferred,
-                          breakdown(env["event_recall"].get("per_hazard", {}), metric)))
+        classes = env["event_recall"].get("per_hazard", {})
+        sounds = verdicts.get("sounds", {}).get(site, {})
+        rows.append(Score(counts["events"], counts[metric], v[share] if inferred else precision,
+                          model, source, site, result["recordings"], inferred, breakdown(classes, metric, sounds)))
     return rows
 
 
@@ -89,9 +129,10 @@ def published(metric: str, root: Path = REPORTS) -> list[Score]:
                 continue
             # The journal lacks counts of alerts that hit a different class.
             known = metric.startswith("class_aware_") and item.get("alerts")
-            indexed[key] = Score(model, "PC", profile, journal["recordings"], item["events"], item[metric],
-                                 item["correct"] / item["alerts"] if known else None, bool(known),
-                                 breakdown(item.get("classes", {}), metric))
+            indexed[key] = Score(item["events"], item[metric], item["correct"] / item["alerts"] if known else None,
+                                 model, "PC", profile, journal["recordings"], bool(known),
+                                 breakdown(item.get("classes", {}), metric, {}))
+    attach_breakdowns(indexed, root / "real_life_review/by_sound.csv", metric)
     return list(indexed.values())
 
 
@@ -101,7 +142,7 @@ def local_results(store: RecordingStore, model: str) -> dict[str, tuple[dict, di
     for source, key in (("Local PC", model), ("Local ESP32", model + "_board")):
         result = evaluate(store, key)
         if result["recordings"]:
-            results[source] = result, next(iter(compare(store, [key]).values()))
+            results[source] = result, next(iter(compare(store, [key], by_sound=True).values()))
     if not results:
         raise ValueError("No labeled results yet. Run a clip, then label it in rsed review real-life.")
     return results

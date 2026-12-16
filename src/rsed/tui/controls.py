@@ -35,19 +35,20 @@ class Command:
 
 
 COMMANDS = {
-    "import_audio": Command("a", "Import audio", "Add a WAV, MP3, FLAC or OGG file"),
+    "import_audio": Command("a", "Import", "Add audio or extract sound from a video"),
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
     "filter": Command("slash", "Find", "Search recordings by title or ID"),
     "detect": Command("r", "Run PC", "Run the selected recording on this computer"),
     "both": Command("b", "Run both", "Run on PC, then ESP32-S3 and compare alerts"),
     "view": Command("v", "View", "Cycle between side by side, PC and ESP32"),
     "differences": Command("d", "Differences", "Show only alerts that differ or show all"),
+    "review": Command("w", "Web UI", "Open the spectrogram and detections. Run PC if needed"),
     "export": Command("x", "Save CSV", "Export all alerts for the selected recording"),
     "profile": Command("p", "Profile", "Switch Quiet and Hospital thresholds"),
     "mode": Command("c", "Class", "Require the correct sound type or accept any"),
     "deadline": Command("t", "Time", "Switch between @any and @5s recall"),
     "evaluate": Command("e", "Score local", "Score saved PC and ESP32 runs with your labels"),
-    "breakdown": Command("i", "By sound", "Inspect recall for each sound in the selected row"),
+    "breakdown": Command("i", "By sound", "See recall, precision and F1 for each sound"),
     "probe": Command("u", "Read device", "Check the firmware and available memory over USB"),
     "port": Command("o", "Edit port", "Change the serial port for this session"),
     "replay": Command("y", "Run ESP32", "Replay a clip after running it on PC"),
@@ -143,3 +144,23 @@ class Details(ModalScreen):
             yield Static(self.title_text, classes="heading", markup=False)
             yield Static(self.body)
             yield Button("Esc  Close", action="screen.dismiss", flat=True, classes="primary")
+
+
+class VideoChoice(ModalScreen[bool]):
+    BINDINGS = [("y", "keep", "Keep video"), ("n", "audio", "Audio only"), ("escape", "dismiss", "Cancel")]
+
+    def compose(self) -> ComposeResult:
+        with Vertical(classes="dialog"):
+            yield Static("Keep video for web playback?", classes="heading")
+            yield Static("Both choices extract the audio for detection. Keep video adds a synced preview. "
+                         "Your original file stays untouched.")
+            with Horizontal(classes="tools"):
+                yield Button("Y  Keep video", action="screen.keep", id="keep-video", flat=True, classes="primary")
+                yield Button("N  Audio only", action="screen.audio", id="audio-only", flat=True)
+                yield Button("Esc  Cancel", action="screen.dismiss", flat=True)
+
+    def action_keep(self) -> None:
+        self.dismiss(True)
+
+    def action_audio(self) -> None:
+        self.dismiss(False)

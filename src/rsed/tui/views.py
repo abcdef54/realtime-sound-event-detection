@@ -52,6 +52,7 @@ def workspace() -> ComposeResult:
         with VerticalScroll(id="page-2", classes="page"):
             yield Static("Detectors   /   Choose a row and press Enter to use it for this session", classes="heading")
             yield table("models")
+            yield button("breakdown", "model-scores")
             yield note("details", "info")
         with VerticalScroll(id="page-3", classes="page"):
             yield note("recording-title", "heading")
@@ -60,6 +61,7 @@ def workspace() -> ComposeResult:
                 yield button("filter", "find")
                 yield button("detect", "run")
                 yield button("both", primary=True)
+                yield button("review")
                 yield button("export")
             yield table("clips")
             with Horizontal(id="results-bar"):
@@ -111,12 +113,15 @@ def recall_chart(rows, width: int, theme) -> Text:
 
 
 def by_sound(row, theme) -> Text:
-    text = Text("Sound             Found    Missed   Recall\n", style="bold")
-    for key, hits, events in row.breakdown:
-        share = hits / events if events else None
-        text.append(f"\n{sound(key):<17}{hits:>3}/{events:<4}{events - hits:>5}    {percent(share):>7}  ", "not bold")
-        text.append("━" * round(16 * (share or 0)), theme.primary)
-    text.append("\n\n")
+    text = Text("Sound            Found    Recall    Correct  Precision      F1\n", "bold")
+    for score in row.breakdown:
+        found = f"{score.hits}/{score.events}"
+        correct = f"{score.correct}/{score.alerts}"
+        text.append(f"\n{sound(score.key):<16}{found:>7} {percent(score.recall):>8}  {correct:>9}  "
+                    f"{percent(score.precision):>9} ", "not bold")
+        text.append(f"{percent(score.f1):>7}", theme.primary)
+    text.append("\n\nFound = events detected. Correct = valid alerts of that type.\n"
+                "— = insufficient data. Only recall uses the time limit.\n", "not bold")
     return text
 
 

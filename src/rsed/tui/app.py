@@ -12,7 +12,8 @@ from ..detector import DEFAULT_BUNDLE, DetectorSpec, FeatureLayout, bundle_names
 from ..recordings import RecordingStore
 from . import benchmark, services as svc
 from .comparison import compare_alerts, export_alerts
-from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt
+from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, VideoChoice
+from .review import ReviewSession
 from .views import alert_table, by_sound, percent, recall_chart, sound, workspace
 
 
@@ -32,6 +33,7 @@ class RsedApp(App):
         self.theme = theme
         self.model = model
         self.store = RecordingStore.named(store)
+        self.review = ReviewSession(self.store)
         self.port = port
         self.page = 1
         self.slug = None
@@ -56,10 +58,13 @@ class RsedApp(App):
     def compose(self):
         yield from workspace()
 
+    def on_unmount(self) -> None:
+        self.review.close()
+
     def on_mount(self) -> None:
         for name, columns in {
             "models": ("Detector", "Backbone", "Features", "Profiles"),
-            "clips": ("Recording ID", "Length", "PC", "ESP32"),
+            "clips": ("Recording ID", "Length", "PC", "ESP32", "Video"),
             "scores": ("Detector", "Run", "Found", "Recall", "Precision", "F1"),
         }.items():
             self.query_one("#" + name, DataTable).add_columns(*columns)
@@ -199,7 +204,7 @@ class RsedApp(App):
             results = ["✓" if self.store.model_file(slug, key).exists() else "—"
                        for key in (self.model, self.model + "_board")]
             grid.add_row(Text(slug if len(slug) <= 32 else slug[:24] + "…" + slug[-7:]),
-                         f"{meta['duration']:.1f}s", *results, key=slug)
+                         f"{meta['duration']:.1f}s", *results, "✓" if meta.get("video") else "—", key=slug)
         label = f"Recordings   /   {len(visible)} of {len(self.clips)}"
         if self.filter_text:
             label += f"    /    {self.filter_text}"
@@ -304,12 +309,55 @@ class RsedApp(App):
                 self.action_page(3)
         self.push_screen(Prompt("Find recordings", "Search by title or ID. Leave blank to show all.", self.filter_text), update)
 
+    def action_review(self) -> None:
+        if self.busy:
+            return
+        if not self.slug:
+            self.notify("Select or import a recording first.")
+            return
+        if not self.available:
+            self.run_pc(both=False, review=True)
+            return
+        board = self.source == "board" or "pc" not in self.available
+        source = self.model + ("_board" if board and "board" in self.available else "")
+        slug, profile = self.slug, self.profile
+
+        def opened(result):
+            url, launched = result
+            self.status(f"Web UI running   /   {url.split('?')[0]}   ·   Keep RSED open")
+            if not launched:
+                self.push_screen(Details("Open this address in your browser", Text(f"{url}\n\nKeep RSED open.\n")))
+        self.start_job("Opening web review", lambda: self.review.open(slug, source, profile), opened)
+
     def action_import_audio(self) -> None:
+        if self.busy:
+            return
+
         def selected(value):
-            if value:
-                self.start_job("Preparing audio", lambda: svc.import_audio(self.store, svc.audio_path(value)), self.imported)
-        if not self.busy:
-            self.push_screen(Prompt("Import audio", "Paste a Linux or Windows path to a WAV, MP3, FLAC or OGG file."), selected)
+            if not value:
+                return
+            path = svc.audio_path(value)
+
+            def prepare(keep, tracks=None):
+                if keep is not None:
+                    label = "Preparing audio and video" if keep else "Preparing audio"
+                    self.start_job(label, lambda: svc.import_audio(self.store, path, keep_video=keep, tracks=tracks),
+                                   self.imported)
+                else:
+                    self.status("Import cancelled. No files added.")
+
+            def choose(tracks):
+                if tracks.has_video:
+                    self.status("Choose whether to include a video preview.")
+                    self.push_screen(VideoChoice(), lambda keep: prepare(keep, tracks))
+                else:
+                    prepare(False, tracks)
+
+            if path.suffix.lower() in svc.CONTAINERS:
+                self.start_job("Checking media tracks", lambda: svc.FFmpeg().tracks(path), choose)
+            else:
+                prepare(False)
+        self.push_screen(Prompt("Import audio or video", "Paste a Linux or Windows path, e.g. C:\\Audio\\clip.mp4"), selected)
 
     def imported(self, slug: str) -> None:
         self.filter_text = ""
@@ -333,7 +381,7 @@ class RsedApp(App):
     def action_both(self) -> None:
         self.run_pc(both=True)
 
-    def run_pc(self, *, both: bool) -> None:
+    def run_pc(self, *, both: bool, review: bool = False) -> None:
         self.action_page(3)
         if not self.slug:
             self.notify("Press A to import a recording first.")
@@ -342,7 +390,9 @@ class RsedApp(App):
 
         def complete(doc):
             self.display_run(slug, "pc")
-            if both and not self.cancel.is_set():
+            if review and not self.cancel.is_set():
+                self.action_review()
+            elif both and not self.cancel.is_set():
                 self.replay(slug, paired=True)
             else:
                 counts = "   ·   ".join(f"{svc.PROFILES.get(k, k)} {len(v)}" for k, v in doc["episodes"].items())
@@ -425,20 +475,28 @@ class RsedApp(App):
             basis = "Precision uses " + ("reviewed and inferred alerts." if score.inferred else "reviewed alerts only.")
         self.query_one("#score-info", Static).update(
             f"{score.recordings} recordings   ·   {score.events} events   ·   {score.events - score.hits} missed\n"
-            f"{basis}  Enter shows recall by sound.")
+            f"{basis}  Enter shows per-sound scores.")
 
     @on(DataTable.RowSelected, "#scores")
     def action_breakdown(self) -> None:
         if self.busy:
             return
-        self.action_page(4)
-        if not self.rows:
-            return
-        row = self.rows[self.query_one("#scores", DataTable).cursor_row]
+        if self.page == 2 and self.specs:
+            model = list(self.specs)[self.query_one("#models", DataTable).cursor_row]
+            candidates = [s for s in self.scores if s.model == model and s.source in ("PC", "Local PC")]
+            if not candidates:
+                self.notify("No benchmark for this detector yet.")
+                return
+            row = min(candidates, key=lambda s: (s.profile != self.profile, s.source != "Local PC"))
+        else:
+            self.action_page(4)
+            if not self.rows:
+                return
+            row = self.rows[self.query_one("#scores", DataTable).cursor_row]
         if not row.breakdown:
             self.notify("No breakdown by sound in this report.")
             return
-        title = f"{row.model} · {row.source} · {svc.PROFILES[self.profile]} · {self.mode} {self.deadline}"
+        title = f"{row.model} · {row.source} · {svc.PROFILES[row.profile]} · {self.mode} {self.deadline}"
         self.push_screen(Details(title, by_sound(row, self.current_theme)))
 
     def action_evaluate(self) -> None:

@@ -29,7 +29,8 @@ const parseT = str => {
   return Number.isFinite(v) ? v : null;
 };
 
-const S = { recs: [], slug: null, meta: null, models: {}, source: null, set: "hospital", part: 0,
+const query = new URLSearchParams(location.search);
+const S = { recs: [], slug: null, meta: null, models: {}, source: query.get("source"), set: query.get("profile") || "hospital", part: 0,
   hz: null, hzManual: false, labels: null, sel: null, audioCache: new Map(), saveTimer: null };
 
 // ------------------------------------------------------------------------------------------ data access
@@ -156,12 +157,12 @@ function setupVideo() {
     ? `Đoạn ${fmt0(clip.start)}–${fmt0(clip.end)} của video gốc; thời gian trong app tính từ đầu đoạn.`
     : "Video không tiếng, chạy theo trình phát.")
     + (v.alignment_correlation ? ` Khớp với âm thanh mô hình nghe (tương quan ${v.alignment_correlation.toFixed(2)}).` : "");
-  $("show-video").checked = showVideo();
+  $("show-video").checked = on;
   $("show-video").disabled = !v;
   $("show-video").parentElement.title = v ? "Hiện video cùng lúc với phổ và dự đoán (V)" : "Bản ghi này không có video (chỉ có âm thanh)";
 }
 function syncVideo(force = false) {
-  if ($("video-col").hidden || !video.src || video.readyState < 1 || video.seeking) return;
+  if (!S.geom || $("video-col").hidden || !video.src || video.readyState < 1 || video.seeking) return;
   const t = Math.min(now(), (video.duration || Infinity) - 0.02);
   if (force || Math.abs(video.currentTime - t) > 0.25) video.currentTime = Math.max(0, t);
   if (video.playbackRate !== audio.playbackRate) video.playbackRate = audio.playbackRate;
@@ -306,12 +307,45 @@ function renderPlot() {
   updatePlayhead();
 }
 
+// Follow the last completed inference window. Stepping pauses playback and
+// seeks the shared audio/video clock, including across listening parts.
+function showWindow(t) {
+  const m = M();
+  if (!m?.window_starts.length) return;
+  let lo = 0, hi = m.window_starts.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (winEnd(mid) <= t + 0.001) lo = mid + 1;
+    else hi = mid;
+  }
+  const i = Math.max(0, lo - 1);
+  if (S.geom.windowIndex === i) return;
+  S.geom.windowIndex = i;
+  $("prev-window").disabled = i === 0;
+  $("next-window").disabled = i === m.window_starts.length - 1;
+  $("window-time").textContent = `Cửa sổ ${i + 1}/${m.window_starts.length} · ${fmt(m.window_starts[i])}–${fmt(winEnd(i))}`;
+  const fired = D().fired[i];
+  $("window-alerts").textContent = m.hazards.filter((_, j) => fired[j]).map(k => NAMES[k] || k).join(", ") || "Không phát hiện";
+  $("window-scores").innerHTML = m.hazards.map((k, j) =>
+    `<tr class="${fired[j] ? "here" : ""}"><td>${esc(NAMES[k] || k)}</td><td>${SC()[i][j].toFixed(4)}</td>` +
+    `<td>${thr(k).toFixed(4)}</td><td>${fired[j] ? "Có" : "Không"}</td></tr>`).join("");
+}
+function stepWindow(delta) {
+  const i = S.geom?.windowIndex + delta;
+  if (!(i >= 0 && i < M().window_starts.length)) return;
+  audio.pause();
+  seek(Math.min(winEnd(i), S.meta.duration));
+}
+$("prev-window").onclick = () => stepWindow(-1);
+$("next-window").onclick = () => stepWindow(1);
+
 function updatePlayhead() {
   if (!S.geom || !S.meta) return;
   const t = now(), px = S.geom.x(Math.min(S.geom.b, Math.max(S.geom.a, t)));
   document.querySelectorAll("#plot .ph").forEach(el => {
     if (el.tagName === "line") { el.setAttribute("x1", px); el.setAttribute("x2", px); } else el.style.left = px - 1 + "px";
   });
+  showWindow(t);
   $("clock").textContent = `${fmt(t)} / ${fmt0(S.meta.duration)}`;
   $("play").textContent = audio.paused ? "▶ Phát" : "❚❚ Dừng";
   syncVideo();
@@ -445,12 +479,16 @@ function renderSummary() {
 }
 
 // ---------------------------------------------------------------------------------------- navigation
+let recordingRequest = 0;
 async function goPart(i) {
+  const request = recordingRequest;
   const wasPlaying = !audio.paused;
   audio.pause();
   S.part = i; S.hzManual = false; S.sel = null;
   history.replaceState(null, "", `#${S.slug}/${i + 1}`);
-  audio.src = await loadAudio(i);
+  const src = await loadAudio(i);
+  if (request !== recordingRequest || i !== S.part) return;
+  audio.src = src;
   audio.playbackRate = Number($("rate").value);
   if (i + 1 < S.meta.parts.length) loadAudio(i + 1);
   renderAll();
@@ -458,16 +496,25 @@ async function goPart(i) {
 }
 
 async function openRecording(slug, partNo = 1) {
-  await flush();  // the pending labels of the recording being left
+  const request = ++recordingRequest;
   audio.pause();
-  for (const u of S.audioCache.values()) u.then(URL.revokeObjectURL);
-  S.slug = slug; S.models = {}; S.audioCache.clear();
+  video.pause();
+  S.geom = null;  // ignore late events from the previous media element while loading
+  await flush();
   const get = u => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : null);
-  S.meta = await get(`/data/${slug}/meta.json`);
   const rec = S.recs.find(r => r.slug === slug);
-  for (const s of rec?.sources ?? []) { const m = await get(`/data/${slug}/model_${s}.json`); if (m) S.models[s] = m; }
-  S.source = Object.keys(S.models)[0];
-  S.labels = (await get(`/api/labels/${slug}`)) ?? emptyLabels();
+  const [meta, labels, ...runs] = await Promise.all([
+    get(`/data/${slug}/meta.json`), get(`/api/labels/${slug}`),
+    ...rec.sources.map(s => get(`/data/${slug}/model_${s}.json`)),
+  ]);
+  if (request !== recordingRequest) return;
+  for (const u of S.audioCache.values()) u.then(URL.revokeObjectURL);
+  S.audioCache.clear();
+  S.models = Object.fromEntries(rec.sources.map((s, i) => [s, runs[i]]).filter(([, m]) => m));
+  if (!Object.hasOwn(S.models, S.source)) S.source = Object.keys(S.models)[0];
+  S.slug = slug;
+  S.meta = meta;
+  S.labels = labels ?? emptyLabels();
   renderHeader();
   setupVideo();
   await goPart(Math.min(S.meta.parts.length, Math.max(1, partNo)) - 1);
@@ -489,7 +536,7 @@ $("recording").onchange = ev => openRecording(ev.target.value);
 $("prev-rec").onclick = () => stepRecording(-1);
 $("next-rec").onclick = () => stepRecording(1);
 $("set").onchange = ev => { S.set = ev.target.value; renderHeader(); renderAll(); };
-$("source").onchange = ev => { S.source = ev.target.value; renderHeader(); renderAll(); };
+$("source").onchange = ev => { S.source = ev.target.value; S.hzManual = false; renderHeader(); renderAll(); };
 $("rate").onchange = ev => { audio.playbackRate = Number(ev.target.value); };
 $("play").onclick = () => audio.paused ? audio.play() : audio.pause();
 video.onclick = () => $("play").click();
@@ -545,9 +592,11 @@ $("alerts").onchange = ev => {
 };
 
 document.addEventListener("keydown", ev => {
-  if ($("dlg").open) return;  // keys belong to the dialog
+  if (!S.geom || $("dlg").open) return;  // keys belong to the dialog
   if (ev.target.matches("input, textarea, select") && ev.key !== "Enter") return;
   if (ev.key === " ") { ev.preventDefault(); $("play").click(); }
+  else if (ev.key === "[") stepWindow(-1);
+  else if (ev.key === "]") stepWindow(1);
   else if (ev.key === "ArrowLeft") $("back").click();
   else if (ev.key === "ArrowRight") $("fwd").click();
   else if (ev.key === "s" || ev.key === "S") $("l-mark-start").click();
@@ -563,12 +612,12 @@ const loop = () => { updatePlayhead(); raf = audio.paused ? 0 : requestAnimation
 audio.onplay = () => { if (!raf) raf = requestAnimationFrame(loop); };
 audio.onpause = audio.ontimeupdate = () => updatePlayhead();
 audio.onseeked = () => { updatePlayhead(); syncVideo(true); };
-audio.onended = async () => { if (S.part + 1 < S.meta.parts.length) { await goPart(S.part + 1); audio.play(); } };
+audio.onended = async () => { if (S.geom && S.part + 1 < S.meta.parts.length) { await goPart(S.part + 1); audio.play(); } };
 let lastW = 0;
-new ResizeObserver(() => { const w = $("plot").clientWidth; if (S.meta && w !== lastW) { lastW = w; renderPlot(); } }).observe($("plot"));
+new ResizeObserver(() => { const w = $("plot").clientWidth; if (S.geom && w !== lastW) { lastW = w; renderPlot(); } }).observe($("plot"));
 
 (async () => {
-  S.recs = await fetch("/api/recordings").then(r => r.json());
+  S.recs = (await fetch("/api/recordings").then(r => r.json())).filter(r => r.sources.length);
   if (!S.recs.length) { $("title").textContent = "Chưa có bản ghi nào (chạy rsed real-life prepare và rsed real-life run trước)"; return; }
   const [slug, p] = decodeURIComponent(location.hash.slice(1)).split("/");
   const rec = S.recs.find(r => r.slug === slug) ?? S.recs[0];

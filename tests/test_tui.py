@@ -137,6 +137,8 @@ def test_sample_alerts_and_local_score(app):
             await wait_for_jobs(app)
             assert len(app.rows) == 1 and app.rows[0].source == "Local PC"
             assert app.rows[0].recall == app.rows[0].precision == 1
+            glass = next(c for c in app.rows[0].breakdown if c.key == "glass_break")
+            assert glass.recall == glass.precision == glass.f1 == 1
             assert not svc.REPORTS.exists()
 
     asyncio.run(exercise())
@@ -146,7 +148,9 @@ def test_class_agnostic_scores_use_other_class_verdicts():
     rows = {(r.model, r.profile, r.source): r for r in benchmark.published("class_agnostic_any")}
     quiet = rows["strix_4.0", "home", "PC"]
     assert quiet.hits == 323 and quiet.precision == pytest.approx((314 + 13) / 448)
-    assert ("glass_break", 31, 44) in quiet.breakdown
+    glass = next(s for s in quiet.breakdown if s.key == "glass_break")
+    assert (glass.hits, glass.events, glass.correct, glass.alerts) == (31, 44, 42, 72)
+    assert glass.precision == pytest.approx(42 / 72)
     assert rows["strix_4.0", "hospital", "ESP32"].hits == 291
     assert rows["strix_3.7_quiet", "home", "PC"].f1 is None
     early = benchmark.published("class_agnostic_at_5s")
@@ -253,3 +257,143 @@ def test_run_both_and_recover_from_usb_failure(app, monkeypatch, connected):
             assert len(list(app.store.path("clip").glob("alerts_*.csv"))) == 1
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("metric", ("class_aware_any", "class_aware_at_5s", "class_agnostic_any", "class_agnostic_at_5s"))
+def test_published_sound_counts_sum_to_each_benchmark(metric):
+    rows = benchmark.published(metric)
+    for row in rows:
+        assert row.breakdown
+        assert sum(c.hits for c in row.breakdown) == row.hits
+        assert sum(c.events for c in row.breakdown) == row.events
+        for c in row.breakdown:
+            assert 0 <= c.correct <= c.alerts
+            if not c.alerts:
+                assert c.precision is None and c.f1 is None
+    if metric == "class_aware_any":
+        quiet = next(s for s in rows if (s.model, s.source, s.profile) == ("strix_4.0", "PC", "home"))
+        glass = next(s for s in quiet.breakdown if s.key == "glass_break")
+        assert glass.recall == pytest.approx(25 / 44)
+        assert glass.precision == pytest.approx(23 / 72)
+        assert round(glass.f1 * 100, 2) == 40.90
+
+
+def test_sound_precision_does_not_copy_a_group_approval_to_every_sound():
+    from rsed.reallife.verdicts import sound_verdicts
+
+    episode = {"span": [1, 4], "hazards": ["glass_break", "dog_bark"]}
+    events = [{"start": 1, "end": 3, "hazard": "glass_break"}]
+    assert dict(sound_verdicts(episode, "ok", events)) == {"glass_break": "ok", "dog_bark": "other_class"}
+    assert dict(sound_verdicts(episode, "bad", events)) == {"glass_break": "bad", "dog_bark": "bad"}
+
+
+@pytest.mark.parametrize("choice", ["y", "n", "escape"])
+def test_video_prompt_and_import(app, monkeypatch, choice):
+    from textual.widgets import Input
+    from rsed.tui.controls import VideoChoice
+
+    class Media:
+        def tracks(self, path):
+            return svc.MediaTracks(has_video=True)
+
+        def extract(self, path, audio, preview, tracks):
+            import soundfile as sf
+            import numpy as np
+            sf.write(audio, np.zeros(64000), 32000)
+            if preview:
+                preview.write_bytes(b"preview")
+
+    monkeypatch.setattr(svc, "FFmpeg", Media)
+    path = Path("my clip.MP4")
+    path.write_bytes(b"original")
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("3", "a")
+            app.screen.query_one(Input).value = str(path)
+            await pilot.press("enter")
+            await wait_for_jobs(app)
+            await pilot.pause()
+            assert isinstance(app.screen, VideoChoice)
+            if choice == "y":
+                assert await pilot.click("#keep-video")
+            else:
+                await pilot.press(choice)
+            await wait_for_jobs(app)
+            await pilot.pause()
+            assert path.read_bytes() == b"original"
+            if choice == "escape":
+                assert app.store.slugs() == []
+                return
+            assert app.slug == "my_clip"
+            meta = app.store.meta(app.slug)
+            assert meta["source_file"] == str(path.resolve())
+            assert (app.store.path(app.slug) / "video.mp4").exists() == (choice == "y")
+            assert bool(meta.get("video")) == (choice == "y")
+            assert len(app.store.pcm(app.slug)) == 64000
+            assert not list(app.store.root.rglob("*.wav"))
+
+    asyncio.run(exercise())
+
+
+def test_review_opens_selected_store_and_board_then_closes(app, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+    from urllib.request import urlopen
+
+    opened = []
+    monkeypatch.setattr("rsed.tui.review.open_browser", lambda url: opened.append(url) or True)
+    write_json(app.store.path("clip") / "meta.json", {"slug": "clip", "duration": 4, "title": "clip", "parts": []})
+    for suffix in ("", "_board"):
+        write_json(app.store.model_file("clip", app.model + suffix), {"episodes": {}})
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("p", "3", "v", "v")
+            assert await pilot.click("#review")
+            await wait_for_jobs(app)
+            url = urlsplit(opened[0])
+            assert url.hostname == "127.0.0.1" and url.fragment == "clip/1"
+            assert parse_qs(url.query) == {"source": [app.model + "_board"], "profile": ["hospital"]}
+            with urlopen(f"http://{url.netloc}/api/recordings", timeout=3) as response:
+                assert b'"slug": "clip"' in response.read()
+            await pilot.press("w")
+            await wait_for_jobs(app)
+            assert opened[1] == opened[0]
+        assert app.review.server is None
+
+    asyncio.run(exercise())
+
+
+def test_media_probe_ignores_cover_art_and_rejects_silent_video(monkeypatch):
+    import json
+    import subprocess
+
+    streams = [{"codec_type": "video", "disposition": {"attached_pic": 1}}]
+
+    def probe(*args, **kwargs):
+        return subprocess.CompletedProcess(args, 0, stdout=json.dumps({"streams": streams}))
+
+    monkeypatch.setattr(subprocess, "run", probe)
+    ff = svc.FFmpeg("ffmpeg")
+    with pytest.raises(ValueError, match="no audio track"):
+        ff.tracks(Path("video.mp4"))
+    streams.append({"codec_type": "audio", "start_time": "0.5", "duration": "5.0"})
+    assert ff.tracks(Path("cover.m4a")) == svc.MediaTracks(False, 5.5)
+
+
+def test_media_conversion_failure_never_commits_partial_output(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    path = Path("recording.mp4")
+    path.write_bytes(b"original")
+
+    def fail(self, src, audio, preview, tracks):
+        audio.write_bytes(b"partial audio")
+        preview.write_bytes(b"partial video")
+        raise ValueError("decode failed")
+
+    monkeypatch.setenv("RSED_FFMPEG", "ffmpeg")
+    monkeypatch.setattr(svc.FFmpeg, "extract", fail)
+    store = RecordingStore.named("demo")
+    with pytest.raises(ValueError, match="decode failed"):
+        svc.import_audio(store, path, keep_video=True, tracks=svc.MediaTracks(True))
+    assert not list(store.root.iterdir()) and path.read_bytes() == b"original"

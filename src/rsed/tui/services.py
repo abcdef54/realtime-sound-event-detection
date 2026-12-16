@@ -10,7 +10,8 @@ from ..detector import Detector, bundle_path
 from ..reallife import run
 from ..reallife.board import check_board, run_board
 from ..reallife.run import features
-from ..recordings.store import RecordingStore, slug_of
+from ..reallife.video import FFmpeg, MediaTracks
+from ..recordings.store import RecordingStore, slug_of, write_json
 from ..runtime.board import DetectBoard
 
 REPORTS = Path("research/benchmark_results")
@@ -37,7 +38,12 @@ def audio_path(value: str) -> Path:
     return Path(value).expanduser()
 
 
-def import_audio(store: RecordingStore, path: Path) -> str:
+CONTAINERS = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".flv", ".wmv", ".mpg",
+              ".mpeg", ".ts", ".mts", ".m2ts", ".3gp", ".ogv", ".m4a", ".aac", ".wma"}
+
+
+def import_audio(store: RecordingStore, path: Path, *, keep_video: bool = False,
+                 tracks: MediaTracks | None = None) -> str:
     path = path.expanduser()
     if not path.is_file():
         raise FileNotFoundError(f"Audio file not found: {path}")
@@ -54,8 +60,21 @@ def import_audio(store: RecordingStore, path: Path) -> str:
     store.root.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=store.root) as tmp:
         staging = RecordingStore(store.name, Path(tmp), store.labels)
-        parts = 1 + int(sf.info(path).duration // 60)
-        staging.prepare(path, parts=parts)
+        media = path.suffix.lower() in CONTAINERS
+        audio = Path(tmp) / "track.wav" if media else path
+        preview = Path(tmp) / "video.mp4" if media and keep_video else None
+        if media:
+            ff = FFmpeg()
+            ff.extract(path, audio, preview, tracks or ff.tracks(path))
+        parts = 1 + int(sf.info(audio).duration // 60)
+        staging.prepare(audio, parts=parts, slug=slug, title=path.stem)
+        if media:
+            meta = staging.meta(slug)
+            meta["source_file"] = str(path.resolve())
+            if preview is not None:
+                preview.rename(staging.path(slug) / preview.name)
+                meta["video"] = {"file": preview.name, "source": meta["source_file"], "start_in_source_s": 0}
+            write_json(staging.path(slug) / "meta.json", meta)
         staging.path(slug).rename(store.path(slug))
     return slug
 

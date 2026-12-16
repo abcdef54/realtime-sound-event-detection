@@ -107,3 +107,9 @@ button.danger-solid { background: #b42828; color: #fff; border-color: #b42828; }
   .video-col video, .video-col figcaption { max-width: 100%; }
   .video-col video { max-height: 320px; margin: 0 auto; }
 }
+
+
+.window-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.window-detail { margin-top: .6rem; font-variant-numeric: tabular-nums; overflow-x: auto; }
+.window-detail summary { cursor: pointer; font-weight: 600; }
+.window-detail table { margin-top: .4rem; }
