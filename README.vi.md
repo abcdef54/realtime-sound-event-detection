@@ -272,6 +272,8 @@ Xem [hướng dẫn nạp firmware và chọn cổng](rsed_c/README.md#detector-
 
 ## Phát triển
 
+Nếu bạn tự xây dựng mô hình, hãy thử [API Python đang phát triển](docs/detector-api.md) với ví dụ âm thanh 16 kHz. Hiện CLI và TUI chỉ chạy các mô hình đi kèm RSED.
+
 Để biên dịch lại mô hình và chạy các bài kiểm thử trên Linux, dùng cấu hình Full.
 
 ```bash

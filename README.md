@@ -266,6 +266,8 @@ For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run
 
 ## Development
 
+Building your own detector? Try the [experimental Python API](docs/detector-api.md) with a 16 kHz example. The CLI and TUI still load bundled detectors only.
+
 To rebuild models and run tests on Linux, switch to Full.
 
 ```bash

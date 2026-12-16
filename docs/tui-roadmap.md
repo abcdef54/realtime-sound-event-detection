@@ -1,6 +1,6 @@
 > **Current plan** · [Development roadmap](#6-development-roadmap) · [Third-party detectors](#third-party-detectors)
 >
-> P0–P3 have shipped. P3.1–P3.8 prepare RSED for external detectors before P4 compares them. Sections 1–5 and 7 preserve the original product review.
+> P0–P3.1 have shipped. P3.2–P3.8 prepare RSED for external detectors before P4 compares them. Sections 1–5 and 7 preserve the original product review.
 
 Honestly, I think RSED is at an interesting stage. It already has more functionality than I would expect from a research project's terminal application. The bilingual interface, mouse support, live microphone, hardware comparison and interactive benchmarks are all solid foundations.
 
@@ -489,8 +489,8 @@ Phase numbers describe implementation order. Release versions after P3 will be a
 | P1 | 0.8.0 | Audio playback, file browser, recording management, alert navigation | Medium |
 | P2 | 0.9.0 | Interactive timeline, grouped events, alert inspector | Large |
 | P3 | 0.10.0 | Batch processing, task queue, progress, retry and resume | Large |
-| P3.1 | Next | Architecture audit and detector API | Medium |
-| P3.2 | Planned | Versioned results and external prediction import | Large |
+| P3.1 | 0.11.0 | [Architecture audit and detector API](detector-api.md) | Medium |
+| P3.2 | Next | Versioned results and external prediction import | Large |
 | P3.3 | Planned | Strix and existing bundles behind the shared API | Large |
 | P3.4 | Planned | External detector discovery, installation and removal | Medium |
 | P3.5 | Planned | ONNX and generic TFLite adapters | Large |
@@ -535,6 +535,8 @@ An **adapter** translates between a model's own inputs and outputs and the RSED 
 ### Milestones and acceptance criteria
 
 #### P3.1 — Define the detector API
+
+Completed in 0.11.0. See the [working example, audit and regression checks](detector-api.md). The CLI and TUI still use the existing runtime until P3.3.
 
 - Audit assumptions in discovery, preprocessing, inference, live capture, caching, saved results and board replay. Capture baseline outputs for the shipped detectors before refactoring.
 - Define typed Python protocols and data classes for identity, audio input, prediction and cleanup. Specify sample rate, channels, window and hop sizes, time units, padding, stream reset and cancellation.
