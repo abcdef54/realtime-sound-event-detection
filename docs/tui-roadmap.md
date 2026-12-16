@@ -1,3 +1,7 @@
+> **Current plan** · [Development roadmap](#6-development-roadmap) · [Third-party detectors](#third-party-detectors)
+>
+> P0–P3 have shipped. P3.1–P3.8 prepare RSED for external detectors before P4 compares them. Sections 1–5 and 7 preserve the original product review.
+
 Honestly, I think RSED is at an interesting stage. It already has more functionality than I would expect from a research project's terminal application. The bilingual interface, mouse support, live microphone, hardware comparison and interactive benchmarks are all solid foundations.
 
 However, **it still feels like a tool built by researchers for researchers.** A successful product should also make someone who knows nothing about machine learning feel comfortable using it within a minute.
@@ -473,22 +477,123 @@ RSED should remain fast, lightweight, local-first and completely keyboard access
 
 ---
 
-# 6. My recommended development roadmap
+# 6. Development roadmap
 
-I would divide this into independently useful releases.
+RSED should let people bring a detector trained on their own data, run it locally and use the same recording, analysis and evaluation tools as Strix. Strix remains the flagship detector and the first implementation of the shared API.
 
-| Phase | Proposed version | Focus | Effort |
+Phase numbers describe implementation order. Release versions after P3 will be assigned as the work ships.
+
+| Phase | Status | Focus | Effort |
 |---|---|---|---|
 | P0 | 0.7.0 | Professional polish, settings, persistence, contextual controls, diagnostics | Medium |
 | P1 | 0.8.0 | Audio playback, file browser, recording management, alert navigation | Medium |
 | P2 | 0.9.0 | Interactive timeline, grouped events, alert inspector | Large |
 | P3 | 0.10.0 | Batch processing, task queue, progress, retry and resume | Large |
-| P4 | 0.11.0 | Model comparison, regression analysis, review queue | Large |
-| P5 | 0.12.0 | Continuous monitoring, event-only recording, monitoring statistics | Large |
-| P6 | 0.13.0 | Interactive report generation and sharing | Medium |
-| P7 | 1.0.0 | Stabilization, installation experience, accessibility and cross-platform testing | Large |
+| P3.1 | Next | Architecture audit and detector API | Medium |
+| P3.2 | Planned | Versioned results and external prediction import | Large |
+| P3.3 | Planned | Strix and existing bundles behind the shared API | Large |
+| P3.4 | Planned | External detector discovery, installation and removal | Medium |
+| P3.5 | Planned | ONNX and generic TFLite adapters | Large |
+| P3.6 | Planned | Dynamic classes, environments and feature availability | Large |
+| P3.7 | Planned | Detector SDK, validation tools and developer guide | Large |
+| P3.8 | Planned | Third-party examples and compatibility tests | Medium |
+| P4 | Planned | Model comparison, regression analysis and review queue | Large |
+| P5 | Planned | Interactive report generation and sharing | Medium |
+| P6 | Planned | Continuous monitoring, event-only recording and monitoring statistics | Large |
+| P7 | 1.0 target | Stabilization, installation experience, accessibility and cross-platform testing | Large |
 
-OTA and automatic site calibration would remain a separate engineering roadmap, as we agreed.
+OTA and automatic site calibration remain on a separate engineering roadmap.
+
+## Third-party detectors
+
+**Goal for P3.8** — A developer can install a detector built outside this repository, select it in the TUI, run it on a recording, inspect and play its events, and evaluate them against compatible labels. They can do this without editing RSED or rebuilding the application.
+
+### Starting point
+
+RSED already discovers [bundled detectors](../src/rsed/detector/__init__.py), validates [versioned specifications and file hashes](../src/rsed/detector/spec.py) and supports [registered scoring strategies](../src/rsed/detector/sources.py). A detector can use different training data and still fit that pipeline.
+
+The limiting assumptions are in the runtime and its callers. [File inference](../src/rsed/reallife/run.py) and [live capture](../src/rsed/reallife/live.py) expect the existing int8 features. The [result writer](../src/rsed/recordings/document.py) assumes Strix-style rules and thresholds. Parts of the TUI assume Quiet and Hospital. An independent model might accept raw 16 kHz audio and return just event times and labels.
+
+### Architecture
+
+```text
+CLI · TUI · Web review
+          │
+Recordings · Microphone · Queue · Evaluation · Reports
+          │
+Detector API and versioned results
+          │
+Registry → Adapter factory
+          ├── Existing RSED bundles
+          ├── ONNX
+          ├── TFLite
+          └── Trusted custom adapter (for example, PyTorch)
+```
+
+An **adapter** translates between a model's own inputs and outputs and the RSED API. The registry lists installed detectors from metadata. The factory loads the selected adapter on demand. Application services receive a detector through the shared interface so they can run the same workflow with any compatible implementation.
+
+### Milestones and acceptance criteria
+
+#### P3.1 — Define the detector API
+
+- Audit assumptions in discovery, preprocessing, inference, live capture, caching, saved results and board replay. Capture baseline outputs for the shipped detectors before refactoring.
+- Define typed Python protocols and data classes for identity, audio input, prediction and cleanup. Specify sample rate, channels, window and hop sizes, time units, padding, stream reset and cancellation.
+- Keep streaming, window scores, decision evidence, calibration and embedded execution optional. A minimal detector that returns timed events should pass the core tests without implementing any of them.
+
+#### P3.2 — Standardize saved results
+
+- Version the result format. Record detector ID, version and fingerprint, recording identity, time base, class definitions, environment, runtime, hardware and event intervals. Allow optional scores, window data, rule evidence and performance measurements. Preserve the meaning of each score.
+- Read existing results without rewriting them. Support importing predictions produced elsewhere, even when the detector is unavailable.
+- **Verify** that old Strix results and imported events both open on the same timeline, seek to the correct audio and export to CSV. Reject invalid timestamps and unknown class references with useful errors.
+
+#### P3.3 — Move built-in detectors behind the API
+
+- Put the current feature extraction, heads and decision rules in the first adapter. Route file, live and batch inference through the new interface. Keep firmware compatibility checks for ESP32 replay.
+- **Verify** unchanged scores, decisions, event onsets and benchmark metrics against the P3.1 baseline on the same inputs and runtime. Include short clips, multi-label events, both Strix profiles and the 98-recording benchmark. Compare board results with their own baseline.
+
+#### P3.4 — Install and manage external detectors
+
+- Discover user-installed packages separately from the built-in bundles. Define a versioned manifest for detector identity, API compatibility, runtime, artifacts, checksums, audio format, labels, preprocessing, outputs and capabilities.
+- Validate archives before extraction. Reject unsafe paths, incompatible versions, corrupt files and conflicting IDs. Listing and installing a package must never execute bundled code or install dependencies silently.
+- **Verify** that a detector appears in the CLI and TUI after installation, survives a restart and can be removed without deleting saved results or changing built-in detectors.
+
+#### P3.5 — Support ONNX and TFLite
+
+- Provide configuration-only adapters for documented input and output layouts. Describe tensor shapes, resampling, normalization, quantization, class order and conversion from model output to events. Load runtime dependencies only when needed.
+- **Verify** one ONNX model and one TFLite model against their independent reference predictions. Explain unsupported layouts and missing dependencies before a batch starts.
+
+#### P3.6 — Adapt the application to each detector
+
+Use the same capability checks for buttons, shortcuts, commands and queue jobs. Explain unavailable actions in English and Vietnamese. Include a detector with one custom environment and classes outside the built-in hazard list.
+
+| Feature | Required data or capability |
+|---|---|
+| Recording inference and batch processing | Core prediction API |
+| Timeline, playback, spectrogram and CSV | Timed events, with source audio for playback and spectrograms |
+| Recall, precision and F1 | Compatible ground truth, class mapping and the judgments required by the chosen metric |
+| Live microphone | Streaming support with defined state and latency |
+| Score charts and alert inspector | Window scores and any decision evidence the adapter actually provides |
+| Environment calibration | Detector-defined profiles and calibration support |
+| ESP32 execution and comparison | Compatible embedded implementation, matching firmware and verified hardware limits |
+
+#### P3.7 — Publish the developer SDK and validator
+
+- Document the minimum adapter, optional interfaces, package layout, API version policy and debugging workflow. Require explicit trust before running third-party code and isolate plugin dependencies from the application. Dependency isolation alone does not sandbox code.
+- Provide reusable tests for audio formats, label order, finite scores, timestamps, short clips, stream resets and consistency between streaming and file inference where supported. Separate static package checks from execution tests. Measure latency, memory and real-time factor during execution tests.
+- A developer should be able to follow the guide in a clean environment. The commands below are **proposed** and will be implemented across P3.4–P3.7.
+
+```bash
+rsed detectors validate ./my_detector
+rsed detectors install ./my_detector.zip
+rsed detectors
+rsed tui --model my_detector
+```
+
+#### P3.8 — Prove compatibility outside the repository
+
+- Ship a configuration-only example and a custom Python adapter with a different architecture, sample rate and label set. Include small fixtures, expected results and a guide for importing predictions without a model.
+- Test installation, discovery, inference, review, evaluation and removal on Windows, Linux and WSL. Confirm that a missing or broken optional runtime leaves built-in detectors usable.
+- **Ready for P4** when Strix and an independently packaged detector can run on the same recording, retain distinct results and display comparable events without detector-specific UI code. P4 must identify differences in label coverage, evaluation settings and recording sets before presenting a metric delta.
 
 # 7. What would make people recommend RSED?
 
