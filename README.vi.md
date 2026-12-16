@@ -26,7 +26,7 @@ uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe tui
 ```
 
-Sửa đường dẫn nếu bạn cài MSYS2 ở nơi khác. `--no-editable` giúp cài được trong thư mục có dấu tiếng Việt. Sau khi cập nhật mã, chạy lại lệnh `uv sync` ở trên với `--reinstall-package rsed`. Trong các ví dụ bên dưới, thay `rsed` bằng `.\.venv\Scripts\rsed.exe`. Dùng `--port COM3` hoặc cổng của bo mạch trong Device Manager. Để dùng mic hoặc nhập video, thêm FFmpeg và FFprobe vào `PATH`. Dùng Linux hoặc WSL 2 cho quá trình huấn luyện và xuất mô hình.
+Sửa đường dẫn nếu bạn cài MSYS2 ở nơi khác. `--no-editable` giúp cài được trong thư mục có dấu tiếng Việt. Sau khi cập nhật mã, chạy lại lệnh `uv sync` ở trên với `--reinstall-package rsed`. Trong các ví dụ bên dưới, thay `rsed` bằng `.\.venv\Scripts\rsed.exe`. Khi chạy bằng dòng lệnh, dùng cổng hiển thị trong Device Manager. TUI có thể tự tìm cổng. Để dùng mic hoặc nhập video, thêm FFmpeg và FFprobe vào `PATH`. Dùng Linux hoặc WSL 2 cho quá trình huấn luyện và xuất mô hình.
 
 ### Linux và WSL 2 (x86-64)
 
@@ -81,24 +81,48 @@ Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-
 rsed tui --lang vi
 ```
 
-Nhấn `G` để chuyển giữa tiếng Việt và tiếng Anh. Nhấn `S` để chạy mẫu hoặc `A` để dán đường dẫn đến tệp của bạn. Dùng `rsed tui --lang vi --store demo` để lưu riêng các lần chạy thử. Bạn có thể bấm chuột hoặc dùng phím tắt. Dùng `Tab` và `Shift+Tab` để di chuyển giữa các mục, `?` hoặc `Ctrl+P` để tìm lệnh, `L` để đổi giao diện sáng/tối, `Esc` để dừng tác vụ và `Q` để thoát.
+Nhấn `G` để chuyển giữa tiếng Việt và tiếng Anh. Nhấn `S` để chạy mẫu hoặc `A` để duyệt tệp hoặc dán đường dẫn. Dùng `rsed tui --lang vi --store demo` để lưu riêng các lần chạy thử. Bạn có thể bấm chuột hoặc dùng phím tắt. Dùng `Tab` và `Shift+Tab` để di chuyển giữa các mục, `?` hoặc `Ctrl+P` để tìm lệnh, `L` để đổi giao diện sáng/tối, `Esc` để dừng tác vụ và `Q` để thoát.
+
+Nhấn `F1` để xem trợ giúp theo tab, `F2` để mở cài đặt, `F3` để kiểm tra công cụ và cổng kết nối, `F4` để xem hoặc xóa 50 thông báo tác vụ gần nhất. `Ctrl+Y` sao chép dòng đang chọn hoặc trạng thái nếu terminal hỗ trợ. Bấm tiêu đề cột để sắp xếp bảng đánh giá hoặc nhấn `Z` để lần lượt sắp xếp theo Recall, Precision và F1.
+
+Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_HOME/rsed` (thường là `~/.config/rsed`) trên Linux. Lịch sử có thể chứa tên tệp và chi tiết lỗi. Tham số khi khởi chạy được ưu tiên trong phiên đó. Để đặt lại cài đặt, chọn **Về mặc định** rồi **Lưu**.
 
 | Phím | Màn hình | Thao tác |
 |---|---|---|
 | 1 | Trang chủ | Xem tỷ lệ phát hiện đã công bố cho môi trường yên tĩnh và bệnh viện |
 | 2 | Mô hình | Dùng ↑↓ và Enter để chọn bộ phát hiện, nhấn `I` để xem điểm từng loại âm thanh |
-| 3 | Bản ghi | `/` tìm bản ghi, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
+| 3 | Bản ghi | `Space` nghe, `/` tìm, `J` quản lý, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
 | 4 | Đánh giá | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
 | 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
 
+**Tự động kết nối ESP32** qua cổng USB Serial/JTAG tích hợp trên bo mạch, hỗ trợ Windows, Linux và WSL 2. Mở tab 5 để ứng dụng tìm bo mạch và tự kết nối lại khi cắm lại USB. Khi chạy trên ESP32 hoặc chạy hàng loạt, ứng dụng cũng tự tìm cổng. Nếu dùng bộ chuyển đổi USB hoặc có nhiều bo mạch, nhấn `O` để chọn cổng cố định. Chọn **Kết nối tự động** để chuyển lại hoặc chạy `rsed tui --port auto`.
+
+**WSL 2** cần usbipd-win trên Windows. Chạy `usbipd list` trong PowerShell. Nếu ESP32 chưa được chia sẻ, mở PowerShell với quyền quản trị và chạy `usbipd bind --busid <BUSID>` một lần với BUSID hiện tại của bo mạch. RSED tự kết nối khi chỉ có một ESP32 đã chia sẻ. Windows không dùng được cổng COM đó trong lúc WSL giữ kết nối.
+
+**Thêm bản ghi** bằng phím `A`. Dán đường dẫn, kéo tệp vào ô đường dẫn nếu terminal hỗ trợ, hoặc nhấn ↓ để duyệt. Dùng Space để đánh dấu từng tệp, Backspace để lên thư mục cha rồi chọn **Thêm** hoặc nhấn `Ctrl+Enter`. **Thêm thư mục** bao gồm cả thư mục con. Tệp trùng tên được thêm hậu tố. Lựa chọn giữ video áp dụng cho cả lần thêm.
+
+**Chạy hàng loạt** với `F6`. Nếu cần, dùng `/` ở tab 3 để lọc bản ghi trước. Trong hàng đợi, `P` chọn PC hoặc PC + ESP32 cho tác vụ mới. Nhấn `K` để thêm bản ghi đã chọn hoặc `A` để thêm tất cả bản ghi đang hiển thị. `R` chạy, tạm dừng hoặc tiếp tục. Nhấn Enter để xem kết quả trong khi máy xử lý các bản ghi khác, `D` để xem nhật ký và `Y` để thử lại dòng bị lỗi.
+
+Mỗi thư viện lưu hàng đợi tại `results/<store>/.queue.json`. Nếu bị gián đoạn, mở lại thư viện, nhấn `F6` rồi `R`. Ứng dụng chạy lại từ đầu bước bị gián đoạn. Khi thử lại qua USB, ứng dụng dùng lại kết quả và đặc trưng đã lưu trên PC nếu còn đủ hai tệp. Bỏ các dòng đã xong vẫn giữ bản ghi và kết quả.
+
+**Nghe** bằng phím `Space` ngay cả khi chưa chạy mô hình. Nhấn Enter để xem danh sách cảnh báo, Esc để quay lại đúng bản ghi đã chọn. Chọn một cảnh báo rồi nhấn Space để nghe ba giây trước và sau cảnh báo. Khi đang nghe, dùng Space để tạm dừng hoặc phát tiếp, ←/→ để tua, `[` và `]` để chuyển cảnh báo, `L` để lặp, `S` để đổi tốc độ, `+`/`-` để chỉnh âm lượng, `F` để phát cả bản ghi và Esc để đóng. Thêm `ffplay` của FFmpeg vào PATH hoặc đặt biến `RSED_FFPLAY`. Nhấn `F3` để kiểm tra.
+
+**Xem chi tiết cảnh báo** bằng `N` hoặc nhấn Enter trên một sự kiện. Bấm vào dấu trên biểu đồ hoặc dùng ←/→, phóng to và thu nhỏ bằng `+`/`-`. Nhấn `P` để chuyển kết quả giữa thiết bị và môi trường, `W` để xem trên web. Space phát hoặc tạm dừng ngay trên dòng thời gian. Dùng Shift+←/→ để tua hai giây, `,`/`.` để chỉnh âm lượng và `F` để chuyển giữa đoạn trích và cả bản ghi. Esc dừng phát và đóng dòng thời gian. Khi xem riêng một thiết bị, các cảnh báo trùng thời điểm và cùng nhóm âm thanh được gộp thành một sự kiện. Bảng so sánh và CSV vẫn tách riêng từng môi trường.
+
+Phần chi tiết hiển thị cửa sổ đầu tiên phát hiện từng âm thanh, các điểm gần nhất và quy tắc đã kích hoạt cảnh báo. Điểm mô hình chưa được hiệu chuẩn thành mức độ tin cậy. Kết quả cũ hoặc từ bo mạch có thể thiếu chi tiết quy tắc. Chạy lại trên PC để lưu đầy đủ.
+
+**Quản lý** bằng phím `J` để đổi tên, mở thư mục hoặc gỡ bản ghi. Tệp gốc và nhãn được giữ nguyên. Dữ liệu đã gỡ vẫn chiếm dung lượng tại `results/<store>/.removed`. Nhấn `Ctrl+U` để khôi phục bản ghi vừa gỡ. Bấm tiêu đề cột hoặc nhấn `Z` để sắp xếp.
+
 **Thu âm trực tiếp** cần có FFmpeg trong `PATH`. Nhấn `6` hoặc `M`, chọn mic rồi nhấn `R` để bắt đầu. Strix 4.0 chạy trên PC, hiển thị kết quả Yên tĩnh và Bệnh viện khi thu đủ 2 giây, sau đó cập nhật mỗi giây. Mic vẫn thu khi bạn chuyển tab. Sau khi lưu, nhấn `3` để xem bản ghi và cảnh báo hoặc `W` để xem phổ âm thanh. Nếu dùng WSL, thêm `ffmpeg.exe` vào `PATH` để chọn mic của Windows.
 
-**Nhập video** cần FFmpeg và FFprobe. Trên Ubuntu, chạy `sudo apt install ffmpeg`. Nếu dùng bản Windows, hãy thêm thư mục chứa hai chương trình vào `PATH` của WSL. Nhấn `A` rồi dán đường dẫn đến tệp MP4, MOV, MKV hoặc WebM. Chọn `Y` để giữ video phát đồng bộ hoặc `N` để chỉ lấy âm thanh. Cả hai lựa chọn đều dùng đường âm thanh đầu tiên để chạy mô hình và giữ nguyên tệp gốc.
+**Thêm tệp video** cần FFmpeg và FFprobe. Trên Ubuntu, chạy `sudo apt install ffmpeg`. Nếu dùng bản Windows, hãy thêm thư mục chứa hai chương trình vào `PATH` của WSL. Nhấn `A` rồi dán đường dẫn đến tệp MP4, MOV, MKV hoặc WebM. Chọn `Y` để giữ video phát đồng bộ hoặc `N` để chỉ lấy âm thanh. Cả hai lựa chọn đều dùng đường âm thanh đầu tiên để chạy mô hình và giữ nguyên tệp gốc.
 
-**Xem trên web** bằng cách nhấn `W`. Trình duyệt sẽ mở đúng bản ghi, bộ phát hiện và cấu hình môi trường đang chọn. Dùng `V` trước khi nhấn `W` để chọn kết quả PC hoặc ESP32. Nếu đang xem song song, trang web sẽ mở kết quả PC. Nếu chưa có kết quả, RSED sẽ chạy mô hình trên PC. Giữ giao diện terminal mở và dùng `[` hoặc `]` trong trình duyệt để duyệt từng cửa sổ âm thanh, xem điểm và theo dõi phổ âm.
+**Xem trên web** bằng cách nhấn `W`. Trình duyệt mở đúng thời điểm và môi trường của cảnh báo đang chọn. Dùng `V` trước khi nhấn `W` để chọn kết quả PC hoặc ESP32. Khi xem song song, trang web mở kết quả PC, trừ khi chỉ ESP32 phát cảnh báo. Nếu chưa có kết quả, RSED sẽ chạy mô hình trên PC. Giữ giao diện terminal mở và dùng `[` hoặc `]` trong trình duyệt để duyệt từng cửa sổ âm thanh, xem điểm và theo dõi phổ âm.
 
-**Run both** chạy trên PC trước, sau đó gửi cùng bản ghi đến bo mạch có [firmware tương ứng](#esp32-s3). Hai cảnh báo khớp khi có cùng thời điểm, cấu hình môi trường và các loại âm thanh. Nhấn `D` để chỉ xem khác biệt, `V` để đổi chế độ xem hoặc `X` để xuất tất cả cảnh báo thành tệp CSV mới trong thư mục bản ghi. Nếu kết nối USB gặp lỗi, bạn vẫn có thể xem kết quả PC.
+Với bản ghi ngắn hơn 2 giây, RSED thêm khoảng lặng vào cuối để đủ một cửa sổ khi chạy trên PC và ESP32-S3. Tab Bản ghi hiển thị thời lượng thêm vào. Tệp gốc và âm thanh phát lại vẫn giữ nguyên.
+
+**Chạy PC + ESP32** (`B`) phân tích bản ghi trên PC trước, sau đó gửi cùng bản ghi đến bo mạch có [firmware tương ứng](#esp32-s3). Hai cảnh báo khớp khi có cùng thời điểm, cấu hình môi trường và các loại âm thanh. Nhấn `V` để lần lượt xem kết quả trên PC, ESP32 và cả hai thiết bị cạnh nhau. Nhấn `D` để chỉ xem cảnh báo không khớp. Nhấn lại để xem tất cả. Phím `X` xuất toàn bộ cảnh báo ra tệp CSV mới trong thư mục bản ghi. Nếu kết nối USB gặp lỗi, bạn vẫn có thể xem kết quả PC.
 
 **Benchmark** mặc định dùng **Class-aware @any**. Class-aware yêu cầu nhận diện đúng loại âm thanh. Class-agnostic chấp nhận bất kỳ loại âm thanh nào được phát hiện. @5s giới hạn thời gian phát hiện trong 5 giây kể từ khi sự kiện bắt đầu. @any bỏ giới hạn này.
 
@@ -232,9 +256,13 @@ Trong PowerShell, thay `python3` bằng `py -3`. Giải nén `exports/rsed-embed
 
 Ứng dụng chiếm **1,35 MiB** trong tổng số 16 MiB flash. Bộ nhớ PSRAM còn trống **6,87 MiB** trên tổng số 8 MiB. Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác.
 
-Với cấu hình Full, chạy `rsed data download esc50` để tải đoạn âm thanh kiểm thử firmware. Làm theo [hướng dẫn biên dịch và nạp firmware](rsed_c/README.md#detector-on-the-board) với tệp tiêu đề (header) và mô hình TFLite của Strix 4.0.
+Xem [hướng dẫn nạp firmware và chọn cổng](rsed_c/README.md#detector-on-the-board) cho Windows, Linux hoặc WSL 2. Gói độc lập đã có Strix 4.0. Chỉ bản dựng phục vụ nghiên cứu mới cần tệp kiểm thử ESC-50.
 
-Chạy lại đoạn mẫu trên bo mạch và so sánh các quyết định với kết quả PC. Thay tên cổng nối tiếp nếu cần.
+Để tự động kết nối, mở tab 5 trong TUI. Nếu dùng dòng lệnh, hãy [chạy bản ghi mẫu trên PC](#chạy-thử-trên-bản-ghi-mẫu) trước, sau đó chọn lệnh theo hệ điều hành và thay cổng ví dụ bằng cổng thực tế.
+
+```powershell
+.\.venv\Scripts\rsed.exe real-life board 01-home-hit-glass_break --port COM8
+```
 
 ```bash
 .venv/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
@@ -243,6 +271,8 @@ Chạy lại đoạn mẫu trên bo mạch và so sánh các quyết định v�
 [Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch](research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Các thử nghiệm trước trên bo mạch](research/benchmark_results/esp32s3_detector/README.md)
 
 ## Phát triển
+
+Nếu bạn tự xây dựng mô hình, hãy thử [API Python đang phát triển](docs/detector-api.md) với ví dụ âm thanh 16 kHz. Hiện CLI và TUI chỉ chạy các mô hình đi kèm RSED.
 
 Để biên dịch lại mô hình và chạy các bài kiểm thử trên Linux, dùng cấu hình Full.
 

@@ -26,7 +26,7 @@ uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe tui
 ```
 
-Adjust the MSYS2 path if needed. `--no-editable` supports folder names with Vietnamese characters. After source updates repeat the sync command with `--reinstall-package rsed`. In the examples below use `.\.venv\Scripts\rsed.exe` for `rsed`. Specify the board port from Device Manager, e.g. `--port COM3`. Add FFmpeg and FFprobe to `PATH` for microphone or video input. Use Linux or WSL 2 for training and model export.
+Adjust the MSYS2 path if needed. `--no-editable` supports folder names with Vietnamese characters. After source updates repeat the sync command with `--reinstall-package rsed`. In the examples below use `.\.venv\Scripts\rsed.exe` for `rsed`. For CLI replay, use the port listed in Device Manager. The TUI can find it automatically. Add FFmpeg and FFprobe to `PATH` for microphone or video input. Use Linux or WSL 2 for training and model export.
 
 ### Linux and WSL 2 (x86-64)
 
@@ -81,24 +81,48 @@ Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` 
 rsed tui
 ```
 
-Press `G` to switch languages or launch in Vietnamese with `rsed tui --lang vi`. Press `S` to try the sample or `A` to paste your own file path. Use `rsed tui --store demo` to keep test runs separate. Click a control or press its key. Use `Tab` and `Shift+Tab` to move focus, `?` or `Ctrl+P` to find commands, `L` to switch themes, `Esc` to stop a run and `Q` to quit.
+Press `G` to switch languages or launch in Vietnamese with `rsed tui --lang vi`. Press `S` to try the sample or `A` to browse or paste a file path. Use `rsed tui --store demo` to keep test runs separate. Click a control or press its key. Use `Tab` and `Shift+Tab` to move focus, `?` or `Ctrl+P` to find commands, `L` to switch themes, `Esc` to stop a run and `Q` to quit.
+
+Use `F1` for page help, `F2` for settings, `F3` to check installed tools and serial ports, and `F4` to review or clear the last 50 task messages. `Ctrl+Y` copies the focused row or status in supported terminals. Click a benchmark column to sort, or press `Z` to cycle through recall, precision and F1.
+
+Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (usually `~/.config/rsed`) on Linux. History may include filenames and error details. Launch flags override saved settings for the session. To reset preferences, choose **Restore defaults** and **Save** in Settings.
 
 | Key | Page | Actions |
 |---|---|---|
 | 1 | Home | See published recall for Quiet and Hospital |
 | 2 | Detectors | Use ↑↓ and Enter to select a detector, or `I` to inspect its scores by sound |
-| 3 | Recordings | `/` find, `R` run on PC, `B` run on both devices, `W` open web review |
+| 3 | Recordings | `Space` listen, `/` find, `J` manage, `R` run on PC, `B` run on both devices, `W` open web review |
 | 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
-| 5 | ESP32-S3 | `O` edit port, `U` check firmware and memory, `Y` replay a previous PC run |
+| 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
+
+**Automatic ESP32 connection** works with the board’s native USB Serial/JTAG port on Windows, Linux and WSL 2. Open tab 5 to connect and watch for reconnection. Replay and batch jobs also find the board on demand. Press `O` to pin a port for USB adapters or multiple boards. Choose **Automatic connection** to switch back, or launch with `rsed tui --port auto`.
+
+**WSL 2** needs usbipd-win on Windows. Run `usbipd list` in PowerShell. If the ESP32 is not shared, run `usbipd bind --busid <BUSID>` once in administrator PowerShell using its current BUSID. RSED attaches a single shared ESP32 automatically. Windows cannot use that COM port while WSL has it.
+
+**Add recordings** with `A`. Paste a path, drop files into the path field if your terminal supports it, or press ↓ to browse. Use Space to mark files, Backspace to go up, then **Add** or `Ctrl+Enter`. **Add folder** includes subfolders. Duplicate names get a suffix. Choose once per import whether to keep video previews.
+
+**Run a batch** with `F6`. Filter recordings with `/` on tab 3 first if needed. In the queue, `P` chooses PC or PC + ESP32 for new tasks. Press `K` to add the selected recording or `A` for all filtered recordings. `R` starts, pauses or resumes. Enter opens results while other tasks run, `D` shows the log and `Y` retries one failed row.
+
+Each library saves its queue in `results/<store>/.queue.json`. After an interruption, reopen the same library and press `F6`, then `R`. The interrupted stage restarts. A USB retry reuses the saved PC result and feature cache when available. Clearing completed rows keeps the recordings and results.
+
+**Listen** with `Space` on a recording, even before running detection. Enter opens its alerts and Esc returns to the same recording. Select an alert and press Space to hear three seconds on either side. In the player, Space pauses, ←/→ seek, `[` and `]` jump between alert times, `L` loops, `S` changes speed, `+`/`-` adjust volume, `F` plays the full clip and Esc closes. Install `ffplay` from FFmpeg on PATH or set `RSED_FFPLAY`. Use `F3` to check availability.
+
+**Explore a detection** with `N` or Enter on an event. Click a marker or use ←/→, zoom with `+`/`-`, cycle device and profile results with `P` or open the selected result with `W`. Space plays or pauses audio inside the timeline. Shift+←/→ seeks two seconds, `,`/`.` adjust volume and `F` switches between the excerpt and full recording. Esc stops playback and closes the timeline. A single-device view groups alerts with identical onset times and sound sets. The comparison table and CSV keep each profile separate.
+
+The inspector shows the first firing window for each sound, its recent scores and the saved trigger rule. Scores are model outputs, not calibrated confidence estimates. Older recordings and board runs can lack rule details. Run on PC again to save a full trace.
+
+**Manage** with `J` to rename a recording, open its folder or remove it from the library. The original file and labels stay in place. Removed data stays in `results/<store>/.removed` and still uses disk space. `Ctrl+U` restores the most recent removal. Sort with the column headers or `Z`.
 
 **Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts on this PC after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones.
 
 **Video import** needs FFmpeg and FFprobe (`sudo apt install ffmpeg` on Ubuntu, or the Windows tools on the WSL PATH). Press `A` and paste a path to an MP4, MOV, MKV or WebM file. Choose `Y` for a synced preview or `N` for audio only. Both extract the first audio track for detection and keep your original file untouched.
 
-**Web review** opens the selected recording, detector and profile in your browser. Use `V` to choose PC or ESP32 before pressing `W`. The combined view opens PC results. Missing runs trigger PC inference. Keep the TUI open and use `[` and `]` in the browser to step through windows, inspect scores and follow the spectrogram.
+**Web review** opens the highlighted alert at its timestamp and profile. Use `V` to choose PC or ESP32 before pressing `W`. The combined view opens PC results unless only the board reported the alert. Missing runs trigger PC inference. Keep the TUI open and use `[` and `]` in the browser to step through windows, inspect scores and follow the spectrogram.
 
-**Run both** runs the PC first, then sends the same clip to a board with [matching firmware](#esp32-s3). A match requires the same alert time, profile and sound types. Press `D` to isolate differences, `V` to switch views or `X` to save all alerts as a new CSV in the recording folder. If USB fails, the PC result stays available.
+For recordings shorter than 2 seconds, RSED appends silence for one full detection window on both PC and ESP32-S3. The Recordings tab shows how much silence is added. The original file and playback stay unchanged.
+
+**Run PC + ESP32** (`B`) runs detection on the PC first, then sends the same clip to a board with [matching firmware](#esp32-s3). A match requires the same alert time, profile and sound types. Press `V` to cycle through PC, ESP32 and side-by-side results. Press `D` to show only mismatched alerts or press it again to restore all alerts. `X` saves all alerts to a new CSV in the recording folder. If USB fails, the PC result stays available.
 
 **Benchmark** defaults to Class-aware @any. Class-aware checks the sound type. Class-agnostic accepts any detected type. @5s requires detection within five seconds of the event start. @any removes this deadline. Precision uses alert judgments, including inferred judgments where available. F1 combines that precision with the selected recall. Press `I` for recall, precision and F1 per sound. A multi-sound alert counts once for each predicted sound. A group approval alone cannot verify every type, so each type is checked against event labels. A dash means the metric is unavailable.
 
@@ -226,9 +250,13 @@ The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firm
 
 The application takes **1.35 MiB** of 16 MiB flash and leaves **6.87 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks.
 
-With the Full profile, run `rsed data download esc50` for the firmware test clip. Follow the [build and flash guide](rsed_c/README.md#detector-on-the-board) using the Strix 4.0 header and TFLite model.
+Follow the [firmware and serial port guide](rsed_c/README.md#detector-on-the-board) for Windows, Linux or WSL 2. The standalone build includes Strix 4.0. Only the research build needs the ESC-50 test clip.
 
-Replay the sample and compare the board's decisions with the PC results. Replace the serial port if needed.
+For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run the sample on the PC](#run-a-detector-on-a-recording), then choose the command for your host and replace the example port.
+
+```powershell
+.\.venv\Scripts\rsed.exe real-life board 01-home-hit-glass_break --port COM8
+```
 
 ```bash
 .venv/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
@@ -237,6 +265,8 @@ Replay the sample and compare the board's decisions with the PC results. Replace
 [Strix 4.0 board measurements and raw data](research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](research/benchmark_results/esp32s3_detector/README.md)
 
 ## Development
+
+Building your own detector? Try the [experimental Python API](docs/detector-api.md) with a 16 kHz example. The CLI and TUI still load bundled detectors only.
 
 To rebuild models and run tests on Linux, switch to Full.
 

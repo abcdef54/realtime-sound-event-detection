@@ -33,30 +33,41 @@ class Command:
 
     @property
     def shortcut(self) -> str:
-        return {"slash": "/", "question_mark": "?", "escape": "Esc"}.get(self.key, self.key.upper())
+        return {"slash": "/", "question_mark": "?", "escape": "Esc", "space": "Space"}.get(self.key, self.key.upper())
 
 
 COMMANDS = {
-    "import_audio": Command("a", "Import", "Add audio or extract sound from a video"),
+    "import_audio": Command("a", "Add file", "Import audio or extract sound from a video"),
     "microphone": Command("m", "Live mic", "Record a microphone and detect sounds live on PC"),
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
+    "listen": Command("space", "Listen", "Play the recording or listen around the selected alert"),
+    "timeline": Command("n", "Timeline", "Explore events, profiles, scores and trigger rules"),
+    "manage": Command("j", "Manage", "Rename, open the folder or remove this recording"),
+    "restore": Command("ctrl+u", "Restore", "Restore the last removed recording"),
     "filter": Command("slash", "Find", "Search recordings by title or ID"),
-    "detect": Command("r", "Run PC", "Run the selected recording on this computer"),
-    "both": Command("b", "Run both", "Run on PC, then ESP32-S3 and compare alerts"),
-    "view": Command("v", "View", "Cycle between side by side, PC and ESP32"),
-    "differences": Command("d", "Differences", "Show only alerts that differ or show all"),
-    "review": Command("w", "Web UI", "Open the spectrogram and detections. Run PC if needed"),
-    "export": Command("x", "Save CSV", "Export all alerts for the selected recording"),
+    "detect": Command("r", "Run on PC", "Run the selected recording on this computer"),
+    "both": Command("b", "Run PC + ESP32", "Run on PC, then ESP32-S3 and compare alerts"),
+    "view": Command("v", "Switch view", "Cycle through PC, ESP32 and side-by-side results"),
+    "differences": Command("d", "Show mismatched alerts", "Toggle between all alerts and differences in time or sound"),
+    "review": Command("w", "Web review", "Open the spectrogram and detections. Run PC if needed"),
+    "export": Command("x", "Export CSV", "Export all alerts for the selected recording"),
     "profile": Command("p", "Profile", "Switch Quiet and Hospital thresholds"),
     "mode": Command("c", "Class", "Require the correct sound type or accept any"),
     "deadline": Command("t", "Time", "Switch between @any and @5s recall"),
     "evaluate": Command("e", "Score local", "Score saved PC and ESP32 runs with your labels"),
     "breakdown": Command("i", "By sound", "See recall, precision and F1 for each sound"),
-    "probe": Command("u", "Read device", "Check the firmware and available memory over USB"),
-    "port": Command("o", "Edit port", "Change the serial port for this session"),
-    "replay": Command("y", "Run ESP32", "Replay a clip after running it on PC"),
+    "probe": Command("u", "Check board", "Check the firmware and available memory over USB"),
+    "port": Command("o", "Edit port", "Choose a detected port or enter one manually"),
+    "replay": Command("y", "Run on ESP32", "Replay a clip after running it on PC"),
     "language": Command("g", "Tiếng Việt", "Switch between English and Vietnamese"),
-    "theme_switch": Command("l", "Theme", "Switch between Paper and Graphite"),
+    "theme_switch": Command("l", "Theme", "Switch between light and dark themes"),
+    "sort": Command("z", "Sort", "Sort recordings or benchmark scores"),
+    "guide": Command("f1", "Page help", "Explain this page and its shortcuts"),
+    "settings": Command("f2", "Settings", "Change saved preferences or restore defaults"),
+    "diagnostics": Command("f3", "System check", "About RSED, detector, ports and dependencies"),
+    "history": Command("f4", "Activity history", "Review recent messages and errors"),
+    "copy_selection": Command("ctrl+y", "Copy selection", "Copy the current result or status"),
+    "queue": Command("f6", "Queue", "Run a batch, resume paused work or retry failures"),
     "reload": Command("f5", "Refresh", "Rescan recordings and reset local scores"),
     "help": Command("question_mark", "Commands", "Find an action or keyboard shortcut"),
     "cancel_job": Command("escape", "Stop", "Stop inference or USB replay"),
@@ -69,13 +80,16 @@ def button(action: str, widget_id: str | None = None, *, primary=False) -> Butto
                   flat=True, classes="primary" if primary else "")
 
 
-def translate_buttons(container, tr) -> None:
-    for item in container.query(Button):
+def translate_buttons(app, selector: str = "Button") -> None:
+    for item in app.query(selector):
         action = (item.action or "").removeprefix("app.")
         if action in COMMANDS:
             cmd = COMMANDS[action]
-            item.label = f"{cmd.shortcut}  {tr(cmd.label)}"
-            item.tooltip = tr(cmd.description)
+            label = f"{cmd.shortcut}  {app.command_label(action)}"
+            if item.label.plain != label:
+                item.label = label
+                item.refresh(layout=True)
+            item.tooltip = app.tr(cmd.description)
 
 
 class Prompt(ModalScreen[str]):
@@ -120,13 +134,23 @@ class CommandMenu(ModalScreen[str]):
         options = self.query_one(OptionList)
         options.clear_options()
         tr = self.app.tr
+        panel = self.app.tasks_panel if self.app.page == 7 else None
+        if panel is not None:
+            for name, label in panel.labels():
+                if query in search_text(label):
+                    options.add_option(Option(Text(label), id="queue-" + name, disabled=not panel.enabled(name)))
         for action, cmd in COMMANDS.items():
+            if panel is not None and cmd.key in panel.shortcuts:
+                continue
             if action in ("help", "cancel_job"):
                 continue
-            line = f"{cmd.shortcut:<4}{tr(cmd.label):<15}{tr(cmd.description)}"
-            if query in search_text(f"{line} {cmd.label} {cmd.description}"):
-                options.add_option(Option(Text(line), id=action))
-        options.highlighted = 0 if options.option_count else None
+            line = f"{cmd.shortcut:<4}{self.app.command_label(action):<15}  {tr(cmd.description)}"
+            if query in search_text(f"{line} {tr(cmd.label)} {cmd.label} {cmd.description}"):
+                reason = self.app.unavailable(action)
+                if reason:
+                    line = f"{cmd.shortcut:<4}{self.app.command_label(action):<15}  {reason}"
+                options.add_option(Option(Text(line), id=action, disabled=bool(reason)))
+        options.highlighted = next((i for i in range(options.option_count) if not options.get_option_at_index(i).disabled), None)
 
     def on_mount(self) -> None:
         self.search()
@@ -134,12 +158,16 @@ class CommandMenu(ModalScreen[str]):
     def action_move(self, step: int) -> None:
         options = self.query_one(OptionList)
         if options.option_count:
-            options.highlighted = ((options.highlighted or 0) + step) % options.option_count
+            for i in range(1, options.option_count + 1):
+                index = ((options.highlighted or 0) + i * step) % options.option_count
+                if not options.get_option_at_index(index).disabled:
+                    options.highlighted = index
+                    break
 
     @on(Input.Submitted)
     def select(self) -> None:
         options = self.query_one(OptionList)
-        if options.highlighted is not None:
+        if options.highlighted is not None and not options.get_option_at_index(options.highlighted).disabled:
             self.dismiss(options.get_option_at_index(options.highlighted).id)
 
     @on(OptionList.OptionSelected)
@@ -159,7 +187,13 @@ class Details(ModalScreen):
         with VerticalScroll(classes="dialog"):
             yield Static(self.title_text, classes="heading", markup=False)
             yield Static(self.body)
-            yield Button(tr("Esc  Close"), action="screen.dismiss", flat=True, classes="primary")
+            with Horizontal(classes="dialog-actions"):
+                yield Button(tr("Esc  Close"), action="screen.dismiss", flat=True, classes="primary")
+                yield Button(tr("Copy"), id="copy-info", flat=True)
+
+    @on(Button.Pressed, "#copy-info")
+    def copy_info(self):
+        self.app.copy_to_clipboard(self.body.plain)
 
 
 class VideoChoice(ModalScreen[bool]):

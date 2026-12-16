@@ -31,14 +31,20 @@ class ReviewSession:
         self.store = store
         self.server: ThreadingHTTPServer | None = None
 
-    def open(self, slug: str, source: str, profile: str) -> tuple[str, bool]:
+    def open(self, slug: str, source: str, profile: str, timestamp: float | None = None) -> tuple[str, bool]:
         if self.server is None:
             handler = make_handler(APPS / "real_life", self.store.root, RecordingsAPI(self.store))
             self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
             self.thread = Thread(target=self.server.serve_forever, args=(0.1,), daemon=True)
             self.thread.start()
-        query = urlencode({"source": source, "profile": profile})
-        url = f"http://127.0.0.1:{self.server.server_port}/?{query}#{slug}/1"
+        params = {"source": source, "profile": profile}
+        part = 1
+        if timestamp is not None:
+            meta = self.store.meta(slug)
+            timestamp = min(max(timestamp, 0), max(0, meta["duration"] - 0.001))
+            params["t"] = str(timestamp)
+            part = next((p["index"] for p in meta.get("parts", []) if p["start"] <= timestamp < p["end"]), 1)
+        url = f"http://127.0.0.1:{self.server.server_port}/?{urlencode(params)}#{slug}/{part}"
         return url, open_browser(url)
 
     def close(self) -> None:

@@ -122,8 +122,13 @@ def test_sample_alerts_and_local_score(app):
             await wait_for_jobs(app)
             await pilot.pause()
             assert app.page == 3 and app.slug == svc.SAMPLE.stem
-            assert app.query_one("#events").row_count == 2
+            assert app.query_one("#events").row_count == 1
+            assert app.query_one("#events").get_row_at(0)[1] == "Quiet + Hospital"
+            assert len(app.groups[0].hits) == 2
             doc = svc.read_json(app.store.model_file(app.slug, app.model))
+            from rsed.tui.events import evidence
+            hit = evidence(doc, "home", 6, "glass_break")
+            assert hit.early and not hit.primary and hit.early_rule["value"] > hit.early_rule["threshold"]
             for profile in ("hospital", "home"):
                 episode, = doc["episodes"][profile]
                 assert episode["t_on"] == 6 and episode["hazards"] == ["glass_break"]
@@ -188,8 +193,10 @@ def test_command_menu_themes_and_metric_controls(app, monkeypatch):
     async def exercise():
         async with app.run_test(size=(80, 24)) as pilot:
             assert app.theme == "paper"
+            assert app.query_one("#theme-switch").label.plain == "L  Dark"
             await pilot.press("ctrl+p", *"theme", "enter")
             assert app.theme == "graphite"
+            assert app.query_one("#theme-switch").label.plain == "L  Light"
             assert await pilot.click("#nav-4")
             assert app.metric == "class_aware_any"
             assert await pilot.click("#mode")
@@ -204,6 +211,78 @@ def test_command_menu_themes_and_metric_controls(app, monkeypatch):
             assert app.rows[0].hits == 305
             await pilot.press("question_mark", *"import", "enter", "escape")
             assert len(app.screen_stack) == 1
+
+    asyncio.run(exercise())
+
+
+def test_recording_buttons_show_next_action_and_fit_terminal(app):
+    from textual.widgets import Button
+
+    write_json(app.store.path("clip") / "meta.json", {"duration": 10})
+    alert = {"t_on": 6, "hazards": ["glass_break"]}
+    write_json(app.store.model_file("clip", app.model), {"episodes": {"home": [alert], "hospital": [alert]}})
+    write_json(app.store.model_file("clip", app.model + "_board"), {"episodes": {"home": [alert]}})
+
+    def check_buttons():
+        # Check the painted cells. A correct label can still wrap off a one-line button.
+        rows = app.screen._compositor.render_strips()
+        for button in app.screen.query(Button):
+            if button.is_on_screen and button.region.width:
+                x, y, width, height = button.region
+                assert button.label.plain in rows[y + height // 2].text[x:x + width], button.id
+
+    async def exercise():
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.press("3")
+            source = app.query_one("#source")
+            differences = app.query_one("#differences")
+            grid = app.query_one("#events")
+            assert source.label.plain == "V  Show PC only"
+            assert differences.label.plain == "D  Show mismatched alerts"
+            check_buttons()
+            assert await pilot.click("#source")
+            assert app.source == "pc" and source.label.plain == "V  Show ESP32 only"
+            await pilot.press("v")
+            assert app.source == "board" and source.label.plain == "V  Compare PC + ESP32"
+            check_buttons()
+            await pilot.press("g")
+            assert app.query_one("#import").label.plain == "A  Thêm tệp"
+            assert app.query_one("#help").label.plain == "?  Lệnh"
+            assert app.query_one("#theme-switch").label.plain == "L  Tối"
+            assert source.label.plain == "V  So sánh cả 2"
+            assert differences.label.plain == "D  Xem cảnh báo không khớp"
+            for size in [(106, 31), (80, 24), (64, 24)]:
+                await pilot.resize_terminal(*size)
+                await pilot.pause()
+                check_buttons()
+            await pilot.press("l", "v", "d")
+            assert app.query_one("#theme-switch").label.plain == "L  Sáng"
+            assert app.source == "both" and grid.row_count == 1
+            assert differences.label.plain == "D  Xem tất cả cảnh báo"
+            check_buttons()
+            await pilot.press("g")
+            assert differences.label.plain == "D  Show all alerts"
+            assert await pilot.click("#differences")
+            assert grid.row_count == 2
+            check_buttons()
+
+    asyncio.run(exercise())
+
+
+def test_short_clip_padding_notice_tracks_selection_and_language(app):
+    write_json(app.store.path("a") / "meta.json", {"duration": 63422 / 32000})
+    write_json(app.store.path("b") / "meta.json", {"duration": 2.0})
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("3")
+            title = app.query_one("#recording-title")
+            assert "18 ms of silence" in str(title.content)
+            assert app.query_one("#clips").get_row_at(0)[1] == "1.982s"
+            await pilot.press("down")
+            assert "silence" not in str(title.content)
+            await pilot.press("up", "g")
+            assert "18 ms im lặng" in str(title.content)
 
     asyncio.run(exercise())
 
@@ -245,10 +324,12 @@ def test_run_both_and_recover_from_usb_failure(app, monkeypatch, connected):
             if not connected:
                 assert "PC saved" in str(app.query_one("#status").content)
                 assert app.source == "pc" and not app.busy
+                assert not app.query_one("#alert-controls").display
                 return
             assert app.source == "both" and grid.get_row_at(0)[-1] == "Match"
             await pilot.press("d")
             assert grid.row_count == 0
+            assert "All alerts match." in str(app.query_one("#selected").content)
             assert await pilot.click("#differences")
             assert grid.row_count == 1
             await pilot.press("v", "v")
@@ -521,5 +602,39 @@ def test_vietnamese_workspace_and_language_switch(tmp_path, monkeypatch):
             await pilot.press("f5")
             await wait_for_jobs(app)
             assert len(scans) == 2
+
+    asyncio.run(exercise())
+
+
+def test_missing_serial_port_guidance_and_reconnect(app, monkeypatch):
+    import errno
+
+    def missing(port):
+        raise OSError(errno.ENOENT, "could not open port", port)
+
+    app.port = "/dev/ttyACM0"
+    monkeypatch.setenv("WSL_DISTRO_NAME", "Ubuntu")
+    monkeypatch.setattr(svc, "probe", missing)
+    notifications = []
+    monkeypatch.setattr(app, "notify", lambda *args, **kwargs: notifications.append(args))
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            for _ in range(2):
+                await pilot.press("u")
+                await wait_for_jobs(app)
+            device = app.query_one("#device")
+            assert device.content.count("usbipd attach --wsl --busid <BUSID>") == 1
+            assert app.port in device.content and not notifications
+            await pilot.press("g")
+            assert "Không tìm thấy cổng" in device.content
+            monkeypatch.delenv("WSL_DISTRO_NAME")
+            await pilot.press("u")
+            await wait_for_jobs(app)
+            assert "usbipd" not in device.content
+            monkeypatch.setattr(svc, "probe", lambda port: {"detector": "Strix 4.0"})
+            await pilot.press("u")
+            await wait_for_jobs(app)
+            assert "Strix 4.0" in device.content and not app.missing_port
 
     asyncio.run(exercise())

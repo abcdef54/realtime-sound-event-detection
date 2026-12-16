@@ -37,6 +37,13 @@ def check_board(board: DetectBoard, det: Detector) -> dict:
 
 def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard, *, progress=None) -> dict:
     pcm = store.pcm(slug)
+    if not len(pcm):
+        raise ValueError(f"{slug}: empty audio file")
+    # Only file replay knows this is the end of the audio. Complete the first
+    # window like the PC frontend, leaving later partial hops to the firmware.
+    win = int(det.spec.window_seconds * SR)
+    if len(pcm) < win:
+        pcm = np.pad(pcm, (0, win - len(pcm)))
     got = board.stream(pcm, int(det.spec.hop_seconds * SR), progress=progress)
     starts = store.window_starts(slug, det.spec.window_seconds, det.spec.hop_seconds)
     if len(got) != len(starts):

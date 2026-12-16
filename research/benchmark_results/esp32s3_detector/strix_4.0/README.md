@@ -68,7 +68,7 @@ The tensor arena is a workspace inside PSRAM. TFLite Micro uses 554,088 bytes (5
 - ESP-IDF 6.1.1, ESP-NN 1.5.0, ESP-DSP 1.8.2 and ESP-TFLite-Micro 1.4.3. The packed input convolution and pointwise split are enabled. The latter uses the second core when available.
 - Strix 4.0 with 221 INT8 features per window, four linear heads and eight sound classes. The host checks the model and configuration SHA-256 hashes against the board before replay.
 
-Follow the [firmware guide](../../../../rsed_c/README.md#detector-on-the-board) to stage the model and flash `detect`. Use `-D RSED_DETECT_DUAL_CORE=ON` and then `OFF` with otherwise identical settings. Run from the repository root after each flash, changing the output name for the second run.
+Follow the [reference build guide](../../../../rsed_c/README.md#regenerate-the-reference-build) to stage the model and flash `detect`. Use `-D RSED_DETECT_DUAL_CORE=ON` and then `OFF` with otherwise identical settings. The commands below reproduce the original Linux environment. Replace the virtual environment path and [serial port](../../../../rsed_c/README.md#choose-a-serial-port) as needed. Run from the repository root after each flash, changing the output name for the second run.
 
 ```bash
 report=research/benchmark_results/esp32s3_detector/strix_4.0

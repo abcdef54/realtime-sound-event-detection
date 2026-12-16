@@ -622,4 +622,9 @@ new ResizeObserver(() => { const w = $("plot").clientWidth; if (S.geom && w !== 
   const [slug, p] = decodeURIComponent(location.hash.slice(1)).split("/");
   const rec = S.recs.find(r => r.slug === slug) ?? S.recs[0];
   await openRecording(rec.slug, Number(p) || 1);
+  const start = parseT(query.get("t"));
+  if (start != null && rec.slug === slug && start >= 0 && start < S.meta.duration) {
+    await seek(start, false);
+    syncVideo(true);
+  }
 })();

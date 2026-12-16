@@ -14,7 +14,7 @@ Button {
     background: $surface; color: $foreground; padding: 0 1; text-style: none;
 }
 #top Button, #nav Button { background: $background; color: $quiet; }
-#nav Button { width: 1fr; }
+#nav Button { width: 1fr; padding: 0; }
 #nav Button.current { color: $primary; text-style: bold; background: $picked; }
 Button:hover, #top Button:hover, #nav Button:hover { background: $panel; color: $foreground; }
 Button:focus, #nav Button:focus, #top Button:focus {
@@ -39,14 +39,16 @@ Button.primary:hover, Button.primary:focus { background: $secondary; color: $con
 #recall { height: auto; }
 .tools { height: 3; margin-top: 1; }
 .tools Button { height: 3; padding: 0 2; margin-right: 1; }
+#page-3 .tools Button { padding: 0; }
+#page-4 .tools Button { padding: 0 1; }
 #profile { width: 17; }
 #mode { width: 23; }
 #deadline { width: 13; }
 #results-bar { height: 1; margin: 1 0; }
-#results-bar Button { margin-left: 1; }
+#alert-controls { display: none; width: auto; height: 1; }
+#results-bar.paired #alert-controls { display: block; }
+#differences { margin-left: 1; }
 #selected { text-style: bold; }
-#differences { width: 16; }
-#source { width: 12; }
 DataTable { background: $background; height: 1fr; min-height: 4; margin-top: 1; scrollbar-size: 1 1; }
 DataTable > .datatable--header { background: $panel; color: $foreground; text-style: bold; }
 DataTable > .datatable--cursor { background: $panel; color: $foreground; }
@@ -75,13 +77,16 @@ OptionList > .option-list--option-highlighted { color: $foreground; background: 
 Screen.small #top { height: 1; padding: 0 1; }
 Screen.small #logo { margin-right: 2; }
 Screen.small #nav { height: 1; border: none; padding: 0; }
-Screen.small #nav Button { padding: 0; }
 Screen.small .page { padding: 0 1; }
 Screen.small #hero { padding: 0 1; }
 Screen.small #owl { margin-right: 0; }
 Screen.small .tools, Screen.small .tools Button { height: 1; }
-Screen.small .tools Button { padding: 0; }
-Screen.small #profile { width: 13; }
+Screen.small .tools Button, Screen.small #page-4 .tools Button { padding: 0; }
+Screen.small #page-3 .tools { layout: grid; grid-size: 3; grid-rows: 1; height: 2; }
+Screen.small #page-3 .tools Button { width: 100%; }
+Screen.small #results-bar.paired { layout: vertical; height: 2; margin-bottom: 0; }
+Screen.small #results-bar.paired #selected { width: 100%; }
+Screen.small #profile { width: 14; }
 Screen.small #mode { width: 19; }
 Screen.small #deadline { width: 9; }
 Screen.small #chart-title { margin-top: 1; }
@@ -91,8 +96,8 @@ Screen.small .info { padding-left: 1; margin-bottom: 0; }
 Screen.narrow #active, Screen.narrow #library { display: none; }
 Screen.narrow .tools { layout: grid; grid-size: 3; grid-rows: 1; height: 2; }
 Screen.narrow .tools Button { width: 100% !important; padding: 0; }
-Screen.narrow #results-bar { height: 2; margin-bottom: 0; }
-Screen.narrow #selected { height: 2; }
+Screen.narrow #page-3 .tools { grid-columns: 1.1fr 1fr 1fr; }
+Screen.narrow #page-5 .tools { grid-size: 2; }
 
 #mic-device { margin-top: 1; background: $surface; color: $foreground; }
 #mic-indicator { width: auto; color: $primary; text-style: bold; }
@@ -104,3 +109,60 @@ LiveMic.capturing #mic-start, LiveMic.capturing #mic-rescan { display: none; }
 #mic-history { height: auto; }
 Screen.narrow #page-1 .tools { grid-size: 2; }
 Screen.narrow LiveMic .tools { grid-size: 2; height: 1; }
+
+/* Global dialogs and returning-user shortcuts */
+Screen.compact #settings { display: none; }
+Button:disabled { color: $quiet; text-style: dim; background: $surface; }
+.dialog-actions { height: 1; margin-top: 1; }
+.dialog-actions Button { margin-right: 1; padding: 0; }
+#settings-panel, #messages { height: 24; }
+.setting { height: 1; }
+.setting Static { width: 18; }
+.setting Select { width: 1fr; max-width: 100%; }
+#pref-port { margin: 0 0 1 0; }
+#home-hint { margin-top: 1; }
+.recent { width: 100%; text-align: left; content-align: left middle; background: $background; }
+Screen.small #chart-title { margin-bottom: 0; }
+#library-actions { height: 1; margin-top: 1; }
+#library-actions Button { margin-right: 1; padding: 0; }
+Screen.small #library-actions { margin-top: 0; }
+Screen.small #clips { margin-top: 0; }
+#library-actions #listen { color: $primary; text-style: bold; }
+#player #play-bar { color: $primary; margin: 1 0; }
+#player #play-info { color: $quiet; }
+#toggle { width: 19; }
+#file-browser { height: 34; width: 90; }
+#file-path { margin: 0; }
+#folder-name { height: 1; color: $primary; text-style: bold; margin-top: 1; }
+#files { margin: 0 0 1 0; }
+
+/* Event timeline and saved rule evidence */
+#timeline-panel { width: 110; height: 36; }
+#preview-readout, #preview-controls { display: none; height: 1; }
+Timeline.previewing #preview-readout, Timeline.previewing #preview-controls { display: block; }
+#preview-readout { margin-top: 1; }
+#preview-readout Button { padding: 0; margin-left: 1; }
+#preview-progress { width: 1fr; color: $primary; text-wrap: nowrap; }
+#preview-controls { margin-top: 0; }
+#preview-play { width: 17; }
+Timeline.compact #timeline-panel { padding: 0 1; }
+Timeline.compact .dialog-actions { margin-top: 0; }
+#plot { height: auto; }
+#event-summary { margin: 1 0; border-left: thick $primary; padding-left: 1; text-style: bold; }
+#inspector { height: auto; }
+Screen.small #library-actions.with-trash { height: 2; layout: grid; grid-size: 3; grid-rows: 1; }
+
+#open-queue { margin-left: 1; }
+.queue-actions { height: 1; margin-top: 1; }
+.queue-actions Button { margin-right: 1; }
+#queue-title, #queue-scope, #batch-status { height: 1; text-overflow: ellipsis; text-wrap: nowrap; }
+#batch-status { margin-top: 1; text-style: bold; }
+#batch-meter { color: $primary; height: 1; }
+#batch-stats, #task-lines { height: auto; }
+#task-info { max-height: 2; }
+#task-log { display: none; height: 6; background: $surface; padding: 0 1; }
+Screen.small .queue-actions Button, Screen.small #open-queue { padding: 0; }
+Screen.small #queue-title, Screen.small #task-info { margin: 0; }
+Screen.small #task-log { height: 4; }
+Screen.small .queue-actions { layout: grid; grid-size: 2; grid-rows: 1; height: 2; margin-top: 0; }
+Screen.small .queue-actions Button { width: 1fr; }

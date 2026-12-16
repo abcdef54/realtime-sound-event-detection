@@ -139,5 +139,5 @@ def detect(det: Detector, pcm: np.ndarray) -> dict:
 def _document(det: Detector, starts: list[int], main: np.ndarray, extra: np.ndarray) -> dict:
     f = det.features(main, extra)
     assert len(starts) == len(f)
-    by_site = {name: det.run(f, name) for name in det.spec.sites}
+    by_site = {name: det.run(f, name, trace=True) for name in det.spec.sites}
     return model_document(det, [s / SR for s in starts], by_site, "pc")

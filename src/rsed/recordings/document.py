@@ -31,15 +31,30 @@ def model_document(det: Detector, starts: list[float], by_site: dict[str, Decisi
     def rnd(m):
         return [[round(float(v), 6) for v in r] for r in m]
 
+    def trace(site, d):
+        # Sparse, exact window indices avoid reverse-engineering decisions from rounded scores.
+        def indices(mask):
+            return {key: np.flatnonzero(mask[:, i]).tolist() for i, key in enumerate(d.keys)}
+
+        out = {"primary": indices(d.primary)}
+        if d.trace is not None:
+            out.update({name: indices(d.trace[name]) for name in ("early", "fallback")})
+            out["moved"] = [{"from": rule.rename, "to": rule.to, "threshold": rule.theta,
+                             "windows": np.flatnonzero(d.trace[f"{rule.rename}>{rule.to}"]).tolist()}
+                            for rule in spec.relabelling]
+            out["early_rules"] = {key: {"threshold": rule.threshold, "windows": rule.windows,
+                                        "values": d.trace[f"adjusted:{key}"].tolist()}
+                                  for key, rule in spec.sites[site].early_alerts.items()}
+        return out
+
     return {"model": f"{spec.name} (int8)", "source": source, "hazards": spec.keys,
             "rules": {h.key: [h.rule.k, h.rule.n] for h in spec.hazards},
             "thresholds": {n: {k: list(v) for k, v in s.thresholds.items()} for n, s in spec.sites.items()},
             "label_map": spec.label_map(), "window_seconds": spec.window_seconds, "hop_seconds": spec.hop_seconds,
             "window_starts": starts,
+            "rule_trace": {n: trace(n, d) for n, d in by_site.items()},
+            "fallback_windows": spec.fallback.windows,
             "scores_by_set": {n: rnd(d.scores) for n, d in by_site.items()},
             "decisions": {n: {"fired": d.fired.astype(int).tolist(), "onset": d.onset.astype(int).tolist()}
                           for n, d in by_site.items()},
             "episodes": {n: episodes(d, starts, spec.window_seconds) for n, d in by_site.items()}}
-
-
-

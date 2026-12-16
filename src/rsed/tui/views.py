@@ -22,12 +22,13 @@ def note(name: str, classes="muted") -> Static:
     return Static(id=name, markup=False, classes=classes)
 
 
-def workspace(mic) -> ComposeResult:
+def workspace(mic, tasks) -> ComposeResult:
     with Horizontal(id="top"):
         yield Static("▁▃▆█▅▂▅▇▃▁  RSED", id="logo")
         yield note("active")
         yield button("language")
         yield button("theme_switch")
+        yield button("settings")
         yield button("help")
     with Horizontal(id="nav"):
         for i, name in enumerate(PAGES, 1):
@@ -43,9 +44,11 @@ def workspace(mic) -> ComposeResult:
                 yield button("microphone")
                 yield button("sample")
                 yield Button("4  Benchmark", id="compare", action="app.page(4)", flat=True)
+            yield note("home-hint", "muted hint")
+            for index in range(2):
+                yield Button(id=f"recent-{index}", flat=True, classes="recent", action=f"app.recent({index})")
             yield note("chart-title", "heading")
             yield note("recall", "")
-            yield note("home-hint", "muted hint")
         with VerticalScroll(id="page-2", classes="page"):
             yield note("model-title", "heading")
             yield table("models")
@@ -60,11 +63,18 @@ def workspace(mic) -> ComposeResult:
                 yield button("both", primary=True)
                 yield button("review")
                 yield button("export")
+            with Horizontal(id="library-actions"):
+                yield button("listen")
+                yield button("timeline")
+                yield button("manage")
+                yield button("restore")
+                yield button("sort", "sort-clips")
             yield table("clips")
             with Horizontal(id="results-bar"):
                 yield note("selected", "")
-                yield button("view", "source")
-                yield button("differences")
+                with Horizontal(id="alert-controls"):
+                    yield button("view", "source")
+                    yield button("differences")
             yield table("events")
         with VerticalScroll(id="page-4", classes="page"):
             yield note("metric-title", "heading")
@@ -87,21 +97,23 @@ def workspace(mic) -> ComposeResult:
             yield note("device", "info")
             yield note("replay-result", "hint")
         yield mic
+        yield tasks
     with Horizontal(id="activity"):
         yield note("mic-indicator", "")
         yield note("status")
         yield button("cancel_job", "stop")
+        yield button("queue", "open-queue")
     yield note("keys")
 
 
 def translate_workspace(app, tr) -> None:
-    translate_buttons(app, tr)
-    app.query_one("#compare", Button).label = "4  " + tr("Benchmark")
-    for button in app.query(Button):
-        button.refresh(layout=True)
+    translate_buttons(app)
+    compare = app.query_one("#compare", Button)
+    compare.label = "4  " + tr("Benchmark")
+    compare.refresh(layout=True)
     for widget, text in (
         ("home-hint", "Record from a microphone, import a file or try the 10 s sample."),
-        ("model-title", "Detectors   /   Choose a row and press Enter to use it for this session"),
+        ("model-title", "Detectors   /   Choose a row and press Enter to use this detector"),
         ("board-title", "ESP32-S3   /   USB connection"),
     ):
         app.query_one("#" + widget, Static).update(tr(text))
@@ -137,33 +149,41 @@ def by_sound(row, theme, tr) -> Text:
     return text
 
 
-def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int, tr) -> str:
+def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int, tr, groups) -> str:
     """Keep the result column visible by wrapping long lists of sounds."""
     grid.clear(columns=True)
     grid.add_column(tr("Time"), width=max(len(tr("Time")), 6, max((len(f"{a.time:.2f}s") for a in alerts), default=0)))
-    grid.add_column(tr("Profile"), width=max(8, len(tr("Profile"))))
     if view != "both":
-        grid.add_column("PC" if view == "pc" else "ESP32", width=max(16, width - 30))
-        for row in alerts:
-            labels = getattr(row, view)
-            if labels:
-                grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)),
-                             ", ".join(tr(sound(k)) for k in labels), height=None)
-        return tr("{count} alerts", count=grid.row_count)
+        grid.add_column(tr("Profile"), width=20)
+        grid.add_column("PC" if view == "pc" else "ESP32", width=max(14, width - 37))
+        for point in groups:
+            profiles = " + ".join(tr(PROFILES.get(hit.profile, hit.profile)) for hit in point.hits)
+            grid.add_row(f"{point.time:.2f}s", profiles, ", ".join(tr(sound(k)) for k in point.sounds),
+                         height=None, key=str(point.hits[0].row))
+        count = sum(len(point.hits) for point in groups)
+        return tr("Events {total}  ·  Profile alerts {count}", total=len(groups), count=count)
+
+    grid.add_column(tr("Profile"), width=max(8, len(tr("Profile"))))
 
     column = max(11, (width - 40) // 2)
     grid.add_column("PC", width=column)
     grid.add_column("ESP32", width=column)
     grid.add_column(tr("Result"), width=10)
     matches = 0
-    for row in alerts:
+    for index, row in enumerate(alerts):
         if row.pc == row.board:
             matches += 1
             if diff_only:
                 continue
         labels = [", ".join(tr(sound(k)) for k in names) or "—" for names in (row.pc, row.board)]
-        grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)), *labels, tr(row.verdict), height=None)
+        grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)), *labels, tr(row.verdict), height=None, key=str(index))
     pc = sum(bool(row.pc) for row in alerts)
     board = sum(bool(row.board) for row in alerts)
-    return tr("PC {pc}  ·  ESP32 {board}  ·  {matches} match  ·  {diff} differ",
+    if diff_only:
+        if not alerts:
+            return tr("Neither device reported any alerts.")
+        if not grid.row_count:
+            return tr("All alerts match.")
+        return tr("Differences only  ·  {count} of {total} rows", count=grid.row_count, total=len(alerts))
+    return tr("PC {pc}  ·  ESP32 {board}  ·  Matched {matches}  ·  Unmatched {diff}",
               pc=pc, board=board, matches=matches, diff=len(alerts) - matches)

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import sys
-from contextlib import closing
 from pathlib import Path, PureWindowsPath
 from tempfile import TemporaryDirectory
 
@@ -13,7 +12,7 @@ from ..reallife.board import check_board, run_board
 from ..reallife.run import features
 from ..reallife.video import FFmpeg, MediaTracks
 from ..recordings.store import RecordingStore, slug_of, write_json
-from ..runtime.board import DetectBoard
+from .connection import connected, probe as probe
 
 REPORTS = Path("research/benchmark_results")
 SAMPLE = Path("research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3")
@@ -44,18 +43,26 @@ CONTAINERS = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".flv", ".wmv", "
 
 
 def import_audio(store: RecordingStore, path: Path, *, keep_video: bool = False,
-                 tracks: MediaTracks | None = None) -> str:
+                 tracks: MediaTracks | None = None, unique: bool = False) -> str:
     path = path.expanduser()
     if not path.is_file():
         raise FileNotFoundError(f"Audio file not found: {path}")
     slug = slug_of(path)
+    if unique and (not slug or slug == "all" or PureWindowsPath(slug).is_reserved()):
+        slug = "clip_" + slug
     if not slug or slug == "all":
         raise ValueError("Choose a filename with a unique recording ID other than 'all'.")
     if (path == SAMPLE and (store.path(slug) / "pcm.npy").is_file()
             and store.meta(slug).get("source_file") == str(path)):
         return slug
-    if store.path(slug).exists() or (store.labels / f"{slug}.json").exists():
-        raise ValueError(f"Recording ID {slug} already exists. Select it or rename the input file.")
+    base, index = slug, 1
+    while (store.path(slug).exists() or (store.labels / f"{slug}.json").exists()
+           or (store.root / ".removed" / slug).exists()):
+        if not unique:
+            raise ValueError(f"Recording ID {slug} already exists. Select it or rename the input file.")
+        index += 1
+        suffix = f"_{index}"
+        slug = base[:80 - len(suffix)] + suffix
     # A failed decode must leave the ID available for a retry.
     import soundfile as sf
     store.root.mkdir(parents=True, exist_ok=True)
@@ -68,7 +75,7 @@ def import_audio(store: RecordingStore, path: Path, *, keep_video: bool = False,
             ff = FFmpeg()
             ff.extract(path, audio, preview, tracks or ff.tracks(path))
         parts = 1 + int(sf.info(audio).duration // 60)
-        staging.prepare(audio, parts=parts, slug=slug, title=path.stem)
+        staging.prepare(audio, parts=parts, slug=slug, title=path.stem if index == 1 else f"{path.stem} ({index})")
         if media:
             meta = staging.meta(slug)
             meta["source_file"] = str(path.resolve())
@@ -84,21 +91,16 @@ def detect(store: RecordingStore, slug: str, model: str, progress=None) -> dict:
     return run(store, slug, Detector.load(bundle_path(model)), model, progress=progress)
 
 
-def probe(port: str) -> dict:
-    with closing(DetectBoard(port, timeout=3)) as board:
-        return board.info()
-
-
 def replay(store: RecordingStore, slug: str, model: str, port: str, progress=None) -> tuple[dict, dict]:
     detector = Detector.load(bundle_path(model))
     try:
         features(store, slug, detector, model, extract=False)
     except FileNotFoundError as exc:
         raise ValueError("Run this recording on the PC with the selected detector first.") from exc
-    with closing(DetectBoard(port)) as board:
+    with connected(port) as (device, board):
         try:
             info = check_board(board, detector)
         except RuntimeError as exc:
             raise ValueError(f"Check the board firmware. It must match {detector.spec.name}.") from exc
         doc = run_board(store, slug, detector, model, board, progress=progress)
-        return info, doc
+        return dict(info, serial_port=device), doc
