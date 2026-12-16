@@ -1,11 +1,12 @@
 """The registry and the command tree."""
 import pytest
 
+from rsed import __version__
 from rsed.cli import COMMANDS, build_parser
 from rsed.registry import Registry
 
 EXPECTED = {
-    "models": [], "download-model": [], "infer": ["x.wav"],
+    "detectors": [], "models": [], "download-model": [], "infer": ["x.wav"],
     "data download": [], "data verify": [],
     "hazards list": [], "hazards select": [], "hazards extract": [],
     "build recipes": [], "build export": ["--recipe", "strix_3.5"], "build mixtures": [], "build features": ["--recipe", "strix_3.5"],
@@ -32,12 +33,26 @@ def test_registry_add_get_and_errors():
         r.get("b")
 
 
+def test_cli_version_without_command(capsys):
+    with pytest.raises(SystemExit) as exc:
+        build_parser().parse_args(["--version"])
+    assert exc.value.code == 0
+    captured = capsys.readouterr()
+    assert captured.out == f"rsed {__version__}\n"
+    assert captured.err == ""
+
+
 def test_cli_exposes_every_command():
     assert set(COMMANDS.names()) == set(EXPECTED)
     ap = build_parser()
     for path, extra in EXPECTED.items():  # every path parses to its own command's run()
-        args = ap.parse_args(path.split() + extra)
+        argv = path.split() + extra
+        args = ap.parse_args(argv)
         assert args.func.__self__.path == tuple(path.split())
+        selected = build_parser(argv=argv).parse_args(argv)
+        assert selected.func.__self__.path == args.func.__self__.path
+        assert {k: v for k, v in vars(selected).items() if k != "func"} == {
+            k: v for k, v in vars(args).items() if k != "func"}
 
 
 def test_no_source_file_is_git_ignored():

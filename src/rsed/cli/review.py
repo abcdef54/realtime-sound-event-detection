@@ -11,17 +11,26 @@ from pathlib import Path
 
 from .base import Command, command, group
 
-group("review", "local listening and labelling apps")
+group("review", "Open local web apps to listen, label and review alerts",
+      "review real-life", "review real-life --port 9000", "review training --hazard glass_break")
+
+
+def _port(p, default):
+    p.add_argument("--port", type=int, default=default, help="Local web server port (default: %(default)s)")
 
 
 @command
 class ReviewRecordings(Command):
     path = ("review", "real-life")
-    help = "review app for prepared recordings: listen, see the detector's alerts, label events, judge alerts"
+    help = "Listen to recordings, label events and judge detector alerts"
+    description = ("Review the output of 'rsed real-life prepare' and 'rsed real-life run'.\n"
+                   "Open the printed address in a browser. Press Ctrl+C to stop the server.")
+    examples = ("review real-life", "review real-life --store demo --port 9000")
 
     def add_arguments(self, p):
-        p.add_argument("--store", default="real_life", help="recording store under results/")
-        p.add_argument("--port", type=int, default=8765)
+        p.add_argument("--store", default="real_life", metavar="NAME",
+                       help="Recording folder under results/ (default: %(default)s)")
+        _port(p, 8765)
 
     def run(self, args):
         from ..recordings import RecordingStore
@@ -33,12 +42,15 @@ class ReviewRecordings(Command):
 @command
 class ReviewFalseAlarms(Command):
     path = ("review", "false-alarms")
-    help = "the review app on a detector's false alarms cut from the dataset backgrounds (rsed build false-alarms)"
+    help = "Listen to clips created by 'rsed build false-alarms'"
+    examples = ("review false-alarms --model strix_3.5",)
 
     def add_arguments(self, p):
         from ..detector import bundle_names
-        p.add_argument("--model", default=bundle_names()[0], choices=bundle_names(), help="detector bundle")
-        p.add_argument("--port", type=int, default=8767)
+        names = bundle_names()
+        p.add_argument("--model", default=names[0] if names else None, choices=names, metavar="ID",
+                       help="Detector used to generate the clips (default: %(default)s)")
+        _port(p, 8767)
 
     def run(self, args):
         from ..build.false_alarms import store_name
@@ -51,15 +63,19 @@ class ReviewFalseAlarms(Command):
 @command
 class ReviewTraining(Command):
     path = ("review", "training")
-    help = "listen to training clips and sort them: the hazard, a hard negative, or drop"
+    help = "Classify training clips as positives, hard negatives or exclusions"
+    examples = ("review training --hazard glass_break",)
 
     def add_arguments(self, p):
         from ..hazards import by_key
-        p.add_argument("--hazard", required=True, choices=sorted(by_key()))
-        p.add_argument("--source", choices=("fsd50k", "glass-review", "glass-audit"), default="fsd50k")
-        p.add_argument("--data", type=Path, default=Path("results/training_audio_review"))
-        p.add_argument("--port", type=int, default=8766)
-        p.add_argument("--prepare", action="store_true", help="extract the clips again (MP3 + image + manifest)")
+        p.add_argument("--hazard", required=True, choices=sorted(by_key()), metavar="CLASS",
+                       help="Sound class from 'rsed hazards list'")
+        p.add_argument("--source", choices=("fsd50k", "glass-review", "glass-audit"), default="fsd50k",
+                       help="Clip source (default: %(default)s). Both glass sources require glass_break")
+        p.add_argument("--data", type=Path, default=Path("results/training_audio_review"),
+                       help="Clip directory (default: %(default)s)")
+        _port(p, 8766)
+        p.add_argument("--prepare", action="store_true", help="Rebuild audio, images and manifest except for glass-audit")
 
     def run(self, args):
         import json
@@ -93,11 +109,13 @@ class ReviewTraining(Command):
 @command
 class ReviewBackground(Command):
     path = ("review", "background")
-    help = "listen to suspected background clips and mark the hazards that are really in them"
+    help = "Check background clips for real sound events"
+    examples = ("review background",)
 
     def add_arguments(self, p):
-        p.add_argument("--data", type=Path, default=Path("results/background_review"), help="prepared clips")
-        p.add_argument("--port", type=int, default=8768)
+        p.add_argument("--data", type=Path, default=Path("results/background_review"),
+                       help="Directory with manifest.json and clips (default: %(default)s)")
+        _port(p, 8768)
 
     def run(self, args):
         import json

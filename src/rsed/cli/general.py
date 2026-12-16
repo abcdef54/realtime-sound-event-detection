@@ -1,4 +1,4 @@
-"""General commands: models, download-model, infer."""
+"""Inspect detector bundles and work with EfficientAT backbones."""
 from __future__ import annotations
 
 import json
@@ -7,15 +7,82 @@ import sys
 import numpy as np
 
 from .base import Command, add_model_args, command, load_model, positive_int
+from ..detector import DEFAULT_BUNDLE, DetectorSpec, FeatureLayout, bundle_names, bundle_path
+
+
+def _detector_info(name: str) -> dict:
+    path = bundle_path(name)
+    try:
+        spec = DetectorSpec.load(path)
+        layout = FeatureLayout.load(path / spec.feature_metadata)
+    except (OSError, ValueError, KeyError) as exc:
+        raise SystemExit(f"Cannot read detector {name!r}: {exc}") from exc
+    return {
+        "id": name, "name": spec.name, "default": name == DEFAULT_BUNDLE,
+        "backbone": spec.backbone, "profiles": list(spec.sites), "features": layout.width,
+        "window_seconds": spec.window_seconds, "hop_seconds": spec.hop_seconds,
+        "hazards": spec.keys, "heads": list(spec.heads),
+    }
+
+
+@command
+class Detectors(Command):
+    path = ("detectors",)
+    help = "List sound event detectors or inspect one by ID"
+    description = ("List the installed detectors available to 'rsed real-life run --model'.\n"
+                   "Each detector includes a backbone, classifiers and alert rules.")
+    examples = ("detectors", f"detectors {DEFAULT_BUNDLE}", "detectors --json")
+
+    def add_arguments(self, p):
+        p.add_argument("detector", nargs="?", choices=bundle_names(), metavar="ID",
+                       help="Show one detector's profiles, timing and sound classes")
+        p.add_argument("--json", action="store_true", help="Print a JSON array or a single object for ID")
+
+    def run(self, args):
+        names = [args.detector] if args.detector else bundle_names()
+        rows = [_detector_info(n) for n in names]
+        if args.json:
+            print(json.dumps(rows[0] if args.detector else rows, indent=2))
+            return
+        if not rows:
+            print("No detector bundles installed.")
+            return
+        if args.detector:
+            d = rows[0]
+            print(d["name"] + (" (default)" if d["default"] else ""))
+            print(f"Detector ID   {d['id']}")
+            print(f"Backbone      {d['backbone']} ({d['features']} features per window)")
+            print(f"Audio         {d['window_seconds']:g} s window, {d['hop_seconds']:g} s hop")
+            print(f"Profiles      {', '.join(d['profiles'])}")
+            print(f"Heads         {', '.join(d['heads'])}")
+            print("Sounds        " + "\n              ".join(d["hazards"]))
+            print(f"\n  rsed real-life run clip --model {d['id']}")
+            return
+        width = max(len("Detector ID"), *(len(d["id"]) for d in rows))
+        print(f"{'Detector ID':<{width}}  Backbone  Features  Profiles")
+        for d in rows:
+            default = "  (default)" if d["default"] else ""
+            print(f"{d['id']:<{width}}  {d['backbone']:<8}  {d['features']:>8}  {', '.join(d['profiles'])}{default}")
+        print("\nUse 'rsed detectors ID' for details or 'rsed real-life run clip --model ID'.")
 
 
 @command
 class Models(Command):
     path = ("models",)
-    help = "list supported pretrained models"
+    help = "List EfficientAT backbones for AudioSet tagging"
+    description = ("List pretrained backbones for 'rsed infer' and 'rsed download-model'.\n"
+                   "For event detection on recordings, use 'rsed detectors'.")
+    examples = ("models", "infer clip.wav --model mn04")
+
+    def add_arguments(self, p):
+        p.add_argument("--json", action="store_true", help="Print backbone metadata as a JSON array")
 
     def run(self, args):
         from ..config import MODEL_SPECS
+        if args.json:
+            print(json.dumps([{"id": s.name, "width_mult": s.width_mult, "audioset_map": s.audioset_map,
+                               "checkpoint_file": s.checkpoint_file} for s in MODEL_SPECS.values()], indent=2))
+            return
         for s in MODEL_SPECS.values():
             print(f"{s.name:6s} width={s.width_mult:<4} AudioSet mAP={s.audioset_map:.3f} {s.checkpoint_file}")
 
@@ -23,10 +90,11 @@ class Models(Command):
 @command
 class DownloadModel(Command):
     path = ("download-model",)
-    help = "download + verify a checkpoint"
+    help = "Download and verify an EfficientAT checkpoint"
+    examples = ("download-model --model mn04",)
 
     def add_arguments(self, p):
-        add_model_args(p)
+        add_model_args(p, download_only=True)
 
     def run(self, args):
         from ..checkpoints import ensure_checkpoint
@@ -37,13 +105,17 @@ class DownloadModel(Command):
 @command
 class Infer(Command):
     path = ("infer",)
-    help = "AudioSet tagging (top-k labels) for files / directories"
+    help = "Predict AudioSet labels for audio files or directories"
+    description = ("Rank AudioSet labels for each recording as a whole.\n"
+                   "For timestamped alerts, use 'rsed real-life run'.")
+    examples = ("infer clip.wav --model mn04 --top-k 5", "infer recordings/ --json")
 
     def add_arguments(self, p):
-        p.add_argument("inputs", nargs="+")
+        p.add_argument("inputs", nargs="+", metavar="PATH", help="Audio files or directories to scan recursively")
         add_model_args(p)
-        p.add_argument("--top-k", type=positive_int, default=10)
-        p.add_argument("--json", action="store_true")
+        p.add_argument("--top-k", type=positive_int, default=10, metavar="N",
+                       help="Labels per file (default: %(default)s)")
+        p.add_argument("--json", action="store_true", help="Print predictions as a JSON array")
 
     def run(self, args):
         import torch

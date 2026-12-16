@@ -15,15 +15,19 @@ def _event_roots(p) -> None:
     """Where the event clip datasets are (FSD50K, ESC-50, AOB)."""
     from ..hazards.mixtures import EVENT_ROOTS
     for name, flag in (("fsd50k", "--fsd50k-root"), ("esc50", "--esc50-root"), ("aob", "--aob-root")):
-        p.add_argument(flag, default=EVENT_ROOTS[name])
+        p.add_argument(flag, default=EVENT_ROOTS[name], metavar="DIR",
+                       help=f"{name.upper()} directory (default: %(default)s)")
 
-group("hazards", "hazard event classes, example clips and rendered dataset parts")
+
+group("hazards", "Inspect sound classes and prepare training audio",
+      "hazards list", "hazards select", "hazards extract --help")
 
 
 @command
 class HazardsList(Command):
     path = ("hazards", "list")
-    help = "show the hazard configuration"
+    help = "List hazard classes, training tiers and AudioSet labels"
+    examples = ("hazards list",)
 
     def run(self, args):
         from ..hazards import HAZARDS
@@ -39,11 +43,13 @@ class HazardsList(Command):
 @command
 class HazardsSelect(Command):
     path = ("hazards", "select")
-    help = "pick isolated example clips of every enabled hazard (tune / test split, Freesound de-duplication)"
+    help = "Select isolated examples and split them into tuning and test sets"
+    examples = ("hazards select",)
 
     def add_arguments(self, p):
         _event_roots(p)
-        p.add_argument("--out", default="results/hazards/events.csv")
+        p.add_argument("--out", default="results/hazards/events.csv", metavar="CSV",
+                       help="Output CSV with a Markdown summary alongside it (default: %(default)s)")
 
     def run(self, args):
         from ..hazards.events import select_events, summary_table, write_events
@@ -59,42 +65,64 @@ class HazardsSelect(Command):
 @command
 class HazardsExtract(Command):
     path = ("hazards", "extract")
-    help = "render event mixtures and background streams per condition and cache the tagger logits"
+    help = "Render mixtures and background streams and cache model outputs"
+    description = ("Build audio from the event CSV and background datasets.\n"
+                   "Run 'rsed hazards select' first. Use --limit for a short trial.")
+    examples = ("hazards extract --taggers mn04 --conditions sins_8k --limit 5",)
 
     def add_arguments(self, p):
         from ..datasets import cochlscene
         from ..hazards.mixtures import CONDITIONS
         from ..taggers import tagger_names
-        p.add_argument("--taggers", nargs="+", default=["mn02", "mn04"], choices=tagger_names())
-        p.add_argument("--conditions", nargs="+", default=list(CONDITIONS), choices=list(CONDITIONS))
-        p.add_argument("--splits", nargs="+", default=["tune", "test"], choices=["tune", "test", "val"],
-                       help="val: CochlScene Val only")
-        p.add_argument("--kinds", nargs="+", default=["mix", "stream"], choices=["mix", "stream"])
-        p.add_argument("--events", default="results/hazards/events.csv", help="from `rsed hazards select`")
-        p.add_argument("--sins-root", default="data/sins")
-        p.add_argument("--sins-stride", type=int, default=6, help="every n-th SINS minute (6 -> ~11 h tune, ~14 h test)")
-        p.add_argument("--sins-first-hours", type=float, default=None,
-                       help="only the first N contiguous hours of the SINS split (site-calibration experiments)")
-        p.add_argument("--cache-suffix", default="", help="appended to cache names, e.g. _first24h")
-        p.add_argument("--embeddings", action="store_true",
-                       help="also store the fp32 backbone embeddings (blocks, clf1) of every window")
-        p.add_argument("--repeats-tune", type=int, default=1,
-                       help="mixtures per tune/val event (each at a random level and background), e.g. for training a head")
-        p.add_argument("--cochl-root", default=cochlscene.ROOT, help="folder of the CochlScene ZIP volumes")
-        p.add_argument("--cochl-group", default="all", help="CochlScene scenes: all, or a group such as hospital_approx")
-        _event_roots(p)
-        p.add_argument("--window-seconds", type=float, default=1.0)
-        p.add_argument("--hop-seconds", type=float, default=0.5)
-        p.add_argument("--limit", type=positive_int, default=None, help="only the first n rows of each set (smoke test)")
-        p.add_argument("--cache-dir", default="cache")
-        p.add_argument("--device", default="auto")
-        p.add_argument("--checkpoint-dir", default=None)
-        p.add_argument("--batch-size", type=int, default=8)
-        p.add_argument("--max-windows", type=int, default=256)
-        p.add_argument("--workers", type=int, default=8)
-        p.add_argument("--max-rss-mb", type=float, default=3000)
-        p.add_argument("--overwrite", action="store_true")
-        p.add_argument("--no-progress", action="store_true")
+        selection = p.add_argument_group("selection")
+        selection.add_argument("--taggers", nargs="+", default=["mn02", "mn04"], choices=tagger_names(),
+                               metavar="ID", help="Taggers from %(choices)s (default: mn02 mn04)")
+        selection.add_argument("--conditions", nargs="+", default=list(CONDITIONS), choices=list(CONDITIONS),
+                               metavar="NAME", help="Audio conditions from %(choices)s (default: all)")
+        selection.add_argument("--splits", nargs="+", default=["tune", "test"], choices=["tune", "test", "val"],
+                               metavar="SET", help="tune and test by default. val is for CochlScene only")
+        selection.add_argument("--kinds", nargs="+", default=["mix", "stream"], choices=["mix", "stream"],
+                               metavar="KIND", help="mix for events, stream for background (default: both)")
+        selection.add_argument("--limit", type=positive_int, metavar="N", help="Use only the first N rows of each set")
+
+        inputs = p.add_argument_group("audio sources")
+        inputs.add_argument("--events", default="results/hazards/events.csv", metavar="CSV",
+                            help="Output of 'rsed hazards select' (default: %(default)s)")
+        inputs.add_argument("--sins-root", default="data/sins", metavar="DIR",
+                            help="SINS directory (default: %(default)s)")
+        inputs.add_argument("--sins-stride", type=int, default=6, metavar="N",
+                            help="Sample every Nth SINS minute (default: %(default)s)")
+        inputs.add_argument("--sins-first-hours", type=float, metavar="N",
+                            help="Use the first N contiguous hours of each SINS split")
+        inputs.add_argument("--cochl-root", default=cochlscene.ROOT, metavar="DIR", help="CochlScene ZIP directory")
+        inputs.add_argument("--cochl-group", default="all", metavar="GROUP",
+                            help="Scene group (default: all). Options include " + ", ".join(cochlscene.GROUPS))
+        _event_roots(inputs)
+
+        output = p.add_argument_group("windows and cache")
+        output.add_argument("--window-seconds", type=float, default=1.0, metavar="SEC",
+                            help="Window duration in seconds (default: %(default)s)")
+        output.add_argument("--hop-seconds", type=float, default=0.5, metavar="SEC",
+                            help="Time between windows in seconds (default: %(default)s)")
+        output.add_argument("--repeats-tune", type=int, default=1, metavar="N",
+                            help="Random mixtures per tune or val event (default: %(default)s)")
+        output.add_argument("--cache-dir", default="cache", metavar="DIR", help="Output directory (default: %(default)s)")
+        output.add_argument("--cache-suffix", default="", metavar="TEXT", help="Append text to cache names")
+        output.add_argument("--embeddings", action="store_true", help="Save FP32 backbone embeddings for each window")
+        output.add_argument("--overwrite", action="store_true", help="Replace existing cached tables")
+
+        runtime = p.add_argument_group("runtime")
+        runtime.add_argument("--device", default="auto", help="Compute device (default: %(default)s)")
+        runtime.add_argument("--checkpoint-dir", metavar="DIR", help="Directory with pretrained checkpoints")
+        runtime.add_argument("--batch-size", type=int, default=8, metavar="N",
+                             help="Recordings per batch (default: %(default)s)")
+        runtime.add_argument("--max-windows", type=int, default=256, metavar="N",
+                             help="Windows per tagger call (default: %(default)s)")
+        runtime.add_argument("--workers", type=int, default=8, metavar="N",
+                             help="Data loader workers (default: %(default)s)")
+        runtime.add_argument("--max-rss-mb", type=float, default=3000, metavar="MB",
+                             help="Stop if process memory exceeds this limit (default: %(default)s, 0 disables)")
+        runtime.add_argument("--no-progress", action="store_true", help="Hide progress bars")
 
     def run(self, args):
         from ..hazards.tables import TableJob, render_tables

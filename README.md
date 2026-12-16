@@ -6,15 +6,46 @@ The default detector, **Strix 4.0**, uses one model with separate alert threshol
 
 [Listen to six examples](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu) · [View benchmarks](#strix-40-results) · [Run on ESP32-S3](#esp32-s3) · [Browse the research journal](https://abcdef54.github.io/realtime-sound-event-detection/)
 
-## Run a detector on a recording
+## Quick start
 
-Try the included 10-second glass-break recording with **Python 3.12**. Run the commands from the repository root in Bash. No board or training data is required.
+Run Strix 4.0 on the included 10-second glass-break sample. A CPU is enough. The repository includes the model, so you can skip training and ESP32 setup.
+
+### Windows 10 or 11 (x64)
+
+Use [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) because [`tflite-micro`](https://pypi.org/project/tflite-micro/#files) only provides prebuilt packages for Linux x86-64. If you already have Ubuntu 24.04 in WSL, open it and continue below. Otherwise, run this command in **PowerShell as Administrator**.
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Restart if prompted, open **Ubuntu 24.04** from the Start menu and create your Linux username and password. Run all remaining commands in the **Ubuntu terminal**.
+
+### Linux and WSL 2 (x86-64)
+
+You need Git, Python 3.12 and its `venv` module. On Ubuntu 24.04, run the commands below. On other distributions, install these prerequisites with your package manager.
 
 ```bash
+sudo apt update
+sudo apt install -y git python3.12 python3.12-venv
+```
+
+Clone the repository and install RSED once. If you already cloned it, open the repository directory and start at `python3.12 -m venv`.
+
+```bash
+cd ~
+git clone https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
 python3.12 -m venv .venv-export
 source .venv-export/bin/activate
 python -m pip install -e '.[export,board]'
+rsed --version
+```
 
+`rsed --version` prints the installed RSED package version. The default detector has its own version, Strix 4.0.
+
+### Run a detector on a recording
+
+```bash
 sample=01-home-hit-glass_break
 rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/$sample.mp3" --parts 1
 rsed real-life run "$sample"
@@ -23,10 +54,20 @@ rsed review real-life
 
 Open the [local review app](http://127.0.0.1:8765), select the recording and press play. Both profiles should report one glass-break alert at **6 seconds**. Press `Ctrl+C` in the terminal to stop the server.
 
-### Use your own audio
+**Next time**, open a Linux or Ubuntu terminal and reactivate the environment. Adjust the path if you cloned elsewhere.
 
 ```bash
-rsed real-life prepare /path/to/clip.wav
+cd ~/realtime-sound-event-detection
+source .venv-export/bin/activate
+rsed review real-life
+```
+
+### Use your own audio
+
+Stop the review server with `Ctrl+C` first. In WSL, a Windows file such as `C:\Audio\clip.wav` is available at `/mnt/c/Audio/clip.wav`.
+
+```bash
+rsed real-life prepare "/path/to/clip.wav"
 rsed real-life run clip --model strix_4.0
 rsed review real-life
 ```
@@ -60,7 +101,16 @@ On PC, Strix 4.0 caught two more screams and two more baby cries within five sec
 
 ## Detector bundles
 
-Pass a bundle ID to `--model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
+Use `rsed detectors` to find IDs for `rsed real-life run --model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
+
+```bash
+rsed detectors                   # List installed detectors and profiles
+rsed detectors strix_4.0         # Inspect sound classes, features and timing
+rsed models                      # List EfficientAT backbones for rsed infer
+rsed real-life run --help        # Show options and examples for a command
+```
+
+Add `--json` to `rsed detectors` or `rsed models` for scripts. Use `rsed --help` for all commands.
 
 | Bundle ID | Backbone | Profiles | When to use it |
 |---|---|---|---|
@@ -69,8 +119,6 @@ Pass a bundle ID to `--model`. Each [bundle](src/rsed/metadata/detectors) contai
 | [`strix_3.8`](research/benchmark_results/labelled_hazards/strix_3.8/README.md) | MN04 | Both | Compare the previous alert thresholds |
 | [`strix_3.7_quiet`](research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) | MN04 | Quiet | Compare adult crying detection in quiet rooms |
 | [`strix_3.6`](research/benchmark_results/labelled_hazards/strix_3.6/README.md) | MN04 | Both | Reproduce the glass-break study |
-
-Run `rsed real-life run --help` for all available IDs, including Strix, Tyto and Bubo 3.5.
 
 ### How it works
 

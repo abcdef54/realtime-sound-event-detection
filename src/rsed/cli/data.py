@@ -9,17 +9,23 @@ from pathlib import Path
 
 from .base import Command, command, group
 
-group("data", "download and verify the source datasets (SINS Node 1, FSD50K, ESC-50)")
+group("data", "Download and verify SINS, FSD50K and ESC-50 datasets",
+      "data download esc50", "data download all", "data verify")
 
 
 @command
 class DataDownload(Command):
     path = ("data", "download")
-    help = "download SINS Node 1, FSD50K and / or ESC-50 (SINS and FSD50K resume from completed ranges)"
+    help = "Download one dataset or all three"
+    description = ("Download SINS Node 1, FSD50K or ESC-50. SINS and FSD50K support resuming.\n"
+                   "Choose esc50 for the ESP32-S3 firmware test clip.")
+    examples = ("data download esc50", "data download sins --data-root data")
 
     def add_arguments(self, p):
-        p.add_argument("dataset", choices=("sins", "fsd50k", "esc50", "all"), nargs="?", default="all")
-        p.add_argument("--data-root", type=Path, default=Path("data"))
+        p.add_argument("dataset", choices=("sins", "fsd50k", "esc50", "all"), nargs="?", default="all",
+                       help="Dataset to fetch (default: %(default)s)")
+        p.add_argument("--data-root", type=Path, default=Path("data"), metavar="DIR",
+                       help="Dataset directory (default: %(default)s)")
 
     def run(self, args):
         from ..datasets import esc50
@@ -33,11 +39,13 @@ class DataDownload(Command):
 @command
 class DataVerify(Command):
     path = ("data", "verify")
-    help = "verify the downloaded SINS Node 1 and FSD50K data"
+    help = "Verify downloaded SINS Node 1 and FSD50K files"
+    examples = ("data verify",)
 
     def add_arguments(self, p):
-        p.add_argument("--data-root", type=Path, default=Path("data"))
-        p.add_argument("--wait", action="store_true", help="wait for both download manifests")
+        p.add_argument("--data-root", type=Path, default=Path("data"), metavar="DIR",
+                       help="Dataset directory (default: %(default)s)")
+        p.add_argument("--wait", action="store_true", help="Wait for both download manifests")
 
     def run(self, args):
         from ..datasets.fetch.verify import verify_datasets
