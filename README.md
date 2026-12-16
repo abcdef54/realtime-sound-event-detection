@@ -81,7 +81,7 @@ Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` 
 rsed tui
 ```
 
-Press `G` to switch languages or launch in Vietnamese with `rsed tui --lang vi`. Press `S` to try the sample or `A` to paste your own file path. Use `rsed tui --store demo` to keep test runs separate. Click a control or press its key. Use `Tab` and `Shift+Tab` to move focus, `?` or `Ctrl+P` to find commands, `L` to switch themes, `Esc` to stop a run and `Q` to quit.
+Press `G` to switch languages or launch in Vietnamese with `rsed tui --lang vi`. Press `S` to try the sample or `A` to browse or paste a file path. Use `rsed tui --store demo` to keep test runs separate. Click a control or press its key. Use `Tab` and `Shift+Tab` to move focus, `?` or `Ctrl+P` to find commands, `L` to switch themes, `Esc` to stop a run and `Q` to quit.
 
 Use `F1` for page help, `F2` for settings, `F3` to check installed tools and serial ports, and `F4` to review or clear the last 50 task messages. `Ctrl+Y` copies the focused row or status in supported terminals. Click a benchmark column to sort, or press `Z` to cycle through recall, precision and F1.
 
@@ -91,16 +91,22 @@ Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CON
 |---|---|---|
 | 1 | Home | See published recall for Quiet and Hospital |
 | 2 | Detectors | Use ↑↓ and Enter to select a detector, or `I` to inspect its scores by sound |
-| 3 | Recordings | `/` find, `R` run on PC, `B` run on both devices, `W` open web review |
+| 3 | Recordings | `Space` listen, `/` find, `J` manage, `R` run on PC, `B` run on both devices, `W` open web review |
 | 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
+
+**Add recordings** with `A`. Paste a path, drop files into the path field if your terminal supports it, or press ↓ to browse. Use Space to mark files, Backspace to go up, then **Add** or `Ctrl+Enter`. **Add folder** includes subfolders. Duplicate names get a suffix. Choose once per import whether to keep video previews.
+
+**Listen** with `Space` on a recording, even before running detection. Press Enter on a recording and select an alert, then Space to hear three seconds on either side. In the player, Space pauses, ←/→ seek, `[` and `]` jump between alert times, `L` loops, `S` changes speed, `+`/`-` adjust volume, `F` plays the full clip and Esc closes. Install `ffplay` from FFmpeg on PATH or set `RSED_FFPLAY`. Use `F3` to check availability.
+
+**Manage** with `J` to rename a recording, open its folder or remove it from the library. The original file and labels stay in place. Removed data stays in `results/<store>/.removed` and still uses disk space. `Ctrl+U` restores the most recent removal. Sort with the column headers or `Z`.
 
 **Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts on this PC after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones.
 
 **Video import** needs FFmpeg and FFprobe (`sudo apt install ffmpeg` on Ubuntu, or the Windows tools on the WSL PATH). Press `A` and paste a path to an MP4, MOV, MKV or WebM file. Choose `Y` for a synced preview or `N` for audio only. Both extract the first audio track for detection and keep your original file untouched.
 
-**Web review** opens the selected recording, detector and profile in your browser. Use `V` to choose PC or ESP32 before pressing `W`. The combined view opens PC results. Missing runs trigger PC inference. Keep the TUI open and use `[` and `]` in the browser to step through windows, inspect scores and follow the spectrogram.
+**Web review** opens the highlighted alert at its timestamp and profile. Use `V` to choose PC or ESP32 before pressing `W`. The combined view opens PC results unless only the board reported the alert. Missing runs trigger PC inference. Keep the TUI open and use `[` and `]` in the browser to step through windows, inspect scores and follow the spectrogram.
 
 For recordings shorter than 2 seconds, RSED appends silence for one full detection window on both PC and ESP32-S3. The Recordings tab shows how much silence is added. The original file and playback stay unchanged.
 

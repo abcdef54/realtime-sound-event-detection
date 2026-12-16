@@ -14,9 +14,11 @@ from ..detector import DetectorSpec, FeatureLayout, bundle_names, bundle_path
 from ..recordings import RecordingStore
 from . import benchmark, services as svc
 from .comparison import compare_alerts, export_alerts
-from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, VideoChoice, translate_buttons
+from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
 from .i18n import Translator, search_text
+from .library import LibraryActions, removed_clips
 from .microphone import LiveMic
+from .player import Playback, Player
 from .preferences import LocalState
 from .review import ReviewSession
 from .settings import PortPicker
@@ -27,7 +29,7 @@ NEXT_VIEW = {"both": "pc", "pc": "board", "board": "both"}
 VIEW_ACTION = {"pc": "Show PC only", "board": "Show ESP32 only", "both": "Compare PC + ESP32"}
 
 
-class RsedApp(WorkspaceActions, App):
+class RsedApp(WorkspaceActions, LibraryActions, App):
     TITLE = "RSED"
     CSS_PATH = "app.tcss"
     ENABLE_COMMAND_PALETTE = False
@@ -62,6 +64,9 @@ class RsedApp(WorkspaceActions, App):
         self.deadline = prefs.deadline
         self.modified = {}
         self.score_sort = None
+        self.clip_sort = None
+        self.removed = []
+        self.alert_selection = None
         self.archive = {}
         self.local = {}
         self.busy = False
@@ -90,7 +95,7 @@ class RsedApp(WorkspaceActions, App):
         self.navigation(self.size.width)
         for name, columns in {
             "models": ("Detector", "Backbone", "Features", "Profiles"),
-            "clips": ("Recording ID", "Length", "PC", "ESP32", "Video"),
+            "clips": ("Recording", "Length", "PC", "ESP32", "Video"),
             "scores": ("Detector", "Run", "Found", "Recall", "Precision", "F1"),
         }.items():
             grid = self.query_one("#" + name, DataTable)
@@ -140,8 +145,8 @@ class RsedApp(WorkspaceActions, App):
             return
         mic = "Esc Save   X Discard" if self.mic.recording else "R Record   F5 Inputs"
         recordings = ("Enter Alerts   V Switch view" if len(self.available) == 2 else
-                      "Enter Alerts   W Web review" if self.available else
-                      "R Run on PC" if self.slug else "A Add file   S Run sample")
+                      "Space Listen   Enter Alerts" if self.available else
+                      "Space Listen   R Run on PC" if self.slug else "A Add file   S Run sample")
         actions = ("A Add file   M Mic   S Sample", "↑↓ Browse   Enter Select", recordings,
                    "C Class   T Time   P Profile", "U Read   Y Replay" if "pc" in self.available else "U Check board   O Port", mic)
         parts = [self.tr("1–6 Pages"), self.tr(actions[self.page - 1]), self.tr("? Commands"), self.tr("Q Quit")]
@@ -205,7 +210,7 @@ class RsedApp(WorkspaceActions, App):
             focus = ("#add", "#models", "#clips", "#scores", "#probe")[page - 1]
             self.query_one(focus).focus()
         self.stop_control()
-        self.shortcuts()
+        self.sync_controls()
 
     def action_reload(self) -> None:
         if self.busy:
@@ -221,6 +226,7 @@ class RsedApp(WorkspaceActions, App):
                 self.specs[name] = (spec, FeatureLayout.load(path / spec.feature_metadata).width)
             except (OSError, ValueError, KeyError) as exc:
                 self.notify(f"{name}: {exc}", severity="error", markup=False)
+        self.removed = removed_clips(self.store)
         self.clips.clear()
         self.modified.clear()
         for slug in self.store.slugs():
@@ -298,7 +304,11 @@ class RsedApp(WorkspaceActions, App):
         visible = []
         window = self.specs[self.model][0].window_seconds if self.model in self.specs else 0
         query = search_text(self.filter_text)
-        for slug, meta in self.clips.items():
+        clips = list(self.clips.items())
+        if self.clip_sort:
+            field, reverse = self.clip_sort
+            clips.sort(key=lambda pair: self.clip_value(pair[0], pair[1], field), reverse=reverse)
+        for slug, meta in clips:
             if query and query not in search_text(f"{slug} {meta.get('title', '')}"):
                 continue
             visible.append(slug)
@@ -306,7 +316,9 @@ class RsedApp(WorkspaceActions, App):
                        for key in (self.model, self.model + "_board")]
             duration = meta["duration"]
             length = f"{duration:.3f}s" if duration < window else display_duration(duration)
-            grid.add_row(Text(slug if len(slug) <= 32 else slug[:24] + "…" + slug[-7:]),
+            name = Text(meta.get("title") or slug)
+            name.truncate(32, overflow="ellipsis")
+            grid.add_row(name,
                          length, *results, "✓" if meta.get("video") else "—", key=slug)
         if self.slug not in visible:
             self.slug = visible[0] if visible else None
@@ -323,11 +335,37 @@ class RsedApp(WorkspaceActions, App):
 
     @on(DataTable.RowSelected, "#clips")
     def focus_alerts(self) -> None:
-        self.query_one("#events").focus()
+        table = self.query_one("#events", DataTable)
+        if table.row_count:
+            table.focus()
 
     @on(DataTable.RowSelected, "#events")
-    def focus_clips(self) -> None:
-        self.query_one("#clips").focus()
+    def play_alert(self) -> None:
+        self.action_listen()
+
+    def visible_alerts(self):
+        table = self.query_one("#events", DataTable)
+        return [self.alerts[int(row.key.value)] for row in table.ordered_rows]
+
+    def selected_alert(self):
+        rows = self.visible_alerts()
+        index = self.query_one("#events", DataTable).cursor_row
+        return rows[index] if 0 <= index < len(rows) else None
+
+    def action_listen(self):
+        if self.busy or not self.slug:
+            if not self.busy:
+                self.notify(self.tr("Select or import a recording first."))
+            return
+        alert = self.selected_alert() if self.focused is self.query_one("#events") else None
+        try:
+            audio = Playback(self.store.path(self.slug) / "pcm.npy", self.state.prefs.volume)
+        except (OSError, ValueError, EOFError) as exc:
+            self.log_message(str(exc))
+            self.notify(self.tr.error(str(exc)), severity="error", markup=False)
+            return
+        title = self.clips[self.slug].get("title") or self.slug
+        self.push_screen(Player(audio, title, [a.time for a in self.visible_alerts()], alert.time if alert else None))
 
     def padding_note(self, slug: str | None, model: str) -> str:
         if slug not in self.clips or model not in self.specs:
@@ -366,7 +404,13 @@ class RsedApp(WorkspaceActions, App):
             translate_buttons(self, "#alert-controls Button")
         padding = 2 if self.size.width < 100 or self.size.height < 30 else 6
         width = min(self.size.width, 126) - padding
+        selection = (self.model, self.slug, view, self.diff_only)
+        previous = grid.cursor_row if selection == self.alert_selection else 0
+        self.alert_selection = selection
         totals = alert_table(grid, self.alerts, view, self.diff_only, width, self.tr)
+        if grid.row_count:
+            grid.move_cursor(row=min(previous, grid.row_count - 1), animate=False)
+        grid.display = bool(grid.row_count)
         label = self.query_one("#selected", Static)
         if not self.available:
             if self.slug:
@@ -435,16 +479,20 @@ class RsedApp(WorkspaceActions, App):
         if not self.available:
             self.run_pc(both=False, review=True)
             return
-        board = self.source == "board" or "pc" not in self.available
+        alert = self.selected_alert()
+        board = ("pc" not in self.available or (self.source == "board" and "board" in self.available)
+                 or (alert and not alert.pc and "board" in self.available))
         source = self.model + ("_board" if board and "board" in self.available else "")
-        slug, profile = self.slug, self.profile
+        slug, profile = self.slug, alert.profile if alert else self.profile
 
         def opened(result):
             url, launched = result
             self.status(f"{self.tr('Web UI running')}   /   {url.split('?')[0]}   ·   {self.tr('Keep RSED open')}")
             if not launched:
                 self.push_screen(Details(self.tr("Open this address in your browser"), Text(f"{url}\n\n{self.tr('Keep RSED open')}.\n")))
-        self.start_job(self.tr("Opening web review"), lambda: self.review.open(slug, source, profile), opened)
+        timestamp = alert.time if alert else None
+        self.start_job(self.tr("Opening web review"),
+                       lambda: self.review.open(slug, source, profile, timestamp), opened)
 
     def action_microphone(self) -> None:
         self.action_page(6)
@@ -483,42 +531,12 @@ class RsedApp(WorkspaceActions, App):
     def action_discard_mic(self) -> None:
         self.mic.finish(discard=True)
 
-    def action_import_audio(self) -> None:
-        if self.busy:
-            return
-
-        def selected(value):
-            if not value:
-                return
-            path = svc.audio_path(value)
-
-            def prepare(keep, tracks=None):
-                if keep is not None:
-                    label = self.tr("Preparing audio and video") if keep else self.tr("Preparing audio")
-                    self.start_job(label, lambda: svc.import_audio(self.store, path, keep_video=keep, tracks=tracks),
-                                   self.imported)
-                else:
-                    self.status(self.tr("Import cancelled. No files added."))
-
-            def choose(tracks):
-                if tracks.has_video:
-                    self.status(self.tr("Choose whether to include a video preview."))
-                    self.push_screen(VideoChoice(), lambda keep: prepare(keep, tracks))
-                else:
-                    prepare(False, tracks)
-
-            if path.suffix.lower() in svc.CONTAINERS:
-                self.start_job(self.tr("Checking media tracks"), lambda: svc.FFmpeg().tracks(path), choose)
-            else:
-                prepare(False)
-        self.push_screen(Prompt("Add an audio or video file", "Paste a Linux or Windows path, e.g. C:\\Audio\\clip.mp4"), selected)
-
     def imported(self, slug: str) -> None:
         self.modified[slug] = time()
         self.filter_text = ""
         self.clips[slug] = self.store.meta(slug)
         self.slug = slug
-        self.source = "pc"
+        self.source, self.diff_only = "pc", False
         self.fill_clips()
         self.dashboard()
         self.action_page(3)
@@ -528,7 +546,7 @@ class RsedApp(WorkspaceActions, App):
         def prepared(slug):
             self.imported(slug)
             self.action_detect()
-        self.start_job(self.tr("Preparing sample"), lambda: svc.import_audio(self.store, svc.SAMPLE), prepared)
+        self.start_job(self.tr("Preparing sample"), lambda: svc.import_audio(self.store, svc.SAMPLE, unique=True), prepared)
 
     def action_detect(self) -> None:
         self.run_pc(both=False)
@@ -641,7 +659,14 @@ class RsedApp(WorkspaceActions, App):
         name = list(self.query_one("#scores", DataTable).columns.values())[column].label.plain
         self.status(f"{name}   {'↓' if reverse else '↑'}")
 
+    @on(DataTable.HeaderSelected, "#clips")
+    def clip_header(self, event):
+        self.sort_clips(("name", "duration", "pc", "board", "video")[event.column_index])
+
     def action_sort(self):
+        if self.page == 3:
+            current = self.clip_sort[0] if self.clip_sort else None
+            self.sort_clips({None: "duration", "duration": "recent", "recent": "name"}.get(current, "duration"))
         if self.page == 4:
             fields = ("recall", "precision", "f1")
             current = self.score_sort[0] if self.score_sort else None

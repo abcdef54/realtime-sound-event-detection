@@ -12,6 +12,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Select, Static
 
 from .. import __version__
+from .player import ffplay
 from .preferences import Preferences
 from .services import FFmpeg, PROFILES
 
@@ -37,6 +38,7 @@ def diagnostics(app):
         ("Detector", app.model in app.specs, "Check the model files."),
         ("LiteRT", find_spec("ai_edge_litert"), "Install the desktop extra."),
         ("C compiler", any(shutil.which(c) for c in ("gcc", "cc", "clang")), "Add GCC to PATH."),
+        ("Playback", ffplay(), "Install ffplay for playback or set RSED_FFPLAY."),
         ("Video", video, "Install FFmpeg and FFprobe."),
         ("USB", find_spec("serial"), "Install pyserial."),
     ]

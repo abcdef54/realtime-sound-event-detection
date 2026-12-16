@@ -83,6 +83,10 @@ class WorkspaceActions:
     def action_guide(self):
         if not self.busy:
             text = Text(self.tr(GUIDE[self.page - 1]) + "\n\n")
+            if self.page == 3:
+                text.append(self.tr("Space plays a recording. Enter selects its alerts. Press Space on an alert to hear "
+                                    "three seconds either side of it, or W to see it on the spectrogram. "
+                                    "J manages the recording. Ctrl+U restores it.") + "\n\n")
             for action in ("settings", "diagnostics", "history", "copy_selection", "help"):
                 cmd = COMMANDS[action]
                 text.append(f"{cmd.shortcut:<9}{self.tr(cmd.label)}\n")
@@ -101,9 +105,11 @@ class WorkspaceActions:
     def unavailable(self, action):
         if self.busy and action not in ("cancel_job", "quit", "microphone"):
             return self.tr("A task is already running.")
-        if action == "sort" and self.page != 4:
-            return self.tr("Open Benchmark to sort results.")
-        if action in ("both", "detect", "replay", "review", "export") and not self.slug:
+        if action == "sort" and self.page not in (3, 4):
+            return self.tr("Open Recordings or Benchmark to sort.")
+        if action == "restore" and not self.removed:
+            return self.tr("No recordings to restore.")
+        if action in ("both", "detect", "replay", "review", "export", "listen", "manage") and not self.slug:
             return self.tr("Select or import a recording first.")
         if action in ("view", "differences") and len(self.available) != 2:
             return self.tr("Run both devices with B to compare their alerts.")
@@ -116,7 +122,9 @@ class WorkspaceActions:
         return ""
 
     def sync_controls(self):
-        for button in self.query("#page-3 .tools Button, #page-5 .tools Button, #page-1 .tools Button, #settings"):
+        self.query_one("#restore", Button).display = bool(self.removed)
+        for button in self.query("#library-actions Button, #page-3 .tools Button, "
+                                 "#page-5 .tools Button, #page-1 .tools Button, #settings"):
             action = (button.action or "").removeprefix("app.")
             if action in COMMANDS:
                 reason = self.unavailable(action)

@@ -44,18 +44,26 @@ CONTAINERS = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".flv", ".wmv", "
 
 
 def import_audio(store: RecordingStore, path: Path, *, keep_video: bool = False,
-                 tracks: MediaTracks | None = None) -> str:
+                 tracks: MediaTracks | None = None, unique: bool = False) -> str:
     path = path.expanduser()
     if not path.is_file():
         raise FileNotFoundError(f"Audio file not found: {path}")
     slug = slug_of(path)
+    if unique and (not slug or slug == "all" or PureWindowsPath(slug).is_reserved()):
+        slug = "clip_" + slug
     if not slug or slug == "all":
         raise ValueError("Choose a filename with a unique recording ID other than 'all'.")
     if (path == SAMPLE and (store.path(slug) / "pcm.npy").is_file()
             and store.meta(slug).get("source_file") == str(path)):
         return slug
-    if store.path(slug).exists() or (store.labels / f"{slug}.json").exists():
-        raise ValueError(f"Recording ID {slug} already exists. Select it or rename the input file.")
+    base, index = slug, 1
+    while (store.path(slug).exists() or (store.labels / f"{slug}.json").exists()
+           or (store.root / ".removed" / slug).exists()):
+        if not unique:
+            raise ValueError(f"Recording ID {slug} already exists. Select it or rename the input file.")
+        index += 1
+        suffix = f"_{index}"
+        slug = base[:80 - len(suffix)] + suffix
     # A failed decode must leave the ID available for a retry.
     import soundfile as sf
     store.root.mkdir(parents=True, exist_ok=True)
@@ -68,7 +76,7 @@ def import_audio(store: RecordingStore, path: Path, *, keep_video: bool = False,
             ff = FFmpeg()
             ff.extract(path, audio, preview, tracks or ff.tracks(path))
         parts = 1 + int(sf.info(audio).duration // 60)
-        staging.prepare(audio, parts=parts, slug=slug, title=path.stem)
+        staging.prepare(audio, parts=parts, slug=slug, title=path.stem if index == 1 else f"{path.stem} ({index})")
         if media:
             meta = staging.meta(slug)
             meta["source_file"] = str(path.resolve())

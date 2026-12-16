@@ -81,7 +81,7 @@ Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-
 rsed tui --lang vi
 ```
 
-Nhấn `G` để chuyển giữa tiếng Việt và tiếng Anh. Nhấn `S` để chạy mẫu hoặc `A` để dán đường dẫn đến tệp của bạn. Dùng `rsed tui --lang vi --store demo` để lưu riêng các lần chạy thử. Bạn có thể bấm chuột hoặc dùng phím tắt. Dùng `Tab` và `Shift+Tab` để di chuyển giữa các mục, `?` hoặc `Ctrl+P` để tìm lệnh, `L` để đổi giao diện sáng/tối, `Esc` để dừng tác vụ và `Q` để thoát.
+Nhấn `G` để chuyển giữa tiếng Việt và tiếng Anh. Nhấn `S` để chạy mẫu hoặc `A` để duyệt tệp hoặc dán đường dẫn. Dùng `rsed tui --lang vi --store demo` để lưu riêng các lần chạy thử. Bạn có thể bấm chuột hoặc dùng phím tắt. Dùng `Tab` và `Shift+Tab` để di chuyển giữa các mục, `?` hoặc `Ctrl+P` để tìm lệnh, `L` để đổi giao diện sáng/tối, `Esc` để dừng tác vụ và `Q` để thoát.
 
 Nhấn `F1` để xem trợ giúp theo tab, `F2` để mở cài đặt, `F3` để kiểm tra công cụ và cổng kết nối, `F4` để xem hoặc xóa 50 thông báo tác vụ gần nhất. `Ctrl+Y` sao chép dòng đang chọn hoặc trạng thái nếu terminal hỗ trợ. Bấm tiêu đề cột để sắp xếp bảng đánh giá hoặc nhấn `Z` để lần lượt sắp xếp theo Recall, Precision và F1.
 
@@ -91,16 +91,22 @@ Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặ
 |---|---|---|
 | 1 | Trang chủ | Xem tỷ lệ phát hiện đã công bố cho môi trường yên tĩnh và bệnh viện |
 | 2 | Mô hình | Dùng ↑↓ và Enter để chọn bộ phát hiện, nhấn `I` để xem điểm từng loại âm thanh |
-| 3 | Bản ghi | `/` tìm bản ghi, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
+| 3 | Bản ghi | `Space` nghe, `/` tìm, `J` quản lý, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
 | 4 | Đánh giá | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
 | 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
+
+**Thêm bản ghi** bằng phím `A`. Dán đường dẫn, kéo tệp vào ô đường dẫn nếu terminal hỗ trợ, hoặc nhấn ↓ để duyệt. Dùng Space để đánh dấu từng tệp, Backspace để lên thư mục cha rồi chọn **Thêm** hoặc nhấn `Ctrl+Enter`. **Thêm thư mục** bao gồm cả thư mục con. Tệp trùng tên được thêm hậu tố. Lựa chọn giữ video áp dụng cho cả lần thêm.
+
+**Nghe** bằng phím `Space` ngay cả khi chưa chạy mô hình. Nhấn Enter trên bản ghi, chọn dòng cảnh báo rồi nhấn Space để nghe ba giây trước và sau cảnh báo. Khi đang nghe, dùng Space để tạm dừng hoặc phát tiếp, ←/→ để tua, `[` và `]` để chuyển cảnh báo, `L` để lặp, `S` để đổi tốc độ, `+`/`-` để chỉnh âm lượng, `F` để phát cả bản ghi và Esc để đóng. Thêm `ffplay` của FFmpeg vào PATH hoặc đặt biến `RSED_FFPLAY`. Nhấn `F3` để kiểm tra.
+
+**Quản lý** bằng phím `J` để đổi tên, mở thư mục hoặc gỡ bản ghi. Tệp gốc và nhãn được giữ nguyên. Dữ liệu đã gỡ vẫn chiếm dung lượng tại `results/<store>/.removed`. Nhấn `Ctrl+U` để khôi phục bản ghi vừa gỡ. Bấm tiêu đề cột hoặc nhấn `Z` để sắp xếp.
 
 **Thu âm trực tiếp** cần có FFmpeg trong `PATH`. Nhấn `6` hoặc `M`, chọn mic rồi nhấn `R` để bắt đầu. Strix 4.0 chạy trên PC, hiển thị kết quả Yên tĩnh và Bệnh viện khi thu đủ 2 giây, sau đó cập nhật mỗi giây. Mic vẫn thu khi bạn chuyển tab. Sau khi lưu, nhấn `3` để xem bản ghi và cảnh báo hoặc `W` để xem phổ âm thanh. Nếu dùng WSL, thêm `ffmpeg.exe` vào `PATH` để chọn mic của Windows.
 
 **Thêm tệp video** cần FFmpeg và FFprobe. Trên Ubuntu, chạy `sudo apt install ffmpeg`. Nếu dùng bản Windows, hãy thêm thư mục chứa hai chương trình vào `PATH` của WSL. Nhấn `A` rồi dán đường dẫn đến tệp MP4, MOV, MKV hoặc WebM. Chọn `Y` để giữ video phát đồng bộ hoặc `N` để chỉ lấy âm thanh. Cả hai lựa chọn đều dùng đường âm thanh đầu tiên để chạy mô hình và giữ nguyên tệp gốc.
 
-**Xem trên web** bằng cách nhấn `W`. Trình duyệt sẽ mở đúng bản ghi, bộ phát hiện và cấu hình môi trường đang chọn. Dùng `V` trước khi nhấn `W` để chọn kết quả PC hoặc ESP32. Nếu đang xem song song, trang web sẽ mở kết quả PC. Nếu chưa có kết quả, RSED sẽ chạy mô hình trên PC. Giữ giao diện terminal mở và dùng `[` hoặc `]` trong trình duyệt để duyệt từng cửa sổ âm thanh, xem điểm và theo dõi phổ âm.
+**Xem trên web** bằng cách nhấn `W`. Trình duyệt mở đúng thời điểm và môi trường của cảnh báo đang chọn. Dùng `V` trước khi nhấn `W` để chọn kết quả PC hoặc ESP32. Khi xem song song, trang web mở kết quả PC, trừ khi chỉ ESP32 phát cảnh báo. Nếu chưa có kết quả, RSED sẽ chạy mô hình trên PC. Giữ giao diện terminal mở và dùng `[` hoặc `]` trong trình duyệt để duyệt từng cửa sổ âm thanh, xem điểm và theo dõi phổ âm.
 
 Với bản ghi ngắn hơn 2 giây, RSED thêm khoảng lặng vào cuối để đủ một cửa sổ khi chạy trên PC và ESP32-S3. Tab Bản ghi hiển thị thời lượng thêm vào. Tệp gốc và âm thanh phát lại vẫn giữ nguyên.
 

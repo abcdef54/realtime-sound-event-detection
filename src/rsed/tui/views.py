@@ -63,6 +63,11 @@ def workspace(mic) -> ComposeResult:
                 yield button("both", primary=True)
                 yield button("review")
                 yield button("export")
+            with Horizontal(id="library-actions"):
+                yield button("listen")
+                yield button("manage")
+                yield button("restore")
+                yield button("sort", "sort-clips")
             yield table("clips")
             with Horizontal(id="results-bar"):
                 yield note("selected", "")
@@ -148,11 +153,11 @@ def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int,
     grid.add_column(tr("Profile"), width=max(8, len(tr("Profile"))))
     if view != "both":
         grid.add_column("PC" if view == "pc" else "ESP32", width=max(16, width - 30))
-        for row in alerts:
+        for index, row in enumerate(alerts):
             labels = getattr(row, view)
             if labels:
                 grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)),
-                             ", ".join(tr(sound(k)) for k in labels), height=None)
+                             ", ".join(tr(sound(k)) for k in labels), height=None, key=str(index))
         return tr("{count} alerts", count=grid.row_count)
 
     column = max(11, (width - 40) // 2)
@@ -160,13 +165,13 @@ def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int,
     grid.add_column("ESP32", width=column)
     grid.add_column(tr("Result"), width=10)
     matches = 0
-    for row in alerts:
+    for index, row in enumerate(alerts):
         if row.pc == row.board:
             matches += 1
             if diff_only:
                 continue
         labels = [", ".join(tr(sound(k)) for k in names) or "—" for names in (row.pc, row.board)]
-        grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)), *labels, tr(row.verdict), height=None)
+        grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)), *labels, tr(row.verdict), height=None, key=str(index))
     pc = sum(bool(row.pc) for row in alerts)
     board = sum(bool(row.board) for row in alerts)
     if diff_only:

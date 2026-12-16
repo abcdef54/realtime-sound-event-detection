@@ -33,13 +33,16 @@ class Command:
 
     @property
     def shortcut(self) -> str:
-        return {"slash": "/", "question_mark": "?", "escape": "Esc"}.get(self.key, self.key.upper())
+        return {"slash": "/", "question_mark": "?", "escape": "Esc", "space": "Space"}.get(self.key, self.key.upper())
 
 
 COMMANDS = {
     "import_audio": Command("a", "Add file", "Import audio or extract sound from a video"),
     "microphone": Command("m", "Live mic", "Record a microphone and detect sounds live on PC"),
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
+    "listen": Command("space", "Listen", "Play the recording or listen around the selected alert"),
+    "manage": Command("j", "Manage", "Rename, open the folder or remove this recording"),
+    "restore": Command("ctrl+u", "Restore", "Restore the last removed recording"),
     "filter": Command("slash", "Find", "Search recordings by title or ID"),
     "detect": Command("r", "Run on PC", "Run the selected recording on this computer"),
     "both": Command("b", "Run PC + ESP32", "Run on PC, then ESP32-S3 and compare alerts"),
@@ -57,7 +60,7 @@ COMMANDS = {
     "replay": Command("y", "Run on ESP32", "Replay a clip after running it on PC"),
     "language": Command("g", "Tiếng Việt", "Switch between English and Vietnamese"),
     "theme_switch": Command("l", "Theme", "Switch between light and dark themes"),
-    "sort": Command("z", "Sort results", "Cycle through recall, precision and F1"),
+    "sort": Command("z", "Sort", "Sort recordings or benchmark scores"),
     "guide": Command("f1", "Page help", "Explain this page and its shortcuts"),
     "settings": Command("f2", "Settings", "Change saved preferences or restore defaults"),
     "diagnostics": Command("f3", "System check", "About RSED, detector, ports and dependencies"),

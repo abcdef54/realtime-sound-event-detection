@@ -123,3 +123,15 @@ Button:disabled { color: $quiet; text-style: dim; background: $surface; }
 #home-hint { margin-top: 1; }
 .recent { width: 100%; text-align: left; content-align: left middle; background: $background; }
 Screen.small #chart-title { margin-bottom: 0; }
+#library-actions { height: 1; margin-top: 1; }
+#library-actions Button { margin-right: 1; padding: 0; }
+Screen.small #library-actions { margin-top: 0; }
+Screen.small #clips { margin-top: 0; }
+#library-actions #listen { color: $primary; text-style: bold; }
+#player #play-bar { color: $primary; margin: 1 0; }
+#player #play-info { color: $quiet; }
+#toggle { width: 19; }
+#file-browser { height: 34; width: 90; }
+#file-path { margin: 0; }
+#folder-name { height: 1; color: $primary; text-style: bold; margin-top: 1; }
+#files { margin: 0 0 1 0; }
