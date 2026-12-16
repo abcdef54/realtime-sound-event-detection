@@ -14,6 +14,7 @@ def test_tui_store_is_a_folder_under_results():
 
     parser = build_parser()
     assert parser.parse_args(["tui", "--store", "demo"]).store == "demo"
+    assert parser.parse_args(["tui", "--lang", "vi"]).lang == "vi"
     for path in ("..", "/tmp/elsewhere", "../other", r"C:\audio"):
         with pytest.raises(SystemExit):
             parser.parse_args(["tui", "--store", path])
@@ -397,3 +398,129 @@ def test_media_conversion_failure_never_commits_partial_output(tmp_path, monkeyp
     with pytest.raises(ValueError, match="decode failed"):
         svc.import_audio(store, path, keep_video=True, tracks=svc.MediaTracks(True))
     assert not list(store.root.iterdir()) and path.read_bytes() == b"original"
+
+
+def test_live_mic_explicit_start_save_and_discard(app, monkeypatch):
+    from textual.widgets import Select
+
+    from rsed.reallife import live, microphone
+
+    devices = [microphone.Microphone(name, "unused", ()) for name in ("Built-in", "USB")]
+    monkeypatch.setattr(microphone, "microphones", lambda: devices)
+    started = []
+
+    def record(store, model, mic, stop, discard, update, interrupted):
+        started.append(mic.name)
+        update(2.0, 1024, [live.Window(2.0, {"home": ("glass_break",), "hospital": ()}, {"home"})])
+        assert stop.wait(timeout=5)
+        if discard.is_set():
+            return None
+        write_json(store.path("mic_test") / "meta.json", {"duration": 2.0})
+        write_json(store.model_file("mic_test", model),
+                   {"episodes": {"home": [{"t_on": 2.0, "hazards": ["glass_break"]}]}})
+        return "mic_test"
+
+    monkeypatch.setattr(live, "record", record)
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            assert await pilot.click("#microphone")
+            await wait_for_jobs(app)
+            assert app.page == 6 and len(app.screen_stack) == 1
+            assert not started
+            app.screen.query_one(Select).value = 1
+            await pilot.press("r")
+            await pilot.pause()
+            assert started == ["USB"]
+            assert "Glass break" in str(app.screen.query_one("#mic-window").content)
+            assert "dBFS" in str(app.screen.query_one("#mic-level").content)
+            await pilot.press("3")
+            assert app.page == 3 and app.mic.recording
+            assert not app.query("#record-mic")
+            assert "REC" in str(app.query_one("#mic-indicator").content)
+            assert app.query_one("#stop").display
+            assert await pilot.click("#nav-6")
+            assert await pilot.click("#mic-stop")
+            await wait_for_jobs(app)
+            await pilot.pause()
+            assert (app.page, app.slug, app.source) == (6, "mic_test", "pc")
+            assert app.query_one("#events").row_count == 1
+            await pilot.press("3", "6")
+            assert app.screen.query_one(Select).value == 1
+            app.screen.query_one(Select).value = 0
+            await wait_for_jobs(app)
+            await pilot.press("r", "x")
+            await wait_for_jobs(app)
+            assert started == ["USB", "Built-in"]
+            assert app.store.slugs() == ["mic_test"]
+            await pilot.press("1", "m", "escape")
+            assert app.page == 6 and not app.busy
+            assert len(started) == 2
+
+    asyncio.run(exercise())
+
+
+def test_live_mic_missing_ffmpeg(app, monkeypatch):
+    from rsed.reallife import microphone
+
+    def missing():
+        raise FileNotFoundError("ffmpeg not found")
+
+    monkeypatch.setattr(microphone, "microphones", missing)
+
+    async def exercise():
+        async with app.run_test(size=(64, 24)) as pilot:
+            await pilot.press("m")
+            await wait_for_jobs(app)
+            assert "ffmpeg not found" in str(app.screen.query_one("#mic-state").content)
+            assert app.screen.query_one("#mic-start").disabled
+            await pilot.press("escape")
+            assert len(app.screen_stack) == 1 and not app.clips
+
+    asyncio.run(exercise())
+
+
+def test_vietnamese_workspace_and_language_switch(tmp_path, monkeypatch):
+    pytest.importorskip("textual")
+    from rsed.tui.app import RsedApp
+    from rsed.reallife import microphone
+
+    scans = []
+
+    def devices():
+        scans.append(True)
+        return [microphone.Microphone("USB", "unused", ())]
+
+    monkeypatch.setattr(microphone, "microphones", devices)
+    reports = svc.REPORTS.resolve()
+    published = benchmark.published
+    monkeypatch.setattr(benchmark, "published", lambda metric: published(metric, reports))
+    monkeypatch.chdir(tmp_path)
+    app = RsedApp(store="demo", lang="vi")
+    write_json(app.store.path("clip") / "meta.json", {"duration": 10})
+    write_json(app.store.model_file("clip", app.model),
+               {"episodes": {"hospital": [{"t_on": 6, "hazards": ["glass_break"]}]}})
+
+    async def exercise():
+        async with app.run_test(size=(104, 32)) as pilot:
+            assert not scans
+            assert "Thu âm" in str(app.query_one("#nav-6").label)
+            assert "Yên tĩnh" in str(app.query_one("#recall").content)
+            await pilot.press("3")
+            assert app.query_one("#events").get_row_at(0)[1:] == ["Bệnh viện", "Kính vỡ"]
+            await pilot.press("4", "c", "t", "p", "down")
+            before = (app.metric, app.profile, app.model, app.slug, app.query_one("#scores").cursor_row)
+            assert before[:2] == ("class_agnostic_at_5s", "hospital")
+            assert await pilot.click("#language")
+            await pilot.pause()
+            assert app.page == 4 and app.tr.lang == "en"
+            assert before == (app.metric, app.profile, app.model, app.slug, app.query_one("#scores").cursor_row)
+            await pilot.press("g", "question_mark", *"thu am", "enter")
+            await wait_for_jobs(app)
+            assert app.page == 6 and "Bắt đầu thu" in str(app.query_one("#mic-start").label)
+            assert len(scans) == 1
+            await pilot.press("f5")
+            await wait_for_jobs(app)
+            assert len(scans) == 2
+
+    asyncio.run(exercise())

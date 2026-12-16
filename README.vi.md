@@ -47,24 +47,27 @@ rsed --version
 
 ### Mở giao diện terminal (tùy chọn)
 
-![Giao diện terminal của RSED hiển thị tỷ lệ phát hiện của Strix 4.0 trên PC và ESP32-S3](docs/terminal.png)
+![Giao diện terminal của RSED hiển thị tỷ lệ phát hiện của Strix 4.0 trên PC và ESP32-S3](docs/terminal.vi.png)
 
 Sau khi kích hoạt môi trường ảo, hãy chạy các lệnh sau từ thư mục gốc của dự án. Bạn chỉ cần cài giao diện một lần.
 
 ```bash
 python -m pip install -e '.[export,tui]'
-rsed tui
+rsed tui --lang vi
 ```
 
-Nhấn `S` để chạy mẫu hoặc `A` để dán đường dẫn đến tệp của bạn. Dùng `rsed tui --store demo` để lưu riêng các lần chạy thử. Bạn có thể bấm chuột hoặc dùng phím tắt. Dùng `Tab` và `Shift+Tab` để di chuyển giữa các mục, `?` hoặc `Ctrl+P` để tìm lệnh, `L` để đổi giao diện sáng/tối, `Esc` để dừng tác vụ và `Q` để thoát.
+Nhấn `G` để chuyển giữa tiếng Việt và tiếng Anh. Nhấn `S` để chạy mẫu hoặc `A` để dán đường dẫn đến tệp của bạn. Dùng `rsed tui --lang vi --store demo` để lưu riêng các lần chạy thử. Bạn có thể bấm chuột hoặc dùng phím tắt. Dùng `Tab` và `Shift+Tab` để di chuyển giữa các mục, `?` hoặc `Ctrl+P` để tìm lệnh, `L` để đổi giao diện sáng/tối, `Esc` để dừng tác vụ và `Q` để thoát.
 
 | Phím | Màn hình | Thao tác |
 |---|---|---|
-| 1 | Home | Xem tỷ lệ phát hiện đã công bố cho Quiet và Hospital |
-| 2 | Detectors | Dùng ↑↓ và Enter để chọn bộ phát hiện, nhấn `I` để xem điểm từng loại âm thanh |
-| 3 | Recordings | `/` tìm bản ghi, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
-| 4 | Benchmark | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
+| 1 | Trang chủ | Xem tỷ lệ phát hiện đã công bố cho môi trường yên tĩnh và bệnh viện |
+| 2 | Mô hình | Dùng ↑↓ và Enter để chọn bộ phát hiện, nhấn `I` để xem điểm từng loại âm thanh |
+| 3 | Bản ghi | `/` tìm bản ghi, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
+| 4 | Đánh giá | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
+| 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
+
+**Thu âm trực tiếp** cần có FFmpeg trong `PATH`. Nhấn `6` hoặc `M`, chọn mic rồi nhấn `R` để bắt đầu. Strix 4.0 chạy trên PC, hiển thị kết quả Yên tĩnh và Bệnh viện khi thu đủ 2 giây, sau đó cập nhật mỗi giây. Mic vẫn thu khi bạn chuyển tab. Sau khi lưu, nhấn `3` để xem bản ghi và cảnh báo hoặc `W` để xem phổ âm thanh. Nếu dùng WSL, thêm `ffmpeg.exe` vào `PATH` để chọn mic của Windows.
 
 **Nhập video** cần FFmpeg và FFprobe. Trên Ubuntu, chạy `sudo apt install ffmpeg`. Nếu dùng bản Windows, hãy thêm thư mục chứa hai chương trình vào `PATH` của WSL. Nhấn `A` rồi dán đường dẫn đến tệp MP4, MOV, MKV hoặc WebM. Chọn `Y` để giữ video phát đồng bộ hoặc `N` để chỉ lấy âm thanh. Cả hai lựa chọn đều dùng đường âm thanh đầu tiên để chạy mô hình và giữ nguyên tệp gốc.
 
