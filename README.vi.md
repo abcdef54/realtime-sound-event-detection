@@ -24,7 +24,7 @@ Khởi động lại máy nếu được yêu cầu. Mở **Ubuntu 24.04** từ 
 
 ### Linux và WSL 2 (x86-64)
 
-Cài Git và [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy từ terminal mới. Lệnh dưới đây tải phiên bản mới nhất, bỏ qua lịch sử Git và tạo môi trường Python 3.12 theo `uv.lock`.
+Cài Git, trình biên dịch C (Ubuntu dùng `sudo apt install build-essential`) và [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy từ terminal mới. Lệnh dưới đây tải phiên bản mới nhất, bỏ qua lịch sử Git và tạo môi trường Python 3.12 theo `uv.lock`.
 
 ```bash
 git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
@@ -45,7 +45,9 @@ Thay `desktop` bằng một cấu hình bên dưới. Dùng `--branch <tag>` khi
 | `export` | Xuất mô hình bằng TensorFlow trên CPU |
 | `full` | Desktop, nghiên cứu, xuất mô hình và kiểm thử trên CPU |
 
-Nếu dùng pip, tạo môi trường Python 3.12 rồi cài PyTorch CPU trước bằng `python -m pip install torch --index-url https://download.pytorch.org/whl/cpu`, sau đó chạy `python -m pip install -e '.[desktop]'`. Phiên bản phần mềm RSED và mô hình Strix 4.0 được quản lý riêng.
+Lite và Desktop dùng mã C để tính phổ và LiteRT để chạy mô hình. Cả hai đều không tải PyTorch, TensorFlow hay CUDA. Nếu dùng pip, chạy `python -m pip install -e '.[desktop]'` trong môi trường Python 3.12.
+
+Dùng `rsed detect clip.wav` để xem cảnh báo của cả hai cấu hình mà không lưu bản ghi. Thêm `--json` để lấy điểm từng cửa sổ.
 
 ### Mở giao diện terminal (tùy chọn)
 
@@ -132,6 +134,8 @@ PC và ESP32-S3 đã xử lý cùng **98 bản ghi với 355 sự kiện đượ
 | Hospital (`hospital`) | PC | 251/355 (70,70%) | 272/355 (76,62%) |
 | Hospital | ESP32-S3 | 244/355 (68,73%) | 270/355 (76,06%) |
 
+Bảng trên dùng kết quả PC khi phát hành Strix 4.0. Từ RSED 0.5.0, PC dùng mã C để tính phổ. Chạy lại 98 bản ghi trên Linux cho kết quả Quiet **289/355 @5s, 306/355 @any**. Hospital giữ nguyên cả hai chỉ số.
+
 **Class-aware** kiểm tra loại âm thanh, với [một số ngoại lệ cho các âm thanh tương tự nhau](src/rsed/reallife/evaluate.py). **@5s** tính các lần phát hiện trong 5 giây đầu kể từ khi sự kiện bắt đầu. **@any** bỏ giới hạn 5 giây nhưng vẫn yêu cầu thời điểm phát hiện khớp với sự kiện.
 
 Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường hợp tiếng hét và 2 trường hợp trẻ khóc trong vòng 5 giây so với Strix 3.8. Kết quả ở Quiet giữ nguyên. Nhóm đã dùng các bản ghi này để tinh chỉnh bộ phát hiện. Hiệu quả tại một bệnh viện mới vẫn chưa được kiểm chứng.
@@ -184,6 +188,17 @@ for profile in ("home", "hospital"):
 </details>
 
 ## ESP32-S3
+
+**Chỉ cần mã C/C++ và mô hình cho ESP32-S3?** Dùng Git và Python 3 để tạo ZIP độc lập, không cần cài RSED. Nếu đã có repo, chỉ chạy lệnh cuối.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/metadata/detectors/strix_4.0
+python3 rsed_c/host/package_embedded.py
+```
+
+Giải nén `exports/rsed-embedded-strix_4.0.zip` rồi xem hướng dẫn biên dịch bằng ESP-IDF 6.1 trong ZIP.
 
 **ESP32-S3 N16R8** chạy Strix 4.0 theo thời gian thực ở 240 MHz. Firmware `detect` nhận âm thanh qua USB và đánh giá cả hai cấu hình ngay trên bo mạch. Các số đo dưới đây dựa trên 247 cửa sổ từ 31 đoạn âm thanh truyền liên tục, không tính thời gian truyền qua USB.
 

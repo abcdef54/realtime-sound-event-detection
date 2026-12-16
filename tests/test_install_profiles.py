@@ -25,4 +25,6 @@ def test_locked_profiles(profile):
     assert ("textual" in deps) == (profile in {"desktop", "full"})
     assert any(name.startswith(("nvidia-", "cuda-", "triton")) for name in deps) == (profile == "cuda")
     if profile in {"lite", "desktop"}:
-        assert deps.isdisjoint({"scikit-learn", "pyloudnorm", "pytest"})
+        assert deps.isdisjoint({"scikit-learn", "pyloudnorm", "pytest", "torch", "tflite-micro"})
+    else:
+        assert {"pyloudnorm", "torch", "tflite-micro", "scikit-learn"} <= deps

@@ -114,7 +114,6 @@ def test_escape_cancels_worker_before_saving(app):
 
 
 def test_sample_alerts_and_local_score(app):
-    pytest.importorskip("tflite_micro")
     pytest.importorskip("ai_edge_litert")
 
     async def exercise():

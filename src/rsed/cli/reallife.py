@@ -9,8 +9,7 @@
     rsed real-life board all --model strix_4.0                    # the same recordings through the ESP32-S3
     rsed real-life eval --model strix_4.0 --source board          # evaluate the board's decisions
 
-Feature extraction (run on audio without cached features) needs LiteRT and tflite-micro: the export environment,
-    .venv-export/bin/python -m rsed real-life run all --model strix_4.0
+Feature extraction uses LiteRT. Research installs also check a sample of windows against TFLite Micro.
 RSED_INT8_DELEGATE=build/host-int8/librsed_int8.so makes it faster with the same bytes (rsed_c/host/int8/README.md).
 """
 from __future__ import annotations

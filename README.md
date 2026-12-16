@@ -24,7 +24,7 @@ Restart if prompted, open **Ubuntu 24.04** from the Start menu and create your L
 
 ### Linux and WSL 2 (x86-64)
 
-Install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). In a fresh terminal, fetch the current snapshot without the Git history and create a Python 3.12 environment from `uv.lock`.
+Install Git, a C compiler (`sudo apt install build-essential` on Ubuntu) and [uv](https://docs.astral.sh/uv/getting-started/installation/). In a fresh terminal, fetch the current snapshot without the Git history and create a Python 3.12 environment from `uv.lock`.
 
 ```bash
 git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
@@ -45,7 +45,9 @@ Replace `desktop` with one profile below. Add `--branch <tag>` to the clone comm
 | `export` | CPU model export with TensorFlow |
 | `full` | Desktop, research, export and tests on CPU |
 
-For pip, create a Python 3.12 environment, install CPU PyTorch first with `python -m pip install torch --index-url https://download.pytorch.org/whl/cpu`, then run `python -m pip install -e '.[desktop]'`. The RSED package and Strix 4.0 detector have independent versions.
+Lite and Desktop use C for audio processing and LiteRT for inference, with no PyTorch, TensorFlow or CUDA downloads. For pip, run `python -m pip install -e '.[desktop]'` in a Python 3.12 environment.
+
+Use `rsed detect clip.wav` for alerts from both profiles without saving a recording. Add `--json` for scores per window.
 
 ### Open the terminal dashboard (optional)
 
@@ -126,6 +128,8 @@ The PC and ESP32-S3 processed the same **98 recordings with 355 labeled events**
 | Crowded indoor (`hospital`) | PC | 251/355 (70.70%) | 272/355 (76.62%) |
 | Crowded indoor | ESP32-S3 | 244/355 (68.73%) | 270/355 (76.06%) |
 
+The table shows the original Strix 4.0 release. RSED 0.5.0 switched PC audio processing to C. Replaying the same 98 recordings on Linux gave Quiet **289/355 @5s and 306/355 @any**. Both Hospital counts stayed the same.
+
 **Class-aware** checks the sound type, with [limited exceptions for similar sounds](src/rsed/reallife/evaluate.py). **@5s** counts detections within five seconds of the event starting. **@any** removes that deadline but still requires a time match.
 
 On PC, Strix 4.0 caught two more screams and two more baby cries within five seconds than 3.8 under the `hospital` profile. Quiet results stayed the same. The team used these recordings to tune the detector. Performance in a new hospital remains unverified.
@@ -178,6 +182,17 @@ for profile in ("home", "hospital"):
 </details>
 
 ## ESP32-S3
+
+**Only need ESP32-S3 sources and the model?** Use Git and Python 3 to create a standalone C/C++ ZIP. An existing checkout only needs the last command.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/metadata/detectors/strix_4.0
+python3 rsed_c/host/package_embedded.py
+```
+
+Extract `exports/rsed-embedded-strix_4.0.zip` and follow the ESP-IDF 6.1 build instructions inside.
 
 The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firmware receives audio over USB and evaluates both profiles on the board. The following measurements cover 247 streaming windows from 31 clips and exclude USB transfer time.
 

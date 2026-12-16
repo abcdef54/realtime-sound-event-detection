@@ -199,9 +199,9 @@ def _feature_cache(tmp_path, monkeypatch):
     return run, store, det, sha256(det.bundle / det.spec.feature_model), calls
 
 
-def test_a_feature_cache_written_before_cache_keys_is_kept_and_upgraded(tmp_path, monkeypatch):
+def test_legacy_feature_cache_is_read_only_until_reextraction(tmp_path, monkeypatch):
     run, store, det, sha, calls = _feature_cache(tmp_path, monkeypatch)
-    path = store.features_file("clip", "m")
+    path = store.path("clip") / "features_m.npz"
     n = len(run.tile_starts(5 * 32000, int(det.spec.window_seconds * 32000), int(det.spec.hop_seconds * 32000)))
     main = np.full((n, det.layout.n_main), 7, np.int8)
     extra = np.full((n, det.layout.width - det.layout.n_main), 7, np.int8)
@@ -209,11 +209,15 @@ def test_a_feature_cache_written_before_cache_keys_is_kept_and_upgraded(tmp_path
     got = run.features(store, "clip", det, "m", extract=False)
     assert calls == [] and (got[0] == 7).all() and (got[1] == 7).all()
     with np.load(path) as z:
-        assert "cache_key" in z.files and str(z["feature_model_sha256"]) == sha
+        assert "cache_key" not in z.files
     assert run.features(store, "clip", det, "m", extract=False)[0].shape == main.shape and calls == []
     np.savez(path, main=main[:-1], extra=extra[:-1], feature_model_sha256=np.array(sha))  # other windows
     with pytest.raises(FileNotFoundError):
         run.features(store, "clip", det, "m", extract=False)
+    np.savez(path, main=main, extra=extra, feature_model_sha256=np.array(sha))
+    before = path.read_bytes()
+    assert (run.features(store, "clip", det, "m")[0] == 1).all() and calls == [n]
+    assert path.read_bytes() == before and store.features_file("clip", "m").exists()
 
 
 @pytest.mark.parametrize("damage", ["empty", "truncated"])
@@ -225,4 +229,4 @@ def test_a_corrupt_feature_cache_is_recomputed(tmp_path, monkeypatch, damage):
     path.write_bytes(b"" if damage == "empty" else data[:len(data) // 2])
     assert (run.features(store, "clip", det, "m")[0] == 1).all() and len(calls) == 2
     assert run.features(store, "clip", det, "m", extract=False)[0].shape[0] == calls[0]  # rewritten whole
-    assert sorted(p.name for p in path.parent.iterdir()) == ["features_m.npz", "pcm.npy"]  # no temporary left
+    assert sorted(p.name for p in path.parent.iterdir()) == ["features_c_m.npz", "pcm.npy"]  # no temporary left

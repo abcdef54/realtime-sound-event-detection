@@ -12,22 +12,20 @@ dependencies = ["numpy>=1.24", "soundfile>=0.12", "soxr>=0.3"]
 
 [project.optional-dependencies]
 # Frozen detectors, terminal dashboard and optional serial transport.
-lite = ["torch>=2.1", "ai-edge-litert>=2.4", "tflite-micro"]
-desktop = ["torch>=2.1", "rsed[lite,tui,board]"]
+lite = ["ai-edge-litert>=2.4"]
+desktop = ["rsed[lite,tui,board]"]
 board = ["pyserial>=3.5"]
 tui = ["textual>=8.2,<9", "pyserial>=3.5"]
 # Research tools and legacy install names.
-research = ["torch>=2.1", "rsed[lite,tools]"]
+research = ["torch>=2.1", "rsed[lite,tools]", "tflite-micro; sys_platform == 'linux' and platform_machine == 'x86_64'"]
 tools = ["tqdm>=4.60", "scikit-learn>=1.3", "pyloudnorm>=0.1"]
-export = ["torch>=2.1", "rsed[research]", "tensorflow>=2.16", "pytest>=7"]
-dev = ["torch>=2.1", "rsed[research]", "pytest>=7", "torchaudio>=2.1", "librosa>=0.10"]
-full = ["torch>=2.1", "rsed[desktop,dev,export]"]
-cuda = ["rsed[tools]", "torch>=2.1", "ai-edge-litert>=2.4", "tflite-micro"]
+export = ["torch>=2.1", "rsed[research,lite,tools]", "tensorflow>=2.16", "pytest>=7"]
+dev = ["torch>=2.1", "rsed[research,lite,tools]", "pytest>=7", "torchaudio>=2.1", "librosa>=0.10"]
+full = ["torch>=2.1", "rsed[desktop,dev,export,tools]"]
+cuda = ["rsed[tools]", "torch>=2.1", "ai-edge-litert>=2.4", "tflite-micro; sys_platform == 'linux' and platform_machine == 'x86_64'"]
 
 [tool.uv]
 conflicts = [
-    [{ extra = "lite" }, { extra = "cuda" }],
-    [{ extra = "desktop" }, { extra = "cuda" }],
     [{ extra = "research" }, { extra = "cuda" }],
     [{ extra = "dev" }, { extra = "cuda" }],
     [{ extra = "export" }, { extra = "cuda" }],
@@ -36,8 +34,6 @@ conflicts = [
 
 [tool.uv.sources]
 torch = [
-    { index = "pytorch-cpu", extra = "lite", marker = "sys_platform != 'darwin'" },
-    { index = "pytorch-cpu", extra = "desktop", marker = "sys_platform != 'darwin'" },
     { index = "pytorch-cpu", extra = "research", marker = "sys_platform != 'darwin'" },
     { index = "pytorch-cpu", extra = "dev", marker = "sys_platform != 'darwin'" },
     { index = "pytorch-cpu", extra = "export", marker = "sys_platform != 'darwin'" },
