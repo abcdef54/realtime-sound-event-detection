@@ -1,3 +1,7 @@
+# ESP32-S3 detector benchmarks
+
+[Strix 4.0 · 2026-12-16](strix_4.0/README.md) covers one- and two-core timing, flash and heap usage, and the 98-recording replay.
+
 # Complete detector on the ESP32-S3 · 2026-11-29
 
 Step 3 of the on-device plan. The board now runs the whole **Strix 2** detector (int8) by itself on a continuous audio stream. Every second it runs the streaming C mel, the int8 feature model, the linear heads, the hazard scores, the k-of-n rules, the backup-evidence (fallback) rule and the alert onset. It reports the decisions over USB. Firmware: `rsed_c/firmware`, `idf.py -D RSED_APP=detect -D RSED_DETECTOR=strix_2`.

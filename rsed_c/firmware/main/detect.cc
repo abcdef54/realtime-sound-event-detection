@@ -286,9 +286,23 @@ static void reply_info(void)
     for (int s = 0; s < kCfg->n_sites; s++) {
         len += snprintf(text + len, sizeof text - len, "site %d %s\n", s, kCfg->sites[s].name);
     }
-    len += snprintf(text + len, sizeof text - len, "arena %u\n", (unsigned)g_it->arena_used_bytes());
+    len += snprintf(text + len, sizeof text - len, "arena %u\narena_reserved %u\n",
+                    (unsigned)g_it->arena_used_bytes(), (unsigned)kArenaBytes);
+    // Sample heap statistics only on INFO, outside the timed audio path. All sizes are bytes.
+    for (int external = 0; external <= 1; ++external) {
+        const uint32_t caps = MALLOC_CAP_8BIT | (external ? MALLOC_CAP_SPIRAM : MALLOC_CAP_INTERNAL);
+        const char* pool = external ? "psram" : "internal";
+        multi_heap_info_t heap;
+        heap_caps_get_info(&heap, caps);
+        len += snprintf(text + len, sizeof text - len,
+                        "%s_total %u\n%s_free %u\n%s_min_free %u\n%s_largest %u\n",
+                        pool, (unsigned)heap_caps_get_total_size(caps), pool, (unsigned)heap.total_free_bytes,
+                        pool, (unsigned)heap.minimum_free_bytes, pool, (unsigned)heap.largest_free_block);
+    }
 #ifdef RSED_DETECT_DUAL_CORE
     len += snprintf(text + len, sizeof text - len, "inference_cores %d\n", esp_nn_dual_core_active() ? 2 : 1);
+#else
+    len += snprintf(text + len, sizeof text - len, "inference_cores 1\n");
 #endif
     write_exact("RSIF", 4);
     write_u32(len);
