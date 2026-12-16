@@ -1,5 +1,7 @@
 # Real-time Sound Event Detection
 
+**English** · [Tiếng Việt](README.vi.md)
+
 RSED detects and timestamps sounds on a PC or an ESP32-S3. It recognizes explosions (including fireworks), breaking glass, screams, alarms, baby crying, sirens, dog barking and adult crying or distress.
 
 The default detector, **Strix 4.0**, uses one model with separate alert thresholds for quiet rooms and crowded indoor spaces.
