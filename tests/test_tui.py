@@ -604,3 +604,37 @@ def test_vietnamese_workspace_and_language_switch(tmp_path, monkeypatch):
             assert len(scans) == 2
 
     asyncio.run(exercise())
+
+
+def test_missing_serial_port_guidance_and_reconnect(app, monkeypatch):
+    import errno
+
+    def missing(port):
+        raise OSError(errno.ENOENT, "could not open port", port)
+
+    app.port = "/dev/ttyACM0"
+    monkeypatch.setenv("WSL_DISTRO_NAME", "Ubuntu")
+    monkeypatch.setattr(svc, "probe", missing)
+    notifications = []
+    monkeypatch.setattr(app, "notify", lambda *args, **kwargs: notifications.append(args))
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            for _ in range(2):
+                await pilot.press("u")
+                await wait_for_jobs(app)
+            device = app.query_one("#device")
+            assert device.content.count("usbipd attach --wsl --busid <BUSID>") == 1
+            assert app.port in device.content and not notifications
+            await pilot.press("g")
+            assert "Không tìm thấy cổng" in device.content
+            monkeypatch.delenv("WSL_DISTRO_NAME")
+            await pilot.press("u")
+            await wait_for_jobs(app)
+            assert "usbipd" not in device.content
+            monkeypatch.setattr(svc, "probe", lambda port: {"detector": "Strix 4.0"})
+            await pilot.press("u")
+            await wait_for_jobs(app)
+            assert "Strix 4.0" in device.content and not app.missing_port
+
+    asyncio.run(exercise())

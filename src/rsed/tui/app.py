@@ -1,6 +1,8 @@
 """RSED terminal workspace. Settings are local to this device."""
 from __future__ import annotations
 
+import errno
+import os
 from pathlib import Path
 from threading import Event
 from time import time
@@ -81,6 +83,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.cancel = Event()
         self.job_name = ""
         self.board_info = {}
+        self.missing_port = False
         self.last_replay = None
         self.specs = {}
         self.scores = []
@@ -833,9 +836,20 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             return
         self.action_page(5)
         self.board_info = {}
+        self.missing_port = False
         self.show_device()
         self.dashboard()
-        self.start_job(self.tr("Reading {port}", port=self.port), lambda: svc.probe(self.port), self.device_result)
+        self.start_job(self.tr("Reading {port}", port=self.port), lambda: svc.probe(self.port),
+                       self.device_result, on_error=self.handle_probe_error)
+
+    def handle_probe_error(self, error) -> bool:
+        # pyserial wraps a missing device in SerialException but retains the POSIX errno.
+        if not isinstance(error, OSError) or error.errno != errno.ENOENT:
+            return False
+        self.missing_port = True
+        self.show_device()
+        self.status(self.tr("Port {port} not found. See tab 5.", port=self.port))
+        return True
 
     def show_device(self) -> None:
         self.query_one("#port", Static).update(
@@ -848,6 +862,15 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                               ("PSRAM free", "psram_free")):
                 if str(info.get(key, "")).isdigit():
                     lines.append(f"{self.tr(name):<24}{int(info[key])/1024:,.1f} KiB")
+        elif self.missing_port:
+            lines = [self.tr("Serial port {port} not found.", port=self.port)]
+            if os.environ.get("WSL_DISTRO_NAME"):
+                lines.extend([
+                    self.tr("In PowerShell, run usbipd list and find the ESP32 BUSID."),
+                    self.tr("If it is shared, attach it to WSL using its BUSID"),
+                    "usbipd attach --wsl --busid <BUSID>",
+                ])
+            lines.append(self.tr("Check the USB connection. Press O to choose a port, then U to retry."))
         else:
             lines = [self.tr("No device reading. Connect a board running the detect firmware."),
                      self.tr("Select Check board to see memory and firmware details.")]
@@ -866,6 +889,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.port = value
             self.remember(port=value)
             self.board_info = {}
+            self.missing_port = False
             self.last_replay = None
             if self.page == 7:
                 self.tasks_panel.controls()
@@ -874,6 +898,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
 
     def device_result(self, info) -> None:
         self.board_info = info
+        self.missing_port = False
         self.show_device()
         self.dashboard()
         self.status(self.tr("Read device on {port}", port=self.port))
@@ -931,7 +956,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             raise InterruptedError
         self.call_from_thread(self.status, f"{done/total:5.1%}   {self.tr('Esc to stop')}   /   {self.job_name}")
 
-    def start_job(self, label, operation, complete, *, can_stop=False, fallback="", settled=None) -> None:
+    def start_job(self, label, operation, complete, *, can_stop=False, fallback="", settled=None, on_error=None) -> None:
         if self.busy:
             self.notify(self.tr("A task is already running."))
             return
@@ -950,10 +975,12 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.log_message(f"{label}   ·   " + self.tr("Stopped. No partial result saved."))
                 self.status(fallback + self.tr("Stopped. No partial result saved."))
             elif error is not None:
-                error = self.tr.error(str(error))
-                self.status(f"{fallback}{self.tr('Failed')}   /   {error}")
-                self.log_message(f"{label}   ·   {fallback}{error}")
-                self.notify(f"{fallback}{error}", title=label, severity="error", markup=False, timeout=7)
+                message = self.tr.error(str(error))
+                self.log_message(f"{label}   ·   {fallback}{message}")
+                if on_error and on_error(error):
+                    return
+                self.status(f"{fallback}{self.tr('Failed')}   /   {message}")
+                self.notify(f"{fallback}{message}", title=label, severity="error", markup=False, timeout=7)
             else:
                 if not settled:
                     self.log_message("✓  " + label)

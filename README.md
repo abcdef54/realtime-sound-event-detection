@@ -96,6 +96,8 @@ Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CON
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
 
+**ESP32 on WSL 2** uses a Linux serial port. If Windows sees the board but tab 5 cannot find it, run `usbipd list` in PowerShell. For a shared board, run `usbipd attach --wsl --busid <BUSID>` using its current BUSID. Press `O` to select the Linux port, then `U` to retry. Repeat the attachment after unplugging the board if needed.
+
 **Add recordings** with `A`. Paste a path, drop files into the path field if your terminal supports it, or press ↓ to browse. Use Space to mark files, Backspace to go up, then **Add** or `Ctrl+Enter`. **Add folder** includes subfolders. Duplicate names get a suffix. Choose once per import whether to keep video previews.
 
 **Run a batch** with `F6`. Filter recordings with `/` on tab 3 first if needed. In the queue, `P` chooses PC or PC + ESP32 for new tasks. Press `K` to add the selected recording or `A` for all filtered recordings. `R` starts, pauses or resumes. Enter opens results while other tasks run, `D` shows the log and `Y` retries one failed row.

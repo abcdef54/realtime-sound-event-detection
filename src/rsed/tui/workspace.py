@@ -61,6 +61,7 @@ class WorkspaceActions:
             self.source, self.diff_only = "both", False
         if self.port != values["port"]:
             self.board_info, self.last_replay = {}, None
+            self.missing_port = False
         if "microphone" in values:
             self.mic.devices = []
         self.theme = values["theme"]

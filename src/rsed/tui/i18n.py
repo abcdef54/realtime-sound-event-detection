@@ -46,6 +46,11 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "Port {port} not found. See tab 5.": "Không thấy cổng {port}. Xem tab 5.",
+    "Serial port {port} not found.": "Không tìm thấy cổng {port}.",
+    "In PowerShell, run usbipd list and find the ESP32 BUSID.": "Trong PowerShell, chạy usbipd list để tìm BUSID của ESP32.",
+    "If it is shared, attach it to WSL using its BUSID": "Nếu trạng thái là Shared, dùng BUSID đó để kết nối với WSL",
+    "Check the USB connection. Press O to choose a port, then U to retry.": "Kiểm tra kết nối USB. Nhấn O để chọn cổng, rồi U để thử lại.",
     "Zoom in": "Phóng to",
     "Zoom out": "Thu nhỏ",
     "Volume down": "Giảm âm lượng",
