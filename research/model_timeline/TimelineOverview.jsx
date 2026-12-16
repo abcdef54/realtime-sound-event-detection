@@ -10,6 +10,8 @@ const milestones = stages.flatMap(({ id, title, milestone }) => {
   return [{ id, title, date, label, summary }];
 });
 
+const columns = Math.ceil(milestones.length / 2);
+
 function shortDate(date) {
   const [, month, day] = date.split("-");
   return `${day}/${month}`;
@@ -47,9 +49,9 @@ export default function TimelineOverview({ section }) {
         <p><Icon name="calendar" size={16} /><time dateTime={milestones[0].date}>{shortDate(milestones[0].date)}</time>{" – "}
           <time dateTime={latest.date}>{shortDate(latest.date)}/{latest.date.slice(0, 4)}</time></p>
       </div>
-      <ol className="milestones" role="list" style={{ "--milestone-count": milestones.length }}>
-        {milestones.map(milestone => (
-          <li key={milestone.id} className="milestone">
+      <ol className="milestones" role="list" style={{ "--milestone-columns": columns }}>
+        {milestones.map((milestone, i) => (
+          <li key={milestone.id} className="milestone" data-row-start={i % columns === 0 || undefined}>
             <a
               href={"#" + milestone.id}
               aria-current={section === milestone.id ? "location" : undefined}
