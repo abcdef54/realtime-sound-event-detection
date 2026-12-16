@@ -6,12 +6,8 @@ from textual.app import ComposeResult
 from textual.containers import Horizontal, VerticalScroll
 from textual.widgets import Button, ContentSwitcher, DataTable, Static
 
-from .controls import PAGES, button
+from .controls import PAGES, button, translate_buttons
 from .services import PROFILES
-
-
-def percent(value: float | None) -> str:
-    return f"{value:.2%}" if value is not None else "—"
 
 
 def sound(key: str) -> str:
@@ -26,10 +22,11 @@ def note(name: str, classes="muted") -> Static:
     return Static(id=name, markup=False, classes=classes)
 
 
-def workspace() -> ComposeResult:
+def workspace(mic) -> ComposeResult:
     with Horizontal(id="top"):
         yield Static("▁▃▆█▅▂▅▇▃▁  RSED", id="logo")
         yield note("active")
+        yield button("language")
         yield button("theme_switch")
         yield button("help")
     with Horizontal(id="nav"):
@@ -48,17 +45,14 @@ def workspace() -> ComposeResult:
                 yield Button("4  Benchmark", id="compare", action="app.page(4)", flat=True)
             yield note("chart-title", "heading")
             yield note("recall", "")
-            yield Static("Record from a microphone, import a file or try the 10 s sample.",
-                         classes="muted hint")
+            yield note("home-hint", "muted hint")
         with VerticalScroll(id="page-2", classes="page"):
-            yield Static("Detectors   /   Choose a row and press Enter to use it for this session", classes="heading")
+            yield note("model-title", "heading")
             yield table("models")
             yield button("breakdown", "model-scores")
             yield note("details", "info")
         with VerticalScroll(id="page-3", classes="page"):
-            with Horizontal(id="recordings-header"):
-                yield note("recording-title", "heading")
-                yield button("microphone", "record-mic")
+            yield note("recording-title", "heading")
             with Horizontal(classes="tools"):
                 yield button("import_audio", "import")
                 yield button("filter", "find")
@@ -83,7 +77,7 @@ def workspace() -> ComposeResult:
             yield table("scores")
             yield note("score-info", "info")
         with VerticalScroll(id="page-5", classes="page"):
-            yield Static("ESP32-S3   /   USB connection", classes="heading")
+            yield note("board-title", "heading")
             yield note("port", "info")
             with Horizontal(classes="tools"):
                 yield button("probe", primary=True)
@@ -92,15 +86,30 @@ def workspace() -> ComposeResult:
                 yield button("both", "device-both")
             yield note("device", "info")
             yield note("replay-result", "hint")
+        yield mic
     with Horizontal(id="activity"):
+        yield note("mic-indicator", "")
         yield note("status")
         yield button("cancel_job", "stop")
     yield note("keys")
 
 
-def recall_chart(rows, width: int, theme) -> Text:
+def translate_workspace(app, tr) -> None:
+    translate_buttons(app, tr)
+    app.query_one("#compare", Button).label = "4  " + tr("Benchmark")
+    for button in app.query(Button):
+        button.refresh(layout=True)
+    for widget, text in (
+        ("home-hint", "Record from a microphone, import a file or try the 10 s sample."),
+        ("model-title", "Detectors   /   Choose a row and press Enter to use it for this session"),
+        ("board-title", "ESP32-S3   /   USB connection"),
+    ):
+        app.query_one("#" + widget, Static).update(tr(text))
+
+
+def recall_chart(rows, width: int, theme, tr) -> Text:
     if not rows:
-        return Text("No published scores for this detector. Press E to score your labeled runs.")
+        return Text(tr("No published scores for this detector. Press E to score your labeled runs."))
     text = Text()
     length = min(48, max(6, width - 47))
     for row in sorted(rows, key=lambda s: (s.profile, s.source != "PC")):
@@ -108,52 +117,53 @@ def recall_chart(rows, width: int, theme) -> Text:
             text.append("\n")
         color = theme.primary if row.source == "PC" else theme.secondary
         filled = round((row.recall or 0) * length)
-        text.append(f"{PROFILES.get(row.profile, row.profile):<10}{row.source:<7}")
+        text.append(f"{tr(PROFILES.get(row.profile, row.profile)):<10}{row.source:<7}")
         text.append("━" * filled, color).append("─" * (length - filled), theme.variables["line"])
-        text.append(f"  {percent(row.recall):>7}", "bold " + color)
+        text.append(f"  {tr.percent(row.recall):>7}", "bold " + color)
         text.append(f"   {row.hits}/{row.events}", theme.variables["quiet"])
     return text
 
 
-def by_sound(row, theme) -> Text:
-    text = Text("Sound            Found    Recall    Correct  Precision      F1\n", "bold")
+def by_sound(row, theme, tr) -> Text:
+    text = Text(tr("Sound            Found    Recall    Correct  Precision      F1\n"), "bold")
     for score in row.breakdown:
         found = f"{score.hits}/{score.events}"
         correct = f"{score.correct}/{score.alerts}"
-        text.append(f"\n{sound(score.key):<16}{found:>7} {percent(score.recall):>8}  {correct:>9}  "
-                    f"{percent(score.precision):>9} ", "not bold")
-        text.append(f"{percent(score.f1):>7}", theme.primary)
-    text.append("\n\nFound = events detected. Correct = valid alerts of that type.\n"
-                "— = insufficient data. Only recall uses the time limit.\n", "not bold")
+        text.append(f"\n{tr(sound(score.key)):<16}{found:>7} {tr.percent(score.recall):>8}  {correct:>9}  "
+                    f"{tr.percent(score.precision):>9} ", "not bold")
+        text.append(f"{tr.percent(score.f1):>7}", theme.primary)
+    text.append(tr("\n\nFound = events detected. Correct = valid alerts of that type.\n"
+                   "— = insufficient data. Only recall uses the time limit.\n"), "not bold")
     return text
 
 
-def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int) -> str:
+def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int, tr) -> str:
     """Keep the result column visible by wrapping long lists of sounds."""
     grid.clear(columns=True)
-    grid.add_column("Time", width=max(6, max((len(f"{a.time:.2f}s") for a in alerts), default=0)))
-    grid.add_column("Profile", width=8)
+    grid.add_column(tr("Time"), width=max(len(tr("Time")), 6, max((len(f"{a.time:.2f}s") for a in alerts), default=0)))
+    grid.add_column(tr("Profile"), width=max(8, len(tr("Profile"))))
     if view != "both":
         grid.add_column("PC" if view == "pc" else "ESP32", width=max(16, width - 30))
         for row in alerts:
             labels = getattr(row, view)
             if labels:
-                grid.add_row(f"{row.time:.2f}s", PROFILES.get(row.profile, row.profile),
-                             ", ".join(map(sound, labels)), height=None)
-        return f"{grid.row_count} alerts"
+                grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)),
+                             ", ".join(tr(sound(k)) for k in labels), height=None)
+        return tr("{count} alerts", count=grid.row_count)
 
     column = max(11, (width - 40) // 2)
     grid.add_column("PC", width=column)
     grid.add_column("ESP32", width=column)
-    grid.add_column("Result", width=10)
+    grid.add_column(tr("Result"), width=10)
     matches = 0
     for row in alerts:
         if row.pc == row.board:
             matches += 1
             if diff_only:
                 continue
-        labels = [", ".join(map(sound, names)) or "—" for names in (row.pc, row.board)]
-        grid.add_row(f"{row.time:.2f}s", PROFILES.get(row.profile, row.profile), *labels, row.verdict, height=None)
+        labels = [", ".join(tr(sound(k)) for k in names) or "—" for names in (row.pc, row.board)]
+        grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)), *labels, tr(row.verdict), height=None)
     pc = sum(bool(row.pc) for row in alerts)
     board = sum(bool(row.board) for row in alerts)
-    return f"PC {pc}  ·  ESP32 {board}  ·  {matches} match  ·  {len(alerts) - matches} differ"
+    return tr("PC {pc}  ·  ESP32 {board}  ·  {matches} match  ·  {diff} differ",
+              pc=pc, board=board, matches=matches, diff=len(alerts) - matches)

@@ -13,9 +13,10 @@ from ..recordings import RecordingStore
 from . import benchmark, services as svc
 from .comparison import compare_alerts, export_alerts
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, VideoChoice
+from .i18n import Translator, search_text
 from .microphone import LiveMic
 from .review import ReviewSession
-from .views import alert_table, by_sound, percent, recall_chart, sound, workspace
+from .views import alert_table, by_sound, recall_chart, sound, translate_workspace, workspace
 
 
 class RsedApp(App):
@@ -23,15 +24,17 @@ class RsedApp(App):
     CSS_PATH = "app.tcss"
     ENABLE_COMMAND_PALETTE = False
     BINDINGS = ([(str(i), f"page({i})", name) for i, name in enumerate(PAGES, 1)]
-                + [(cmd.key, action, cmd.label) for action, cmd in COMMANDS.items()]
+                + [(cmd.key, "run_shortcut" if action == "detect" else action, cmd.label) for action, cmd in COMMANDS.items()]
                 + [("ctrl+p", "help", "Commands")])
 
     def __init__(self, model: str = DEFAULT_BUNDLE, store: str = "real_life", port: str = "/dev/ttyACM0",
-                 theme: str = "paper"):
+                 theme: str = "paper", lang: str = "en"):
         super().__init__()
         self.register_theme(PAPER)
         self.register_theme(GRAPHITE)
         self.theme = theme
+        self.tr = Translator(lang)
+        self.mic = LiveMic()
         self.model = model
         self.store = RecordingStore.named(store)
         self.review = ReviewSession(self.store)
@@ -52,53 +55,92 @@ class RsedApp(App):
         self.cancel = Event()
         self.job_name = ""
         self.board_info = {}
+        self.last_replay = None
         self.specs = {}
         self.scores = []
         self.clips = {}
 
     def compose(self):
-        yield from workspace()
+        yield from workspace(self.mic)
 
     def on_unmount(self) -> None:
         self.review.close()
 
     def on_mount(self) -> None:
+        self.translate()
+        self.action_reload()
+        self.action_page(1)
+
+    def translate(self) -> None:
+        translate_workspace(self, self.tr)
+        self.navigation(self.size.width)
         for name, columns in {
             "models": ("Detector", "Backbone", "Features", "Profiles"),
             "clips": ("Recording ID", "Length", "PC", "ESP32", "Video"),
             "scores": ("Detector", "Run", "Found", "Recall", "Precision", "F1"),
         }.items():
-            self.query_one("#" + name, DataTable).add_columns(*columns)
-        self.action_reload()
-        self.action_page(1)
+            grid = self.query_one("#" + name, DataTable)
+            grid.clear(columns=True)
+            grid.add_columns(*(self.tr(label) for label in columns))
+
+    def action_language(self) -> None:
+        if self.busy:
+            self.notify(self.tr("Switch languages once the task finishes."))
+            return
+        cursors = {name: self.query_one("#" + name, DataTable).cursor_row for name in ("models", "scores", "events")}
+        self.tr = Translator("vi" if self.tr.lang == "en" else "en")
+        self.translate()
+        self.fill_models()
+        self.fill_clips()
+        self.fill_scores()
+        for name, row in cursors.items():
+            self.query_one("#" + name, DataTable).move_cursor(row=row, animate=False)
+        self.action_page(self.page)
+        self.status(self.tr("English   ·   Press G to switch languages"))
+
+    def navigation(self, width: int) -> None:
+        names = PAGES if width >= 86 else ("Start", "Models", "Audio", "Scores", "USB", "Mic")
+        if width < 72:
+            names = ("Start", "Model", "Clips", "Scores", "USB", "Mic")
+        for i, item in enumerate(self.screen_stack[0].query("#nav Button"), 1):
+            item.label = f"{i}  {self.tr(names[i - 1])}"
 
     def on_resize(self, event) -> None:
         root = self.screen_stack[0]
         root.set_class(event.size.width < 100 or event.size.height < 30, "small")
         root.set_class(event.size.width < 75, "narrow")
-        names = PAGES if event.size.width >= 75 else ("Home", "Models", "Audio", "Scores", "USB")
-        for i, item in enumerate(root.query("#nav Button"), 1):
-            item.label = f"{i}  {names[i - 1]}"
-        if self.is_mounted and self.screen is root:
-            self.dashboard()
+        self.navigation(event.size.width)
+        if self.specs and self.screen is root:
+            self.dashboard(event.size.width)
             self.render_alerts()
             self.shortcuts()
 
     def shortcuts(self) -> None:
-        actions = ("A Import   M Mic   S Sample", "↑↓ Browse   Enter Select", "M Mic   Enter Alerts   V View",
-                   "C Class   T Time   P Profile", "U Read   Y Replay")
-        prefix = "1–5 Pages   Tab Focus   " if self.size.width >= 75 else "1–5 Pages   "
-        self.query_one("#keys", Static).update(prefix + actions[self.page - 1] + "   ? Commands   Q Quit")
+        mic = "Esc Save   X Discard" if self.mic.recording else "R Record   F5 Inputs"
+        actions = ("A Import   M Mic   S Sample", "↑↓ Browse   Enter Select", "Enter Alerts   V View",
+                   "C Class   T Time   P Profile", "U Read   Y Replay", mic)
+        parts = [self.tr("1–6 Pages"), self.tr(actions[self.page - 1]), self.tr("? Commands"), self.tr("Q Quit")]
+        if self.size.width >= 82:
+            parts.insert(1, self.tr("Tab Focus"))
+        self.query_one("#keys", Static).update("   ".join(parts))
 
     def status(self, message: str) -> None:
         bar = self.query_one("#status", Static)
         bar.set_class(self.busy, "working")
         bar.update(message)
-        self.query_one("#stop").set_class(bool(self.busy and self.job_name), "running")
+        self.stop_control()
+
+    def stop_control(self) -> None:
+        stop = self.query_one("#stop", Button)
+        label = self.tr("Esc  Stop & save") if self.mic.recording else self.tr("Esc  Stop")
+        if stop.label.plain != label:
+            stop.label = label
+            stop.refresh(layout=True)
+        stop.set_class(bool(self.busy and self.job_name and not (self.mic.recording and self.page == 6)), "running")
 
     def action_help(self) -> None:
         if self.busy:
-            self.notify("Esc stops a run. Open commands once the task finishes.")
+            self.notify(self.tr("Esc stops a run. Open commands once the task finishes."))
             return
 
         async def execute(action):
@@ -109,19 +151,26 @@ class RsedApp(App):
     def action_theme_switch(self) -> None:
         self.theme = GRAPHITE.name if self.theme == PAPER.name else PAPER.name
         self.dashboard()
-        self.status(f"{self.theme.title()} theme   ·   Press L to switch")
+        self.status(self.tr("{theme} theme   ·   Press L to switch", theme=self.theme.title()))
 
     def action_page(self, page: int) -> None:
         self.page = page
         self.query_one(ContentSwitcher).current = f"page-{page}"
         for i, item in enumerate(self.query("#nav Button"), 1):
             item.set_class(i == page, "current")
-        focus = ("#add", "#models", "#clips", "#scores", "#probe")[page - 1]
-        self.query_one(focus).focus()
+        if page == 6:
+            self.mic.activate()
+        else:
+            focus = ("#add", "#models", "#clips", "#scores", "#probe")[page - 1]
+            self.query_one(focus).focus()
+        self.stop_control()
         self.shortcuts()
 
     def action_reload(self) -> None:
         if self.busy:
+            return
+        if self.page == 6:
+            self.mic.activate(refresh=True)
             return
         self.specs.clear()
         for name in bundle_names():
@@ -138,38 +187,42 @@ class RsedApp(App):
                 if isinstance(meta.get("duration"), (int, float)):
                     self.clips[slug] = meta
             except (OSError, ValueError, AttributeError):
-                self.notify(f"Skipped invalid recording {slug}", severity="warning", markup=False)
+                self.notify(self.tr("Skipped invalid recording {slug}", slug=slug), severity="warning", markup=False)
         self.archive.clear()
         self.local.clear()
         self.fill_models()
         self.fill_clips()
         self.fill_scores()
         self.show_device()
-        self.status(f"Ready    /    {self.store.root}    /    {len(self.clips)} recordings")
+        self.status(self.tr("Ready    /    {path}    /    {count} recordings", path=self.store.root, count=len(self.clips)))
 
-    def dashboard(self) -> None:
-        self.query_one("#active", Static).update(f"{self.model}   /   {self.store.name}")
+    def dashboard(self, screen_width: int | None = None) -> None:
+        screen_width = screen_width or self.size.width
+        active = f"{self.model}   /   {self.store.name}" if screen_width >= 92 else self.model
+        self.query_one("#active", Static).update(active)
         summary = Text()
         if self.model in self.specs:
             spec, width = self.specs[self.model]
             summary.append(f"{spec.name}  ·  {spec.backbone.upper()}\n", "bold")
-            summary.append(f"{len(spec.keys)} sound types  ·  {width} features\n"
-                           f"{spec.window_seconds:g} s window  ·  {spec.hop_seconds:g} s step")
+            summary.append(self.tr("{types} sound types  ·  {width} features\n{window:g} s window  ·  {hop:g} s step",
+                                   types=len(spec.keys), width=width, window=spec.window_seconds, hop=spec.hop_seconds))
         else:
-            summary.append("Unavailable. Choose a detector on page 2.")
+            summary.append(self.tr("Unavailable. Choose a detector on page 2."))
         self.query_one("#summary", Static).update(summary)
-        device = "Last USB check OK" if self.board_info else "USB not checked"
-        self.query_one("#library", Static).update(f"{len(self.clips)} recordings\n{len(self.specs)} detectors\n{device}")
+        device = self.tr("Last USB check OK") if self.board_info else self.tr("USB not checked")
+        self.query_one("#library", Static).update(
+            self.tr("{clips} recordings\n{models} detectors\n{device}",
+                    clips=len(self.clips), models=len(self.specs), device=device))
         data = [s for s in self.scores if s.model == self.model and s.source in ("PC", "ESP32")]
-        self.query_one("#chart-title", Static).update(f"Published recall   /   {self.mode} {self.deadline}")
-        self.query_one("#recall", Static).update(recall_chart(data, self.size.width, self.current_theme))
+        self.query_one("#chart-title", Static).update(f"{self.tr('Published recall')}   /   {self.mode} {self.deadline}")
+        self.query_one("#recall", Static).update(recall_chart(data, screen_width, self.current_theme, self.tr))
 
     def fill_models(self) -> None:
         grid = self.query_one("#models", DataTable)
         grid.clear()
         for name, (spec, width) in self.specs.items():
             title = Text(("● " if self.model == name else "  ") + name, "bold" if self.model == name else "")
-            grid.add_row(title, spec.backbone, width, ", ".join(svc.PROFILES.get(s, s) for s in spec.sites), key=name)
+            grid.add_row(title, spec.backbone, width, ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites), key=name)
         if self.model in self.specs:
             grid.move_cursor(row=list(self.specs).index(self.model), animate=False)
 
@@ -179,8 +232,9 @@ class RsedApp(App):
         if name in self.specs:
             spec, _ = self.specs[name]
             self.query_one("#details", Static).update(
-                f"{spec.name}   ·   {spec.window_seconds:g} s window / {spec.hop_seconds:g} s hop\n"
-                f"Sounds   {', '.join(map(sound, spec.keys))}\nHeads    {', '.join(spec.heads)}")
+                self.tr("{name}   ·   {window:g} s window / {hop:g} s hop\nSounds   {sounds}\nHeads    {heads}",
+                        name=spec.name, window=spec.window_seconds, hop=spec.hop_seconds,
+                        sounds=", ".join(self.tr(sound(k)) for k in spec.keys), heads=", ".join(spec.heads)))
 
     @on(DataTable.RowSelected, "#models")
     def select_model(self, event: DataTable.RowSelected) -> None:
@@ -192,21 +246,22 @@ class RsedApp(App):
         self.fill_models()
         self.fill_clips()
         self.fill_scores()
-        self.status(f"Selected {self.model} for this session. Press 3 to choose a recording.")
+        self.status(self.tr("Selected {model} for this session. Press 3 to choose a recording.", model=self.model))
 
     def fill_clips(self) -> None:
         grid = self.query_one("#clips", DataTable)
         grid.clear()
         visible = []
+        query = search_text(self.filter_text)
         for slug, meta in self.clips.items():
-            if self.filter_text.casefold() not in f"{slug} {meta.get('title', '')}".casefold():
+            if query and query not in search_text(f"{slug} {meta.get('title', '')}"):
                 continue
             visible.append(slug)
             results = ["✓" if self.store.model_file(slug, key).exists() else "—"
                        for key in (self.model, self.model + "_board")]
             grid.add_row(Text(slug if len(slug) <= 32 else slug[:24] + "…" + slug[-7:]),
                          f"{meta['duration']:.1f}s", *results, "✓" if meta.get("video") else "—", key=slug)
-        label = f"Recordings   /   {len(visible)} of {len(self.clips)}"
+        label = self.tr("Recordings   /   {visible} of {total}", visible=len(visible), total=len(self.clips))
         if self.filter_text:
             label += f"    /    {self.filter_text}"
         self.query_one("#recording-title", Static).update(label)
@@ -249,20 +304,21 @@ class RsedApp(App):
         comparing = view == "both" and paired
         grid = self.query_one("#events", DataTable)
         titles = {"pc": "PC", "board": "ESP32", "both": "Both"}
-        self.query_one("#source", Button).label = f"V  {titles[view]}"
-        self.query_one("#differences", Button).label = "D  Show all" if comparing and self.diff_only else "D  Diff only"
+        self.query_one("#source", Button).label = f"V  {self.tr(titles[view])}"
+        self.query_one("#differences", Button).label = self.tr(
+            "D  Show all" if comparing and self.diff_only else "D  Diff only")
         self.query_one("#source").disabled = self.query_one("#differences").disabled = not paired
         padding = 2 if self.size.width < 100 or self.size.height < 30 else 6
         width = min(self.size.width, 126) - padding
-        totals = alert_table(grid, self.alerts, view, self.diff_only, width)
+        totals = alert_table(grid, self.alerts, view, self.diff_only, width, self.tr)
         label = self.query_one("#selected", Static)
         if not self.available:
             if self.slug:
-                label.update("No runs yet. Press R for PC or B for both.")
+                label.update(self.tr("No runs yet. Press R for PC or B for both."))
             elif self.filter_text:
-                label.update("No results. Clear the search with /.")
+                label.update(self.tr("No results. Clear the search with /."))
             else:
-                label.update("A  Import audio   ·   S  Run sample")
+                label.update(self.tr("A  Import audio   ·   S  Run sample"))
             return
 
         label.update(totals if comparing else f"{titles[view]}   /   {totals}   ·   {self.slug}")
@@ -274,30 +330,33 @@ class RsedApp(App):
             self.diff_only = False
             self.render_alerts()
         else:
-            self.notify("Run both devices with B to compare their alerts.")
+            self.notify(self.tr("Run both devices with B to compare their alerts."))
 
     def action_differences(self) -> None:
         self.action_page(3)
         if len(self.available) != 2:
-            self.notify("Run both devices with B to compare their alerts.")
+            self.notify(self.tr("Run both devices with B to compare their alerts."))
             return
         self.source = "both"
         self.diff_only = not self.diff_only
         self.render_alerts()
-        self.status("Match requires the same start time, profile and set of sound types.")
+        self.status(self.tr("Match requires the same start time, profile and set of sound types."))
 
     def action_export(self) -> None:
+        if self.page == 6 and self.mic.recording:
+            self.action_discard_mic()
+            return
         if self.busy:
             return
         if not self.slug or not self.available:
-            self.notify("Select a recording with results first.")
+            self.notify(self.tr("Select a recording with results first."))
             return
         try:
             path = export_alerts(self.store.path(self.slug), self.model, self.alerts, paired=len(self.available) == 2)
         except OSError as exc:
             self.notify(str(exc), severity="error", markup=False)
         else:
-            self.push_screen(Details("Saved all alerts", Text(f"{path}\n\n")))
+            self.push_screen(Details(self.tr("Saved all alerts"), Text(f"{path}\n\n")))
 
     def action_filter(self) -> None:
         if self.busy:
@@ -314,7 +373,7 @@ class RsedApp(App):
         if self.busy:
             return
         if not self.slug:
-            self.notify("Select or import a recording first.")
+            self.notify(self.tr("Select or import a recording first."))
             return
         if not self.available:
             self.run_pc(both=False, review=True)
@@ -325,28 +384,46 @@ class RsedApp(App):
 
         def opened(result):
             url, launched = result
-            self.status(f"Web UI running   /   {url.split('?')[0]}   ·   Keep RSED open")
+            self.status(f"{self.tr('Web UI running')}   /   {url.split('?')[0]}   ·   {self.tr('Keep RSED open')}")
             if not launched:
-                self.push_screen(Details("Open this address in your browser", Text(f"{url}\n\nKeep RSED open.\n")))
-        self.start_job("Opening web review", lambda: self.review.open(slug, source, profile), opened)
+                self.push_screen(Details(self.tr("Open this address in your browser"), Text(f"{url}\n\n{self.tr('Keep RSED open')}.\n")))
+        self.start_job(self.tr("Opening web review"), lambda: self.review.open(slug, source, profile), opened)
 
     def action_microphone(self) -> None:
+        self.action_page(6)
+
+    def action_run_shortcut(self) -> None:
+        if self.page == 6:
+            self.action_record_mic()
+        else:
+            self.action_detect()
+
+    def action_record_mic(self) -> None:
         if self.busy:
-            self.notify("Finish the current task before recording.")
+            self.notify(self.tr("A task is already running."))
             return
-        if self.model not in self.specs:
-            self.notify("Select a detector on page 2 first.")
+        device = self.mic.begin()
+        if device is None:
             return
+        self.shortcuts()
 
         def saved(slug):
-            if slug:
-                self.local.pop(self.model, None)
-                self.diff_only = False
-                self.imported(slug)
-                self.fill_scores()
-                self.status(f"Saved recording   /   {len(self.alerts)} alerts   ·   W  Web UI   ·   X  Save CSV")
+            if not slug:
+                self.status(self.tr("No recording saved."))
+                return
+            self.clips[slug] = self.store.meta(slug)
+            self.filter_text = ""
+            self.display_run(slug, "pc")
+            self.dashboard()
+            message = self.tr("Saved {slug}   ·   {count} alerts   ·   3  Recordings   ·   W  Web UI",
+                              slug=slug, count=len(self.alerts))
+            self.mic.message(message)
+            self.status(self.tr("Microphone off. Press R to start again.") if self.page == 6 else message)
 
-        self.push_screen(LiveMic(self.store, self.model, self.specs[self.model][0]), saved)
+        self.start_job(self.tr("Live mic"), lambda: self.mic.capture(device), saved, can_stop=True)
+
+    def action_discard_mic(self) -> None:
+        self.mic.finish(discard=True)
 
     def action_import_audio(self) -> None:
         if self.busy:
@@ -359,21 +436,21 @@ class RsedApp(App):
 
             def prepare(keep, tracks=None):
                 if keep is not None:
-                    label = "Preparing audio and video" if keep else "Preparing audio"
+                    label = self.tr("Preparing audio and video") if keep else self.tr("Preparing audio")
                     self.start_job(label, lambda: svc.import_audio(self.store, path, keep_video=keep, tracks=tracks),
                                    self.imported)
                 else:
-                    self.status("Import cancelled. No files added.")
+                    self.status(self.tr("Import cancelled. No files added."))
 
             def choose(tracks):
                 if tracks.has_video:
-                    self.status("Choose whether to include a video preview.")
+                    self.status(self.tr("Choose whether to include a video preview."))
                     self.push_screen(VideoChoice(), lambda keep: prepare(keep, tracks))
                 else:
                     prepare(False, tracks)
 
             if path.suffix.lower() in svc.CONTAINERS:
-                self.start_job("Checking media tracks", lambda: svc.FFmpeg().tracks(path), choose)
+                self.start_job(self.tr("Checking media tracks"), lambda: svc.FFmpeg().tracks(path), choose)
             else:
                 prepare(False)
         self.push_screen(Prompt("Import audio or video", "Paste a Linux or Windows path, e.g. C:\\Audio\\clip.mp4"), selected)
@@ -386,13 +463,13 @@ class RsedApp(App):
         self.fill_clips()
         self.dashboard()
         self.action_page(3)
-        self.status("Ready. Press R to run on PC or B to run on PC and ESP32-S3.")
+        self.status(self.tr("Ready. Press R to run on PC or B to run on PC and ESP32-S3."))
 
     def action_sample(self) -> None:
         def prepared(slug):
             self.imported(slug)
             self.action_detect()
-        self.start_job("Preparing sample", lambda: svc.import_audio(self.store, svc.SAMPLE), prepared)
+        self.start_job(self.tr("Preparing sample"), lambda: svc.import_audio(self.store, svc.SAMPLE), prepared)
 
     def action_detect(self) -> None:
         self.run_pc(both=False)
@@ -403,7 +480,7 @@ class RsedApp(App):
     def run_pc(self, *, both: bool, review: bool = False) -> None:
         self.action_page(3)
         if not self.slug:
-            self.notify("Press A to import a recording first.")
+            self.notify(self.tr("Press A to import a recording first."))
             return
         slug, model = self.slug, self.model
 
@@ -414,11 +491,11 @@ class RsedApp(App):
             elif both and not self.cancel.is_set():
                 self.replay(slug, paired=True)
             else:
-                counts = "   ·   ".join(f"{svc.PROFILES.get(k, k)} {len(v)}" for k, v in doc["episodes"].items())
-                self.status(f"PC alerts   /   {counts}   /   {slug}")
+                counts = "   ·   ".join(f"{self.tr(svc.PROFILES.get(k, k))} {len(v)}" for k, v in doc["episodes"].items())
+                self.status(f"{self.tr('PC alerts')}   /   {counts}   /   {slug}")
 
         stage = "1/2  PC" if both else "PC"
-        self.start_job(f"{stage}   /   {model} on {slug}",
+        self.start_job(f"{stage}   /   {model}   /   {slug}",
                        lambda: svc.detect(self.store, slug, model, self.progress), complete, can_stop=True)
 
     def display_run(self, slug: str, source: str) -> None:
@@ -429,11 +506,11 @@ class RsedApp(App):
 
     @property
     def mode(self) -> str:
-        return "Class-aware" if self.aware else "Class-agnostic"
+        return self.tr("Class-aware" if self.aware else "Class-agnostic")
 
     @property
     def metric(self) -> str:
-        return self.mode.lower().replace("-", "_") + ("_any" if self.deadline == "@any" else "_at_5s")
+        return ("class_aware" if self.aware else "class_agnostic") + ("_any" if self.deadline == "@any" else "_at_5s")
 
     def action_deadline(self) -> None:
         self.deadline = "@5s" if self.deadline == "@any" else "@any"
@@ -459,12 +536,12 @@ class RsedApp(App):
         self.action_page(4)
 
     def fill_scores(self) -> None:
-        kind = "Correct sound type" if self.aware else "Any sound type"
-        timing = "no delay limit" if self.deadline == "@any" else "within 5 s of the event start"
-        self.query_one("#metric-title", Static).update(f"Event recall   /   {kind}, {timing}")
+        kind = self.tr("Correct sound type") if self.aware else self.tr("Any sound type")
+        timing = self.tr("no delay limit") if self.deadline == "@any" else self.tr("within 5 s of the event start")
+        self.query_one("#metric-title", Static).update(f"{self.tr('Event recall')}   /   {kind}, {timing}")
         self.query_one("#deadline", Button).label = f"T  {self.deadline}"
         self.query_one("#mode", Button).label = f"C  {self.mode}"
-        self.query_one("#profile", Button).label = f"P  {svc.PROFILES[self.profile]}"
+        self.query_one("#profile", Button).label = f"P  {self.tr(svc.PROFILES[self.profile])}"
         if self.metric not in self.archive:
             self.archive[self.metric] = benchmark.published(self.metric)
         self.scores = list(self.archive[self.metric])
@@ -478,10 +555,10 @@ class RsedApp(App):
                            key=lambda s: (s.model != self.model, not s.source.startswith("Local"),
                                           -(s.recall or 0), s.model, s.source))
         for index, score in enumerate(self.rows):
-            grid.add_row(score.model, score.source, f"{score.hits}/{score.events}", percent(score.recall),
-                         percent(score.precision), percent(score.f1), key=str(index))
+            grid.add_row(score.model, self.tr(score.source), f"{score.hits}/{score.events}", self.tr.percent(score.recall),
+                         self.tr.percent(score.precision), self.tr.percent(score.f1), key=str(index))
         if not self.rows:
-            self.query_one("#score-info", Static).update("No scores here yet. Press E to score labeled recordings.")
+            self.query_one("#score-info", Static).update(self.tr("No scores here yet. Press E to score labeled recordings."))
 
     @on(DataTable.RowHighlighted, "#scores")
     def highlight_score(self, event: DataTable.RowHighlighted) -> None:
@@ -489,12 +566,13 @@ class RsedApp(App):
             return
         score = self.rows[event.cursor_row]
         if score.precision is None:
-            basis = "—  No compatible alert judgments for this mode."
+            basis = self.tr("—  No compatible alert judgments for this mode.")
         else:
-            basis = "Precision uses " + ("reviewed and inferred alerts." if score.inferred else "reviewed alerts only.")
-        self.query_one("#score-info", Static).update(
-            f"{score.recordings} recordings   ·   {score.events} events   ·   {score.events - score.hits} missed\n"
-            f"{basis}  Enter shows per-sound scores.")
+            basis = (self.tr("Precision uses reviewed and inferred alerts.") if score.inferred
+                     else self.tr("Precision uses reviewed alerts only."))
+        self.query_one("#score-info", Static).update(self.tr(
+            "{clips} recordings   ·   {events} events   ·   {missed} missed\n{basis}  Enter shows per-sound scores.",
+            clips=score.recordings, events=score.events, missed=score.events - score.hits, basis=basis))
 
     @on(DataTable.RowSelected, "#scores")
     def action_breakdown(self) -> None:
@@ -504,7 +582,7 @@ class RsedApp(App):
             model = list(self.specs)[self.query_one("#models", DataTable).cursor_row]
             candidates = [s for s in self.scores if s.model == model and s.source in ("PC", "Local PC")]
             if not candidates:
-                self.notify("No benchmark for this detector yet.")
+                self.notify(self.tr("No benchmark for this detector yet."))
                 return
             row = min(candidates, key=lambda s: (s.profile != self.profile, s.source != "Local PC"))
         else:
@@ -513,10 +591,10 @@ class RsedApp(App):
                 return
             row = self.rows[self.query_one("#scores", DataTable).cursor_row]
         if not row.breakdown:
-            self.notify("No breakdown by sound in this report.")
+            self.notify(self.tr("No breakdown by sound in this report."))
             return
-        title = f"{row.model} · {row.source} · {svc.PROFILES[row.profile]} · {self.mode} {self.deadline}"
-        self.push_screen(Details(title, by_sound(row, self.current_theme)))
+        title = f"{row.model} · {self.tr(row.source)} · {self.tr(svc.PROFILES[row.profile])} · {self.mode} {self.deadline}"
+        self.push_screen(Details(title, by_sound(row, self.current_theme, self.tr)))
 
     def action_evaluate(self) -> None:
         model = self.model
@@ -525,8 +603,8 @@ class RsedApp(App):
             self.local[model] = result
             self.fill_scores()
             self.action_page(4)
-            self.status(f"Scored {model} locally. Published reports are unchanged.")
-        self.start_job(f"Scoring labeled recordings for {model}",
+            self.status(self.tr("Scored {model} locally. Published reports are unchanged.", model=model))
+        self.start_job(self.tr("Scoring labeled recordings for {model}", model=model),
                        lambda: benchmark.local_results(self.store, model), complete)
 
     def action_port(self) -> None:
@@ -540,28 +618,37 @@ class RsedApp(App):
         self.board_info = {}
         self.show_device()
         self.dashboard()
-        self.start_job(f"Reading {self.port}", lambda: svc.probe(self.port), self.device_result)
+        self.start_job(self.tr("Reading {port}", port=self.port), lambda: svc.probe(self.port), self.device_result)
 
     def show_device(self) -> None:
-        self.query_one("#port", Static).update(f"Port    {self.port}\nClip    {self.slug or 'Choose on page 3'}")
+        self.query_one("#port", Static).update(
+            self.tr("Port    {port}\nClip    {clip}", port=self.port, clip=self.slug or self.tr("Choose on page 3")))
         info = self.board_info
         if info:
-            lines = [f"Last device read    {info.get('detector', 'Unknown')}    /    "
-                     f"{info.get('inference_cores', '?')} inference core(s)"]
+            lines = [self.tr("Last device read    {model}    /    {cores} inference core(s)",
+                             model=info.get("detector", self.tr("Unknown")), cores=info.get("inference_cores", "?"))]
             for name, key in (("Tensor arena used", "arena"), ("Internal heap free", "internal_free"),
                               ("PSRAM free", "psram_free")):
                 if str(info.get(key, "")).isdigit():
-                    lines.append(f"{name:<24}{int(info[key])/1024:,.1f} KiB")
+                    lines.append(f"{self.tr(name):<24}{int(info[key])/1024:,.1f} KiB")
         else:
-            lines = ["No device reading. Connect a board running the detect firmware.",
-                     "Select Read device to request memory and firmware details."]
+            lines = [self.tr("No device reading. Connect a board running the detect firmware."),
+                     self.tr("Select Read device to request memory and firmware details.")]
         self.query_one("#device", Static).update("\n".join(lines))
+        if self.last_replay is None:
+            self.query_one("#replay-result", Static).update("")
+        else:
+            model, slug, timing = self.last_replay
+            self.query_one("#replay-result", Static).update(self.tr(
+                "Last replay    {model}    /    {slug}\nMedian mel {mel:.1f} ms   ·   Model {invoke:.1f} ms   ·   "
+                "Rules {detector:.2f} ms\nPress 3 to inspect board alerts.", model=model, slug=slug,
+                mel=timing["mel"], invoke=timing["invoke"], detector=timing["detector"]))
 
     def edit_port(self, value: str | None) -> None:
         if value:
             self.port = value
             self.board_info = {}
-            self.query_one("#replay-result", Static).update("")
+            self.last_replay = None
             self.show_device()
             self.dashboard()
 
@@ -569,11 +656,11 @@ class RsedApp(App):
         self.board_info = info
         self.show_device()
         self.dashboard()
-        self.status(f"Read device on {self.port}")
+        self.status(self.tr("Read device on {port}", port=self.port))
 
     def action_replay(self) -> None:
         if not self.slug:
-            self.notify("Select a recording on page 3 first.")
+            self.notify(self.tr("Select a recording on page 3 first."))
             return
         self.replay(self.slug, paired=False)
 
@@ -582,26 +669,26 @@ class RsedApp(App):
 
         def complete(result):
             info, doc = result
+            timing = doc["board"]["ms_median"]
+            self.last_replay = model, slug, timing
             self.device_result(info)
             self.display_run(slug, "both" if paired else "board")
             if paired:
                 self.action_page(3)
                 self.focus_alerts()
-            timing = doc["board"]["ms_median"]
-            self.status(f"Replay complete    /    {doc['board']['comparison']['windows']} windows    /    {slug}")
-            self.query_one("#replay-result", Static).update(
-                f"Last replay    {model}    /    {slug}\n"
-                f"Median mel {timing['mel']:.1f} ms   ·   Model {timing['invoke']:.1f} ms   ·   "
-                f"Rules {timing['detector']:.2f} ms\nPress 3 to inspect board alerts.")
+            self.status(self.tr("Replay complete    /    {windows} windows    /    {slug}",
+                                windows=doc["board"]["comparison"]["windows"], slug=slug))
         stage = "2/2  ESP32" if paired else "ESP32"
         self.start_job(f"{stage}   /   {port}   /   {slug}",
                        lambda: svc.replay(self.store, slug, model, port, self.progress), complete,
-                       can_stop=True, fallback="PC saved. " if paired else "")
+                       can_stop=True, fallback=self.tr("PC saved. ") if paired else "")
 
     def action_cancel_job(self) -> None:
-        if self.busy and self.job_name:
+        if self.mic.recording:
+            self.mic.finish()
+        elif self.busy and self.job_name:
             self.cancel.set()
-            self.status("Stopping after the current batch…")
+            self.status(self.tr("Stopping after the current batch…"))
 
     def action_quit(self) -> None:
         if not self.busy:
@@ -609,16 +696,16 @@ class RsedApp(App):
         elif self.job_name:
             self.action_cancel_job()
         else:
-            self.notify("Wait for the current task to finish before quitting.")
+            self.notify(self.tr("Wait for the current task to finish before quitting."))
 
     def progress(self, done: int, total: int) -> None:
         if self.cancel.is_set():
             raise InterruptedError
-        self.call_from_thread(self.status, f"{done/total:5.1%}   Esc to stop   /   {self.job_name}")
+        self.call_from_thread(self.status, f"{done/total:5.1%}   {self.tr('Esc to stop')}   /   {self.job_name}")
 
     def start_job(self, label, operation, complete, *, can_stop=False, fallback="") -> None:
         if self.busy:
-            self.notify("A task is already running.")
+            self.notify(self.tr("A task is already running."))
             return
         self.busy = True
         self.cancel.clear()
@@ -627,10 +714,12 @@ class RsedApp(App):
 
         def finish(result=None, error=None):
             self.busy = False
+            self.shortcuts()
             if isinstance(error, InterruptedError):
-                self.status(f"{fallback}Stopped. No partial result saved.")
+                self.status(fallback + self.tr("Stopped. No partial result saved."))
             elif error is not None:
-                self.status(f"{fallback}Failed   /   {error}")
+                error = self.tr.error(str(error))
+                self.status(f"{fallback}{self.tr('Failed')}   /   {error}")
                 self.notify(f"{fallback}{error}", title=label, severity="error", markup=False, timeout=7)
             else:
                 complete(result)
