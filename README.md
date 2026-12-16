@@ -38,7 +38,10 @@ cd realtime-sound-event-detection
 python3.12 -m venv .venv-export
 source .venv-export/bin/activate
 python -m pip install -e '.[export,board]'
+rsed --version
 ```
+
+`rsed --version` prints the installed RSED package version. The default detector has its own version, Strix 4.0.
 
 ### Run a detector on a recording
 

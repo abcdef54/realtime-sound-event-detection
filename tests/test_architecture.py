@@ -1,6 +1,7 @@
 """The registry and the command tree."""
 import pytest
 
+from rsed import __version__
 from rsed.cli import COMMANDS, build_parser
 from rsed.registry import Registry
 
@@ -30,6 +31,15 @@ def test_registry_add_get_and_errors():
         r.add("a", object())
     with pytest.raises(KeyError, match="available: a"):
         r.get("b")
+
+
+def test_cli_version_without_command(capsys):
+    with pytest.raises(SystemExit) as exc:
+        build_parser().parse_args(["--version"])
+    assert exc.value.code == 0
+    captured = capsys.readouterr()
+    assert captured.out == f"rsed {__version__}\n"
+    assert captured.err == ""
 
 
 def test_cli_exposes_every_command():

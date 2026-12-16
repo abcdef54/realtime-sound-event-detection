@@ -12,6 +12,7 @@ import sys
 from abc import ABC, abstractmethod
 from typing import ClassVar
 
+from .. import __version__
 from ..registry import Registry
 
 
@@ -46,6 +47,7 @@ def command(cls: type[Command]) -> type[Command]:
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="rsed", description="EfficientAT (HEAR) embeddings, AudioSet tagging, "
                                                           "ESC-50 evaluation")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = ap.add_subparsers(dest="command", required=True)
     groups: dict[str, argparse._SubParsersAction] = {}
     for _, cls in COMMANDS.items():  # registration order = order in --help
