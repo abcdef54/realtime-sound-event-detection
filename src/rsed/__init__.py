@@ -1,2 +1,3 @@
-"""EfficientAT / EfficientAT_HEAR pipeline: embeddings, AudioSet tagging, ESC-50 evaluation."""
-__version__ = "0.1.0"
+"""Real-time sound event detection on PC and ESP32-S3."""
+
+__version__ = "0.2.0"

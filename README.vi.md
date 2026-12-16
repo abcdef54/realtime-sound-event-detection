@@ -62,9 +62,11 @@ Nhấn `S` để chạy mẫu hoặc `A` để dán đường dẫn đến tệp
 |---|---|---|
 | 1 | Home | Xem tỷ lệ phát hiện đã công bố cho Quiet và Hospital |
 | 2 | Detectors | Dùng ↑↓ và Enter để chọn bộ phát hiện, nhấn `I` để xem điểm từng loại âm thanh |
-| 3 | Recordings | `/` tìm bản ghi, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
+| 3 | Recordings | `M` thu từ mic, `/` tìm bản ghi, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
 | 4 | Benchmark | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
+
+**Thu âm trực tiếp** cần có FFmpeg trong `PATH`. Nhấn `M` ở Home hoặc Recordings, chọn mic rồi nhấn `R` để bắt đầu. Strix 4.0 chạy trên PC, hiển thị kết quả Quiet và Hospital khi thu đủ 2 giây, sau đó cập nhật mỗi giây. Nhấn `Esc` để dừng và lưu tệp WAV cùng kết quả trên máy hoặc `X` để bỏ bản thu. Sau khi lưu, nhấn `W` để xem phổ âm thanh. Nếu dùng WSL, thêm `ffmpeg.exe` vào `PATH` để chọn mic của Windows.
 
 **Nhập video** cần FFmpeg và FFprobe. Trên Ubuntu, chạy `sudo apt install ffmpeg`. Nếu dùng bản Windows, hãy thêm thư mục chứa hai chương trình vào `PATH` của WSL. Nhấn `A` rồi dán đường dẫn đến tệp MP4, MOV, MKV hoặc WebM. Chọn `Y` để giữ video phát đồng bộ hoặc `N` để chỉ lấy âm thanh. Cả hai lựa chọn đều dùng đường âm thanh đầu tiên để chạy mô hình và giữ nguyên tệp gốc.
 

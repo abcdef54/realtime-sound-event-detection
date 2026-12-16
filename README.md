@@ -62,9 +62,11 @@ Press `S` to try the sample or `A` to paste your own file path. Use `rsed tui --
 |---|---|---|
 | 1 | Home | See published recall for Quiet and Hospital |
 | 2 | Detectors | Use ↑↓ and Enter to select a detector, or `I` to inspect its scores by sound |
-| 3 | Recordings | `/` find, `R` run on PC, `B` run on both devices, `W` open web review |
+| 3 | Recordings | `M` live mic, `/` find, `R` run on PC, `B` run on both devices, `W` open web review |
 | 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
 | 5 | ESP32-S3 | `O` edit port, `U` check firmware and memory, `Y` replay a previous PC run |
+
+**Live microphone** requires FFmpeg on your PATH. Press `M` on Home or Recordings, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts on this PC after 2 seconds of audio, then every second. Press `Esc` to stop and save the WAV and results locally or `X` to discard. Press `W` after saving to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones.
 
 **Video import** needs FFmpeg and FFprobe (`sudo apt install ffmpeg` on Ubuntu, or the Windows tools on the WSL PATH). Press `A` and paste a path to an MP4, MOV, MKV or WebM file. Choose `Y` for a synced preview or `N` for audio only. Both extract the first audio track for detection and keep your original file untouched.
 

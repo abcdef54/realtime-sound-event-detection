@@ -16,7 +16,7 @@ def store_name(value: str) -> str:
 class Tui(Command):
     path = ("tui",)
     help = "Open the interactive terminal dashboard"
-    description = ("Browse detectors, run recordings, compare benchmarks and inspect an ESP32-S3.\n"
+    description = ("Detect live microphone audio (M, FFmpeg), run recordings, compare benchmarks and inspect an ESP32-S3.\n"
                    "Install with python -m pip install -e '.[export,tui]' from the repository root.")
     examples = ("tui", "tui --model tyto_3.6 --store demo", "tui --port /dev/ttyACM0")
 

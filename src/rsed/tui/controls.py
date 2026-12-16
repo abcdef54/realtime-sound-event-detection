@@ -36,6 +36,7 @@ class Command:
 
 COMMANDS = {
     "import_audio": Command("a", "Import", "Add audio or extract sound from a video"),
+    "microphone": Command("m", "Live mic", "Record a microphone and detect sounds live on PC"),
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
     "filter": Command("slash", "Find", "Search recordings by title or ID"),
     "detect": Command("r", "Run PC", "Run the selected recording on this computer"),

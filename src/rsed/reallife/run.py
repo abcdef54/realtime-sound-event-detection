@@ -32,6 +32,11 @@ def _models(tflite: Path, metadata: Path):
     return FEATURE_MODELS["ref"](tflite, layout), FEATURE_MODELS["tflm"](tflite, layout)
 
 
+def feature_models(det: Detector):
+    """Load the cached interpreters before capture so startup cannot stall the microphone."""
+    return _models(det.bundle / det.spec.feature_model, det.bundle / det.spec.feature_metadata)
+
+
 def int8_stream(det: Detector, audio: np.ndarray, starts: list[int], progress=None) -> tuple[np.ndarray, np.ndarray]:
     """(main, extra) int8 outputs of the windows of int16 audio that begin at `starts`, from LiteRT's reference kernels
     or, with RSED_INT8_DELEGATE set, the host delegate. Both give TFLite Micro's bytes; a sample of the windows is
@@ -39,7 +44,7 @@ def int8_stream(det: Detector, audio: np.ndarray, starts: list[int], progress=No
     if not starts:
         return (np.empty((0, det.layout.n_main), np.int8),
                 np.empty((0, det.layout.width - det.layout.n_main), np.int8))
-    fast, micro = _models(det.bundle / det.spec.feature_model, det.bundle / det.spec.feature_metadata)
+    fast, micro = feature_models(det)
     win = int(det.spec.window_seconds * SR)
     main, extra = fast.stream(audio, starts, win, progress)
     n = math.ceil(SPOT_CHECK_SHARE * len(starts))
@@ -50,19 +55,24 @@ def int8_stream(det: Detector, audio: np.ndarray, starts: list[int], progress=No
     return main, extra
 
 
+def feature_key(det: Detector, audio: np.ndarray) -> tuple[str, str]:
+    """Identify a recording's feature cache for both file and live inference."""
+    sha = sha256(det.bundle / det.spec.feature_model)
+    win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
+    key = hashlib.sha256(np.ascontiguousarray(audio)).hexdigest()
+    return sha, f"{sha}:{sha256(det.bundle / det.spec.feature_metadata)}:{key}:{len(audio)}:{win}:{hop}"
+
+
 def features(store: RecordingStore, slug: str, det: Detector, model: str, extract: bool = True,
              pcm: np.ndarray | None = None, *, progress=None) -> tuple[np.ndarray, np.ndarray]:
     """(main, extra) int8 outputs of the detector's feature model per window, cached in features_<model>.npz
     (recomputed when the audio, window/hop or feature model changed). `pcm` replaces the recording's audio
     (no cache)."""
     path = store.features_file(slug, model)
-    tflite = det.bundle / det.spec.feature_model
-    sha = sha256(tflite)
     audio = store.pcm(slug) if pcm is None else pcm
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
     starts = tile_starts(len(audio), win, hop)
-    key = hashlib.sha256(np.ascontiguousarray(audio).tobytes()).hexdigest()
-    key = f"{sha}:{sha256(det.bundle / det.spec.feature_metadata)}:{key}:{len(audio)}:{win}:{hop}"
+    sha, key = feature_key(det, audio)
     if pcm is None and path.exists():
         fits = False
         try:
@@ -76,7 +86,7 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
             pass  # a corrupt cache is recomputed below
         if fits and (old_key is not None or len(audio) >= win):
             if old_key is None:  # written before cache keys: same feature model and windows, so add the key
-                _save_features(path, main, extra, sha, key)
+                save_features(path, main, extra, sha, key)
             return main, extra
     if not extract:
         raise FileNotFoundError(f"{path}: no features of this audio and feature model (run without --no-extract)")
@@ -88,11 +98,11 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
             print(f"  {n}/{total} windows, {el:.0f} s (about {el / n * total / 60:.1f} min in all)", flush=True)
     main, extra = int8_stream(det, audio, starts, progress if progress is not None else print_progress)
     if pcm is None:
-        _save_features(path, main, extra, sha, key)
+        save_features(path, main, extra, sha, key)
     return main, extra
 
 
-def _save_features(path: Path, main: np.ndarray, extra: np.ndarray, sha: str, key: str) -> None:
+def save_features(path: Path, main: np.ndarray, extra: np.ndarray, sha: str, key: str) -> None:
     """Atomic write: an interrupted run leaves no truncated cache behind."""
     tmp = path.with_suffix(".tmp.npz")
     np.savez(tmp, main=main, extra=extra, feature_model_sha256=np.array(sha), cache_key=np.array(key))

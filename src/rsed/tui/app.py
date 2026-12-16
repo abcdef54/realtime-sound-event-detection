@@ -13,6 +13,7 @@ from ..recordings import RecordingStore
 from . import benchmark, services as svc
 from .comparison import compare_alerts, export_alerts
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, VideoChoice
+from .microphone import LiveMic
 from .review import ReviewSession
 from .views import alert_table, by_sound, percent, recall_chart, sound, workspace
 
@@ -84,7 +85,7 @@ class RsedApp(App):
             self.shortcuts()
 
     def shortcuts(self) -> None:
-        actions = ("A Import   S Sample", "↑↓ Browse   Enter Select", "Enter Alerts   V View",
+        actions = ("A Import   M Mic   S Sample", "↑↓ Browse   Enter Select", "M Mic   Enter Alerts   V View",
                    "C Class   T Time   P Profile", "U Read   Y Replay")
         prefix = "1–5 Pages   Tab Focus   " if self.size.width >= 75 else "1–5 Pages   "
         self.query_one("#keys", Static).update(prefix + actions[self.page - 1] + "   ? Commands   Q Quit")
@@ -328,6 +329,24 @@ class RsedApp(App):
             if not launched:
                 self.push_screen(Details("Open this address in your browser", Text(f"{url}\n\nKeep RSED open.\n")))
         self.start_job("Opening web review", lambda: self.review.open(slug, source, profile), opened)
+
+    def action_microphone(self) -> None:
+        if self.busy:
+            self.notify("Finish the current task before recording.")
+            return
+        if self.model not in self.specs:
+            self.notify("Select a detector on page 2 first.")
+            return
+
+        def saved(slug):
+            if slug:
+                self.local.pop(self.model, None)
+                self.diff_only = False
+                self.imported(slug)
+                self.fill_scores()
+                self.status(f"Saved recording   /   {len(self.alerts)} alerts   ·   W  Web UI   ·   X  Save CSV")
+
+        self.push_screen(LiveMic(self.store, self.model, self.specs[self.model][0]), saved)
 
     def action_import_audio(self) -> None:
         if self.busy:

@@ -93,3 +93,17 @@ Screen.narrow .tools { layout: grid; grid-size: 3; grid-rows: 1; height: 2; }
 Screen.narrow .tools Button { width: 100% !important; padding: 0; }
 Screen.narrow #results-bar { height: 2; margin-bottom: 0; }
 Screen.narrow #selected { height: 2; }
+
+#mic-dialog { width: 76; padding: 0 2; }
+#mic-dialog .tools, #mic-dialog .tools Button { height: 1; }
+#mic-dialog .info { margin-bottom: 0; }
+#mic-window, #mic-history { display: none; }
+LiveMic.capturing #mic-window, LiveMic.capturing #mic-history { display: block; }
+#mic-device { background: $surface; color: $foreground; }
+#mic-window { height: auto; margin-top: 1; }
+#mic-history { height: auto; }
+#mic-discard, LiveMic.capturing #mic-start { display: none; }
+LiveMic.capturing #mic-discard { display: block; }
+#recordings-header { height: auto; margin-top: 1; }
+#recording-title { width: 1fr; margin: 0; }
+Screen.narrow #page-1 .tools { grid-size: 2; }

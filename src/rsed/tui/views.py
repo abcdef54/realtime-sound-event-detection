@@ -43,11 +43,12 @@ def workspace() -> ComposeResult:
                 yield note("library")
             with Horizontal(classes="tools"):
                 yield button("import_audio", "add", primary=True)
+                yield button("microphone")
                 yield button("sample")
                 yield Button("4  Benchmark", id="compare", action="app.page(4)", flat=True)
             yield note("chart-title", "heading")
             yield note("recall", "")
-            yield Static("Try the 10 s sample, or import a file to see when the detector raises alerts.",
+            yield Static("Record from a microphone, import a file or try the 10 s sample.",
                          classes="muted hint")
         with VerticalScroll(id="page-2", classes="page"):
             yield Static("Detectors   /   Choose a row and press Enter to use it for this session", classes="heading")
@@ -55,7 +56,9 @@ def workspace() -> ComposeResult:
             yield button("breakdown", "model-scores")
             yield note("details", "info")
         with VerticalScroll(id="page-3", classes="page"):
-            yield note("recording-title", "heading")
+            with Horizontal(id="recordings-header"):
+                yield note("recording-title", "heading")
+                yield button("microphone", "record-mic")
             with Horizontal(classes="tools"):
                 yield button("import_audio", "import")
                 yield button("filter", "find")
