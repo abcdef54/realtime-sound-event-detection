@@ -59,14 +59,14 @@ class RecordingStore:
         return self.root / slug
 
     def meta(self, slug: str) -> dict:
-        return json.loads((self.path(slug) / "meta.json").read_text())
+        return json.loads((self.path(slug) / "meta.json").read_text(encoding="utf-8"))
 
     def pcm(self, slug: str) -> np.ndarray:
         return np.load(self.path(slug) / "pcm.npy")
 
     def labels_of(self, slug: str) -> dict | None:
         f = self.labels / f"{slug}.json"
-        return json.loads(f.read_text()) if f.exists() else None
+        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
     def model_file(self, slug: str, model: str) -> Path:
         return self.path(slug) / f"model_{model}.json"

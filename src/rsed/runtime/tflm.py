@@ -119,7 +119,7 @@ class TFLiteRefFeatureModel(Int8FeatureModel):
             if ai_edge_litert.__version__ != "2.4.0":
                 raise RuntimeError("RSED_INT8_DELEGATE requires ai-edge-litert==2.4.0")
             delegates.append(load_delegate(str(Path(library).resolve(strict=True))))
-        self.interp = Interpreter(model_path=str(tflite), num_threads=1,
+        self.interp = Interpreter(model_content=Path(tflite).read_bytes(), num_threads=1,
                                   experimental_delegates=delegates,
                                   experimental_op_resolver_type=OpResolverType.BUILTIN_REF)
         self.interp.allocate_tensors()

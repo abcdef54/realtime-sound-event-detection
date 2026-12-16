@@ -26,7 +26,7 @@ OUT = Path("results/real_life_split")
 
 
 def split_events(store: RecordingStore, slug: str, det: Detector, model: str) -> dict:
-    full = json.loads(store.model_file(slug, model).read_text())
+    full = json.loads(store.model_file(slug, model).read_text(encoding="utf-8"))
     sites = tuple(site for site in recorded_sites(full) if site in det.spec.sites)
     events = sorted(labelled_events(store.labels_of(slug), full), key=lambda e: e["start"])
     pcm = store.pcm(slug)

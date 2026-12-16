@@ -12,15 +12,21 @@ The default detector, **Strix 4.0**, uses one model with separate alert threshol
 
 Run Strix 4.0 on the included 10-second glass-break sample. A CPU is enough. The repository includes the model, so you can skip training and ESP32 setup.
 
-### Windows 10 or 11 (x64)
+### Windows 10 or 11 (x64) · PowerShell
 
-Use [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) because [`tflite-micro`](https://pypi.org/project/tflite-micro/#files) only provides prebuilt packages for Linux x86-64. If you already have Ubuntu 24.04 in WSL, open it and continue below. Otherwise, run this command in **PowerShell as Administrator**.
+Lite and Desktop run natively. Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and a C compiler. With [MSYS2](https://www.msys2.org/), run [`pacman -S mingw-w64-ucrt-x86_64-gcc`](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-gcc) once in **MSYS2 UCRT64**. Then open PowerShell.
 
 ```powershell
-wsl --install -d Ubuntu-24.04
+$env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+uv sync --locked --python 3.12 --extra desktop --no-editable
+.\.venv\Scripts\rsed.exe --version
+.\.venv\Scripts\rsed.exe detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
+.\.venv\Scripts\rsed.exe tui
 ```
 
-Restart if prompted, open **Ubuntu 24.04** from the Start menu and create your Linux username and password. Run all remaining commands in the **Ubuntu terminal**.
+Adjust the MSYS2 path if needed. `--no-editable` supports folder names with Vietnamese characters. After source updates repeat the sync command with `--reinstall-package rsed`. In the examples below use `.\.venv\Scripts\rsed.exe` for `rsed`. Specify the board port from Device Manager, e.g. `--port COM3`. Add FFmpeg and FFprobe to `PATH` for microphone or video input. Use Linux or WSL 2 for training and model export.
 
 ### Linux and WSL 2 (x86-64)
 
@@ -34,6 +40,8 @@ source .venv/bin/activate
 rsed --version
 ```
 
+### Choose an install profile
+
 Replace `desktop` with one profile below. Add `--branch <tag>` to the clone command to select a specific release. Older versions may have different setup instructions.
 
 | Profile | Use |
@@ -45,9 +53,25 @@ Replace `desktop` with one profile below. Add `--branch <tag>` to the clone comm
 | `export` | CPU model export with TensorFlow |
 | `full` | Desktop, research, export and tests on CPU |
 
-Lite and Desktop use C for audio processing and LiteRT for inference, with no PyTorch, TensorFlow or CUDA downloads. For pip, run `python -m pip install -e '.[desktop]'` in a Python 3.12 environment.
+Lite and Desktop use C for audio processing and LiteRT for inference, with no PyTorch, TensorFlow or CUDA downloads. For pip, run `python -m pip install '.[desktop]'` in a Python 3.12 environment.
 
 Use `rsed detect clip.wav` for alerts from both profiles without saving a recording. Add `--json` for scores per window.
+
+<details>
+<summary>Download a smaller PC checkout</summary>
+
+Use these commands in place of the clone step. Lite needs the first three lines. For Desktop, include the last line to fetch the sample and dashboard benchmarks.
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+git sparse-checkout set src/rsed rsed_c/core
+git sparse-checkout add research/benchmark_results/real_life_review research/benchmark_results/esp32s3_detector research/model_timeline/web-reports/2026-11-30/audio research/model_timeline/web-reports/2026-12-16
+```
+
+Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` to restore the full source tree.
+
+</details>
 
 ### Open the terminal dashboard (optional)
 
@@ -80,16 +104,15 @@ Press `G` to switch languages or launch in Vietnamese with `rsed tui --lang vi`.
 
 ### Run a detector on a recording
 
-```bash
-sample=01-home-hit-glass_break
-rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/$sample.mp3" --parts 1
-rsed real-life run "$sample"
+```sh
+rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3" --parts 1
+rsed real-life run 01-home-hit-glass_break
 rsed review real-life
 ```
 
 Open the [local review app](http://127.0.0.1:8765), select the recording and press play. Both profiles should report one glass-break alert at **6 seconds**. Press `Ctrl+C` in the terminal to stop the server.
 
-**Next time**, open a Linux or Ubuntu terminal and reactivate the environment. Adjust the path if you cloned elsewhere.
+**On Linux or WSL**, reactivate the environment next time. Adjust the path if you cloned elsewhere.
 
 ```bash
 cd ~/realtime-sound-event-detection
@@ -192,7 +215,7 @@ git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/metadat
 python3 rsed_c/host/package_embedded.py
 ```
 
-Extract `exports/rsed-embedded-strix_4.0.zip` and follow the ESP-IDF 6.1 build instructions inside.
+In PowerShell replace `python3` with `py -3`. Extract `exports/rsed-embedded-strix_4.0.zip` and follow the ESP-IDF 6.1 build instructions inside.
 
 The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firmware receives audio over USB and evaluates both profiles on the board. The following measurements cover 247 streaming windows from 31 clips and exclude USB transfer time.
 

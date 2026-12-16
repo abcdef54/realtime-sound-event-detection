@@ -60,7 +60,7 @@ def build_parser(*, argv: list[str] | None = None) -> argparse.ArgumentParser:
     from ..detector import DEFAULT_BUNDLE
     ap = argparse.ArgumentParser(
         prog="rsed", formatter_class=argparse.RawDescriptionHelpFormatter,
-        description="RSED — Real-time Sound Event Detection\n"
+        description="RSED - Real-time Sound Event Detection\n"
                     "Detect and timestamp sounds on a PC or ESP32-S3.\n"
                     f"Default detector: {DEFAULT_BUNDLE}",
         epilog=_examples(("tui", "detectors", "detect clip.wav", "real-life prepare clip.wav", "real-life run clip",
@@ -105,10 +105,15 @@ def main(argv: list[str] | None = None) -> None:
         if exc.name not in profiles:
             raise
         profile = "export" if argv[:2] == ["build", "export"] else profiles[exc.name]
-        raise SystemExit(f"Missing {exc.name}. Run uv sync --locked --python 3.12 --extra {profile}") from exc
+        raise SystemExit(f"Missing {exc.name}. Run {install_command(profile)}") from exc
 
 
 # ---------------------------------------------------------------- shared options / helpers
+def install_command(profile: str) -> str:
+    flags = " --no-editable" if sys.platform == "win32" else ""
+    return f"uv sync --locked --python 3.12 --extra {profile}{flags}"
+
+
 def positive_int(value: str) -> int:
     """argparse type for counts that must be at least 1 (a negative slice would silently mean something else)."""
     n = int(value)

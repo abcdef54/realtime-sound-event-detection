@@ -8,13 +8,15 @@ PRE_S before the alert to POST_S after the episode, with the detector output of 
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from ..detector import Decisions, Detector
 from ..recordings import RecordingStore, model_document, write_json
-from . import data
-from .freeze import system_of
-from .recipe import Recipe
+
+if TYPE_CHECKING:
+    from .recipe import Recipe
 
 PRE_S, POST_S = 10.0, 4.0
 
@@ -30,6 +32,8 @@ def cut(recipe: Recipe, det: Detector, store: RecordingStore | None = None) -> l
     from ..hazards.mixtures import EVENT_ROOTS, EventAudio, band_limit, render
     from ..memguard import start_memory_guard
     from ..detector.features import FeatureLayout
+    from . import data
+    from .freeze import system_of
     from .heads import heads as train_heads
     start_memory_guard(3500)
     store = store or RecordingStore.named(store_name(recipe.name))

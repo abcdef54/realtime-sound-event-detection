@@ -10,6 +10,7 @@ from textual.widgets import Button, ContentSwitcher, DataTable, Static
 
 from ..detector import DEFAULT_BUNDLE, DetectorSpec, FeatureLayout, bundle_names, bundle_path
 from ..recordings import RecordingStore
+from ..runtime.board import DEFAULT_PORT
 from . import benchmark, services as svc
 from .comparison import compare_alerts, export_alerts
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, VideoChoice
@@ -27,7 +28,7 @@ class RsedApp(App):
                 + [(cmd.key, "run_shortcut" if action == "detect" else action, cmd.label) for action, cmd in COMMANDS.items()]
                 + [("ctrl+p", "help", "Commands")])
 
-    def __init__(self, model: str = DEFAULT_BUNDLE, store: str = "real_life", port: str = "/dev/ttyACM0",
+    def __init__(self, model: str = DEFAULT_BUNDLE, store: str = "real_life", port: str = DEFAULT_PORT,
                  theme: str = "paper", lang: str = "en"):
         super().__init__()
         self.register_theme(PAPER)
@@ -609,7 +610,7 @@ class RsedApp(App):
 
     def action_port(self) -> None:
         if not self.busy:
-            self.push_screen(Prompt("USB serial port", "Example   /dev/ttyACM0", self.port), self.edit_port)
+            self.push_screen(Prompt("USB serial port", f"Example   {DEFAULT_PORT}", self.port), self.edit_port)
 
     def action_probe(self) -> None:
         if self.busy:

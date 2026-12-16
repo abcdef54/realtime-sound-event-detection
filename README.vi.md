@@ -12,15 +12,21 @@ Bộ phát hiện mặc định **Strix 4.0** dùng chung một mô hình với 
 
 Bạn có thể chạy thử Strix 4.0 trên đoạn âm thanh kính vỡ dài 10 giây đi kèm dự án. Chỉ cần CPU. Mô hình đã có sẵn nên bạn có thể bỏ qua bước huấn luyện và cài đặt ESP32.
 
-### Windows 10 hoặc 11 (x64)
+### Windows 10 hoặc 11 (x64) · PowerShell
 
-Dùng [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) vì [`tflite-micro`](https://pypi.org/project/tflite-micro/#files) chỉ cung cấp gói cài đặt biên dịch sẵn cho Linux x86-64. Nếu đã có Ubuntu 24.04 trong WSL, hãy mở Ubuntu và chuyển sang mục tiếp theo. Nếu chưa, mở **PowerShell với quyền quản trị viên** và chạy lệnh sau.
+Lite và Desktop chạy trực tiếp trên Windows. Cài Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) và trình biên dịch C. Với [MSYS2](https://www.msys2.org/), mở **MSYS2 UCRT64** và chạy [`pacman -S mingw-w64-ucrt-x86_64-gcc`](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-gcc) một lần. Sau đó mở PowerShell.
 
 ```powershell
-wsl --install -d Ubuntu-24.04
+$env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+uv sync --locked --python 3.12 --extra desktop --no-editable
+.\.venv\Scripts\rsed.exe --version
+.\.venv\Scripts\rsed.exe detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
+.\.venv\Scripts\rsed.exe tui
 ```
 
-Khởi động lại máy nếu được yêu cầu. Mở **Ubuntu 24.04** từ menu Start, rồi tạo tên người dùng và mật khẩu Linux. Chạy tất cả các lệnh còn lại trong **terminal của Ubuntu**.
+Sửa đường dẫn nếu bạn cài MSYS2 ở nơi khác. `--no-editable` giúp cài được trong thư mục có dấu tiếng Việt. Sau khi cập nhật mã, chạy lại lệnh `uv sync` ở trên với `--reinstall-package rsed`. Trong các ví dụ bên dưới, thay `rsed` bằng `.\.venv\Scripts\rsed.exe`. Dùng `--port COM3` hoặc cổng của bo mạch trong Device Manager. Để dùng mic hoặc nhập video, thêm FFmpeg và FFprobe vào `PATH`. Dùng Linux hoặc WSL 2 cho quá trình huấn luyện và xuất mô hình.
 
 ### Linux và WSL 2 (x86-64)
 
@@ -34,6 +40,8 @@ source .venv/bin/activate
 rsed --version
 ```
 
+### Chọn cấu hình
+
 Thay `desktop` bằng một cấu hình bên dưới. Dùng `--branch <tag>` khi clone để chọn bản phát hành cụ thể. Các bản cũ có thể dùng cách cài đặt khác.
 
 | Cấu hình | Dùng khi |
@@ -45,9 +53,25 @@ Thay `desktop` bằng một cấu hình bên dưới. Dùng `--branch <tag>` khi
 | `export` | Xuất mô hình bằng TensorFlow trên CPU |
 | `full` | Desktop, nghiên cứu, xuất mô hình và kiểm thử trên CPU |
 
-Lite và Desktop dùng mã C để tính phổ và LiteRT để chạy mô hình. Cả hai đều không tải PyTorch, TensorFlow hay CUDA. Nếu dùng pip, chạy `python -m pip install -e '.[desktop]'` trong môi trường Python 3.12.
+Lite và Desktop dùng mã C để tính phổ và LiteRT để chạy mô hình. Cả hai đều không tải PyTorch, TensorFlow hay CUDA. Nếu dùng pip, chạy `python -m pip install '.[desktop]'` trong môi trường Python 3.12.
 
 Dùng `rsed detect clip.wav` để xem cảnh báo của cả hai cấu hình mà không lưu bản ghi. Thêm `--json` để lấy điểm từng cửa sổ.
+
+<details>
+<summary>Tải ít hơn với Git sparse checkout cho PC</summary>
+
+Dùng các lệnh dưới đây thay cho bước clone. Lite chỉ cần ba lệnh đầu. Với Desktop, chạy thêm lệnh cuối để có bản ghi mẫu và số liệu cho TUI.
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+git sparse-checkout set src/rsed rsed_c/core
+git sparse-checkout add research/benchmark_results/real_life_review research/benchmark_results/esp32s3_detector research/model_timeline/web-reports/2026-11-30/audio research/model_timeline/web-reports/2026-12-16
+```
+
+Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-checkout disable` khi cần đầy đủ mã nguồn.
+
+</details>
 
 ### Mở giao diện terminal (tùy chọn)
 
@@ -86,16 +110,15 @@ Nhấn `I` để xem ba chỉ số theo từng loại âm thanh. Nếu một c�
 
 ### Chạy thử trên bản ghi mẫu
 
-```bash
-sample=01-home-hit-glass_break
-rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/$sample.mp3" --parts 1
-rsed real-life run "$sample"
+```sh
+rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3" --parts 1
+rsed real-life run 01-home-hit-glass_break
 rsed review real-life
 ```
 
 Mở [giao diện web trên máy của bạn](http://127.0.0.1:8765), chọn bản ghi và nhấn phát. Với mỗi cấu hình, bạn sẽ thấy một cảnh báo kính vỡ ở **giây thứ 6**. Nhấn `Ctrl+C` trong terminal để dừng máy chủ.
 
-**Ở những lần sau**, mở terminal Linux hoặc Ubuntu rồi kích hoạt lại môi trường ảo. Điều chỉnh đường dẫn nếu bạn đã tải mã nguồn vào thư mục khác.
+**Trên Linux hoặc WSL**, hãy kích hoạt lại môi trường ảo khi mở terminal mới. Điều chỉnh đường dẫn nếu bạn đã tải mã nguồn vào thư mục khác.
 
 ```bash
 cd ~/realtime-sound-event-detection
@@ -198,7 +221,7 @@ git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/metadat
 python3 rsed_c/host/package_embedded.py
 ```
 
-Giải nén `exports/rsed-embedded-strix_4.0.zip` rồi xem hướng dẫn biên dịch bằng ESP-IDF 6.1 trong ZIP.
+Trong PowerShell, thay `python3` bằng `py -3`. Giải nén `exports/rsed-embedded-strix_4.0.zip` rồi xem hướng dẫn biên dịch bằng ESP-IDF 6.1 trong ZIP.
 
 **ESP32-S3 N16R8** chạy Strix 4.0 theo thời gian thực ở 240 MHz. Firmware `detect` nhận âm thanh qua USB và đánh giá cả hai cấu hình ngay trên bo mạch. Các số đo dưới đây dựa trên 247 cửa sổ từ 31 đoạn âm thanh truyền liên tục, không tính thời gian truyền qua USB.
 

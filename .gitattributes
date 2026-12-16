@@ -1,0 +1,5 @@
+# Keep the exact bytes used by DetectorSpec and the ESP32 firmware SHA-256 checks.
+src/rsed/metadata/detectors/**/*.json text eol=lf
+*.tflite binary
+*.npz binary
+*.mp3 binary

@@ -12,7 +12,7 @@ from rsed.tui import benchmark, services as svc
 def test_tui_store_is_a_folder_under_results():
     from rsed.cli import build_parser
 
-    parser = build_parser()
+    parser = build_parser(argv=["tui"])
     assert parser.parse_args(["tui", "--store", "demo"]).store == "demo"
     assert parser.parse_args(["tui", "--lang", "vi"]).lang == "vi"
     for path in ("..", "/tmp/elsewhere", "../other", r"C:\audio"):

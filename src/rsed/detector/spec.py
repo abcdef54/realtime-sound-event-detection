@@ -177,7 +177,7 @@ class DetectorSpec:
     @classmethod
     def load(cls, bundle: str | Path) -> "DetectorSpec":
         bundle = Path(bundle)
-        spec = cls.from_json(json.loads((bundle / SPEC_FILE).read_text()))
+        spec = cls.from_json(json.loads((bundle / SPEC_FILE).read_text(encoding="utf-8")))
         for f in spec.files:
             want = spec.files_sha256.get(f)
             if want is None or sha256(bundle / f) != want:

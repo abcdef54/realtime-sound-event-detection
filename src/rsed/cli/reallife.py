@@ -19,10 +19,11 @@ from pathlib import Path
 
 from .base import Command, command, group, positive_int
 from ..detector import DEFAULT_BUNDLE, bundle_names
+from ..runtime.board import DEFAULT_PORT
 
 group("real-life", "Prepare recordings, detect events and evaluate alerts",
       "real-life prepare clip.wav", "real-life run clip", "review real-life",
-      "real-life eval --out results/evaluation", "real-life board clip --port /dev/ttyACM0")
+      "real-life eval --out results/evaluation", f"real-life board clip --port {DEFAULT_PORT}")
 STORE = "real_life"
 
 
@@ -115,7 +116,7 @@ class RealLifeEval(Command):
         from ..reallife.board import board_model
         from ..reallife.evaluate import OUT, evaluate, summary, write
         ev = bundle_path(args.model) / "evaluation.json"
-        fa = json.loads(ev.read_text())["false_alarms_per_hour"] if ev.exists() else None
+        fa = json.loads(ev.read_text(encoding="utf-8"))["false_alarms_per_hour"] if ev.exists() else None
         name = board_model(args.model) if args.source == "board" else args.model
         res = evaluate(_store(args), name, fa)
         write(res, args.out or OUT / name)
@@ -187,13 +188,13 @@ class RealLifeBoard(Command):
     help = "Replay recordings on an ESP32-S3 and compare with the PC"
     description = ("Flash the detect firmware with the same detector and connect it over USB.\n"
                    "Run 'rsed real-life run' first to cache PC features for comparison.")
-    examples = ("real-life run clip", "real-life board clip --port /dev/ttyACM0",
+    examples = ("real-life run clip", f"real-life board clip --port {DEFAULT_PORT}",
                 "real-life board all --summary results/replay.json")
 
     def add_arguments(self, p):
         p.add_argument("target", metavar="TARGET", help="Recording ID from 'prepare' or 'all'")
         _model_args(p)
-        p.add_argument("--port", default="/dev/ttyACM0", help="USB serial port (default: %(default)s)")
+        p.add_argument("--port", default=DEFAULT_PORT, help="USB serial port (default: %(default)s)")
         p.add_argument("--summary", type=Path, default=None,
                        metavar="FILE", help="Replay JSON for target 'all' (default: "
                        "research/benchmark_results/esp32s3_detector/replay_<model>.json)")

@@ -15,6 +15,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,11 +42,11 @@ class FFmpeg:
             self.exe = shutil.which("ffmpeg.exe")
         if not self.exe:
             raise FileNotFoundError("ffmpeg not found: put it on PATH or set RSED_FFMPEG")
-        self.probe_exe = re.sub(r"ffmpeg(\.exe)?$", lambda m: "ffprobe" + (m[1] or ""), self.exe)
+        self.probe_exe = re.sub(r"ffmpeg(\.exe)?$", lambda m: "ffprobe" + (m[1] or ""), self.exe, flags=re.IGNORECASE)
 
     def host(self, p: Path) -> str:
         """A path as the ffmpeg build sees it (Windows path for the Windows build)."""
-        if self.exe.endswith(".exe"):
+        if sys.platform == "linux" and self.exe.lower().endswith(".exe"):
             return subprocess.check_output(["wslpath", "-w", str(p.resolve())], text=True).strip()
         return str(p)
 
@@ -144,7 +145,7 @@ class VideoAttacher:
         src = Path(meta["source_file"])
         side = src.with_suffix(".json")
         if side.exists():
-            s = json.loads(side.read_text())
+            s = json.loads(side.read_text(encoding="utf-8"))
             return [(Path(s["video"]), float(s["start"]), float(s["end"] - s["start"]))]
         same = [p for p in DATA.glob("*.mp4") if p.stem == src.stem or p.stem.startswith(src.stem + ".")]
         others = sorted(p for p in DATA.glob("*.mp4") if p not in same and str(p) not in self.used and "__" not in p.stem)
@@ -181,7 +182,7 @@ class VideoAttacher:
                              "alignment_correlation": round(corr, 3)}
             side = Path(meta["source_file"]).with_suffix(".json")
             if side.exists():
-                s = json.loads(side.read_text())
+                s = json.loads(side.read_text(encoding="utf-8"))
                 meta.update(title=s["title"], youtube=s["youtube"],
                             clip={"video": s["video"], "start": s["start"], "end": s["end"]})
             write_json(d / "meta.json", meta)

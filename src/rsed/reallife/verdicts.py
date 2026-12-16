@@ -47,7 +47,7 @@ def compare(store: RecordingStore, models: list[str], *, by_sound: bool = False)
         agree, tally, name = Counter(), defaultdict(Counter), None
         sounds = defaultdict(lambda: defaultdict(Counter))
         for slug in slugs:
-            m = json.loads(store.model_file(slug, model).read_text())
+            m = json.loads(store.model_file(slug, model).read_text(encoding="utf-8"))
             name = name or m["model"].removesuffix(" (int8)")
             lab = store.labels_of(slug)
             events = labelled_events(lab, m)
