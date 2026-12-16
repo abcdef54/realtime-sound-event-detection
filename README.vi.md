@@ -24,35 +24,34 @@ Khởi động lại máy nếu được yêu cầu. Mở **Ubuntu 24.04** từ 
 
 ### Linux và WSL 2 (x86-64)
 
-Bạn cần Git, Python 3.12 và mô-đun `venv`. Trên Ubuntu 24.04, chạy các lệnh dưới đây. Với các bản phân phối Linux khác, dùng trình quản lý gói tương ứng.
+Cài Git và [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy từ terminal mới. Lệnh dưới đây tải phiên bản mới nhất, bỏ qua lịch sử Git và tạo môi trường Python 3.12 theo `uv.lock`.
 
 ```bash
-sudo apt update
-sudo apt install -y git python3.12 python3.12-venv
-```
-
-Tải mã nguồn và cài đặt RSED một lần. Nếu đã tải mã nguồn bằng Git, hãy mở thư mục dự án và bắt đầu từ dòng `python3.12 -m venv`.
-
-```bash
-cd ~
-git clone https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
-python3.12 -m venv .venv-export
-source .venv-export/bin/activate
-python -m pip install -e '.[export,board]'
+uv sync --locked --python 3.12 --extra desktop
+source .venv/bin/activate
 rsed --version
 ```
 
-`rsed --version` hiển thị phiên bản gói RSED đã cài. Bộ phát hiện có số phiên bản riêng, mặc định là Strix 4.0.
+Thay `desktop` bằng một cấu hình bên dưới. Dùng `--branch <tag>` khi clone để chọn bản phát hành cụ thể. Các bản cũ có thể dùng cách cài đặt khác.
+
+| Cấu hình | Dùng khi |
+|---|---|
+| `desktop` | Chạy trên CPU, giao diện terminal, mic, web và USB |
+| `lite` | Phân tích bản ghi bằng dòng lệnh trên CPU |
+| `research` | Huấn luyện và đánh giá trên CPU |
+| `cuda` | Nghiên cứu trên Linux với GPU NVIDIA và driver tương thích |
+| `export` | Xuất mô hình bằng TensorFlow trên CPU |
+| `full` | Desktop, nghiên cứu, xuất mô hình và kiểm thử trên CPU |
+
+Nếu dùng pip, tạo môi trường Python 3.12 rồi cài PyTorch CPU trước bằng `python -m pip install torch --index-url https://download.pytorch.org/whl/cpu`, sau đó chạy `python -m pip install -e '.[desktop]'`. Phiên bản phần mềm RSED và mô hình Strix 4.0 được quản lý riêng.
 
 ### Mở giao diện terminal (tùy chọn)
 
 ![Giao diện terminal của RSED hiển thị tỷ lệ phát hiện của Strix 4.0 trên PC và ESP32-S3](docs/terminal.vi.png)
 
-Sau khi kích hoạt môi trường ảo, hãy chạy các lệnh sau từ thư mục gốc của dự án. Bạn chỉ cần cài giao diện một lần.
-
 ```bash
-python -m pip install -e '.[export,tui]'
 rsed tui --lang vi
 ```
 
@@ -98,7 +97,7 @@ Mở [giao diện web trên máy của bạn](http://127.0.0.1:8765), chọn b�
 
 ```bash
 cd ~/realtime-sound-event-detection
-source .venv-export/bin/activate
+source .venv/bin/activate
 rsed review real-life
 ```
 
@@ -195,25 +194,23 @@ for profile in ("home", "hospital"):
 
 Ứng dụng chiếm **1,35 MiB** trong tổng số 16 MiB flash. Bộ nhớ PSRAM còn trống **6,87 MiB** trên tổng số 8 MiB. Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác.
 
-Sau khi hoàn tất phần bắt đầu nhanh, chạy `rsed data download esc50` để tải đoạn âm thanh kiểm thử firmware. Làm theo [hướng dẫn biên dịch và nạp firmware](rsed_c/README.md#detector-on-the-board) với tệp tiêu đề (header) và mô hình TFLite của Strix 4.0. Nếu chỉ tạo môi trường `.venv-export`, hãy thay `.venv/bin/python` trong hướng dẫn bằng `.venv-export/bin/python`.
+Với cấu hình Full, chạy `rsed data download esc50` để tải đoạn âm thanh kiểm thử firmware. Làm theo [hướng dẫn biên dịch và nạp firmware](rsed_c/README.md#detector-on-the-board) với tệp tiêu đề (header) và mô hình TFLite của Strix 4.0.
 
 Chạy lại đoạn mẫu trên bo mạch và so sánh các quyết định với kết quả PC. Thay tên cổng nối tiếp nếu cần.
 
 ```bash
-.venv-export/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
+.venv/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
 ```
 
 [Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch](research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Các thử nghiệm trước trên bo mạch](research/benchmark_results/esp32s3_detector/README.md)
 
 ## Phát triển
 
-Tạo một môi trường riêng dùng Python 3.10 trở lên để huấn luyện và kiểm thử. Giữ môi trường Python 3.12 ở trên để xuất mô hình và chạy suy luận.
+Để biên dịch lại mô hình và chạy các bài kiểm thử trên Linux, dùng cấu hình Full.
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[dev,board]'
+uv sync --locked --python 3.12 --extra full
 .venv/bin/python -m pytest
-.venv-export/bin/python -m pytest tests/test_export.py
 ```
 
 ### Tạo lại bộ phát hiện
@@ -223,7 +220,7 @@ Chạy `rsed build recipes` để xem những mô hình có thể huấn luyện
 <details>
 <summary>Chuẩn bị dữ liệu và chạy quy trình tạo Strix 3.5</summary>
 
-Trước tiên, hãy thiết lập cả hai môi trường Python. Các tệp trọng số được tải vào `checkpoints/`, trừ khi bạn đặt biến môi trường `RSED_CHECKPOINT_DIR`.
+Các tệp trọng số được tải vào `checkpoints/`, trừ khi bạn đặt biến môi trường `RSED_CHECKPOINT_DIR`.
 
 - Đặt các phần của [CochlScene](https://zenodo.org/records/7080122) từ `CochlScene.z01` đến `.z05` cùng với `CochlScene.zip` trong một thư mục.
 - Lưu siêu dữ liệu của [Dataset-AOB](https://zenodo.org/records/4319802) tại `data/aob/downloads/metadata_DatasetEVAL-AOB.csv` và giải nén âm thanh đánh giá vào `data/aob/extracted/EVALUATION_dataset_AOB/`.
@@ -247,8 +244,8 @@ render_windows --conditions cochl_full --splits tune --kinds mix \
 render_windows --conditions cochl_full --splits tune val --kinds stream
 
 .venv/bin/rsed build mixtures
-.venv-export/bin/rsed build export --recipe strix_3.5
-.venv-export/bin/rsed build features --recipe strix_3.5
+.venv/bin/rsed build export --recipe strix_3.5
+.venv/bin/rsed build features --recipe strix_3.5
 .venv/bin/rsed build freeze --recipe strix_3.5
 ```
 

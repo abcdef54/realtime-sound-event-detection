@@ -17,7 +17,7 @@ class Tui(Command):
     path = ("tui",)
     help = "Open the interactive terminal dashboard"
     description = ("Detect live microphone audio (6 or M, FFmpeg), run recordings, compare benchmarks and inspect an ESP32-S3.\n"
-                   "Install with python -m pip install -e '.[export,tui]' from the repository root.")
+                   "Install with uv sync --locked --python 3.12 --extra desktop from the repository root.")
     examples = ("tui", "tui --lang vi", "tui --model tyto_3.6 --store demo", "tui --port /dev/ttyACM0")
 
     def add_arguments(self, p):
@@ -37,5 +37,5 @@ class Tui(Command):
         except ModuleNotFoundError as exc:
             if exc.name not in ("textual", "rich"):
                 raise
-            raise SystemExit("Install the terminal UI with python -m pip install -e '.[export,tui]'") from exc
+            raise SystemExit("Install the terminal UI with uv sync --locked --python 3.12 --extra desktop") from exc
         RsedApp(args.model, args.store, args.port, args.theme, args.lang).run()

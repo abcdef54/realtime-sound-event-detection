@@ -24,35 +24,34 @@ Restart if prompted, open **Ubuntu 24.04** from the Start menu and create your L
 
 ### Linux and WSL 2 (x86-64)
 
-You need Git, Python 3.12 and its `venv` module. On Ubuntu 24.04, run the commands below. On other distributions, install these prerequisites with your package manager.
+Install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). In a fresh terminal, fetch the current snapshot without the Git history and create a Python 3.12 environment from `uv.lock`.
 
 ```bash
-sudo apt update
-sudo apt install -y git python3.12 python3.12-venv
-```
-
-Clone the repository and install RSED once. If you already cloned it, open the repository directory and start at `python3.12 -m venv`.
-
-```bash
-cd ~
-git clone https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
-python3.12 -m venv .venv-export
-source .venv-export/bin/activate
-python -m pip install -e '.[export,board]'
+uv sync --locked --python 3.12 --extra desktop
+source .venv/bin/activate
 rsed --version
 ```
 
-`rsed --version` prints the installed RSED package version. The default detector has its own version, Strix 4.0.
+Replace `desktop` with one profile below. Add `--branch <tag>` to the clone command to select a specific release. Older versions may have different setup instructions.
+
+| Profile | Use |
+|---|---|
+| `desktop` | CPU detection, terminal dashboard, mic, web review and USB |
+| `lite` | CPU recording analysis from the CLI |
+| `research` | CPU training and evaluation |
+| `cuda` | Linux research with an NVIDIA GPU and compatible driver |
+| `export` | CPU model export with TensorFlow |
+| `full` | Desktop, research, export and tests on CPU |
+
+For pip, create a Python 3.12 environment, install CPU PyTorch first with `python -m pip install torch --index-url https://download.pytorch.org/whl/cpu`, then run `python -m pip install -e '.[desktop]'`. The RSED package and Strix 4.0 detector have independent versions.
 
 ### Open the terminal dashboard (optional)
 
 ![RSED terminal dashboard showing Strix 4.0 recall on PC and ESP32-S3](docs/terminal.png)
 
-From the repository root with the virtual environment active, install the UI once and launch it.
-
 ```bash
-python -m pip install -e '.[export,tui]'
 rsed tui
 ```
 
@@ -92,7 +91,7 @@ Open the [local review app](http://127.0.0.1:8765), select the recording and pre
 
 ```bash
 cd ~/realtime-sound-event-detection
-source .venv-export/bin/activate
+source .venv/bin/activate
 rsed review real-life
 ```
 
@@ -189,25 +188,23 @@ The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firm
 
 The application takes **1.35 MiB** of 16 MiB flash and leaves **6.87 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks.
 
-After the quick start, run `rsed data download esc50` for the firmware test clip. Follow the [build and flash guide](rsed_c/README.md#detector-on-the-board) using the Strix 4.0 header and TFLite model. If you only created `.venv-export`, replace `.venv/bin/python` with `.venv-export/bin/python` in the guide.
+With the Full profile, run `rsed data download esc50` for the firmware test clip. Follow the [build and flash guide](rsed_c/README.md#detector-on-the-board) using the Strix 4.0 header and TFLite model.
 
 Replay the sample and compare the board's decisions with the PC results. Replace the serial port if needed.
 
 ```bash
-.venv-export/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
+.venv/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
 ```
 
 [Strix 4.0 board measurements and raw data](research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](research/benchmark_results/esp32s3_detector/README.md)
 
 ## Development
 
-Use a separate Python 3.10+ environment for training and tests. Keep the Python 3.12 environment above for export and inference.
+To rebuild models and run tests on Linux, switch to Full.
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[dev,board]'
+uv sync --locked --python 3.12 --extra full
 .venv/bin/python -m pytest
-.venv-export/bin/python -m pytest tests/test_export.py
 ```
 
 ### Rebuild a detector
@@ -217,7 +214,7 @@ Run `rsed build recipes` to list the models you can train and calibrate with the
 <details>
 <summary>Prepare datasets and run the Strix 3.5 recipe</summary>
 
-Set up both environments first. Checkpoints download to `checkpoints/` unless you set `RSED_CHECKPOINT_DIR`.
+Checkpoints download to `checkpoints/` unless you set `RSED_CHECKPOINT_DIR`.
 
 - Put the [CochlScene](https://zenodo.org/records/7080122) volumes `CochlScene.z01` through `.z05` and `CochlScene.zip` in one directory.
 - Place [Dataset-AOB](https://zenodo.org/records/4319802) metadata at `data/aob/downloads/metadata_DatasetEVAL-AOB.csv` and extract the evaluation audio to `data/aob/extracted/EVALUATION_dataset_AOB/`.
@@ -241,8 +238,8 @@ render_windows --conditions cochl_full --splits tune --kinds mix \
 render_windows --conditions cochl_full --splits tune val --kinds stream
 
 .venv/bin/rsed build mixtures
-.venv-export/bin/rsed build export --recipe strix_3.5
-.venv-export/bin/rsed build features --recipe strix_3.5
+.venv/bin/rsed build export --recipe strix_3.5
+.venv/bin/rsed build features --recipe strix_3.5
 .venv/bin/rsed build freeze --recipe strix_3.5
 ```
 

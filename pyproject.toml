@@ -8,25 +8,47 @@ dynamic = ["version"]
 description = "Audio hazard detection for the ESP32-S3: EfficientAT int8 features, linear heads, calibrated decision rules"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [
-    "torch>=2.1",
-    "numpy>=1.24",
-    "soundfile>=0.12",
-    "soxr>=0.3",
-    "tqdm>=4.60",
-    "scikit-learn>=1.3",
-    "pyloudnorm>=0.1",  # K-weighted loudness (ITU-R BS.1770) for mixing hazard events
-]
+dependencies = ["numpy>=1.24", "soundfile>=0.12", "soxr>=0.3"]
 
 [project.optional-dependencies]
-# Tests (torchaudio Kaldi mel banks and librosa loader for the front-end parity tests).
-dev = ["pytest>=7", "torchaudio>=2.1", "librosa>=0.10"]
-# Feature-model export and feature extraction (LiteRT reference kernels, checked against TFLite Micro).
-# No Python 3.14 wheels yet: a Python 3.12 env, see README
-export = ["tensorflow>=2.16", "tflite-micro", "ai-edge-litert>=2.4", "pytest>=7"]
-# The ESP32-S3 over its USB serial port (rsed real-life board)
+# Frozen detectors, terminal dashboard and optional serial transport.
+lite = ["torch>=2.1", "ai-edge-litert>=2.4", "tflite-micro"]
+desktop = ["torch>=2.1", "rsed[lite,tui,board]"]
 board = ["pyserial>=3.5"]
 tui = ["textual>=8.2,<9", "pyserial>=3.5"]
+# Research tools and legacy install names.
+research = ["torch>=2.1", "rsed[lite,tools]"]
+tools = ["tqdm>=4.60", "scikit-learn>=1.3", "pyloudnorm>=0.1"]
+export = ["torch>=2.1", "rsed[research]", "tensorflow>=2.16", "pytest>=7"]
+dev = ["torch>=2.1", "rsed[research]", "pytest>=7", "torchaudio>=2.1", "librosa>=0.10"]
+full = ["torch>=2.1", "rsed[desktop,dev,export]"]
+cuda = ["rsed[tools]", "torch>=2.1", "ai-edge-litert>=2.4", "tflite-micro"]
+
+[tool.uv]
+conflicts = [
+    [{ extra = "lite" }, { extra = "cuda" }],
+    [{ extra = "desktop" }, { extra = "cuda" }],
+    [{ extra = "research" }, { extra = "cuda" }],
+    [{ extra = "dev" }, { extra = "cuda" }],
+    [{ extra = "export" }, { extra = "cuda" }],
+    [{ extra = "full" }, { extra = "cuda" }],
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "lite", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cpu", extra = "desktop", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cpu", extra = "research", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cpu", extra = "dev", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cpu", extra = "export", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cpu", extra = "full", marker = "sys_platform != 'darwin'" },
+]
+torchaudio = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [project.scripts]
 rsed = "rsed.cli:main"
