@@ -10,8 +10,9 @@ results/
 exports/
 .venv-export/
 
-# YouTube audio / video excerpts of the 02/12 report: local only, never committed or deployed (copyright)
+# YouTube audio / video excerpts in the progress reports: local only, never committed or deployed (copyright)
 research/model_timeline/web-reports/2026-12-02/media/
+research/model_timeline/web-reports/2026-12-16/media/
 /build/
 
 # the user's working files from building the real-life recordings (not part of the repo)
