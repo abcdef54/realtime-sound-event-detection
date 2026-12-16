@@ -8,28 +8,36 @@
     <title>Research Journal</title>
   </head>
   <body>
-    <div id="launch">
-      <div role="status" aria-label="Đang tải RSED">
-        <svg class="boot-logo" viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="100" cy="100" r="98" opacity=".15" />
-          <circle cx="100" cy="100" r="86" stroke-dasharray="1 5" opacity=".45" />
-          <circle class="boot-orbit" cx="100" cy="100" r="98" stroke-dasharray="62 246" stroke-width="2" />
-          <circle cx="100" cy="100" r="67" opacity=".13" />
-          <g class="boot-waves" stroke-width="8" stroke-linecap="round">
-            <path style="--delay:-120ms" d="M65 93v14" />
-            <path style="--delay:-420ms" d="M79 76v48" />
-            <path style="--delay:-650ms" d="M93 61v78" />
-            <path style="--delay:-300ms" d="M107 83v34" />
-            <path style="--delay:-510ms" d="M121 72v56" />
-            <path style="--delay:-190ms" d="M135 92v16" />
-          </g>
-        </svg>
-        <strong>RSED</strong>
-        <div class="boot-track"><div></div></div>
+    <template id="launch-template">
+      <div id="launch">
+        <div role="status" aria-label="Đang tải RSED">
+          <svg class="boot-logo" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="98" opacity=".15" />
+            <circle cx="100" cy="100" r="86" stroke-dasharray="1 5" opacity=".45" />
+            <circle class="boot-orbit" cx="100" cy="100" r="98" stroke-dasharray="62 246" stroke-width="2" />
+            <circle cx="100" cy="100" r="67" opacity=".13" />
+            <g class="boot-waves" stroke-width="8" stroke-linecap="round">
+              <path style="--delay:-120ms" d="M65 93v14" />
+              <path style="--delay:-420ms" d="M79 76v48" />
+              <path style="--delay:-650ms" d="M93 61v78" />
+              <path style="--delay:-300ms" d="M107 83v34" />
+              <path style="--delay:-510ms" d="M121 72v56" />
+              <path style="--delay:-190ms" d="M135 92v16" />
+            </g>
+          </svg>
+          <strong>RSED</strong>
+          <div class="boot-track"><div></div></div>
+        </div>
+        <button type="button">Bỏ qua →</button>
       </div>
-      <button type="button">Bỏ qua →</button>
-    </div>
-    <noscript><style>#launch { display: none }</style></noscript>
+    </template>
+    <script>
+      // Decide before the first paint, including direct links to research reports.
+      if (!/^#research(?:[/#]|$)/.test(location.hash)) {
+        const launch = document.getElementById("launch-template");
+        launch.replaceWith(launch.content);
+      }
+    </script>
     <div id="root"></div>
     <noscript>Hãy bật JavaScript để khám phá RSED và thư viện nghiên cứu.</noscript>
     <script type="module" src="/main.jsx"></script>

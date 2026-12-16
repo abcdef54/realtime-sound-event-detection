@@ -139,7 +139,7 @@ function App() {
 // part of its animation, then let the hero entrance play in full.
 async function startJournal() {
   const splash = document.getElementById("launch");
-  const track = splash.querySelector(".boot-track div").getAnimations()[0];
+  const track = splash?.querySelector(".boot-track div").getAnimations()[0];
   if (track) {
     const skip = () => track.finish();
     const onKey = event => { if (event.key === "Escape") skip(); };
@@ -149,6 +149,7 @@ async function startJournal() {
     window.removeEventListener("keydown", onKey);
   }
   createRoot(document.getElementById("root")).render(<App />);
+  if (!splash) return;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     await animate(splash, { opacity: [1, 0], duration: 320, ease: "inOut(2)" });
   }
