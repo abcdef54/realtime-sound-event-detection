@@ -26,7 +26,7 @@ uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe tui
 ```
 
-Sửa đường dẫn nếu bạn cài MSYS2 ở nơi khác. `--no-editable` giúp cài được trong thư mục có dấu tiếng Việt. Sau khi cập nhật mã, chạy lại lệnh `uv sync` ở trên với `--reinstall-package rsed`. Trong các ví dụ bên dưới, thay `rsed` bằng `.\.venv\Scripts\rsed.exe`. Dùng `--port COM3` hoặc cổng của bo mạch trong Device Manager. Để dùng mic hoặc nhập video, thêm FFmpeg và FFprobe vào `PATH`. Dùng Linux hoặc WSL 2 cho quá trình huấn luyện và xuất mô hình.
+Sửa đường dẫn nếu bạn cài MSYS2 ở nơi khác. `--no-editable` giúp cài được trong thư mục có dấu tiếng Việt. Sau khi cập nhật mã, chạy lại lệnh `uv sync` ở trên với `--reinstall-package rsed`. Trong các ví dụ bên dưới, thay `rsed` bằng `.\.venv\Scripts\rsed.exe`. Khi chạy bằng dòng lệnh, dùng cổng hiển thị trong Device Manager. TUI có thể tự tìm cổng. Để dùng mic hoặc nhập video, thêm FFmpeg và FFprobe vào `PATH`. Dùng Linux hoặc WSL 2 cho quá trình huấn luyện và xuất mô hình.
 
 ### Linux và WSL 2 (x86-64)
 
@@ -256,9 +256,13 @@ Trong PowerShell, thay `python3` bằng `py -3`. Giải nén `exports/rsed-embed
 
 Ứng dụng chiếm **1,35 MiB** trong tổng số 16 MiB flash. Bộ nhớ PSRAM còn trống **6,87 MiB** trên tổng số 8 MiB. Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác.
 
-Với cấu hình Full, chạy `rsed data download esc50` để tải đoạn âm thanh kiểm thử firmware. Làm theo [hướng dẫn biên dịch và nạp firmware](rsed_c/README.md#detector-on-the-board) với tệp tiêu đề (header) và mô hình TFLite của Strix 4.0.
+Xem [hướng dẫn nạp firmware và chọn cổng](rsed_c/README.md#detector-on-the-board) cho Windows, Linux hoặc WSL 2. Gói độc lập đã có Strix 4.0. Chỉ bản dựng phục vụ nghiên cứu mới cần tệp kiểm thử ESC-50.
 
-Chạy lại đoạn mẫu trên bo mạch và so sánh các quyết định với kết quả PC. Thay tên cổng nối tiếp nếu cần.
+Để tự động kết nối, mở tab 5 trong TUI. Nếu dùng dòng lệnh, hãy [chạy bản ghi mẫu trên PC](#chạy-thử-trên-bản-ghi-mẫu) trước, sau đó chọn lệnh theo hệ điều hành và thay cổng ví dụ bằng cổng thực tế.
+
+```powershell
+.\.venv\Scripts\rsed.exe real-life board 01-home-hit-glass_break --port COM8
+```
 
 ```bash
 .venv/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0

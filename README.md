@@ -26,7 +26,7 @@ uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe tui
 ```
 
-Adjust the MSYS2 path if needed. `--no-editable` supports folder names with Vietnamese characters. After source updates repeat the sync command with `--reinstall-package rsed`. In the examples below use `.\.venv\Scripts\rsed.exe` for `rsed`. Specify the board port from Device Manager, e.g. `--port COM3`. Add FFmpeg and FFprobe to `PATH` for microphone or video input. Use Linux or WSL 2 for training and model export.
+Adjust the MSYS2 path if needed. `--no-editable` supports folder names with Vietnamese characters. After source updates repeat the sync command with `--reinstall-package rsed`. In the examples below use `.\.venv\Scripts\rsed.exe` for `rsed`. For CLI replay, use the port listed in Device Manager. The TUI can find it automatically. Add FFmpeg and FFprobe to `PATH` for microphone or video input. Use Linux or WSL 2 for training and model export.
 
 ### Linux and WSL 2 (x86-64)
 
@@ -250,9 +250,13 @@ The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firm
 
 The application takes **1.35 MiB** of 16 MiB flash and leaves **6.87 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks.
 
-With the Full profile, run `rsed data download esc50` for the firmware test clip. Follow the [build and flash guide](rsed_c/README.md#detector-on-the-board) using the Strix 4.0 header and TFLite model.
+Follow the [firmware and serial port guide](rsed_c/README.md#detector-on-the-board) for Windows, Linux or WSL 2. The standalone build includes Strix 4.0. Only the research build needs the ESC-50 test clip.
 
-Replay the sample and compare the board's decisions with the PC results. Replace the serial port if needed.
+For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run the sample on the PC](#run-a-detector-on-a-recording), then choose the command for your host and replace the example port.
+
+```powershell
+.\.venv\Scripts\rsed.exe real-life board 01-home-hit-glass_break --port COM8
+```
 
 ```bash
 .venv/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
