@@ -67,6 +67,7 @@ COMMANDS = {
     "diagnostics": Command("f3", "System check", "About RSED, detector, ports and dependencies"),
     "history": Command("f4", "Activity history", "Review recent messages and errors"),
     "copy_selection": Command("ctrl+y", "Copy selection", "Copy the current result or status"),
+    "queue": Command("f6", "Queue", "Run a batch, resume paused work or retry failures"),
     "reload": Command("f5", "Refresh", "Rescan recordings and reset local scores"),
     "help": Command("question_mark", "Commands", "Find an action or keyboard shortcut"),
     "cancel_job": Command("escape", "Stop", "Stop inference or USB replay"),
@@ -133,7 +134,14 @@ class CommandMenu(ModalScreen[str]):
         options = self.query_one(OptionList)
         options.clear_options()
         tr = self.app.tr
+        panel = self.app.tasks_panel if self.app.page == 7 else None
+        if panel is not None:
+            for name, label in panel.labels():
+                if query in search_text(label):
+                    options.add_option(Option(Text(label), id="queue-" + name, disabled=not panel.enabled(name)))
         for action, cmd in COMMANDS.items():
+            if panel is not None and cmd.key in panel.shortcuts:
+                continue
             if action in ("help", "cancel_job"):
                 continue
             line = f"{cmd.shortcut:<4}{self.app.command_label(action):<15}  {tr(cmd.description)}"

@@ -98,6 +98,10 @@ Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặ
 
 **Thêm bản ghi** bằng phím `A`. Dán đường dẫn, kéo tệp vào ô đường dẫn nếu terminal hỗ trợ, hoặc nhấn ↓ để duyệt. Dùng Space để đánh dấu từng tệp, Backspace để lên thư mục cha rồi chọn **Thêm** hoặc nhấn `Ctrl+Enter`. **Thêm thư mục** bao gồm cả thư mục con. Tệp trùng tên được thêm hậu tố. Lựa chọn giữ video áp dụng cho cả lần thêm.
 
+**Chạy hàng loạt** với `F6`. Nếu cần, dùng `/` ở tab 3 để lọc bản ghi trước. Trong hàng đợi, `P` chọn PC hoặc PC + ESP32 cho tác vụ mới. Nhấn `K` để thêm bản ghi đã chọn hoặc `A` để thêm tất cả bản ghi đang hiển thị. `R` chạy, tạm dừng hoặc tiếp tục. Nhấn Enter để xem kết quả trong khi máy xử lý các bản ghi khác, `D` để xem nhật ký và `Y` để thử lại dòng bị lỗi.
+
+Mỗi thư viện lưu hàng đợi tại `results/<store>/.queue.json`. Nếu bị gián đoạn, mở lại thư viện, nhấn `F6` rồi `R`. Ứng dụng chạy lại từ đầu bước bị gián đoạn. Khi thử lại qua USB, ứng dụng dùng lại kết quả và đặc trưng đã lưu trên PC nếu còn đủ hai tệp. Bỏ các dòng đã xong vẫn giữ bản ghi và kết quả.
+
 **Nghe** bằng phím `Space` ngay cả khi chưa chạy mô hình. Nhấn Enter trên bản ghi, chọn dòng cảnh báo rồi nhấn Space để nghe ba giây trước và sau cảnh báo. Khi đang nghe, dùng Space để tạm dừng hoặc phát tiếp, ←/→ để tua, `[` và `]` để chuyển cảnh báo, `L` để lặp, `S` để đổi tốc độ, `+`/`-` để chỉnh âm lượng, `F` để phát cả bản ghi và Esc để đóng. Thêm `ffplay` của FFmpeg vào PATH hoặc đặt biến `RSED_FFPLAY`. Nhấn `F3` để kiểm tra.
 
 **Xem chi tiết cảnh báo** bằng `N` hoặc nhấn Enter trên một sự kiện. Bấm vào dấu trên biểu đồ hoặc dùng ←/→, phóng to và thu nhỏ bằng `+`/`-`. Nhấn `P` để chuyển kết quả giữa thiết bị và môi trường, Space để nghe, `W` để xem trên web. Khi xem riêng một thiết bị, các cảnh báo trùng thời điểm và cùng nhóm âm thanh được gộp thành một sự kiện. Bảng so sánh và CSV vẫn tách riêng từng môi trường.

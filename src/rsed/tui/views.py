@@ -22,7 +22,7 @@ def note(name: str, classes="muted") -> Static:
     return Static(id=name, markup=False, classes=classes)
 
 
-def workspace(mic) -> ComposeResult:
+def workspace(mic, tasks) -> ComposeResult:
     with Horizontal(id="top"):
         yield Static("▁▃▆█▅▂▅▇▃▁  RSED", id="logo")
         yield note("active")
@@ -97,10 +97,12 @@ def workspace(mic) -> ComposeResult:
             yield note("device", "info")
             yield note("replay-result", "hint")
         yield mic
+        yield tasks
     with Horizontal(id="activity"):
         yield note("mic-indicator", "")
         yield note("status")
         yield button("cancel_job", "stop")
+        yield button("queue", "open-queue")
     yield note("keys")
 
 

@@ -21,6 +21,8 @@ GUIDE = (
     "and P changes the environment.",
     "O lists serial ports. U reads board details. Use matching detector firmware and run on PC before replaying with Y.",
     "Choose an input and press R to record. Esc saves the audio and alerts. X discards the recording.",
+    "Filter recordings on tab 3 with /. P changes the target for new tasks. K adds one recording, A adds all visible. "
+    "R starts, pauses or resumes. Y retries one failed row. Enter opens results. Removing tasks keeps saved results.",
 )
 
 
@@ -91,7 +93,7 @@ class WorkspaceActions:
             for action in ("settings", "diagnostics", "history", "copy_selection", "help"):
                 cmd = COMMANDS[action]
                 text.append(f"{cmd.shortcut:<9}{self.tr(cmd.label)}\n")
-            self.push_screen(Details(self.tr(PAGES[self.page - 1]), text))
+            self.push_screen(Details(self.tr("Task queue" if self.page == 7 else PAGES[self.page - 1]), text))
 
     def action_copy_selection(self):
         table = self.focused
@@ -104,7 +106,10 @@ class WorkspaceActions:
         self.notify(self.tr("Copy requested. Your terminal must allow clipboard access."))
 
     def unavailable(self, action):
-        if self.busy and action not in ("cancel_job", "quit", "microphone"):
+        browsing = self.tasks_panel.running and (
+            action in ("timeline", "listen", "view", "differences", "filter") or
+            (action == "review" and self.available))
+        if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue"):
             return self.tr("A task is already running.")
         if action == "sort" and self.page not in (3, 4):
             return self.tr("Open Recordings or Benchmark to sort.")
@@ -134,6 +139,8 @@ class WorkspaceActions:
                 reason = self.unavailable(action)
                 button.disabled = bool(reason)
                 button.tooltip = reason or self.tr(COMMANDS[action].description)
+        if self.page == 7:
+            self.tasks_panel.controls()
         self.shortcuts()
 
     def recent_activity(self):

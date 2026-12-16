@@ -98,6 +98,10 @@ Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CON
 
 **Add recordings** with `A`. Paste a path, drop files into the path field if your terminal supports it, or press ↓ to browse. Use Space to mark files, Backspace to go up, then **Add** or `Ctrl+Enter`. **Add folder** includes subfolders. Duplicate names get a suffix. Choose once per import whether to keep video previews.
 
+**Run a batch** with `F6`. Filter recordings with `/` on tab 3 first if needed. In the queue, `P` chooses PC or PC + ESP32 for new tasks. Press `K` to add the selected recording or `A` for all filtered recordings. `R` starts, pauses or resumes. Enter opens results while other tasks run, `D` shows the log and `Y` retries one failed row.
+
+Each library saves its queue in `results/<store>/.queue.json`. After an interruption, reopen the same library and press `F6`, then `R`. The interrupted stage restarts. A USB retry reuses the saved PC result and feature cache when available. Clearing completed rows keeps the recordings and results.
+
 **Listen** with `Space` on a recording, even before running detection. Press Enter on a recording and select an alert, then Space to hear three seconds on either side. In the player, Space pauses, ←/→ seek, `[` and `]` jump between alert times, `L` loops, `S` changes speed, `+`/`-` adjust volume, `F` plays the full clip and Esc closes. Install `ffplay` from FFmpeg on PATH or set `RSED_FFPLAY`. Use `F3` to check availability.
 
 **Explore a detection** with `N` or Enter on an event. Click a marker or use ←/→, zoom with `+`/`-`, cycle device and profile results with `P`, listen with Space or open the selected result with `W`. A single-device view groups alerts with identical onset times and sound sets. The comparison table and CSV keep each profile separate.

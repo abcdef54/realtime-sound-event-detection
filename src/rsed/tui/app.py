@@ -22,6 +22,7 @@ from .library import LibraryActions, removed_clips
 from .microphone import LiveMic
 from .player import Playback, Player
 from .preferences import LocalState
+from .queue_panel import QueuePanel
 from .review import ReviewSession
 from .settings import PortPicker
 from .views import alert_table, by_sound, recall_chart, sound, translate_workspace, workspace
@@ -50,9 +51,12 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.theme = theme or prefs.theme
         self.tr = Translator(lang or prefs.lang)
         self.mic = LiveMic()
+        self.tasks_panel = QueuePanel()
+        self.before_queue = 3
         self.model = model or prefs.model
         self.store = RecordingStore.named(store)
         self.review = ReviewSession(self.store)
+        self.review_pending = False
         self.port = port or prefs.port
         self.page = 1
         self.slug = None
@@ -83,7 +87,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.clips = {}
 
     def compose(self):
-        yield from workspace(self.mic)
+        yield from workspace(self.mic, self.tasks_panel)
 
     def on_unmount(self) -> None:
         self.review.close()
@@ -142,9 +146,14 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.shortcuts()
 
     def shortcuts(self) -> None:
+        if self.page == 7:
+            self.query_one("#keys", Static).update(self.tr("Enter Results   D Log   F6 Back"))
+            return
         if self.busy:
             stop = ("Esc Save   X Discard" if self.mic.recording and self.page == 6 else
                     "Esc  Stop & save" if self.mic.recording else "Esc to stop" if self.job_name else "")
+            if self.tasks_panel.running:
+                stop = "F6 Queue   Esc Pause"
             self.query_one("#keys", Static).update(self.tr("1–6 Pages") + "   " + self.tr(stop))
             return
         mic = "Esc Save   X Discard" if self.mic.recording else "R Record   F5 Inputs"
@@ -170,6 +179,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
     def stop_control(self) -> None:
         stop = self.query_one("#stop", Button)
         label = self.tr("Esc  Stop & save") if self.mic.recording else self.tr("Esc  Stop")
+        if self.tasks_panel.running:
+            label = self.tr("Esc  Pause")
         if stop.label.plain != label:
             stop.label = label
             stop.refresh(layout=True)
@@ -181,12 +192,16 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             return
 
         async def execute(action):
-            if action:
+            if action and action.startswith("queue-"):
+                self.tasks_panel.action_command(action.removeprefix("queue-"))
+            elif action:
                 await self.run_action(action)
         self.push_screen(CommandMenu(), execute)
 
     def command_label(self, action: str) -> str:
         """Name the next action in both the toolbar and the command menu."""
+        if action == "queue" and self.page == 7:
+            return self.tr("Back")
         if action == "theme_switch":
             return self.tr("Light" if self.theme == GRAPHITE.name else "Dark")
         if len(self.available) == 2:
@@ -203,12 +218,29 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.dashboard()
         self.status(self.tr("Dark mode on" if self.theme == GRAPHITE.name else "Light mode on"))
 
+    def on_key(self, event) -> None:
+        # Queue shortcuts also work when Tab has moved focus into the header or footer.
+        if self.page == 7 and self.screen is self.screen_stack[0] and event.key in self.tasks_panel.shortcuts:
+            event.prevent_default()
+            event.stop()
+            self.tasks_panel.action_command(self.tasks_panel.shortcuts[event.key])
+
+    def action_queue(self) -> None:
+        if self.page == 7:
+            self.action_page(self.before_queue)
+        else:
+            self.before_queue = self.page
+            self.action_page(7)
+
     def action_page(self, page: int) -> None:
         self.page = page
+        translate_buttons(self, "#open-queue")
         self.query_one(ContentSwitcher).current = f"page-{page}"
         for i, item in enumerate(self.query("#nav Button"), 1):
             item.set_class(i == page, "current")
-        if page == 6:
+        if page == 7:
+            self.tasks_panel.open()
+        elif page == 6:
             self.mic.activate()
         else:
             focus = ("#add", "#models", "#clips", "#scores", "#probe")[page - 1]
@@ -222,6 +254,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if self.page == 6:
             self.mic.activate(refresh=True)
             return
+        self.tasks_panel.queue.reload()
         self.specs.clear()
         for name in bundle_names():
             try:
@@ -247,13 +280,15 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.fill_clips()
         self.fill_scores()
         self.show_device()
+        if self.page == 7:
+            self.tasks_panel.rebuild()
         self.status(self.tr("Ready    /    {path}    /    {count} recordings", path=self.store.root, count=len(self.clips)))
 
     def dashboard(self, screen_width: int | None = None) -> None:
         screen_width = screen_width or self.size.width
         self.recent_activity()
         active = f"{self.model}   /   {self.store.name}" if screen_width >= 106 else self.model
-        self.query_one("#active", Static).update(active)
+        self.query_one("#active", Static).update(active if screen_width >= 90 else "")
         summary = Text()
         if self.model in self.specs:
             spec, _ = self.specs[self.model]
@@ -373,7 +408,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         return rows[index] if 0 <= index < len(rows) else None
 
     def action_listen(self):
-        if self.busy or not self.slug:
+        if (self.busy and not self.tasks_panel.running) or not self.slug:
             if not self.busy:
                 self.notify(self.tr("Select or import a recording first."))
             return
@@ -486,7 +521,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.push_screen(Details(self.tr("Saved all alerts"), Text(f"{path}\n\n")))
 
     def action_filter(self) -> None:
-        if self.busy:
+        if self.busy and not self.tasks_panel.running:
             return
 
         def update(value):
@@ -497,7 +532,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.push_screen(Prompt("Find recordings", "Search by title or ID. Leave blank to show all.", self.filter_text), update)
 
     def action_review(self) -> None:
-        if self.busy:
+        if self.busy and not (self.tasks_panel.running and self.available):
             return
         if not self.slug:
             self.notify(self.tr("Select or import a recording first."))
@@ -520,8 +555,28 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.status(f"{self.tr('Web UI running')}   /   {url.split('?')[0]}   ·   {self.tr('Keep RSED open')}")
             if not launched:
                 self.push_screen(Details(self.tr("Open this address in your browser"), Text(f"{url}\n\n{self.tr('Keep RSED open')}.\n")))
-        self.start_job(self.tr("Opening web review"),
-                       lambda: self.review.open(slug, source, profile, timestamp), opened)
+
+        def launch():
+            return self.review.open(slug, source, profile, timestamp)
+
+        if self.review_pending:
+            return
+        if self.tasks_panel.running:
+            self.review_pending = True
+
+            def browse():
+                try:
+                    result = launch()
+                except Exception as exc:
+                    self.call_from_thread(self.notify, self.tr.error(str(exc)), severity="error", markup=False)
+                else:
+                    self.call_from_thread(opened, result)
+                finally:
+                    self.call_from_thread(setattr, self, "review_pending", False)
+
+            self.run_worker(browse, thread=True, group="web-review")
+        else:
+            self.start_job(self.tr("Opening web review"), launch, opened)
 
     def action_microphone(self) -> None:
         self.action_page(6)
@@ -791,6 +846,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.remember(port=value)
             self.board_info = {}
             self.last_replay = None
+            if self.page == 7:
+                self.tasks_panel.controls()
             self.show_device()
             self.dashboard()
 
@@ -834,7 +891,11 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.mic.finish()
         elif self.busy and self.job_name:
             self.cancel.set()
-            self.status(self.tr("Stopping after the current batch…"))
+            if self.tasks_panel.running:
+                self.tasks_panel.controls()
+                self.status(self.tr("Pausing at the next checkpoint…"))
+            else:
+                self.status(self.tr("Stopping after the current batch…"))
 
     def action_quit(self) -> None:
         if not self.busy:
@@ -849,7 +910,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             raise InterruptedError
         self.call_from_thread(self.status, f"{done/total:5.1%}   {self.tr('Esc to stop')}   /   {self.job_name}")
 
-    def start_job(self, label, operation, complete, *, can_stop=False, fallback="") -> None:
+    def start_job(self, label, operation, complete, *, can_stop=False, fallback="", settled=None) -> None:
         if self.busy:
             self.notify(self.tr("A task is already running."))
             return
@@ -861,6 +922,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
 
         def finish(result=None, error=None):
             self.busy = False
+            if settled:
+                settled(error)
             self.sync_controls()
             if isinstance(error, InterruptedError):
                 self.log_message(f"{label}   ·   " + self.tr("Stopped. No partial result saved."))
@@ -871,7 +934,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.log_message(f"{label}   ·   {fallback}{error}")
                 self.notify(f"{fallback}{error}", title=label, severity="error", markup=False, timeout=7)
             else:
-                self.log_message("✓  " + label)
+                if not settled:
+                    self.log_message("✓  " + label)
                 complete(result)
 
         def process():
