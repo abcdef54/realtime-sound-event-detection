@@ -1,11 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { C, Figure, Table, num, pct } from "../2026-11-30/charts";
 import data from "./data.json";
+import hospitalGlass from "./audio/mx5qm6yvgr9n.mp3";
+import hospitalBabyCry from "./audio/mx5vq0ias588.mp3";
+import hospitalAdultCry from "./audio/mx5rv70rg2sz.mp3";
+import quietScream from "./audio/mxflmacwql02.mp3";
+import hospitalScream from "./audio/mx5pydcbi1cp.mp3";
+import quietGlass from "./audio/mx4f26bienk3.mp3";
 import "../2026-11-30/report.css";
 import "../2026-12-02/report.css";
 import "./report.css";
 
-const audio = import.meta.glob("./media/*.mp3", { eager: true, query: "?url&no-inline", import: "default" });
+const audio = {
+  mx5qm6yvgr9n: hospitalGlass,
+  mx5vq0ias588: hospitalBabyCry,
+  mx5rv70rg2sz: hospitalAdultCry,
+  mxflmacwql02: quietScream,
+  mx5pydcbi1cp: hospitalScream,
+  mx4f26bienk3: quietGlass,
+};
 const modes = {
   class_aware_at_5s: "Class-aware @5s",
   class_aware_any: "Class-aware @any",
@@ -119,7 +132,7 @@ function Clip({ example, index }) {
   const { id, key, site, url, duration, start, end, alert, peaks } = example;
   const player = useRef(null);
   const [time, setTime] = useState(0);
-  const src = audio["./media/" + id + ".mp3"];
+  const src = audio[id];
   const x = t => (100 * t / duration) + "%";
   return (
     <section className={"dec-clip dec-" + site}>

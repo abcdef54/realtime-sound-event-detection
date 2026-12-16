@@ -10,7 +10,7 @@ results/
 exports/
 .venv-export/
 
-# YouTube audio / video excerpts in the progress reports: local only, never committed or deployed (copyright)
+# Keep local media out of builds. The six published 16/12 audio clips live in audio/ instead.
 research/model_timeline/web-reports/2026-12-02/media/
 research/model_timeline/web-reports/2026-12-16/media/
 /build/
