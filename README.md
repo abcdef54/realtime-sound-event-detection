@@ -43,6 +43,27 @@ rsed --version
 
 `rsed --version` prints the installed RSED package version. The default detector has its own version, Strix 4.0.
 
+### Open the terminal dashboard (optional)
+
+From the repository root with the virtual environment active, install the UI once and launch it.
+
+```bash
+python -m pip install -e '.[export,tui]'
+rsed tui
+```
+
+Select **Run sample** to detect breaking glass on the PC. Use `rsed tui --store demo` to keep test runs separate from `results/real_life`. Press `?` for shortcuts, `Esc` to stop a run and `Q` to quit.
+
+| Key | Page | What you can do |
+|---|---|---|
+| 1 | Dashboard | See saved recall for Quiet and Hospital |
+| 2 | Detectors | Select a detector for this session with Enter |
+| 3 | Recordings | Import audio with `A`, filter with `/`, run on PC with `R` and inspect alerts |
+| 4 | Benchmark | Switch profile with `P`, toggle class-aware recall between @any and @5s with `T`, score local labeled PC runs with `E` |
+| 5 | ESP32-S3 | Check memory and replay the selected PC recording on a board running matching [detect firmware](#esp32-s3) |
+
+Benchmark shows saved reports separately from local scores. **Manual** uses reviewed alerts for precision. **All** fills in missing judgments from event labels. Use the review app below to listen and label recordings.
+
 ### Run a detector on a recording
 
 ```bash

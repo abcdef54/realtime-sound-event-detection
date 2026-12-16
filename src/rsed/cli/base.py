@@ -63,7 +63,7 @@ def build_parser(*, argv: list[str] | None = None) -> argparse.ArgumentParser:
         description="RSED — Real-time Sound Event Detection\n"
                     "Detect and timestamp sounds on a PC or ESP32-S3.\n"
                     f"Default detector: {DEFAULT_BUNDLE}",
-        epilog=_examples(("detectors", "real-life prepare clip.wav", "real-life run clip",
+        epilog=_examples(("tui", "detectors", "real-life prepare clip.wav", "real-life run clip",
                           "review real-life"), "COMMAND"),
     )
     ap.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}",

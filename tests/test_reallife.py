@@ -132,7 +132,9 @@ def test_board_client_decodes_info_and_windows():
     b.s = _FakeSerial()
     info = b.info()
     assert info["hazards"] == ["a", "b", "c"] and info["sites"] == ["home", "hospital"] and info["model_ok"] == "1"
-    wins = b.stream(np.zeros(32000 * 3, np.int16))
+    updates = []
+    wins = b.stream(np.zeros(32000 * 3, np.int16), progress=lambda n, total: updates.append((n, total)))
+    assert updates == [(32000, 96000), (64000, 96000), (96000, 96000)]
     assert len(wins) == 2  # windows end at 2 s and 3 s
     w = wins[0]
     assert w.onset.tolist() == [False, True] and w.fired.tolist() == [[True, False, True]] * 2

@@ -35,9 +35,9 @@ def check_board(board: DetectBoard, det: Detector) -> dict:
     return info
 
 
-def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard) -> dict:
+def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard, *, progress=None) -> dict:
     pcm = store.pcm(slug)
-    got = board.stream(pcm, int(det.spec.hop_seconds * SR))
+    got = board.stream(pcm, int(det.spec.hop_seconds * SR), progress=progress)
     starts = store.window_starts(slug, det.spec.window_seconds, det.spec.hop_seconds)
     if len(got) != len(starts):
         raise RuntimeError(f"{slug}: {len(got)} board windows, {len(starts)} expected")

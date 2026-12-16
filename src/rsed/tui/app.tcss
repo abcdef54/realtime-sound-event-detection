@@ -1,0 +1,69 @@
+$canvas: #0d1522;
+$plate: #131f31;
+$line: #293d53;
+$soft: #9eb1c8;
+$mint: #5be2c2;
+$ink: #e1eaf7;
+
+Screen { background: $canvas; color: $ink; }
+#top { height: 3; background: #18273b; padding: 0 2; align-vertical: middle; }
+#logo { width: 1fr; color: $mint; text-style: bold; height: 1; }
+#active { width: auto; color: $ink; height: 1; }
+#workspace { height: 1fr; }
+#rail { width: 20; height: 1fr; background: $plate; padding-top: 1; }
+Button { border: none !important; min-width: 0; width: auto; height: 3; background: #20334a; color: $ink; padding: 0 2; }
+Button:hover { background: #314962; }
+Button:focus { text-style: bold underline; color: $mint; }
+#rail Button { width: 100%; text-align: left; content-align: left middle; background: $plate; color: $soft; }
+#rail Button:hover { background: #20334a; }
+#rail Button.current { color: $mint; background: #173b40; text-style: bold; padding-left: 2; }
+#rail Button:focus { text-style: underline bold; color: $ink; }
+#views { width: 1fr; height: 1fr; }
+.page { height: 1fr; padding: 0 2; scrollbar-size: 1 1; }
+.title { color: $mint; text-style: bold; height: 2; content-align: left bottom; }
+.note { color: $soft; height: auto; margin: 1 0; }
+.card { height: auto; background: $plate; padding: 1 2; margin-top: 1; }
+#overview { margin-top: 1; height: 6; }
+#overview .card { margin-top: 0; }
+Screen.small #overview { height: 4; }
+Screen.narrow #overview { height: auto; }
+#summary { width: 3fr; margin-right: 1; }
+#library { width: 2fr; }
+#actions, .tools { height: 3; margin-top: 1; }
+.tools Button, #actions Button { margin-right: 1; }
+#profile, #source { width: 14; }
+#deadline { width: 10; }
+.primary { background: $mint; color: #0a2028; text-style: bold; }
+.primary:hover, .primary:focus { background: #9af5db; color: #0a2028; }
+DataTable { background: $plate; height: 1fr; min-height: 5; margin-top: 1; scrollbar-size: 1 1; }
+DataTable > .datatable--header { background: #20334a; color: #c0cee5; text-style: bold; }
+DataTable > .datatable--cursor { background: #23415b; color: white; }
+DataTable:focus > .datatable--cursor { background: #21565a; color: #b9ffec; text-style: bold; }
+DataTable > .datatable--odd-row { background: #172538; }
+#clips { height: 2fr; }
+#events { height: 1fr; margin: 0; }
+#selected { color: #c0cee5; margin-top: 1; height: auto; max-height: 3; }
+#status { height: 1; background: #18273b; color: $soft; padding: 0 2; }
+#status.working { color: #ffcf88; }
+#keys { background: #111b2a; padding: 0 2; height: 1; color: $soft; }
+#help-box, #prompt-box {
+    width: 66; max-width: 95%; height: auto; max-height: 95%;
+    background: $plate; border: round $mint; padding: 1 2;
+}
+ModalScreen { align: center middle; background: #050911 75%; }
+Input { margin: 1 0; }
+Screen.small #workspace { layout: vertical; }
+Screen.small #rail { layout: horizontal; width: 100%; height: 1; padding: 0; }
+Screen.small #rail Button { width: 1fr; padding: 0; text-align: center; content-align: center middle; }
+Screen.small #rail Button.current { padding: 0; border-left: none; }
+Screen.small .page { padding: 0 1; }
+Screen.small Button { padding: 0 1; }
+Screen.small #top { height: 1; padding: 0 1; }
+Screen.small .card { padding: 0 1; }
+Screen.small #keys, Screen.small #status { padding: 0 1; }
+Screen.small .tools, Screen.small #actions { height: 1; }
+Screen.small Button { height: 1; }
+
+Screen.narrow #overview { layout: vertical; }
+Screen.narrow #summary, Screen.narrow #library { width: 100%; }
+Screen.narrow #active { display: none; }
