@@ -138,6 +138,15 @@ Screen.small #clips { margin-top: 0; }
 
 /* Event timeline and saved rule evidence */
 #timeline-panel { width: 110; height: 36; }
+#preview-readout, #preview-controls { display: none; height: 1; }
+Timeline.previewing #preview-readout, Timeline.previewing #preview-controls { display: block; }
+#preview-readout { margin-top: 1; }
+#preview-readout Button { padding: 0; margin-left: 1; }
+#preview-progress { width: 1fr; color: $primary; text-wrap: nowrap; }
+#preview-controls { margin-top: 0; }
+#preview-play { width: 17; }
+Timeline.compact #timeline-panel { padding: 0 1; }
+Timeline.compact .dialog-actions { margin-top: 0; }
 #plot { height: auto; }
 #event-summary { margin: 1 0; border-left: thick $primary; padding-left: 1; text-style: bold; }
 #inspector { height: auto; }

@@ -46,6 +46,14 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "Zoom in": "Phóng to",
+    "Zoom out": "Thu nhỏ",
+    "Volume down": "Giảm âm lượng",
+    "Volume up": "Tăng âm lượng",
+    "Back 2 seconds": "Lùi 2 giây",
+    "Forward 2 seconds": "Tiến 2 giây",
+    "Esc Recordings   Enter Timeline   Space Listen": "Esc Bản ghi   Enter Dòng thời gian   Space Nghe",
+    "Excerpt": "Đoạn trích",
     "Queue": "Hàng đợi",
     "Task queue": "Hàng đợi",
     "Run a batch, resume paused work or retry failures": "Chạy hàng loạt, tiếp tục tác vụ đã tạm dừng hoặc thử lại khi gặp lỗi",

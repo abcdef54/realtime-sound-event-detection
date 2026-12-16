@@ -49,7 +49,17 @@ def test_timeline_navigation_and_selected_web_result(monkeypatch, tmp_path):
     write_json(app.store.model_file("test", app.model), {"episodes": {"home": [early, late], "hospital": [late]}})
     opened, played = [], []
     monkeypatch.setattr(app, "open_review", lambda *args: opened.append(args))
-    monkeypatch.setattr(app, "play_at", lambda *args: played.append(args))
+    from rsed.tui.player import Playback
+
+    def play(audio, start, end):
+        played.append((start, end))
+        audio.offset, audio.end, audio.process = start, end, True
+
+    monkeypatch.setattr("rsed.tui.player.ffplay", lambda: "fake")
+    monkeypatch.setattr(Playback, "play", play)
+    monkeypatch.setattr(Playback, "pause", lambda audio: setattr(audio, "process", None))
+    monkeypatch.setattr(Playback, "position", property(lambda self: self.offset))
+    monkeypatch.setattr(Playback, "finished", lambda self: False)
 
     async def exercise():
         async with app.run_test(size=(80, 24)) as pilot:
@@ -58,14 +68,66 @@ def test_timeline_navigation_and_selected_web_result(monkeypatch, tmp_path):
             assert isinstance(panel, Timeline)
             await pilot.press("right", "plus", "p", "space")
             assert panel.zoom == 2 and panel.hit.profile == "hospital"
-            assert played == [(17, [3, 17])]
+            assert app.screen is panel and len(app.screen_stack) == 2
+            assert played == [(14, 20)]
+            await pilot.press("space", "shift+right", "s", "l", "comma")
+            assert panel.audio.process is None and panel.audio.position == 16
+            assert panel.audio.volume == 70 and panel.looping and panel.audio.speed == 1.25
+            await pilot.press("full_stop", "space")
+            assert panel.audio.volume == 75 and played[-1] == (16, 20)
+            await pilot.press("f")
+            assert played[-1] == (0, 20)
+            await pilot.press("f")
+            assert played[-1] == (14, 20)
             await pilot.press("minus", "left")
-            assert panel.index == 0
+            assert panel.index == 0 and played[-1] == (0, 6)
             x, _ = panel.targets[2][-1]
             assert await pilot.click("#plot", offset=(x, 2))
-            assert panel.index == 1
+            assert panel.index == 1 and played[-1] == (14, 20)
             await pilot.press("p", "w")
             assert opened == [("pc", "hospital", 17)]
-            await pilot.press("g", "n")
+            assert panel.audio.process is None
+            await pilot.press("g", "enter", "n")
             assert "Dòng thời gian" in str(app.screen.query_one("#timeline-title").content)
+            await pilot.resize_terminal(64, 24)
+            await pilot.click("#preview-play")
+            preview = app.screen
+            assert isinstance(preview, Timeline) and preview.audio.process is not None
+            assert preview.query_one("#preview-readout").display
+            assert preview.query_one("#preview-scope").region.right <= preview.query_one("#timeline-panel").region.right
+            assert "Âm lượng" in preview.query_one("#preview-progress").content
+            await pilot.press("comma", "escape")
+            assert preview.audio.process is None and app.state.prefs.volume == 70
+            assert app.focused.id == "events"
+            assert "Esc Bản ghi" in app.query_one("#keys").content
+            await pilot.press("escape")
+            assert app.focused.id == "clips"
+    asyncio.run(exercise())
+
+
+def test_escape_returns_to_same_recording_and_missing_player_keeps_timeline(monkeypatch, tmp_path):
+    pytest.importorskip("textual")
+    from rsed.tui.app import RsedApp
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("rsed.tui.player.ffplay", lambda: None)
+    app = RsedApp(store="test")
+    for slug in ("first", "second"):
+        write_json(app.store.path(slug) / "meta.json", {"duration": 10})
+        write_json(app.store.model_file(slug, app.model), {"episodes": {"home": [
+            {"t_on": t, "hazards": ["alarm"]} for t in (3, 6)]}})
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("3", "down", "enter", "down", "enter")
+            timeline = app.screen
+            await pilot.press("space")
+            assert app.screen is timeline and timeline.audio is None and timeline.index == 1
+            await pilot.press("escape")
+            assert app.focused.id == "events" and app.focused.cursor_row == 1
+            await pilot.press("escape")
+            assert app.focused.id == "clips" and app.slug == "second" and app.focused.cursor_row == 1
+            await pilot.press("enter")
+            assert app.focused.cursor_row == 1
+            await pilot.press("escape", "n", "escape")
+            assert app.focused.id == "clips"
     asyncio.run(exercise())

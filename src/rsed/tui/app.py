@@ -6,7 +6,7 @@ from threading import Event
 from time import time
 
 from rich.text import Text
-from textual import on
+from textual import events, on
 from textual.app import App
 from textual.widgets import Button, ContentSwitcher, DataTable, Static
 
@@ -145,7 +145,20 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.render_alerts()
             self.shortcuts()
 
+    @property
+    def browsing_detections(self):
+        return self.page == 3 and self.focused is not None and self.focused.id == "events"
+
+    @on(events.DescendantFocus, "#events")
+    @on(events.DescendantBlur, "#events")
+    def update_detection_hints(self):
+        self.call_after_refresh(self.shortcuts)
+        self.call_after_refresh(self.stop_control)
+
     def shortcuts(self) -> None:
+        if self.browsing_detections:
+            self.query_one("#keys", Static).update(self.tr("Esc Recordings   Enter Timeline   Space Listen"))
+            return
         if self.page == 7:
             self.query_one("#keys", Static).update(self.tr("Enter Results   D Log   F6 Back"))
             return
@@ -181,6 +194,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         label = self.tr("Esc  Stop & save") if self.mic.recording else self.tr("Esc  Stop")
         if self.tasks_panel.running:
             label = self.tr("Esc  Pause")
+        if self.browsing_detections:
+            label = label.removeprefix("Esc  ")
         if stop.label.plain != label:
             stop.label = label
             stop.refresh(layout=True)
@@ -219,6 +234,11 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.status(self.tr("Dark mode on" if self.theme == GRAPHITE.name else "Light mode on"))
 
     def on_key(self, event) -> None:
+        if event.key == "escape" and self.browsing_detections:
+            event.prevent_default()
+            event.stop()
+            self.query_one("#clips", DataTable).focus()
+            return
         # Queue shortcuts also work when Tab has moved focus into the header or footer.
         if self.page == 7 and self.screen is self.screen_stack[0] and event.key in self.tasks_panel.shortcuts:
             event.prevent_default()
@@ -413,17 +433,18 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.notify(self.tr("Select or import a recording first."))
             return
         alert = self.selected_alert() if self.focused is self.query_one("#events") else None
-        self.play_at(alert.time if alert else None, [a.time for a in self.visible_alerts()])
+        audio = self.open_playback(self.store.path(self.slug))
+        if audio:
+            title = self.clips[self.slug].get("title") or self.slug
+            self.push_screen(Player(audio, title, [a.time for a in self.visible_alerts()], alert.time if alert else None))
 
-    def play_at(self, timestamp, points):
+    def open_playback(self, folder: Path) -> Playback | None:
         try:
-            audio = Playback(self.store.path(self.slug) / "pcm.npy", self.state.prefs.volume)
+            return Playback(folder / "pcm.npy", self.state.prefs.volume)
         except (OSError, ValueError, EOFError) as exc:
             self.log_message(str(exc))
             self.notify(self.tr.error(str(exc)), severity="error", markup=False)
-            return
-        title = self.clips[self.slug].get("title") or self.slug
-        self.push_screen(Player(audio, title, points, timestamp))
+            return None
 
     def padding_note(self, slug: str | None, model: str) -> str:
         if slug not in self.clips or model not in self.specs:

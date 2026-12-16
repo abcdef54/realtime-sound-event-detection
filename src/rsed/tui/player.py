@@ -107,7 +107,99 @@ class Playback:
         return True
 
 
-class Player(ModalScreen):
+class PlaybackScreen(ModalScreen):
+    """Shared transport for the standalone player and in-place timeline preview."""
+    audio: Playback | None = None
+    center: float | None = None
+    looping = False
+
+    def paint(self):
+        raise NotImplementedError
+
+    def on_unmount(self):
+        if self.audio is None:
+            return
+        self.audio.pause()
+        if self.audio.volume != self.app.state.prefs.volume:
+            self.app.remember(volume=self.audio.volume)
+
+    def start_range(self, *, autoplay=True):
+        if self.center is None:
+            self.lo, self.hi = 0, self.audio.duration
+        else:
+            self.lo, self.hi = max(0, self.center - 3), min(self.audio.duration, self.center + 3)
+        if autoplay:
+            self.play(self.lo)
+        else:
+            self.audio.pause()
+            self.audio.offset = self.lo
+            self.paint()
+
+    def play(self, position):
+        try:
+            self.audio.play(position, self.hi)
+        except OSError as exc:
+            self.error(exc)
+        self.paint()
+
+    def error(self, exc):
+        self.looping = False
+        self.app.log_message(str(exc))
+        self.notify(self.app.tr.error(str(exc)), severity="error", markup=False, timeout=6)
+
+    def tick(self):
+        if self.audio.process is None:
+            return
+        try:
+            if self.audio.finished() and self.looping:
+                self.play(self.lo)
+        except OSError as exc:
+            self.error(exc)
+        self.paint()
+
+    def action_toggle(self):
+        if self.audio.process is not None:
+            self.audio.pause()
+            self.paint()
+        else:
+            self.play(self.lo if self.audio.position >= self.hi else self.audio.position)
+
+    def action_seek(self, delta):
+        target = max(self.lo, min(self.hi, self.audio.position + delta))
+        if self.audio.process is not None and target < self.hi:
+            self.play(target)
+        else:
+            self.audio.pause()
+            self.audio.offset = target
+            self.paint()
+
+    def action_full(self):
+        self.center = None
+        self.start_range()
+
+    def action_loop(self):
+        self.looping = not self.looping
+        self.paint()
+
+    def action_volume(self, delta):
+        self.audio.volume = min(100, max(0, self.audio.volume + delta))
+        if self.audio.process is not None:
+            self.play(self.audio.position)
+        else:
+            self.paint()
+
+    def action_speed(self):
+        speeds = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
+        playing = self.audio.process is not None
+        self.audio.pause()
+        self.audio.speed = speeds[(speeds.index(self.audio.speed) + 1) % len(speeds)]
+        if playing:
+            self.play(self.audio.position)
+        else:
+            self.paint()
+
+
+class Player(PlaybackScreen):
     BINDINGS = [
         Binding("space", "toggle", "Play", priority=True),
         ("left", "seek(-2)", "Back"), ("right", "seek(2)", "Forward"),
@@ -151,38 +243,6 @@ class Player(ModalScreen):
         self.call_after_refresh(self.paint)
         self.start_range()
 
-    def on_unmount(self):
-        self.audio.pause()
-        if self.audio.volume != self.app.state.prefs.volume:
-            self.app.remember(volume=self.audio.volume)
-
-    def start_range(self):
-        if self.center is None:
-            self.lo, self.hi = 0, self.audio.duration
-        else:
-            self.lo, self.hi = max(0, self.center - 3), min(self.audio.duration, self.center + 3)
-        self.play(self.lo)
-
-    def play(self, position):
-        try:
-            self.audio.play(position, self.hi)
-        except OSError as exc:
-            self.error(exc)
-        self.paint()
-
-    def error(self, exc):
-        self.looping = False
-        self.app.log_message(str(exc))
-        self.notify(self.app.tr.error(str(exc)), severity="error", markup=False, timeout=6)
-
-    def tick(self):
-        try:
-            if self.audio.finished() and self.looping:
-                self.play(self.lo)
-        except OSError as exc:
-            self.error(exc)
-        self.paint()
-
     def paint(self):
         audio, tr = self.audio, self.app.tr
         pos = audio.position
@@ -199,50 +259,9 @@ class Player(ModalScreen):
         loop = "   ·   " + tr("Loop on") if self.looping else ""
         self.query_one("#play-info", Static).update(f"{audio.speed:g}×   ·   {tr('Volume')} {audio.volume}%{loop}")
 
-    def action_toggle(self):
-        if self.audio.process is not None:
-            self.audio.pause()
-            self.paint()
-        else:
-            self.play(self.lo if self.audio.position >= self.hi else self.audio.position)
-
-    def action_seek(self, delta):
-        target = max(self.lo, min(self.hi, self.audio.position + delta))
-        if self.audio.process is not None and target < self.hi:
-            self.play(target)
-        else:
-            self.audio.pause()
-            self.audio.offset = target
-            self.paint()
-
     def action_jump(self, direction):
         if self.points:
             current = self.center if self.center is not None else self.audio.position
             candidates = [t for t in self.points if (t - current) * direction > 0]
             self.center = (candidates or self.points)[0 if direction > 0 else -1]
             self.start_range()
-
-    def action_full(self):
-        self.center = None
-        self.start_range()
-
-    def action_loop(self):
-        self.looping = not self.looping
-        self.paint()
-
-    def action_volume(self, delta):
-        self.audio.volume = min(100, max(0, self.audio.volume + delta))
-        if self.audio.process is not None:
-            self.play(self.audio.position)
-        else:
-            self.paint()
-
-    def action_speed(self):
-        speeds = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
-        playing = self.audio.process is not None
-        self.audio.pause()
-        self.audio.speed = speeds[(speeds.index(self.audio.speed) + 1) % len(speeds)]
-        if playing:
-            self.play(self.audio.position)
-        else:
-            self.paint()

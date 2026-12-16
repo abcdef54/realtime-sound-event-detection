@@ -162,6 +162,10 @@ def test_browse_finished_result_while_busy_then_pause_and_resume(store, monkeypa
             await pilot.press("enter")
             assert app.busy and app.page == 3 and app.available == {"pc"} and len(app.groups) == 1
             assert not app.query_one("#timeline").disabled
+            await pilot.press("enter")
+            assert app.focused.id == "events"
+            await pilot.press("escape")
+            assert app.focused.id == "clips" and not app.cancel.is_set()
             await pilot.press("escape")
             await wait_until(lambda: not app.busy)
             assert [t.state for t in Queue(store).tasks] == ["Done", "Paused", "Queued"]
