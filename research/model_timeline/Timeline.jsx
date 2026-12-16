@@ -1,7 +1,8 @@
-import { Fragment, lazy, Suspense } from "react";
+import { Fragment, lazy, Suspense, useState } from "react";
 import { families, stages } from "./timeline-data";
 import { sourceHref } from "./library";
 import Icon from "./Icon";
+import { series } from "./web-reports/2026-12-16/data.json";
 import TimelineOverview from "./TimelineOverview";
 
 const SoundWave = lazy(() => import("./SoundWave"));
@@ -44,6 +45,54 @@ function ResultTable({ stage, rows }) {
   );
 }
 
+const modes = [
+  ["class_aware_at_5s", "Class-aware @5s"], ["class_aware_any", "Class-aware @any"],
+  ["class_agnostic_at_5s", "Class-agnostic @5s"], ["class_agnostic_any", "Class-agnostic @any"],
+];
+
+function StrixProgress() {
+  const [mode, setMode] = useState("class_aware_any");
+  return (
+    <div className="strix-progress">
+      <div className="filters" role="group" aria-label="Cách tính recall">
+        {modes.map(([key, label]) => (
+          <button key={key} type="button" aria-pressed={mode === key} onClick={() => setMode(key)}>{label}</button>
+        ))}
+      </div>
+      <p aria-live="polite">
+        {mode.startsWith("class_aware") ? "Cần phát hiện đúng loại" : "Chỉ cần có cảnh báo"}
+        {mode.endsWith("_5s") ? " trong 5 giây đầu." : " trong khoảng thời gian khớp với sự kiện, không giới hạn 5 giây."}
+      </p>
+      <div className="scroll">
+        <table aria-label="Recall theo phiên bản Strix trên 98 bản ghi">
+          <thead><tr><th scope="col">Mô hình</th><th scope="col">Bệnh viện</th><th scope="col">Yên tĩnh</th></tr></thead>
+          <tbody>
+            {series.map(run => (
+              <tr key={run.version} className={run.version === "4.0" ? "continued" : undefined}>
+                <th scope="row">{run.version}</th>
+                {["hospital", "home"].map(site => {
+                  const score = run[site];
+                  if (!score) return <td key={site}>—</td>;
+                  const recall = score[mode] / score.events;
+                  return (
+                    <td key={site}>
+                      <div className={"timeline-score " + site} style={{ "--recall": recall * 100 + "%" }}>
+                        <span>{score[mode]}/{score.events}</span>
+                        <strong>{rateFormat.format(recall * 100)}%</strong>
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>MN04 là mô hình nền. Base là bản đầu tiên được huấn luyện thêm. Dấu — nghĩa là chưa có kết quả ở ngưỡng Bệnh viện.</p>
+    </div>
+  );
+}
+
 export default function Timeline({ family, setFamily, section, light }) {
   const from = "research/model_timeline/index.html";
   return (
@@ -52,7 +101,8 @@ export default function Timeline({ family, setFamily, section, light }) {
         <div className="intro-copy">
           <div className="eyebrow">Real-time sound event detection</div>
           <h1>Tiến trình<br /> phát triển <span>mô hình</span></h1>
-          <p>Từ EfficientAT với 527 nhãn AudioSet đến Tyto, Strix và Bubo 3.5. Theo dõi các thay đổi về kiến trúc, cách hiệu chuẩn và những thử nghiệm trên PC, ESP32-S3.</p>
+          <p>Từ 527 nhãn âm thanh của EfficientAT đến Strix 4.0. Theo dõi cách các dòng Tyto, Strix và Bubo học nhận diện âm thanh nguy hiểm trên PC và ESP32-S3.</p>
+          <a className="timeline-shortcut" href="#strix-progress">So sánh 16 mốc trên 98 bản ghi <Icon name="down" size={16} /></a>
         </div>
         <Suspense fallback={<div className="wave" aria-hidden="true" />}>
           <SoundWave light={light} />
@@ -69,6 +119,7 @@ export default function Timeline({ family, setFamily, section, light }) {
             <summary>Cách đọc kết quả</summary>
             <p>Đến đời 1, benchmark dùng FP32, cửa sổ 2 giây, bước trượt 1 giây và 13,58 giờ nền SINS để đo báo giả. Recall lớn gồm +20/+30 dB. Recall vừa gồm +6/+10 dB và +12 dB cho tiếng hét. Lửa chỉ góp vào số báo giả trong kết quả tổng.</p>
             <p>0h dùng ngưỡng từ ASC. Sau mốc 24h, các phiên bản đời 1 chính dùng ngưỡng tại nhà. Các mốc INT8 ghi rõ nền, ngưỡng hoặc phần cứng tương ứng để đối chiếu số đo.</p>
+            <p>Các bảng đếm trên 355 sự kiện dùng kết quả chấm lại ngày 16/12. Recall là tỉ lệ sự kiện phát hiện được. Bảng cuối cho phép đổi cách chấm và so sánh hai bộ ngưỡng.</p>
           </details>
         </aside>
         <section className="min-w-0" aria-label="Chi tiết các mốc phát triển">
@@ -87,8 +138,12 @@ export default function Timeline({ family, setFamily, section, light }) {
                   <h3 id={stage.id + "-title"}>{stage.title}</h3>
                   <p>{stage.description}</p>
                   {rows && (rows.length ? <ResultTable stage={stage} rows={rows} /> : <p>{families[family]} chưa có kết quả được ghi nhận ở mốc này.</p>)}
+                  {stage.id === "strix-progress" && (family === "all" || family === "4"
+                    ? <StrixProgress />
+                    : <button className="save-button" onClick={() => setFamily("4")}>Xem bảng so sánh Strix</button>)}
                   <div className="stage-sources">
-                    <a className="source" href={sourceHref(stage.source ?? "../benchmark_results/labelled_hazards/" + stage.file, from)}>{stage.label}</a>
+                    <a className="source" href={stage.report ? "#reports/" + stage.report : sourceHref(stage.source ?? "../benchmark_results/labelled_hazards/" + stage.file, from)}>{stage.label}</a>
+                    {stage.report && <a className="source" href={"#reports/" + stage.report + "#nghe-thu"}>Nghe 6 đoạn Strix 3.2 bỏ sót</a>}
                     {stage.extraSource && <a className="source" href={sourceHref(stage.extraSource, from)}>{stage.extraLabel}</a>}
                   </div>
                 </article>

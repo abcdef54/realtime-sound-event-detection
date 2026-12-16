@@ -1,3 +1,19 @@
+import { series } from "./web-reports/2026-12-16/data.json";
+
+// Use the same 355-event replay for comparisons across releases, including older models.
+function strixReplay(...versions) {
+  return {
+    columns: ["Mô hình", "Bệnh viện · 5 giây", "Yên tĩnh · 5 giây"],
+    rows: versions.map(version => {
+      const run = series.find(m => m.version === version);
+      return [4, version, ...["hospital", "home"].map(site => {
+        const score = run[site];
+        return score ? score.class_aware_at_5s + "/" + score.events : "—";
+      })];
+    }),
+  };
+}
+
 export const families = {1: "Micrathene", 2: "Tyto", 4: "Strix", 5: "Bubo"};
 const scores = ["Mô hình", "Recall lớn", "Recall vừa", "Báo giả/giờ"];
 const selectedVariants = {1: "Refit", 2: "Refit", 4: "Folded"};
@@ -118,9 +134,19 @@ export const stages = [
     extraSource: "../benchmark_results/esp32s3_parity/README.md", extraLabel: "Kiểm tra độ khớp INT8",
   },
   {
-    id: "generation-31", short: "Đời 2.2–3.1 · Nhận diện tiếng khóc", title: "Head riêng cho tiếng khóc và luật tích lũy",
-    description: "Strix 2.2 bổ sung head khóc trẻ em. Strix 3 thêm head khóc người lớn, dùng bốn logit AudioSet liên quan đến tiếng khóc. Bản 3.1 bổ sung nhánh tích lũy log-odds qua ba cửa sổ để cứu các sự kiện mà luật chính bỏ sót. Các phiên bản này được đánh giá trên PC trước khi đời 3.2 chuyển sang board.",
-    source: "../benchmark_results/labelled_hazards/adult_cry/README.md", label: "Nghiên cứu tiếng khóc người lớn",
+    id: "strix-21", short: "Strix 2.1 · Người lớn khóc", title: "Strix 2.1 nhận diện thêm tiếng khóc người lớn",
+    milestone: ["2026-11-30", "Strix 2.1", "Strix 2.1 dùng ba giây âm thanh để phân biệt tiếng người lớn khóc với tiếng chó sủa."],
+    description: "Strix 2 chưa có lớp tiếng khóc người lớn. Bản 2.1 xét cả đoạn âm thanh hiện tại và đoạn trước đó. Khi hai loại âm thanh dễ nhầm cùng đạt điểm cao, mô hình có thể đổi cảnh báo chó sủa thành tiếng khóc. Bảng đếm số sự kiện phát hiện đúng loại trong 5 giây trên cùng 355 nhãn.",
+    ...strixReplay("2", "2.1"),
+    file: "adult_cry/README.md", label: "Nghiên cứu tiếng khóc người lớn",
+    extraSource: "https://github.com/abcdef54/realtime-sound-event-detection/commit/94e84ff", extraLabel: "Cấu hình Strix 2.1",
+  },
+  {
+    id: "generation-31", short: "Đời 2.2–3.1 · Nhận diện tiếng khóc", title: "Phân biệt trẻ khóc, người lớn khóc và tiếng hét",
+    milestone: ["2026-12-01", "Đời 2.2–3.1", "Strix 2.2 học nhận diện trẻ khóc. Đời 3 cải thiện nhận diện người lớn khóc, rồi 3.1 cộng điểm qua ba đoạn liên tiếp."],
+    description: "Bản 2.2 học cách phân biệt trẻ khóc với tiếng hét. Strix 3 dùng thêm bốn điểm nhận dạng âm thanh liên quan đến tiếng khóc người lớn. Bản 3.1 kết hợp điểm của ba đoạn âm thanh liên tiếp để phát hiện các âm yếu kéo dài.",
+    ...strixReplay("2.2", "3", "3.1"),
+    file: "strix22/README.md", label: "Phân biệt tiếng hét và trẻ khóc",
     extraSource: "https://github.com/abcdef54/realtime-sound-event-detection/commit/2fe9082", extraLabel: "Cấu hình Strix 3.1",
   },
   {
@@ -171,7 +197,7 @@ export const stages = [
   {
     id: "generation-35", short: "Đời 3.5 · Thêm Bubo", title: "Lọc âm thanh nền và đóng gói Bubo 3.5",
     milestone: ["2026-12-09", "Đời 3.5", "Loại nền có sự kiện thật khỏi đối chứng bệnh viện, phát hành Bubo cùng Tyto và Strix trên một recipe."],
-    description: "Dự án nghe lại nền CochlScene và loại 36 clip hiệu chuẩn cùng bốn clip Val có sự kiện thật. Bubo dùng backbone MN05 với 263 giá trị mỗi cửa sổ. Ở mức hiệu chuẩn một báo giả/ngày/lớp, Bubo có ít báo giả hơn trên nền CochlScene Val và recall tổng gần Strix. Trên 98 bản ghi thực tế với ngưỡng bệnh viện, Strix có recall đúng lớp trong 5 giây cao nhất trong ba bundle. Dự án đã đóng gói bundle và header C của Bubo. Số đo ESP32-S3 ở mốc tăng tốc dùng bản xuất MN05 dành cho benchmark độ trễ backbone.",
+    description: "Dự án nghe lại nền CochlScene và loại 36 clip hiệu chuẩn cùng bốn clip Val có sự kiện thật. Bubo dùng backbone MN05 với 263 giá trị mỗi cửa sổ. Ở mức hiệu chuẩn một báo giả/ngày/lớp, Bubo có ít báo giả hơn trên nền CochlScene Val và recall tổng gần Strix. Ở lần chấm 353 sự kiện trên 98 bản ghi với ngưỡng bệnh viện, Strix có recall đúng lớp trong 5 giây cao nhất trong ba bundle. Dự án đã đóng gói bundle và header C của Bubo. Số đo ESP32-S3 ở mốc tăng tốc dùng bản xuất MN05 dành cho benchmark độ trễ backbone.",
     columns: ["Mô hình", "Giá trị mỗi cửa sổ", "Recall tổng CochlScene", "Báo giả CochlScene Val/giờ", "Recall thực tế trong 5 giây"],
     rows: [[2, "3.5", "118", "44,7%", "1,24", "40,8%"], [4, "3.5", "215", "56,9%", "1,24", "64,3%"],
       [5, "3.5", "263", "56,2%", "0,46", "50,4%"]],
@@ -181,10 +207,48 @@ export const stages = [
   {
     id: "tyto-36", short: "Tyto 3.6", title: "Tyto 3.6 dùng hai block ở cả hai môi trường",
     milestone: ["2026-12-09", "Tyto 3.6", "Bản MN02 dùng b5 và b11, với ngưỡng riêng cho nhà yên tĩnh và bệnh viện."],
-    description: "Tyto 3.6 ghép b5, b11 và các logit AudioSet thành 54 giá trị mỗi cửa sổ 2 giây. Hop là 1 giây. Cả hai bộ ngưỡng được hiệu chuẩn ở mức danh nghĩa hai báo giả mỗi ngày cho mỗi lớp. Trên 98 bản ghi đã gắn nhãn, bản mới phát hiện đúng lớp trong 5 giây được 215 sự kiện với ngưỡng nhà và 164 sự kiện với ngưỡng bệnh viện.",
+    description: "Tyto 3.6 ghép b5, b11 và các logit AudioSet thành 54 giá trị mỗi cửa sổ 2 giây. Hop là 1 giây. Cả hai bộ ngưỡng được hiệu chuẩn ở mức danh nghĩa hai báo giả mỗi ngày cho mỗi lớp. Trên 98 bản ghi với 353 sự kiện lúc đó, bản mới phát hiện đúng lớp trong 5 giây được 215 sự kiện với ngưỡng nhà và 164 sự kiện với ngưỡng bệnh viện.",
     columns: ["Mô hình", "Giá trị mỗi cửa sổ", "Recall thực tế trong 5 giây · nhà", "Recall thực tế trong 5 giây · bệnh viện"],
     rows: [[2, "3.5", "118", "60,1%", "40,8%"], [2, "3.6", "54", "60,9%", "46,5%"]],
     source: "../benchmark_results/labelled_hazards/tyto_3.6/README.md", label: "Tyto 3.6 và kết quả kiểm tra",
     extraSource: "../benchmark_results/labelled_hazards/mn02_block_sweep/README.md", extraLabel: "So sánh 16 tổ hợp block",
+  },
+  {
+    id: "strix-36", short: "Strix 3.6 · Kính vỡ", title: "Strix 3.6 phân biệt kính vỡ với tiếng bát đĩa",
+    milestone: ["2026-12-10", "Strix 3.6", "Ở cả hai bộ ngưỡng, Strix 3.6 phát hiện thêm 7 lần kính vỡ trong 5 giây đầu so với 3.5."],
+    description: "Nhóm chọn sáu tín hiệu từ AudioSet, gồm tiếng kính, đồ vật vỡ, bát đĩa và dao kéo. Trong 44 lần kính vỡ, số lần phát hiện đúng trong 5 giây tăng từ 7 lên 14 ở ngưỡng Bệnh viện và từ 16 lên 23 ở ngưỡng Yên tĩnh. Bảng bên dưới tính cả tám loại âm thanh.",
+    ...strixReplay("3.5", "3.6"),
+    file: "strix_3.6/README.md", label: "Thử nghiệm và kết quả Strix 3.6",
+    extraSource: "../benchmark_results/labelled_hazards/strix_full_audioset/selected_early.md", extraLabel: "Cách chọn sáu tín hiệu",
+  },
+  {
+    id: "strix-37", short: "Strix 3.7 Quiet", title: "Strix 3.7 Quiet nhận biết tiếng nói và tiếng cười",
+    milestone: ["2026-12-11", "3.7 Quiet", "Bản dành cho nơi yên tĩnh thêm hai tín hiệu để phân biệt tiếng khóc người lớn với lời nói và tiếng cười."],
+    description: "Nhóm chỉ thay bộ phân loại tiếng khóc người lớn và hiệu chỉnh ngưỡng trên âm nền yên tĩnh. So với 3.6, số sự kiện phát hiện đúng trong 5 giây tăng thêm 8. Phiên bản này chỉ có cấu hình Yên tĩnh.",
+    ...strixReplay("3.6", "3.7"),
+    file: "strix_3.7_quiet/README.md", label: "Kết quả Strix 3.7 Quiet",
+    extraSource: "../benchmark_results/labelled_hazards/strix_adult_cry_logits/quiet.md", extraLabel: "Thử nghiệm nhận diện tiếng khóc",
+  },
+  {
+    id: "strix-38", short: "Strix 3.8 · Hai bộ ngưỡng", title: "Strix 3.8 dùng chung một mô hình cho hai môi trường",
+    milestone: ["2026-12-14", "Strix 3.8", "Bốn bộ phân loại dùng chung cho cả hai môi trường. Mỗi nơi có ngưỡng cảnh báo riêng."],
+    description: "Nhóm rà lại thời điểm kính vỡ trong 232 tệp và bổ sung 109 đoạn âm thanh bình thường để mô hình học khi nào nên bỏ qua. Trong 5 giây đầu, 3.8 bắt thêm 12 sự kiện so với 3.6 ở ngưỡng Bệnh viện và 4 so với 3.7 Quiet ở ngưỡng Yên tĩnh. Trên 21,57 giờ nền yên tĩnh, số đợt cảnh báo cũng tăng từ 7 lên 12.",
+    ...strixReplay("3.6", "3.7", "3.8"),
+    file: "strix_3.8/README.md", label: "So sánh các phương án huấn luyện",
+    extraSource: "../benchmark_results/labelled_hazards/glass_retrain/README.md", extraLabel: "Rà soát nhãn kính vỡ",
+  },
+  {
+    id: "strix-40", short: "Strix 4.0 · Cảnh báo sớm", title: "Strix 4.0 báo sớm tiếng hét và trẻ khóc",
+    milestone: ["2026-12-14", "Strix 4.0", "Ở ngưỡng Bệnh viện, tỉ lệ phát hiện đúng loại trong 5 giây tăng từ 69,58% lên 70,70%. Ngưỡng Yên tĩnh giữ nguyên."],
+    description: "Strix 4.0 giữ nguyên bốn bộ phân loại của 3.8, hạ ngưỡng báo sớm tiếng hét và cho phép báo tiếng trẻ khóc ngay sau một đoạn 2 giây nếu điểm đủ cao. Ba bản ghi đóng góp bốn sự kiện bắt thêm, gồm hai tiếng hét liền nhau và hai lần trẻ khóc.",
+    ...strixReplay("3.8", "4.0"),
+    file: "strix_4.0/README.md", label: "Mô hình và kết quả Strix 4.0",
+    extraSource: "../benchmark_results/labelled_hazards/strix_3.8/hospital_early.md", extraLabel: "Thử nghiệm cảnh báo sớm",
+  },
+  {
+    id: "strix-progress", short: "98 bản ghi · Từ MN04 đến 4.0", title: "Từ MN04 đến Strix 4.0 trên 98 bản ghi thực tế",
+    milestone: ["2026-12-16", "98 bản ghi", "So với Strix 3.2, Strix 4.0 phát hiện thêm 40 sự kiện ở ngưỡng Bệnh viện và 14 ở ngưỡng Yên tĩnh theo Class-aware @any."],
+    description: "Cùng 98 bản ghi từ YouTube, phim và truyền hình được chấm lại trên 355 sự kiện sau khi bổ sung hai nhãn. Bệnh viện và Yên tĩnh là hai bộ ngưỡng áp dụng cho cùng dữ liệu. Các bản ghi này đã được dùng để chọn cấu hình.",
+    report: "2026-12-16", label: "Báo cáo tiến độ 16/12",
   },
 ];

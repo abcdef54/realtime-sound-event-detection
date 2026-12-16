@@ -95,14 +95,16 @@
 .milestones {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--milestone-count), minmax(0, 1fr));
-  margin-block: 1.6rem;
+  grid-template-columns: repeat(var(--milestone-columns), minmax(0, 1fr));
+  margin-block: 1rem;
+  row-gap: .85rem;
 }
 
-.milestones::before {
+.milestone:not([data-row-start]) > a::before {
   content: "";
   position: absolute;
-  inset-inline: calc(50% / var(--milestone-count));
+  left: -50%;
+  width: 100%;
   top: calc(50% - 1px);
   height: 2px;
   background: var(--track);
@@ -134,6 +136,7 @@
 .milestone-dot {
   position: absolute;
   inset: 50% auto auto 50%;
+  z-index: 1;
   width: 12px;
   height: 12px;
   translate: -50% -50%;
@@ -210,7 +213,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html:has(.timeline-overview) { scroll-behavior: smooth; }
-  .milestones::before { animation: milestone-line 900ms cubic-bezier(.22, 1, .36, 1) both; }
+  .milestone:not([data-row-start]) > a::before { animation: milestone-line 900ms cubic-bezier(.22, 1, .36, 1) both; }
   .milestone-dot { transition: box-shadow 220ms, background 220ms; }
   .milestone-preview svg { transition: transform 160ms ease; }
   .milestone-preview a:hover svg { transform: translateY(2px); }
@@ -232,7 +235,7 @@
   .timeline-overview-heading { margin-bottom: 1.25rem; }
   .timeline-overview-heading h2 { font-size: 1.2rem; }
   .milestones { display: block; margin-block: 0; }
-  .milestones::before, .milestone-preview { display: none; }
+  .milestone > a::before, .milestone-preview { display: none; }
   .milestone { padding: 0 0 1.25rem 1.8rem; }
   .milestone:last-child { padding-bottom: 0; }
   .milestone:not(:last-child)::before {
@@ -255,4 +258,32 @@
     color: var(--color-muted);
     font-size: 0.86rem;
   }
+}
+
+.timeline-shortcut { display: inline-flex; gap: .5rem; align-items: center; margin-top: .9rem; font-size: .9rem; font-weight: 600; }
+.strix-progress .filters { margin: 1rem 0 .6rem; }
+.strix-progress p { font-size: .875rem; }
+.strix-progress table { table-layout: fixed; }
+.strix-progress th:first-child { width: 18%; }
+.strix-progress th[scope="row"] { background: inherit; }
+.strix-progress td { padding-block: .3rem; }
+.timeline-score {
+  --bar: #559ee830;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem;
+  padding: .25rem .6rem;
+  background: linear-gradient(to right, var(--bar) var(--recall), transparent var(--recall));
+  border-radius: .25rem;
+}
+.timeline-score.hospital { --bar: #ee8b3a32; }
+.timeline-score span { font-size: .8rem; }
+@media (max-width: 620px) {
+  .strix-progress .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strix-progress .filters button { padding-inline: .1rem; }
+  .strix-progress :is(th, td) { padding-inline: .2rem; font-size: .77rem; white-space: normal; }
+  .strix-progress th:first-child { width: 22%; }
+  .timeline-score { flex-direction: column-reverse; align-items: flex-end; gap: 0; padding: .15rem .35rem; }
+  .timeline-score span { font-size: .71rem; }
 }
