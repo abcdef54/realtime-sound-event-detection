@@ -113,7 +113,7 @@ def example(store, slug, event, old, new):
     url = f"https://www.youtube.com/watch?v={video}&t={offset}s"
     samples = store.pcm(slug)[a*SR:b*SR].astype(np.float32)
     samples /= np.max(np.abs(samples))
-    media = HERE / "media"
+    media = HERE / "audio"
     media.mkdir(exist_ok=True)
     sf.write(media / f"{event['id']}.mp3", samples * .85, SR, format="MP3")
     peaks = np.max(np.abs(samples.reshape(320, -1)), axis=1)
