@@ -193,7 +193,7 @@ Nhấn **K** trong tab Bản ghi để [thêm kết quả từ ngoài, xem chung
 
 ## Các gói mô hình phát hiện
 
-Trong tab **Mô hình**, nhấn **F7** để [cài gói mô hình từ ngoài](docs/detector-packages.md) và **F8** để gỡ. Hiện bạn có thể xem thông tin gói đã cài. RSED chỉ chạy các mô hình đi kèm.
+Trong tab **Mô hình**, nhấn **F7** để [cài gói mô hình từ ngoài](docs/detector-packages.md) và **F8** để gỡ. Bạn có thể [chạy mô hình ONNX hoặc TFLite tương thích](docs/detector-packages.md#run-a-waveform-detector) trên CPU.
 
 Chạy `rsed detectors` để tìm mã mô hình có sẵn dùng với `rsed real-life run --model`. Mỗi [gói](src/rsed/metadata/detectors) gồm mô hình trích xuất đặc trưng, cấu hình, các bộ phân loại đã huấn luyện và quy tắc cảnh báo.
 

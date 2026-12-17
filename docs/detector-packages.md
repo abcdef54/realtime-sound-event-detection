@@ -1,6 +1,6 @@
 # Install and inspect an external detector
 
-A detector package contains a model, a description of the audio it expects and the names of the sounds it recognizes. RSED can check the package and keep a local copy for inspection. **Only built-in detectors can currently run inference in RSED.** To review predictions from another tool, [import the results](results.md) directly.
+A detector package contains a model, a description of the audio it expects and the names of the sounds it recognizes. RSED can check the package and keep a local copy for inspection. You can run compatible ONNX and TFLite packages on a CPU. Other packages remain available for inspection. To review predictions from another tool, [import the results](results.md) directly.
 
 After [installing RSED](../README.md#quick-start), open `rsed tui` and press **2** for Detectors. Press **F7** to browse ZIP files and folders. Press **↓** to focus the list, **Enter** to open a folder and **Backspace** to go up. Select one ZIP with **Space** or a click, then press **Ctrl+Enter** or click **Install selected ZIP**. For an unpacked package, open the folder containing `manifest.json` and choose **Install this folder**. You can also paste a ZIP or package folder path and press **Enter**. Use the arrow keys to highlight the new row and **Enter** to inspect it. **F8** asks for confirmation before removing your local copy. Press **F5** to refresh after changes made outside the app.
 
@@ -18,6 +18,29 @@ rsed detectors birds --json
 Validation checks the package structure and every file's SHA-256 checksum. A checksum tells you whether a file matches the description in the package. It cannot identify the publisher or establish that the model works. Installation stores the archive without extracting it, running its code or installing dependencies. Listing reads the manifest only.
 
 Run `rsed detectors remove birds` to uninstall the package. This leaves the source ZIP, recordings and saved predictions alone. To replace a package, validate the new file first, remove the old ID, then install the replacement. RSED rejects duplicates and IDs reserved for built-in detectors.
+
+## Run a waveform detector
+
+The repository includes [two small packages](../examples/detectors) that measure the strongest positive and negative audio samples in a window. These are signal measurements, not trained sound classifiers. They use one profile named `studio`. Start with the TFLite example on a Desktop install.
+
+```text
+rsed detectors install examples/detectors/peaks_tflite.zip
+rsed detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3 --model peaks_tflite --json
+rsed real-life run all --model peaks_tflite
+```
+
+The last command processes all previously prepared recordings. Open **Recordings → K** to review the results. Each installed package revision has a separate output under `predictions/`. Running the same revision again replaces that recording's previous result for that revision.
+
+For the ONNX example, add `--extra onnx` to the [Desktop installation command](../README.md#quick-start) and substitute `peaks_onnx` for `peaks_tflite` above. With pip, install `onnxruntime` in the RSED environment. The TFLite adapter uses `ai-edge-litert` from the `lite` extra. Model loading happens when you request inference. Only run models from sources you trust.
+
+### Model requirements
+
+- Set `runtime` to `onnx` or `tflite`. Use a self-contained model with one fixed-size input and one output. Use `preprocessing.type` of `waveform` with layout `NT` for [1, frames] or `NTC` for [1, frames, 1].
+- RSED converts the recording to 32 kHz mono PCM, resamples with SoXR HQ to the declared rate, then applies the [window and tail settings](detector-api.md#windows-and-streaming). Each signed 16-bit sample becomes `(sample / 32768 - mean) / std`. The optional preprocessing fields `mean` and `std` default to 0 and 1.
+- ONNX takes float32 and returns float32. TFLite also accepts per-tensor int8 or uint8 at either end. RSED uses the tensor's scale and zero point to round and clip inputs and convert output integers back to scores.
+- Return [1, number of labels] in manifest label order. Set `outputs.type` to `window_scores`, specify `outputs.score_kind` and provide one numeric `outputs.thresholds` entry per label in the same units as the model output. There is no implicit sigmoid or softmax.
+- Declare `window_scores` in capabilities. You may include `evidence` and a single profile. An event spans consecutive windows at or above threshold for that class. Its alert time is the end of the first matching window. Its score is the maximum observed value. Multiple classes can overlap.
+- The [example generator](../examples/detectors/build_examples.py) shows the complete configuration. The ONNX example uses float32 and the TFLite example uses int8. You only need TensorFlow and ONNX to rebuild the examples.
 
 ## Create a sample package
 

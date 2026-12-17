@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from .base import Command, add_model_args, command, load_model, positive_int
+from ..packages import detector_names
 from ..detector import DEFAULT_BUNDLE, DetectorSpec, FeatureLayout, bundle_names, bundle_path
 
 
@@ -30,7 +31,7 @@ def _detector_info(name: str) -> dict:
 class Detectors(Command):
     path = ("detectors",)
     help = "List, inspect, validate, install or remove detector packages"
-    description = ("Built-in detectors can run now. External packages are available for inspection only.\n"
+    description = ("Run built-in or compatible ONNX and TFLite detectors on CPU.\n"
                    "Validate checks the manifest and SHA-256 hashes without running the model.")
     examples = ("detectors", f"detectors {DEFAULT_BUNDLE}", "detectors --json",
                 "detectors validate birds.zip", "detectors install birds.zip", "detectors remove birds")
@@ -59,7 +60,7 @@ class Detectors(Command):
                     doc = operation(Path(args.target).expanduser())
             except (ValueError, OSError) as exc:
                 raise SystemExit(f"Cannot {action} detector: {exc}") from exc
-            status = {"remove": "Removed", "validate": "Valid", "install": "Installed (inspection only)"}[action]
+            status = {"remove": "Removed", "validate": "Valid", "install": "Installed"}[action]
             print(json.dumps(doc, indent=2) if args.json else f"{status}  {doc['id']}")
             return
         if args.target:
@@ -70,8 +71,14 @@ class Detectors(Command):
         if action and action not in bundle_names() and action not in packages:
             usage_error(f"Unknown detector {action!r}")
         names = [action] if action else bundle_names() + list(packages)
-        rows = [dict(packages[n], external=True, runnable=False, default=False)
-                if n in packages else _detector_info(n) for n in names]
+        from ..adapters.external import unavailable
+        rows = []
+        for name in names:
+            if name in packages:
+                reason = unavailable(packages[name])
+                rows.append(dict(packages[name], external=True, runnable=not reason, unavailable=reason, default=False))
+            else:
+                rows.append(_detector_info(name))
         if args.json:
             print(json.dumps(rows[0] if args.detector else rows, indent=2))
             return
@@ -81,7 +88,7 @@ class Detectors(Command):
         if args.detector:
             d = rows[0]
             if d.get("external"):
-                print(f"{d['name']} {d['version']}  ({d['id']})  ·  Inspection only")
+                print(f"{d['name']} {d['version']}  ({d['id']})  ·  {d['unavailable'] or 'CPU'}")
                 print(f"Runtime       {d['runtime']}")
                 print(f"Audio         {d['audio']['sample_rate']} Hz, {d['audio']['channels']} channel(s)")
                 print(f"Sounds        {', '.join(d['labels'])}")
@@ -102,7 +109,7 @@ class Detectors(Command):
             if d.get("external"):
                 if d["id"] == next(iter(packages)):
                     print(f"\n{'External ID':<{width}}  Runtime   Version   Status")
-                print(f"{d['id']:<{width}}  {d['runtime']:<8}  {d['version']:<8}  Inspection only")
+                print(f"{d['id']:<{width}}  {d['runtime']:<8}  {d['version']:<8}  {d['unavailable'] or 'CPU'}")
                 continue
             default = "  (default)" if d["default"] else ""
             print(f"{d['id']:<{width}}  {d['backbone']:<8}  {d['features']:>8}  {', '.join(d['profiles'])}{default}")
@@ -117,7 +124,7 @@ class Detect(Command):
 
     def add_arguments(self, p):
         p.add_argument("file", metavar="FILE", help="Audio file, e.g. WAV, FLAC or MP3")
-        p.add_argument("--model", default=DEFAULT_BUNDLE, choices=bundle_names(), metavar="ID",
+        p.add_argument("--model", default=DEFAULT_BUNDLE, choices=detector_names(), metavar="ID",
                        help="Detector from 'rsed detectors' (default: %(default)s)")
         p.add_argument("--json", action="store_true", help="Include scores and decisions for every window")
 
@@ -133,6 +140,11 @@ class Detect(Command):
             raise SystemExit(f"Cannot analyse {args.file}: {exc}") from exc
         if args.json:
             print(json.dumps(doc))
+            return
+        if "episodes" not in doc:
+            print(f"{args.model}  {len(pcm) / SR:.2f} s  {len(doc['events'])} events")
+            for event in doc["events"]:
+                print(f"  {event['start_s']:.3f}–{event['end_s']:.3f}s  {event['label']}")
             return
         print(f"{doc['model']}  {len(pcm) / SR:.2f} s")
         for site, alerts in doc["episodes"].items():

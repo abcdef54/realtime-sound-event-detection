@@ -220,6 +220,10 @@ def remove_package(name: str) -> None:
     path.unlink()
 
 
+def detector_names():
+    return bundle_names() + list(discover()[0])
+
+
 def discover() -> tuple[dict, list[str]]:
     """Read bounded manifests only. One damaged package must not hide other detectors."""
     packages, errors = {}, []

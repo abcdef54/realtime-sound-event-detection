@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import platform
+from contextlib import closing
 from pathlib import Path
 
 import numpy as np
@@ -10,7 +11,8 @@ from ..adapters import BuiltinDetector, load_builtin
 from ..adapters.builtin import BuiltinPrediction
 from ..adapters.features import FeatureCache, _models, feature_key, feature_models, features, int8_stream, save_features
 from ..audio import tile_starts
-from ..detector import Detector
+from ..adapters.external import load_external, output_path
+from ..detector import Detector, bundle_names
 from ..recordings import SR, RecordingStore, write_json
 from ..recordings.results import result_document, version_native
 from ..sdk import Audio, Cancellation, Detector as DetectorAPI, predict_once
@@ -40,6 +42,11 @@ def _predict(det: Detector | str, pcm: np.ndarray, slug: str, cancel: Cancellati
 def run(store: RecordingStore, slug: str, det: Detector | str, model: str | None = None, extract: bool = True,
         out: Path | None = None, pcm: np.ndarray | None = None, *, progress=None, cancel=None) -> dict:
     """Run a prepared recording. In-memory overrides bypass the recording's feature cache."""
+    if isinstance(det, str) and det not in bundle_names():
+        if not extract:
+            raise ValueError("External models require audio inference. Omit --no-extract.")
+        with closing(load_external(det)) as adapter:
+            return run_external(store, slug, adapter, pcm=pcm, out=out, progress=progress, cancel=cancel)
     if model is None:
         model = det if isinstance(det, str) else det.bundle.name
     cache = None
@@ -53,6 +60,19 @@ def run(store: RecordingStore, slug: str, det: Detector | str, model: str | None
     return doc
 
 
+def run_external(store, slug, adapter, *, pcm=None, out=None, progress=None, cancel=None):
+    samples = store.pcm(slug) if pcm is None else pcm
+    doc = adapter.recording(samples, slug, progress=progress, cancel=cancel)
+    path = out or output_path(store, slug, adapter.doc)
+    if path.parent.is_symlink():
+        raise ValueError("Invalid results directory")
+    write_json(path, doc, indent=None)
+    return doc
+
+
 def detect(det: Detector | str, pcm: np.ndarray, *, slug: str = "memory", cancel=None) -> dict:
     """Analyse one in-memory recording without writing any files."""
+    if isinstance(det, str) and det not in bundle_names():
+        with closing(load_external(det)) as adapter:
+            return adapter.recording(pcm, slug, cancel=cancel)
     return _predict(det, pcm, slug, cancel)

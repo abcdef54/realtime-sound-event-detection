@@ -111,7 +111,7 @@ def validate_result(doc: dict, slug: str, duration: float) -> None:
                 raise ValueError(f"windowing.{key} must be a positive integer")
         plan = Windowing(w.get("window_frames"), w.get("hop_frames"), TailPolicy(w.get("tail")))
         rate = w["sample_rate"]
-        limit = plan.processed_frames(round(duration * rate)) / rate
+        limit = plan.processed_frames(max(1, round(duration * rate))) / rate
 
     def score(value, field):
         _number(value, field)
