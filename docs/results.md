@@ -1,6 +1,13 @@
 # Saved detector results · v1
 
-Open **Recordings → K Saved runs** with a prepared recording selected. The dialog works with old Strix JSON and external runs, even if their detector is missing. It leaves the active detector and the original files alone.
+A run is one detector’s set of predictions for one recording. You can review a run from another tool by pairing the original audio with a JSON file containing the predicted events.
+
+1. Follow the [Desktop installation instructions](../README.md#quick-start) and open `rsed tui`.
+2. Press **3** for Recordings. Press **A** to add the audio if it is missing from the list.
+3. Select the recording and press **K** for Saved runs. The heading shows the recording ID to use in the JSON file.
+4. Press **A** in this dialog to import the [JSON file](#file-example). Press **Enter** to inspect it.
+
+Existing Strix results appear automatically. Reviewing or importing a run leaves the original files and active detector unchanged.
 
 | Key | Action |
 |---|---|

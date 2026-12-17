@@ -1,12 +1,12 @@
-# Detector API · RSED 0.11.0
+# Write a sound detector in Python
 
-[Roadmap](tui-roadmap.md#third-party-detectors) · [Python types](../src/rsed/sdk) · [Contract tests](../tests/test_detector_api.py)
+A sound detector takes an audio recording and reports which sounds it found and when. With `rsed.sdk`, you can test your own detector in Python and [open its predictions in the RSED dashboard](results.md) without installing the model in the app.
 
-P3.1 gives Python developers an experimental interface for testing a detector in memory. The CLI and TUI still use the eight bundled detectors. [Portable results](results.md) are available in 0.12.0. Migration of the bundled detectors and external installation are separate milestones.
+Follow the [installation guide](../README.md#quick-start) first. Run the example with the Python interpreter from that environment. On Windows, use `.\.venv\Scripts\python.exe`. On Linux or WSL, use `.venv/bin/python`.
 
 ## Try a detector that returns only events
 
-Run this with Python in an environment containing RSED. The example marks each nonzero sample in a synthetic recording. It needs no model files, hardware or inference engine.
+The code below creates one second of silence and inserts a single pulse halfway through. The detector marks each nonzero sample. The final line checks that it found the pulse at 0.5 seconds.
 
 ```python
 import numpy as np
@@ -36,7 +36,7 @@ result = predict_once(Pulses(), Audio(pcm, 16000))
 assert result.events[0].start_s == 0.5
 ```
 
-## Contract
+## What a detector must provide
 
 A detector implements the [Detector protocol](../src/rsed/sdk/contracts.py) by providing `info`, `predict` and `close`. Inheritance is optional.
 
@@ -61,44 +61,8 @@ No policy adds a window for an empty stream. All capabilities are optional.
 
 - `STREAMING` requires `open_stream()`. Push consecutive chunks in the declared format. Each `push` returns only newly finalized results in recording time. Validate against cumulative frames with `final=False`. Call `finish` once to flush the tail and validate with `final=True`. After completion or cancellation, `reset` clears buffered audio, decision history and the clock before reuse. Close streams before their detector.
 - `WINDOW_SCORES` permits one finite value per declared label in each returned window. `EVIDENCE` permits explanations on events.
-- `CALIBRATION` and `EMBEDDED` declare availability only. They provide no deployment or calibration operations in P3.1.
+- `CALIBRATION` and `EMBEDDED` declare availability only. Deployment and calibration require separate tools.
 
-## Audit of the existing pipeline
+## Related guides
 
-| Area | Current assumption | Migration work |
-|---|---|---|
-| [Discovery](../src/rsed/detector/__init__.py) and [batch jobs](../src/rsed/tui/batch.py) | A detector is a packaged directory with a verified [specification](../src/rsed/detector/spec.py). Jobs identify it by bundle name. | Resolve identity and revision before loading an adapter. |
-| [Audio](../src/rsed/audio.py) and [storage](../src/rsed/recordings/store.py) | Prepared audio is 32 kHz mono. The current path mixes channels, resamples and quantizes. | Convert from a suitable source for each detector. Lost channels cannot be recovered from the mono cache. |
-| [Inference](../src/rsed/runtime/tflm.py) and [decisions](../src/rsed/detector/detector.py) | C log-mel features, int8 models, feature layouts, heads and temporal rules are coupled. The [scoring registry](../src/rsed/detector/sources.py) handles only part of inference. | Put this entire pipeline in the built-in adapter. Keep its two-second windows, one-second hops and end alignment. |
-| [Microphone](../src/rsed/reallife/live.py) | Live processing keeps feature history and per-profile state. Final replay handles the last window. | Gate live mode on streaming and keep recording state in each stream. |
-| [Cache](../src/rsed/reallife/run.py) | Feature keys depend on PCM, frontend, model, metadata and window settings. Saved runs use recording and model names. | Separate reusable features from predictions. Include detector revision and relevant configuration in result identity. |
-| [Results](../src/rsed/recordings/document.py) and [benchmark](../src/rsed/reallife/evaluate.py) | Per-window scores, fired flags, onsets and rule traces drive review and some metrics. The first alert is timed at a window end. | Preserve alert time separately from span start. Identify metrics that require unavailable window data. |
-| [Dashboard](../src/rsed/tui/app.py) | Some views assume built-in feature layouts and Quiet or Hospital profiles. | Derive labels, profiles and available controls from metadata. |
-| [Board replay](../src/rsed/reallife/board.py) | The [serial runtime](../src/rsed/runtime/board.py) expects compatible firmware, model and spec hashes, ordered classes and profiles, 32 kHz audio and matching PC features. | Retain compatibility checks. A PC detector alone cannot enable board replay. |
-
-## Reference runs before migration
-
-The reference uses the runtime at `a07317c` and all eight shipped bundles. Run these checks from the repository root with the project environment's Python and pytest.
-
-```text
-python -m pytest -q tests/test_detector_api.py tests/test_detector_baseline.py
-```
-
-[Sample fixtures](../tests/golden/detector_samples.npz) contain int8 features and prediction documents for one second of silence, the ten-second glass-break sample and the same sample shortened by 137 frames. The [tests](../tests/test_detector_baseline.py) replay saved features without a model engine. With LiteRT and the sample present, they also run audio end to end. They compare decisions, onsets and episodes exactly. Six-decimal serialization and float32 accumulation allow absolute score differences of 0.0000025 for feature replay and 0.000003 for audio replay.
-
-The [98-recording reference](../tests/golden/detector_corpus.json) stores hashes of window starts, scores, decisions and episodes, plus recall, precision and F1 for all four class and timing modes. Each run covers 5,909 windows. PC runs reuse cached int8 features. ESP32-S3 figures use archived Strix 4.0 board output. Compare each runtime with its own reference.
-
-| Label snapshot (SHA-256 prefix) | Strix 4.0 PC Quiet | PC Hospital | ESP32-S3 Quiet | ESP32-S3 Hospital |
-|---|---:|---:|---:|---:|
-| Committed at `a07317c` · `458fe9a84951` | 304/353 | 271/353 | 303/353 | 270/353 |
-| Local labels used for the README · `cabdea887962` | 305/355 | 272/355 | 303/355 | 270/355 |
-
-These are class-aware hits at any time. Both rows use the same predictions. The local label edits remain outside the fixtures.
-
-To recheck the corpus, the original 98 prepared recordings, feature caches, archived board predictions and either matching label snapshot must be available locally. The script writes temporary results and leaves existing runs untouched.
-
-```text
-python tests/test_detector_baseline.py --labels research/real_life_labels
-```
-
-Pass multiple label directories after `--labels` to check both snapshots together. Use `--capture path/to/new-directory` only when deliberately creating a separate reference. Review changes against the original before replacing any fixtures.
+[View or export predictions](results.md) · [Test detector changes](detector-testing.md) · [Python types](../src/rsed/sdk)
