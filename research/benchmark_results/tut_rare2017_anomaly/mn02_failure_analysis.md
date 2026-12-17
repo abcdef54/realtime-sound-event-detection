@@ -177,7 +177,7 @@ vận hành đã đo. Sự cải thiện không đồng đều theo lớp.
 Backbone INT8 1 s của repo có kích thước khoảng 265 KB ở MN02 và 722 KB ở MN04, với
 tensor arena TFLite Micro trên máy tính khoảng 157 KB và 236 KB. Chênh lệch bộ nhớ chủ
 yếu đến từ backbone. Bảng recall phía trên dùng FP32. Recall INT8 và latency cả pipeline
-trên ESP32-S3 vẫn chưa được đo. [Thông số export trong repo](../../../README.md#tflite--tflite-micro-export-esp32-s3)
+trên ESP32-S3 vẫn chưa được đo. [Thông số export trong repo](https://github.com/abcdef54/realtime-sound-event-detection/blob/d6d961c59010c1449ce2ba2a2cdc9c3f3b19d047/README.md#tflite--tflite-micro-export-esp32-s3)
 
 ### Đối chiếu các hướng đã công bố
 

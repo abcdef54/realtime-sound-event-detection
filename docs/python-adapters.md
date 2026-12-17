@@ -1,12 +1,14 @@
 # Run a Python detector in RSED
 
-Choose a [waveform package](detector-packages.md#run-a-waveform-detector) if your model already accepts that input. For custom preprocessing or event logic, use the Python adapter below. If you only want to review predictions, [import a result file](results.md).
+A Python adapter lets the RSED command line and dashboard run your own preprocessing and event detection code. This example builds a package that reports the first loud sample in a recording.
 
-[Try a ready-to-run adapter](../examples/detectors/README.md) with a synthetic recording and reference events.
+For a model that accepts audio samples directly, see [ONNX and TFLite packages](detector-packages.md#run-a-waveform-detector). To inspect existing predictions, [import a result file](results.md).
+
+Install [Desktop](../README.md#quick-start) first. Use the Desktop environment for `rsed` and a separate Python environment for the adapter.
 
 ## Build a detector
 
-Create a new folder named `pulse_demo`. Save this as `pulse_demo/adapter.py`. The example emits a single event for the first loud sample.
+Create a new folder named `pulse_demo`. Save this as `pulse_demo/adapter.py`. The input is 8 kHz mono audio. A sample triggers an event when its absolute value exceeds 20,000.
 
 ```python
 import numpy as np
@@ -59,7 +61,7 @@ with ZipFile("pulse_demo.zip", "w") as package:
 
 ## Check the package and allow execution
 
-After [installing the desktop app](../README.md#quick-start), run these commands. Validation and installation check file names, metadata and SHA-256 hashes. Neither imports the adapter. Listing and opening the dashboard also leave it inactive.
+Run these commands from the directory containing `pack.py`. Validation and installation check filenames, metadata and SHA-256 hashes. Neither step imports the adapter. Listing detectors and opening the dashboard also leave it inactive.
 
 ```text
 rsed detectors validate pulse_demo
@@ -67,7 +69,12 @@ rsed detectors install pulse_demo.zip
 rsed detectors pulse_demo
 ```
 
-**Only trust reviewed code and dependencies.** The adapter runs with your account's filesystem, network and process permissions. The separate virtual environment isolates Python dependencies. It is **not a sandbox**. RSED never installs plugin dependencies automatically. Use Python 3.10 or newer and install NumPy plus any reviewed libraries the adapter needs. RSED supplies its own SDK.
+### Authorize the interpreter
+
+> **Warning**
+> Review the code and dependencies before using `--trust-python`. The adapter has your account's filesystem, network and process permissions. A virtual environment separates library versions and provides no access restrictions.
+
+RSED never installs plugin dependencies automatically. Use Python 3.10 or newer and install NumPy plus any reviewed libraries the adapter needs. RSED supplies its own SDK.
 
 On Linux or WSL run the following from the directory containing the ZIP.
 
@@ -85,14 +92,18 @@ py -3.12 -m venv .pulse-env
 rsed detectors pulse_demo --trust-python .\.pulse-env\Scripts\python.exe
 ```
 
-Trust applies to the installed manifest and artifact hashes, with the specified interpreter path. Changes to packages in that environment can change executed code. Review them separately. RSED starts a fresh worker to check construction before inference and a worker per file. Each worker has a ten-minute limit. Keep top-level code and `build` free of side effects.
+Authorization covers this interpreter path and the installed manifest and artifact hashes. Changes to packages in that environment can change executed code. Review them separately. RSED starts a fresh worker to check construction before inference and a worker per file. Each worker has a ten-minute limit. Keep top-level code and `build` free of side effects.
 
 ```text
 rsed detectors pulse_demo --test --json
 rsed tui --model pulse_demo
 ```
 
-Press **3** and **A** to add audio, then **R** to run. To stop future launches, use `rsed detectors pulse_demo --revoke`. Uninstalling with `rsed detectors remove pulse_demo` clears trust and keeps saved runs. After changing the package, regenerate hashes, reinstall and review it again.
+Press **3** and **A** to add audio, then **R** to run. A recording with no samples above the threshold returns an empty event list.
+
+### Revoke access or update the package
+
+To stop future launches, use `rsed detectors pulse_demo --revoke`. Uninstalling with `rsed detectors remove pulse_demo` clears trust and keeps saved runs. After changing the package, regenerate hashes, reinstall and review it again.
 
 ## Test and debug
 

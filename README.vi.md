@@ -4,13 +4,13 @@
 
 RSED nhận diện âm thanh và ghi lại thời điểm phát hiện trên PC hoặc ESP32-S3. Hệ thống nhận biết 8 nhóm âm thanh gồm tiếng nổ (kể cả pháo hoa), kính vỡ, tiếng hét, chuông báo động, tiếng trẻ khóc, còi hú, tiếng chó sủa và tiếng người lớn khóc hoặc kêu đau.
 
-Bộ phát hiện mặc định **Strix 4.0** dùng chung một mô hình với hai bộ ngưỡng cảnh báo. **Quiet** dành cho phòng yên tĩnh, **Hospital** dành cho không gian trong nhà đông người.
+Bộ phát hiện mặc định **Strix 4.0** dùng chung một mô hình với hai bộ ngưỡng cảnh báo. Quiet (`home`) dành cho phòng yên tĩnh. Hospital (`hospital`) dành cho không gian trong nhà đông người.
 
 [Nghe 6 ví dụ](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu) · [Xem kết quả đánh giá](#kết-quả-của-strix-40) · [Chạy trên ESP32-S3](#esp32-s3) · [Đọc nhật ký nghiên cứu](https://abcdef54.github.io/realtime-sound-event-detection/)
 
 ## Bắt đầu nhanh
 
-Bạn có thể chạy thử Strix 4.0 trên đoạn âm thanh kính vỡ dài 10 giây đi kèm dự án. Chỉ cần CPU. Mô hình đã có sẵn nên bạn có thể bỏ qua bước huấn luyện và cài đặt ESP32.
+Chọn hướng dẫn theo hệ điều hành để cài bản Desktop và chạy đoạn âm thanh mẫu dài 10 giây trên CPU. Gói cài đặt đã có sẵn mô hình.
 
 ### Windows 10 hoặc 11 (x64) · PowerShell
 
@@ -23,10 +23,11 @@ cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe --version
 .\.venv\Scripts\rsed.exe detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
-.\.venv\Scripts\rsed.exe tui
 ```
 
-Sửa đường dẫn nếu bạn cài MSYS2 ở nơi khác. `--no-editable` giúp cài được trong thư mục có dấu tiếng Việt. Sau khi cập nhật mã, chạy lại lệnh `uv sync` ở trên với `--reinstall-package rsed`. Trong các ví dụ bên dưới, thay `rsed` bằng `.\.venv\Scripts\rsed.exe`. Khi chạy bằng dòng lệnh, dùng cổng hiển thị trong Device Manager. TUI có thể tự tìm cổng. Để dùng mic hoặc nhập video, thêm FFmpeg và FFprobe vào `PATH`. Dùng Linux hoặc WSL 2 cho quá trình huấn luyện và xuất mô hình.
+Cả `home` và `hospital` đều báo một lần kính vỡ (`glass_break`) ở **giây thứ 6**.
+
+Nếu cài MSYS2 ở nơi khác, hãy sửa đường dẫn tương ứng. Trong các lệnh tiếp theo, thay `rsed` bằng `.\.venv\Scripts\rsed.exe`. Tùy chọn `--no-editable` hỗ trợ đường dẫn có dấu tiếng Việt. Sau khi cập nhật mã nguồn, chạy lại lệnh đồng bộ với `--reinstall-package rsed`. Dùng Linux hoặc WSL 2 để huấn luyện và xuất mô hình.
 
 ### Linux và WSL 2 (x86-64)
 
@@ -38,9 +39,26 @@ cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop
 source .venv/bin/activate
 rsed --version
+rsed detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
 ```
 
-### Chọn cấu hình
+Cả `home` và `hospital` đều báo một lần kính vỡ (`glass_break`) ở **giây thứ 6**.
+
+### Chọn tác vụ
+
+| Nhu cầu | Cách thực hiện |
+|---|---|
+| Kiểm tra một tệp mà không lưu bản ghi | `rsed detect clip.wav` |
+| Duyệt bản ghi và nghe lại cảnh báo | [Giao diện terminal](#mở-giao-diện-terminal-tùy-chọn) |
+| Lưu kết quả và xem trên trình duyệt | [Chạy thử trên bản ghi mẫu](#chạy-thử-trên-bản-ghi-mẫu) |
+| So sánh các mô hình trên cùng một bản ghi | [Ví dụ dài hai giây](examples/detectors/README.md) |
+| Xem dự đoán từ công cụ khác | [Nhập JSON và xuất CSV](docs/results.md) |
+| Tích hợp mô hình | [ONNX hoặc TFLite](docs/detector-packages.md) · [Adapter Python](docs/python-adapters.md) · [SDK Python](docs/detector-api.md) |
+
+Các hướng dẫn trong ba dòng cuối hiện có bằng tiếng Anh.
+
+<details>
+<summary>Các gói cài đặt và cách giảm dung lượng tải về</summary>
 
 Thay `desktop` bằng một cấu hình bên dưới. Dùng `--branch <tag>` khi clone để chọn bản phát hành cụ thể. Các bản cũ có thể dùng cách cài đặt khác.
 
@@ -55,10 +73,9 @@ Thay `desktop` bằng một cấu hình bên dưới. Dùng `--branch <tag>` khi
 
 Lite và Desktop dùng mã C để tính phổ và LiteRT để chạy mô hình. Cả hai đều không tải PyTorch, TensorFlow hay CUDA. Nếu dùng pip, chạy `python -m pip install '.[desktop]'` trong môi trường Python 3.12.
 
-Dùng `rsed detect clip.wav` để xem cảnh báo của cả hai cấu hình mà không lưu bản ghi. Thêm `--json` để lấy điểm từng cửa sổ.
+Thêm `--json` vào lệnh `rsed detect clip.wav` để xem điểm theo từng đoạn âm thanh.
 
-<details>
-<summary>Tải ít hơn với Git sparse checkout cho PC</summary>
+#### Chỉ tải phần cần dùng trên PC
 
 Dùng các lệnh dưới đây thay cho bước clone. Lite chỉ cần ba lệnh đầu. Với Desktop, chạy thêm lệnh cuối để có bản ghi mẫu và số liệu cho TUI.
 
@@ -81,9 +98,23 @@ Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-
 rsed tui --lang vi
 ```
 
-Nhấn `G` để chuyển giữa tiếng Việt và tiếng Anh. Nhấn `S` để chạy mẫu hoặc `A` để duyệt tệp hoặc dán đường dẫn. Dùng `rsed tui --lang vi --store demo` để lưu riêng các lần chạy thử. Bạn có thể bấm chuột hoặc dùng phím tắt. Dùng `Tab` và `Shift+Tab` để di chuyển giữa các mục, `?` hoặc `Ctrl+P` để tìm lệnh, `L` để đổi giao diện sáng/tối, `Esc` để dừng tác vụ và `Q` để thoát.
+Nhấn `S` để chạy mẫu hoặc `A` để thêm tệp. Nhấn `3` để mở **Bản ghi**, chọn một bản ghi rồi nhấn `R` để chạy mô hình. Nhấn `K` để xem kết quả đã lưu hoặc `Q` để thoát.
 
-Nhấn `F1` để xem trợ giúp theo tab, `F2` để mở cài đặt, `F3` để kiểm tra công cụ và cổng kết nối, `F4` để xem hoặc xóa 50 thông báo tác vụ gần nhất. `Ctrl+Y` sao chép dòng đang chọn hoặc trạng thái nếu terminal hỗ trợ. Bấm tiêu đề cột để sắp xếp bảng đánh giá hoặc nhấn `Z` để lần lượt sắp xếp theo Recall, Precision và F1.
+<details>
+<summary>Phím tắt, phát âm thanh và xử lý hàng loạt</summary>
+
+Dùng `rsed tui --lang vi --store demo` để lưu riêng bản ghi thử nghiệm. Bạn có thể bấm chuột hoặc dùng phím tắt.
+
+| Thao tác | Phím |
+|---|---|
+| Di chuyển giữa các mục | `Tab`, `Shift+Tab` |
+| Tìm lệnh hoặc xem trợ giúp theo tab | `?` hoặc `Ctrl+P` để tìm lệnh, `F1` để xem trợ giúp |
+| Đổi ngôn ngữ hoặc giao diện sáng tối | `G` đổi ngôn ngữ, `L` đổi giao diện |
+| Mở cài đặt hoặc kiểm tra công cụ và cổng kết nối | `F2` mở cài đặt, `F3` kiểm tra |
+| Xem hoặc xóa 50 thông báo tác vụ gần nhất | `F4` |
+| Sao chép dòng đang chọn hoặc trạng thái nếu terminal hỗ trợ | `Ctrl+Y` |
+| Sắp xếp bảng đánh giá | Bấm tiêu đề cột hoặc nhấn `Z` để chuyển giữa Recall, Precision và F1 |
+| Dừng tác vụ hoặc thoát | `Esc` để dừng, `Q` để thoát |
 
 Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_HOME/rsed` (thường là `~/.config/rsed`) trên Linux. Lịch sử có thể chứa tên tệp và chi tiết lỗi. Tham số khi khởi chạy được ưu tiên trong phiên đó. Để đặt lại cài đặt, chọn **Về mặc định** rồi **Lưu**.
 
@@ -96,15 +127,21 @@ Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặ
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
 | 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
 
+#### Kết nối bo mạch
+
 **Tự động kết nối ESP32** qua cổng USB Serial/JTAG tích hợp trên bo mạch, hỗ trợ Windows, Linux và WSL 2. Mở tab 5 để ứng dụng tìm bo mạch và tự kết nối lại khi cắm lại USB. Khi chạy trên ESP32 hoặc chạy hàng loạt, ứng dụng cũng tự tìm cổng. Nếu dùng bộ chuyển đổi USB hoặc có nhiều bo mạch, nhấn `O` để chọn cổng cố định. Chọn **Kết nối tự động** để chuyển lại hoặc chạy `rsed tui --port auto`.
 
 **WSL 2** cần usbipd-win trên Windows. Chạy `usbipd list` trong PowerShell. Nếu ESP32 chưa được chia sẻ, mở PowerShell với quyền quản trị và chạy `usbipd bind --busid <BUSID>` một lần với BUSID hiện tại của bo mạch. RSED tự kết nối khi chỉ có một ESP32 đã chia sẻ. Windows không dùng được cổng COM đó trong lúc WSL giữ kết nối.
+
+#### Nhập bản ghi và quản lý hàng đợi
 
 **Thêm bản ghi** bằng phím `A`. Dán đường dẫn, kéo tệp vào ô đường dẫn nếu terminal hỗ trợ, hoặc nhấn ↓ để duyệt. Dùng Space để đánh dấu từng tệp, Backspace để lên thư mục cha rồi chọn **Thêm** hoặc nhấn `Ctrl+Enter`. **Thêm thư mục** bao gồm cả thư mục con. Tệp trùng tên được thêm hậu tố. Lựa chọn giữ video áp dụng cho cả lần thêm.
 
 **Chạy hàng loạt** với `F6`. Nếu cần, dùng `/` ở tab 3 để lọc bản ghi trước. Trong hàng đợi, `P` chọn PC hoặc PC + ESP32 cho tác vụ mới. Nhấn `K` để thêm bản ghi đã chọn hoặc `A` để thêm tất cả bản ghi đang hiển thị. `R` chạy, tạm dừng hoặc tiếp tục. Nhấn Enter để xem kết quả trong khi máy xử lý các bản ghi khác, `D` để xem nhật ký và `Y` để thử lại dòng bị lỗi.
 
 Mỗi thư viện lưu hàng đợi tại `results/<store>/.queue.json`. Nếu bị gián đoạn, mở lại thư viện, nhấn `F6` rồi `R`. Ứng dụng chạy lại từ đầu bước bị gián đoạn. Khi thử lại qua USB, ứng dụng dùng lại kết quả và đặc trưng đã lưu trên PC nếu còn đủ hai tệp. Bỏ các dòng đã xong vẫn giữ bản ghi và kết quả.
+
+#### Nghe và xem chi tiết
 
 **Nghe** bằng phím `Space` ngay cả khi chưa chạy mô hình. Nhấn Enter để xem danh sách cảnh báo, Esc để quay lại đúng bản ghi đã chọn. Chọn một cảnh báo rồi nhấn Space để nghe ba giây trước và sau cảnh báo. Khi đang nghe, dùng Space để tạm dừng hoặc phát tiếp, ←/→ để tua, `[` và `]` để chuyển cảnh báo, `L` để lặp, `S` để đổi tốc độ, `+`/`-` để chỉnh âm lượng, `F` để phát cả bản ghi và Esc để đóng. Thêm `ffplay` của FFmpeg vào PATH hoặc đặt biến `RSED_FFPLAY`. Nhấn `F3` để kiểm tra.
 
@@ -114,9 +151,13 @@ Phần chi tiết hiển thị cửa sổ đầu tiên phát hiện từng âm t
 
 **Quản lý** bằng phím `J` để đổi tên, mở thư mục hoặc gỡ bản ghi. Tệp gốc và nhãn được giữ nguyên. Dữ liệu đã gỡ vẫn chiếm dung lượng tại `results/<store>/.removed`. Nhấn `Ctrl+U` để khôi phục bản ghi vừa gỡ. Bấm tiêu đề cột hoặc nhấn `Z` để sắp xếp.
 
+#### Micrô và video
+
 **Thu âm trực tiếp** cần có FFmpeg trong `PATH`. Nhấn `6` hoặc `M`, chọn mic rồi nhấn `R` để bắt đầu. Strix 4.0 chạy trên PC, hiển thị kết quả Yên tĩnh và Bệnh viện khi thu đủ 2 giây, sau đó cập nhật mỗi giây. Mic vẫn thu khi bạn chuyển tab. Sau khi lưu, nhấn `3` để xem bản ghi và cảnh báo hoặc `W` để xem phổ âm thanh. Nếu dùng WSL, thêm `ffmpeg.exe` vào `PATH` để chọn mic của Windows.
 
 **Thêm tệp video** cần FFmpeg và FFprobe. Trên Ubuntu, chạy `sudo apt install ffmpeg`. Nếu dùng bản Windows, hãy thêm thư mục chứa hai chương trình vào `PATH` của WSL. Nhấn `A` rồi dán đường dẫn đến tệp MP4, MOV, MKV hoặc WebM. Chọn `Y` để giữ video phát đồng bộ hoặc `N` để chỉ lấy âm thanh. Cả hai lựa chọn đều dùng đường âm thanh đầu tiên để chạy mô hình và giữ nguyên tệp gốc.
+
+#### Xem và so sánh cảnh báo
 
 **Xem trên web** bằng cách nhấn `W`. Trình duyệt mở đúng thời điểm và môi trường của cảnh báo đang chọn. Dùng `V` trước khi nhấn `W` để chọn kết quả PC hoặc ESP32. Khi xem song song, trang web mở kết quả PC, trừ khi chỉ ESP32 phát cảnh báo. Nếu chưa có kết quả, RSED sẽ chạy mô hình trên PC. Giữ giao diện terminal mở và dùng `[` hoặc `]` trong trình duyệt để duyệt từng cửa sổ âm thanh, xem điểm và theo dõi phổ âm.
 
@@ -132,7 +173,11 @@ Với bản ghi ngắn hơn 2 giây, RSED thêm khoảng lặng vào cuối đ�
 
 Nhấn `I` để xem ba chỉ số theo từng loại âm thanh. Nếu một cảnh báo có nhiều loại, mỗi loại được tính một lần và đối chiếu riêng với nhãn sự kiện. Dấu gạch ngang cho biết chưa đủ dữ liệu để tính chỉ số.
 
+</details>
+
 ### Chạy thử trên bản ghi mẫu
+
+Chạy các lệnh sau từ thư mục gốc của dự án. Lệnh `prepare` tạo bản ghi trên máy, `run` lưu dự đoán và `review` khởi động giao diện web.
 
 ```sh
 rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3" --parts 1
@@ -172,7 +217,9 @@ Sau khi gắn nhãn sự kiện và đánh giá cảnh báo trên web, chạy `r
 
 ## Kết quả của Strix 4.0
 
-PC và ESP32-S3 đã xử lý cùng **98 bản ghi với 355 sự kiện được gắn nhãn** từ YouTube, phim và chương trình truyền hình. Bảng dưới đây cho biết số sự kiện phát hiện được và tỷ lệ tương ứng (recall).
+Khi phát hành Strix 4.0, nhóm thử nghiệm dùng cùng 98 bản ghi từ YouTube, phim và chương trình truyền hình trên PC và ESP32-S3. Mỗi kết quả cho biết mô hình phát hiện được bao nhiêu trong số 355 sự kiện đã gắn nhãn và tỷ lệ tương ứng (recall).
+
+**Class-aware** kiểm tra loại âm thanh, với [một số ngoại lệ cho các âm thanh tương tự nhau](src/rsed/reallife/evaluate.py). **@5s** tính các lần phát hiện trong 5 giây đầu kể từ khi sự kiện bắt đầu. **@any** bỏ giới hạn 5 giây nhưng vẫn yêu cầu thời điểm phát hiện khớp với sự kiện.
 
 | Cấu hình | Thiết bị | Class-aware @5s | Class-aware @any |
 |---|---|---:|---:|
@@ -181,17 +228,11 @@ PC và ESP32-S3 đã xử lý cùng **98 bản ghi với 355 sự kiện đượ
 | Hospital (`hospital`) | PC | 251/355 (70,70%) | 272/355 (76,62%) |
 | Hospital | ESP32-S3 | 244/355 (68,73%) | 270/355 (76,06%) |
 
-Bảng trên dùng kết quả PC khi phát hành Strix 4.0. Từ RSED 0.5.0, PC dùng mã C để tính phổ. Chạy lại 98 bản ghi trên Linux cho kết quả Quiet **289/355 @5s, 306/355 @any**. Hospital giữ nguyên cả hai chỉ số.
-
-**Class-aware** kiểm tra loại âm thanh, với [một số ngoại lệ cho các âm thanh tương tự nhau](src/rsed/reallife/evaluate.py). **@5s** tính các lần phát hiện trong 5 giây đầu kể từ khi sự kiện bắt đầu. **@any** bỏ giới hạn 5 giây nhưng vẫn yêu cầu thời điểm phát hiện khớp với sự kiện.
+Khi chạy lại trên Linux với mã C tính phổ từ RSED 0.5.0, Quiet phát hiện 289 sự kiện trong 5 giây đầu và 306 sự kiện khi bỏ giới hạn này. Kết quả Hospital giữ nguyên. Khi kiểm thử hồi quy, hãy [kiểm tra bộ nhãn và môi trường chạy](docs/detector-testing.md#reproduce-the-reference-results) trước khi so sánh.
 
 Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường hợp tiếng hét và 2 trường hợp trẻ khóc trong vòng 5 giây so với Strix 3.8. Kết quả ở Quiet giữ nguyên. Nhóm đã dùng các bản ghi này để tinh chỉnh bộ phát hiện. Hiệu quả tại một bệnh viện mới vẫn chưa được kiểm chứng.
 
 [Ghi chú phát hành](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [Kết quả PC](research/benchmark_results/real_life_review/strix_4.0/results.json) · [Kết quả ESP32-S3](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [So sánh 16 phiên bản mô hình](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
-
-[Thử bản ghi hai giây](examples/detectors/README.md) với Strix, mô hình TFLite và bộ phát hiện viết bằng Python. Bạn cũng có thể xem kết quả mẫu mà không cần cài mô hình.
-
-Nhấn **K** trong tab Bản ghi để [thêm kết quả từ ngoài, xem chung trên dòng thời gian hoặc xuất CSV](docs/results.md). Bạn có thể xem dự đoán mà không cần cài mô hình đã tạo ra chúng.
 
 ## Các gói mô hình phát hiện
 
@@ -201,7 +242,7 @@ Chạy `rsed detectors` để tìm mã mô hình có sẵn dùng với `rsed rea
 
 ```bash
 rsed detectors                   # Liệt kê bộ phát hiện và cấu hình đã cài
-rsed detectors strix_4.0         # Xem các loại âm thanh, đặc trưng và độ dài và bước trượt của cửa sổ
+rsed detectors strix_4.0         # Xem các loại âm thanh, đặc trưng và độ dài cửa sổ và bước trượt
 rsed models                      # Liệt kê các mạng EfficientAT dùng cho rsed infer
 rsed real-life run --help        # Xem các tùy chọn và ví dụ của lệnh
 ```
@@ -242,7 +283,7 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-**Chỉ cần mã C/C++ và mô hình cho ESP32-S3?** Dùng Git và Python 3 để tạo ZIP độc lập, không cần cài RSED. Nếu đã có repo, chỉ chạy lệnh cuối.
+Bo mạch nhận âm thanh từ PC qua USB. Nếu đã nạp Strix 4.0, chuyển đến [bước phát lại](rsed_c/README.md#replay-a-recording). Để tạo gói firmware độc lập, dùng Git và Python 3. Nếu đã tải đầy đủ mã nguồn, chỉ chạy lệnh cuối.
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
@@ -280,7 +321,7 @@ Xem [hướng dẫn nạp firmware và chọn cổng](rsed_c/README.md#detector-
 
 Nếu bạn tự xây dựng mô hình, hãy thử [SDK Python](docs/detector-api.md) với ví dụ âm thanh 16 kHz. Để chạy trên CLI hoặc TUI, hãy [đóng gói mô hình tương thích](docs/detector-packages.md) hoặc [viết và kiểm thử adapter Python](docs/python-adapters.md).
 
-Để biên dịch lại mô hình và chạy các bài kiểm thử trên Linux, dùng cấu hình Full.
+Dùng cấu hình Full để tạo lại mô hình và chạy kiểm thử trên Linux. Nếu chỉ cần kiểm tra bộ phát hiện, xem [các bài kiểm thử liên quan](docs/detector-testing.md).
 
 ```bash
 uv sync --locked --python 3.12 --extra full

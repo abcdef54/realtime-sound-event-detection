@@ -1,30 +1,15 @@
-# RSED on ESP32-S3
+# Run Strix 4.0 on ESP32-S3
 
-The `detect` firmware runs Strix 4.0 on an ESP32-S3 N16R8 (16 MB flash, 8 MB octal PSRAM). It takes 32 kHz mono int16 audio over native USB Serial/JTAG. Use `bench` only for timing and reference-output checks.
-
-```
-rsed_c/
-├── core/       portable C (no ESP32 code): rsed_mel.c, the log-mel front end (rsed_mel_tables.h is generated from
-│               the Python front end); rsed_detector.c, the C port of rsed.detector (heads with context, calibrated
-│               OR, k-of-n, fallback, onsets, relabelling, every site); models/<bundle>.h, generated from a bundle
-│               (rsed build c-header)
-├── firmware/   ESP-IDF project, two apps (idf.py -D RSED_APP=bench|detect):
-│   │             bench   times staged models, checks them against golden outputs
-│   │             detect  the complete detector of a bundle (default strix_4_0), every site on every window; its
-│   │                     MEL and MODEL commands return the board's int8 mel input and the feature model's output
-│   ├── models/     staged .tflite + golden files (gitignored, made by host/stage_models.py)
-│   └── variants/   extra sdkconfig defaults (e.g. a 32 KB data cache)
-├── host/       PC-side tools
-│   ├── stage_models.py     copy models into the firmware, make golden input/output pairs
-│   ├── collect_bench.py    capture one bench pass from the serial port
-│   └── gen_mel_tables.py   generate core/rsed_mel_tables.h
-└── tests/      laptop tests (gcc): check_mel.py (C vs Python mel), check_detector.py (C vs rsed.detector on every
-                window of the real-life corpus and the evaluation streams), detector_cli.c
-```
+Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC sends 32 kHz mono audio as signed 16-bit samples through the native USB Serial/JTAG port. The board evaluates the Quiet and Hospital profiles. The firmware has no microphone driver.
 
 ## Detector on the board
 
-If the board already runs the matching `detect` firmware, skip the build and go to [replay](#replay-a-recording). Otherwise, use the standalone project for Strix 4.0. The research workflow for regenerating the model and test fixtures is [below](#regenerate-the-reference-build).
+| Current setup | Next step |
+|---|---|
+| The board already runs the matching `detect` firmware | [Replay a recording](#replay-a-recording) |
+| The board is new or runs different firmware | [Find the serial port](#choose-a-serial-port), then [build and flash Strix](#build-and-flash-strix-40) |
+| You need reference inputs and outputs for development | [Regenerate the reference build](#regenerate-the-reference-build) |
+| You need to time the neural network alone | [Run the speed benchmark](#speed-benchmark) |
 
 ### Choose a serial port
 
@@ -36,20 +21,31 @@ Use the board's native USB connector and a data cable. The port belongs to the O
 | Native Linux | Check `ls -l /dev/serial/by-id/` or `ls /dev/ttyACM*` | `/dev/ttyACM0` |
 | WSL 2 | Attach the USB device from Windows, then check the Linux port inside WSL | `/dev/ttyACM0` |
 
-**Only WSL 2 needs USB forwarding.** Install usbipd-win on Windows. In PowerShell, run `usbipd list` and find the ESP32's BUSID (native USB ID `303a:1001`). If it is not shared, run `usbipd bind --busid 1-1` once in administrator PowerShell. For flashing or CLI replay, run `usbipd attach --wsl --busid 1-1` in PowerShell if the board is shared but detached. The TUI can attach a single shared board automatically. To return it to Windows, close the WSL app and run `usbipd detach --busid 1-1`.
+#### Forward USB to WSL 2
+
+Skip these steps on native Windows and Linux. While WSL holds the device, Windows cannot use its COM port.
+
+1. Install usbipd-win on Windows.
+2. In PowerShell, run `usbipd list`. Find the BUSID for the native USB device `303a:1001`. Replace `1-1` below with that BUSID.
+3. If the device is unshared, run `usbipd bind --busid 1-1` once in administrator PowerShell.
+4. For flashing or command-line replay, run `usbipd attach --wsl --busid 1-1` if the device is detached. The dashboard can attach a single shared board automatically.
+5. After use, close the WSL app. Run `usbipd detach --busid 1-1` to return the device to Windows.
 
 ### Build and flash Strix 4.0
 
-From the repository root, run `python3 rsed_c/host/package_embedded.py` on Linux or WSL, or `py -3 rsed_c/host/package_embedded.py` in PowerShell. Extract `exports/rsed-embedded-strix_4.0.zip`. The archive includes the trained model and generated header. No training data or Python ML packages are needed.
+The standalone ZIP includes the trained model and generated header. Building the firmware requires Python 3 and ESP-IDF 6.1. You can skip the training data and Python ML packages.
 
-Open an **ESP-IDF 6.1 shell** in the extracted `rsed-embedded-strix_4.0` directory. Use the ESP-IDF terminal on Windows. On Linux or WSL, source the installation's `export.sh` if needed. The first build may download managed components.
+1. From the repository root, run `python3 rsed_c/host/package_embedded.py` on Linux or WSL. In PowerShell, use `py -3 rsed_c/host/package_embedded.py`.
+2. Extract `exports/rsed-embedded-strix_4.0.zip`.
+3. Open an ESP-IDF 6.1 shell in the extracted `rsed-embedded-strix_4.0` directory. On Windows, use the ESP-IDF terminal. On Linux or WSL, source the installation's `export.sh` if needed.
+4. Build the firmware. The first build may download managed components.
 
 ```text
 cd firmware
 idf.py -D IDF_TARGET=esp32s3 -D RSED_APP=detect build
 ```
 
-Close other serial applications. Flashing replaces the running firmware. Run **one** command from that same directory.
+**Flashing replaces the firmware on the selected board.** Check the port and close other serial applications. Run the command for your host from the same `firmware` directory.
 
 | Host | Flash command |
 |---|---|
@@ -58,7 +54,12 @@ Close other serial applications. Flashing replaces the running firmware. Run **o
 
 ### Replay a recording
 
-Use the [Desktop installation](../README.md#quick-start) from the repository root. Open `rsed tui`, select Strix 4.0, and press `5`. The TUI discovers a single native ESP32 USB port and reads the firmware. Press `O` to choose a port manually. Press `S` to prepare and run the sample on the PC, then `B` to compare both devices.
+Install [RSED Desktop](../README.md#quick-start). Return to the repository root.
+
+1. Run `rsed tui` and select **Strix 4.0** under **Detectors**.
+2. Press **5**. The dashboard reads the firmware from a single native ESP32 USB port. If it finds multiple boards, press **O** to choose a port.
+3. Press **S** to run the sample on the PC.
+4. In **Recordings**, select the sample and press **B** to compare both devices. Press **D** to show only mismatches.
 
 For CLI replay, [prepare and run the sample on the PC](../README.md#run-a-detector-on-a-recording) first. Pass the actual port explicitly. The CLI uses the PC feature cache for comparison.
 
@@ -72,7 +73,14 @@ For CLI replay, [prepare and run the sample on the PC](../README.md#run-a-detect
 
 The firmware checks the feature model hash at startup. Replay checks the bundle, model hashes, sound classes and profiles. It writes `model_strix_4.0_board.json` beside the recording. Use `all` as the target to replay the whole library and write `research/benchmark_results/esp32s3_detector/replay_strix_4.0.json`.
 
-### Regenerate the reference build
+## Troubleshooting
+
+- If a port is busy, close the serial monitor (`Ctrl+]` in the ESP-IDF monitor) or other software using it.
+- If Linux denies access, check the device's owner and group with `ls -l` and verify your account's group membership with `id`.
+- If the port changes after reconnecting, use Auto in the TUI or update the CLI port. On WSL, check the current BUSID with `usbipd list`.
+- If the board prints `waiting for download`, unplug it and reconnect without holding BOOT.
+
+## Regenerate the reference build
 
 Use this workflow to reproduce the research builds with golden inputs and outputs. Staging needs the Full Python environment on Linux or WSL, the MN01 checkpoint and the ESC-50 test clip. It replaces the contents of `rsed_c/firmware/models/`. In the repository root, with the Full environment active, run
 
@@ -117,7 +125,7 @@ The default optimized ESP32-S3 build batches the 3×3, stride-2 input convolutio
 
 The two-core benchmark also splits the early 1×1 convolution across spatial positions when its input and output shapes match. Set `-D RSED_S3_POINTWISE_SPLIT=OFF` to compare with the standard ESP-NN scheduling while keeping the input convolution optimization enabled. `POINTWISE_CHECK` verifies the split layer and all final outputs outside the timed section.
 
-Results: [research/benchmark_results/esp32s3_latency](../research/benchmark_results/esp32s3_latency/README.md).
+See the [ESP32-S3 latency measurements](../research/benchmark_results/esp32s3_latency/README.md).
 
 ## Mel front end check
 
@@ -127,16 +135,20 @@ Run from the repository root on Linux or WSL with GCC and the Full profile.
 .venv/bin/python rsed_c/tests/check_mel.py
 ```
 
-## Troubleshooting
+## Firmware and host tools
 
-- If a port is busy, close the serial monitor (`Ctrl+]` in the ESP-IDF monitor) or other software using it.
-- If Linux denies access, check the device's owner and group with `ls -l` and verify your account's group membership with `id`.
-- If the port changes after reconnecting, use Auto in the TUI or update the CLI port. On WSL, check the current BUSID with `usbipd list`.
-- If the board prints `waiting for download`, unplug it and reconnect without holding BOOT.
+| Path | Purpose |
+|---|---|
+| [core](core) | Portable C code for the audio spectrum and alert rules. `rsed build c-header` generates model headers. |
+| [firmware](firmware) | ESP-IDF project. The `detect` app exposes the audio features through `MEL` and `MODEL`. The `bench` app times staged models. |
+| [host](host) | `stage_models.py` prepares models and reference data. `collect_bench.py` reads serial results. `gen_mel_tables.py` generates the spectrum tables. |
+| [tests](tests) | `check_mel.py` and `check_detector.py` compare the C implementation with Python. |
 
-## Board check (step 0, 2026-11-29)
+## Board measurements from 29 November 2026
 
-| | |
+These figures describe the initial board check. For memory use during detection, see the [Strix 4.0 measurements](../research/benchmark_results/esp32s3_detector/strix_4.0/README.md).
+
+| Component | Reading |
 |---|---|
 | Chip | ESP32-S3 rev v0.2, 2 cores, 239 MHz measured |
 | Flash / PSRAM | 16 MB / 8 MB (8064 KB largest free block) |

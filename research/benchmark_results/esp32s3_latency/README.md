@@ -18,7 +18,7 @@ These are the median times of 10 runs for int8 and 3 runs for FP32, with the 64 
 - **On one test window, every int8 output was identical to the PC's TFLite Micro output** (0 LSB difference on all outputs). The window is 2 s of an ESC-50 glass-break clip. FP32 outputs differed by at most 2.6e-6. Checking many windows is part of step 2.
 - **All three int8 models run comfortably in real time on one core.** Strix, the largest, uses about a third of one core's time.
 - **FP32 is not viable.** It is 10–13× slower than int8. MN02 and MN04 take longer than the 1 s hop, and MN01 takes about the whole 1 s.
-- **MN01 int8 is fast but not accurate.** With post-training int8, its embedding cosine to FP32 is only 0.53 ([export report](../../../results/tflite_w2s_neutral/report.md), local only). Its speed is shown for completeness; it would need quantization-aware training to be usable.
+- **MN01 int8 is fast but not accurate.** With post-training int8, its embedding cosine to FP32 is only 0.53 (local export report at `results/tflite_w2s_neutral/report.md`). Its speed is shown for completeness; it would need quantization-aware training to be usable.
 
 ## Memory placement and cache size
 

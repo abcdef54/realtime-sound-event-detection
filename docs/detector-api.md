@@ -1,6 +1,6 @@
 # Run or write a sound detector in Python
 
-A sound detector takes an audio recording and reports which sounds it found and when. With `rsed.sdk`, you can test your own detector in Python and [open its predictions in the RSED dashboard](results.md) without installing the model in the app.
+Use `rsed.sdk` to run Strix or implement a detector in Python. The Strix example runs independently. The next two examples share a Python session and show how to [review your own predictions](results.md) without installing your model in the dashboard.
 
 Follow the [installation guide](../README.md#quick-start) first. Run the example with the Python interpreter from that environment. On Windows, use `.\.venv\Scripts\python.exe`. On Linux or WSL, use `.venv/bin/python`.
 
@@ -23,7 +23,7 @@ for event in prediction.events:
     print(event.profile, event.label, event.alert_s)
 ```
 
-You should see a glass-break alert at 6 seconds for each of the two environments. The profile ID `home` means Quiet and `hospital` means Hospital. The detector processes the recording once and applies each profile's thresholds to the results. Run `rsed detectors` to see other model IDs you can pass to `load_builtin`.
+You should see a glass-break alert at 6 seconds for each of the two environments. The profile ID `home` means Quiet and `hospital` means Hospital. The detector processes the recording once and applies each profile's thresholds to the results. Run `rsed detectors` to list models. Pass a built-in model ID to `load_builtin`.
 
 ## Try a detector that returns only events
 
@@ -81,7 +81,7 @@ rsed real-life import-results pulse predictions.json
 rsed tui
 ```
 
-In **Recordings**, select `pulse`, press **K** and then **Enter**. The marker should appear at 0.5 seconds. For your own audio, use the recording ID printed by the prepare command. The ID and duration must match when you [import predictions](results.md). You can run your own model in Python and review its results here. To run inference directly in the app, [package a compatible ONNX or TFLite waveform detector](detector-packages.md) or [build a Python adapter](python-adapters.md).
+In **Recordings**, select `pulse`, press **K** and then **Enter**. The marker should appear at 0.5 seconds. For your own audio, use the recording ID printed by the prepare command. The ID and duration must match when you [import predictions](results.md). To run inference directly in the app, [package a compatible ONNX or TFLite waveform detector](detector-packages.md) or [build a Python adapter](python-adapters.md).
 
 ## What a detector must provide
 
@@ -96,7 +96,7 @@ A detector implements the [Detector protocol](../src/rsed/sdk/contracts.py) by p
 
 ### Windows and streaming
 
-Leave `windowing` unset for a detector without fixed windows. Otherwise use `Windowing(window_frames, hop_frames, tail)` in frames at the declared rate. A frame includes all channels. A hop is positive and at most one window long.
+Leave `windowing` unset for a detector without fixed windows. Otherwise use `Windowing(window_frames, hop_frames, tail)` in frames at the declared rate. A frame contains one sample per channel. The hop is the distance between successive window starts. It must be positive and no longer than the window.
 
 | Final window policy | Behavior | Starts for 7 frames, window 4, hop 2 |
 |---|---|---|
@@ -112,7 +112,7 @@ No policy adds a window for an empty stream. All capabilities are optional.
 
 ## Process a recording in chunks
 
-The same detector can listen to consecutive chunks. The example splits the bundled sample into blocks of roughly half a second. The last call collects any alert that was still active when the recording ended.
+Use a stream when audio arrives in chunks. The example splits the bundled sample into blocks of roughly half a second. The last call collects any alert that was still active when the recording ended.
 
 ```python
 from contextlib import closing

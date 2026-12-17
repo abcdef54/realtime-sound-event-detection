@@ -1,20 +1,36 @@
-# Try a detector on the same recording as Strix
+# Compare detectors on a two-second recording
 
-[Install RSED Desktop](../../README.md#quick-start), then run the commands in this directory. The examples work from a copy of this directory outside the repository. Keep using the same working directory so all commands see the same recordings.
+Use the supplied audio to check where alerts appear on the timeline. You can import the reference events alone or run any of the detectors below.
 
-The [two-second recording](fixtures/tones.wav) contains 500 Hz from 0.25 to 0.50 seconds, then 1,000 Hz from 0.50 to 0.75 seconds. The rest is silent. [Reference intervals](fixtures/expected.json) and [labels](fixtures/labels.json) come from the signal generator.
+## Prepare the recording once
+
+Install [RSED Desktop](../../README.md#quick-start). Run all commands from `examples/detectors` or a standalone copy of that directory. Use the same working directory throughout so the commands share `results/demo`. If `rsed` is outside your PATH, use the absolute path to the executable in the Desktop environment.
+
+```text
+rsed real-life prepare fixtures/tones.wav --store demo --parts 1
+```
+
+The [recording](fixtures/tones.wav) contains two consecutive tones. The rest of the recording is silent. The generator provides [event labels](fixtures/labels.json) and [reference predictions](fixtures/expected.json). The alert marker falls at the end of each measurement.
+
+| Tone | Interval | Alert |
+|---|---|---|
+| 500 Hz | 0.25–0.50 s | 0.50 s |
+| 1,000 Hz | 0.50–0.75 s | 0.75 s |
 
 ## Review events without installing a detector
 
 ```text
-rsed real-life prepare fixtures/tones.wav --store demo --parts 1
 rsed real-life import-results tones fixtures/expected.json --store demo
 rsed tui --store demo
 ```
 
-Press **3**, select **tones**, then press **K** and **Enter**. The two markers are at 0.50 and 0.75 seconds, when each measurement ends. Use **W** to open the spectrogram. For your own audio, follow the [result format guide](../../docs/results.md).
+Press **3**, select **tones**, then press **K** and **Enter**. Check the two markers against the table. Press **W** for the spectrogram. Quit the dashboard before continuing in the same terminal.
 
-## Run a configuration-only model
+For other recordings, see the [result format](../../docs/results.md). From a standalone copy, use the [online guides](https://github.com/abcdef54/realtime-sound-event-detection/tree/main/docs).
+
+## Run TFLite and Strix
+
+The TFLite example measures peaks in the waveform. Strix identifies sound categories. Both commands use the recording prepared above.
 
 ```text
 rsed detectors install peaks_tflite.zip
@@ -58,13 +74,15 @@ rsed real-life run tones --model tone_pair --store demo
 rsed tui --store demo --model tone_pair
 ```
 
-Press **3**, **K**, then **B** inside Saved runs. Use the arrow keys to move between events and **P** to cycle through runs at a shared marker. The reference and Python results should agree on both markers. Strix reports hazard classes and the waveform model reports peaks. Their different label sets rule out a direct accuracy comparison on these annotations.
+Press **3**, **K**, then **B** inside Saved runs. Use the arrow keys to move between events and **P** to cycle through runs at a shared marker. If you imported the reference, its two markers should coincide with the Python results. Strix reports hazard classes and the waveform model reports peaks. Their different label sets rule out a direct accuracy comparison on these annotations.
+
+## Clean up
 
 Use `rsed detectors tone_pair --revoke` to withdraw permission. `rsed detectors remove tone_pair` and `rsed detectors remove peaks_tflite` remove the installed copies and keep all saved runs.
 
 ## Repeat the compatibility checks
 
-Run [verify.py](verify.py) with the Python interpreter from the **desktop** environment. Supply the separate interpreter created above with `--trust-python`. This authorizes the included Python code for this test in a temporary detector store.
+Keep the Python environment from the previous example. Run [verify.py](verify.py) with the Python interpreter from the **desktop** environment. Supply the separate interpreter created above with `--trust-python`. This authorizes the included Python code for this test in a temporary detector store.
 
 ```sh
 python verify.py --trust-python .tone-env/bin/python
