@@ -84,7 +84,7 @@ def test_interruption_lets_user_discard_without_publishing(tmp_path, monkeypatch
         discard.set()
         stop.set()
 
-    monkeypatch.setattr(live, "feature_models", lambda *args: None)
+    monkeypatch.setattr("rsed.adapters.builtin.feature_models", lambda *args: None)
     monkeypatch.setattr(microphone, "blocks", disconnected)
     assert live.record(store, DEFAULT_BUNDLE, MIC, stop, discard, lambda *args: None, interrupted) is None
     assert not list(store.root.iterdir())

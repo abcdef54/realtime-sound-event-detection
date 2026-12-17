@@ -10,7 +10,7 @@ Use the checks below when changing how RSED processes audio. They catch shifts i
 | [Audio](../src/rsed/audio.py) and [storage](../src/rsed/recordings/store.py) | RSED mixes channels and saves 32 kHz mono audio. Use the original recording for a detector that needs stereo. |
 | [Inference](../src/rsed/runtime/tflm.py) and [decisions](../src/rsed/detector/detector.py) | Compare feature extraction, per-class scores and decisions. The built-in models process two-second windows one second apart. The final window ends at the recording boundary. |
 | [Microphone](../src/rsed/reallife/live.py) | A new recording starts with empty history. The same audio split across different input chunks must produce the same alerts. |
-| [Feature cache](../src/rsed/reallife/run.py) | Cache entries depend on the audio, preprocessing, feature model, metadata and window settings. |
+| [Feature cache](../src/rsed/adapters/features.py) | Cache entries depend on the audio, preprocessing, feature model, metadata and window settings. |
 | [Results](../src/rsed/recordings/document.py) and [evaluation](../src/rsed/reallife/evaluate.py) | Keep the event span and the alert time distinct. The benchmark needs individual window scores and decisions. |
 | [Dashboard](../src/rsed/tui/app.py) | Check the Quiet and Hospital profiles independently. Some models have only one profile. |
 | [Board replay](../src/rsed/reallife/board.py) | Check firmware, model hashes, class and profile order and matching PC features before comparing devices. |
@@ -20,7 +20,7 @@ Use the checks below when changing how RSED processes audio. They catch shifts i
 The reference uses the runtime at `a07317c` and all eight shipped bundles. Run these checks from the repository root with the project environment's Python and pytest.
 
 ```text
-python -m pytest -q tests/test_detector_api.py tests/test_detector_baseline.py
+python -m pytest -q tests/test_detector_api.py tests/test_detector_baseline.py tests/test_builtin_adapter.py
 ```
 
 [Sample fixtures](../tests/golden/detector_samples.npz) contain int8 features and prediction documents for one second of silence, the ten-second glass-break sample and the same sample shortened by 137 frames. The [tests](../tests/test_detector_baseline.py) replay saved features without a model engine. With LiteRT and the sample present, they also run audio end to end. They compare decisions, onsets and episodes exactly. Six-decimal serialization and float32 accumulation allow absolute score differences of 0.0000025 for feature replay and 0.000003 for audio replay.

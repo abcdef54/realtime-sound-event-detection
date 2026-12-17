@@ -1,8 +1,29 @@
-# Write a sound detector in Python
+# Run or write a sound detector in Python
 
 A sound detector takes an audio recording and reports which sounds it found and when. With `rsed.sdk`, you can test your own detector in Python and [open its predictions in the RSED dashboard](results.md) without installing the model in the app.
 
 Follow the [installation guide](../README.md#quick-start) first. Run the example with the Python interpreter from that environment. On Windows, use `.\.venv\Scripts\python.exe`. On Linux or WSL, use `.venv/bin/python`.
+
+## Run Strix on a recording
+
+From the repository root, try the included glass-break sample. The code loads a detector, converts the input to the audio format it expects and prints the time each alert occurred.
+
+```python
+from pathlib import Path
+from rsed.adapters import load_builtin
+from rsed.audio import load_audio, to_int16
+from rsed.sdk import Audio, predict_once
+
+sample = Path("research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3")
+detector = load_builtin("strix_4.0")
+rate = detector.info.audio.sample_rate
+pcm = to_int16(load_audio(sample, rate))
+prediction = predict_once(detector, Audio(pcm, rate))
+for event in prediction.events:
+    print(event.profile, event.label, event.alert_s)
+```
+
+You should see a glass-break alert at 6 seconds for each of the two environments. The profile ID `home` means Quiet and `hospital` means Hospital. The detector processes the recording once and applies each profile's thresholds to the results. Run `rsed detectors` to see other model IDs you can pass to `load_builtin`.
 
 ## Try a detector that returns only events
 
@@ -36,6 +57,32 @@ result = predict_once(Pulses(), Audio(pcm, 16000))
 assert result.events[0].start_s == 0.5
 ```
 
+## Review your own predictions
+
+Continue in the same Python session as the pulse example. Use a folder where you can create two new files, `pulse.wav` and `predictions.json`. The WAV file lets the dashboard play the audio and the JSON file tells it what the detector found.
+
+```python
+import json
+from pathlib import Path
+from rsed.reallife.run import predict_document
+
+import soundfile as sf
+
+sf.write("pulse.wav", pcm, 16000, subtype="PCM_16")
+doc = predict_document(Pulses(), Audio(pcm, 16000), "pulse", runtime="NumPy", hardware="CPU")
+Path("predictions.json").write_text(json.dumps(doc), encoding="utf-8")
+```
+
+From a terminal in that folder, prepare the recording and attach the predictions.
+
+```text
+rsed real-life prepare pulse.wav --parts 1
+rsed real-life import-results pulse predictions.json
+rsed tui
+```
+
+In **Recordings**, select `pulse`, press **K** and then **Enter**. The marker should appear at 0.5 seconds. For your own audio, use the recording ID printed by the prepare command. The ID and duration must match when you [import predictions](results.md). You can run your own model in Python and review its results here. Inference inside the app currently supports the bundled models.
+
 ## What a detector must provide
 
 A detector implements the [Detector protocol](../src/rsed/sdk/contracts.py) by providing `info`, `predict` and `close`. Inheritance is optional.
@@ -62,6 +109,32 @@ No policy adds a window for an empty stream. All capabilities are optional.
 - `STREAMING` requires `open_stream()`. Push consecutive chunks in the declared format. Each `push` returns only newly finalized results in recording time. Validate against cumulative frames with `final=False`. Call `finish` once to flush the tail and validate with `final=True`. After completion or cancellation, `reset` clears buffered audio, decision history and the clock before reuse. Close streams before their detector.
 - `WINDOW_SCORES` permits one finite value per declared label in each returned window. `EVIDENCE` permits explanations on events.
 - `CALIBRATION` and `EMBEDDED` declare availability only. Deployment and calibration require separate tools.
+
+## Process a recording in chunks
+
+The same detector can listen to consecutive chunks. The example splits the bundled sample into blocks of roughly half a second. The last call collects any alert that was still active when the recording ended.
+
+```python
+from contextlib import closing
+from pathlib import Path
+from rsed.adapters import load_builtin
+from rsed.audio import load_audio, to_int16
+from rsed.sdk import Audio
+
+sample = Path("research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3")
+with closing(load_builtin()) as detector, closing(detector.open_stream()) as stream:
+    rate = detector.info.audio.sample_rate
+    samples = to_int16(load_audio(sample, rate))
+    step = rate // 2
+    events = []
+    for i in range(0, len(samples), step):
+        update = stream.push(Audio(samples[i:i + step], rate))
+        events.extend(update.events)
+    events.extend(stream.finish().events)
+    print([(e.profile, e.label, e.alert_s) for e in events])
+```
+
+For immediate feedback, inspect `update.windows`. Each built-in window reports the labels active at that instant in `fired` and whether a new alert began in `onset`. Several windows can belong to one event, so `update.events` reports that event only when its end is known.
 
 ## Related guides
 

@@ -5,12 +5,11 @@ import csv
 import hashlib
 import json
 import math
-import platform
 from dataclasses import asdict
 from pathlib import Path
 
 from ..sdk import Detection, DetectorInfo, Prediction
-from .store import RecordingStore, write_json
+from .store import SR, RecordingStore, write_json
 
 
 def result_document(info: DetectorInfo, prediction: Prediction, slug: str, duration: float,
@@ -35,16 +34,21 @@ def result_document(info: DetectorInfo, prediction: Prediction, slug: str, durat
 
 def episode_events(doc: dict) -> tuple[Detection, ...]:
     """A multi-label episode shares one span and one alert across its classes."""
-    return tuple(Detection(label, *ep["span"], profile=site, alert_s=ep["t_on"])
+    def seconds(t):
+        # Adding a window length in seconds can overshoot the final frame by one ULP.
+        return round(t * SR) / SR if isinstance(t, float) else t
+
+    return tuple(Detection(label, *map(seconds, ep["span"]), profile=site, alert_s=seconds(ep["t_on"]))
                  for site, episodes in doc["episodes"].items() for ep in episodes for label in ep["hazards"])
 
 
-def version_native(doc: dict, info: DetectorInfo, slug: str, duration: float) -> dict:
+def version_native(doc: dict, info: DetectorInfo, slug: str, duration: float,
+                   *, runtime: str, hardware: str, events: tuple[Detection, ...] | None = None) -> dict:
     # Native documents already store compact window arrays and exact rule masks.
     board = doc.get("source") == "board"
-    doc.update(result_document(info, Prediction(episode_events(doc)), slug, duration,
-                               runtime="TFLite Micro" if board else "RSED int8",
-                               hardware="ESP32-S3" if board else platform.machine() or "PC"))
+    prediction = Prediction(episode_events(doc) if events is None else events)
+    doc.update(result_document(info, prediction, slug, duration,
+                               runtime=runtime, hardware=hardware))
     if board:
         doc["performance"] = {name + "_ms": value for name, value in doc["board"]["ms_median"].items()}
     return doc
@@ -153,7 +157,8 @@ def read_result(path: Path, slug: str, duration: float, *, legacy: bool = False)
     doc = _object(json.loads(path.read_text(encoding="utf-8-sig")), "result")
     if legacy and "result_version" not in doc and "episodes" in doc:
         # Metadata missing from a historical file cannot be reconstructed from today's bundle.
-        doc = dict(doc, profiles=list(doc["episodes"]), detector={"id": doc.get("model", path.stem), "version": "", "fingerprint": ""},
+        identity = {"id": doc.get("model", path.stem), "version": "", "fingerprint": ""}
+        doc = dict(doc, profiles=list(doc["episodes"]), detector=identity,
                    events=[asdict(e) for e in episode_events(doc)], score_kind="probability",
                    recording={"id": slug, "duration_s": duration}, result_version=0)
     else:

@@ -12,6 +12,8 @@ import pytest
 from rsed.audio import load_audio, tile_starts, to_int16
 from rsed.detector import Detector, bundle_names, bundle_path
 from rsed.detector.spec import sha256
+from rsed.detector.identity import bundle_info
+from rsed.recordings.results import validate_result, version_native
 from rsed.reallife.run import detect, int8_stream, run
 from rsed.recordings import SR, RecordingStore, write_json
 from rsed.recordings.document import episodes
@@ -107,6 +109,7 @@ def corpus(label_sets: list[Path]):
             write_json(Path(folder) / slug / "meta.json", original.meta(slug))
         for model in MODELS:
             det = Detector.load(bundle_path(model))
+            info = bundle_info(det)
             result["bundles"][model] = sha256(det.bundle / "spec.json")
             keys = [model, model + "_board"] if model == "strix_4.0" else [model]
             for key in keys:
@@ -120,7 +123,12 @@ def corpus(label_sets: list[Path]):
                     else:
                         doc = json.loads(original.model_file(slug, key).read_text(encoding="utf-8"))
                         assert doc["source"] == "board"
+                        version_native(doc, info, slug, original.meta(slug)["duration"],
+                                       runtime="TFLite Micro", hardware="ESP32-S3")
                         write_json(target, doc, indent=None)
+                    validate_result(doc, slug, original.meta(slug)["duration"])
+                    assert len(doc["events"]) == sum(len(ep["hazards"])
+                                                     for site in doc["episodes"].values() for ep in site)
                     for field, digest in hashes.items():
                         digest.update(canonical([slug, doc[field]]))
                 result["runs"][key] = {field: digest.hexdigest() for field, digest in hashes.items()}

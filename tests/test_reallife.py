@@ -189,7 +189,7 @@ def test_fast_features_are_checked_against_tflite_micro(monkeypatch, wrong):
             main = np.array([[pcm[s]] for s in starts], np.int8)
             return main + (wrong and self.name == "tflm"), np.zeros((len(starts), 1), np.int8)
 
-    monkeypatch.setattr(run, "_models", lambda tflite, metadata: (Model("ref"), Model("tflm")))
+    monkeypatch.setattr(import_module("rsed.adapters.features"), "_models", lambda tflite, metadata: (Model("ref"), Model("tflm")))
     det = Detector.load(bundle_path("tyto_3.5"))
     pcm = np.repeat(np.arange(100, dtype=np.int16), 10)
     starts = list(range(0, 1000, 5))
@@ -223,7 +223,7 @@ def _feature_cache(tmp_path, monkeypatch):
         calls.append(len(starts))
         return (np.ones((len(starts), det.layout.n_main), np.int8),
                 np.ones((len(starts), det.layout.width - det.layout.n_main), np.int8))
-    monkeypatch.setattr(run, "int8_stream", fake_stream)
+    monkeypatch.setattr(import_module("rsed.adapters.features"), "int8_stream", fake_stream)
     return run, store, det, sha256(det.bundle / det.spec.feature_model), calls
 
 

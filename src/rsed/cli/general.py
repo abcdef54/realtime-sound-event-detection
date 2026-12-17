@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -80,13 +81,12 @@ class Detect(Command):
 
     def run(self, args):
         from ..audio import load_audio, to_int16
-        from ..detector import Detector
         from ..reallife.run import detect
-        from ..recordings import SR
+        from ..recordings.store import SR, slug_of
 
         try:
             pcm = to_int16(load_audio(args.file, SR))
-            doc = detect(Detector.load(bundle_path(args.model)), pcm)
+            doc = detect(args.model, pcm, slug=slug_of(Path(args.file)))
         except (OSError, RuntimeError, ValueError) as exc:
             raise SystemExit(f"Cannot analyse {args.file}: {exc}") from exc
         if args.json:
