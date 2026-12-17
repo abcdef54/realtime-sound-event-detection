@@ -270,7 +270,7 @@ For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run
 
 ## Development
 
-Building your own detector? Try the [experimental Python API](docs/detector-api.md) with a 16 kHz example. To run your detector from the CLI or dashboard, [package a compatible waveform model](docs/detector-packages.md).
+Building your own detector? Try the [Python SDK](docs/detector-api.md) with a 16 kHz example. To run your detector from the CLI or dashboard, [package a compatible waveform model](docs/detector-packages.md) or [write and test a Python adapter](docs/python-adapters.md).
 
 To rebuild models and run tests on Linux, switch to Full.
 

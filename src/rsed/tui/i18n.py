@@ -51,6 +51,7 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "Review the Python package, then use rsed detectors ID --trust-python PATH.": "Kiểm tra mã Python trước khi cấp quyền bằng rsed detectors ID --trust-python PATH.",
     "Source audio is missing. Import the recording again.": "Thiếu âm thanh gốc. Hãy thêm lại bản ghi.",
     "E Score labeled recordings": "E Đánh giá bản ghi có nhãn",
     "2 Choose detector": "2 Chọn mô hình",

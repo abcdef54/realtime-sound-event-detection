@@ -27,19 +27,37 @@ def _detector_info(name: str) -> dict:
     }
 
 
+def test_installed(name):
+    from contextlib import closing
+    from ..adapters import load_builtin
+    from ..adapters.external import load_external
+    from ..adapters.plugin import Plugin
+    from ..sdk import check_detector
+
+    with closing(load_builtin(name) if name in bundle_names() else load_external(name)) as detector:
+        if isinstance(detector, Plugin):
+            return detector.execute("test")
+        return check_detector(detector, labels=detector.doc["labels"] if hasattr(detector, "doc") else None)
+
+
 @command
 class Detectors(Command):
     path = ("detectors",)
     help = "List, inspect, validate, install or remove detector packages"
-    description = ("Run built-in or compatible ONNX and TFLite detectors on CPU.\n"
+    description = ("Run built-in, ONNX, TFLite or explicitly trusted Python detectors on CPU.\n"
                    "Validate checks the manifest and SHA-256 hashes without running the model.")
     examples = ("detectors", f"detectors {DEFAULT_BUNDLE}", "detectors --json",
-                "detectors validate birds.zip", "detectors install birds.zip", "detectors remove birds")
+                "detectors strix_4.0 --test", "detectors validate birds.zip", "detectors install birds.zip", "detectors remove birds")
 
     def add_arguments(self, p):
         p.add_argument("detector", nargs="?", metavar="ID|ACTION", help="Detector ID, validate, install or remove")
         p.add_argument("target", nargs="?", metavar="PACKAGE", help="ZIP or folder for validate/install, ID for remove")
         p.add_argument("--json", action="store_true", help="Print a JSON array or a single object for ID")
+        mode = p.add_mutually_exclusive_group()
+        mode.add_argument("--test", action="store_true", help="Execute SDK checks and measure file inference for ID")
+        mode.add_argument("--trust-python", type=Path, metavar="PATH",
+                          help="Allow this installed revision to run code with your permissions using a dedicated venv Python")
+        mode.add_argument("--revoke", action="store_true", help="Withdraw Python execution permission for ID")
 
     def run(self, args):
         def usage_error(message):
@@ -48,6 +66,23 @@ class Detectors(Command):
 
         from ..packages import ACTIONS, discover, install_package, remove_package, validate_package
         action = args.detector
+        if args.test or args.trust_python or args.revoke:
+            if not action or action in ACTIONS or args.target:
+                usage_error("Provide exactly one installed detector ID")
+            try:
+                if args.test:
+                    report = test_installed(action)
+                    print(json.dumps(report, indent=2) if args.json else
+                          f"Passed  {action}  {report['latency_ms']:.2f} ms  "
+                          f"RTF {report['real_time_factor']:.4f}  peak RSS {report['peak_rss_bytes']/2**20:.1f} MiB")
+                else:
+                    from ..adapters.plugin import set_trust
+                    set_trust(action, args.trust_python)
+                    status = "Revoked" if args.revoke else "Trusted"
+                    print(json.dumps({"id": action, "status": status}) if args.json else f"{status}  {action}")
+            except (OSError, TypeError, ValueError, RuntimeError, ImportError) as exc:
+                raise SystemExit(f"Cannot check detector {action}: {exc}") from exc
+            return
         if action in ACTIONS:
             if not args.target:
                 usage_error(f"{action} requires a package or detector ID")

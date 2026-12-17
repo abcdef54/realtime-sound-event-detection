@@ -108,6 +108,9 @@ def _manifest(raw: bytes) -> dict:
         _path(name)
         if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
             raise ValueError(f"Invalid SHA-256 for {name!r}")
+    if doc["runtime"] == "python":
+        from .sdk._worker import python_info
+        python_info(doc, "static")
     return doc
 
 
@@ -217,6 +220,7 @@ def remove_package(name: str) -> None:
         raise ValueError(f"No installed package {name!r}")
     if inspect_package(path, verify=False)["id"] != name:
         raise ValueError("Installed detector ID does not match its filename")
+    (package_dir() / (name + ".trust.json")).unlink(missing_ok=True)
     path.unlink()
 
 

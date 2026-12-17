@@ -57,6 +57,10 @@ def config(doc):
 def unavailable(doc):
     """Metadata-only availability. Never load a graph just to list packages."""
     try:
+        if doc["runtime"] == "python":
+            from .plugin import interpreter
+            interpreter(doc, fingerprint(doc))
+            return ""
         config(doc)
     except ValueError as exc:
         return str(exc)
@@ -136,7 +140,22 @@ def _tflite(data, shape, output):
     return invoke
 
 
-class WaveformDetector:
+class RecordingAdapter:
+    def recording(self, pcm, slug, *, progress=None, cancel=None):
+        rate = self.info.audio.sample_rate
+        if not len(pcm):
+            raise ValueError("empty audio file")
+        samples = pcm
+        if rate != SR:
+            samples = to_int16(soxr.resample(pcm.astype(np.float32) / 32768, SR, rate, quality="HQ"))
+            frames = max(1, round(len(pcm) / SR * rate))
+            samples = np.pad(samples[:frames], (0, max(0, frames - len(samples))))
+        result = self.predict(Audio(samples, rate), cancel=cancel, progress=progress)
+        validate_prediction(self.info, result, len(samples))
+        return result_document(self.info, result, slug, len(pcm) / SR, runtime=self.doc["runtime"], hardware="CPU")
+
+
+class WaveformDetector(RecordingAdapter):
     def __init__(self, doc, data):
         self.doc = doc
         self.info = config(doc)
@@ -192,21 +211,8 @@ class WaveformDetector:
         check_cancelled(cancel)
         return Prediction(tuple(sorted(events, key=lambda e: e.start_s)), tuple(windows))
 
-    def recording(self, pcm, slug, *, progress=None, cancel=None):
-        rate = self.info.audio.sample_rate
-        if not len(pcm):
-            raise ValueError("empty audio file")
-        samples = pcm
-        if rate != SR:
-            samples = to_int16(soxr.resample(pcm.astype(np.float32) / 32768, SR, rate, quality="HQ"))
-            frames = max(1, round(len(pcm) / SR * rate))
-            samples = np.pad(samples[:frames], (0, max(0, frames - len(samples))))
-        result = self.predict(Audio(samples, rate), cancel=cancel, progress=progress)
-        validate_prediction(self.info, result, len(samples))
-        return result_document(self.info, result, slug, len(pcm) / SR, runtime=self.doc["runtime"], hardware="CPU")
 
-
-def load_external(name: str) -> WaveformDetector:
+def load_external(name: str) -> RecordingAdapter:
     doc = discover()[0].get(name)
     if not doc:
         raise ValueError(f"Unknown detector {name!r}")
@@ -216,6 +222,9 @@ def load_external(name: str) -> WaveformDetector:
     try:
         if inspect_package(path) != doc:
             raise ValueError("Package changed during validation")
+        if doc["runtime"] == "python":
+            from .plugin import Plugin
+            return Plugin(doc, fingerprint(doc), path)
         with ZipFile(path) as archive:
             data = archive.read(doc["model"])
         if hashlib.sha256(data).hexdigest() != doc["artifacts"][doc["model"]]:

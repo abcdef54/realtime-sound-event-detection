@@ -150,6 +150,11 @@ def validate_prediction(info: DetectorInfo, result: Prediction, frames: int, *, 
             raise ValueError(f"unknown profile {item.profile!r}")
         if item.end_s > seconds:
             raise ValueError("interval exceeds processed audio")
+    if info.score_kind == "probability":
+        values = chain((event.score for event in result.events if event.score is not None),
+                       (score for window in result.windows for score in window.values))
+        if any(not 0 <= value <= 1 for value in values):
+            raise ValueError("probability must be in [0, 1]")
     for event in result.events:
         if event.label not in info.labels:
             raise ValueError(f"unknown label {event.label!r}")

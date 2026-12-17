@@ -276,7 +276,7 @@ Xem [hướng dẫn nạp firmware và chọn cổng](rsed_c/README.md#detector-
 
 ## Phát triển
 
-Nếu bạn tự xây dựng mô hình, hãy thử [API Python đang phát triển](docs/detector-api.md) với ví dụ âm thanh 16 kHz. Để chạy trên CLI hoặc TUI, hãy [đóng gói mô hình tương thích](docs/detector-packages.md).
+Nếu bạn tự xây dựng mô hình, hãy thử [SDK Python](docs/detector-api.md) với ví dụ âm thanh 16 kHz. Để chạy trên CLI hoặc TUI, hãy [đóng gói mô hình tương thích](docs/detector-packages.md) hoặc [viết và kiểm thử adapter Python](docs/python-adapters.md).
 
 Để biên dịch lại mô hình và chạy các bài kiểm thử trên Linux, dùng cấu hình Full.
 
