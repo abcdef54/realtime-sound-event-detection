@@ -2,6 +2,8 @@
 
 Choose a [waveform package](detector-packages.md#run-a-waveform-detector) if your model already accepts that input. For custom preprocessing or event logic, use the Python adapter below. If you only want to review predictions, [import a result file](results.md).
 
+[Try a ready-to-run adapter](../examples/detectors/README.md) with a synthetic recording and reference events.
+
 ## Build a detector
 
 Create a new folder named `pulse_demo`. Save this as `pulse_demo/adapter.py`. The example emits a single event for the first loud sample.

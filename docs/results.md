@@ -20,6 +20,8 @@ Existing Strix results appear automatically. Reviewing or importing a run leaves
 
 **E** uses one-to-one interval matching, separately per profile. Each prediction can match one annotation of the same class with positive overlap. Predictions are visited in order of end time and take the earliest-ending eligible annotation. The recording must have annotations for the period being evaluated. All class IDs except `other` must be declared by the detector. Precision counts matched predictions over all predictions, recall counts matched annotations over all annotations, and F1 is their harmonic mean. These numbers use different matching rules from the Strix benchmark, which uses window decisions and alert verdicts.
 
+[Try a complete WAV and JSON pair](../examples/detectors/README.md#review-events-without-installing-a-detector) before preparing your own files.
+
 ## File example
 
 For a prepared recording named `garden` that lasts 10 seconds, save this as `birds.json`. Use the exact recording ID and duration from its `meta.json`.

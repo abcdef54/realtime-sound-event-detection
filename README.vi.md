@@ -189,6 +189,8 @@ Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường 
 
 [Ghi chú phát hành](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [Kết quả PC](research/benchmark_results/real_life_review/strix_4.0/results.json) · [Kết quả ESP32-S3](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [So sánh 16 phiên bản mô hình](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
+[Thử bản ghi hai giây](examples/detectors/README.md) với Strix, mô hình TFLite và bộ phát hiện viết bằng Python. Bạn cũng có thể xem kết quả mẫu mà không cần cài mô hình.
+
 Nhấn **K** trong tab Bản ghi để [thêm kết quả từ ngoài, xem chung trên dòng thời gian hoặc xuất CSV](docs/results.md). Bạn có thể xem dự đoán mà không cần cài mô hình đã tạo ra chúng.
 
 ## Các gói mô hình phát hiện

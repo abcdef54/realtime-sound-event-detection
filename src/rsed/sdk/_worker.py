@@ -30,7 +30,10 @@ def run():
     if sys.prefix == sys.base_prefix or Path(sys.prefix).resolve() == Path(sys.argv[1]).resolve():
         raise ValueError("Use a separate Python virtual environment.")
     # Use the host SDK sources, with dependencies supplied entirely by the plugin venv.
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    # In a wheel, adding the parent of rsed would also expose the host site-packages.
+    host = importlib.util.spec_from_file_location("rsed", Path(__file__).resolve().parents[1] / "__init__.py")
+    sys.modules["rsed"] = importlib.util.module_from_spec(host)
+    host.loader.exec_module(sys.modules["rsed"])
     import numpy as np
     from rsed.sdk import Audio, Detector, check_detector, validate_prediction
 

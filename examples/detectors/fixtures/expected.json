@@ -1,0 +1,39 @@
+{
+  "result_version": 1,
+  "time_unit": "seconds",
+  "recording": {
+    "id": "tones",
+    "duration_s": 2
+  },
+  "detector": {
+    "id": "tone_reference",
+    "version": "1",
+    "fingerprint": "739a50009896fea0245a6797ef0f21297917177488b085000b95b0ac037b0dde"
+  },
+  "runtime": "signal generator",
+  "hardware": "CPU",
+  "classes": [
+    "tone_500",
+    "tone_1000"
+  ],
+  "profiles": [
+    "bench"
+  ],
+  "score_kind": "amplitude",
+  "events": [
+    {
+      "label": "tone_500",
+      "start_s": 0.25,
+      "end_s": 0.5,
+      "alert_s": 0.5,
+      "profile": "bench"
+    },
+    {
+      "label": "tone_1000",
+      "start_s": 0.5,
+      "end_s": 0.75,
+      "alert_s": 0.75,
+      "profile": "bench"
+    }
+  ]
+}

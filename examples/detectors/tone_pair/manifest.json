@@ -1,0 +1,39 @@
+{
+  "manifest_version": 1,
+  "api_version": 1,
+  "id": "tone_pair",
+  "name": "Tone pair",
+  "version": "1.0",
+  "runtime": "python",
+  "model": "adapter.py",
+  "artifacts": {
+    "adapter.py": "e2e73861eca11ece600e09a300e8cd2093fa05322573ec369dd8e9249f26943c"
+  },
+  "audio": {
+    "sample_rate": 8000,
+    "channels": 1
+  },
+  "labels": [
+    "tone_500",
+    "tone_1000"
+  ],
+  "profiles": [
+    "bench"
+  ],
+  "preprocessing": {
+    "type": "none"
+  },
+  "outputs": {
+    "type": "window_scores",
+    "score_kind": "amplitude"
+  },
+  "windowing": {
+    "window_frames": 2000,
+    "hop_frames": 2000,
+    "tail": "drop"
+  },
+  "capabilities": [
+    "window_scores",
+    "evidence"
+  ]
+}

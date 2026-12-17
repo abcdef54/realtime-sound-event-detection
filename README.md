@@ -183,6 +183,8 @@ On PC, Strix 4.0 caught two more screams and two more baby cries within five sec
 
 [Release notes](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [PC results](research/benchmark_results/real_life_review/strix_4.0/results.json) · [ESP32-S3 results](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
+[Try a two-second recording](examples/detectors/README.md) with Strix, a TFLite model and a Python detector, or inspect the supplied predictions without installing a model.
+
 Press **K** in Recordings to [import predictions, inspect saved runs together or export events](docs/results.md). You can review external predictions without installing their detector.
 
 ## Detector bundles
