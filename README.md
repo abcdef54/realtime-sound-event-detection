@@ -187,7 +187,9 @@ Press **K** in Recordings to [import predictions, inspect saved runs together or
 
 ## Detector bundles
 
-Use `rsed detectors` to find IDs for `rsed real-life run --model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
+In **Detectors**, press **F7** to [install an external package](docs/detector-packages.md) for inspection and **F8** to remove it. Only built-in models can run inference.
+
+Use `rsed detectors` to find built-in IDs for `rsed real-life run --model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
 
 ```bash
 rsed detectors                   # List installed detectors and profiles

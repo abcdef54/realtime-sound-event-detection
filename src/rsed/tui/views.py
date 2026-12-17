@@ -52,7 +52,10 @@ def workspace(mic, tasks) -> ComposeResult:
         with VerticalScroll(id="page-2", classes="page"):
             yield note("model-title", "heading")
             yield table("models")
-            yield button("breakdown", "model-scores")
+            with Horizontal(classes="dialog-actions"):
+                yield button("breakdown", "model-scores")
+                yield button("install_detector")
+                yield button("remove_detector")
             yield note("details", "info")
         with VerticalScroll(id="page-3", classes="page"):
             yield note("recording-title", "heading")
@@ -114,7 +117,7 @@ def translate_workspace(app, tr) -> None:
     compare.refresh(layout=True)
     for widget, text in (
         ("home-hint", "Record from a microphone, import a file or try the 10 s sample."),
-        ("model-title", "Detectors   /   Choose a row and press Enter to use this detector"),
+        ("model-title", "Detectors   /   Enter selects a built-in detector or shows package details"),
         ("board-title", "ESP32-S3   /   USB connection"),
     ):
         app.query_one("#" + widget, Static).update(tr(text))

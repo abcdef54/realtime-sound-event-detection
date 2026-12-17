@@ -14,6 +14,7 @@ from textual.widgets import Button, ContentSwitcher, DataTable, Static
 
 from ..detector import DetectorSpec, FeatureLayout, bundle_names, bundle_path
 from ..recordings import RecordingStore
+from ..packages import discover, install_package, remove_package
 from . import benchmark, services as svc
 from .connection import AUTO, ConnectionIssue, NO_BOARD
 from .comparison import compare_alerts, export_alerts
@@ -21,7 +22,7 @@ from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Pr
 from .events import group_events
 from .timeline import Timeline
 from .i18n import Translator, search_text
-from .library import LibraryActions, removed_clips
+from .library import Choice, LibraryActions, removed_clips
 from .microphone import LiveMic
 from .player import Playback, Player
 from .preferences import LocalState
@@ -90,6 +91,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.retry_usb_after = 0.
         self.last_replay = None
         self.specs = {}
+        self.packages = {}
         self.scores = []
         self.clips = {}
 
@@ -285,6 +287,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.mic.activate(refresh=True)
             return
         self.tasks_panel.queue.reload()
+        self.packages, warnings = discover()
+        for warning in warnings:
+            self.notify(warning, severity="warning", markup=False)
         self.specs.clear()
         for name in bundle_names():
             try:
@@ -341,12 +346,19 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         for name, (spec, width) in self.specs.items():
             title = Text(("● " if self.model == name else "  ") + name, "bold" if self.model == name else "")
             grid.add_row(title, spec.backbone, width, ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites), key=name)
+        for name, doc in self.packages.items():
+            grid.add_row(Text("  " + name), "—", "—", self.tr("Inspection only"), key=name)
+        self.query_one("#remove-detector", Button).disabled = True
         if self.model in self.specs:
             grid.move_cursor(row=list(self.specs).index(self.model), animate=False)
 
     @on(DataTable.RowHighlighted, "#models")
     def show_model(self, event: DataTable.RowHighlighted) -> None:
         name = event.row_key.value
+        self.query_one("#remove-detector", Button).disabled = name not in self.packages
+        self.query_one("#model-scores", Button).disabled = name in self.packages
+        if name in self.packages:
+            self.query_one("#details", Static).update(self.package_details(name))
         if name in self.specs:
             spec, _ = self.specs[name]
             self.query_one("#details", Static).update(
@@ -358,7 +370,13 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
     def select_model(self, event: DataTable.RowSelected) -> None:
         if self.busy:
             return
-        self.model = event.row_key.value
+        name = event.row_key.value
+        if name in self.packages:
+            self.push_screen(Details(name, Text(self.package_details(name))))
+            return
+        if name not in self.specs:
+            return
+        self.model = name
         self.remember(model=self.model)
         self.source = "both"
         self.diff_only = False
@@ -366,6 +384,56 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.fill_clips()
         self.fill_scores()
         self.status(self.tr("Selected {model}. Press 3 to choose a recording.", model=self.model))
+
+    def package_details(self, name):
+        doc = self.packages[name]
+        audio = doc["audio"]
+        return (f"{doc['name']} {doc['version']}   ·   {doc['runtime']}   ·   {audio['sample_rate']} Hz\n"
+                + self.tr("Installed for inspection. Inference is unavailable.") + "\n" + ", ".join(doc["labels"]))
+
+    def highlighted_model(self):
+        grid = self.query_one("#models", DataTable)
+        return grid.ordered_rows[grid.cursor_row].key.value if grid.row_count else None
+
+    def action_install_detector(self):
+        if self.busy:
+            return
+        self.action_page(2)
+
+        def installed(doc):
+            self.action_reload()
+            grid = self.query_one("#models", DataTable)
+            if self.page == 2 and doc["id"] in self.packages:
+                grid.move_cursor(row=grid.get_row_index(doc["id"]), animate=False)
+                grid.focus()
+            self.status(self.tr("Installed for inspection. Inference is unavailable."))
+
+        def install(value):
+            if value:
+                self.start_job(self.tr("Checking detector package"),
+                               lambda: install_package(svc.audio_path(value)), installed)
+
+        self.push_screen(Prompt("Install detector", "Paste a ZIP or folder path. Only package data will be stored."), install)
+
+    def action_remove_detector(self):
+        if self.busy or self.page != 2:
+            return
+        name = self.highlighted_model()
+        if name not in self.packages:
+            self.notify(self.tr("Select an external detector first."))
+            return
+
+        def remove(confirmed):
+            if confirmed:
+                try:
+                    remove_package(name)
+                except (OSError, ValueError) as exc:
+                    self.notify(str(exc), severity="error", markup=False)
+                self.action_reload()
+
+        self.push_screen(Choice(self.tr("Remove {name}?", name=name),
+                                self.tr("Recordings and saved results will stay on disk."),
+                                [("remove-package", "Remove")]), remove)
 
     def fill_clips(self) -> None:
         grid = self.query_one("#clips", DataTable)
@@ -808,7 +876,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if self.busy:
             return
         if self.page == 2 and self.specs:
-            model = list(self.specs)[self.query_one("#models", DataTable).cursor_row]
+            model = self.highlighted_model()
             candidates = [s for s in self.scores if s.model == model and s.source in ("PC", "Local PC")]
             if not candidates:
                 self.notify(self.tr("No benchmark for this detector yet."))

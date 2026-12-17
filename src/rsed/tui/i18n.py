@@ -342,8 +342,19 @@ VI = {
     "N  Audio only": "N  Chỉ âm thanh",
     # Home and detectors
     "Record from a microphone, import a file or try the 10 s sample.": "Thu âm từ mic, thêm tệp hoặc chạy thử đoạn mẫu 10 giây.",
-    "Detectors   /   Choose a row and press Enter to use this detector":
-        "Mô hình   /   Chọn một dòng rồi nhấn Enter để đặt làm mặc định",
+    "Detectors   /   Enter selects a built-in detector or shows package details":
+        "Mô hình   /   Enter chọn mô hình có sẵn hoặc xem thông tin gói đã cài",
+    "Install ZIP": "Cài gói",
+    "Install a detector from a ZIP or folder": "Cài mô hình từ tệp ZIP hoặc thư mục",
+    "Remove the selected external detector and keep saved results": "Gỡ mô hình đã cài và giữ kết quả đã lưu",
+    "Inspection only": "Chỉ xem",
+    "Installed for inspection. Inference is unavailable.": "Đã cài để xem thông tin. Chưa hỗ trợ chạy mô hình này.",
+    "Checking detector package": "Đang kiểm tra gói mô hình",
+    "Install detector": "Cài mô hình",
+    "Paste a ZIP or folder path. Only package data will be stored.":
+        "Dán đường dẫn đến tệp ZIP hoặc thư mục. Ứng dụng chỉ lưu dữ liệu của gói.",
+    "Select an external detector first.": "Hãy chọn một mô hình đã cài từ ngoài.",
+    "Recordings and saved results will stay on disk.": "Bản ghi và kết quả đã lưu sẽ được giữ lại.",
     "Detector": "Mô hình",
     "Backbone": "Mạng nền",
     "Features": "Đặc trưng",

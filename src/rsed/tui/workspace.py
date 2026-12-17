@@ -115,6 +115,8 @@ class WorkspaceActions:
             (action == "review" and self.available))
         if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue"):
             return self.tr("A task is already running.")
+        if action == "remove_detector" and (self.page != 2 or self.highlighted_model() not in self.packages):
+            return self.tr("Select an external detector first.")
         if action == "sort" and self.page not in (3, 4):
             return self.tr("Open Recordings or Benchmark to sort.")
         if action == "timeline" and not self.groups:
