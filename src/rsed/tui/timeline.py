@@ -92,8 +92,9 @@ class Timeline(PlaybackScreen):
         ("l", "loop", "Loop"), ("s", "speed", "Speed"), ("f", "scope", "Full recording"),
     ]
 
-    def __init__(self, points: list[Event], docs, folder, seconds, row, profile):
+    def __init__(self, points: list[Event], docs, folder, seconds, row, profile, *, saved=False):
         super().__init__()
+        self.saved = saved
         self.points, self.docs, self.folder = points, docs, folder
         self.duration = max(seconds, points[-1].time, 0.001)
         self.index = next((i for i, p in enumerate(points) if any(h.row == row for h in p.hits)), 0)
@@ -196,6 +197,9 @@ class Timeline(PlaybackScreen):
         self.query_one("#plot", Static).update(chart)
         if self.audio:
             self.paint()
+        if self.saved:
+            self.draw_saved()
+            return
         profiles = [("PC" if h.source == "pc" else "ESP32") + " " + tr(PROFILES.get(h.profile, h.profile))
                     for h in self.point.hits]
         result = profiles[self.detail]
@@ -205,6 +209,28 @@ class Timeline(PlaybackScreen):
         self.query_one("#event-summary", Static).update(caption)
         self.query_one("#cycle-hit").disabled = len(profiles) < 2
         self.query_one("#inspector", Static).update(describe(self.docs[self.hit.source], self.point, self.hit, tr))
+
+    def draw_saved(self):
+        tr = self.app.tr
+        hit = self.hit
+        doc = self.docs[hit.source]
+        event = doc["events"][hit.row]
+        identity = doc["detector"]
+        profile = tr(PROFILES.get(hit.profile, hit.profile))
+        source = doc.get("hardware") or doc.get("source", "")
+        summary = f"{self.detail+1}/{len(self.point.hits)}   {identity['id']} {identity['version']}   ·   {source}  {profile}"
+        self.query_one("#event-summary", Static).update(summary)
+        self.query_one("#cycle-hit").disabled = len(self.point.hits) < 2
+        text = Text(event["label"], style="bold")
+        text.append(f"   {event['start_s']:g} – {event['end_s']:g} s")
+        if event.get("score") is not None:
+            text.append(f"   ·   {doc['score_kind']} {event['score']:.6g}")
+        for reason in event.get("evidence", []):
+            text.append("\n" + reason)
+        if hit.source.startswith("model_") and "decisions" in doc:
+            text.append("\n")
+            text.append(describe(doc, self.point, hit, tr))
+        self.query_one("#inspector", Static).update(text)
 
     @on(events.Click, "#plot")
     def select_marker(self, event):

@@ -189,6 +189,8 @@ Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường 
 
 [Ghi chú phát hành](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [Kết quả PC](research/benchmark_results/real_life_review/strix_4.0/results.json) · [Kết quả ESP32-S3](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [So sánh 16 phiên bản mô hình](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
+Nhấn **K** trong tab Bản ghi để [thêm kết quả từ ngoài, xem chung trên dòng thời gian hoặc xuất CSV](docs/results.md). Bạn có thể xem dự đoán mà không cần cài mô hình đã tạo ra chúng.
+
 ## Các gói mô hình phát hiện
 
 Chạy `rsed detectors` để tìm mã mô hình dùng với `rsed real-life run --model`. Mỗi [gói](src/rsed/metadata/detectors) gồm mô hình trích xuất đặc trưng, cấu hình, các bộ phân loại đã huấn luyện và quy tắc cảnh báo.

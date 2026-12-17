@@ -47,6 +47,20 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "Event overlap": "Đối chiếu sự kiện",
+    "This run needs annotations with matching class IDs.": "Cần gán nhãn trùng mã loại âm thanh với mô hình.",
+    "Same class and overlapping times. Each event counts once.": "Khớp khi cùng loại âm và giao nhau về thời gian. Mỗi sự kiện chỉ tính một lần.",
+    "K opens saved runs and imports JSON predictions.": "K mở kết quả đã lưu và thêm dự đoán từ tệp JSON.",
+    "Saved runs": "Kết quả đã lưu",
+    "Import predictions, compare timelines or export events": "Thêm kết quả từ ngoài, xem chung dòng thời gian hoặc xuất sự kiện",
+    "Paste the path to an RSED result v1 JSON file.": "Dán đường dẫn đến tệp kết quả JSON RSED v1.",
+    "Import JSON": "Thêm JSON",
+    "All runs": "Xem chung",
+    "No events in this selection.": "Không có sự kiện để xem.",
+    "No saved runs. Press A to import JSON.": "Chưa có kết quả. Nhấn A để thêm tệp JSON.",
+    "Saved events": "Đã lưu sự kiện",
+    "Imported": "Đã thêm",
+    "Enter  Timeline": "Enter  Dòng thời gian",
     "RSED firmware responded but failed to load its detector.": "Firmware RSED đã phản hồi nhưng không tải được mô hình.",
     "Connected    {model}    /    {cores} inference core(s)": "Đã kết nối    {model}    /    {cores} lõi suy luận",
     "Automatic": "Tự động",

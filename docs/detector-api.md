@@ -2,7 +2,7 @@
 
 [Roadmap](tui-roadmap.md#third-party-detectors) · [Python types](../src/rsed/sdk) · [Contract tests](../tests/test_detector_api.py)
 
-P3.1 gives Python developers an experimental interface for testing a detector in memory. The CLI and TUI still use the eight bundled detectors. Saved results, migration of those bundles and installation of external detectors are separate milestones.
+P3.1 gives Python developers an experimental interface for testing a detector in memory. The CLI and TUI still use the eight bundled detectors. [Portable results](results.md) are available in 0.12.0. Migration of the bundled detectors and external installation are separate milestones.
 
 ## Try a detector that returns only events
 

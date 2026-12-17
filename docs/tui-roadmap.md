@@ -1,6 +1,6 @@
 > **Current plan** · [Development roadmap](#6-development-roadmap) · [Third-party detectors](#third-party-detectors)
 >
-> P0–P3.1 have shipped. P3.2–P3.8 prepare RSED for external detectors before P4 compares them. Sections 1–5 and 7 preserve the original product review.
+> P0–P3.2 have shipped. P3.3–P3.8 prepare RSED for external detectors before P4 compares them. Sections 1–5 and 7 preserve the original product review.
 
 Honestly, I think RSED is at an interesting stage. It already has more functionality than I would expect from a research project's terminal application. The bilingual interface, mouse support, live microphone, hardware comparison and interactive benchmarks are all solid foundations.
 
@@ -490,8 +490,8 @@ Phase numbers describe implementation order. Release versions after P3 will be a
 | P2 | 0.9.0 | Interactive timeline, grouped events, alert inspector | Large |
 | P3 | 0.10.0 | Batch processing, task queue, progress, retry and resume | Large |
 | P3.1 | 0.11.0 | [Architecture audit and detector API](detector-api.md) | Medium |
-| P3.2 | Next | Versioned results and external prediction import | Large |
-| P3.3 | Planned | Strix and existing bundles behind the shared API | Large |
+| P3.2 | 0.12.0 | [Versioned results and external prediction import](results.md) | Large |
+| P3.3 | Next | Strix and existing bundles behind the shared API | Large |
 | P3.4 | Planned | External detector discovery, installation and removal | Medium |
 | P3.5 | Planned | ONNX and generic TFLite adapters | Large |
 | P3.6 | Planned | Dynamic classes, environments and feature availability | Large |

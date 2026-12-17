@@ -44,6 +44,15 @@ class RecordingsAPI:
         if path == "recordings":
             return [{**{k: m[k] for k in ("slug", "title", "duration", "parts")}, "sources": self.store.models(m["slug"]),
                      **self._progress(m["slug"])} for m in map(self.store.meta, self.store.slugs())]
+        if m := re.fullmatch(r"events/([^/]+)/([^/]+)", path):
+            from ..recordings.results import read_result, saved_results
+            slug, name = m.groups()
+            if SLUG.fullmatch(slug):
+                for file in saved_results(self.store, slug):
+                    if file.name == name and not file.is_symlink() and not file.parent.is_symlink():
+                        doc = read_result(file, slug, self.store.meta(slug)["duration"], legacy=name.startswith("model_"))
+                        return {k: doc[k] for k in ("detector", "events", "score_kind")}
+            raise Reply(404)
         if (m := re.match(r"^labels/([^/]+)$", path)) and SLUG.match(m[1]):
             return self.store.labels_of(m[1])
         raise Reply(404)

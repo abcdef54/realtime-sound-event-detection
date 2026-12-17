@@ -14,6 +14,8 @@ import numpy as np
 
 from ..detector import Decisions, Detector
 from ..runtime.board import DetectBoard
+from ..detector.identity import bundle_info
+from ..recordings.results import version_native
 from ..recordings import SR, RecordingStore, model_document, write_json
 from .run import features as pc_features
 
@@ -37,6 +39,7 @@ def check_board(board: DetectBoard, det: Detector) -> dict:
 
 def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard, *, progress=None) -> dict:
     pcm = store.pcm(slug)
+    duration = len(pcm) / SR
     if not len(pcm):
         raise ValueError(f"{slug}: empty audio file")
     # Only file replay knows this is the end of the audio. Complete the first
@@ -73,6 +76,7 @@ def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board
     t = {k: np.array([getattr(w, k) for w in got]) / 1000 for k in ("mel_us", "invoke_us", "detector_us")}
     doc["board"] = {"comparison": cmp, "ms_median": {k[:-3]: float(np.median(v)) for k, v in t.items()},
                     "ms_max": {k[:-3]: float(v.max()) for k, v in t.items()}}
+    version_native(doc, bundle_info(det), slug, duration)
     write_json(store.model_file(slug, board_model(model)), doc, indent=None)
     return doc
 

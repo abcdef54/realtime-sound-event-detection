@@ -75,6 +75,52 @@ class RealLifePrepare(Command):
 
 
 @command
+class ImportResults(Command):
+    path = ("real-life", "import-results")
+    help = "Attach portable JSON predictions to a recording without loading a detector"
+    examples = ("real-life import-results clip predictions.json",)
+
+    def add_arguments(self, p):
+        p.add_argument("slug", metavar="ID", help="Prepared recording ID")
+        p.add_argument("file", type=Path, metavar="JSON", help="RSED result v1 file")
+        _store_arg(p)
+
+    def run(self, args):
+        from ..recordings.results import import_result
+        try:
+            path = import_result(_store(args), args.slug, args.file)
+        except (OSError, ValueError, OverflowError) as exc:
+            raise SystemExit(f"Cannot import {args.file}: {exc}") from exc
+        print(f"{path}\nOpen Recordings in rsed tui and press K for saved runs.")
+
+
+@command
+class ExportResults(Command):
+    path = ("real-life", "export-results")
+    help = "Export events from a saved native or imported run to a new CSV"
+    examples = ("real-life export-results clip model_strix_4.0.json --out alerts.csv",)
+
+    def add_arguments(self, p):
+        p.add_argument("slug", metavar="ID", help="Prepared recording ID")
+        p.add_argument("run", help="Saved JSON file name or path printed by import-results")
+        p.add_argument("--out", type=Path, required=True, metavar="CSV", help="New CSV file")
+        _store_arg(p)
+
+    def run(self, args):
+        from ..recordings.results import export_result, read_result, saved_results
+        store = _store(args)
+        try:
+            path = next((p for p in saved_results(store, args.slug) if p.name == Path(args.run).name), None)
+            if path is None:
+                raise ValueError(f"no saved run {args.run!r} for {args.slug}")
+            doc = read_result(path, args.slug, store.meta(args.slug)["duration"], legacy=path.name.startswith("model_"))
+            export_result(doc, args.out)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+            raise SystemExit(f"Cannot export {args.run}: {exc}") from exc
+        print(args.out)
+
+
+@command
 class RealLifeRun(Command):
     path = ("real-life", "run")
     help = "Detect events in prepared recordings on the PC"

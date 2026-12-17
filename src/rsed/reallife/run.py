@@ -18,6 +18,8 @@ import numpy as np
 from ..audio import tile_starts
 from ..detector import Detector
 from ..detector.spec import sha256
+from ..detector.identity import bundle_info
+from ..recordings.results import version_native
 from ..recordings import SR, RecordingStore, model_document, write_json
 
 
@@ -123,6 +125,7 @@ def run(store: RecordingStore, slug: str, det: Detector, model: str, extract: bo
     n = len(store.pcm(slug)) if pcm is None else len(pcm)
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
     doc = _document(det, tile_starts(n, win, hop), main, extra)
+    version_native(doc, bundle_info(det), slug, n / SR)
     write_json(out or store.model_file(slug, model), doc, indent=None)
     return doc
 

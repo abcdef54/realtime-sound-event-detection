@@ -66,6 +66,7 @@ def workspace(mic, tasks) -> ComposeResult:
             with Horizontal(id="library-actions"):
                 yield button("listen")
                 yield button("timeline")
+                yield button("saved_runs")
                 yield button("manage")
                 yield button("restore")
                 yield button("sort", "sort-clips")

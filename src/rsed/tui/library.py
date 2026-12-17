@@ -177,6 +177,26 @@ class LibraryActions:
                 body = "\n".join(f"{p.name}   ·   {self.tr.error(e)}" for p, e in errors)
                 self.push_screen(Details(summary, Text(body)))
 
+    def action_saved_runs(self):
+        from .saved import SavedRuns
+        from .timeline import Timeline
+        if self.busy or not self.slug:
+            return
+        slug = self.slug
+
+        def open_saved(selected):
+            if selected:
+                hit, timestamp = selected
+                self.open_review(hit.source, hit.profile, timestamp, event_index=hit.row)
+
+        def show(selection):
+            if selection:
+                docs, points = selection
+                self.push_screen(Timeline(points, docs, self.store.path(slug), self.clips[slug]["duration"],
+                                          points[0].hits[0].row, "", saved=True), open_saved)
+
+        self.push_screen(SavedRuns(self.store, slug), show)
+
     def action_manage(self):
         if self.busy or not self.slug:
             return

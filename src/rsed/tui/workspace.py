@@ -89,6 +89,7 @@ class WorkspaceActions:
         if not self.busy:
             text = Text(self.tr(GUIDE[self.page - 1]) + "\n\n")
             if self.page == 3:
+                text.append(self.tr("K opens saved runs and imports JSON predictions.") + "\n")
                 text.append(self.tr("N opens the timeline. Enter on a row inspects an event. P cycles its results.") + "\n")
                 text.append(self.tr("Space plays a recording. Enter selects its alerts. Press Space on an alert to hear "
                                     "three seconds either side of it, or W to see it on the spectrogram. "
@@ -120,7 +121,7 @@ class WorkspaceActions:
             return self.tr("No visible alerts to inspect.")
         if action == "restore" and not self.removed:
             return self.tr("No recordings to restore.")
-        if action in ("both", "detect", "replay", "review", "export", "listen", "manage") and not self.slug:
+        if action in ("both", "detect", "replay", "review", "export", "listen", "manage", "saved_runs") and not self.slug:
             return self.tr("Select or import a recording first.")
         if action in ("view", "differences") and len(self.available) != 2:
             return self.tr("Run both devices with B to compare their alerts.")

@@ -183,6 +183,8 @@ On PC, Strix 4.0 caught two more screams and two more baby cries within five sec
 
 [Release notes](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [PC results](research/benchmark_results/real_life_review/strix_4.0/results.json) · [ESP32-S3 results](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
+Press **K** in Recordings to [import predictions, inspect saved runs together or export events](docs/results.md). You can review external predictions without installing their detector.
+
 ## Detector bundles
 
 Use `rsed detectors` to find IDs for `rsed real-life run --model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.

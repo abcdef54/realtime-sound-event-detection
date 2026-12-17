@@ -150,7 +150,8 @@ Timeline.compact .dialog-actions { margin-top: 0; }
 #plot { height: auto; }
 #event-summary { margin: 1 0; border-left: thick $primary; padding-left: 1; text-style: bold; }
 #inspector { height: auto; }
-Screen.small #library-actions.with-trash { height: 2; layout: grid; grid-size: 3; grid-rows: 1; }
+#saved-panel { height: 22; }
+Screen.small #library-actions { height: 2; layout: grid; grid-size: 3; grid-rows: 1; }
 
 #open-queue { margin-left: 1; }
 .queue-actions { height: 1; margin-top: 1; }

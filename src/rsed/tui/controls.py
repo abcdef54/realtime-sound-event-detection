@@ -42,6 +42,7 @@ COMMANDS = {
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
     "listen": Command("space", "Listen", "Play the recording or listen around the selected alert"),
     "timeline": Command("n", "Timeline", "Explore events, profiles, scores and trigger rules"),
+    "saved_runs": Command("k", "Saved runs", "Import predictions, compare timelines or export events"),
     "manage": Command("j", "Manage", "Rename, open the folder or remove this recording"),
     "restore": Command("ctrl+u", "Restore", "Restore the last removed recording"),
     "filter": Command("slash", "Find", "Search recordings by title or ID"),

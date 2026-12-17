@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RSED · Kết quả đã lưu</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { max-width: 1120px; margin: 2rem auto; padding: 0 1rem; }
+    #wave { position: relative; margin: 1rem 0; cursor: crosshair; }
+    #wave img { display: block; width: 100%; height: 220px; }
+    #cursor, #span { position: absolute; inset-block: 0; pointer-events: none; }
+    #span { background: #ffb24c44; border-inline: 2px solid #ffb24c; }
+    #cursor { width: 2px; background: white; box-shadow: 0 0 3px black; }
+    audio { width: 100%; }
+    #events { display: grid; gap: .4rem; max-height: 38vh; overflow: auto; }
+    #events button { text-align: left; overflow-wrap: anywhere; }
+    #events button[aria-current=true] { background: var(--accent); color: white; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker" id="identity">RSED</div>
+  <h1 id="title">Kết quả đã lưu</h1>
+  <p class="muted" id="range"></p>
+  <div id="wave"><img alt="Phổ âm"><div id="span"></div><div id="cursor"></div></div>
+  <audio controls></audio>
+  <p id="detail"></p>
+  <div id="events"></div>
+</main>
+<script src="events.js"></script>
+</body>
+</html>

@@ -577,9 +577,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.open_review("board" if board else "pc", alert.profile if alert else self.profile,
                          alert.time if alert else None)
 
-    def open_review(self, device, profile, timestamp):
+    def open_review(self, device, profile, timestamp, *, event_index=None):
         slug = self.slug
-        source = self.model + ("_board" if device == "board" else "")
+        source = device if device.endswith(".json") else self.model + ("_board" if device == "board" else "")
 
         def opened(result):
             url, launched = result
@@ -588,6 +588,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.push_screen(Details(self.tr("Open this address in your browser"), Text(f"{url}\n\n{self.tr('Keep RSED open')}.\n")))
 
         def launch():
+            if event_index is not None:
+                return self.review.open(slug, source, profile, timestamp, event_index=event_index)
             return self.review.open(slug, source, profile, timestamp)
 
         if self.review_pending:
