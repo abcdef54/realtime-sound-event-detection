@@ -32,6 +32,7 @@ from .microphone import LiveMic
 from .player import Playback, Player
 from .preferences import LocalState
 from .queue_panel import QueuePanel
+from .compare_panel import ComparePanel, TOOLS
 from .review import ReviewSession
 from .settings import PortPicker
 from .views import alert_table, by_sound, recall_chart, sound, translate_workspace, workspace
@@ -61,6 +62,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.tr = Translator(lang or prefs.lang)
         self.mic = LiveMic()
         self.tasks_panel = QueuePanel()
+        self.comparisons = ComparePanel()
         self.before_queue = 3
         self.model = model or prefs.model
         self.store = RecordingStore.named(store)
@@ -101,7 +103,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.clips = {}
 
     def compose(self):
-        yield from workspace(self.mic, self.tasks_panel)
+        yield from workspace(self.mic, self.tasks_panel, self.comparisons)
 
     def on_unmount(self) -> None:
         self.review.close()
@@ -142,12 +144,14 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.status(self.tr("English   ·   Press G to switch languages"))
 
     def navigation(self, width: int) -> None:
-        names = PAGES if width >= 94 else ("Start", "Models", "Audio", "Scores", "USB", "Mic")
-        if width < 72:
+        names = PAGES if width >= 110 else ("Start", "Models", "Audio", "Scores", "USB", "Live mic")
+        if width < 78:
             names = ("Start", "Model", "Clips", "Scores", "USB", "Mic")
-        gap = " " if width < 72 else "  "
+        gap = " " if width < 110 else "  "
+        names = (*names, "Compare")
         for i, item in enumerate(self.screen_stack[0].query("#nav Button"), 1):
             item.label = f"{i}{gap}{self.tr(names[i - 1])}"
+            item.styles.min_width = len(item.label.plain) + 2
 
     def on_resize(self, event) -> None:
         root = self.screen_stack[0]
@@ -174,6 +178,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if self.browsing_detections:
             self.query_one("#keys", Static).update(self.tr("Esc Recordings   Enter Timeline   Space Listen"))
             return
+        if self.page == 8 and not self.busy:
+            self.query_one("#keys", Static).update(self.tr("A/B Runs   R Compare   F Filter   U Review   H History   F1 Help"))
+            return
         if self.page == 7:
             self.query_one("#keys", Static).update(self.tr("Enter Results   D Log   F6 Back"))
             return
@@ -182,7 +189,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                     "Esc  Stop & save" if self.mic.recording else "Esc to stop" if self.job_name else "")
             if self.tasks_panel.running:
                 stop = "F6 Queue   Esc Pause"
-            self.query_one("#keys", Static).update(self.tr("1–6 Pages") + "   " + self.tr(stop))
+            self.query_one("#keys", Static).update(self.tr("1–7 Pages") + "   " + self.tr(stop))
             return
         mic = "Esc Save   X Discard" if self.mic.recording else "R Record   F5 Inputs"
         recordings = ("Enter Alerts   V Switch view" if len(self.available) == 2 else
@@ -193,7 +200,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if self.package:
             actions = ("A Add file   S Run sample", actions[1], recordings, "E Score labeled recordings",
                        "U Check board   O Port", "2 Choose detector")
-        parts = [self.tr("1–6 Pages"), self.tr(actions[self.page - 1]), self.tr("? Commands"), self.tr("Q Quit")]
+        parts = [self.tr("1–7 Pages"), self.tr(actions[self.page - 1]), self.tr("? Commands"), self.tr("Q Quit")]
         focus = self.tr("F1 Help")
         if len("   ".join(parts + [focus])) <= self.size.width - 4:
             parts.insert(1, focus)
@@ -227,6 +234,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         async def execute(action):
             if action and action.startswith("queue-"):
                 self.tasks_panel.action_command(action.removeprefix("queue-"))
+            elif action and action.startswith("pair-"):
+                self.action_compare_tool(action.removeprefix("pair-"))
             elif action:
                 await self.run_action(action)
         self.push_screen(CommandMenu(), execute)
@@ -257,11 +266,22 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             event.stop()
             self.query_one("#clips", DataTable).focus()
             return
+        if self.page == 8 and self.screen is self.screen_stack[0] and event.key in TOOLS:
+            event.prevent_default()
+            event.stop()
+            self.action_compare_tool(event.key)
+            return
         # Queue shortcuts also work when Tab has moved focus into the header or footer.
         if self.page == 7 and self.screen is self.screen_stack[0] and event.key in self.tasks_panel.shortcuts:
             event.prevent_default()
             event.stop()
             self.tasks_panel.action_command(self.tasks_panel.shortcuts[event.key])
+
+    def action_comparison(self):
+        self.action_page(8)
+
+    def action_compare_tool(self, key):
+        self.comparisons.command(key)
 
     def action_queue(self) -> None:
         if self.page == 7:
@@ -275,9 +295,11 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         translate_buttons(self, "#open-queue")
         self.query_one(ContentSwitcher).current = f"page-{page}"
         for i, item in enumerate(self.query("#nav Button"), 1):
-            item.set_class(i == page, "current")
+            item.set_class((8 if i == 7 else i) == page, "current")
         if page == 7:
             self.tasks_panel.open()
+        elif page == 8:
+            self.comparisons.open()
         elif page == 6:
             self.mic.activate()
         else:
@@ -301,6 +323,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             return
         if self.page == 6:
             self.mic.activate(refresh=True)
+            return
+        if self.page == 8:
+            self.comparisons.open(refresh=True)
             return
         self.tasks_panel.queue.reload()
         self.packages, warnings = discover()
@@ -720,8 +745,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.open_review("board" if board else "pc", alert.profile if alert else self.profile,
                          alert.time if alert else None)
 
-    def open_review(self, device, profile, timestamp, *, event_index=None):
-        slug = self.slug
+    def open_review(self, device, profile, timestamp, *, event_index=None, slug=None):
+        slug = slug or self.slug
         source = device if device.endswith(".json") else self.model + ("_board" if device == "board" else "")
 
         def opened(result):

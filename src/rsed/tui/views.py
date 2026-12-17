@@ -22,7 +22,7 @@ def note(name: str, classes="muted") -> Static:
     return Static(id=name, markup=False, classes=classes)
 
 
-def workspace(mic, tasks) -> ComposeResult:
+def workspace(mic, tasks, comparisons) -> ComposeResult:
     with Horizontal(id="top"):
         yield Static("▁▃▆█▅▂▅▇▃▁  RSED", id="logo")
         yield note("active")
@@ -33,6 +33,7 @@ def workspace(mic, tasks) -> ComposeResult:
     with Horizontal(id="nav"):
         for i, name in enumerate(PAGES, 1):
             yield Button(f"{i}  {name}", id=f"nav-{i}", flat=True, action=f"app.page({i})")
+        yield Button("7  Compare", id="nav-7", action="app.comparison", flat=True)
     with ContentSwitcher(initial="page-1", id="views"):
         with VerticalScroll(id="page-1", classes="page"):
             with Horizontal(id="hero"):
@@ -102,6 +103,7 @@ def workspace(mic, tasks) -> ComposeResult:
             yield note("replay-result", "hint")
         yield mic
         yield tasks
+        yield comparisons
     with Horizontal(id="activity"):
         yield note("mic-indicator", "")
         yield note("status")

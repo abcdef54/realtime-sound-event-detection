@@ -37,6 +37,7 @@ class Command:
 
 
 COMMANDS = {
+    "comparison": Command("7", "Compare", "Compare two saved runs and review changes"),
     "import_audio": Command("a", "Add file", "Import audio or extract sound from a video"),
     "microphone": Command("m", "Live mic", "Record a microphone and detect sounds live on PC"),
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
@@ -142,7 +143,18 @@ class CommandMenu(ModalScreen[str]):
             for name, label in panel.labels():
                 if query in search_text(label):
                     options.add_option(Option(Text(label), id="queue-" + name, disabled=not panel.enabled(name)))
+        compare_keys = set()
+        if self.app.page == 8:
+            from .compare_panel import TOOLS
+            compare_keys = set(TOOLS)
+            for key, label in TOOLS.items():
+                if query in search_text(f"{key} {label} {tr(label)}"):
+                    line = f"{key.upper():<7}{tr(label)}"
+                    disabled = self.app.comparisons.query_one("#pair-" + key, Button).disabled
+                    options.add_option(Option(Text(line), id="pair-" + key, disabled=disabled))
         for action, cmd in COMMANDS.items():
+            if cmd.key in compare_keys:
+                continue
             if panel is not None and cmd.key in panel.shortcuts:
                 continue
             if action in ("help", "cancel_job"):

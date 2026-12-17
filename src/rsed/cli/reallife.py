@@ -283,3 +283,73 @@ class RealLifeBoard(Command):
             out.write_text(json.dumps({"total": total, "recordings": {s: d["board"] for s, d in docs.items()}}, indent=1) + "\n")
             print(f"wrote {out}")
         print(json.dumps(total, indent=1))
+
+
+@command
+class RealLifeCompare(Command):
+    path = ("real-life", "compare")
+    help = "Compare two saved detector runs or published benchmarks"
+    examples = ("real-life compare --list-runs", "real-life compare strix_3.8 strix_4.0 --profile hospital --within-5s",
+                "real-life compare strix_4.0 strix_4.0_board --export")
+
+    def add_arguments(self, p):
+        p.add_argument("baseline", nargs="?")
+        p.add_argument("candidate", nargs="?")
+        p.add_argument("--profile", help="Shared profile ID, e.g. home or hospital")
+        p.add_argument("--list-runs", action="store_true", help="List IDs and profile choices")
+        p.add_argument("--published", action="store_true", help="Compare archived totals instead of local events")
+        p.add_argument("--agnostic", action="store_true", help="Accept any detected class")
+        p.add_argument("--within-5s", action="store_true", help="Limit recall to five seconds from label onset")
+        p.add_argument("--export", action="store_true", help="Write CSV and JSON beside the saved snapshot")
+        p.add_argument("--json", action="store_true", help="Print the full comparison as JSON")
+        _store_arg(p)
+
+    def run(self, args):
+        from collections import Counter
+        from ..comparisons import history
+        from ..comparisons.engine import Settings, compare, inventory, profiles
+        from ..tui.published import archives, published_pair
+
+        store = _store(args)
+        files = archives() if args.published else inventory(store)[0]
+
+        def sites(name):
+            return list(files[name].get("env", {})) if args.published else profiles(store, files[name])
+
+        if args.list_runs:
+            names = {name: sites(name) for name in sorted(files)}
+            print(json.dumps(names) if args.json else "\n".join(f"{k}   {v}" for k, v in names.items()))
+            return
+        a, b = args.baseline, args.candidate
+        if a == b or a not in files or b not in files:
+            raise SystemExit("Choose two distinct runs from --list-runs.")
+        shared = [s for s in sites(a) if s in sites(b)]
+        profile = args.profile or ("home" if "home" in shared else next(iter(shared), None))
+        if profile not in shared:
+            raise SystemExit(f"Choose a shared profile from {shared}.")
+        settings = Settings(a, b, profile, not args.agnostic, 5 if args.within_5s else None, args.published)
+        try:
+            data = published_pair(settings, files) if args.published else compare(store, settings, files=files)
+            folder = history.save(store, data)
+            exported = history.export(folder, data, {}) if args.export else None
+        except (OSError, ValueError, KeyError) as exc:
+            raise SystemExit(f"Cannot compare runs: {exc}") from exc
+        if args.json:
+            print(json.dumps(dict(data, folder=str(folder), export=str(exported) if exported else None)))
+            return
+        print(f"{a} → {b}   {profile or '—'}   {settings.metric}   {data.get('rule', '—')}")
+        print(f"Scored {len(data['scored'])}   A only {len(data['only_a'])}   B only {len(data['only_b'])}"
+              f"   Excluded {len(data['excluded'])}")
+        for message in data["warnings"] + list(set(data["excluded"].values()))[:4]:
+            print(message)
+        pair = data["metrics"]
+        if pair:
+            for name in ("recall", "precision", "f1"):
+                delta = pair["delta"].get(name)
+                values = [f"{pair[s][name]:.2%}" if pair[s][name] is not None else "—" for s in ("a", "b")]
+                print(f"{name:10} {values[0]:>8} → {values[1]:>8}", f"{delta*100:+.2f} pp" if delta is not None else "—")
+        for key, m in data["performance"].items():
+            print(f"{key:24} {m['a']:.3f} → {m['b']:.3f}  {m['delta']:+.3f}")
+        for key, count in Counter(row["kind"] for row in data["rows"]).items():
+            print(f"{key:24} {count}")
+        print(exported or folder)

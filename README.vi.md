@@ -95,6 +95,7 @@ Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặ
 | 4 | Đánh giá | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
 | 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
+| 7 | [So sánh](docs/comparing-detectors.vi.md) | `A` chọn mốc, `B` chọn ứng viên, `R` so sánh, `F` lọc thay đổi, `U` duyệt, `H` lịch sử, `X` xuất tệp |
 
 **Tự động kết nối ESP32** qua cổng USB Serial/JTAG tích hợp trên bo mạch, hỗ trợ Windows, Linux và WSL 2. Mở tab 5 để ứng dụng tìm bo mạch và tự kết nối lại khi cắm lại USB. Khi chạy trên ESP32 hoặc chạy hàng loạt, ứng dụng cũng tự tìm cổng. Nếu dùng bộ chuyển đổi USB hoặc có nhiều bo mạch, nhấn `O` để chọn cổng cố định. Chọn **Kết nối tự động** để chuyển lại hoặc chạy `rsed tui --port auto`.
 
