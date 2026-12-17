@@ -109,7 +109,24 @@ class WorkspaceActions:
         self.copy_to_clipboard(text)
         self.notify(self.tr("Copy requested. Your terminal must allow clipboard access."))
 
+    def restriction(self, action):
+        from ..adapters.external import restriction
+        if not self.package:
+            return ""
+        if action in ("detect", "review", "listen") and self.slug:
+            if not (self.store.path(self.slug) / "pcm.npy").is_file():
+                return self.tr("Source audio is missing. Import the recording again.")
+        return self.tr(restriction(action))
+
+    def blocked(self, action):
+        reason = self.restriction(action)
+        if reason:
+            self.notify(reason)
+        return bool(reason)
+
     def unavailable(self, action):
+        if reason := self.restriction(action):
+            return reason
         browsing = self.tasks_panel.running and (
             action in ("timeline", "listen", "view", "differences", "filter") or
             (action == "review" and self.available))

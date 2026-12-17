@@ -187,7 +187,7 @@ Press **K** in Recordings to [import predictions, inspect saved runs together or
 
 ## Detector bundles
 
-In **Detectors**, press **F7** to [install an external package](docs/detector-packages.md) for inspection and **F8** to remove it. [Run compatible ONNX or TFLite models](docs/detector-packages.md#run-a-waveform-detector) on CPU.
+In **Detectors**, press **F7** to [install an external package](docs/detector-packages.md) and **F8** to remove it. [Run compatible ONNX or TFLite models](docs/detector-packages.md#run-a-waveform-detector) on CPU. Press **Enter** to select a compatible package, then **3** and **R** to run a recording.
 
 Use `rsed detectors` to find built-in IDs for `rsed real-life run --model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
 
@@ -270,7 +270,7 @@ For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run
 
 ## Development
 
-Building your own detector? Try the [experimental Python API](docs/detector-api.md) with a 16 kHz example. The CLI and TUI still load bundled detectors only.
+Building your own detector? Try the [experimental Python API](docs/detector-api.md) with a 16 kHz example. To run your detector from the CLI or dashboard, [package a compatible waveform model](docs/detector-packages.md).
 
 To rebuild models and run tests on Linux, switch to Full.
 

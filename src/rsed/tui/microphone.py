@@ -58,8 +58,11 @@ class LiveMic(VerticalScroll):
             button = self.query_one("#mic-" + name, Button)
             button.label = tr(label)
             button.refresh(layout=True)
+        self.query_one("#mic-rescan").disabled = bool(self.app.restriction("record_mic"))
         if self.app.model not in self.app.specs:
-            self.message(tr("Select a detector on page 2 first."))
+            self.query_one("#mic-settings", Static).update("")
+            self.message(self.app.restriction("record_mic") or tr("Select a detector on page 2 first."))
+            self.query_one(Select).disabled = True
             self.query_one("#mic-start").disabled = True
             return
         spec = self.app.specs[self.app.model][0]
@@ -88,7 +91,7 @@ class LiveMic(VerticalScroll):
 
     def ready(self, devices, error: str = "") -> None:
         self.scanning = False
-        if not self.is_mounted:
+        if not self.is_mounted or self.app.restriction("record_mic"):
             return
         tr = self.app.tr
         select = self.query_one(Select)

@@ -22,6 +22,10 @@ class Translator:
     def error(self, message: str) -> str:
         """Translate known service messages, preserving device diagnostics and file names."""
         if self.lang == "vi":
+            model, sep, detail = message.partition(": cannot load ")
+            if sep:
+                runtime, _, error = detail.partition(" model. ")
+                return f"{model} · Không thể mở mô hình {runtime}. {self(error)}"
             for prefix, translated in ERROR_PREFIXES.items():
                 if message.startswith(prefix):
                     return translated + self(message.removeprefix(prefix))
@@ -47,6 +51,27 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "Source audio is missing. Import the recording again.": "Thiếu âm thanh gốc. Hãy thêm lại bản ghi.",
+    "E Score labeled recordings": "E Đánh giá bản ghi có nhãn",
+    "2 Choose detector": "2 Chọn mô hình",
+    "Expected mono NT or NTC waveform, window scores and at most one profile.": "Cần âm thanh mono NT hoặc NTC, điểm từng cửa sổ và tối đa một cấu hình.",
+    "This adapter supports window scores and evidence only.": "Chỉ hỗ trợ điểm từng cửa sổ và thông tin giải thích cảnh báo.",
+    "Unsupported preprocessing or output options.": "Chưa hỗ trợ cách xử lý đầu vào hoặc đầu ra này.",
+    "Specify one threshold per label in outputs.thresholds.": "Cần một ngưỡng cho mỗi nhãn trong outputs.thresholds.",
+    "Expected finite thresholds and normalization with positive std.": "Ngưỡng và tham số chuẩn hóa phải hữu hạn, std phải dương.",
+    "Unsupported sample rate or window length.": "Chưa hỗ trợ tần số lấy mẫu hoặc độ dài cửa sổ này.",
+    "PC recordings only": "Chạy bản ghi trên PC",
+    "Unsupported runtime. Choose ONNX or TFLite.": "Chưa hỗ trợ định dạng này. Hãy chọn ONNX hoặc TFLite.",
+    "Press R to run on PC.": "Nhấn R để chạy trên PC.",
+    "External detectors support PC inference only.": "Mô hình ngoài chỉ chạy trên PC, chưa hỗ trợ ESP32.",
+    "This detector cannot stream live audio. Run a recording on page 3.": "Mô hình này chưa hỗ trợ mic trực tiếp. Hãy chạy bản ghi ở tab 3.",
+    "This detector uses same-class interval overlap and a fixed profile.": "Mô hình này dùng một cấu hình cố định và ghép sự kiện cùng loại trùng thời gian.",
+    "Same-class overlap": "Cùng loại, trùng thời gian",
+    "Window scores": "Điểm từng cửa sổ",
+    "Each labeled interval can match one alert of the same type.": "Mỗi đoạn đã gán nhãn chỉ ghép với một cảnh báo cùng loại trùng thời gian.",
+    "Run this detector on recordings with matching class labels first.": "Hãy chạy mô hình trên bản ghi có nhãn trùng với tên lớp của mô hình.",
+    "Install ONNX Runtime with the onnx extra.": "Hãy cài ONNX Runtime bằng tùy chọn onnx.",
+    "Install LiteRT with the lite extra.": "Hãy cài LiteRT bằng tùy chọn lite.",
     "Event overlap": "Đối chiếu sự kiện",
     "This run needs annotations with matching class IDs.": "Cần gán nhãn trùng mã loại âm thanh với mô hình.",
     "Same class and overlapping times. Each event counts once.": "Khớp khi cùng loại âm và giao nhau về thời gian. Mỗi sự kiện chỉ tính một lần.",

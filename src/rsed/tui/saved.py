@@ -66,6 +66,8 @@ class SavedRuns(ModalScreen):
                 doc = read_result(path, self.slug, duration, legacy=native)
                 det = doc["detector"]
                 source = doc.get("source", "PC") if native else tr("Imported")
+                if not native and path.stem == det["fingerprint"]:
+                    source = "PC"
                 title = f"{det['id']} {det['version']}   ·   {source}   ·   {len(doc['events'])}"
                 if not native:
                     title += f"   ·   {path.stem[:8]}"

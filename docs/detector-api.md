@@ -81,7 +81,7 @@ rsed real-life import-results pulse predictions.json
 rsed tui
 ```
 
-In **Recordings**, select `pulse`, press **K** and then **Enter**. The marker should appear at 0.5 seconds. For your own audio, use the recording ID printed by the prepare command. The ID and duration must match when you [import predictions](results.md). You can run your own model in Python and review its results here. Inference inside the app currently supports the bundled models.
+In **Recordings**, select `pulse`, press **K** and then **Enter**. The marker should appear at 0.5 seconds. For your own audio, use the recording ID printed by the prepare command. The ID and duration must match when you [import predictions](results.md). You can run your own model in Python and review its results here. To run inference directly in the app, [package a compatible ONNX or TFLite waveform detector](detector-packages.md).
 
 ## What a detector must provide
 

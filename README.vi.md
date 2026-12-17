@@ -193,7 +193,7 @@ Nhấn **K** trong tab Bản ghi để [thêm kết quả từ ngoài, xem chung
 
 ## Các gói mô hình phát hiện
 
-Trong tab **Mô hình**, nhấn **F7** để [cài gói mô hình từ ngoài](docs/detector-packages.md) và **F8** để gỡ. Bạn có thể [chạy mô hình ONNX hoặc TFLite tương thích](docs/detector-packages.md#run-a-waveform-detector) trên CPU.
+Trong tab **Mô hình**, nhấn **F7** để [cài gói mô hình từ ngoài](docs/detector-packages.md) và **F8** để gỡ. Bạn có thể [chạy mô hình ONNX hoặc TFLite tương thích](docs/detector-packages.md#run-a-waveform-detector) trên CPU. Nhấn **Enter** để chọn mô hình, sau đó nhấn **3** và **R** để chạy trên bản ghi.
 
 Chạy `rsed detectors` để tìm mã mô hình có sẵn dùng với `rsed real-life run --model`. Mỗi [gói](src/rsed/metadata/detectors) gồm mô hình trích xuất đặc trưng, cấu hình, các bộ phân loại đã huấn luyện và quy tắc cảnh báo.
 
@@ -276,7 +276,7 @@ Xem [hướng dẫn nạp firmware và chọn cổng](rsed_c/README.md#detector-
 
 ## Phát triển
 
-Nếu bạn tự xây dựng mô hình, hãy thử [API Python đang phát triển](docs/detector-api.md) với ví dụ âm thanh 16 kHz. Hiện CLI và TUI chỉ chạy các mô hình đi kèm RSED.
+Nếu bạn tự xây dựng mô hình, hãy thử [API Python đang phát triển](docs/detector-api.md) với ví dụ âm thanh 16 kHz. Để chạy trên CLI hoặc TUI, hãy [đóng gói mô hình tương thích](docs/detector-packages.md).
 
 Để biên dịch lại mô hình và chạy các bài kiểm thử trên Linux, dùng cấu hình Full.
 

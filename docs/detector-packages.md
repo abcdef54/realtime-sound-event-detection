@@ -1,8 +1,14 @@
-# Install and inspect an external detector
+# Use an external detector
 
 A detector package contains a model, a description of the audio it expects and the names of the sounds it recognizes. RSED can check the package and keep a local copy for inspection. You can run compatible ONNX and TFLite packages on a CPU. Other packages remain available for inspection. To review predictions from another tool, [import the results](results.md) directly.
 
-After [installing RSED](../README.md#quick-start), open `rsed tui` and press **2** for Detectors. Press **F7** to browse ZIP files and folders. Press **↓** to focus the list, **Enter** to open a folder and **Backspace** to go up. Select one ZIP with **Space** or a click, then press **Ctrl+Enter** or click **Install selected ZIP**. For an unpacked package, open the folder containing `manifest.json` and choose **Install this folder**. You can also paste a ZIP or package folder path and press **Enter**. Use the arrow keys to highlight the new row and **Enter** to inspect it. **F8** asks for confirmation before removing your local copy. Press **F5** to refresh after changes made outside the app.
+After [installing RSED](../README.md#quick-start), open `rsed tui` and press **2** for Detectors. Press **F7** to browse ZIP files and folders. Press **↓** to focus the list, **Enter** to open a folder and **Backspace** to go up. Select one ZIP with **Space** or a click, then press **Ctrl+Enter** or click **Install selected ZIP**. For an unpacked package, open the folder containing `manifest.json` and choose **Install this folder**. You can also paste a ZIP or package folder path and press **Enter**. Use the arrow keys to highlight the new row and **Enter** to select it. If the row says **Inspection only**, press **Enter** to see why. **F8** asks for confirmation before removing your local copy. Press **F5** to refresh after changes made outside the app.
+
+## Run in the dashboard
+
+Select a compatible detector on page **2**. On page **3**, choose a recording and press **R**. Use **F6** for a batch. Select an alert to explore its timeline, **W** for web review or **X** for CSV. **K** also opens saved results after you uninstall the detector. The waveform adapters process recordings on the PC. Live microphone detection requires a streaming implementation and ESP32 replay requires compatible firmware.
+
+On page **4**, press **E** to score runs of the selected package, then **Enter** for recall, precision and F1 by sound. RSED uses recordings with at least one labeled event other than `other` and requires all those class IDs to match the detector's vocabulary. Each prediction can match one overlapping event of the same class and vice versa. Unmatched predictions reduce precision. This metric uses interval overlap, so compare it only with other runs scored by the same rule on the same recordings.
 
 ## Use the command line
 

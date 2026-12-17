@@ -225,6 +225,18 @@ class Timeline(PlaybackScreen):
         text.append(f"   {event['start_s']:g} – {event['end_s']:g} s")
         if event.get("score") is not None:
             text.append(f"   ·   {doc['score_kind']} {event['score']:.6g}")
+        if doc.get("windows"):
+            column = doc["classes"].index(event["label"])
+            scores = [w["values"][column] for w in doc["windows"]
+                      if w.get("profile") == event.get("profile")
+                      and w["start_s"] < event["end_s"] and event["start_s"] < w["end_s"]]
+            if scores:
+                lo, hi = min(scores), max(scores)
+                bars = "▁▂▃▄▅▆▇█"
+                step = ceil(len(scores) / 40)
+                chart = "".join(bars[round(7 * (max(scores[i:i+step]) - lo) / (hi - lo or 1))]
+                                for i in range(0, len(scores), step))
+                text.append(f"\n{tr('Window scores')}   {lo:.4g}  {chart}  {hi:.4g}")
         for reason in event.get("evidence", []):
             text.append("\n" + reason)
         if hit.source.startswith("model_") and "decisions" in doc:

@@ -133,7 +133,8 @@ def recall_chart(rows, width: int, theme, tr) -> Text:
             text.append("\n")
         color = theme.primary if row.source == "PC" else theme.secondary
         filled = round((row.recall or 0) * length)
-        text.append(f"{tr(PROFILES.get(row.profile, row.profile)):<10}{row.source:<7}")
+        source = "PC" if row.source == "Same-class overlap" else row.source
+        text.append(f"{tr(PROFILES.get(row.profile, row.profile)):<10}{source:<7}")
         text.append("━" * filled, color).append("─" * (length - filled), theme.variables["line"])
         text.append(f"  {tr.percent(row.recall):>7}", "bold " + color)
         text.append(f"   {row.hits}/{row.events}", theme.variables["quiet"])
@@ -148,6 +149,9 @@ def by_sound(row, theme, tr) -> Text:
         text.append(f"\n{tr(sound(score.key)):<16}{found:>7} {tr.percent(score.recall):>8}  {correct:>9}  "
                     f"{tr.percent(score.precision):>9} ", "not bold")
         text.append(f"{tr.percent(score.f1):>7}", theme.primary)
+    if row.source == "Same-class overlap":
+        text.append("\n\n" + tr("Each labeled interval can match one alert of the same type."), "not bold")
+        return text
     text.append(tr("\n\nFound = events detected. Correct = valid alerts of that type.\n"
                    "— = insufficient data. Only recall uses the time limit.\n"), "not bold")
     return text

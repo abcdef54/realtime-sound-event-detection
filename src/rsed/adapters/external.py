@@ -67,6 +67,17 @@ def unavailable(doc):
     return ""
 
 
+def restriction(action):
+    """Actions unavailable for file-based waveform adapters, regardless of runtime."""
+    if action in ("both", "replay", "view", "differences"):
+        return "External detectors support PC inference only."
+    if action in ("microphone", "record_mic"):
+        return "This detector cannot stream live audio. Run a recording on page 3."
+    if action in ("mode", "deadline", "profile"):
+        return "This detector uses same-class interval overlap and a fixed profile."
+    return ""
+
+
 def _shape(actual, expected):
     if tuple(actual) != expected:
         raise ValueError(f"Expected tensor shape {expected}, got {tuple(actual)}")

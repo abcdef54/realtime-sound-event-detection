@@ -7,7 +7,8 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from ..detector import DEFAULT_BUNDLE, bundle_names
+from ..detector import DEFAULT_BUNDLE
+from ..packages import detector_names
 from ..recordings import write_json
 from ..runtime.board import DEFAULT_PORT
 from .connection import AUTO
@@ -42,7 +43,7 @@ class LocalState:
         self.messages = []
         if folder is None:
             return
-        choices = dict(lang=("en", "vi"), theme=("paper", "graphite"), model=bundle_names(),
+        choices = dict(lang=("en", "vi"), theme=("paper", "graphite"), model=detector_names(),
                        profile=("home", "hospital"), deadline=("@5s", "@any"))
         data = self._read("settings")
         # Earlier versions wrote the platform fallback even if no port was chosen.

@@ -28,8 +28,10 @@ async function reviewEvents() {
       $("wave").querySelector("img").src = url("image");
       $("range").textContent = `Phần ${part.index}  ·  ${part.start.toFixed(2)} – ${part.end.toFixed(2)} s`;
     }
-    $("span").style.left = fraction(selected.start_s) * 100 + "%";
-    $("span").style.right = (1 - fraction(selected.end_s)) * 100 + "%";
+    if (selected) {
+      $("span").style.left = fraction(selected.start_s) * 100 + "%";
+      $("span").style.right = (1 - fraction(selected.end_s)) * 100 + "%";
+    }
     audio.currentTime = Math.max(0, Math.min(time, part.end - 0.001) - part.start);
     if (play) audio.play().catch(() => {});
   }
@@ -54,7 +56,13 @@ async function reviewEvents() {
     b.onclick = () => select(event, b, true);
     $("events").append(b);
   }
-  if (!events.length) throw new Error("Không có sự kiện trong bản ghi.");
+  if (!meta.parts?.length) throw new Error("Bản ghi thiếu âm thanh và phổ âm.");
+  if (!events.length) {
+    $("span").hidden = true;
+    $("detail").textContent = "Không có sự kiện trong bản ghi.";
+    seek(0, false);
+    return;
+  }
   const index = chosen ? events.indexOf(chosen) : Math.max(0, events.findIndex(e => when(e) === Number(query.get("t")) &&
       (e.profile || "") === query.get("profile")));
   select(events[index], $("events").children[index], false);

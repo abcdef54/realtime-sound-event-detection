@@ -109,6 +109,8 @@ class QueuePanel(VerticalScroll):
         return [row.key.value for row in self.app.query_one("#clips", DataTable).ordered_rows]
 
     def open(self):
+        if self.app.restriction("both"):
+            self.board = False
         self.rebuild()
         self.grid.focus()
 
@@ -147,6 +149,8 @@ class QueuePanel(VerticalScroll):
                 button.label = label
                 button.refresh(layout=True)
             button.disabled = not self.enabled(name)
+            if name == "target":
+                button.tooltip = self.app.restriction("both") or None
 
     def labels(self):
         for name, (key, title) in ACTIONS.items():
@@ -162,6 +166,8 @@ class QueuePanel(VerticalScroll):
             yield name, ("Del" if key == "delete" else key.upper()) + "  " + self.app.tr(title)
 
     def enabled(self, name):
+        if name == "target" and self.app.restriction("both"):
+            return False
         if name == "details":
             return bool(self.queue.tasks)
         if self.app.busy:
@@ -185,6 +191,8 @@ class QueuePanel(VerticalScroll):
         self.action_command(event.button.id.removeprefix("queue-"))
 
     def action_command(self, name):
+        if name == "target" and self.app.blocked("both"):
+            return
         if not self.enabled(name):
             return
         tr = self.app.tr
@@ -229,7 +237,7 @@ class QueuePanel(VerticalScroll):
         if app.busy and not self.running:
             app.notify(app.tr("A task is already running."))
             return
-        if not task or task.slug not in app.clips or task.model not in app.specs:
+        if not task or task.slug not in app.clips or task.model not in app.selectable:
             app.notify(app.tr("Recording or detector unavailable."))
             return
         if task.slug not in self.visible_slugs:
@@ -347,8 +355,8 @@ class QueuePanel(VerticalScroll):
             if task.model == app.model and task.slug in self.visible_slugs:
                 grid = app.query_one("#clips", DataTable)
                 index = grid.get_row_index(task.slug)
-                for column, suffix in ((2, ""), (3, "_board")):
-                    if app.store.model_file(task.slug, task.model + suffix).exists():
+                for column, field in ((2, "pc"), (3, "board")):
+                    if app.clip_value(task.slug, app.clips[task.slug], field):
                         grid.update_cell_at(Coordinate(index, column), "✓")
                 if app.slug == task.slug:
                     app.show_alerts()

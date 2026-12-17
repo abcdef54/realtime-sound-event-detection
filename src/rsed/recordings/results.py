@@ -201,7 +201,7 @@ def export_result(doc: dict, path: Path) -> None:
             writer.writerow(map(cell, row))
 
 
-def overlap_counts(doc: dict, labels: dict) -> dict:
+def overlap_counts(doc: dict, labels: dict, *, by_class=False) -> dict:
     """One-to-one, same-class interval matches. Independent of Strix's window and verdict metrics."""
     truth = [event for event in labels["events"] if event["hazard"] != "other"]
     classes = set(doc.get("classes", doc.get("hazards", [])))
@@ -218,5 +218,12 @@ def overlap_counts(doc: dict, labels: dict) -> dict:
                         and label["start"] < event["end_s"]):
                     remaining.pop(i)
                     break
-        counts[profile] = len(truth) - len(remaining), len(truth), len(predictions)
+        if by_class:
+            from collections import Counter
+            actual = Counter(e["hazard"] for e in truth)
+            missed = Counter(e["hazard"] for e in remaining)
+            alerts = Counter(e["label"] for e in predictions)
+            counts[profile] = {key: (actual[key] - missed[key], actual[key], alerts[key]) for key in classes}
+        else:
+            counts[profile] = len(truth) - len(remaining), len(truth), len(predictions)
     return counts

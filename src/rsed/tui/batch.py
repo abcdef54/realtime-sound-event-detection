@@ -121,14 +121,14 @@ class Runner:
         self.durations, self.publish = durations, publish
 
     def run(self, tasks: list[Task]):
-        from ..adapters.external import load_external
+        from ..adapters.external import load_external, restriction
         builtins = set(bundle_names())
         with ExitStack() as stack:
             external = {}
             for task in tasks:
                 if task.model not in builtins:
                     if task.board:
-                        raise ValueError("External detectors support PC inference only.")
+                        raise ValueError(restriction("both"))
                     if task.model not in external:
                         adapter = load_external(task.model)
                         stack.callback(adapter.close)

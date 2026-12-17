@@ -100,3 +100,87 @@ def test_missing_dependency_and_layout(external, monkeypatch):
     assert "onnx extra" in unavailable(doc)
     doc["preprocessing"]["layout"] = "NHWC"
     assert "waveform" in unavailable(doc)
+
+
+def test_recordings_with_custom_detector(external, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    from rsed.tui.app import RsedApp
+
+    opened = []
+    monkeypatch.setattr("rsed.tui.review.open_browser", lambda url: opened.append(url) or True)
+    model = example("tflite")["id"]
+    write_json(external.path("clip") / "meta.json", {"duration": 2})
+    np.save(external.path("clip") / "pcm.npy", np.full(2 * SR, 23000, np.int16))
+    write_json(external.labels / "clip.json", {"events": [{"hazard": "positive_peak", "start": 0, "end": 1}]})
+
+    async def exercise():
+        app = RsedApp(store="test")
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.press("2")
+            app.query_one("#models").move_cursor(row=app.query_one("#models").get_row_index(model))
+            await pilot.press("enter", "3")
+            assert app.model == model
+            assert app.query_one("#both").disabled
+            assert app.unavailable("microphone")
+            await pilot.press("b", "y", "r")
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            assert app.available == {"pc"}
+            assert app.alerts[0].profile == "studio"
+            app.action_timeline()
+            await pilot.pause()
+            assert "Window scores" in str(app.screen.query_one("#inspector").content)
+            await pilot.press("w")
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            assert "events.html?" in opened[0] and "profile=studio" in opened[0] and "event=0" in opened[0]
+            await pilot.press("x")
+            assert "positive_peak" in next(external.path("clip").glob("*.csv")).read_text()
+            await pilot.press("escape", "4", "e")
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            assert app.rows[0].f1 == 1
+            assert app.rows[0].breakdown[0].key == "positive_peak"
+            await pilot.press("f2")
+            assert not app.screen.query_one("#pref-profile").parent.display
+            await pilot.press("escape", "f6")
+            assert app.query_one("#queue-target").disabled
+            await pilot.press("escape", "g", "6")
+            assert "mic trực tiếp" in app.unavailable("record_mic")
+            assert app.query_one("#mic-start").disabled
+            await pilot.press("2")
+            remove_package(model)
+            app.action_reload()
+            assert app.model in app.specs
+
+    asyncio.run(exercise())
+
+
+def test_overlap_scores_require_matching_labels_and_count_false_alarms(external):
+    from rsed.tui.benchmark import package_scores
+
+    package = example("tflite")
+    write_json(external.path("test") / "meta.json", {"duration": 1})
+    samples = np.full(SR, 24000, np.int16)
+    samples[:SR // 2] *= -1
+    with closing(load_external(package["id"])) as adapter:
+        result = adapter.recording(samples, "test")
+    write_json(output_path(external, "test", package), result)
+    path = external.labels / "test.json"
+    write_json(path, {"events": [{"hazard": "unrelated", "start": 0, "end": 1}]})
+    with pytest.raises(ValueError, match="matching class labels"):
+        package_scores(external, package)
+    write_json(path, {"events": [{"hazard": "negative_peak", "start": 0, "end": 1}]})
+    row, = package_scores(external, package)
+    assert row.recall == 1 and row.precision == .5 and row.f1 == pytest.approx(2 / 3)
+    assert row.breakdown[0].alerts == 1 and row.breakdown[0].correct == 0
+
+
+def test_board_job_rejected_before_inference(external):
+    package = example("tflite")
+    queue = Queue(external)
+    queue.add(["clip"], package["id"], True)
+    with pytest.raises(ValueError, match="PC inference only"):
+        Runner(queue, "", Event(), {}, lambda *_: None).run(queue.tasks)
+    assert not queue.tasks[0].attempts
