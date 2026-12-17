@@ -53,7 +53,8 @@ def test_root_help_and_short_version(capsys):
     assert capsys.readouterr().out.strip() == f"rsed {__version__}"
 
 
-def test_detectors_match_installed_bundles(capsys):
+def test_detectors_match_installed_bundles(capsys, tmp_path, monkeypatch):
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "empty"))
     main(["detectors", "--json"])
     rows = json.loads(capsys.readouterr().out)
     assert [r["id"] for r in rows] == bundle_names()

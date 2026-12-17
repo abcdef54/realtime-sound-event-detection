@@ -13,6 +13,8 @@ EXPECTED = {
     "build heads": ["--recipe", "strix_3.5"], "build freeze": ["--recipe", "strix_3.5"],
     "build false-alarms": ["--recipe", "strix_3.5"], "build c-header": ["strix_3.5"],
     "real-life prepare": ["x.wav"], "real-life run": ["all"], "real-life eval": [], "real-life verdicts": [],
+    "real-life import-results": ["clip", "predictions.json"],
+    "real-life export-results": ["clip", "model_test.json", "--out", "events.csv"],
     "real-life video": [], "real-life split": ["slug"], "real-life board": ["all"],
     "review real-life": [], "review false-alarms": [], "review training": ["--hazard", "glass_break"],
     "review background": [],

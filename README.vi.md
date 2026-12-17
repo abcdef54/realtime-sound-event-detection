@@ -189,9 +189,15 @@ Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường 
 
 [Ghi chú phát hành](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [Kết quả PC](research/benchmark_results/real_life_review/strix_4.0/results.json) · [Kết quả ESP32-S3](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [So sánh 16 phiên bản mô hình](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
+[Thử bản ghi hai giây](examples/detectors/README.md) với Strix, mô hình TFLite và bộ phát hiện viết bằng Python. Bạn cũng có thể xem kết quả mẫu mà không cần cài mô hình.
+
+Nhấn **K** trong tab Bản ghi để [thêm kết quả từ ngoài, xem chung trên dòng thời gian hoặc xuất CSV](docs/results.md). Bạn có thể xem dự đoán mà không cần cài mô hình đã tạo ra chúng.
+
 ## Các gói mô hình phát hiện
 
-Chạy `rsed detectors` để tìm mã mô hình dùng với `rsed real-life run --model`. Mỗi [gói](src/rsed/metadata/detectors) gồm mô hình trích xuất đặc trưng, cấu hình, các bộ phân loại đã huấn luyện và quy tắc cảnh báo.
+Trong tab **Mô hình**, nhấn **F7** để [cài gói mô hình từ ngoài](docs/detector-packages.md) và **F8** để gỡ. Bạn có thể [chạy mô hình ONNX hoặc TFLite tương thích](docs/detector-packages.md#run-a-waveform-detector) trên CPU. Nhấn **Enter** để chọn mô hình, sau đó nhấn **3** và **R** để chạy trên bản ghi.
+
+Chạy `rsed detectors` để tìm mã mô hình có sẵn dùng với `rsed real-life run --model`. Mỗi [gói](src/rsed/metadata/detectors) gồm mô hình trích xuất đặc trưng, cấu hình, các bộ phân loại đã huấn luyện và quy tắc cảnh báo.
 
 ```bash
 rsed detectors                   # Liệt kê bộ phát hiện và cấu hình đã cài
@@ -272,7 +278,7 @@ Xem [hướng dẫn nạp firmware và chọn cổng](rsed_c/README.md#detector-
 
 ## Phát triển
 
-Nếu bạn tự xây dựng mô hình, hãy thử [API Python đang phát triển](docs/detector-api.md) với ví dụ âm thanh 16 kHz. Hiện CLI và TUI chỉ chạy các mô hình đi kèm RSED.
+Nếu bạn tự xây dựng mô hình, hãy thử [SDK Python](docs/detector-api.md) với ví dụ âm thanh 16 kHz. Để chạy trên CLI hoặc TUI, hãy [đóng gói mô hình tương thích](docs/detector-packages.md) hoặc [viết và kiểm thử adapter Python](docs/python-adapters.md).
 
 Để biên dịch lại mô hình và chạy các bài kiểm thử trên Linux, dùng cấu hình Full.
 

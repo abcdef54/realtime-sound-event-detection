@@ -89,6 +89,7 @@ class WorkspaceActions:
         if not self.busy:
             text = Text(self.tr(GUIDE[self.page - 1]) + "\n\n")
             if self.page == 3:
+                text.append(self.tr("K opens saved runs and imports JSON predictions.") + "\n")
                 text.append(self.tr("N opens the timeline. Enter on a row inspects an event. P cycles its results.") + "\n")
                 text.append(self.tr("Space plays a recording. Enter selects its alerts. Press Space on an alert to hear "
                                     "three seconds either side of it, or W to see it on the spectrogram. "
@@ -108,19 +109,38 @@ class WorkspaceActions:
         self.copy_to_clipboard(text)
         self.notify(self.tr("Copy requested. Your terminal must allow clipboard access."))
 
+    def restriction(self, action):
+        from ..adapters.external import restriction
+        if not self.package:
+            return ""
+        if action in ("detect", "review", "listen") and self.slug:
+            if not (self.store.path(self.slug) / "pcm.npy").is_file():
+                return self.tr("Source audio is missing. Import the recording again.")
+        return self.tr(restriction(action))
+
+    def blocked(self, action):
+        reason = self.restriction(action)
+        if reason:
+            self.notify(reason)
+        return bool(reason)
+
     def unavailable(self, action):
+        if reason := self.restriction(action):
+            return reason
         browsing = self.tasks_panel.running and (
             action in ("timeline", "listen", "view", "differences", "filter") or
             (action == "review" and self.available))
         if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue"):
             return self.tr("A task is already running.")
+        if action == "remove_detector" and (self.page != 2 or self.highlighted_model() not in self.packages):
+            return self.tr("Select an external detector first.")
         if action == "sort" and self.page not in (3, 4):
             return self.tr("Open Recordings or Benchmark to sort.")
         if action == "timeline" and not self.groups:
             return self.tr("No visible alerts to inspect.")
         if action == "restore" and not self.removed:
             return self.tr("No recordings to restore.")
-        if action in ("both", "detect", "replay", "review", "export", "listen", "manage") and not self.slug:
+        if action in ("both", "detect", "replay", "review", "export", "listen", "manage", "saved_runs") and not self.slug:
             return self.tr("Select or import a recording first.")
         if action in ("view", "differences") and len(self.available) != 2:
             return self.tr("Run both devices with B to compare their alerts.")

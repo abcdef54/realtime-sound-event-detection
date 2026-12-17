@@ -10,10 +10,14 @@ with a comparison against the PC at each stage:
 """
 from __future__ import annotations
 
+from contextlib import closing
+
 import numpy as np
 
+from ..adapters import BuiltinDetector
 from ..detector import Decisions, Detector
 from ..runtime.board import DetectBoard
+from ..recordings.results import version_native
 from ..recordings import SR, RecordingStore, model_document, write_json
 from .run import features as pc_features
 
@@ -37,6 +41,7 @@ def check_board(board: DetectBoard, det: Detector) -> dict:
 
 def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard, *, progress=None) -> dict:
     pcm = store.pcm(slug)
+    duration = len(pcm) / SR
     if not len(pcm):
         raise ValueError(f"{slug}: empty audio file")
     # Only file replay knows this is the end of the audio. Complete the first
@@ -56,14 +61,15 @@ def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board
                for i, s in enumerate(sites)}
     doc = model_document(det, starts, by_site, "board")
     # comparisons
-    f_board = det.features(feats[:, :n_main], feats[:, n_main:])
     pc_main, pc_extra = pc_features(store, slug, det, model, extract=False)
-    f_pc = det.features(pc_main, pc_extra)
+    with closing(BuiltinDetector(det)) as adapter:
+        board_outputs = adapter.decisions(feats[:, :n_main], feats[:, n_main:])
+        pc_outputs = adapter.decisions(pc_main, pc_extra)
     pc_raw = np.hstack([pc_main, pc_extra])
     cmp = {"windows": len(got), "features_windows_differ": int((feats != pc_raw).any(1).sum()),
            "features_values_differ": int((feats != pc_raw).sum()), "features_max_step": int(np.abs(feats.astype(int) - pc_raw).max())}
     for s in sites:
-        on_board_feats, on_pc = det.run(f_board, s), det.run(f_pc, s)
+        on_board_feats, on_pc = board_outputs[s], pc_outputs[s]
         b = by_site[s]
         cmp[s] = {"detector_fired_differ": int((b.fired != on_board_feats.fired).sum()),
                   "detector_onsets_differ": int((b.onset != on_board_feats.onset).sum()),
@@ -73,6 +79,7 @@ def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board
     t = {k: np.array([getattr(w, k) for w in got]) / 1000 for k in ("mel_us", "invoke_us", "detector_us")}
     doc["board"] = {"comparison": cmp, "ms_median": {k[:-3]: float(np.median(v)) for k, v in t.items()},
                     "ms_max": {k[:-3]: float(v.max()) for k, v in t.items()}}
+    version_native(doc, adapter.info, slug, duration, runtime="TFLite Micro", hardware="ESP32-S3")
     write_json(store.model_file(slug, board_model(model)), doc, indent=None)
     return doc
 

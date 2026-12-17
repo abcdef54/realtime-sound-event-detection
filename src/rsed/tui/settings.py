@@ -36,7 +36,8 @@ def diagnostics(app):
     except FileNotFoundError:
         video = False
     checks = [
-        ("Detector", app.model in app.specs, "Check the model files."),
+        ("Detector", app.model in app.selectable, "Check the model files."),
+        ("ONNX Runtime", find_spec("onnxruntime"), "Install ONNX Runtime with the onnx extra."),
         ("LiteRT", find_spec("ai_edge_litert"), "Install the desktop extra."),
         ("C compiler", any(shutil.which(c) for c in ("gcc", "cc", "clang")), "Add GCC to PATH."),
         ("Playback", ffplay(), "Install ffplay for playback or set RSED_FFPLAY."),
@@ -60,7 +61,7 @@ class Settings(ModalScreen):
         options = [
             ("lang", "Language", [("English", "en"), ("Tiếng Việt", "vi")]),
             ("theme", "Theme", [(tr("Light"), "paper"), (tr("Dark"), "graphite")]),
-            ("model", "Detector", [(name, name) for name in dict.fromkeys([*app.specs, app.model])]),
+            ("model", "Detector", [(name, name) for name in dict.fromkeys([*app.selectable, app.model])]),
             ("profile", "Profile", [(tr(name), key) for key, name in PROFILES.items()]),
             ("aware", "Class", [(tr("Correct sound type"), True), (tr("Any sound type"), False)]),
             ("deadline", "Time", [(tr("no delay limit"), "@any"), (tr("within 5 s of the event start"), "@5s")]),
@@ -82,6 +83,11 @@ class Settings(ModalScreen):
                 yield Button(tr("Cancel"), action="screen.dismiss", flat=True)
         self.reset = False
 
+    @on(Select.Changed, "#pref-model")
+    def show_metric_options(self, event):
+        for key in ("profile", "aware", "deadline"):
+            self.query_one("#pref-" + key).parent.display = event.value not in self.app.packages
+
     @on(Button.Pressed, "#defaults")
     def defaults(self):
         defaults = Preferences()
@@ -97,7 +103,7 @@ class Settings(ModalScreen):
         values = {select.id.removeprefix("pref-"): select.value for select in self.query(Select)}
         values["port"] = self.query_one(Input).value.strip() or AUTO
         if self.reset:
-            values.update(microphone="", folders=(), volume=Preferences.volume)
+            values.update(microphone="", folders=(), package_folders=(), volume=Preferences.volume)
         self.dismiss(values)
 
 

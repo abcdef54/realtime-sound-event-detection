@@ -23,3 +23,6 @@ research/training_clip_review.json
 # Editable installs of the portable mel frontend
 /src/rsed/runtime/_mel*.so
 /src/rsed/runtime/_mel*.pyd
+
+# Local product planning notes
+/docs/tui-roadmap.md

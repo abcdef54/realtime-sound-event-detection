@@ -1,0 +1,15 @@
+{
+  "slug": "tones",
+  "events": [
+    {
+      "hazard": "tone_500",
+      "start": 0.25,
+      "end": 0.5
+    },
+    {
+      "hazard": "tone_1000",
+      "start": 0.5,
+      "end": 0.75
+    }
+  ]
+}

@@ -22,6 +22,10 @@ class Translator:
     def error(self, message: str) -> str:
         """Translate known service messages, preserving device diagnostics and file names."""
         if self.lang == "vi":
+            model, sep, detail = message.partition(": cannot load ")
+            if sep:
+                runtime, _, error = detail.partition(" model. ")
+                return f"{model} · Không thể mở mô hình {runtime}. {self(error)}"
             for prefix, translated in ERROR_PREFIXES.items():
                 if message.startswith(prefix):
                     return translated + self(message.removeprefix(prefix))
@@ -47,6 +51,42 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "Review the Python package, then use rsed detectors ID --trust-python PATH.": "Kiểm tra mã Python trước khi cấp quyền bằng rsed detectors ID --trust-python PATH.",
+    "Source audio is missing. Import the recording again.": "Thiếu âm thanh gốc. Hãy thêm lại bản ghi.",
+    "E Score labeled recordings": "E Đánh giá bản ghi có nhãn",
+    "2 Choose detector": "2 Chọn mô hình",
+    "Expected mono NT or NTC waveform, window scores and at most one profile.": "Cần âm thanh mono NT hoặc NTC, điểm từng cửa sổ và tối đa một cấu hình.",
+    "This adapter supports window scores and evidence only.": "Chỉ hỗ trợ điểm từng cửa sổ và thông tin giải thích cảnh báo.",
+    "Unsupported preprocessing or output options.": "Chưa hỗ trợ cách xử lý đầu vào hoặc đầu ra này.",
+    "Specify one threshold per label in outputs.thresholds.": "Cần một ngưỡng cho mỗi nhãn trong outputs.thresholds.",
+    "Expected finite thresholds and normalization with positive std.": "Ngưỡng và tham số chuẩn hóa phải hữu hạn, std phải dương.",
+    "Unsupported sample rate or window length.": "Chưa hỗ trợ tần số lấy mẫu hoặc độ dài cửa sổ này.",
+    "PC recordings only": "Chạy bản ghi trên PC",
+    "Unsupported runtime. Choose ONNX or TFLite.": "Chưa hỗ trợ định dạng này. Hãy chọn ONNX hoặc TFLite.",
+    "Press R to run on PC.": "Nhấn R để chạy trên PC.",
+    "External detectors support PC inference only.": "Mô hình ngoài chỉ chạy trên PC, chưa hỗ trợ ESP32.",
+    "This detector cannot stream live audio. Run a recording on page 3.": "Mô hình này chưa hỗ trợ mic trực tiếp. Hãy chạy bản ghi ở tab 3.",
+    "This detector uses same-class interval overlap and a fixed profile.": "Mô hình này dùng một cấu hình cố định và ghép sự kiện cùng loại trùng thời gian.",
+    "Same-class overlap": "Cùng loại, trùng thời gian",
+    "Window scores": "Điểm từng cửa sổ",
+    "Each labeled interval can match one alert of the same type.": "Mỗi đoạn đã gán nhãn chỉ ghép với một cảnh báo cùng loại trùng thời gian.",
+    "Run this detector on recordings with matching class labels first.": "Hãy chạy mô hình trên bản ghi có nhãn trùng với tên lớp của mô hình.",
+    "Install ONNX Runtime with the onnx extra.": "Hãy cài ONNX Runtime bằng tùy chọn onnx.",
+    "Install LiteRT with the lite extra.": "Hãy cài LiteRT bằng tùy chọn lite.",
+    "Event overlap": "Đối chiếu sự kiện",
+    "This run needs annotations with matching class IDs.": "Cần gán nhãn trùng mã loại âm thanh với mô hình.",
+    "Same class and overlapping times. Each event counts once.": "Khớp khi cùng loại âm và giao nhau về thời gian. Mỗi sự kiện chỉ tính một lần.",
+    "K opens saved runs and imports JSON predictions.": "K mở kết quả đã lưu và thêm dự đoán từ tệp JSON.",
+    "Saved runs": "Kết quả đã lưu",
+    "Import predictions, compare timelines or export events": "Thêm kết quả từ ngoài, xem chung dòng thời gian hoặc xuất sự kiện",
+    "Paste the path to an RSED result v1 JSON file.": "Dán đường dẫn đến tệp kết quả JSON RSED v1.",
+    "Import JSON": "Thêm JSON",
+    "All runs": "Xem chung",
+    "No events in this selection.": "Không có sự kiện để xem.",
+    "No saved runs. Press A to import JSON.": "Chưa có kết quả. Nhấn A để thêm tệp JSON.",
+    "Saved events": "Đã lưu sự kiện",
+    "Imported": "Đã thêm",
+    "Enter  Timeline": "Enter  Dòng thời gian",
     "RSED firmware responded but failed to load its detector.": "Firmware RSED đã phản hồi nhưng không tải được mô hình.",
     "Connected    {model}    /    {cores} inference core(s)": "Đã kết nối    {model}    /    {cores} lõi suy luận",
     "Automatic": "Tự động",
@@ -328,8 +368,22 @@ VI = {
     "N  Audio only": "N  Chỉ âm thanh",
     # Home and detectors
     "Record from a microphone, import a file or try the 10 s sample.": "Thu âm từ mic, thêm tệp hoặc chạy thử đoạn mẫu 10 giây.",
-    "Detectors   /   Choose a row and press Enter to use this detector":
-        "Mô hình   /   Chọn một dòng rồi nhấn Enter để đặt làm mặc định",
+    "Detectors   /   Enter selects a built-in detector or shows package details":
+        "Mô hình   /   Enter chọn mô hình có sẵn hoặc xem thông tin gói đã cài",
+    "Install package": "Cài gói",
+    "Install selected ZIP": "Cài ZIP đã chọn",
+    "Install a detector from a ZIP or folder": "Cài mô hình từ tệp ZIP hoặc thư mục",
+    "Remove the selected external detector and keep saved results": "Gỡ mô hình đã cài và giữ kết quả đã lưu",
+    "Inspection only": "Chỉ xem",
+    "Installed for inspection. Inference is unavailable.": "Đã cài để xem thông tin. Chưa hỗ trợ chạy mô hình này.",
+    "Checking detector package": "Đang kiểm tra gói mô hình",
+    "Install detector": "Cài mô hình",
+    "Space selects a ZIP   ·   Backspace goes up   ·   Ctrl+Enter installs":
+        "Space chọn ZIP   ·   Backspace lên thư mục cha   ·   Ctrl+Enter cài đặt",
+    "Install this folder": "Cài từ thư mục này",
+    "Choose one detector package at a time.": "Mỗi lần chỉ chọn một gói mô hình.",
+    "Select an external detector first.": "Hãy chọn một mô hình đã cài từ ngoài.",
+    "Recordings and saved results will stay on disk.": "Bản ghi và kết quả đã lưu sẽ được giữ lại.",
     "Detector": "Mô hình",
     "Backbone": "Mạng nền",
     "Features": "Đặc trưng",

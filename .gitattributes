@@ -3,3 +3,4 @@ src/rsed/metadata/detectors/**/*.json text eol=lf
 *.tflite binary
 *.npz binary
 *.mp3 binary
+examples/detectors/tone_pair/*.py text eol=lf

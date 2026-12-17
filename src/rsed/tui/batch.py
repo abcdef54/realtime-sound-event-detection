@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from threading import Event
@@ -120,8 +121,23 @@ class Runner:
         self.durations, self.publish = durations, publish
 
     def run(self, tasks: list[Task]):
+        from ..adapters.external import load_external, restriction
+        builtins = set(bundle_names())
+        with ExitStack() as stack:
+            external = {}
+            for task in tasks:
+                if task.model not in builtins:
+                    if task.board:
+                        raise ValueError(restriction("both"))
+                    if task.model not in external:
+                        adapter = load_external(task.model)
+                        stack.callback(adapter.close)
+                        external[task.model] = adapter
+            self._execute(tasks, external)
+
+    def _execute(self, tasks, external):
+        from ..reallife.run import run_external
         store = self.queue.store
-        known = set(bundle_names())
         rates = {"PC": [0., 0.], "ESP32": [0., 0.]}
         weights = [max(self.durations.get(t.slug, 1), 1) for t in tasks]
         total = sum(weights)
@@ -155,10 +171,10 @@ class Runner:
                     self.publish(task, Progress(index + 1, len(tasks), stage, fraction, work / total, eta))
 
                 try:
-                    if task.model not in known:
-                        raise ValueError(f"Unknown detector {task.model}")
                     progress(0, 1)
-                    if stage == "PC":
+                    if task.model in external:
+                        run_external(store, task.slug, external[task.model], progress=progress, cancel=self.cancel)
+                    elif stage == "PC":
                         svc.detect(store, task.slug, task.model, progress)
                     else:
                         svc.replay(store, task.slug, task.model, self.port, progress)

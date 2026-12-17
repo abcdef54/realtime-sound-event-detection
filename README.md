@@ -183,9 +183,15 @@ On PC, Strix 4.0 caught two more screams and two more baby cries within five sec
 
 [Release notes](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [PC results](research/benchmark_results/real_life_review/strix_4.0/results.json) · [ESP32-S3 results](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
+[Try a two-second recording](examples/detectors/README.md) with Strix, a TFLite model and a Python detector, or inspect the supplied predictions without installing a model.
+
+Press **K** in Recordings to [import predictions, inspect saved runs together or export events](docs/results.md). You can review external predictions without installing their detector.
+
 ## Detector bundles
 
-Use `rsed detectors` to find IDs for `rsed real-life run --model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
+In **Detectors**, press **F7** to [install an external package](docs/detector-packages.md) and **F8** to remove it. [Run compatible ONNX or TFLite models](docs/detector-packages.md#run-a-waveform-detector) on CPU. Press **Enter** to select a compatible package, then **3** and **R** to run a recording.
+
+Use `rsed detectors` to find built-in IDs for `rsed real-life run --model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
 
 ```bash
 rsed detectors                   # List installed detectors and profiles
@@ -266,7 +272,7 @@ For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run
 
 ## Development
 
-Building your own detector? Try the [experimental Python API](docs/detector-api.md) with a 16 kHz example. The CLI and TUI still load bundled detectors only.
+Building your own detector? Try the [Python SDK](docs/detector-api.md) with a 16 kHz example. To run your detector from the CLI or dashboard, [package a compatible waveform model](docs/detector-packages.md) or [write and test a Python adapter](docs/python-adapters.md).
 
 To rebuild models and run tests on Linux, switch to Full.
 

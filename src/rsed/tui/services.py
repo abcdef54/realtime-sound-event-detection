@@ -88,7 +88,7 @@ def import_audio(store: RecordingStore, path: Path, *, keep_video: bool = False,
 
 
 def detect(store: RecordingStore, slug: str, model: str, progress=None) -> dict:
-    return run(store, slug, Detector.load(bundle_path(model)), model, progress=progress)
+    return run(store, slug, model, progress=progress)
 
 
 def replay(store: RecordingStore, slug: str, model: str, port: str, progress=None) -> tuple[dict, dict]:

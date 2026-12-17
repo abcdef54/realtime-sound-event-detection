@@ -37,8 +37,9 @@ def _store_arg(p):
                    help="Recording folder under results/ (default: %(default)s)")
 
 
-def _model_args(p, many: bool = False):
-    names = bundle_names()
+def _model_args(p, many: bool = False, *, external=False):
+    from ..packages import detector_names
+    names = detector_names() if external else bundle_names()
     if many:
         p.add_argument("--models", nargs="+", default=names, choices=names, metavar="ID",
                        help="Detector IDs from 'rsed detectors' (default: all)")
@@ -75,21 +76,82 @@ class RealLifePrepare(Command):
 
 
 @command
+class ImportResults(Command):
+    path = ("real-life", "import-results")
+    help = "Attach portable JSON predictions to a recording without loading a detector"
+    examples = ("real-life import-results clip predictions.json",)
+
+    def add_arguments(self, p):
+        p.add_argument("slug", metavar="ID", help="Prepared recording ID")
+        p.add_argument("file", type=Path, metavar="JSON", help="RSED result v1 file")
+        _store_arg(p)
+
+    def run(self, args):
+        from ..recordings.results import import_result
+        try:
+            path = import_result(_store(args), args.slug, args.file)
+        except (OSError, ValueError, OverflowError) as exc:
+            raise SystemExit(f"Cannot import {args.file}: {exc}") from exc
+        print(f"{path}\nOpen Recordings in rsed tui and press K for saved runs.")
+
+
+@command
+class ExportResults(Command):
+    path = ("real-life", "export-results")
+    help = "Export events from a saved native or imported run to a new CSV"
+    examples = ("real-life export-results clip model_strix_4.0.json --out alerts.csv",)
+
+    def add_arguments(self, p):
+        p.add_argument("slug", metavar="ID", help="Prepared recording ID")
+        p.add_argument("run", help="Saved JSON file name or path printed by import-results")
+        p.add_argument("--out", type=Path, required=True, metavar="CSV", help="New CSV file")
+        _store_arg(p)
+
+    def run(self, args):
+        from ..recordings.results import export_result, read_result, saved_results
+        store = _store(args)
+        try:
+            path = next((p for p in saved_results(store, args.slug) if p.name == Path(args.run).name), None)
+            if path is None:
+                raise ValueError(f"no saved run {args.run!r} for {args.slug}")
+            doc = read_result(path, args.slug, store.meta(args.slug)["duration"], legacy=path.name.startswith("model_"))
+            export_result(doc, args.out)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+            raise SystemExit(f"Cannot export {args.run}: {exc}") from exc
+        print(args.out)
+
+
+@command
 class RealLifeRun(Command):
     path = ("real-life", "run")
     help = "Detect events in prepared recordings on the PC"
     description = ("Run every profile of the selected detector on each recording.\n"
-                   "Results go to results/<store>/<ID>/model_<detector>.json.\n"
+                   "Built-in results use model_<detector>.json. External results appear in Saved runs.\n"
                    "Open 'rsed review real-life' to listen and inspect alerts.")
     examples = ("real-life prepare clip.wav", "real-life run clip", f"real-life run all --model {DEFAULT_BUNDLE}")
 
     def add_arguments(self, p):
         p.add_argument("target", metavar="TARGET", help="Recording ID from 'prepare' or 'all'")
-        _model_args(p)
+        _model_args(p, external=True)
         p.add_argument("--no-extract", action="store_true", help="Fail if cached features are missing or stale")
 
     def run(self, args):
         from ..reallife import run
+        if args.model not in bundle_names():
+            from contextlib import closing
+            from ..adapters.external import load_external
+            from ..reallife.run import run_external
+            if args.no_extract:
+                raise SystemExit("External models require audio inference. Omit --no-extract.")
+            store = _store(args)
+            try:
+                with closing(load_external(args.model)) as adapter:
+                    for slug in store.slugs() if args.target == "all" else [args.target]:
+                        doc = run_external(store, slug, adapter)
+                        print(f"{slug}: {len(doc['events'])} events")
+            except (OSError, RuntimeError, ValueError) as exc:
+                raise SystemExit(str(exc)) from exc
+            return
         store, det = _store(args), _detector(args.model)
         for slug in store.slugs() if args.target == "all" else [args.target]:
             doc = run(store, slug, det, args.model, extract=not args.no_extract)

@@ -1,6 +1,8 @@
 """RSED terminal workspace. Settings are local to this device."""
 from __future__ import annotations
 
+from uuid import uuid4
+
 import errno
 import os
 from pathlib import Path
@@ -12,16 +14,20 @@ from textual import events, on
 from textual.app import App
 from textual.widgets import Button, ContentSwitcher, DataTable, Static
 
-from ..detector import DetectorSpec, FeatureLayout, bundle_names, bundle_path
+from ..adapters import external
+from ..recordings.results import export_result, read_result
+from ..detector import DEFAULT_BUNDLE, DetectorSpec, FeatureLayout, bundle_names, bundle_path
 from ..recordings import RecordingStore
+from ..packages import discover, install_package, remove_package
 from . import benchmark, services as svc
+from .browser import DetectorPicker
 from .connection import AUTO, ConnectionIssue, NO_BOARD
-from .comparison import compare_alerts, export_alerts
+from .comparison import Alert, compare_alerts, export_alerts
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
 from .events import group_events
 from .timeline import Timeline
 from .i18n import Translator, search_text
-from .library import LibraryActions, removed_clips
+from .library import Choice, LibraryActions, removed_clips
 from .microphone import LiveMic
 from .player import Playback, Player
 from .preferences import LocalState
@@ -90,6 +96,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.retry_usb_after = 0.
         self.last_replay = None
         self.specs = {}
+        self.packages = {}
         self.scores = []
         self.clips = {}
 
@@ -183,6 +190,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                       "Space Listen   R Run on PC" if self.slug else "A Add file   S Run sample")
         actions = ("A Add file   M Mic   S Sample", "↑↓ Browse   Enter Select", recordings,
                    "C Class   T Time   P Profile", "U Read   Y Replay" if "pc" in self.available else "U Check board   O Port", mic)
+        if self.package:
+            actions = ("A Add file   S Run sample", actions[1], recordings, "E Score labeled recordings",
+                       "U Check board   O Port", "2 Choose detector")
         parts = [self.tr("1–6 Pages"), self.tr(actions[self.page - 1]), self.tr("? Commands"), self.tr("Q Quit")]
         focus = self.tr("F1 Help")
         if len("   ".join(parts + [focus])) <= self.size.width - 4:
@@ -278,6 +288,14 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if page == 5:
             self.call_after_refresh(self.watch_board)
 
+    @property
+    def package(self):
+        return self.packages.get(self.model)
+
+    @property
+    def selectable(self):
+        return [*self.specs, *(key for key, doc in self.packages.items() if not external.unavailable(doc))]
+
     def action_reload(self) -> None:
         if self.busy:
             return
@@ -285,6 +303,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.mic.activate(refresh=True)
             return
         self.tasks_panel.queue.reload()
+        self.packages, warnings = discover()
+        for warning in warnings:
+            self.notify(warning, severity="warning", markup=False)
         self.specs.clear()
         for name in bundle_names():
             try:
@@ -293,6 +314,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.specs[name] = (spec, FeatureLayout.load(path / spec.feature_metadata).width)
             except (OSError, ValueError, KeyError) as exc:
                 self.notify(f"{name}: {exc}", severity="error", markup=False)
+        if self.model not in self.selectable:
+            self.model = DEFAULT_BUNDLE
+            self.remember(model=self.model)
         self.removed = removed_clips(self.store)
         self.clips.clear()
         self.modified.clear()
@@ -325,12 +349,20 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             summary.append(f"{spec.name}\n", "bold")
             summary.append(self.tr("{types} sound types", types=len(spec.keys)) + "\n")
             summary.append(" + ".join(self.tr(svc.PROFILES.get(site, site)) for site in spec.sites))
+        elif self.package:
+            summary.append(self.package_details(self.model))
         else:
             summary.append(self.tr("Unavailable. Choose a detector on page 2."))
         self.query_one("#summary", Static).update(summary)
         device = self.tr("Last USB check OK") if self.board_info else self.tr("USB not checked")
         self.query_one("#library", Static).update(
             self.tr("{clips} recordings\n{device}\nF3  System check", clips=len(self.clips), device=device))
+        if self.package:
+            self.query_one("#chart-title", Static).update(self.tr("Same-class overlap"))
+            self.query_one("#recall", Static).update(
+                recall_chart(self.scores, screen_width, self.current_theme, self.tr) if self.scores
+                else self.tr("No scores here yet. Press E to score labeled recordings."))
+            return
         data = [s for s in self.scores if s.model == self.model and s.source in ("PC", "ESP32")]
         self.query_one("#chart-title", Static).update(f"{self.tr('Published recall')}   /   {self.mode} {self.deadline}")
         self.query_one("#recall", Static).update(recall_chart(data, screen_width, self.current_theme, self.tr))
@@ -341,12 +373,22 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         for name, (spec, width) in self.specs.items():
             title = Text(("● " if self.model == name else "  ") + name, "bold" if self.model == name else "")
             grid.add_row(title, spec.backbone, width, ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites), key=name)
-        if self.model in self.specs:
-            grid.move_cursor(row=list(self.specs).index(self.model), animate=False)
+        for name, doc in self.packages.items():
+            profiles = ", ".join(doc.get("profiles", [])) or "—"
+            title = Text(("● " if name == self.model else "  ") + name)
+            grid.add_row(title, doc["runtime"], "—", self.tr("Inspection only") if external.unavailable(doc)
+                         else Text(profiles), key=name)
+        self.query_one("#remove-detector", Button).disabled = self.model not in self.packages
+        if self.model in self.selectable:
+            grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
 
     @on(DataTable.RowHighlighted, "#models")
     def show_model(self, event: DataTable.RowHighlighted) -> None:
         name = event.row_key.value
+        self.query_one("#remove-detector", Button).disabled = name not in self.packages
+        self.query_one("#model-scores", Button).disabled = name not in self.selectable
+        if name in self.packages:
+            self.query_one("#details", Static).update(Text(self.package_details(name)))
         if name in self.specs:
             spec, _ = self.specs[name]
             self.query_one("#details", Static).update(
@@ -358,7 +400,13 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
     def select_model(self, event: DataTable.RowSelected) -> None:
         if self.busy:
             return
-        self.model = event.row_key.value
+        name = event.row_key.value
+        if name in self.packages and name not in self.selectable:
+            self.push_screen(Details(name, Text(self.package_details(name))))
+            return
+        if name not in self.selectable:
+            return
+        self.model = name
         self.remember(model=self.model)
         self.source = "both"
         self.diff_only = False
@@ -366,6 +414,64 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.fill_clips()
         self.fill_scores()
         self.status(self.tr("Selected {model}. Press 3 to choose a recording.", model=self.model))
+
+    def package_details(self, name):
+        doc = self.packages[name]
+        audio = doc["audio"]
+        return (f"{doc['name']} {doc['version']}   ·   {doc['runtime']}   ·   {audio['sample_rate']} Hz\n"
+                + self.package_status(doc) + "\n" + ", ".join(doc["labels"]))
+
+    def package_status(self, doc):
+        if reason := external.unavailable(doc):
+            return self.tr("Inspection only") + " · " + self.tr(reason)
+        return self.tr("PC recordings only") + " · " + (", ".join(doc.get("profiles", [])) or "—")
+
+    def highlighted_model(self):
+        grid = self.query_one("#models", DataTable)
+        return grid.ordered_rows[grid.cursor_row].key.value if grid.row_count else None
+
+    def action_install_detector(self):
+        if self.busy:
+            return
+        self.action_page(2)
+
+        def installed(doc, path):
+            recent = [str(path.parent), *self.state.prefs.package_folders]
+            self.remember(package_folders=tuple(dict.fromkeys(recent))[:6])
+            self.action_reload()
+            grid = self.query_one("#models", DataTable)
+            if self.page == 2 and doc["id"] in self.packages:
+                grid.move_cursor(row=grid.get_row_index(doc["id"]), animate=False)
+                grid.focus()
+            self.status(self.package_status(doc))
+
+        def install(paths):
+            if paths:
+                path = paths[0]
+                self.start_job(self.tr("Checking detector package"),
+                               lambda: install_package(path), lambda doc: installed(doc, path))
+
+        self.push_screen(DetectorPicker(self.state.prefs.package_folders), install)
+
+    def action_remove_detector(self):
+        if self.busy or self.page != 2:
+            return
+        name = self.highlighted_model()
+        if name not in self.packages:
+            self.notify(self.tr("Select an external detector first."))
+            return
+
+        def remove(confirmed):
+            if confirmed:
+                try:
+                    remove_package(name)
+                except (OSError, ValueError) as exc:
+                    self.notify(str(exc), severity="error", markup=False)
+                self.action_reload()
+
+        self.push_screen(Choice(self.tr("Remove {name}?", name=name),
+                                self.tr("Recordings and saved results will stay on disk."),
+                                [("remove-package", "Remove")]), remove)
 
     def fill_clips(self) -> None:
         grid = self.query_one("#clips", DataTable)
@@ -381,8 +487,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             if query and query not in search_text(f"{slug} {meta.get('title', '')}"):
                 continue
             visible.append(slug)
-            results = ["✓" if self.store.model_file(slug, key).exists() else "—"
-                       for key in (self.model, self.model + "_board")]
+            results = ["✓" if self.clip_value(slug, meta, key) else "—" for key in ("pc", "board")]
             duration = meta["duration"]
             length = f"{duration:.3f}s" if duration < window else display_duration(duration)
             name = Text(meta.get("title") or slug)
@@ -419,12 +524,15 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         grid = self.query_one("#events", DataTable)
         row = int(grid.ordered_rows[grid.cursor_row].key.value)
         screen = Timeline(self.groups, self.documents, self.store.path(self.slug),
-                          self.clips[self.slug]["duration"], row, self.profile)
+                          self.clips[self.slug]["duration"], row, self.profile, saved=bool(self.package))
 
         def open_hit(selected):
             if selected:
                 hit, timestamp = selected
-                self.open_review(hit.source, hit.profile, timestamp)
+                if self.package:
+                    self.open_review(self.result_path().name, hit.profile, timestamp, event_index=hit.row)
+                else:
+                    self.open_review(hit.source, hit.profile, timestamp)
 
         self.push_screen(screen, open_hit)
 
@@ -441,6 +549,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if (self.busy and not self.tasks_panel.running) or not self.slug:
             if not self.busy:
                 self.notify(self.tr("Select or import a recording first."))
+            return
+        if self.blocked("listen"):
             return
         alert = self.selected_alert() if self.focused is self.query_one("#events") else None
         audio = self.open_playback(self.store.path(self.slug))
@@ -466,21 +576,38 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         ms = round((window - duration) * 1000)
         return self.tr("Detection adds {ms} ms of silence", ms=ms or "<1")
 
+    def result_path(self):
+        return external.output_path(self.store, self.slug, self.package)
+
     def show_alerts(self) -> None:
         self.show_device()
+        self.query_one("#run").set_class(bool(self.package), "primary")
+        self.query_one("#both").set_class(not self.package, "primary")
         count = self.query_one("#clips", DataTable).row_count
         title = self.tr("Recordings   /   {visible} of {total}", visible=count, total=len(self.clips))
         note = self.padding_note(self.slug, self.model)
         self.query_one("#recording-title", Static).update("    /    ".join(filter(None, (title, note, self.filter_text))))
         docs = {}
-        if self.slug:
+        if self.slug and self.package:
+            try:
+                docs["pc"] = read_result(self.result_path(), self.slug, self.clips[self.slug]["duration"])
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError) as exc:
+                self.notify(str(exc), severity="warning", markup=False)
+        elif self.slug:
             for source, suffix in (("pc", ""), ("board", "_board")):
                 doc = svc.read_json(self.store.model_file(self.slug, self.model + suffix))
                 if isinstance(doc.get("episodes"), dict):
                     docs[source] = doc
         self.documents = docs
         self.available = set(docs)
-        self.alerts = compare_alerts(docs.get("pc", {}), docs.get("board", {}))
+        if self.package:
+            self.alerts = [Alert(e["start_s"] if e.get("alert_s") is None else e["alert_s"],
+                                 e.get("profile") or "", (e["label"],), ())
+                           for e in docs.get("pc", {}).get("events", [])]
+        else:
+            self.alerts = compare_alerts(docs.get("pc", {}), docs.get("board", {}))
         self.render_alerts()
         self.sync_controls()
 
@@ -506,7 +633,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         label = self.query_one("#selected", Static)
         if not self.available:
             if self.slug:
-                label.update(self.tr("No results yet. R runs on PC, B runs on PC + ESP32."))
+                label.update(self.tr("Press R to run on PC." if self.package else "No results yet. R runs on PC, B runs on PC + ESP32."))
             elif self.filter_text:
                 label.update(self.tr("No results. Clear the search with /."))
             else:
@@ -517,6 +644,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         label.update(totals if comparing else f"{device}   /   {totals}")
 
     def action_view(self) -> None:
+        if self.blocked("view"):
+            return
         self.action_page(3)
         if len(self.available) == 2:
             self.source = NEXT_VIEW[self.source]
@@ -526,6 +655,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.notify(self.tr("Run both devices with B to compare their alerts."))
 
     def action_differences(self) -> None:
+        if self.blocked("differences"):
+            return
         self.action_page(3)
         if len(self.available) != 2:
             self.notify(self.tr("Run both devices with B to compare their alerts."))
@@ -545,7 +676,11 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.notify(self.tr("Select a recording with results first."))
             return
         try:
-            path = export_alerts(self.store.path(self.slug), self.model, self.alerts, paired=len(self.available) == 2)
+            if self.package:
+                path = self.store.path(self.slug) / f"{self.model}-{uuid4().hex[:10]}.csv"
+                export_result(self.documents["pc"], path)
+            else:
+                path = export_alerts(self.store.path(self.slug), self.model, self.alerts, paired=len(self.available) == 2)
         except OSError as exc:
             self.notify(str(exc), severity="error", markup=False)
         else:
@@ -563,6 +698,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.push_screen(Prompt("Find recordings", "Search by title or ID. Leave blank to show all.", self.filter_text), update)
 
     def action_review(self) -> None:
+        if self.blocked("review"):
+            return
         if self.busy and not (self.tasks_panel.running and self.available):
             return
         if not self.slug:
@@ -572,14 +709,20 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.run_pc(both=False, review=True)
             return
         alert = self.selected_alert()
+        if self.package:
+            grid = self.query_one("#events", DataTable)
+            index = int(grid.ordered_rows[grid.cursor_row].key.value) if alert else None
+            self.open_review(self.result_path().name, alert.profile if alert else "",
+                             alert.time if alert else None, event_index=index)
+            return
         board = ("pc" not in self.available or (self.source == "board" and "board" in self.available)
                  or (alert and not alert.pc and "board" in self.available))
         self.open_review("board" if board else "pc", alert.profile if alert else self.profile,
                          alert.time if alert else None)
 
-    def open_review(self, device, profile, timestamp):
+    def open_review(self, device, profile, timestamp, *, event_index=None):
         slug = self.slug
-        source = self.model + ("_board" if device == "board" else "")
+        source = device if device.endswith(".json") else self.model + ("_board" if device == "board" else "")
 
         def opened(result):
             url, launched = result
@@ -588,6 +731,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.push_screen(Details(self.tr("Open this address in your browser"), Text(f"{url}\n\n{self.tr('Keep RSED open')}.\n")))
 
         def launch():
+            if event_index is not None:
+                return self.review.open(slug, source, profile, timestamp, event_index=event_index)
             return self.review.open(slug, source, profile, timestamp)
 
         if self.review_pending:
@@ -610,7 +755,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.start_job(self.tr("Opening web review"), launch, opened)
 
     def action_microphone(self) -> None:
-        self.action_page(6)
+        if not self.blocked("microphone"):
+            self.action_page(6)
 
     def action_run_shortcut(self) -> None:
         if self.page == 6:
@@ -619,6 +765,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.action_detect()
 
     def action_record_mic(self) -> None:
+        if self.blocked("record_mic"):
+            return
         if self.busy:
             self.notify(self.tr("A task is already running."))
             return
@@ -670,6 +818,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.run_pc(both=True)
 
     def run_pc(self, *, both: bool, review: bool = False) -> None:
+        if self.blocked("both" if both else "detect"):
+            return
         self.action_page(3)
         if not self.slug:
             self.notify(self.tr("Press A to import a recording first."))
@@ -682,6 +832,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 self.action_review()
             elif both and not self.cancel.is_set():
                 self.replay(slug, paired=True)
+            elif self.package:
+                self.status(f"{self.tr('PC alerts')}   /   {len(doc['events'])}   /   {slug}")
             else:
                 counts = "   ·   ".join(f"{self.tr(svc.PROFILES.get(k, k))} {len(v)}" for k, v in doc["episodes"].items())
                 self.status(f"{self.tr('PC alerts')}   /   {counts}   /   {slug}")
@@ -707,14 +859,20 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         return ("class_aware" if self.aware else "class_agnostic") + ("_any" if self.deadline == "@any" else "_at_5s")
 
     def action_deadline(self) -> None:
+        if self.blocked("deadline"):
+            return
         self.deadline = "@5s" if self.deadline == "@any" else "@any"
         self.update_benchmark()
 
     def action_mode(self) -> None:
+        if self.blocked("mode"):
+            return
         self.aware = not self.aware
         self.update_benchmark()
 
     def action_profile(self) -> None:
+        if self.blocked("profile"):
+            return
         self.profile = "hospital" if self.profile == "home" else "home"
         self.update_benchmark()
 
@@ -731,6 +889,22 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.action_page(4)
 
     def fill_scores(self) -> None:
+        for action in ("mode", "deadline", "profile"):
+            button = self.query_one("#" + action, Button)
+            reason = self.restriction(action)
+            button.display = not reason
+            button.disabled = bool(reason)
+        if self.package:
+            profile = ", ".join(self.package.get("profiles", []))
+            self.query_one("#metric-title", Static).update(Text(self.tr("Same-class overlap") + "   " + profile))
+            self.scores = list(self.local.get(self.model, []))
+            self.rows = list(self.scores)
+        else:
+            self.builtin_scores()
+        self.dashboard()
+        self.render_scores()
+
+    def builtin_scores(self):
         kind = self.tr("Correct sound type") if self.aware else self.tr("Any sound type")
         timing = self.tr("no delay limit") if self.deadline == "@any" else self.tr("within 5 s of the event start")
         self.query_one("#metric-title", Static).update(f"{self.tr('Event recall')}   /   {kind}, {timing}")
@@ -741,14 +915,17 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.archive[self.metric] = benchmark.published(self.metric)
         self.scores = list(self.archive[self.metric])
         for model, runs in self.local.items():
+            if model not in self.specs:
+                continue
             for source, (report, verdict) in runs.items():
                 self.scores.extend(benchmark.scores(model, source, report, verdict, self.metric))
-        self.dashboard()
-        grid = self.query_one("#scores", DataTable)
-        grid.clear()
         self.rows = sorted((s for s in self.scores if s.profile == self.profile),
                            key=lambda s: (s.model != self.model, not s.source.startswith("Local"),
                                           -(s.recall or 0), s.model, s.source))
+
+    def render_scores(self):
+        grid = self.query_one("#scores", DataTable)
+        grid.clear()
         if self.score_sort:
             field, reverse = self.score_sort
             self.rows.sort(key=lambda row: getattr(row, field) or 0, reverse=reverse)
@@ -792,7 +969,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if event.cursor_row >= len(self.rows):
             return
         score = self.rows[event.cursor_row]
-        if score.precision is None:
+        if score.source == "Same-class overlap":
+            basis = self.tr("Each labeled interval can match one alert of the same type.")
+        elif score.precision is None:
             basis = self.tr("—  No compatible alert judgments for this mode.")
         else:
             basis = (self.tr("Precision uses reviewed and inferred alerts.") if score.inferred
@@ -805,9 +984,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
     def action_breakdown(self) -> None:
         if self.busy:
             return
-        if self.page == 2 and self.specs:
-            model = list(self.specs)[self.query_one("#models", DataTable).cursor_row]
-            candidates = [s for s in self.scores if s.model == model and s.source in ("PC", "Local PC")]
+        if self.page == 2:
+            model = self.highlighted_model()
+            candidates = [s for s in self.scores if s.model == model and s.source in ("PC", "Local PC", "Same-class overlap")]
             if not candidates:
                 self.notify(self.tr("No benchmark for this detector yet."))
                 return
@@ -820,11 +999,13 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if not row.breakdown:
             self.notify(self.tr("No breakdown by sound in this report."))
             return
-        title = f"{row.model} · {self.tr(row.source)} · {self.tr(svc.PROFILES[row.profile])} · {self.mode} {self.deadline}"
+        title = f"{row.model} · {self.tr(row.source)} · {self.tr(svc.PROFILES.get(row.profile, row.profile))}"
+        if row.source != "Same-class overlap":
+            title += f" · {self.mode} {self.deadline}"
         self.push_screen(Details(title, by_sound(row, self.current_theme, self.tr)))
 
     def action_evaluate(self) -> None:
-        model = self.model
+        model, package = self.model, self.package
 
         def complete(result):
             self.local[model] = result
@@ -832,7 +1013,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.action_page(4)
             self.status(self.tr("Scored {model} locally. Published reports are unchanged.", model=model))
         self.start_job(self.tr("Scoring labeled recordings for {model}", model=model),
-                       lambda: benchmark.local_results(self.store, model), complete)
+                       lambda: (benchmark.package_scores(self.store, package) if package
+                                else benchmark.local_results(self.store, model)), complete)
 
     def action_port(self) -> None:
         if not self.busy:
@@ -847,7 +1029,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
 
     def watch_board(self):
         """Poll only on the device tab. Do not occupy the foreground job slot."""
-        if (self.page != 5 or self.port != AUTO or self.busy or self.checking_usb
+        if (self.package or self.page != 5 or self.port != AUTO or self.busy or self.checking_usb
                 or self.screen is not self.screen_stack[0] or monotonic() < self.retry_usb_after):
             return
         previous = self.board_info
@@ -947,7 +1129,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             lines = [self.tr("No device reading. Connect a board running the detect firmware."),
                      self.tr("Select Check board to see memory and firmware details.")]
         self.query_one("#device", Static).update("\n".join(lines))
-        if self.last_replay is None:
+        if self.package:
+            self.query_one("#replay-result", Static).update(self.restriction("replay"))
+        elif self.last_replay is None:
             self.query_one("#replay-result", Static).update("")
         else:
             model, slug, timing = self.last_replay
@@ -980,6 +1164,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.status(self.tr("Read device on {port}", port=self.port_label))
 
     def action_replay(self) -> None:
+        if self.blocked("replay"):
+            return
         if not self.slug:
             self.notify(self.tr("Select a recording on page 3 first."))
             return

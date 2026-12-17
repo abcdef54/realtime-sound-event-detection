@@ -7,7 +7,8 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from ..detector import DEFAULT_BUNDLE, bundle_names
+from ..detector import DEFAULT_BUNDLE
+from ..packages import detector_names
 from ..recordings import write_json
 from ..runtime.board import DEFAULT_PORT
 from .connection import AUTO
@@ -30,6 +31,7 @@ class Preferences:
     port: str = AUTO
     volume: int = 75
     folders: tuple[str, ...] = ()
+    package_folders: tuple[str, ...] = ()
 
 
 class LocalState:
@@ -41,7 +43,7 @@ class LocalState:
         self.messages = []
         if folder is None:
             return
-        choices = dict(lang=("en", "vi"), theme=("paper", "graphite"), model=bundle_names(),
+        choices = dict(lang=("en", "vi"), theme=("paper", "graphite"), model=detector_names(),
                        profile=("home", "hospital"), deadline=("@5s", "@any"))
         data = self._read("settings")
         # Earlier versions wrote the platform fallback even if no port was chosen.
@@ -49,8 +51,9 @@ class LocalState:
             data["port"] = AUTO
         for name, default in asdict(self.prefs).items():
             value = data.get(name)
-            if name == "folders" and isinstance(value, list):
-                self.prefs.folders = tuple(x for x in value[:6] if isinstance(x, str) and x and "\0" not in x)
+            if name in ("folders", "package_folders") and isinstance(value, list):
+                paths = tuple(x for x in value[:6] if isinstance(x, str) and x and "\0" not in x)
+                setattr(self.prefs, name, paths)
             elif (type(value) is type(default) and value in choices.get(name, (value,))
                   and (not isinstance(value, str) or (value.strip() and "\0" not in value))
                   and (name != "volume" or 0 <= value <= 100)):

@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 
 from .base import Command, add_model_args, command, load_model, positive_int
+from ..packages import detector_names
 from ..detector import DEFAULT_BUNDLE, DetectorSpec, FeatureLayout, bundle_names, bundle_path
 
 
@@ -18,29 +20,100 @@ def _detector_info(name: str) -> dict:
     except (OSError, ValueError, KeyError) as exc:
         raise SystemExit(f"Cannot read detector {name!r}: {exc}") from exc
     return {
-        "id": name, "name": spec.name, "default": name == DEFAULT_BUNDLE,
+        "id": name, "name": spec.name, "default": name == DEFAULT_BUNDLE, "external": False, "runnable": True,
         "backbone": spec.backbone, "profiles": list(spec.sites), "features": layout.width,
         "window_seconds": spec.window_seconds, "hop_seconds": spec.hop_seconds,
         "hazards": spec.keys, "heads": list(spec.heads),
     }
 
 
+def test_installed(name):
+    from contextlib import closing
+    from ..adapters import load_builtin
+    from ..adapters.external import load_external
+    from ..adapters.plugin import Plugin
+    from ..sdk import check_detector
+
+    with closing(load_builtin(name) if name in bundle_names() else load_external(name)) as detector:
+        if isinstance(detector, Plugin):
+            return detector.execute("test")
+        return check_detector(detector, labels=detector.doc["labels"] if hasattr(detector, "doc") else None)
+
+
 @command
 class Detectors(Command):
     path = ("detectors",)
-    help = "List sound event detectors or inspect one by ID"
-    description = ("List the installed detectors available to 'rsed real-life run --model'.\n"
-                   "Each detector includes a backbone, classifiers and alert rules.")
-    examples = ("detectors", f"detectors {DEFAULT_BUNDLE}", "detectors --json")
+    help = "List, inspect, validate, install or remove detector packages"
+    description = ("Run built-in, ONNX, TFLite or explicitly trusted Python detectors on CPU.\n"
+                   "Validate checks the manifest and SHA-256 hashes without running the model.")
+    examples = ("detectors", f"detectors {DEFAULT_BUNDLE}", "detectors --json",
+                "detectors strix_4.0 --test", "detectors validate birds.zip", "detectors install birds.zip", "detectors remove birds")
 
     def add_arguments(self, p):
-        p.add_argument("detector", nargs="?", choices=bundle_names(), metavar="ID",
-                       help="Show one detector's profiles, timing and sound classes")
+        p.add_argument("detector", nargs="?", metavar="ID|ACTION", help="Detector ID, validate, install or remove")
+        p.add_argument("target", nargs="?", metavar="PACKAGE", help="ZIP or folder for validate/install, ID for remove")
         p.add_argument("--json", action="store_true", help="Print a JSON array or a single object for ID")
+        mode = p.add_mutually_exclusive_group()
+        mode.add_argument("--test", action="store_true", help="Execute SDK checks and measure file inference for ID")
+        mode.add_argument("--trust-python", type=Path, metavar="PATH",
+                          help="Allow this installed revision to run code with your permissions using a dedicated venv Python")
+        mode.add_argument("--revoke", action="store_true", help="Withdraw Python execution permission for ID")
 
     def run(self, args):
-        names = [args.detector] if args.detector else bundle_names()
-        rows = [_detector_info(n) for n in names]
+        def usage_error(message):
+            print(f"rsed detectors: {message}", file=sys.stderr)
+            raise SystemExit(2)
+
+        from ..packages import ACTIONS, discover, install_package, remove_package, validate_package
+        action = args.detector
+        if args.test or args.trust_python or args.revoke:
+            if not action or action in ACTIONS or args.target:
+                usage_error("Provide exactly one installed detector ID")
+            try:
+                if args.test:
+                    report = test_installed(action)
+                    print(json.dumps(report, indent=2) if args.json else
+                          f"Passed  {action}  {report['latency_ms']:.2f} ms  "
+                          f"RTF {report['real_time_factor']:.4f}  peak RSS {report['peak_rss_bytes']/2**20:.1f} MiB")
+                else:
+                    from ..adapters.plugin import set_trust
+                    set_trust(action, args.trust_python)
+                    status = "Revoked" if args.revoke else "Trusted"
+                    print(json.dumps({"id": action, "status": status}) if args.json else f"{status}  {action}")
+            except (OSError, TypeError, ValueError, RuntimeError, ImportError) as exc:
+                raise SystemExit(f"Cannot check detector {action}: {exc}") from exc
+            return
+        if action in ACTIONS:
+            if not args.target:
+                usage_error(f"{action} requires a package or detector ID")
+            try:
+                if action == "remove":
+                    remove_package(args.target)
+                    doc = {"id": args.target}
+                else:
+                    operation = validate_package if action == "validate" else install_package
+                    doc = operation(Path(args.target).expanduser())
+            except (ValueError, OSError) as exc:
+                raise SystemExit(f"Cannot {action} detector: {exc}") from exc
+            status = {"remove": "Removed", "validate": "Valid", "install": "Installed"}[action]
+            print(json.dumps(doc, indent=2) if args.json else f"{status}  {doc['id']}")
+            return
+        if args.target:
+            usage_error("Unexpected package argument")
+        packages, warnings = discover()
+        for warning in warnings:
+            print(f"Skipped detector package: {warning}", file=sys.stderr)
+        if action and action not in bundle_names() and action not in packages:
+            usage_error(f"Unknown detector {action!r}")
+        names = [action] if action else bundle_names() + list(packages)
+        from ..adapters.external import unavailable
+        rows = []
+        for name in names:
+            if name in packages:
+                reason = unavailable(packages[name])
+                rows.append(dict(packages[name], external=True, runnable=not reason, unavailable=reason, default=False))
+            else:
+                rows.append(_detector_info(name))
         if args.json:
             print(json.dumps(rows[0] if args.detector else rows, indent=2))
             return
@@ -49,6 +122,13 @@ class Detectors(Command):
             return
         if args.detector:
             d = rows[0]
+            if d.get("external"):
+                print(f"{d['name']} {d['version']}  ({d['id']})  ·  {d['unavailable'] or 'CPU'}")
+                print(f"Runtime       {d['runtime']}")
+                print(f"Audio         {d['audio']['sample_rate']} Hz, {d['audio']['channels']} channel(s)")
+                print(f"Sounds        {', '.join(d['labels'])}")
+                print(f"Model         {d['model']}")
+                return
             print(d["name"] + (" (default)" if d["default"] else ""))
             print(f"Detector ID   {d['id']}")
             print(f"Backbone      {d['backbone']} ({d['features']} features per window)")
@@ -61,9 +141,14 @@ class Detectors(Command):
         width = max(len("Detector ID"), *(len(d["id"]) for d in rows))
         print(f"{'Detector ID':<{width}}  Backbone  Features  Profiles")
         for d in rows:
+            if d.get("external"):
+                if d["id"] == next(iter(packages)):
+                    print(f"\n{'External ID':<{width}}  Runtime   Version   Status")
+                print(f"{d['id']:<{width}}  {d['runtime']:<8}  {d['version']:<8}  {d['unavailable'] or 'CPU'}")
+                continue
             default = "  (default)" if d["default"] else ""
             print(f"{d['id']:<{width}}  {d['backbone']:<8}  {d['features']:>8}  {', '.join(d['profiles'])}{default}")
-        print("\nUse 'rsed detectors ID' for details or 'rsed real-life run clip --model ID'.")
+        print("\nUse 'rsed detectors ID' for details or 'rsed detectors --help' for package commands.")
 
 
 @command
@@ -74,23 +159,27 @@ class Detect(Command):
 
     def add_arguments(self, p):
         p.add_argument("file", metavar="FILE", help="Audio file, e.g. WAV, FLAC or MP3")
-        p.add_argument("--model", default=DEFAULT_BUNDLE, choices=bundle_names(), metavar="ID",
+        p.add_argument("--model", default=DEFAULT_BUNDLE, choices=detector_names(), metavar="ID",
                        help="Detector from 'rsed detectors' (default: %(default)s)")
         p.add_argument("--json", action="store_true", help="Include scores and decisions for every window")
 
     def run(self, args):
         from ..audio import load_audio, to_int16
-        from ..detector import Detector
         from ..reallife.run import detect
-        from ..recordings import SR
+        from ..recordings.store import SR, slug_of
 
         try:
             pcm = to_int16(load_audio(args.file, SR))
-            doc = detect(Detector.load(bundle_path(args.model)), pcm)
+            doc = detect(args.model, pcm, slug=slug_of(Path(args.file)))
         except (OSError, RuntimeError, ValueError) as exc:
             raise SystemExit(f"Cannot analyse {args.file}: {exc}") from exc
         if args.json:
             print(json.dumps(doc))
+            return
+        if "episodes" not in doc:
+            print(f"{args.model}  {len(pcm) / SR:.2f} s  {len(doc['events'])} events")
+            for event in doc["events"]:
+                print(f"  {event['start_s']:.3f}–{event['end_s']:.3f}s  {event['label']}")
             return
         print(f"{doc['model']}  {len(pcm) / SR:.2f} s")
         for site, alerts in doc["episodes"].items():

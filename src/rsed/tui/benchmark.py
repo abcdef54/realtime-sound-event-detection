@@ -146,3 +146,34 @@ def local_results(store: RecordingStore, model: str) -> dict[str, tuple[dict, di
     if not results:
         raise ValueError("No labeled results yet. Run a clip, then label it in rsed review real-life.")
     return results
+
+
+def package_scores(store: RecordingStore, package: dict) -> list[Score]:
+    """Aggregate matching recordings for a single-profile waveform detector."""
+    from ..adapters.external import output_path
+    from ..recordings.results import overlap_counts, read_result
+
+    profile = next(iter(package.get("profiles", [])), None)
+    totals = {key: [0, 0, 0] for key in package["labels"]}
+    recordings = 0
+    for slug in store.slugs():
+        path = output_path(store, slug, package)
+        if not path.is_file():
+            continue
+        labels = store.labels_of(slug)
+        if not labels or not labels.get("events"):
+            continue
+        doc = read_result(path, slug, store.meta(slug)["duration"])
+        counts = overlap_counts(doc, labels, by_class=True).get(profile)
+        if not counts:
+            continue
+        recordings += 1
+        for key, values in counts.items():
+            for i, value in enumerate(values):
+                totals[key][i] += value
+    if not recordings:
+        raise ValueError("Run this detector on recordings with matching class labels first.")
+    rows = tuple(SoundScore(n, h, h / a if a else None, key, h, a) for key, (h, n, a) in totals.items())
+    hits, events, alerts = map(sum, zip(*totals.values()))
+    return [Score(events, hits, hits / alerts if alerts else None, package["id"],
+                  "Same-class overlap", profile or "—", recordings, False, rows)]
