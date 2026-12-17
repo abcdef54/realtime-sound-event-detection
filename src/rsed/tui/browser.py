@@ -63,7 +63,13 @@ class PathInput(Input):
             self.value = " ".join(f'"{line.strip().strip(chr(34))}"' for line in lines if line.strip())
 
 
-class MediaPicker(ModalScreen[list[Path]]):
+class FilePicker(ModalScreen[list[Path]]):
+    """Common navigation, path parsing and file list for the recording and detector pages."""
+
+    extensions = EXTENSIONS
+    heading = "Add an audio or video file"
+    hint = "Space selects files   ·   Backspace goes up   ·   Ctrl+Enter adds"
+    folder_label = "Add folder"
     BINDINGS = [("escape", "dismiss", "Cancel"), ("space", "mark", "Select"),
                 ("backspace", "parent", "Parent"), ("ctrl+enter", "add", "Add")]
 
@@ -77,16 +83,16 @@ class MediaPicker(ModalScreen[list[Path]]):
     def compose(self):
         tr = self.app.tr
         with Vertical(classes="dialog", id="file-browser"):
-            yield Static(tr("Add an audio or video file"), classes="heading")
+            yield Static(tr(self.heading), classes="heading")
             yield PathInput(placeholder=tr("Paste a path or press ↓ to browse"), id="file-path")
             yield Select([(Text(str(p)), str(p)) for p in self.folders],
                          prompt=tr("Recent folders"), compact=True, id="folders")
             yield Static(markup=False, id="folder-name")
             yield OptionList(id="files")
-            yield Static(tr("Space selects files   ·   Backspace goes up   ·   Ctrl+Enter adds"), classes="muted")
+            yield Static(tr(self.hint), classes="muted")
             with Horizontal(classes="dialog-actions"):
                 yield Button(id="add-files", flat=True, classes="primary", action="screen.add")
-                yield Button(tr("Add folder"), id="add-folder", flat=True, action="screen.folder")
+                yield Button(tr(self.folder_label), id="add-folder", flat=True, action="screen.folder")
                 yield Button(tr("Cancel"), flat=True, action="screen.dismiss")
 
     def on_mount(self):
@@ -96,18 +102,22 @@ class MediaPicker(ModalScreen[list[Path]]):
     def browse(self, folder):
         try:
             paths = [p for p in folder.iterdir() if not p.name.startswith(".")
-                     and (p.is_dir() or (p.suffix.lower() in EXTENSIONS and p.is_file()))]
+                     and (p.is_dir() or (p.suffix.lower() in self.extensions and p.is_file()))]
             paths.sort(key=lambda p: (not p.is_dir(), p.name.casefold()))
         except OSError as exc:
             self.notify(str(exc), severity="error", markup=False)
             return
         self.folder = folder
+        self.on_folder_change()
         self.entries = [folder.parent, *paths]
         self.query_one("#folder-name", Static).update(str(folder))
         files = self.query_one(OptionList)
         files.clear_options().add_options(self.row(i) for i in range(len(self.entries)))
         files.highlighted = 1 if paths else 0
         self.update_count()
+
+    def on_folder_change(self):
+        """Subclasses may reset a selection when navigating to another folder."""
 
     def row(self, index):
         path = self.entries[index]
@@ -145,12 +155,15 @@ class MediaPicker(ModalScreen[list[Path]]):
             self.browse(path)
             self.query_one(Input).value = ""
             return
+        self.choose_file(path)
+        files.replace_option_prompt_at_index(index, self.row(index))
+        self.update_count()
+
+    def choose_file(self, path):
         if path in self.selected:
             del self.selected[path]
         else:
             self.selected[path] = None
-        files.replace_option_prompt_at_index(index, self.row(index))
-        self.update_count()
 
     def action_parent(self):
         self.browse(self.folder.parent)
@@ -166,6 +179,10 @@ class MediaPicker(ModalScreen[list[Path]]):
         except (OSError, ValueError, RuntimeError) as exc:
             self.notify(str(exc), severity="error", markup=False)
             return
+        self.submit_paths(paths)
+
+    def submit_paths(self, paths):
+        field = self.query_one(Input)
         if len(paths) == 1 and paths[0].is_dir():
             self.browse(paths[0])
             field.value = ""
@@ -175,3 +192,57 @@ class MediaPicker(ModalScreen[list[Path]]):
             self.query_one(OptionList).focus()
             return
         self.dismiss(list(dict.fromkeys([*self.selected, *paths])))
+
+
+class MediaPicker(FilePicker):
+    """Select multiple media files across folders."""
+
+
+class DetectorPicker(FilePicker):
+    """Choose one ZIP or a directory with a root manifest."""
+
+    extensions = {".zip"}
+    heading = "Install detector"
+    hint = "Space selects a ZIP   ·   Backspace goes up   ·   Ctrl+Enter installs"
+    folder_label = "Install this folder"
+
+    def on_folder_change(self):
+        self.selected.clear()
+        self.query_one(Input).value = ""
+        self.query_one("#add-folder", Button).disabled = not (self.folder / "manifest.json").is_file()
+
+    def choose_file(self, path):
+        self.query_one(Input).value = ""
+        if self.selected and path not in self.selected:
+            previous = self.entries.index(next(iter(self.selected)))
+            self.selected.clear()
+            self.query_one(OptionList).replace_option_prompt_at_index(previous, self.row(previous))
+        super().choose_file(path)
+
+    def update_count(self):
+        button = self.query_one("#add-files", Button)
+        button.label = self.app.tr("Install selected ZIP")
+        button.disabled = not self.selected and not self.query_one(Input).value.strip()
+
+    @on(Input.Changed)
+    def path_changed(self):
+        self.update_count()
+
+    def action_folder(self):
+        if (self.folder / "manifest.json").is_file():
+            self.dismiss([self.folder])
+
+    def submit_paths(self, paths):
+        if len(paths) > 1:
+            self.notify(self.app.tr("Choose one detector package at a time."), severity="warning")
+            return
+        if paths and paths[0].is_dir():
+            if (paths[0] / "manifest.json").is_file():
+                self.dismiss(paths)
+            else:
+                super().submit_paths(paths)
+            return
+        if not paths and not self.selected:
+            self.query_one(OptionList).focus()
+            return
+        self.dismiss(paths or list(self.selected))

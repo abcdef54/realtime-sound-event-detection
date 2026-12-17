@@ -30,6 +30,7 @@ class Preferences:
     port: str = AUTO
     volume: int = 75
     folders: tuple[str, ...] = ()
+    package_folders: tuple[str, ...] = ()
 
 
 class LocalState:
@@ -49,8 +50,9 @@ class LocalState:
             data["port"] = AUTO
         for name, default in asdict(self.prefs).items():
             value = data.get(name)
-            if name == "folders" and isinstance(value, list):
-                self.prefs.folders = tuple(x for x in value[:6] if isinstance(x, str) and x and "\0" not in x)
+            if name in ("folders", "package_folders") and isinstance(value, list):
+                paths = tuple(x for x in value[:6] if isinstance(x, str) and x and "\0" not in x)
+                setattr(self.prefs, name, paths)
             elif (type(value) is type(default) and value in choices.get(name, (value,))
                   and (not isinstance(value, str) or (value.strip() and "\0" not in value))
                   and (name != "volume" or 0 <= value <= 100)):

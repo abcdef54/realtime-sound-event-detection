@@ -97,7 +97,7 @@ class Settings(ModalScreen):
         values = {select.id.removeprefix("pref-"): select.value for select in self.query(Select)}
         values["port"] = self.query_one(Input).value.strip() or AUTO
         if self.reset:
-            values.update(microphone="", folders=(), volume=Preferences.volume)
+            values.update(microphone="", folders=(), package_folders=(), volume=Preferences.volume)
         self.dismiss(values)
 
 

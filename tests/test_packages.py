@@ -160,3 +160,64 @@ def test_ui_install_restart_inspect_remove():
             assert not discover()[0]
             assert app.model == DEFAULT_BUNDLE
     asyncio.run(exercise())
+
+
+def test_detector_browser_selects_one_zip_and_remembers_folder(tmp_path):
+    pytest.importorskip("textual")
+    from rsed.tui.app import RsedApp
+    from rsed.tui.browser import DetectorPicker
+
+    folder = Path("Models")
+    folder.mkdir()
+    (folder / "audio.wav").touch()
+    (folder / "first.zip").write_bytes(b"not selected")
+    archive().rename(folder / "second.ZIP")
+
+    async def exercise():
+        app = RsedApp(store="demo", state_dir=tmp_path / ".prefs")
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("2")
+            assert await pilot.click("#install-detector")
+            picker = app.screen
+            assert isinstance(picker, DetectorPicker)
+            await pilot.press("down", "enter")
+            assert [p.name for p in picker.entries[1:]] == ["first.zip", "second.ZIP"]
+            assert picker.query_one("#add-folder").disabled
+            await pilot.press("space", "down", "space")
+            assert list(picker.selected) == [folder.absolute() / "second.ZIP"]
+            await pilot.press("ctrl+enter")
+            for _ in range(50):
+                await pilot.pause()
+                if not app.busy:
+                    break
+            assert "birds" in app.packages
+            assert not app.state.prefs.folders
+            await pilot.press("f7")
+            assert app.screen.folder == folder.absolute()
+            await pilot.press("backspace", "escape")
+            assert app.page == 2
+    asyncio.run(exercise())
+
+
+def test_detector_browser_installs_folder_by_mouse():
+    pytest.importorskip("textual")
+    from rsed.tui.app import RsedApp
+
+    folder = Path("Thư mục")
+    folder.mkdir()
+    (folder / "model.py").write_bytes(DATA)
+    (folder / "manifest.json").write_text(json.dumps(manifest()))
+
+    async def exercise():
+        app = RsedApp(store="demo")
+        async with app.run_test(size=(64, 24)) as pilot:
+            await pilot.press("2", "g", "f7")
+            assert await pilot.click("#files", offset=(3, 1))
+            assert app.screen.folder == folder.absolute()
+            assert await pilot.click("#add-folder")
+            for _ in range(50):
+                await pilot.pause()
+                if not app.busy:
+                    break
+            assert "birds" in app.packages
+    asyncio.run(exercise())

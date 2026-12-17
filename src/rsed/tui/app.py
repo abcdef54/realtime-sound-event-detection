@@ -16,6 +16,7 @@ from ..detector import DetectorSpec, FeatureLayout, bundle_names, bundle_path
 from ..recordings import RecordingStore
 from ..packages import discover, install_package, remove_package
 from . import benchmark, services as svc
+from .browser import DetectorPicker
 from .connection import AUTO, ConnectionIssue, NO_BOARD
 from .comparison import compare_alerts, export_alerts
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
@@ -400,7 +401,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             return
         self.action_page(2)
 
-        def installed(doc):
+        def installed(doc, path):
+            recent = [str(path.parent), *self.state.prefs.package_folders]
+            self.remember(package_folders=tuple(dict.fromkeys(recent))[:6])
             self.action_reload()
             grid = self.query_one("#models", DataTable)
             if self.page == 2 and doc["id"] in self.packages:
@@ -408,12 +411,13 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 grid.focus()
             self.status(self.tr("Installed for inspection. Inference is unavailable."))
 
-        def install(value):
-            if value:
+        def install(paths):
+            if paths:
+                path = paths[0]
                 self.start_job(self.tr("Checking detector package"),
-                               lambda: install_package(svc.audio_path(value)), installed)
+                               lambda: install_package(path), lambda doc: installed(doc, path))
 
-        self.push_screen(Prompt("Install detector", "Paste a ZIP or folder path. Only package data will be stored."), install)
+        self.push_screen(DetectorPicker(self.state.prefs.package_folders), install)
 
     def action_remove_detector(self):
         if self.busy or self.page != 2:

@@ -56,7 +56,7 @@ COMMANDS = {
     "mode": Command("c", "Class", "Require the correct sound type or accept any"),
     "deadline": Command("t", "Time", "Switch between @any and @5s recall"),
     "evaluate": Command("e", "Score local", "Score saved PC and ESP32 runs with your labels"),
-    "install_detector": Command("f7", "Install ZIP", "Install a detector from a ZIP or folder"),
+    "install_detector": Command("f7", "Install package", "Install a detector from a ZIP or folder"),
     "remove_detector": Command("f8", "Remove", "Remove the selected external detector and keep saved results"),
     "breakdown": Command("i", "By sound", "See recall, precision and F1 for each sound"),
     "probe": Command("u", "Check board", "Check the firmware and available memory over USB"),
