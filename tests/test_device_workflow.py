@@ -85,6 +85,7 @@ def test_demo_controls(tmp_path, monkeypatch):
                 assert await pilot.click("#run-dataset")
                 await settle()
                 assert app.rows[0].f1 == 1
+                assert app.query_one("#export-benchmark").display
             await pilot.press("h", "enter")
             assert await pilot.click("#compare-dataset")
             await settle()

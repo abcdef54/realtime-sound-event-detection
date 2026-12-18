@@ -101,7 +101,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             yield table("events")
         with VerticalScroll(id="page-4", classes="page"):
             yield table("dataset-folders")
-            with Horizontal(classes="dialog-actions"):
+            with Horizontal(classes="dialog-actions", id="folder-actions"):
                 yield Button(id="run-folder", flat=True, action="app.run_folder", classes="primary")
                 yield button("dataset")
                 yield button("demo_dataset")
@@ -114,7 +114,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 yield button("deadline")
                 yield button("evaluate", primary=True)
                 yield button("breakdown")
-            with Horizontal(classes="dialog-actions"):
+            with Horizontal(classes="dialog-actions", id="score-actions"):
                 yield button("dataset_history")
                 yield button("import_benchmark")
                 yield button("export_benchmark")

@@ -81,7 +81,7 @@ class SampleActions:
         tab.set_class(empty, "catalog")
         tab.set_class(not empty, "library")
         self.query_one("#score-samples", Button).display = not empty and self.can_benchmark_samples
-        self.query_one("#export-benchmark", Button).display = not empty
+        self.query_one("#export-benchmark", Button).display = not empty or bool(self.datasets)
         evaluate = self.query_one("#evaluate", Button)
         evaluate.label = "E  " + self.command_label("evaluate")
         evaluate.display = not empty or self.can_benchmark_samples
