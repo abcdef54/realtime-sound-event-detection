@@ -355,6 +355,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.sync_controls()
         if page == 5:
             self.show_device()
+        if page in (2, 3, 4, 5, 9):
             self.call_after_refresh(self.watch_board)
 
     @property
@@ -452,15 +453,21 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     def fill_models(self) -> None:
         grid = self.query_one("#models", DataTable)
+        running = self.board_info.get("model_id") or self.board_info.get("detector")
+        title = self.tr("Detectors · Enter to select")
+        if running:
+            title += "    /    ESP32 · " + running
+        self.query_one("#model-title", Static).update(Text(title))
         grid.clear()
         for name, (spec, width) in self.specs.items():
             title = Text(("● " if self.model == name else "  ") + name, "bold" if self.model == name else "")
-            grid.add_row(title, spec.backbone, width, ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites), "detect", key=name)
+            grid.add_row(title, spec.backbone, width, ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites),
+                         self.tr("On ESP32") if self.board_info.get("detector") == spec.name else "detect", key=name)
         for name, doc in self.packages.items():
             profiles = ", ".join(doc.get("profiles", [])) or "—"
             title = Text(("● " if name == self.model else "  ") + name)
             grid.add_row(title, doc["runtime"], "—", self.tr("Inspection only") if external.unavailable(doc)
-                         else Text(profiles), self.tr(self.checks[name].state), key=name)
+                         else Text(profiles), self.model_state(name), key=name)
         self.query_one("#remove-detector", Button).disabled = self.model not in self.packages
         if self.model in self.selectable:
             grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
@@ -519,7 +526,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         doc = self.packages[name]
         audio = doc["audio"]
         return (f"{doc['name']} {doc['version']}   ·   {doc['runtime']}   ·   {audio['sample_rate']} Hz\n"
-                + self.package_status(doc) + "\nESP32 · " + self.tr(self.checks[name].reason) + "\n" + ", ".join(doc["labels"]))
+                + self.package_status(doc) + "\nESP32 · " + self.model_state(name, detail=True) + "\n" + ", ".join(doc["labels"]))
 
     def package_status(self, doc):
         if reason := external.unavailable(doc):
@@ -1343,10 +1350,18 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         return self.tr("Automatic") + (f" · {actual}" if actual else "")
 
     def watch_board(self):
-        """Poll only on the device tab. Do not occupy the foreground job slot."""
-        if (self.page != 5 or self.port != AUTO or self.busy or self.checking_usb
+        """Check presence without reopening a connected device or attaching outside page 5."""
+        if self.page != 5 and (self.page not in (2, 3, 4, 9) or not self.packages):
+            return
+        if (self.port != AUTO or self.busy or self.checking_usb
                 or self.screen is not self.screen_stack[0] or monotonic() < self.retry_usb_after):
             return
+        if self.page != 5:
+            from .connection import candidates
+            if not candidates():
+                if self.board_info:
+                    self.device_result({})
+                return
         previous = self.board_info
         current = previous.get("serial_port")
         self.checking_usb = True
@@ -1368,8 +1383,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
                 self.connection_hint = ""
             else:
                 return
-            self.show_device()
-            self.dashboard()
+            self.refresh_device()
             if self.page == 5:
                 self.status(self.tr.error(error) if error else
                             self.tr("Read device on {port}", port=self.port_label))
@@ -1394,8 +1408,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.connection_hint = ""
         self.board_info = {}
         self.missing_port = False
-        self.show_device()
-        self.dashboard()
+        self.refresh_device()
         self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: svc.probe(self.port),
                        self.device_result, on_error=self.handle_probe_error)
 
@@ -1422,7 +1435,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             heading = ("Connected    {model}    /    {cores} inference core(s)" if self.port == AUTO else
                        "Last device read    {model}    /    {cores} inference core(s)")
             lines = [self.tr(heading,
-                             model=info.get("detector", self.tr("Unknown")), cores=info.get("inference_cores", "?"))]
+                             model=info.get("model_id") or info.get("detector", self.tr("Unknown")), cores=info.get("inference_cores", "?"))]
             from .device import board_details
             lines.extend(board_details(info, self.tr))
         elif self.connection_hint:
@@ -1444,7 +1457,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.query_one("#device", Static).update("\n".join(lines))
         if info.get("standalone") == "1":
             from .device import waveform_hint
-            self.query_one("#replay-result", Static).update(waveform_hint(info, self.tr))
+            self.query_one("#replay-result", Static).update(waveform_hint(info, self.tr, self.package))
         elif self.package:
             from .device import waveform_hint
             check = self.checks[self.model]
@@ -1471,17 +1484,28 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.last_replay = None
             if self.page == 7:
                 self.tasks_panel.controls()
-            self.show_device()
-            self.dashboard()
+            self.refresh_device()
             self.watch_board()
+
+    def refresh_device(self):
+        self.show_device()
+        self.dashboard()
+        for table, fill in (("#models", self.fill_models), ("#convert-models", self.fill_conversion)):
+            grid = self.query_one(table, DataTable)
+            row = grid.cursor_row
+            fill()
+            if row < grid.row_count:
+                grid.move_cursor(row=row, animate=False)
+        self.conversion_hint()
+        self.sync_controls()
 
     def device_result(self, info) -> None:
         self.board_info = info
         self.connection_hint = ""
         self.missing_port = False
-        self.show_device()
-        self.dashboard()
-        self.status(self.tr("Read device on {port}", port=self.port_label))
+        self.refresh_device()
+        if info:
+            self.status(self.tr("Read device on {port}", port=self.port_label))
 
     def action_replay(self) -> None:
         if self.blocked("replay"):

@@ -202,7 +202,7 @@ class DatasetActions:
             self.confirm_dataset(dataset, model)
 
         def failed(exc):
-            self.board_info = {}
+            self.device_result({})
             self.confirm_dataset(dataset, model, self.tr.error(str(exc)))
             return True
 

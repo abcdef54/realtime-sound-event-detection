@@ -11,6 +11,16 @@ from .library import Choice
 
 
 class ConversionActions:
+    def model_state(self, key, *, detail=False):
+        from ..adapters.waveform_board import installed, compatible
+        doc = self.packages[key]
+        if installed(doc, self.board_info):
+            return self.tr("On ESP32" if compatible(doc, self.board_info) else "On ESP32 · update required")
+        check = self.checks[key]
+        if check.state == "INT8" and detail:
+            return self.tr("Ready to flash")
+        return self.tr(check.reason if detail else check.state)
+
     def action_conversion(self):
         self.action_page(9)
 
@@ -19,7 +29,7 @@ class ConversionActions:
         grid.clear(columns=True)
         grid.add_columns(self.tr("Detector"), "ESP32", self.tr("Result"))
         for key, check in sorted(self.checks.items(), key=lambda pair: pair[1].state == "INT8"):
-            grid.add_row(Text(key), self.tr(check.state), Text(self.tr(check.reason)), key=key)
+            grid.add_row(Text(key), self.tr(check.state), Text(self.model_state(key, detail=True)), key=key)
         if self.model in self.checks:
             grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
         grid.display = bool(self.checks)
@@ -40,6 +50,11 @@ class ConversionActions:
         deploy = self.query_one("#deploy-model", Button)
         deploy.display = test.display
         deploy.disabled = self.busy
+        from ..adapters.waveform_board import installed, compatible
+        label = "Flash model"
+        if test.display and installed(self.packages[key], self.board_info):
+            label = "On ESP32 · options" if compatible(self.packages[key], self.board_info) else "Update ESP32"
+        deploy.label = self.tr(label)
         self.query_one("#convert-int8", Button).display = bool(check and not test.display)
         self.query_one("#convert-hint", Static).display = bool(check)
         if check:
@@ -47,8 +62,8 @@ class ConversionActions:
             if check.state == "FP32":
                 hint = self.tr("Enter converts a trusted model. Keep the original and compare scores on page 4.")
             elif check.state == "INT8":
-                hint = self.tr("Enter opens page 4. Flash model saves the model and audio on the board.")
-                hint += "\n" + waveform_hint(self.board_info, self.tr)
+                hint = waveform_hint(self.board_info, self.tr, self.packages[key])
+                hint += "\n" + self.tr("Enter opens page 4 to run a dataset.")
             self.query_one("#convert-hint", Static).update(Text(hint))
 
     def action_benchmark_int8(self):

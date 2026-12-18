@@ -977,3 +977,13 @@ VI.update({
     "Waveform v1 firmware required. No model sent.": "ESP32 chưa chạy mô hình này. Mở tab 8 để nạp.",
     "Firmware verification failed": "Chưa xác minh được chương trình vừa nạp. Kiểm tra bo ở tab 5.",
 })
+
+VI.update({
+    "Detectors · Enter to select": "Mô hình · Nhấn Enter để chọn",
+    "On ESP32": "Đang chạy trên ESP32",
+    "On ESP32 · update required": "Đã nạp · Cần cập nhật",
+    "Ready to flash": "Có thể nạp lên ESP32",
+    "On ESP32 · options": "Đã nạp · Tùy chọn",
+    "Update ESP32": "Cập nhật ESP32",
+    "Enter opens page 4 to run a dataset.": "Nhấn Enter để mở tab 4 và chạy bộ dữ liệu.",
+})
