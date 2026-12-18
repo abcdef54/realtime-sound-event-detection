@@ -1,18 +1,26 @@
 # Use an external detector
 
-A detector package contains a model, a description of the audio it expects and the names of the sounds it recognizes. RSED can check the package and keep a local copy for inspection. You can run compatible ONNX and TFLite packages on a CPU. For custom code, follow the [Python adapter and trust guide](python-adapters.md). Other packages remain available for inspection. To review predictions from another tool, [import the results](results.md) directly.
-
-After [installing RSED](../README.md#quick-start), open `rsed tui` and press **2** for Detectors. Press **F7** to browse ZIP files and folders. Press **↓** to focus the list, **Enter** to open a folder and **Backspace** to go up. Select one ZIP with **Space** or a click, then press **Ctrl+Enter** or click **Install selected ZIP**. For an unpacked package, open the folder containing `manifest.json` and choose **Install this folder**. You can also paste a ZIP or package folder path and press **Enter**. Use the arrow keys to highlight the new row and **Enter** to select it. If the row says **Inspection only**, press **Enter** to see why. **F8** asks for confirmation before removing your local copy. Press **F5** to refresh after changes made outside the app.
+A package describes the input audio, model files and sound labels in a `manifest.json` file. RSED runs compatible [ONNX and TFLite models](#run-a-waveform-detector) on the CPU. For custom preprocessing, see [Python adapters](python-adapters.md). If you already have predictions, [import the JSON file](results.md) directly.
 
 ## Run in the dashboard
 
-Select a compatible detector on page **2**. On page **3**, choose a recording and press **R**. Use **F6** for a batch. Select an alert to explore its timeline, **W** for web review or **X** for CSV. **K** also opens saved results after you uninstall the detector. The waveform adapters process recordings on the PC. Live microphone detection requires a streaming implementation and ESP32 replay requires compatible firmware.
+1. [Install Desktop](../README.md#quick-start), open `rsed tui` and press **2** for **Detectors**.
+2. Press **F7**. Paste a ZIP or folder path and press **Enter**, or press **↓** to browse. **Enter** opens a folder and **Backspace** goes up one level.
+3. For a ZIP, select it with **Space** or a click and press **Ctrl+Enter** or **Install selected ZIP**. For a folder, open the directory containing `manifest.json` and choose **Install this folder**.
+4. Highlight the installed detector and press **Enter**. If it says **Inspection only**, the package is installed but cannot run. Press **Enter** to see why.
+5. Press **3**, select a recording and press **R**. Select an alert to inspect it. **W** opens web review and **X** exports CSV.
 
-On page **4**, press **E** to score runs of the selected package, then **Enter** for recall, precision and F1 by sound. RSED uses recordings with at least one labeled event other than `other` and requires all those class IDs to match the detector's vocabulary. Each prediction can match one overlapping event of the same class and vice versa. Unmatched predictions reduce precision. This metric uses interval overlap, so compare it only with other runs scored by the same rule on the same recordings.
+Use **F6** for a batch. **F5** refreshes the detector list after external changes. **F8** asks before removing an installed copy. Saved results remain under **Recordings → K**.
+
+Waveform packages process recordings on the PC. Live audio requires streaming support, and ESP32 replay requires matching firmware.
+
+### Score saved runs
+
+On page **4**, press **E** and then **Enter** for scores by sound. A recording needs at least one labeled event other than `other`. Every such label must belong to the selected detector. Compare runs on the same recordings using the same [interval matching rules](results.md#how-scoring-works).
 
 ## Use the command line
 
-For a package named `birds.zip` with detector ID `birds`, run these commands from the folder containing the ZIP.
+Use your own ZIP and detector ID, or [create the inspection-only sample](#create-a-sample-package) first. Run the commands beside `birds.zip`.
 
 ```text
 rsed detectors validate birds.zip
@@ -27,17 +35,18 @@ Run `rsed detectors remove birds` to uninstall the package. This leaves the sour
 
 ## Run a waveform detector
 
-The repository includes [two small packages](../examples/detectors) that measure the strongest positive and negative audio samples in a window. These are signal measurements, not trained sound classifiers. They use one profile named `studio`. Start with the TFLite example on a Desktop install.
+The repository includes [two small packages](../examples/detectors) that measure the strongest positive and negative audio samples in a window. These are signal measurements, not trained sound classifiers. They use one profile named `studio`. From the repository root, run the TFLite example with Desktop. Only run models from sources you trust.
 
 ```text
 rsed detectors install examples/detectors/peaks_tflite.zip
 rsed detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3 --model peaks_tflite --json
-rsed real-life run all --model peaks_tflite
 ```
 
-The last command processes all previously prepared recordings. Open **Recordings → K** to review the results. Each installed package revision has a separate output under `predictions/`. Running the same revision again replaces that recording's previous result for that revision.
+The JSON contains peak scores for the sample. To save predictions, [prepare a recording](../README.md#run-a-detector-on-a-recording) and run `rsed real-life run 01-home-hit-glass_break --model peaks_tflite`. Open **Recordings → K** to inspect them. Each package revision has its own file under `predictions/`. Repeating a run with the same revision replaces that file.
 
-For the ONNX example, add `--extra onnx` to the [Desktop installation command](../README.md#quick-start) and substitute `peaks_onnx` for `peaks_tflite` above. With pip, install `onnxruntime` in the RSED environment. The TFLite adapter uses `ai-edge-litert` from the `lite` extra. Model loading happens when you request inference. Only run models from sources you trust.
+For the entire prepared library, use `rsed real-life run all --model peaks_tflite`.
+
+For the ONNX example, add `--extra onnx` to the [Desktop installation command](../README.md#quick-start) and substitute `peaks_onnx` for `peaks_tflite` above. With pip, install `onnxruntime` in the RSED environment. The TFLite adapter uses `ai-edge-litert` from the `lite` extra. RSED loads the model on demand.
 
 ### Model requirements
 

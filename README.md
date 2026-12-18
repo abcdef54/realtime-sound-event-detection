@@ -4,13 +4,13 @@
 
 RSED detects and timestamps sounds on a PC or an ESP32-S3. It recognizes explosions (including fireworks), breaking glass, screams, alarms, baby crying, sirens, dog barking and adult crying or distress.
 
-The default detector, **Strix 4.0**, uses one model with separate alert thresholds for quiet rooms and crowded indoor spaces.
+The default detector, **Strix 4.0**, applies two sets of alert thresholds to the same audio. Quiet (`home`) is for quiet rooms. Hospital (`hospital`) is for busy indoor spaces.
 
 [Listen to six examples](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu) · [View benchmarks](#strix-40-results) · [Run on ESP32-S3](#esp32-s3) · [Browse the research journal](https://abcdef54.github.io/realtime-sound-event-detection/)
 
 ## Quick start
 
-Run Strix 4.0 on the included 10-second glass-break sample. A CPU is enough. The repository includes the model, so you can skip training and ESP32 setup.
+Install the Desktop profile to run the included 10-second recording on a CPU. The model is bundled. Choose the instructions for your operating system.
 
 ### Windows 10 or 11 (x64) · PowerShell
 
@@ -23,10 +23,11 @@ cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe --version
 .\.venv\Scripts\rsed.exe detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
-.\.venv\Scripts\rsed.exe tui
 ```
 
-Adjust the MSYS2 path if needed. `--no-editable` supports folder names with Vietnamese characters. After source updates repeat the sync command with `--reinstall-package rsed`. In the examples below use `.\.venv\Scripts\rsed.exe` for `rsed`. For CLI replay, use the port listed in Device Manager. The TUI can find it automatically. Add FFmpeg and FFprobe to `PATH` for microphone or video input. Use Linux or WSL 2 for training and model export.
+Both `home` and `hospital` should report one `glass_break` alert at **6.00 s**.
+
+Adjust the MSYS2 path if needed. In the commands below, replace `rsed` with `.\.venv\Scripts\rsed.exe`. The `--no-editable` option supports paths with Vietnamese characters. After a source update, repeat the sync command with `--reinstall-package rsed`. Use Linux or WSL 2 for training and model export.
 
 ### Linux and WSL 2 (x86-64)
 
@@ -38,9 +39,24 @@ cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop
 source .venv/bin/activate
 rsed --version
+rsed detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
 ```
 
-### Choose an install profile
+Both `home` and `hospital` should report one `glass_break` alert at **6.00 s**.
+
+### Choose a workflow
+
+| Task | Start here |
+|---|---|
+| Check a file without saving it | `rsed detect clip.wav` |
+| Browse recordings and listen to alerts | [Terminal dashboard](#open-the-terminal-dashboard-optional) |
+| Save a run and inspect it in a browser | [Recording workflow](#run-a-detector-on-a-recording) |
+| Compare detectors on the same audio | [Two-second example](examples/detectors/README.md) |
+| Review predictions from another tool | [Import JSON and export CSV](docs/results.md) |
+| Integrate a model | [ONNX or TFLite](docs/detector-packages.md) · [Python adapter](docs/python-adapters.md) · [Python SDK](docs/detector-api.md) |
+
+<details>
+<summary>Installation options and smaller downloads</summary>
 
 Replace `desktop` with one profile below. Add `--branch <tag>` to the clone command to select a specific release. Older versions may have different setup instructions.
 
@@ -55,10 +71,9 @@ Replace `desktop` with one profile below. Add `--branch <tag>` to the clone comm
 
 Lite and Desktop use C for audio processing and LiteRT for inference, with no PyTorch, TensorFlow or CUDA downloads. For pip, run `python -m pip install '.[desktop]'` in a Python 3.12 environment.
 
-Use `rsed detect clip.wav` for alerts from both profiles without saving a recording. Add `--json` for scores per window.
+Add `--json` to `rsed detect clip.wav` to see scores for each audio window.
 
-<details>
-<summary>Download a smaller PC checkout</summary>
+#### Download a smaller PC checkout
 
 Use these commands in place of the clone step. Lite needs the first three lines. For Desktop, include the last line to fetch the sample and dashboard benchmarks.
 
@@ -81,9 +96,23 @@ Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` 
 rsed tui
 ```
 
-Press `G` to switch languages or launch in Vietnamese with `rsed tui --lang vi`. Press `S` to try the sample or `A` to browse or paste a file path. Use `rsed tui --store demo` to keep test runs separate. Click a control or press its key. Use `Tab` and `Shift+Tab` to move focus, `?` or `Ctrl+P` to find commands, `L` to switch themes, `Esc` to stop a run and `Q` to quit.
+Press `S` to run the sample or `A` to add a file. Open **Recordings** with `3`, select a recording and press `R` to run the detector. Press `K` to review saved runs or `Q` to quit.
 
-Use `F1` for page help, `F2` for settings, `F3` to check installed tools and serial ports, and `F4` to review or clear the last 50 task messages. `Ctrl+Y` copies the focused row or status in supported terminals. Click a benchmark column to sort, or press `Z` to cycle through recall, precision and F1.
+<details>
+<summary>Keyboard shortcuts, playback and batch processing</summary>
+
+Use `rsed tui --store demo` to keep test recordings separate. Start in Vietnamese with `rsed tui --lang vi`.
+
+| Task | Keys |
+|---|---|
+| Move focus | `Tab`, `Shift+Tab` |
+| Find a command or open page help | `?` or `Ctrl+P` for commands, `F1` for help |
+| Change language or theme | `G` for language, `L` for theme |
+| Open settings or check tools and ports | `F2` for settings, `F3` for diagnostics |
+| Review or clear the last 50 task messages | `F4` |
+| Copy the focused row or status where supported | `Ctrl+Y` |
+| Sort benchmark results | Click a column or press `Z` to cycle through recall, precision, and F1 |
+| Stop a run or quit | `Esc` to stop, `Q` to quit |
 
 Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (usually `~/.config/rsed`) on Linux. History may include filenames and error details. Launch flags override saved settings for the session. To reset preferences, choose **Restore defaults** and **Save** in Settings.
 
@@ -97,15 +126,21 @@ Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CON
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
 | 7 | [Compare](docs/comparing-detectors.md) | `A` baseline, `B` candidate, `R` compare, `F` filter changes, `U` review, `H` history, `X` export |
 
+#### Connect a board
+
 **Automatic ESP32 connection** works with the board’s native USB Serial/JTAG port on Windows, Linux and WSL 2. Open tab 5 to connect and watch for reconnection. Replay and batch jobs also find the board on demand. Press `O` to pin a port for USB adapters or multiple boards. Choose **Automatic connection** to switch back, or launch with `rsed tui --port auto`.
 
 **WSL 2** needs usbipd-win on Windows. Run `usbipd list` in PowerShell. If the ESP32 is not shared, run `usbipd bind --busid <BUSID>` once in administrator PowerShell using its current BUSID. RSED attaches a single shared ESP32 automatically. Windows cannot use that COM port while WSL has it.
+
+#### Import and queue recordings
 
 **Add recordings** with `A`. Paste a path, drop files into the path field if your terminal supports it, or press ↓ to browse. Use Space to mark files, Backspace to go up, then **Add** or `Ctrl+Enter`. **Add folder** includes subfolders. Duplicate names get a suffix. Choose once per import whether to keep video previews.
 
 **Run a batch** with `F6`. Filter recordings with `/` on tab 3 first if needed. In the queue, `P` chooses PC or PC + ESP32 for new tasks. Press `K` to add the selected recording or `A` for all filtered recordings. `R` starts, pauses or resumes. Enter opens results while other tasks run, `D` shows the log and `Y` retries one failed row.
 
 Each library saves its queue in `results/<store>/.queue.json`. After an interruption, reopen the same library and press `F6`, then `R`. The interrupted stage restarts. A USB retry reuses the saved PC result and feature cache when available. Clearing completed rows keeps the recordings and results.
+
+#### Playback and inspection
 
 **Listen** with `Space` on a recording, even before running detection. Enter opens its alerts and Esc returns to the same recording. Select an alert and press Space to hear three seconds on either side. In the player, Space pauses, ←/→ seek, `[` and `]` jump between alert times, `L` loops, `S` changes speed, `+`/`-` adjust volume, `F` plays the full clip and Esc closes. Install `ffplay` from FFmpeg on PATH or set `RSED_FFPLAY`. Use `F3` to check availability.
 
@@ -115,9 +150,13 @@ The inspector shows the first firing window for each sound, its recent scores an
 
 **Manage** with `J` to rename a recording, open its folder or remove it from the library. The original file and labels stay in place. Removed data stays in `results/<store>/.removed` and still uses disk space. `Ctrl+U` restores the most recent removal. Sort with the column headers or `Z`.
 
+#### Microphone and video input
+
 **Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts on this PC after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones.
 
 **Video import** needs FFmpeg and FFprobe (`sudo apt install ffmpeg` on Ubuntu, or the Windows tools on the WSL PATH). Press `A` and paste a path to an MP4, MOV, MKV or WebM file. Choose `Y` for a synced preview or `N` for audio only. Both extract the first audio track for detection and keep your original file untouched.
+
+#### Review and compare alerts
 
 **Web review** opens the highlighted alert at its timestamp and profile. Use `V` to choose PC or ESP32 before pressing `W`. The combined view opens PC results unless only the board reported the alert. Missing runs trigger PC inference. Keep the TUI open and use `[` and `]` in the browser to step through windows, inspect scores and follow the spectrogram.
 
@@ -125,9 +164,13 @@ For recordings shorter than 2 seconds, RSED appends silence for one full detecti
 
 **Run PC + ESP32** (`B`) runs detection on the PC first, then sends the same clip to a board with [matching firmware](#esp32-s3). A match requires the same alert time, profile and sound types. Press `V` to cycle through PC, ESP32 and side-by-side results. Press `D` to show only mismatched alerts or press it again to restore all alerts. `X` saves all alerts to a new CSV in the recording folder. If USB fails, the PC result stays available.
 
-**Benchmark** defaults to Class-aware @any. Class-aware checks the sound type. Class-agnostic accepts any detected type. @5s requires detection within five seconds of the event start. @any removes this deadline. Precision uses alert judgments, including inferred judgments where available. F1 combines that precision with the selected recall. Press `I` for recall, precision and F1 per sound. A multi-sound alert counts once for each predicted sound. A group approval alone cannot verify every type, so each type is checked against event labels. A dash means the metric is unavailable.
+**Benchmark** defaults to Class-aware @any. Class-aware checks the sound type. Class-agnostic accepts any detected type. @5s requires detection within five seconds of the event start. @any removes this deadline. Recall measures the fraction of labeled events detected. Precision measures the fraction of judged alerts that were correct, including inferred judgments where available. F1 is the harmonic mean of precision and recall. Press `I` for recall, precision and F1 per sound. A multi-sound alert counts once for each predicted sound. A group approval alone cannot verify every type, so each type is checked against event labels. A dash means the metric is unavailable.
+
+</details>
 
 ### Run a detector on a recording
+
+From the repository root, `prepare` creates a local recording, `run` saves predictions and `review` starts the browser interface.
 
 ```sh
 rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3" --parts 1
@@ -167,26 +210,22 @@ After marking events and judging alerts in the review app, run `rsed real-life e
 
 ## Strix 4.0 results
 
-The PC and ESP32-S3 processed the same **98 recordings with 355 labeled events** from YouTube, film and television. Recall is the share of labeled events the detector found.
+The Strix 4.0 release benchmark used the same 98 recordings on the PC and ESP32-S3. The recordings came from YouTube, film, and television. Each result shows how many of the 355 labeled events the detector found, followed by that fraction as a percentage (recall).
+
+**Class-aware** checks the sound type, with [limited exceptions for similar sounds](src/rsed/reallife/evaluate.py). **@5s** counts detections within five seconds of the event starting. **@any** removes that deadline but still requires a time match.
 
 | Profile | Platform | Class-aware @5s | Class-aware @any |
 |---|---|---:|---:|
 | Quiet (`home`) | PC | 287/355 (80.85%) | 305/355 (85.92%) |
 | Quiet | ESP32-S3 | 284/355 (80.00%) | 303/355 (85.35%) |
-| Crowded indoor (`hospital`) | PC | 251/355 (70.70%) | 272/355 (76.62%) |
-| Crowded indoor | ESP32-S3 | 244/355 (68.73%) | 270/355 (76.06%) |
+| Hospital (`hospital`) | PC | 251/355 (70.70%) | 272/355 (76.62%) |
+| Hospital | ESP32-S3 | 244/355 (68.73%) | 270/355 (76.06%) |
 
-The table shows the original Strix 4.0 release. RSED 0.5.0 switched PC audio processing to C. Replaying the same 98 recordings on Linux gave Quiet **289/355 @5s and 306/355 @any**. Both Hospital counts stayed the same.
-
-**Class-aware** checks the sound type, with [limited exceptions for similar sounds](src/rsed/reallife/evaluate.py). **@5s** counts detections within five seconds of the event starting. **@any** removes that deadline but still requires a time match.
+A later Linux run used the C audio frontend introduced in RSED 0.5.0. Quiet detected 289 events within five seconds and 306 without the deadline. Hospital counts stayed the same. For regression tests, [match the label set and runtime](docs/detector-testing.md#reproduce-the-reference-results) before comparing counts.
 
 On PC, Strix 4.0 caught two more screams and two more baby cries within five seconds than 3.8 under the `hospital` profile. Quiet results stayed the same. The team used these recordings to tune the detector. Performance in a new hospital remains unverified.
 
 [Release notes](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [PC results](research/benchmark_results/real_life_review/strix_4.0/results.json) · [ESP32-S3 results](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
-
-[Try a two-second recording](examples/detectors/README.md) with Strix, a TFLite model and a Python detector, or inspect the supplied predictions without installing a model.
-
-Press **K** in Recordings to [import predictions, inspect saved runs together or export events](docs/results.md). You can review external predictions without installing their detector.
 
 ## Detector bundles
 
@@ -237,7 +276,7 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-**Only need ESP32-S3 sources and the model?** Use Git and Python 3 to create a standalone C/C++ ZIP. An existing checkout only needs the last command.
+The board receives audio from a PC over USB. If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). Otherwise, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
@@ -273,9 +312,9 @@ For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run
 
 ## Development
 
-Building your own detector? Try the [Python SDK](docs/detector-api.md) with a 16 kHz example. To run your detector from the CLI or dashboard, [package a compatible waveform model](docs/detector-packages.md) or [write and test a Python adapter](docs/python-adapters.md).
+For direct use in Python, see the [Python SDK](docs/detector-api.md) with a 16 kHz example. To run your detector from the CLI or dashboard, [package a compatible waveform model](docs/detector-packages.md) or [write and test a Python adapter](docs/python-adapters.md).
 
-To rebuild models and run tests on Linux, switch to Full.
+To rebuild models and run tests on Linux, switch to Full. See [detector tests](docs/detector-testing.md) for a shorter check.
 
 ```bash
 uv sync --locked --python 3.12 --extra full
