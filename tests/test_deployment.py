@@ -139,8 +139,8 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
         if action == "restore":
             return meta
         assert kwargs["block"].startswith(b"RSEDPCM1")
-        return dict(info=dict(detector="Standalone INT8", standalone="1", model_id=doc["id"], windows="32",
-                              hits="20", previous_windows="11", peak_us="500", hop_us="100000"))
+        return dict(info=dict(identity(port), windows="32", hits="20", previous_windows="11",
+                              peak_us="500", hop_us="100000"))
 
     from rsed.tui import firmware
     def identity(port):
@@ -173,10 +173,17 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
             assert calls == ["backup", "backup"]
             await click("deploy-model")
             await click("flash-demo")
+            app.model = "strix_4.0"
             await click("deploy-now")
+            assert app.model == doc["id"] and app.board_model() == doc["id"]
             assert app.page == 5 and "thành công" in app.screen.title_text
             assert doc["id"] in app.screen.body.plain
+            await pilot.press("escape")
+            assert "sha256" not in str(app.query_one("#device").content)
+            await click("board-details")
+            assert "11 → 32" in app.screen.body.plain
             await pilot.press("escape", "8")
+            assert "Đã nạp" in str(app.query_one("#deploy-model").label)
             await click("deploy-model")
             assert "Không nạp lại" in app.screen.title_text
             assert calls[-1] == "deploy"

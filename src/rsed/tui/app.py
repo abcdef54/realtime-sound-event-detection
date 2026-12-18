@@ -952,7 +952,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.fill_clips()
         self.dashboard()
         self.action_page(3)
-        self.status(self.tr("Ready. Press R to run on PC or B to run on PC and ESP32-S3."))
+        self.status(self.tr("Ready. Press R to run on PC or B to run on PC and ESP32."))
 
     def action_project(self):
         from ..workspace import Project, recent
@@ -1437,13 +1437,23 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.query_one("#port", Static).update(
             self.tr("Port    {port}\nClip    {clip}", port=self.port_label, clip=self.slug or self.tr("Choose on page 3")))
         info = self.board_info
+        self.query_one("#board-details").display = bool(info)
+        key = self.board_model()
+        self.query_one("#use-board").display = bool(key and key != self.model)
         if info:
             heading = ("Connected    {model}    /    {cores} inference core(s)" if self.port == AUTO else
                        "Last device read    {model}    /    {cores} inference core(s)")
             lines = [self.tr(heading,
                              model=info.get("model_id") or info.get("detector", self.tr("Unknown")), cores=info.get("inference_cores", "?"))]
-            from .device import board_details
-            lines.extend(board_details(info, self.tr))
+            if info.get("standalone") == "1":
+                lines = [self.tr("Running on ESP32 · {name}", name=info["model_id"])]
+                if key and key != self.model:
+                    lines.append(self.tr("Selected on PC · {name}", name=self.model))
+                elif not key:
+                    lines.append(self.tr("Install the matching package on page 2 with F7."))
+            else:
+                from .device import board_details
+                lines.extend(board_details(info, self.tr))
         elif self.connection_hint:
             lines = [self.tr.error(self.connection_hint)]
         elif self.port == AUTO:
@@ -1463,7 +1473,15 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.query_one("#device", Static).update("\n".join(lines))
         if info.get("standalone") == "1":
             from .device import waveform_hint
-            self.query_one("#replay-result", Static).update(waveform_hint(info, self.tr, self.package))
+            if info.get("usb_invoke") != "1":
+                hint = self.tr("Update the ESP32 on page 8 to enable USB testing.")
+            elif key and key != self.model:
+                hint = self.tr("Select Use board model to run tests.")
+            elif key:
+                hint = self.tr("Page 3 for recordings · Page 4 for datasets · Page 6 for a PC mic")
+            else:
+                hint = ""
+            self.query_one("#replay-result", Static).update(hint)
         elif self.package:
             from .device import waveform_hint
             check = self.checks[self.model]

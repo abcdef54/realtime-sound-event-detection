@@ -21,6 +21,7 @@ def verdict(device, perf, tr):
 def board_details(info, tr):
     lines = []
     if info.get("standalone") == "1":
+        lines.append(info.get("chip", "ESP32").upper())
         windows = info.get("windows", "?")
         if "previous_windows" in info:
             windows = f"{info['previous_windows']} → {windows}"

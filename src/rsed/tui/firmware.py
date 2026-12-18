@@ -43,7 +43,6 @@ class FirmwareActions:
 
         def saved(result):
             folder = Path(result["folder"])
-            meta, _ = flash.load_backup(folder)
             body = str(folder)
             self.push_screen(Details(self.tr("Verified backup"), Text(body)))
 
@@ -55,7 +54,7 @@ class FirmwareActions:
             "This restarts the board and reads the entire flash. Keep the private backup safe.") +
             "\n" + str(flash.backups()), [("backup-now", "Back up firmware")]), begin)
 
-    def backup_summary(self, meta, folder):
+    def backup_summary(self, meta):
         from datetime import datetime
         date = meta["created"]
         try:
@@ -72,7 +71,7 @@ class FirmwareActions:
         for path in sorted(flash.backups().glob("*/board.json"), reverse=True):
             try:
                 meta = json.loads(path.read_text(encoding="utf-8"))
-                title = self.backup_summary(meta, path.parent)
+                title = self.backup_summary(meta)
             except (KeyError, ValueError, OSError, TypeError):
                 continue
             choices.append(((path.parent, meta), title))
@@ -102,24 +101,36 @@ class FirmwareActions:
                     self.flash_job("Restore firmware", restore,
                                    restored, folder)
 
-            text = (self.port_label + "\n" + self.backup_summary(meta, folder) + "\n" +
+            text = (self.port_label + "\n" + self.backup_summary(meta) + "\n" +
                     self.tr("Replace the current app with this backup? Keep power and USB connected."))
             self.push_screen(Choice(self.tr("Restore firmware"), text, [("restore-now", "Restore firmware")]), begin)
 
         self.push_screen(Pick(self.tr("Choose the backup for this board"), choices), confirm)
 
-    def select_board_model(self, info):
+    def action_board_details(self):
+        from .device import board_details
+        if self.board_info and not self.busy:
+            lines = board_details(self.board_info, self.tr)
+            self.push_screen(Details(self.port_label, Text("\n".join(lines))))
+
+    def board_model(self):
         from ..adapters.waveform_board import installed
-        self.device_result(info)
+        info = self.board_info
         name = info.get("model_id")
-        if name in self.selectable and name in self.packages and installed(self.packages[name], info):
+        if name in self.packages and installed(self.packages[name], info) and name in self.selectable:
+            return name
+        return next((k for k, (spec, _) in self.specs.items() if spec.name == info.get("detector")), None)
+
+    def action_use_board(self):
+        name = self.board_model()
+        if name and not self.busy:
             self.use_model(name)
             self.fill_conversion()
-        elif info.get("detector"):
-            for key, (spec, _) in self.specs.items():
-                if spec.name == info["detector"]:
-                    self.use_model(key)
-                    break
+            self.status(self.tr("Selected {model}. Press 3 to choose a recording.", model=name))
+
+    def select_board_model(self, info):
+        self.device_result(info)
+        self.action_use_board()
 
     def action_deploy_model(self):
         from textual.widgets import DataTable
@@ -201,7 +212,7 @@ class FirmwareActions:
             port = info["serial_port"]
             self.device_result(info if info.get("detector") else {})
             if installed(doc, info) and compatible(doc, info):
-                self.select_board_model(info)
+                self.action_use_board()
                 self.push_screen(Choice(self.tr("Already installed. Nothing written."),
                                         self.tr("{name} is running. Open page 4 to test it.", name=key),
                                         [("test-existing", "Open page 4"), ("change-audio", "Change audio")]), choose)

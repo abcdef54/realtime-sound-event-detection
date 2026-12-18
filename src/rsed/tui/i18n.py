@@ -548,7 +548,7 @@ VI = {
     "Run on PC": "Chạy trên PC",
     "Run the selected recording on this computer": "Phân tích bản ghi đã chọn trên máy này",
     "Run PC + ESP32": "Chạy PC + ESP32",
-    "Run on PC, then ESP32-S3 and compare alerts": "Chạy trên PC rồi ESP32-S3 để so sánh cảnh báo",
+    "Run on PC, then ESP32 and compare alerts": "Chạy trên PC rồi ESP32 để so sánh cảnh báo",
     "Switch view": "Đổi cách xem",
     "Cycle through PC, ESP32 and side-by-side results": "Xem riêng PC, riêng ESP32 hoặc so sánh hai kết quả",
     "Show mismatched alerts": "Xem cảnh báo không khớp",
@@ -677,7 +677,7 @@ VI = {
     "Checking media tracks": "Đang kiểm tra các luồng âm thanh và video",
     "Add an audio or video file": "Thêm tệp âm thanh hoặc video",
     "Paste a Linux or Windows path, e.g. C:\\Audio\\clip.mp4": "Dán đường dẫn Linux hoặc Windows, ví dụ C:\\Audio\\clip.mp4",
-    "Ready. Press R to run on PC or B to run on PC and ESP32-S3.": "Sẵn sàng. Nhấn R để chạy PC, B để chạy cả PC và ESP32-S3.",
+    "Ready. Press R to run on PC or B to run on PC and ESP32.": "Sẵn sàng. Nhấn R để chạy PC, B để chạy cả PC và ESP32.",
     "Preparing sample": "Đang chuẩn bị mẫu",
     "Press A to import a recording first.": "Nhấn A để thêm tệp trước.",
     "PC alerts": "Cảnh báo trên PC",
@@ -823,7 +823,6 @@ VI.update({
         "Đã tạo bản INT8 trên PC. Đã hiệu chuẩn {n} cửa sổ. Điểm thay đổi tối đa {delta:.6g}.",
 })
 VI.update({
-    "Waveform v1 firmware required. No model sent.": "Bo không nhận mô hình tùy chỉnh. Chưa gửi dữ liệu. Chọn PC hoặc kiểm tra lại firmware Waveform v1 ở tab 5.",
     "ESP32 runs the graph. PC prepares audio and checks INT8 scores.": "ESP32 suy luận. PC xử lý âm thanh và đối chiếu điểm INT8.",
 })
 VI["Span"] = "Lệch đoạn"
@@ -1004,4 +1003,14 @@ VI["Select the model running on ESP32 on page 2."] = "Ở tab 2, chọn mô hìn
 VI.update({
     "PC microphone": "Mic máy tính",
     "Press R to send microphone audio to ESP32 via USB.": "Nhấn R để gửi âm thanh từ mic máy tính sang ESP32 qua USB.",
+})
+
+VI.update({
+    "Details": "Chi tiết",
+    "Use board model": "Chọn mô hình trên bo",
+    "Running on ESP32 · {name}": "ESP32 đang chạy · {name}",
+    "Selected on PC · {name}": "Đang chọn trên PC · {name}",
+    "Install the matching package on page 2 with F7.": "Nhấn F7 ở tab 2 để cài đúng phiên bản mô hình.",
+    "Select Use board model to run tests.": "Bấm Chọn mô hình trên bo để dùng mô hình này trong ứng dụng.",
+    "Page 3 for recordings · Page 4 for datasets · Page 6 for a PC mic": "Tab 3 chạy bản ghi · Tab 4 chạy bộ dữ liệu · Tab 6 dùng mic máy tính",
 })

@@ -59,7 +59,7 @@ COMMANDS = {
     "restore": Command("ctrl+u", "Restore", "Restore the last removed recording"),
     "filter": Command("slash", "Find", "Search recordings by title or ID"),
     "detect": Command("r", "Run on PC", "Run the selected recording on this computer"),
-    "both": Command("b", "Run PC + ESP32", "Run on PC, then ESP32-S3 and compare alerts"),
+    "both": Command("b", "Run PC + ESP32", "Run on PC, then ESP32 and compare alerts"),
     "view": Command("v", "Switch view", "Cycle through PC, ESP32 and side-by-side results"),
     "differences": Command("d", "Show mismatched alerts", "Toggle between all alerts and differences in time or sound"),
     "review": Command("w", "Web review", "Open the spectrogram and detections. Run PC if needed"),
