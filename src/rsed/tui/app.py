@@ -26,6 +26,7 @@ from .browser import DetectorPicker
 from .connection import AUTO, ConnectionIssue, NO_BOARD
 from .comparison import Alert, compare_alerts, export_alerts
 from .device import verdict
+from .conversion import ConversionActions
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
 from .datasets import DatasetActions, DatasetScore, dataset_rows
 from .events import group_events
@@ -47,7 +48,7 @@ NEXT_VIEW = {"both": "pc", "pc": "board", "board": "both"}
 VIEW_ACTION = {"pc": "Show PC only", "board": "Show ESP32 only", "both": "Compare PC + ESP32"}
 
 
-class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, App):
+class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions, DatasetActions, App):
     TITLE = "RSED"
     CSS_PATH = "app.tcss"
     ENABLE_COMMAND_PALETTE = False
@@ -157,7 +158,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         if width < 78:
             names = ("Start", "Model", "Clips", "Scores", "USB", "Mic")
         gap = " " if width < 110 else "  "
-        names = (*names, "Compare")
+        names = (*names, "Compare", "INT8")
         for i, item in enumerate(self.screen_stack[0].query("#nav Button"), 1):
             item.label = f"{i}{gap}{self.tr(names[i - 1])}"
             item.styles.min_width = len(item.label.plain) + 2
@@ -193,6 +194,9 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         if self.page == 4 and not self.clips and not self.rows and not self.busy and self.can_benchmark_samples:
             self.query_one("#keys", Static).update(self.tr("D Add dataset   E Run samples   F11 Import scores   Q Quit"))
             return
+        if self.page == 9 and not self.busy:
+            self.query_one("#keys", Static).update(self.tr("F7 Install   Enter Convert   F1 Help"))
+            return
         if self.page == 8 and not self.busy:
             self.query_one("#keys", Static).update(self.tr("A/B Runs   R Compare   F Filter   U Review   H History   F1 Help"))
             return
@@ -204,7 +208,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
                     "Esc  Stop & save" if self.mic.recording else "Esc to stop" if self.job_name else "")
             if self.tasks_panel.running:
                 stop = "F6 Queue   Esc Pause"
-            self.query_one("#keys", Static).update(self.tr("1–7 Pages") + "   " + self.tr(stop))
+            self.query_one("#keys", Static).update(self.tr("1–8 Pages") + "   " + self.tr(stop))
             return
         mic = "Esc Save   X Discard" if self.mic.recording else "R Record   F5 Inputs"
         recordings = ("Enter Alerts   V Switch view" if len(self.available) == 2 else
@@ -215,7 +219,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         if self.package:
             actions = ("A Add file   S Run sample", actions[1], recordings, "E Score labeled recordings",
                        "U Check board   O Port", "2 Choose detector")
-        parts = [self.tr("1–7 Pages"), self.tr(actions[self.page - 1]), self.tr("? Commands"), self.tr("Q Quit")]
+        parts = [self.tr("1–8 Pages"), self.tr(actions[self.page - 1]), self.tr("? Commands"), self.tr("Q Quit")]
         focus = self.tr("F1 Help")
         if len("   ".join(parts + [focus])) <= self.size.width - 4:
             parts.insert(1, focus)
@@ -317,13 +321,16 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         translate_buttons(self, "#open-queue")
         self.query_one(ContentSwitcher).current = f"page-{page}"
         for i, item in enumerate(self.query("#nav Button"), 1):
-            item.set_class((8 if i == 7 else i) == page, "current")
+            item.set_class((i + 1 if i >= 7 else i) == page, "current")
         if page == 4:
             self.update_score_hint()
         if page == 7:
             self.tasks_panel.open()
         elif page == 8:
             self.comparisons.open()
+        elif page == 9:
+            self.fill_conversion()
+            self.query_one("#convert-models").focus()
         elif page == 6:
             self.mic.activate()
         else:
@@ -390,6 +397,8 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         self.fill_clips()
         self.fill_scores()
         self.show_device()
+        if self.page == 9:
+            self.fill_conversion()
         if self.page == 7:
             self.tasks_panel.rebuild()
         self.status(self.tr("Ready    /    {path}    /    {count} recordings" if self.clips else "Ready    /    {path}",

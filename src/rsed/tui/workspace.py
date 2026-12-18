@@ -25,6 +25,7 @@ GUIDE = (
     "R starts, pauses or resumes. Y retries one failed row. Enter opens results. Removing tasks keeps saved results.",
     "Choose two runs on the same audio. R shows how B differs from A. "
     "O explains coverage. F filters changes. U resumes pending reviews. H restores snapshots. X exports JSON and CSV.",
+    "F7 installs a ZIP. Try the FP32 demo.",
 )
 
 
@@ -103,7 +104,7 @@ class WorkspaceActions:
             for action in ("settings", "diagnostics", "history", "copy_selection", "help"):
                 cmd = COMMANDS[action]
                 text.append(f"{cmd.shortcut:<9}{self.tr(cmd.label)}\n")
-            self.push_screen(Details(self.tr({7: "Task queue", 8: "Compare"}.get(self.page) or PAGES[self.page - 1]), text))
+            self.push_screen(Details(self.tr({7: "Task queue", 8: "Compare", 9: "INT8"}.get(self.page) or PAGES[self.page - 1]), text))
 
     def action_copy_selection(self):
         table = self.focused

@@ -808,3 +808,15 @@ VI.update({
     "Requires signed INT8 input and output": "Cần đầu vào và đầu ra INT8 có dấu",
     "Invalid TFLite model": "Mô hình TFLite không hợp lệ",
 })
+VI.update({
+    "1–8 Pages": "1–8 Trang", "Check custom models for ESP32": "Kiểm tra mô hình tùy chỉnh cho ESP32",
+    "Create an INT8 copy": "Tạo bản sao INT8", "F7 Install   Enter Convert   F1 Help": "F7 Cài gói   Enter Chuyển đổi   F1 Hướng dẫn",
+    "Custom detectors · format check before hardware testing": "Mô hình tùy chỉnh · kiểm tra định dạng trước khi thử trên bo",
+    "F7 installs a ZIP. Try the FP32 demo.": "Nhấn F7 để cài gói ZIP. Bạn có thể chọn mẫu FP32.",
+    "Enter converts a trusted model. Keep the original and compare scores on page 4.": "Enter chuyển mô hình tin cậy. Bản gốc được giữ lại để so sánh ở trang 4.",
+    "Use page 4 with Waveform v1 firmware. Strix cannot load this model.": "Đo ở trang 4 với firmware Waveform v1. Strix không nạp được mô hình này.",
+    "Use trusted models only. Choose representative audio or try the synthetic tone.": "Chỉ chạy mô hình tin cậy. Chọn âm thanh đại diện hoặc thử âm mẫu.",
+    "Demo tone": "Âm mẫu", "Choose WAV": "Chọn WAV", "Choose one audio file.": "Chọn một tệp âm thanh.",
+    "Calibrated {n} windows. Maximum absolute score change {delta:.6g}. Verify on ESP32 before use.":
+        "Đã hiệu chuẩn {n} cửa sổ. Chênh lệch điểm tuyệt đối lớn nhất {delta:.6g}. Hãy thử trên ESP32 trước khi dùng.",
+})

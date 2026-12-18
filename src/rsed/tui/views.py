@@ -34,6 +34,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
         for i, name in enumerate(PAGES, 1):
             yield Button(f"{i}  {name}", id=f"nav-{i}", flat=True, action=f"app.page({i})")
         yield Button("7  Compare", id="nav-7", action="app.comparison", flat=True)
+        yield Button("8  INT8", id="nav-8", action="app.conversion", flat=True)
     with ContentSwitcher(initial="page-1", id="views"):
         with VerticalScroll(id="page-1", classes="page"):
             with Horizontal(id="hero"):
@@ -126,6 +127,13 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
         yield mic
         yield tasks
         yield comparisons
+        with VerticalScroll(id="page-9", classes="page"):
+            yield note("convert-title", "heading")
+            yield table("convert-models")
+            with Horizontal(classes="dialog-actions"):
+                yield button("install_detector", "install-custom")
+                yield button("convert_int8", primary=True)
+            yield note("convert-hint", "info")
     with Horizontal(id="activity"):
         yield note("mic-indicator", "")
         yield note("status")

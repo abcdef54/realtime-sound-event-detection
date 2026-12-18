@@ -37,6 +37,8 @@ class Command:
 
 
 COMMANDS = {
+    "conversion": Command("8", "INT8", "Check custom models for ESP32"),
+    "convert_int8": Command("ctrl+k", "Convert to INT8", "Create an INT8 copy"),
     "demo_dataset": Command("ctrl+t", "Demo dataset", "Benchmark two synthetic WAV files"),
     "dataset": Command("ctrl+d", "Add dataset", "Run a detector on an audio folder"),
     "dataset_history": Command("h", "Dataset history", "Reopen dataset scores or run another detector"),

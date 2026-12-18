@@ -205,3 +205,4 @@ Screen.compact #pair-r { width: 11; }
 Screen.compact #pair-tools-iofuhx { layout: grid; grid-size: 3; grid-rows: 1; height: 2; }
 Screen.compact #pair-tools-iofuhx Button { width: 100%; }
 Screen.compact #pair-grid, Screen.compact #pair-notes { margin: 0; }
+#convert-models { height: 1fr; min-height: 4; }
