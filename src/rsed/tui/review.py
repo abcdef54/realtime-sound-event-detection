@@ -32,7 +32,7 @@ class ReviewSession:
         self.server: ThreadingHTTPServer | None = None
 
     def open(self, slug: str, source: str, profile: str, timestamp: float | None = None, *,
-             event_index: int | None = None) -> tuple[str, bool]:
+             event_index: int | None = None, launch: bool = True) -> tuple[str, bool]:
         if self.server is None:
             handler = make_handler(APPS / "real_life", self.store.root, RecordingsAPI(self.store))
             self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -49,7 +49,7 @@ class ReviewSession:
             part = next((p["index"] for p in meta.get("parts", []) if p["start"] <= timestamp < p["end"]), 1)
         page = "events.html" if source.endswith(".json") else ""
         url = f"http://127.0.0.1:{self.server.server_port}/{page}?{urlencode(params)}#{slug}/{part}"
-        return url, open_browser(url)
+        return url, launch and open_browser(url)
 
     def close(self) -> None:
         if self.server is not None:

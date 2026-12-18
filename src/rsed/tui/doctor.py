@@ -44,7 +44,7 @@ def run_checks(port):
     from .batch import Queue, Runner
     from .connection import candidates
     from .library import move_clip
-    from .player import ffplay
+    from .player import Playback
 
     if discover()[0]:
         raise RuntimeError("Doctor needs an empty temporary detector directory")
@@ -91,6 +91,38 @@ def run_checks(port):
             require(task.state == "Done", task.model + " · " + task.error)
         return f"{len(queue.tasks)} × PC"
 
+    def recording_tools():
+        from ..recordings.results import export_result, import_result, read_result
+        from .timeline import waveform
+        slug = "glass_break"
+        target = store.model_file(slug, model)
+        peaks = waveform(store.path(slug) / "pcm.npy")
+        require(peaks is not None and peaks.size, "No timeline")
+        imported = import_result(store, slug, target)
+        doc = read_result(imported, slug, store.meta(slug)["duration"])
+        csv = store.path(slug) / "events.csv"
+        export_result(doc, csv)
+        require("glass_break" in csv.read_text(encoding="utf-8-sig"), "Missing CSV events")
+        return "CSV / JSON"
+
+    def review_page():
+        from http.client import HTTPConnection
+        from urllib.parse import urlsplit
+        from .review import ReviewSession
+        review = ReviewSession(store)
+        try:
+            url, _ = review.open("glass_break", model, "home", launch=False)
+            connection = HTTPConnection("127.0.0.1", urlsplit(url).port, timeout=5)
+            try:
+                connection.request("GET", "/")
+                response = connection.getresponse()
+                require(response.status == 200 and response.read(), "Web review failed")
+            finally:
+                connection.close()
+        finally:
+            review.close()
+        return "HTTP 200"
+
     def compare_clips():
         other = next(name for name in bundle_names() if name != model)
         pair = compare(store, Settings(model, other, "home"))
@@ -106,6 +138,8 @@ def run_checks(port):
         require(not report["warnings"], str(report["warnings"]))
         for item in pair:
             require(unpack(item.benchmark)[METRICS[0]]["home"].f1 == 1, "Unexpected demo score")
+        from ..demo import reset_demo
+        require(reset_demo(store) == 2, "Demo reset failed")
         return "FP32 / INT8 · F1 1.0"
 
     def board():
@@ -157,16 +191,18 @@ def run_checks(port):
     check("8 · INT8", quantize)
     check("3 · A / J / Ctrl+U", library)
     check("F6 · Queue", batch)
+    check("3 · K / N / X", recording_tools)
+    check("3 · W", review_page)
     check("3 · F9", lambda: export_report(store, "glass_break", model=model).name)
     check("4 · F11 / F12", lambda: import_scores(store, export_scores(store, model)).suffix)
-    check("4 · Demo", benchmark)
+    check("4 · Demo / Ctrl+G", benchmark)
     check("7 · A/B / H / X", compare_clips)
     if port == "auto" and not candidates():
         rows.append(["○", "5 · ESP32", "No board"])
     else:
         check("5 · ESP32", board)
     check("6 · FFmpeg", lambda: len(microphones()) or require(False, "No microphone"), optional=True)
-    check("3 · ffplay", lambda: ffplay() or require(False, "Missing ffplay"), optional=True)
+    check("3 · ffplay", lambda: Playback(store.path("glass_break") / "pcm.npy", 0).exe, optional=True)
     check("F1", navigation)
     check("2 · F8", remove)
     return rows

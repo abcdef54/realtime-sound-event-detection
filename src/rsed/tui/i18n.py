@@ -832,7 +832,7 @@ VI.update({
         "Kiểm tra tạm thời. Chỉ liệt kê đầu vào mic. Không ghi âm hay nạp firmware.",
     "✓ Passed   ! Differences   ○ Unverified   ✗ Failed": "✓ Đạt   ! Có sai khác   ○ Chưa xác minh   ✗ Lỗi",
     "Temporary check finished. No results saved.": "Kiểm tra xong. Không lưu kết quả.",
-    "No board": "Chưa kết nối bo", "F6 · Queue": "F6 · Hàng đợi", "4 · Demo": "4 · Bộ mẫu",
+    "No board": "Chưa kết nối bo", "F6 · Queue": "F6 · Hàng đợi", "4 · Demo / Ctrl+G": "4 · Bộ mẫu / Ctrl+G",
 })
 VI.update({
     "Reset demo": "Đặt lại mẫu", "Remove saved demo benchmarks in this workspace": "Xóa kết quả đo mẫu trong dự án này",
