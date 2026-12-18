@@ -1348,10 +1348,8 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
                        "Last device read    {model}    /    {cores} inference core(s)")
             lines = [self.tr(heading,
                              model=info.get("detector", self.tr("Unknown")), cores=info.get("inference_cores", "?"))]
-            for name, key in (("Tensor arena used", "arena"), ("Internal heap free", "internal_free"),
-                              ("PSRAM free", "psram_free")):
-                if str(info.get(key, "")).isdigit():
-                    lines.append(f"{self.tr(name):<24}{int(info[key])/1024:,.1f} KiB")
+            from .device import board_details
+            lines.extend(board_details(info, self.tr))
         elif self.connection_hint:
             lines = [self.tr.error(self.connection_hint)]
         elif self.port == AUTO:
