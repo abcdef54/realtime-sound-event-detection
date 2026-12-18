@@ -141,7 +141,7 @@ class ComparePanel(VerticalScroll):
                 (self.files, skipped), self.archived = data
                 if skipped:
                     self.notify(self.app.tr("Skipped unreadable runs") + f" · {len(skipped)}", severity="warning")
-                self.defaults(len(self.files) < 2 and bool(self.archived))
+                self.defaults(len(self.files) < 2 and len(self.archived) >= 2)
                 if self.app.page == 8:
                     self.query_one("#pair-a").focus()
 
@@ -153,7 +153,7 @@ class ComparePanel(VerticalScroll):
     def defaults(self, published):
         names = sorted(self.archived if published else self.files)
         b = self.app.model if self.app.model in names else (names[-1] if names else "")
-        a = next((k for k in ("strix_3.8", "strix_4.0", *names) if k in names and k != b), "")
+        a = next((k for k in names if k != b), "")
         self.settings = Settings(a, b, self.app.profile, self.app.aware,
                                  None if self.app.deadline == "@any" else 5, published)
         self.reset_report()
@@ -198,7 +198,8 @@ class ComparePanel(VerticalScroll):
             shortcut = key.title() if key in ("space", "enter") else key.upper()
             button.label = Text(f"{shortcut} {value}", no_wrap=True, overflow="ellipsis")
             button.tooltip = tr(name)
-            button.disabled = ((not report and key in ("i", "o", "x"))
+            button.display = key != "s" or len(self.archived) >= 2
+            button.disabled = (not button.display or (not report and key in ("i", "o", "x"))
                                or (key in ("f", "u") and not (report and report["rows"]))
                                or (key in ("space", "enter") and not self.indices_shown))
 
@@ -289,7 +290,7 @@ class ComparePanel(VerticalScroll):
             names = self.archived if s.published else self.files
             field = "left" if key == "a" else "right"
             self.choose(TOOLS[key], [(k, k) for k in sorted(names)], lambda k: update(**{field: k}), getattr(s, field))
-        elif key == "s":
+        elif key == "s" and len(self.archived) >= 2:
             self.defaults(not s.published)
         elif key == "p":
             sites = self.profile_choices()

@@ -12,10 +12,11 @@ from ..reallife.board import check_board, run_board
 from ..reallife.run import features
 from ..reallife.video import FFmpeg, MediaTracks
 from ..recordings.store import RecordingStore, slug_of, write_json
+from ..samples import SAMPLES
 from .connection import connected, probe as probe
 
-REPORTS = Path("research/benchmark_results")
-SAMPLE = Path("research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3")
+REPORTS = Path("benchmarks")
+SAMPLE = SAMPLES["glass_break"]
 PROFILES = {"home": "Quiet", "hospital": "Hospital"}
 
 
@@ -43,7 +44,7 @@ CONTAINERS = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".flv", ".wmv", "
 
 
 def import_audio(store: RecordingStore, path: Path, *, keep_video: bool = False,
-                 tracks: MediaTracks | None = None, unique: bool = False) -> str:
+                 tracks: MediaTracks | None = None, unique: bool = False, parts: int | None = None) -> str:
     path = path.expanduser()
     if not path.is_file():
         raise FileNotFoundError(f"Audio file not found: {path}")
@@ -52,8 +53,9 @@ def import_audio(store: RecordingStore, path: Path, *, keep_video: bool = False,
         slug = "clip_" + slug
     if not slug or slug == "all":
         raise ValueError("Choose a filename with a unique recording ID other than 'all'.")
-    if (path == SAMPLE and (store.path(slug) / "pcm.npy").is_file()
-            and store.meta(slug).get("source_file") == str(path)):
+    if (path in SAMPLES.values() and (store.path(slug) / "pcm.npy").is_file()
+            and (store.path(slug) / "meta.json").is_file()
+            and Path(store.meta(slug).get("source_file") or "").resolve() == path.resolve()):
         return slug
     base, index = slug, 1
     while (store.path(slug).exists() or (store.labels / f"{slug}.json").exists()
@@ -74,7 +76,8 @@ def import_audio(store: RecordingStore, path: Path, *, keep_video: bool = False,
         if media:
             ff = FFmpeg()
             ff.extract(path, audio, preview, tracks or ff.tracks(path))
-        parts = 1 + int(sf.info(audio).duration // 60)
+        if parts is None:
+            parts = 1 + int(sf.info(audio).duration // 60)
         staging.prepare(audio, parts=parts, slug=slug, title=path.stem if index == 1 else f"{path.stem} ({index})")
         if media:
             meta = staging.meta(slug)

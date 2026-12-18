@@ -496,8 +496,6 @@ VI = {
     "Unavailable. Choose a detector on page 2.": "Không khả dụng. Chọn mô hình ở tab 2.",
     "Last USB check OK": "Kết nối USB tốt",
     "USB not checked": "Chưa kiểm tra USB",
-    "No published scores for this detector. Press E to score your labeled runs.":
-        "Mô hình này chưa có điểm công bố. Nhấn E để chấm các bản ghi đã gán nhãn.",
     "{types} sound types  ·  {width} features\n{window:g} s window  ·  {hop:g} s step":
         "{types} loại âm  ·  {width} đặc trưng\nCửa sổ {window:g} giây  ·  Bước {hop:g} giây",
     "{clips} recordings\n{models} detectors\n{device}": "{clips} bản ghi\n{models} mô hình\n{device}",
@@ -588,7 +586,7 @@ VI = {
     "\n\nFound = events detected. Correct = valid alerts of that type.\n— = insufficient data. Only recall uses the time limit.\n":
         "\n\nThấy = số sự kiện phát hiện được. Đúng = số cảnh báo đúng loại.\n"
         "— = thiếu dữ liệu. Giới hạn thời gian chỉ áp dụng cho Recall.\n",
-    "Scored {model} locally. Published reports are unchanged.": "Đã chấm {model} trên máy. Báo cáo đã công bố vẫn giữ nguyên.",
+    "Scored {model} on your labeled recordings.": "Đã chấm {model} trên bản ghi bạn đã gán nhãn.",
     "Scoring labeled recordings for {model}": "Đang chấm các bản ghi đã gán nhãn cho {model}",
     "No labeled results yet. Run a clip, then label it in rsed review real-life.":
         "Chưa có kết quả đã gán nhãn. Chạy bản ghi rồi gán nhãn bằng rsed review real-life.",

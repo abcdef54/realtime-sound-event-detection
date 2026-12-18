@@ -64,14 +64,14 @@ Install [RSED Desktop](../README.md#quick-start). Return to the repository root.
 For CLI replay, [prepare and run the sample on the PC](../README.md#run-a-detector-on-a-recording) first. Pass the actual port explicitly. The CLI uses the PC feature cache for comparison.
 
 ```powershell
-.\.venv\Scripts\rsed.exe real-life board 01-home-hit-glass_break --model strix_4.0 --port COM8
+.\.venv\Scripts\rsed.exe real-life board glass_break --model strix_4.0 --port COM8
 ```
 
 ```bash
-.venv/bin/rsed real-life board 01-home-hit-glass_break --model strix_4.0 --port /dev/ttyACM0
+.venv/bin/rsed real-life board glass_break --model strix_4.0 --port /dev/ttyACM0
 ```
 
-The firmware checks the feature model hash at startup. Replay checks the bundle, model hashes, sound classes and profiles. It writes `model_strix_4.0_board.json` beside the recording. Use `all` as the target to replay the whole library and write `research/benchmark_results/esp32s3_detector/replay_strix_4.0.json`.
+The firmware checks the feature model hash at startup. Replay checks the bundle, model hashes, sound classes and profiles. It writes `model_strix_4.0_board.json` beside the recording. Use `all` as the target to replay the whole library and write `results/real_life/.benchmarks/replay_strix_4.0.json`.
 
 ## Troubleshooting
 
@@ -102,7 +102,7 @@ The default detector uses one core for inference. Build with `-D RSED_DETECT_DUA
 
 `INFO` also reports memory in bytes. `arena` is the tensor memory used inside the `arena_reserved` allocation. For both `internal` and `psram`, the fields give the total 8-bit heap, current free space, minimum free space since boot and largest free block. Read them after streaming to include runtime allocations.
 
-[Strix 4.0 measurements and replay instructions](../research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
+[Strix 4.0 measurements and replay instructions](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 
 ## Speed benchmark
 
@@ -116,7 +116,7 @@ idf.py -B build_bench -p /dev/ttyACM0 flash
 From the repository root, in a Python environment with pyserial installed, run
 
 ```bash
-python rsed_c/host/collect_bench.py --port /dev/ttyACM0 --label mylabel --out research/benchmark_results/esp32s3_latency
+python rsed_c/host/collect_bench.py --port /dev/ttyACM0 --label mylabel --out results/esp32s3_latency
 ```
 
 Flash `detect` again before using the TUI or replaying recordings.
@@ -125,7 +125,7 @@ The default optimized ESP32-S3 build batches the 3×3, stride-2 input convolutio
 
 The two-core benchmark also splits the early 1×1 convolution across spatial positions when its input and output shapes match. Set `-D RSED_S3_POINTWISE_SPLIT=OFF` to compare with the standard ESP-NN scheduling while keeping the input convolution optimization enabled. `POINTWISE_CHECK` verifies the split layer and all final outputs outside the timed section.
 
-See the [ESP32-S3 latency measurements](../research/benchmark_results/esp32s3_latency/README.md).
+See the [ESP32-S3 latency measurements](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_latency/README.md).
 
 ## Mel front end check
 
@@ -146,7 +146,7 @@ Run from the repository root on Linux or WSL with GCC and the Full profile.
 
 ## Board measurements from 29 November 2026
 
-These figures describe the initial board check. For memory use during detection, see the [Strix 4.0 measurements](../research/benchmark_results/esp32s3_detector/strix_4.0/README.md).
+These figures describe the initial board check. For memory use during detection, see the [Strix 4.0 measurements](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md).
 
 | Component | Reading |
 |---|---|

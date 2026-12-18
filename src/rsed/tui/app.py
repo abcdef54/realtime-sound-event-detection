@@ -388,9 +388,11 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 recall_chart(self.scores, screen_width, self.current_theme, self.tr) if self.scores
                 else self.tr("No scores here yet. Press E to score labeled recordings."))
             return
-        data = [s for s in self.scores if s.model == self.model and s.source in ("PC", "ESP32")]
-        self.query_one("#chart-title", Static).update(f"{self.tr('Published recall')}   /   {self.mode} {self.deadline}")
-        self.query_one("#recall", Static).update(recall_chart(data, screen_width, self.current_theme, self.tr))
+        data = [s for s in self.scores if s.model == self.model]
+        local = [s for s in data if s.source.startswith("Local ")]
+        title = "Published recall" if data and not local else "Event recall"
+        self.query_one("#chart-title", Static).update(f"{self.tr(title)}   /   {self.mode} {self.deadline}")
+        self.query_one("#recall", Static).update(recall_chart(local or data, screen_width, self.current_theme, self.tr))
 
     def fill_models(self) -> None:
         grid = self.query_one("#models", DataTable)
@@ -1036,7 +1038,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.local[model] = result
             self.fill_scores()
             self.action_page(4)
-            self.status(self.tr("Scored {model} locally. Published reports are unchanged.", model=model))
+            self.status(self.tr("Scored {model} on your labeled recordings.", model=model))
         self.start_job(self.tr("Scoring labeled recordings for {model}", model=model),
                        lambda: (benchmark.package_scores(self.store, package) if package
                                 else benchmark.local_results(self.store, model)), complete)

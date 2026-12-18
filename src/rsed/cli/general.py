@@ -9,6 +9,7 @@ import numpy as np
 
 from .base import Command, add_model_args, command, load_model, positive_int
 from ..packages import detector_names
+from ..samples import SAMPLES
 from ..detector import DEFAULT_BUNDLE, DetectorSpec, FeatureLayout, bundle_names, bundle_path
 
 
@@ -155,10 +156,12 @@ class Detectors(Command):
 class Detect(Command):
     path = ("detect",)
     help = "Detect events in one audio file without saving a recording"
-    examples = ("detect clip.wav", "detect clip.mp3 --json")
+    examples = ("detect --sample glass_break", "detect clip.wav", "detect clip.mp3 --json")
 
     def add_arguments(self, p):
-        p.add_argument("file", metavar="FILE", help="Audio file, e.g. WAV, FLAC or MP3")
+        source = p.add_mutually_exclusive_group(required=True)
+        source.add_argument("file", nargs="?", type=Path, metavar="FILE", help="Audio file, e.g. WAV, FLAC or MP3")
+        source.add_argument("--sample", choices=SAMPLES, help="Try a bundled recording")
         p.add_argument("--model", default=DEFAULT_BUNDLE, choices=detector_names(), metavar="ID",
                        help="Detector from 'rsed detectors' (default: %(default)s)")
         p.add_argument("--json", action="store_true", help="Include scores and decisions for every window")
@@ -168,11 +171,12 @@ class Detect(Command):
         from ..reallife.run import detect
         from ..recordings.store import SR, slug_of
 
+        path = SAMPLES[args.sample] if args.sample else args.file
         try:
-            pcm = to_int16(load_audio(args.file, SR))
-            doc = detect(args.model, pcm, slug=slug_of(Path(args.file)))
+            pcm = to_int16(load_audio(path, SR))
+            doc = detect(args.model, pcm, slug=slug_of(path))
         except (OSError, RuntimeError, ValueError) as exc:
-            raise SystemExit(f"Cannot analyse {args.file}: {exc}") from exc
+            raise SystemExit(f"Cannot analyse {path}: {exc}") from exc
         if args.json:
             print(json.dumps(doc))
             return

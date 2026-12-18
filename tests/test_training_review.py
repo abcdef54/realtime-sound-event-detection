@@ -131,3 +131,12 @@ def test_legacy_mixed_review_keeps_times_until_confirmed(tmp_path):
     assert GlassAuditAPI({"clips": [clip]}, tmp_path).get("verdicts")["a"] == saved
     with (tmp_path / "segments.csv").open() as f:
         assert [r["label"] for r in csv.DictReader(f)] == ["normal", "glass_break"]
+
+
+def test_reviews_write_to_user_data(tmp_path, monkeypatch):
+    from rsed.review import REVIEWS
+    monkeypatch.chdir(tmp_path)
+    api = ReviewCSVAPI("glass_break", {"clips": []})
+    api.put("verdicts", {})
+    assert api.file == REVIEWS / "fsd50k_glass_break_review.csv"
+    assert api.file.is_file()

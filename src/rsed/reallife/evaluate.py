@@ -28,7 +28,6 @@ LAG_S = 2.0
 BOTH_HIGH = 0.9
 SWAP = {"alarm": "siren", "siren": "alarm", "scream": "adult_cry", "adult_cry": "scream"}
 ENVS = ("hospital", "home")
-OUT = Path("research/benchmark_results/real_life_review")
 
 
 def detection_delays(m: dict, site: str, hazard: str, start: float, end: float) -> dict:

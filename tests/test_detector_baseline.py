@@ -78,8 +78,6 @@ def test_saved_features_reproduce_predictions(model):
 @pytest.mark.parametrize("model", MODELS)
 def test_audio_reproduces_predictions(model):
     pytest.importorskip("ai_edge_litert")
-    if not SAMPLE.is_file():
-        pytest.skip("sample omitted from sparse checkout")
     det = Detector.load(bundle_path(model))
     with np.load(GOLD / "detector_samples.npz") as data:
         for case, pcm in samples().items():

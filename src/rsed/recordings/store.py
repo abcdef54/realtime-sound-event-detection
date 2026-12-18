@@ -1,12 +1,11 @@
 """Prepared real-world recordings and their labels.
 
-A store is a set of folders, relative to the repository root:
+A store is a set of folders, relative to the working directory:
     results/<name>/<slug>/          pcm.npy (int16, 32 kHz: what the model hears), meta.json, part_XX.{mp3,png},
                                     features_c_<model>.npz (int8 feature-model outputs), model_<model>.json (detector
                                     output for the review app), video.mp4 (optional)
-    research/<name>_labels/<slug>.json      the user's labels and alert verdicts (review app)
-"real_life" holds the YouTube recordings; "false_alarm_review_<bundle>" the false alarms of one detector, cut from the
-dataset backgrounds.
+    results/<name>/.labels/<slug>.json      user labels and alert verdicts
+    results/<name>/.benchmarks/             evaluation and replay summaries
 """
 from __future__ import annotations
 
@@ -47,11 +46,16 @@ class RecordingStore:
 
     @classmethod
     def named(cls, name: str = "real_life") -> "RecordingStore":
-        return cls(name, Path("results") / name, Path("research") / f"{name}_labels")
+        root = Path("results") / name
+        return cls(name, root, root / ".labels")
+
+    @property
+    def benchmarks(self) -> Path:
+        return self.root / ".benchmarks"
 
     # ------------------------------------------------------------------------------------------- recordings
     def slugs(self) -> list[str]:
-        return sorted(p.parent.name for p in self.root.glob("*/meta.json"))
+        return sorted(p.parent.name for p in self.root.glob("*/meta.json") if SLUG.fullmatch(p.parent.name))
 
     def path(self, slug: str) -> Path:
         if not SLUG.match(slug):

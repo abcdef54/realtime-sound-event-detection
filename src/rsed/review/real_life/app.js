@@ -1,5 +1,5 @@
 // Review app for real-world recordings (served by rsed.review.server). Plain JS, no build step.
-// Chart conventions follow section 9 of the 30/11 report: blue score line on a logit axis, black threshold line,
+// Chart legend: blue score line on a logit axis, black threshold line,
 // red dots for windows decided "hazard", red vertical line + "⚠ cảnh báo" at each alert onset.
 "use strict";
 
@@ -9,8 +9,8 @@ const NAMES = {
   other: "âm khác",
 };
 const SET_NOTE = {
-  hospital: "Ngưỡng bệnh viện đông người: hiệu chuẩn trên 24 h âm nền CochlScene giống bệnh viện (lần rút 2), như mục 9.2 của báo cáo. Nên dùng ngưỡng này: âm thanh YouTube là âm toàn dải, còn ngưỡng nhà được hiệu chuẩn trên SINS giới hạn 8 kHz.",
-  home: "Ngưỡng nhà yên tĩnh: hiệu chuẩn trên 24 h âm nền SINS (giới hạn 8 kHz), như mục 9.1 của báo cáo. Âm thanh YouTube là âm toàn dải nên các ngưỡng này ít phù hợp hơn ngưỡng bệnh viện.",
+  hospital: "Dùng cho nơi có nhiều tiếng ồn, chẳng hạn như bệnh viện đông người.",
+  home: "Dùng cho môi trường yên tĩnh, chẳng hạn như phòng ở ít tiếng ồn.",
 };
 const C = { s1: "#257de0", ink: "#242925", muted: "#525d55", grid: "#e4e8e4", axis: "#c2c8c2", surface: "#fafbf9",
   critical: "#dc3c3d", pink: "#f4b9b9", lane: "#f3f5f2" };

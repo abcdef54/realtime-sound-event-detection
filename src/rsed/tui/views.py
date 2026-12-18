@@ -127,15 +127,15 @@ def translate_workspace(app, tr) -> None:
 
 def recall_chart(rows, width: int, theme, tr) -> Text:
     if not rows:
-        return Text(tr("No published scores for this detector. Press E to score your labeled runs."))
+        return Text(tr("No scores here yet. Press E to score labeled recordings."))
     text = Text()
     length = min(48, max(6, width - 47))
-    for row in sorted(rows, key=lambda s: (s.profile, s.source != "PC")):
+    for row in sorted(rows, key=lambda s: (s.profile, not s.source.endswith("PC"))):
         if text:
             text.append("\n")
-        color = theme.primary if row.source == "PC" else theme.secondary
+        color = theme.primary if row.source.endswith("PC") else theme.secondary
         filled = round((row.recall or 0) * length)
-        source = "PC" if row.source == "Same-class overlap" else row.source
+        source = "PC" if row.source == "Same-class overlap" else row.source.removeprefix("Local ")
         text.append(f"{tr(PROFILES.get(row.profile, row.profile)):<10}{source:<7}")
         text.append("━" * filled, color).append("─" * (length - filled), theme.variables["line"])
         text.append(f"  {tr.percent(row.recall):>7}", "bold " + color)

@@ -6,7 +6,7 @@ Per clip: the whole clip (peak-normalised MP3), its log-mel image and the segmen
 tags and licence, and whether the clip is in the hold-out. Written to results/training_audio_review/<hazard>/ (local
 only: some FSD50K licences are non-commercial).
 
-The verdicts are a CSV next to the other FSD50K reviews (rsed/metadata/fsd50k_<hazard>_review.csv, same columns), so
+The verdicts are a CSV next to the other FSD50K reviews (results/reviews/fsd50k_<hazard>_review.csv, same columns), so
 the build can read them:
   label = <hazard>    the clip is the hazard: kept as a positive
   label = negative    it is not the hazard but sounds like it (glass: glass or dishes that clink without breaking):
@@ -22,12 +22,12 @@ from pathlib import Path
 
 import numpy as np
 
+from . import REVIEWS
 from ..build import data
 from ..build.splits import held
 
 OUT = Path("results/training_audio_review")
 FSD = Path("data/fsd50k")
-METADATA = Path(__file__).resolve().parents[1] / "metadata"
 SR = 32000
 COLUMNS = ("split", "fname", "label", "start", "end", "duration", "note", "title", "license", "reviewed")
 OTHER_LABELS = ("negative", "drop")
@@ -41,7 +41,7 @@ DEFAULT_TEXT = {"keep": "Đúng loại", "negative": "Không phải, nhưng nghe
 
 
 def review_csv(hazard: str) -> Path:
-    return METADATA / f"fsd50k_{hazard}_review.csv"
+    return REVIEWS / f"fsd50k_{hazard}_review.csv"
 
 
 def clips(hazard: str) -> list[dict]:
@@ -161,7 +161,7 @@ class ReviewCSVAPI:
             raise Reply(404)
         if not self.file.exists():
             return {}
-        with open(self.file) as f:
+        with open(self.file, encoding="utf-8") as f:
             return {r["fname"]: {"label": r["label"], "note": r["note"], "reviewed": r["reviewed"]}
                     for r in csv.DictReader(f)}
 
@@ -179,8 +179,9 @@ class ReviewCSVAPI:
                 rows.append({"split": c.get("split", "dev"), "fname": fname, "label": label, "start": c["start"] or "",
                              "end": c["end"] or "", "duration": f"{c['duration']:.2f}", "note": note,
                              "title": c["title"], "license": c["license"], "reviewed": v.get("reviewed", "")})
+        self.file.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.file.with_suffix(".tmp")
-        with open(tmp, "w", newline="") as f:
+        with open(tmp, "w", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, COLUMNS)
             w.writeheader()
             w.writerows(rows)

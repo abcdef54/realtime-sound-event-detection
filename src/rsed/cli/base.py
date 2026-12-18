@@ -14,6 +14,7 @@ from typing import ClassVar
 
 from .. import __version__
 from ..registry import Registry
+from ..review import MissingReview
 
 
 class Command(ABC):
@@ -99,6 +100,8 @@ def main(argv: list[str] | None = None) -> None:
     try:
         args = build_parser(argv=argv).parse_args(argv)
         args.func(args)
+    except MissingReview as exc:
+        raise SystemExit(str(exc)) from exc
     except ModuleNotFoundError as exc:
         profiles = {"torch": "research", "sklearn": "research", "pyloudnorm": "research",
                     "tqdm": "research", "tensorflow": "export", "ai_edge_litert": "desktop"}

@@ -50,7 +50,7 @@ def laughter_events() -> list[HazardEvent]:
 
 def _all_reviewed() -> set[str]:
     """Every clip of the crying review, whatever its label."""
-    with open(data.CRYING_REVIEW) as f:
+    with data.required_review(data.CRYING_REVIEW).open(encoding="utf-8") as f:
         return {r["fname"] for r in csv.DictReader(f)}
 
 

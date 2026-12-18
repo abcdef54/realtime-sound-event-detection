@@ -39,10 +39,10 @@ The repository includes [two small packages](../examples/detectors) that measure
 
 ```text
 rsed detectors install examples/detectors/peaks_tflite.zip
-rsed detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3 --model peaks_tflite --json
+rsed detect --sample glass_break --model peaks_tflite --json
 ```
 
-The JSON contains peak scores for the sample. To save predictions, [prepare a recording](../README.md#run-a-detector-on-a-recording) and run `rsed real-life run 01-home-hit-glass_break --model peaks_tflite`. Open **Recordings → K** to inspect them. Each package revision has its own file under `predictions/`. Repeating a run with the same revision replaces that file.
+The JSON contains peak scores for the sample. To save predictions, [prepare a recording](../README.md#run-a-detector-on-a-recording) and run `rsed real-life run glass_break --model peaks_tflite`. Open **Recordings → K** to inspect them. Each package revision has its own file under `predictions/`. Repeating a run with the same revision replaces that file.
 
 For the entire prepared library, use `rsed real-life run all --model peaks_tflite`.
 

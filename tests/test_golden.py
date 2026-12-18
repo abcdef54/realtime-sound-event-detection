@@ -11,7 +11,7 @@ tests/golden/freeze.json
 
 History: the Strix 3.2 / Tyto 3.2 snapshot (2026-12-03) was taken from the pre-refactor code. The 3.3 snapshot
 (2026-12-04) was taken from the budget-1 bundles of the shared-feature study, the 3.4 snapshot from the budget-1 bundles
-of the weight decay study (research/benchmark_results/head_weight_decay, arm "both_wd0.1"), built and run by that
+of the weight decay study (arm "both_wd0.1"), built and run by that
 study's code, so the 3.4 recipes are checked against an independent run. 3.5 (same heads, hospital-like background without the
 clips in which a listener heard a hazard; Bubo added): freeze.json was taken from the listening study's own run, the
 real-life arrays from the 3.5 bundles. A refactor must reproduce the decisions exactly and the scores within
@@ -21,6 +21,7 @@ its own commit.
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 from pathlib import Path
 
@@ -95,7 +96,7 @@ def _corpus_inputs(tag: str, slug: str):
         return z["main"], z["extra"]
 
 
-@pytest.mark.skipif(not list((REAL / "real_life").glob("*/features_*.npz")), reason="needs results/real_life")
+@pytest.mark.skipif(not os.environ.get("RSED_FULL_CORPUS"), reason="requires the optional reference corpus")
 @pytest.mark.parametrize("tag", sorted(MODELS))
 def test_detector_reproduces_the_whole_corpus(tag):
     from rsed.detector import Detector, bundle_path
