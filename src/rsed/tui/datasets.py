@@ -16,6 +16,7 @@ from ..recordings.dataset_runs import DatasetRun, history, run_dataset
 from .benchmark import ImportedScore
 from .browser import FilePicker
 from .compare_panel import Pick
+from .device import waveform_hint
 from .library import Choice
 from .services import PROFILES
 from .workspace import duration
@@ -155,24 +156,59 @@ class DatasetActions:
         if not dataset:
             return
 
-        def confirm(model):
-            if not model:
-                return
-            prompt = self.tr("Run {model} on {count} files?", model=model, count=len(dataset.files))
-            info = self.tr("{count} files with event labels. Only these files contribute to accuracy.",
-                           count=len(dataset.annotations)) if dataset.annotations else self.tr(
-                "No event labels. This run measures alerts per hour, speed and memory.")
-            actions = [("run-dataset", "Run on PC")]
-            if model in self.checks and self.checks[model].state == "INT8":
-                info += "\n" + self.tr("ESP32 runs the graph. PC prepares audio and checks INT8 scores.")
-            if model in self.specs or model in self.checks and self.checks[model].state == "INT8":
-                actions.append(("run-board-dataset", "Run on ESP32"))
-            self.push_screen(Choice(prompt, f"{dataset.root}  {dataset.split}\n{info}",
-                                    actions),
-                             lambda ok: self.run_folder(dataset, model, ok == "run-board-dataset") if ok else None)
-
         title = self.tr("Choose a detector") + " · " + dataset.name
-        self.push_screen(Pick(title, [(m, m) for m in self.selectable], self.model), confirm)
+        self.push_screen(Pick(title, [(m, m) for m in self.selectable], self.model),
+                         lambda model: self.confirm_dataset(dataset, model) if model else None)
+
+    def confirm_dataset(self, dataset, model, error=""):
+        from . import services
+        prompt = self.tr("Run {model} on {count} files?", model=model, count=len(dataset.files))
+        info = self.tr("{count} files with event labels. Only these files contribute to accuracy.",
+                       count=len(dataset.annotations)) if dataset.annotations else self.tr(
+            "No event labels. This run measures alerts per hour, speed and memory.")
+        actions = [("run-dataset", "Run on PC")]
+        native = model in self.specs
+        if native or self.checks[model].state == "INT8":
+            board = self.board_info
+            if native:
+                expected = self.specs[model][0].name
+                compatible = board.get("detector") == expected and board.get("waveform") != "1"
+                if board and not compatible:
+                    info += "\n" + self.tr("Board · {name}. This model needs {expected} firmware.",
+                                            name=board.get("detector", "?"), expected=expected)
+            else:
+                compatible = board.get("waveform") == "1"
+                info += "\n" + waveform_hint(board, self.tr)
+                if compatible:
+                    info += "\n" + self.tr("ESP32 runs the graph. PC prepares audio and checks INT8 scores.")
+            if compatible:
+                actions.append(("run-board-dataset", "Run on ESP32"))
+            else:
+                actions.append(("check-dataset-board", "Check ESP32 again" if board else "Check ESP32"))
+        elif self.checks[model].state == "FP32":
+            info += "\n" + self.tr("FP32 runs on PC. Page 8 creates an INT8 copy.")
+        if error:
+            info += "\n" + error
+
+        def checked(result):
+            self.device_result(result)
+            self.confirm_dataset(dataset, model)
+
+        def failed(exc):
+            self.board_info = {}
+            self.confirm_dataset(dataset, model, self.tr.error(str(exc)))
+            return True
+
+        def choose(action):
+            if action == "check-dataset-board":
+                port = self.port
+                self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: services.probe(port),
+                               checked, on_error=failed)
+            elif action:
+                self.run_folder(dataset, model, action == "run-board-dataset")
+
+        path = self.tr("Demo dataset") if dataset.root == FOLDER else str(dataset.root)
+        self.push_screen(Choice(prompt, f"{path} {dataset.split}\n{info}", actions), choose)
 
     def run_folder(self, dataset, model, on_board=False):
         port = self.port

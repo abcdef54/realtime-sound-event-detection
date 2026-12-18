@@ -804,7 +804,7 @@ VI.update({
 })
 VI.update({
     "Blocked": "Chưa đạt", "Requires a TFLite waveform package": "Cần gói TFLite nhận dạng sóng âm",
-    "Convert to INT8": "Đổi sang INT8", "Waveform v1 · verify on ESP32": "Waveform v1 · cần thử trên ESP32",
+    "Convert to INT8": "Đổi sang INT8", "Waveform v1 · verify on ESP32": "Đạt định dạng · ESP32 cần Waveform v1",
     "Requires signed INT8 input and output": "Cần đầu vào và đầu ra INT8 có dấu",
     "Invalid TFLite model": "Mô hình TFLite không hợp lệ",
 })
@@ -817,14 +817,13 @@ VI.update({
     "Test this model on page 4": "Thử mô hình này ở tab 4",
     "{model} · Select a dataset and press Enter.": "{model} · Chọn bộ dữ liệu rồi nhấn Enter.",
     "Enter converts a trusted model. Keep the original and compare scores on page 4.": "Enter chuyển mô hình tin cậy. Bản gốc được giữ lại để so sánh ở trang 4.",
-    "Use page 4 with Waveform v1 firmware. Strix cannot load this model.": "Đo ở trang 4 với firmware Waveform v1. Strix không nạp được mô hình này.",
     "Use trusted models only. Choose representative audio or try the synthetic tone.": "Chỉ chạy mô hình tin cậy. Chọn âm thanh đại diện hoặc thử âm mẫu.",
     "Demo tone": "Âm mẫu", "Choose WAV": "Chọn WAV", "Choose one audio file.": "Chọn một tệp âm thanh.",
-    "Calibrated {n} windows. Maximum absolute score change {delta:.6g}. Verify on ESP32 before use.":
-        "Đã hiệu chuẩn {n} cửa sổ. Chênh lệch điểm tuyệt đối lớn nhất {delta:.6g}. Hãy thử trên ESP32 trước khi dùng.",
+    "INT8 copy created on PC. Calibrated {n} windows. Maximum score change {delta:.6g}.":
+        "Đã tạo bản INT8 trên PC. Đã hiệu chuẩn {n} cửa sổ. Điểm thay đổi tối đa {delta:.6g}.",
 })
 VI.update({
-    "Waveform v1 firmware required. No model sent.": "Cần firmware Waveform v1. Chưa gửi mô hình.",
+    "Waveform v1 firmware required. No model sent.": "Bo không nhận mô hình tùy chỉnh. Chưa gửi dữ liệu. Chọn PC hoặc kiểm tra lại firmware Waveform v1 ở tab 5.",
     "ESP32 runs the graph. PC prepares audio and checks INT8 scores.": "ESP32 suy luận. PC xử lý âm thanh và đối chiếu điểm INT8.",
 })
 VI["Span"] = "Lệch đoạn"
@@ -881,4 +880,19 @@ VI.update({
 VI.update({
     "Forget path": "Gỡ đường dẫn", "Remove from this list?": "Gỡ khỏi danh sách này?",
     "Files and saved scores will stay in place.": "Giữ nguyên tệp gốc và các kết quả đã lưu.",
+})
+
+VI.update({
+    "Close this window and press Enter on the INT8 row to open page 4.":
+        "Đóng cửa sổ này rồi nhấn Enter trên dòng INT8 để chuyển sang tab 4.",
+    "Check ESP32": "Kiểm tra ESP32", "Check ESP32 again": "Kiểm tra lại ESP32",
+    "Board · {name}. This model needs {expected} firmware.":
+        "Bo đang chạy {name}. Mô hình đã chọn cần firmware {expected}.",
+    "Waveform v1 detected. Use page 4 to measure INT8 on ESP32.":
+        "Đã nhận diện Waveform v1. Chạy bản INT8 trên ESP32 ở tab 4 để đo hiệu năng.",
+    "Last check · {name} only runs its built-in model. Run this INT8 on PC or use a board with Waveform v1.":
+        "Lần kiểm tra gần nhất · {name} chỉ chạy mô hình tích hợp. Chọn PC để thử bản INT8 này hoặc dùng bo có firmware Waveform v1.",
+    "Try this INT8 on PC first. ESP32 needs Waveform v1 firmware to receive custom models. Strix cannot load them.":
+        "Bạn có thể thử INT8 trên PC ngay. ESP32 cần firmware Waveform v1 để nhận mô hình tùy chỉnh. Strix chỉ chạy mô hình tích hợp.",
+    "FP32 runs on PC. Page 8 creates an INT8 copy.": "FP32 chạy trên PC. Sang tab 8 để tạo bản INT8.",
 })

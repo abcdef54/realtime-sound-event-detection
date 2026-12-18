@@ -1432,8 +1432,11 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
                      self.tr("Select Check board to see memory and firmware details.")]
         self.query_one("#device", Static).update("\n".join(lines))
         if self.package:
-            self.query_one("#replay-result", Static).update(self.tr(self.checks[self.model].reason) + "\n" +
-                self.tr("Use page 4 with Waveform v1 firmware. Strix cannot load this model."))
+            from .device import waveform_hint
+            check = self.checks[self.model]
+            hint = waveform_hint(info, self.tr) if check.state == "INT8" else (
+                self.tr("FP32 runs on PC. Page 8 creates an INT8 copy.") if check.state == "FP32" else self.tr(check.reason))
+            self.query_one("#replay-result", Static).update(hint)
         elif self.last_replay is None:
             self.query_one("#replay-result", Static).update("")
         else:

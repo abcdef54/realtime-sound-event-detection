@@ -4,6 +4,7 @@ from textual.widgets import Button, DataTable, Static
 
 from .browser import MediaPicker
 from .controls import Details
+from .device import waveform_hint
 from .library import Choice
 
 
@@ -36,12 +37,13 @@ class ConversionActions:
         test.disabled = self.busy or key not in self.selectable
         self.query_one("#convert-int8", Button).display = bool(check and not test.display)
         self.query_one("#convert-hint", Static).display = bool(check)
-        hint = ""
         if check:
-            hint = ("Enter converts a trusted model. Keep the original and compare scores on page 4."
-                    if check.state == "FP32" else "Use page 4 with Waveform v1 firmware. Strix cannot load this model."
-                    if check.state == "INT8" else check.reason)
-        self.query_one("#convert-hint", Static).update(Text(self.tr(hint)))
+            hint = self.tr(check.reason)
+            if check.state == "FP32":
+                hint = self.tr("Enter converts a trusted model. Keep the original and compare scores on page 4.")
+            elif check.state == "INT8":
+                hint = waveform_hint(self.board_info, self.tr)
+            self.query_one("#convert-hint", Static).update(Text(hint))
 
     def action_benchmark_int8(self):
         grid = self.query_one("#convert-models", DataTable)
@@ -80,9 +82,11 @@ class ConversionActions:
             self.action_reload()
             grid.move_cursor(row=grid.get_row_index(output["id"]), animate=False)
             grid.focus()
-            self.push_screen(Details(output["id"], Text(self.tr(
-                "Calibrated {n} windows. Maximum absolute score change {delta:.6g}. Verify on ESP32 before use.",
-                n=stats["windows"], delta=stats["max_error"]))))
+            message = self.tr("INT8 copy created on PC. Calibrated {n} windows. Maximum score change {delta:.6g}.",
+                              n=stats["windows"], delta=stats["max_error"])
+            message += "\n\n" + self.tr("Close this window and press Enter on the INT8 row to open page 4.")
+            message += "\n" + waveform_hint(self.board_info, self.tr)
+            self.push_screen(Details(output["id"], Text(message)))
 
         def start(paths):
             if paths is None:

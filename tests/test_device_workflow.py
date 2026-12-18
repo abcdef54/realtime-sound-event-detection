@@ -81,7 +81,7 @@ def test_demo_controls(tmp_path, monkeypatch):
                 assert await pilot.click("#demo-dataset")
                 await settle()
                 await pilot.press("enter")
-                assert app.screen.query_one("#run-board-dataset")
+                assert app.screen.query_one("#check-dataset-board")
                 assert await pilot.click("#run-dataset")
                 await settle()
                 assert app.rows[0].f1 == 1
@@ -197,4 +197,42 @@ def test_conversion_progress_and_recovery(tmp_path, monkeypatch):
             assert not line.display and not app.query_one("#convert-int8").disabled
             assert "Calibration failed" in str(app.query_one("#status").content)
 
+    asyncio.run(exercise())
+
+
+def test_int8_firmware_check_before_dataset_run(tmp_path, monkeypatch):
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from rsed.tui import services
+    from rsed.tui.app import RsedApp
+    from rsed.adapters.quantize import convert
+
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "pkgs"))
+    model = convert(install_package(PACKAGE))[0]["id"]
+    responses = iter([{}, {"detector": "Strix 4.0"}, {"detector": "Waveform", "waveform": "1"}])
+
+    def probe(port):
+        reply = next(responses)
+        if not reply:
+            raise OSError("USB offline")
+        return reply
+
+    monkeypatch.setattr(services, "probe", probe)
+
+    async def exercise():
+        app = RsedApp(store="firmware", model=model, lang="vi", port="manual")
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("4", "enter")
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            await pilot.press("enter")
+            for expected in ("USB offline", "Strix 4.0", "Waveform v1"):
+                assert not list(app.screen.query("#run-board-dataset"))
+                assert app.screen.query_one("#run-dataset")
+                assert await pilot.click("#check-dataset-board")
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+                assert expected in app.screen.detail
+            assert app.screen.query_one("#run-board-dataset")
+            assert not app.datasets
     asyncio.run(exercise())
