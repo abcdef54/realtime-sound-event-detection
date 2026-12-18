@@ -84,14 +84,14 @@ def test_incompatible_labels_no_delta_and_device_disagreements(store):
     assert not report["metrics"] and "label" in report["excluded"]["clip"]
 
 
-def test_published_cohorts():
+def test_published_cohorts(saved_benchmarks):
     reports = archives()
-    settings = Settings("strix_3.8", "strix_4.0", "hospital", True, 5, True)
+    settings = Settings("baseline", "strix_4.0", "hospital", True, 5, True)
     report = published_pair(settings, reports)
     assert not report["rows"]
-    assert report["metrics"]["delta"]["hits"] == 4
-    assert report["metrics"]["delta"]["recall"] == pytest.approx(4/355)
-    reports["strix_3.8"]["recording_slugs"][0] = "other"
+    assert report["metrics"]["delta"]["hits"] == 2
+    assert report["metrics"]["delta"]["recall"] == pytest.approx(2/5)
+    reports["baseline"]["recording_slugs"][0] = "other"
     assert not published_pair(settings, reports)["metrics"]["delta"]
 
 
@@ -115,6 +115,8 @@ def test_compare_dashboard(store, monkeypatch):
             await pilot.press("7")
             await settle()
             panel = app.comparisons
+            assert not app.query_one("#status").has_class("working")
+            assert "Loading saved runs" not in str(app.query_one("#status").content)
             assert panel.settings.profile == "home"
             await pilot.press("r")
             await settle()
@@ -203,7 +205,7 @@ def test_external_detector_uses_one_to_one_matching_on_both_sides(store):
                recording=dict(id="clip", duration_s=30), profiles=["home"], score_kind="probability",
                hardware="cpu", runtime="onnx", classes=["tone", "bell"],
                events=[dict(label="bell", profile="home", start_s=0, end_s=7, alert_s=6)])
-    write_json(store.path("clip") / "predictions" / "external.json", doc)
+    write_json(store.portable("clip") / "external.json", doc)
     name = next(n for n in inventory(store)[0] if n.startswith("outside "))
     report = compare(store, Settings("a", name, "home"))
     assert report["rule"] == "Interval overlap"
@@ -214,11 +216,11 @@ def test_external_detector_uses_one_to_one_matching_on_both_sides(store):
     assert limited["metrics"]["b"]["precision"] == 1
 
 
-def test_board_measurements_use_shared_replays():
-    settings = Settings("strix_3.2_board", "strix_4.0_board", published=True)
+def test_board_measurements_use_shared_replays(saved_benchmarks):
+    settings = Settings("baseline_board", "strix_4.0_board", published=True)
     reports = archives()
     perf = published_pair(settings, reports)["performance"]
-    assert perf["invoke_ms"]["recordings"] == 98
-    assert perf["tensor_arena_bytes"]["delta"] == 316
+    assert perf["invoke_ms"]["recordings"] == 1
+    assert perf["tensor_arena_bytes"]["delta"] == 1024
     reports[settings.right]["recording_slugs"].pop()
     assert not published_pair(settings, reports)["performance"]

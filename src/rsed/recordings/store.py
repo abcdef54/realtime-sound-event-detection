@@ -1,13 +1,4 @@
-"""Prepared real-world recordings and their labels.
-
-A store is a set of folders, relative to the repository root:
-    results/<name>/<slug>/          pcm.npy (int16, 32 kHz: what the model hears), meta.json, part_XX.{mp3,png},
-                                    features_c_<model>.npz (int8 feature-model outputs), model_<model>.json (detector
-                                    output for the review app), video.mp4 (optional)
-    research/<name>_labels/<slug>.json      the user's labels and alert verdicts (review app)
-"real_life" holds the YouTube recordings; "false_alarm_review_<bundle>" the false alarms of one detector, cut from the
-dataset backgrounds.
-"""
+"""Workspace recordings and annotations, with explicit paths for temporary stores."""
 from __future__ import annotations
 
 import json
@@ -19,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..workspace import Project
 from ..audio import load_audio, tile_starts, to_int16
 from .spectrogram import spectrogram_png
 
@@ -45,18 +37,50 @@ class RecordingStore:
     root: Path
     labels: Path
 
+    project: Project | None = None
+
     @classmethod
-    def named(cls, name: str = "real_life") -> "RecordingStore":
-        return cls(name, Path("results") / name, Path("research") / f"{name}_labels")
+    def named(cls, name: str | Path = "real_life") -> "RecordingStore":
+        return cls.from_project(Project.current(name))
+
+    @classmethod
+    def from_project(cls, project: Project) -> "RecordingStore":
+        return cls(project.name, project.path / "recordings", project.path / "annotations", project)
+
+    @property
+    def benchmarks(self) -> Path:
+        return self.project.path / "benchmarks" if self.project else self.root / ".benchmarks"
+
+    @property
+    def comparisons(self) -> Path:
+        return self.project.path / "comparisons" if self.project else self.root / ".comparisons"
+
+    def predictions(self, slug: str) -> Path:
+        folder = self.path(slug)
+        return self.project.path / "predictions" / slug if self.project else folder
+
+    def portable(self, slug: str) -> Path:
+        return self.predictions(slug) if self.project else self.path(slug) / "predictions"
+
+    def reports(self, slug: str) -> Path:
+        folder = self.path(slug)
+        return self.project.path / "reports" / slug if self.project else folder
+
+    def cache(self, slug: str) -> Path:
+        folder = self.path(slug)
+        return self.project.path / "cache" / slug if self.project else folder
 
     # ------------------------------------------------------------------------------------------- recordings
     def slugs(self) -> list[str]:
-        return sorted(p.parent.name for p in self.root.glob("*/meta.json"))
+        return sorted(p.parent.name for p in self.root.glob("*/meta.json") if SLUG.fullmatch(p.parent.name))
 
     def path(self, slug: str) -> Path:
         if not SLUG.match(slug):
             raise ValueError(f"invalid recording name {slug!r}")
-        return self.root / slug
+        path = self.root / slug
+        if path.is_symlink():
+            raise ValueError(f"Linked recording folder: {slug}")
+        return path
 
     def meta(self, slug: str) -> dict:
         return json.loads((self.path(slug) / "meta.json").read_text(encoding="utf-8"))
@@ -69,15 +93,15 @@ class RecordingStore:
         return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
     def model_file(self, slug: str, model: str) -> Path:
-        return self.path(slug) / f"model_{model}.json"
+        return self.predictions(slug) / f"model_{model}.json"
 
     def features_file(self, slug: str, model: str) -> Path:
-        return self.path(slug) / f"features_c_{model}.npz"
+        return self.cache(slug) / f"features_c_{model}.npz"
 
     def models(self, slug: str) -> list[str]:
         """Available outputs, with the default detector first for the review app."""
         from ..detector import DEFAULT_BUNDLE
-        names = (p.stem[len("model_"):] for p in self.path(slug).glob("model_*.json"))
+        names = (p.stem[len("model_"):] for p in self.predictions(slug).glob("model_*.json"))
         return sorted(names, key=lambda name: (name != DEFAULT_BUNDLE, name))
 
     def window_starts(self, slug: str, window_s: float, hop_s: float) -> list[float]:
@@ -113,8 +137,7 @@ class RecordingStore:
             meta_parts.append({"index": i + 1, "start": a / SR, "end": b / SR, "audio": f"part_{i + 1:02d}.mp3",
                                "image": f"part_{i + 1:02d}.png"})
         source = src.resolve()
-        here = Path.cwd().resolve()
-        meta = {"slug": slug, "source_file": str(source.relative_to(here)) if source.is_relative_to(here) else str(source),
+        meta = {"slug": slug, "source_file": str(source),
                 "title": title or src.stem, "duration": dur, "sample_rate": SR,
                 "listening_gain": gain, "parts": meta_parts}
         write_json(out / "meta.json", meta)

@@ -1,6 +1,6 @@
 """Recipe -> frozen detector bundle: heads, site calibration, relabelling thresholds, dataset evaluation.
 
-    bundle = freeze(STRIX_35)     # src/rsed/metadata/detectors/strix_3.5/ + research/.../labelled_hazards/strix_3.5/results.json
+    bundle = freeze(STRIX_35)     # results/detectors/strix_3.5/ + results/build/strix_3.5/results.json
 
 The heads, hazards, sites and relabelling protocols all come from the recipe; every site is a strategy
 (rsed.build.sites), every head's training set too (rsed.build.training_sets).
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..detector import BUNDLES, DetectorSpec
+from ..detector import DetectorSpec
 from ..detector.features import FeatureLayout
 from . import data, relabel
 from .evaluate import Events
@@ -24,7 +24,7 @@ from .recipe import Recipe
 from .sites import BuildContext, SiteRun, held_out_events
 from .system import System, stream_hours
 
-RESULTS = Path("research/benchmark_results/labelled_hazards")
+RESULTS = Path("results/build")
 
 
 def system_of(recipe: Recipe, relabelling=()) -> System:
@@ -94,7 +94,7 @@ def calibrate(recipe: Recipe, p: Prepared) -> tuple[System, dict]:
     return system, res
 
 
-def write_bundle(recipe: Recipe, p: Prepared, system: System, res: dict, bundle_root: Path = BUNDLES,
+def write_bundle(recipe: Recipe, p: Prepared, system: System, res: dict, bundle_root: Path = Path("results/detectors"),
                  frozen: str | None = None) -> Path:
     out = bundle_root / recipe.name
     out.mkdir(parents=True, exist_ok=True)
@@ -115,7 +115,7 @@ def write_bundle(recipe: Recipe, p: Prepared, system: System, res: dict, bundle_
     return out
 
 
-def freeze(recipe: Recipe, retrain: bool = False, bundle_root: Path = BUNDLES,
+def freeze(recipe: Recipe, retrain: bool = False, bundle_root: Path = Path("results/detectors"),
            results_root: Path = RESULTS, frozen: str | None = None) -> Path:
     from ..memguard import start_memory_guard
     start_memory_guard(8000)

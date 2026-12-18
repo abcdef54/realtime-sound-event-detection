@@ -106,7 +106,8 @@ class QueuePanel(VerticalScroll):
 
     @property
     def visible_slugs(self):
-        return [row.key.value for row in self.app.query_one("#clips", DataTable).ordered_rows]
+        return [row.key.value for row in self.app.query_one("#clips", DataTable).ordered_rows
+                if row.key.value in self.app.clips]
 
     def open(self):
         if self.app.restriction("both"):

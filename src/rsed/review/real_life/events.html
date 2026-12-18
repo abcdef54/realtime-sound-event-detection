@@ -13,6 +13,12 @@
     #span { background: #ffb24c44; border-inline: 2px solid #ffb24c; }
     #cursor { width: 2px; background: white; box-shadow: 0 0 3px black; }
     audio { width: 100%; }
+    .bar { display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin:.8rem 0 }
+    .bar label { display:grid; gap:.3rem }
+    .bar select { max-width:min(34ch,80vw) }
+    #video { width:min(360px,100%); max-height:240px; background:#161616 }
+    #window { white-space:pre-wrap; overflow-wrap:anywhere }
+    #annotation input { width:8em }
     #events { display: grid; gap: .4rem; max-height: 38vh; overflow: auto; }
     #events button { text-align: left; overflow-wrap: anywhere; }
     #events button[aria-current=true] { background: var(--accent); color: white; }
@@ -20,11 +26,26 @@
 </head>
 <body>
 <main>
+  <nav class="bar"><label>Bản ghi<select id="clips"></select></label>
+    <label>Kết quả<select id="runs"></select></label><label>Cấu hình<select id="profile"></select></label>
+    <a id="native" hidden>Chi tiết từng cửa sổ</a></nav>
   <div class="kicker" id="identity">RSED</div>
   <h1 id="title">Kết quả đã lưu</h1>
   <p class="muted" id="range"></p>
   <div id="wave"><img alt="Phổ âm"><div id="span"></div><div id="cursor"></div></div>
+  <video id="video" hidden muted playsinline></video>
   <audio controls></audio>
+  <p id="performance" class="muted"></p>
+  <p id="window"></p>
+  <details><summary>Nhãn sự kiện</summary>
+    <form class="bar" id="annotation">
+      <label>Loại âm<select id="classes"></select></label>
+      <label>Bắt đầu (s)<input type="number" min="0" step="any" required id="begin"></label>
+      <label>Kết thúc (s)<input type="number" min="0" step="any" required id="end"></label>
+      <button class="primary">Thêm nhãn</button>
+    </form>
+    <div id="labels"></div><p id="message" role="status"></p>
+  </details>
   <p id="detail"></p>
   <div id="events"></div>
 </main>

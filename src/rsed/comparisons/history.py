@@ -16,7 +16,7 @@ from .engine import digest
 
 def save(store, report):
     now = datetime.now(timezone.utc)
-    folder = store.root / ".comparisons" / (now.strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:8])
+    folder = store.comparisons / (now.strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:8])
     folder.mkdir(parents=True)
     report.update(created=now.isoformat(timespec="seconds"), version=__version__, store=store.name)
     write_json(folder / "snapshot.json", report, indent=None)
@@ -25,7 +25,7 @@ def save(store, report):
 
 
 def history(store):
-    for path in sorted((store.root / ".comparisons").glob("*/index.json"), reverse=True):
+    for path in sorted((store.comparisons).glob("*/index.json"), reverse=True):
         try:
             doc = json.loads(path.read_text(encoding="utf-8"))
             yield path.parent, f"{doc['created'][:16].replace('T', ' ')} UTC   {doc['left']} → {doc['right']}"
@@ -48,7 +48,7 @@ def review(store, folder, report, progress, index, decision, *, label=None):
     settings = report["settings"]
     state = dict(progress)
     if decision in ("ok", "bad", "other_class", "edit"):
-        recording = store.path(slug)
+        recording = store.predictions(slug)
         if decision != "edit":
             source = recording / clip["paths"][1]
             if (source.parent != recording or source.is_symlink() or not source.is_file() or

@@ -5,7 +5,6 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from ..checkpoints import download_file
 
 ESC50_URL = "https://github.com/karolpiczak/ESC-50/archive/refs/heads/master.zip"
 ESC50_DIRNAME = "ESC-50-master"
@@ -37,6 +36,7 @@ def download(root: str | Path = "data", keep_zip: bool = False) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     zip_path = root / "ESC-50-master.zip"
     if not zip_path.exists():
+        from ..checkpoints import download_file
         download_file(ESC50_URL, zip_path, desc="ESC-50")
     print(f"Extracting {zip_path} ...")
     if dataset_dir(root).exists():

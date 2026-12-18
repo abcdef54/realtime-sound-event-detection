@@ -42,10 +42,9 @@ def test_direct_detection_without_micro(tmp_path, monkeypatch, capsys):
     original = importlib.util.find_spec
     monkeypatch.setattr(importlib.util, "find_spec", lambda name: None if name == "tflite_micro" else original(name))
     monkeypatch.chdir(tmp_path)
-    sample = ROOT / "research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3"
     _models.cache_clear()
     try:
-        main(["detect", str(sample), "--json"])
+        main(["detect", "--sample", "glass_break", "--json"])
     finally:
         _models.cache_clear()
     doc = json.loads(capsys.readouterr().out)
@@ -67,5 +66,29 @@ def test_standalone_embedded_project(tmp_path):
         assert not any(p.endswith((".py", ".wav", ".mp3", ".json")) for p in archive.namelist())
         prefix = "rsed-embedded-strix_4.0/"
         assert archive.read(prefix + "firmware/models/features_int8.tflite") == (
-            ROOT / "src/rsed/metadata/detectors/strix_4.0/features_int8.tflite").read_bytes()
+            ROOT / "src/rsed/resources/detectors/strix_4.0/features_int8.tflite").read_bytes()
         assert archive.read(prefix + "firmware/main/model_table.inc")
+
+
+@pytest.mark.parametrize("name", ["glass_break", "dog_bark", "alarm"])
+def test_packaged_sample_in_an_empty_library(name, tmp_path, monkeypatch):
+    from rsed.recordings import RecordingStore, write_json
+
+    monkeypatch.chdir(tmp_path)
+    store = RecordingStore.named("demo")
+    main(["real-life", "prepare", "--sample", name, "--store", "demo", "--parts", "1"])
+    assert store.slugs() == [name]
+    assert len(store.meta(name)["parts"]) == 1
+    assert store.labels == store.project.path / "annotations"
+    write_json(store.labels / "meta.json", {"events": []})
+    assert store.slugs() == [name]
+    assert RecordingStore.named().labels_of("meta") is None
+    assert not Path("research").exists()
+
+
+@pytest.mark.parametrize("args", [["eval"], ["verdicts"], ["split", "clip"]])
+def test_scoring_an_empty_library_explains_how_to_start(args, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit, match="label"):
+        main(["real-life", *args])
+    assert not list(tmp_path.iterdir())

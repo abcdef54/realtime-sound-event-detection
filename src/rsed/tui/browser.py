@@ -88,6 +88,8 @@ class FilePicker(ModalScreen[list[Path]]):
             yield Select([(Text(str(p)), str(p)) for p in self.folders],
                          prompt=tr("Recent folders"), compact=True, id="folders")
             yield Static(markup=False, id="folder-name")
+            if isinstance(self, DetectorPicker):
+                yield Button(tr("Install demo · FP32"), id="install-demo", flat=True, action="screen.demo")
             yield OptionList(id="files")
             yield Static(tr(self.hint), classes="muted")
             with Horizontal(classes="dialog-actions"):
@@ -201,6 +203,10 @@ class MediaPicker(FilePicker):
 class DetectorPicker(FilePicker):
     """Choose one ZIP or a directory with a root manifest."""
 
+    def action_demo(self):
+        from ..demo import PACKAGE
+        self.dismiss([PACKAGE])
+
     extensions = {".zip"}
     heading = "Install detector"
     hint = "Space selects a ZIP   ·   Backspace goes up   ·   Ctrl+Enter installs"
@@ -246,3 +252,15 @@ class DetectorPicker(FilePicker):
             self.query_one(OptionList).focus()
             return
         self.dismiss(paths or list(self.selected))
+
+
+class BenchmarkPicker(FilePicker):
+    extensions = {".json"}
+    heading = "Import benchmarks"
+    hint = "Choose benchmark JSON files. Audio and labels stay in their original workspace."
+
+    def on_folder_change(self):
+        self.query_one("#add-folder", Button).display = False
+
+    def action_folder(self):
+        pass

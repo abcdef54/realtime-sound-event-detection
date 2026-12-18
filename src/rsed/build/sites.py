@@ -11,7 +11,7 @@ hour. A new kind of place is a new protocol class, or an existing one on other p
                    calibration users' clips; recall on the held-out mixtures with the held-out heads' thresholds of
                    every draw (mean); false alarms on CochlScene Val in the same scenes (median over the draws).
                    CochlScene labels only the scene, so the clips in which a listener heard a real hazard
-                   (metadata/background_review.csv) are taken out of the draws and of Val: they are no false alarms.
+                   (results/reviews/background_review.csv) are taken out of the draws and of Val: they are no false alarms.
                    CochlScene Test is never used.
 """
 from __future__ import annotations

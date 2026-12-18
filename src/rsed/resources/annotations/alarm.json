@@ -1,0 +1,13 @@
+{
+  "events": [
+    {
+      "hazard": "alarm",
+      "start": 1.3151875,
+      "end": 9.3151875,
+      "id": "alarm",
+      "note": ""
+    }
+  ],
+  "verdicts": {},
+  "parts": {}
+}

@@ -1,0 +1,62 @@
+"""Separate measured inference deadlines from accuracy and transport timing."""
+
+
+def verdict(device, perf, tr):
+    if device == "PC":
+        return tr("PC · ESP32 not measured")
+    if device != "ESP32":
+        return device
+    hop, peak = perf.get("hop_ms"), perf.get("max_step_ms")
+    if not hop or peak is None:
+        return tr("ESP32 · no deadline measurement")
+    status = tr("Within hop") if peak <= hop else tr("Over hop")
+    text = f"ESP32 · {status} · {peak:.2f}/{hop:g} ms"
+    if "tensor_arena_bytes" in perf:
+        text += f" · arena {perf['tensor_arena_bytes']/1024:.1f} KiB"
+    if "output_errors" in perf:
+        text += f" · {tr('INT8 differences')} {int(perf['output_errors'])}"
+    return text
+
+
+def board_details(info, tr):
+    lines = []
+    if info.get("standalone") == "1":
+        lines.append(info.get("chip", "ESP32").upper())
+        windows = info.get("windows", "?")
+        if "previous_windows" in info:
+            windows = f"{info['previous_windows']} → {windows}"
+        lines.extend([info.get("model_id", "?") + " · " + tr("Local audio loop · flash"),
+                      tr("Windows {n} · Above threshold {hits}", n=windows, hits=info.get("hits", "?")),
+                      tr("Longest step {ms:.2f} ms · Hop {hop:.2f} ms",
+                         ms=int(info.get("peak_us", 0))/1000, hop=int(info.get("hop_us", 0))/1000)])
+    for label, used, total in (("Tensor arena used", "arena", "arena_reserved"),
+                               ("Internal heap free", "internal_free", "internal_total"),
+                               ("PSRAM free", "psram_free", "psram_total")):
+        if str(info.get(used, "")).isdigit():
+            value = f"{int(info[used])/1024:,.1f}"
+            if str(info.get(total, "")).isdigit():
+                value += f" / {int(info[total])/1024:,.1f}"
+            lines.append(f"{tr(label):<24}{value} KiB")
+    for key, label in (("sites", "Profiles"), ("hazards", "Sounds")):
+        if info.get(key):
+            lines.append(tr(label) + " · " + ", ".join(info[key]))
+    for key in ("model_sha256", "bundle_sha256"):
+        if info.get(key):
+            lines.append(key + " · " + info[key])
+    return lines
+
+
+def waveform_hint(info, tr, doc=None):
+    from ..adapters.waveform_board import installed
+    name = info.get("model_id") or info.get("detector")
+    if info.get("standalone") == "1":
+        if doc and not installed(doc, info):
+            return tr("ESP32 runs {name}. Flash the selected model on page 8.", name=name)
+        if info.get("usb_invoke") == "1":
+            return tr("ESP32 runs {name}. Ready for USB tests and offline use.", name=name)
+        return tr("Update the ESP32 on page 8 to enable USB testing.")
+    if info.get("waveform") == "1":
+        return tr("Waveform v1 detected. Use page 4 to measure INT8 on ESP32.")
+    if name:
+        return tr("ESP32 runs {name}. Flash the selected model on page 8.", name=name)
+    return tr("Check ESP32 on page 5 or flash your model on page 8.")

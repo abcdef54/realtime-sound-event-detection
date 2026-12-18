@@ -40,6 +40,7 @@ def save_pc(store, slug, model, progress):
     progress(2, 2)
     hit = {"t_on": 2, "hazards": ["glass_break"]}
     write_json(store.model_file(slug, model), {"episodes": {"home": [hit]}})
+    store.cache(slug).mkdir(parents=True, exist_ok=True)
     store.features_file(slug, model).touch()
 
 

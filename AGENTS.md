@@ -1,10 +1,16 @@
 # Project workflow
 
-After each completed task, verify the result, commit the task’s changes, and push the working feature branch to `origin`. Include only files that belong to the task. The user handles merges into `main`.
+Keep the standalone application on `main` and personal experiments on `research`.
+Start each task on a separate feature branch from the intended target.
+Verify the result, commit only the task's files, and push the feature branch to `origin`.
+The user decides and performs every merge. Never merge or push directly to either target.
+
+The application must work with the bundled samples and an empty recording library.
+Keep `research/`, personal labels, and local reports out of application commits.
 
 ## ESP32-S3 project context
 
-The [16 December handoff](research/handoff/esp32_ota_calibration_2026-12-16.md) records the OTA and 24-hour site calibration feasibility checks, proposed roadmap and next engineering step.
+The [16 December handoff](https://github.com/abcdef54/realtime-sound-event-detection/blob/d099e3db6a62df3f8e12169659427418c01f1f9c/research/handoff/esp32_ota_calibration_2026-12-16.md) records the OTA and 24-hour site calibration feasibility checks, proposed roadmap and next engineering step.
 
 ## Technical writing skill
 

@@ -5,13 +5,13 @@ tests/golden/real_life_fixture.npz
     recordings. Together they exercise every decision path: both relabelling rules, fallback-only fires, the
     calibrated-OR explosion score and the adult crying context head. Only model features are stored, no audio.
 tests/golden/real_life_digest.json
-    sha256 of the same arrays for all 98 reviewed recordings (the full-corpus check needs results/real_life).
+    SHA-256 digests of the arrays in the two test fixtures.
 tests/golden/freeze.json
     frozen decision parameters (thresholds, offsets, rules, relabelling thetas) and the dataset results.
 
 History: the Strix 3.2 / Tyto 3.2 snapshot (2026-12-03) was taken from the pre-refactor code. The 3.3 snapshot
 (2026-12-04) was taken from the budget-1 bundles of the shared-feature study, the 3.4 snapshot from the budget-1 bundles
-of the weight decay study (research/benchmark_results/head_weight_decay, arm "both_wd0.1"), built and run by that
+of the weight decay study (arm "both_wd0.1"), built and run by that
 study's code, so the 3.4 recipes are checked against an independent run. 3.5 (same heads, hospital-like background without the
 clips in which a listener heard a hazard; Bubo added): freeze.json was taken from the listening study's own run, the
 real-life arrays from the 3.5 bundles. A refactor must reproduce the decisions exactly and the scores within
@@ -21,6 +21,7 @@ its own commit.
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 from pathlib import Path
 
@@ -87,20 +88,20 @@ def test_detector_reproduces_the_fixture(fixture, tag):
             _check(det, det.run(f, env), want, meta["keys"])
 
 
-REAL = Path(__file__).resolve().parents[1] / "results"
-
-
 def _corpus_inputs(tag: str, slug: str):
-    with np.load(REAL / "real_life" / slug / f"features_{MODELS[tag][1]}.npz") as z:
+    cache = Path(os.environ["RSED_FULL_CORPUS"]) / "cache" / slug
+    with np.load(cache / f"features_{MODELS[tag][1]}.npz") as z:
         return z["main"], z["extra"]
 
 
-@pytest.mark.skipif(not list((REAL / "real_life").glob("*/features_*.npz")), reason="needs results/real_life")
+@pytest.mark.skipif(not os.environ.get("RSED_FULL_CORPUS"), reason="requires the optional reference corpus")
 @pytest.mark.parametrize("tag", sorted(MODELS))
 def test_detector_reproduces_the_whole_corpus(tag):
     from rsed.detector import Detector, bundle_path
     name, bundle = MODELS[tag]
-    digest = json.loads((GOLD / "real_life_digest.json").read_text())[name]
+    reference = Path(os.environ["RSED_FULL_CORPUS"]) / "real_life_digest.json"
+    digest = json.loads(reference.read_text())[name]
+    assert len(digest) == 98
     keys = json.loads(str(np.load(GOLD / "real_life_fixture.npz")["meta_json"]))["keys"]
     det = Detector.load(bundle_path(bundle))
     perm = [det.keys.index(k) for k in keys]

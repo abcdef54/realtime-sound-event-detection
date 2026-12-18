@@ -29,7 +29,7 @@ class ReviewRecordings(Command):
 
     def add_arguments(self, p):
         p.add_argument("--store", default="real_life", metavar="NAME",
-                       help="Recording folder under results/ (default: %(default)s)")
+                       help="Named workspace (default: active workspace)")
         _port(p, 8765)
 
     def run(self, args):
@@ -81,7 +81,8 @@ class ReviewTraining(Command):
         import json
 
         from ..review.server import serve
-        from ..review.training_clips import METADATA, ReviewCSVAPI, prepare, prepare_glass, review_csv
+        from ..review import REVIEWS
+        from ..review.training_clips import ReviewCSVAPI, prepare, prepare_glass, review_csv
         if args.source == "glass-audit":
             from ..review.glass_audit import GlassAuditAPI
             directory = args.data / "glass_audit"
@@ -89,7 +90,7 @@ class ReviewTraining(Command):
             if args.hazard != "glass_break":
                 raise SystemExit("Glass audit requires --hazard glass_break")
             if args.prepare or not manifest.exists():
-                raise SystemExit("Run research/benchmark_results/labelled_hazards/glass_sources/prepare_audit.py first")
+                raise SystemExit("Provide --data DIR containing glass_audit/manifest.json and omit --prepare.")
             api = GlassAuditAPI(json.loads(manifest.read_text()), args.data / "glass_labels")
             return serve("training", directory, api, args.port)
         candidates = args.source == "glass-review"
@@ -101,7 +102,7 @@ class ReviewTraining(Command):
             doc = prepare_glass(directory) if candidates else prepare(args.hazard, args.data)
             print(f"wrote {manifest} ({len(doc['clips'])} clips)", flush=True)
         doc = json.loads(manifest.read_text())
-        file = METADATA / "glass_candidates_review.csv" if candidates else review_csv(args.hazard)
+        file = REVIEWS / "glass_candidates_review.csv" if candidates else review_csv(args.hazard)
         print(f"verdicts: {file}", flush=True)
         serve("training", directory, ReviewCSVAPI(args.hazard, doc, file), args.port)
 

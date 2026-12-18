@@ -31,7 +31,7 @@ class Hazard:
     context_gated: tuple[int, ...] = ()
     fsd50k: tuple[str, ...] = ()  # FSD50K labels: clips where the label is rated present-and-predominant
     fsd50k_exclude: tuple[str, ...] = ()  # drop clips that also carry one of these labels
-    fsd50k_review: tuple[str, ...] = ()  # labels of the manual review (metadata/fsd50k_alarm_review.csv)
+    fsd50k_review: tuple[str, ...] = ()  # labels of the manual review (results/reviews/fsd50k_alarm_review.csv)
     esc50: tuple[str, ...] = ()
     aob: tuple[str, ...] = ()  # Dataset-AOB eval classes (only those that are not mixed with other sounds)
     kind: str = "continuous"  # "impulsive": happens once (one-shot or two overlapping windows); "continuous": N-shots
@@ -52,7 +52,7 @@ class Hazard:
         return tuple(i for i, _ in self.audioset_optional)
 
 
-# Mixing levels, decided by ear on 2026-11-27 (research/listening_reviews/hazard_loudness_review.csv, far_near_ladder_review.csv):
+# Mixing levels, decided by ear on 2026-11-27:
 # -6 dB sounded like "a dog several houses away" (dropped), 0 dB like "the neighbour's dog" (no alert needed,
 # except baby cry), +6 dB "a dog in the back yard while watching TV" (alert), +20 / +30 dB "4-5 m away".
 
@@ -94,14 +94,14 @@ HAZARDS: tuple[Hazard, ...] = (
            esc50=("crying_baby",), ebrs=(0.0, 6.0, 10.0, 20.0), alert_min_ebr=0.0,
            note="the tagger often calls it Cat / Meow; FSD50K has no baby-cry label (its baby cries sit under "
                 "Crying_and_sobbing: 96 of them were found by ear on 2026-11-30, review label 'baby_cry' in "
-                "metadata/fsd50k_crying_review.csv, kept for a future baby-cry head). 'Crying, sobbing' and "
+                "results/reviews/fsd50k_crying_review.csv, kept for a future baby-cry head). 'Crying, sobbing' and "
                 "'Whimper' were optional candidates here until 2026-11-30 (never chosen: the deployed models use "
                 "class 23 only) and now belong to adult_cry"),
     Hazard("adult_cry", "Adult crying", 1, ((22, "Crying, sobbing"),),
            audioset_optional=((24, "Whimper"), (25, "Wail, moan")),
            fsd50k_review=("adult_cry",), enabled=False,
            note="added 2026-11-30 after a real recording (VTV news clip) where a woman crying was called scream / dog "
-                "bark. Data: by-ear review of every FSD50K Crying_and_sobbing clip (metadata/fsd50k_crying_review.csv; "
+                "bark. Data: by-ear review of every FSD50K Crying_and_sobbing clip (results/reviews/fsd50k_crying_review.csv; "
                 "crying while speaking counts, emotional speech without crying does not). The raw AudioSet "
                 "outputs do not rank it (fp32 MN04 on the VTV clip: AP 0.42 for 'Crying, sobbing'), so it needs a "
                 "trained head. enabled=False: its events are not in the generated hazard mixtures; the adult crying head "
@@ -117,7 +117,7 @@ HAZARDS: tuple[Hazard, ...] = (
            fsd50k=("Shout", "Yell"), fsd50k_exclude=("Singing",), enabled=False,
            note="disabled on 2026-11-27: 12 of 20 reviewed clips were ordinary speech, yodeling or a sneeze (the "
                 "AudioSet head correctly hears Speech), and real shouting was 'not a hazard'; calls for help are "
-                "covered by scream (research/listening_reviews/fire_shout_review.csv)"),
+                "covered by scream"),
     Hazard("fire", "Fire", 2, ((298, "Fire"), (299, "Crackle")),
            fsd50k=("Fire",), esc50=("crackling_fire",),
            enabled=False,

@@ -51,6 +51,136 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "D Add dataset   E Run samples   F11 Import scores   Q Quit": "D Thêm bộ dữ liệu   E Chạy mẫu   F11 Mở bảng điểm   Q Thoát",
+    "Ready": "Sẵn sàng",
+    "Space Preview   ·   Enter Run on PC": "Space Nghe thử   ·   Enter Chạy trên PC",
+    "Add dataset": "Thêm bộ dữ liệu",
+    "Run a detector on an audio folder": "Chọn thư mục âm thanh và mô hình để đánh giá",
+    "Dataset history": "Lịch sử đánh giá",
+    "Reopen dataset scores or run another detector": "Xem lại kết quả hoặc chạy mô hình khác trên cùng bộ dữ liệu",
+    "Choose a dataset folder": "Chọn thư mục dữ liệu âm thanh",
+    "Choose a dataset folder.": "Hãy chọn một thư mục dữ liệu âm thanh.",
+    "Enter opens a folder. Ctrl+Enter selects it. Include all subfolders.": "Enter mở thư mục. Ctrl+Enter chọn cả thư mục và các thư mục con.",
+    "Use this folder": "Chọn thư mục này",
+    "Dataset split missing.": "Không tìm thấy tập dữ liệu đã chọn.",
+    "Choose a split": "Chọn tập dữ liệu",
+    "Scanning audio files": "Đang tìm tệp âm thanh",
+    "Run {model} on {count} files?": "Chạy {model} trên {count} tệp?",
+    "{count} files with event labels. Only these files contribute to accuracy.": "Có {count} tệp đã gán nhãn sự kiện. Chỉ các tệp này được dùng để chấm điểm.",
+    "No event labels. This run measures alerts per hour, speed and memory.": "Không có nhãn sự kiện. Ứng dụng sẽ đo số cảnh báo mỗi giờ, tốc độ và bộ nhớ.",
+    "Choose a detector": "Chọn mô hình",
+    "Saved. H opens dataset history. Compare runs on page 7.": "Đã lưu. Nhấn H để xem lịch sử đánh giá hoặc 7 để so sánh.",
+    "Labeled files": "Tệp có nhãn",
+    "Run another detector": "Chạy mô hình khác",
+    "{n} alerts": "{n} cảnh báo",
+    "alerts/h": "cảnh báo/giờ",
+    "ms/file": "ms/tệp",
+    "No event labels. Accuracy is unavailable.": "Chưa có nhãn sự kiện để chấm điểm.",
+    "H reopens dataset runs. Rates per hour count alerts, including unverified ones.": "H mở lịch sử. Số cảnh báo mỗi giờ bao gồm cả cảnh báo chưa xác minh.",
+    "Use recordings": "Dùng bản ghi",
+    "Benchmarks": "Bộ dữ liệu",
+    "Saved benchmarks · Choose two runs on the same dataset.": "Kết quả đã lưu · Chọn hai lần chạy trên cùng một bộ dữ liệu.",
+    "Run two detectors on the bundled samples. Choose A and B, then press R.": "Chọn hai mô hình bằng A và B, sau đó nhấn R để chạy trên bộ mẫu.",
+    "Choose A and B. R can run missing PC predictions on the same recordings.": "Chọn mô hình A và B. Nhấn R để chạy các bản ghi còn thiếu trên PC.",
+    "{count} saved": "Đã chạy {count} bản ghi",
+    "Run missing predictions on PC?": "Chạy các bản ghi còn thiếu trên PC?",
+    "Run and compare": "Chạy và so sánh",
+    "Saved totals have no audio to play.": "Bảng điểm tổng hợp không kèm âm thanh.",
+    "Dataset benchmarks": "Đánh giá trên bộ dữ liệu",
+    "No supported audio files in this folder.": "Thư mục này không chứa tệp âm thanh được hỗ trợ.",
+    "No CochlScene WAV files in the archive.": "Không có tệp WAV đúng cấu trúc CochlScene trong tệp nén.",
+    "Two audio files share a label file. Give each file a unique name.": "Hai tệp âm thanh trùng tên nhãn. Hãy đặt tên riêng cho từng tệp.",
+    "On page 3, run a recording with R and label events with W. Then press E here.":
+        "Ở tab 3, nhấn R để chạy bản ghi và W để gán nhãn. Sau đó quay lại đây và nhấn E.",
+    "Included samples": "Mẫu có sẵn",
+    "Sample": "Mẫu",
+    "File": "Tệp",
+    "Labeled event": "Khoảng có tiếng",
+    "Ready    /    {path}": "Sẵn sàng    /    {path}",
+    "These samples include labels. Run a sample to add it to this workspace.":
+        "Các mẫu đã có nhãn. Chạy mẫu để thêm vào dự án này.",
+    "Browse samples with ↑↓. Space previews one. Enter runs it on PC.":
+        "Dùng ↑↓ để chọn mẫu. Nhấn Space để nghe thử hoặc Enter để chạy trên PC.",
+    "↑↓ Browse   Space Preview   Enter Run   A Add file   4 Benchmark":
+        "↑↓ Chọn   Space Nghe thử   Enter Chạy   A Thêm tệp   4 Đánh giá",
+    "E Run & score samples   F11 Import scores   3 Recordings   Q Quit":
+        "E Chạy và chấm mẫu   F11 Mở điểm   3 Bản ghi   Q Thoát",
+    "Run & score samples": "Chạy và chấm mẫu",
+    "Run all samples": "Chạy tất cả mẫu",
+    "Run the labeled samples on PC and score the detections": "Chạy các mẫu có nhãn trên PC rồi chấm điểm",
+    "Running samples on PC": "Đang chạy các mẫu trên PC",
+    "Sample benchmark complete. Open page 3 to inspect the alerts.":
+        "Đã chấm xong các mẫu. Mở tab 3 để xem cảnh báo.",
+    "Labeled samples for {model}": "Mẫu có nhãn để thử {model}",
+    "Use a new workspace for the sample benchmark.": "Nhấn F10 để tạo dự án riêng cho bộ mẫu.",
+    "No sample matches this detector. Add a recording on page 3 or choose another detector on page 2.":
+        "Chưa có mẫu phù hợp với mô hình này. Thêm bản ghi ở tab 3 hoặc đổi mô hình ở tab 2.",
+    "Press E to run the samples on PC and see recall, precision and F1.":
+        "Nhấn E để chạy mẫu trên PC và xem Recall, Precision, F1.",
+    "Press F11 to open a benchmark file.": "Nhấn F11 để mở tệp điểm.",
+    "Local scores use sample audio. Press Enter for results by sound.":
+        "Điểm thử trên các mẫu có sẵn. Nhấn Enter để xem từng loại âm.",
+    "E scores saved runs. Shift+E runs and scores all compatible samples.":
+        "E chấm kết quả đã lưu. Shift+E chạy và chấm tất cả mẫu phù hợp.",
+    "In an empty workspace, E runs and scores the bundled samples on PC.":
+        "Trong dự án trống, nhấn E để chạy và chấm các mẫu có sẵn trên PC.",
+    "Import scores": "Mở điểm",
+    "Export scores": "Xuất điểm",
+    "Open shared benchmark JSON files": "Mở tệp JSON chứa kết quả đánh giá",
+    "Export this detector's aggregate scores without audio": "Xuất điểm tổng hợp của mô hình, không kèm âm thanh",
+    "Import benchmarks": "Mở kết quả đánh giá",
+    "Choose benchmark JSON files. Audio and labels stay in their original workspace.":
+        "Chọn tệp JSON chứa điểm đánh giá. Âm thanh và nhãn vẫn ở dự án ban đầu.",
+    "My runs": "Đã chạy",
+    "Opened {count} benchmark files.": "Đã mở {count} tệp điểm.",
+    "From file": "Từ tệp",
+    "Imported scores": "Điểm từ tệp",
+    "Imported PC": "Tệp PC",
+    "Imported ESP32": "Tệp ESP32",
+    "Imported benchmarks": "Kết quả từ tệp",
+    "Time per run": "Thời gian mỗi lượt",
+    "Peak process memory": "Bộ nhớ tiến trình",
+    "elapsed_ms": "Tổng thời gian",
+    "mean_window_ms": "Trung bình mỗi cửa sổ",
+    "process_peak_bytes": "Bộ nhớ tiến trình cao nhất",
+    "process_growth_bytes": "Bộ nhớ tăng thêm",
+    "real_time_factor": "Thời gian xử lý chia cho độ dài âm thanh",
+    "usb_replay_ms": "Phát lại qua USB",
+    "Different cache use. Timing and memory changes are unavailable.":
+        "Hai lượt dùng bộ nhớ đệm khác nhau. Không tính chênh lệch thời gian và bộ nhớ.",
+    "Select a result and press Enter for scores by sound.": "Chọn một dòng rồi nhấn Enter để xem điểm từng loại âm.",
+    "Press E to score saved runs. Add event labels in Web review first.":
+        "Gán nhãn sự kiện trên web rồi nhấn E để chấm các kết quả đã lưu.",
+    "Press S to try a labeled example or F11 to open a benchmark.": "Nhấn S để thử mẫu đã gán nhãn hoặc F11 để mở bảng điểm.",
+    "Recall counts events found. Precision counts correct alerts. F1 combines both.":
+        "Recall là tỷ lệ sự kiện tìm được. Precision là tỷ lệ cảnh báo đúng. F1 kết hợp cả hai.",
+    "No scores yet. Press S to try a labeled example, then E to score it.":
+        "Chưa có điểm. Nhấn S để chạy mẫu có nhãn, sau đó nhấn E để chấm.",
+    "Choose A and B. Press R to see what B gained or missed.": "Chọn A và B. Nhấn R để xem B bắt thêm hoặc bỏ sót gì.",
+    "Only shared recordings count. Add labels in Web review to measure accuracy.":
+        "Chỉ so sánh bản ghi chung. Gán nhãn trên web để đo độ chính xác.",
+    "Choose two runs on the same audio. R shows how B differs from A. O explains coverage. F filters changes. U resumes pending reviews. H restores snapshots. X exports JSON and CSV.":
+        "Chọn hai kết quả trên cùng bản ghi. R xem B khác A ra sao. O xem phạm vi. F lọc thay đổi. U duyệt tiếp. H mở lịch sử. X xuất dữ liệu.",
+    "Workspace": "Dự án",
+    "Create workspace": "Tạo dự án",
+    "Open folder": "Mở thư mục",
+    "Create or switch workspaces": "Tạo hoặc chuyển dự án",
+    "Examples": "Chọn mẫu",
+    "Choose a labeled sample to run": "Chạy thử một mẫu đã gán nhãn",
+    "Enter a name or an absolute folder path.": "Điền tên dự án hoặc đường dẫn đầy đủ đến thư mục.",
+    "Report": "Báo cáo",
+    "Save an offline HTML report with optional audio": "Xuất báo cáo HTML ngoại tuyến, có thể kèm âm thanh",
+    "F9 saves an offline HTML report. Choose whether to include audio.": "F9 xuất báo cáo HTML. Bạn có thể chọn kèm âm thanh.",
+    "Report saved": "Đã lưu báo cáo",
+    "Open report": "Mở báo cáo",
+    "Creating HTML report": "Đang tạo báo cáo HTML",
+    "Save an offline HTML report": "Xuất báo cáo HTML ngoại tuyến",
+    "The report includes the title, spectrogram and detections. Anyone with the file can play any audio you include.":
+        "Báo cáo có tên bản ghi, phổ âm và kết quả phát hiện. Nếu kèm âm thanh, ai có tệp cũng nghe được toàn bộ bản ghi.",
+    "1  No audio": "1  Không kèm âm thanh",
+    "2  Include full audio": "2  Kèm cả bản ghi",
+    "Missing recording segments. Prepare the recording again.": "Thiếu đoạn bản ghi. Hãy chuẩn bị lại bản ghi.",
+    "No saved results for this recording. Run the detector first.": "Chưa có kết quả cho bản ghi này. Hãy chạy mô hình trước.",
     "ESP32 · median times and tensor arena size": "ESP32 · thời gian trung vị và bộ nhớ tensor",
     "tensor_arena_bytes": "Vùng nhớ tensor (byte)",
     "mel_ms": "Phổ mel (ms)",
@@ -71,7 +201,7 @@ VI = {
     "Compare two saved runs and review changes": "Đối chiếu hai kết quả và duyệt thay đổi",
     "1–7 Pages": "1–7 Trang",
     "A/B Runs   R Compare   F Filter   U Review   H History   F1 Help": "A/B Kết quả   R So sánh   F Lọc   U Duyệt   H Lịch sử   F1 Trợ giúp",
-    "A and B choose saved runs. S switches between local runs and publications. R calculates B minus A. O explains coverage. F filters changes. U resumes pending reviews. H restores snapshots. X exports JSON and CSV.": "A và B chọn kết quả. S chuyển giữa dữ liệu trên máy và báo cáo đã công bố. R tính chênh lệch B trừ A. O xem phạm vi. F lọc thay đổi. U duyệt tiếp. H mở lịch sử. X xuất JSON và CSV.",
+    "A and B choose saved runs. S switches between your runs and imported scores. R calculates B minus A. O explains coverage. F filters changes. U resumes pending reviews. H restores snapshots. X exports JSON and CSV.": "A và B chọn kết quả. S chuyển giữa kết quả đã chạy và điểm từ tệp. R tính chênh lệch B trừ A. O xem phạm vi. F lọc thay đổi. U duyệt tiếp. H mở lịch sử. X xuất JSON và CSV.",
     "Baseline": "Mốc so sánh",
     "Candidate": "Ứng viên",
     "Source": "Nguồn",
@@ -112,7 +242,7 @@ VI = {
     "A is the baseline. B is the candidate. Press R to compare.": "A là mốc ban đầu, B là ứng viên. Nhấn R để so sánh.",
     "Choose two different runs.": "Hãy chọn hai kết quả khác nhau.",
     "Run two detectors on the same recording, then press F5.": "Chạy hai mô hình trên cùng bản ghi rồi nhấn F5.",
-    "Published totals have no playable events.": "Báo cáo tổng hợp không kèm âm thanh từng sự kiện.",
+    "Imported scores have no audio to play.": "Báo cáo tổng hợp không kèm âm thanh từng sự kiện.",
     "Select the same detector on PC and ESP32 to review device differences.": "Chọn cùng mô hình trên PC và ESP32 để xem khác biệt giữa hai thiết bị.",
     "Excluded": "Đã loại",
     "Saved review": "Đã lưu đánh giá",
@@ -136,7 +266,7 @@ VI = {
     "Unknown annotation class": "Có nhãn mô hình không hỗ trợ",
     "Different or unknown recording sets": "Tập bản ghi khác nhau hoặc chưa xác định",
     "Different precision judgments": "Khác cách đánh giá cảnh báo",
-    "No matching published scores for this setting.": "Không có điểm công bố phù hợp với cấu hình này.",
+    "The imported scores do not cover this setting.": "Tệp điểm không có kết quả cho cấu hình này.",
     "Skip": "Bỏ qua",
     "Correct": "Đúng",
     "Wrong class": "Sai loại âm",
@@ -166,7 +296,7 @@ VI = {
     "PC recordings only": "Chạy bản ghi trên PC",
     "Unsupported runtime. Choose ONNX or TFLite.": "Chưa hỗ trợ định dạng này. Hãy chọn ONNX hoặc TFLite.",
     "Press R to run on PC.": "Nhấn R để chạy trên PC.",
-    "External detectors support PC inference only.": "Mô hình ngoài chỉ chạy trên PC, chưa hỗ trợ ESP32.",
+    "External detectors support PC inference only.": "Bản ghi dùng PC. Kiểm tra khả năng chạy ESP32 ở trang 8.",
     "This detector cannot stream live audio. Run a recording on page 3.": "Mô hình này chưa hỗ trợ mic trực tiếp. Hãy chạy bản ghi ở tab 3.",
     "This detector uses same-class interval overlap and a fixed profile.": "Mô hình này dùng một cấu hình cố định và ghép sự kiện cùng loại trùng thời gian.",
     "Same-class overlap": "Cùng loại, trùng thời gian",
@@ -196,8 +326,8 @@ VI = {
     "auto or a serial port": "auto hoặc tên cổng nối tiếp",
     "Auto finds the native ESP32 USB port. For a USB adapter, select or enter its port.": "Ứng dụng tự tìm cổng USB tích hợp của ESP32. Nếu dùng bộ chuyển đổi USB, chọn hoặc nhập cổng của thiết bị.",
     "Auto connects while this tab is open. O switches ports. U checks again. Run on PC before replaying with Y.": "Ở chế độ tự động, ứng dụng tìm bo mạch khi mở tab này. Nhấn O để đổi cổng, U để kiểm tra lại. Chạy trên PC trước khi nhấn Y để phát lại trên bo mạch.",
-    "Looking for an ESP32-S3…": "Đang tìm ESP32-S3…",
-    "Waiting for an ESP32-S3. For a USB adapter, press O to select its port.": "Đang chờ ESP32-S3. Nếu dùng bộ chuyển đổi USB, nhấn O để chọn cổng.",
+    "Looking for an ESP32…": "Đang tìm ESP32…",
+    "Waiting for an ESP32. For a USB adapter, press O to select its port.": "Đang chờ ESP32. Nếu dùng bộ chuyển đổi USB, nhấn O để chọn cổng.",
     "Multiple ESP32 boards found. Press O to select a port.": "Tìm thấy nhiều bo mạch ESP32. Nhấn O để chọn cổng.",
     "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O.": "WSL cần usbipd-win để kết nối USB. Cài công cụ này trên Windows hoặc nhấn O để chọn cổng.",
     "Cannot read USB devices. Check usbipd list in PowerShell.": "Không đọc được danh sách USB. Chạy usbipd list trong PowerShell để kiểm tra.",
@@ -418,7 +548,7 @@ VI = {
     "Run on PC": "Chạy trên PC",
     "Run the selected recording on this computer": "Phân tích bản ghi đã chọn trên máy này",
     "Run PC + ESP32": "Chạy PC + ESP32",
-    "Run on PC, then ESP32-S3 and compare alerts": "Chạy trên PC rồi ESP32-S3 để so sánh cảnh báo",
+    "Run on PC, then ESP32 and compare alerts": "Chạy trên PC rồi ESP32 để so sánh cảnh báo",
     "Switch view": "Đổi cách xem",
     "Cycle through PC, ESP32 and side-by-side results": "Xem riêng PC, riêng ESP32 hoặc so sánh hai kết quả",
     "Show mismatched alerts": "Xem cảnh báo không khớp",
@@ -496,8 +626,6 @@ VI = {
     "Unavailable. Choose a detector on page 2.": "Không khả dụng. Chọn mô hình ở tab 2.",
     "Last USB check OK": "Kết nối USB tốt",
     "USB not checked": "Chưa kiểm tra USB",
-    "No published scores for this detector. Press E to score your labeled runs.":
-        "Mô hình này chưa có điểm công bố. Nhấn E để chấm các bản ghi đã gán nhãn.",
     "{types} sound types  ·  {width} features\n{window:g} s window  ·  {hop:g} s step":
         "{types} loại âm  ·  {width} đặc trưng\nCửa sổ {window:g} giây  ·  Bước {hop:g} giây",
     "{clips} recordings\n{models} detectors\n{device}": "{clips} bản ghi\n{models} mô hình\n{device}",
@@ -549,7 +677,7 @@ VI = {
     "Checking media tracks": "Đang kiểm tra các luồng âm thanh và video",
     "Add an audio or video file": "Thêm tệp âm thanh hoặc video",
     "Paste a Linux or Windows path, e.g. C:\\Audio\\clip.mp4": "Dán đường dẫn Linux hoặc Windows, ví dụ C:\\Audio\\clip.mp4",
-    "Ready. Press R to run on PC or B to run on PC and ESP32-S3.": "Sẵn sàng. Nhấn R để chạy PC, B để chạy cả PC và ESP32-S3.",
+    "Ready. Press R to run on PC or B to run on PC and ESP32.": "Sẵn sàng. Nhấn R để chạy PC, B để chạy cả PC và ESP32.",
     "Preparing sample": "Đang chuẩn bị mẫu",
     "Press A to import a recording first.": "Nhấn A để thêm tệp trước.",
     "PC alerts": "Cảnh báo trên PC",
@@ -588,12 +716,12 @@ VI = {
     "\n\nFound = events detected. Correct = valid alerts of that type.\n— = insufficient data. Only recall uses the time limit.\n":
         "\n\nThấy = số sự kiện phát hiện được. Đúng = số cảnh báo đúng loại.\n"
         "— = thiếu dữ liệu. Giới hạn thời gian chỉ áp dụng cho Recall.\n",
-    "Scored {model} locally. Published reports are unchanged.": "Đã chấm {model} trên máy. Báo cáo đã công bố vẫn giữ nguyên.",
+    "Scored {model} on your labeled recordings.": "Đã chấm {model} trên bản ghi bạn đã gán nhãn.",
     "Scoring labeled recordings for {model}": "Đang chấm các bản ghi đã gán nhãn cho {model}",
     "No labeled results yet. Run a clip, then label it in rsed review real-life.":
-        "Chưa có kết quả đã gán nhãn. Chạy bản ghi rồi gán nhãn bằng rsed review real-life.",
+        "Chưa có bản ghi đủ dữ liệu để chấm. Ở tab 3, nhấn R để chạy rồi W để gán nhãn.",
     # USB
-    "ESP32-S3   /   USB connection": "ESP32-S3   /   Kết nối USB",
+    "ESP32   /   USB connection": "ESP32   /   Kết nối USB",
     "Example   COM3": "Ví dụ   COM3",
     "Example   /dev/ttyACM0": "Ví dụ   /dev/ttyACM0",
     "Reading {port}": "Đang đọc cổng {port}",
@@ -666,3 +794,223 @@ VI = {
     "This file has no audio track. Choose a recording with sound.": "Tệp này không có âm thanh. Chọn bản ghi có tiếng.",
     "Install ffprobe alongside ffmpeg to import video.": "Cài thêm ffprobe cùng với ffmpeg để nhập video.",
 }
+VI["Install demo · FP32"] = "Cài mẫu · FP32"
+VI.update({"Demo dataset": "Bộ mẫu", "Benchmark two synthetic WAV files": "Đo với hai tệp WAV nhân tạo"})
+VI.update({
+    "PC · ESP32 not measured": "PC · Chưa đo trên ESP32",
+    "ESP32 · no deadline measurement": "ESP32 · Chưa đo thời gian từng bước",
+    "Within hop": "Kịp thời gian xử lý", "Over hop": "Xử lý quá chậm",
+    "INT8 differences": "Sai khác INT8",
+})
+VI.update({
+    "Blocked": "Chưa đạt", "Requires a TFLite waveform package": "Cần gói TFLite nhận dạng sóng âm",
+    "Convert to INT8": "Đổi sang INT8", "INT8 · ready for a board test": "Đạt định dạng · Có thể thử nạp",
+    "Requires signed INT8 input and output": "Cần đầu vào và đầu ra INT8 có dấu",
+    "Invalid TFLite model": "Mô hình TFLite không hợp lệ",
+})
+VI.update({
+    "1–8 Pages": "1–8 Trang", "Check custom models for ESP32": "Kiểm tra mô hình tùy chỉnh cho ESP32",
+    "Create an INT8 copy": "Tạo bản sao INT8", "2 Models   Enter Convert or test   F1 Help": "2 Mô hình   Enter Đổi hoặc thử   F1 Hướng dẫn",
+    "Custom detectors · format check before hardware testing": "Mô hình tùy chỉnh · kiểm tra định dạng trước khi thử trên bo",
+    "No custom models yet. On page 2 press F7 and install the FP32 demo. Then return to page 8.":
+        "Bạn chưa có mô hình tùy chỉnh. Qua tab 2, nhấn F7 và chọn Cài mẫu · FP32. Sau đó quay lại tab 8.",
+    "Test this model on page 4": "Thử mô hình này ở tab 4",
+    "{model} · Select a dataset and press Enter.": "{model} · Chọn bộ dữ liệu rồi nhấn Enter.",
+    "Enter converts a trusted model. Keep the original and compare scores on page 4.": "Enter chuyển mô hình tin cậy. Bản gốc được giữ lại để so sánh ở trang 4.",
+    "Use trusted models only. Choose representative audio or try the synthetic tone.": "Chỉ chạy mô hình tin cậy. Chọn âm thanh đại diện hoặc thử âm mẫu.",
+    "Demo tone": "Âm mẫu", "Choose WAV": "Chọn WAV", "Choose one audio file.": "Chọn một tệp âm thanh.",
+    "INT8 copy created on PC. Calibrated {n} windows. Maximum score change {delta:.6g}.":
+        "Đã tạo bản INT8 trên PC. Đã hiệu chuẩn {n} cửa sổ. Điểm thay đổi tối đa {delta:.6g}.",
+})
+VI.update({
+    "ESP32 runs the graph. PC prepares audio and checks INT8 scores.": "ESP32 suy luận. PC xử lý âm thanh và đối chiếu điểm INT8.",
+})
+VI["Span"] = "Lệch đoạn"
+VI["Match requires the same alert time, span, profile and sounds."] = "Cần khớp thời điểm báo, khoảng âm thanh, cấu hình và loại âm."
+VI.update({
+    "Doctor": "Kiểm tra", "Check Desktop in a temporary workspace": "Chạy thử chức năng trong dự án tạm",
+    "Temporary check. Microphone inputs only. No recording or flashing.":
+        "Kiểm tra tạm thời. Chỉ liệt kê đầu vào mic. Không ghi âm hay nạp firmware.",
+    "✓ Passed   ! Differences   ○ Unverified   ✗ Failed": "✓ Đạt   ! Có sai khác   ○ Chưa xác minh   ✗ Lỗi",
+    "Temporary check finished. No results saved.": "Kiểm tra xong. Không lưu kết quả.",
+    "No board": "Chưa kết nối bo", "F6 · Queue": "F6 · Hàng đợi", "4 · Demo / Ctrl+G": "4 · Bộ mẫu / Ctrl+G",
+})
+VI.update({
+    "Reset demo": "Đặt lại mẫu", "Remove saved demo benchmarks in this workspace": "Xóa kết quả đo mẫu trong dự án này",
+    "Removed demo items · {n}": "Đã xóa {n} mục mẫu", "Results only": "Chỉ kết quả", "Results + packages": "Kết quả và gói mẫu",
+    "Remove demo dataset runs and demo comparisons here. Optionally uninstall the two demo packages for all workspaces. Keep recordings and exports.":
+        "Xóa kết quả đo và so sánh bộ mẫu trong dự án này. Có thể gỡ thêm hai gói mẫu dùng chung mọi dự án. Giữ bản ghi và tệp đã xuất.",
+})
+VI["PC recordings · ESP32 dataset on page 4"] = "Bản ghi chạy trên PC · Đo ESP32 ở trang 4"
+
+VI.update({
+    "Checking": "Đang kiểm tra", "Step {number}": "Bước {number}", "Starting…": "Đang chuẩn bị…",
+    "Install the FP32 demo": "Cài mô hình mẫu FP32",
+    "Convert FP32 to INT8": "Đổi FP32 sang INT8",
+    "Import and restore audio": "Nhập và khôi phục bản ghi",
+    "Run built-in models on PC": "Chạy các mô hình tích hợp trên PC",
+    "Check timeline and CSV": "Kiểm tra dòng thời gian và CSV",
+    "Open local web review": "Mở trang kiểm tra cục bộ",
+    "Export the report": "Xuất báo cáo",
+    "Import and export scores": "Nhập và xuất điểm",
+    "Benchmark and reset demo": "Đo và đặt lại bộ mẫu",
+    "Compare saved runs": "So sánh các lần chạy",
+    "Check ESP32 over USB": "Kiểm tra ESP32 qua USB",
+    "List microphone inputs": "Liệt kê đầu vào mic",
+    "Check audio playback": "Kiểm tra trình phát âm thanh",
+    "Open tabs and help": "Mở các tab và trợ giúp",
+    "Remove temporary models": "Gỡ mô hình tạm",
+})
+
+VI.update({
+    "Converting to INT8": "Đang đổi sang INT8",
+    "Check the FP32 model": "Kiểm tra mô hình FP32",
+    "Calibrate with audio": "Hiệu chuẩn bằng âm thanh",
+    "Quantize weights and activations": "Lượng tử hóa trọng số và giá trị kích hoạt",
+    "Compare FP32 and INT8 scores": "Đối chiếu điểm FP32 và INT8",
+    "Install the INT8 copy": "Cài bản sao INT8",
+})
+
+VI.update({
+    "Datasets": "Bộ dữ liệu", "Folder · Enter to run": "Thư mục · Enter để chạy",
+    "Run selected": "Chạy bộ đã chọn",
+})
+
+VI.update({
+    "Forget path": "Gỡ đường dẫn", "Remove from this list?": "Gỡ khỏi danh sách này?",
+    "Files and saved scores will stay in place.": "Giữ nguyên tệp gốc và các kết quả đã lưu.",
+})
+
+VI.update({
+    "Close this window and press Enter on the INT8 row to open page 4.":
+        "Đóng cửa sổ này rồi nhấn Enter trên dòng INT8 để chuyển sang tab 4.",
+    "Check ESP32": "Kiểm tra ESP32", "Check ESP32 again": "Kiểm tra lại ESP32",
+    "Board · {name}. This model needs {expected} firmware.":
+        "Bo đang chạy {name}. Mô hình đã chọn cần firmware {expected}.",
+    "Waveform v1 detected. Use page 4 to measure INT8 on ESP32.":
+        "Đã nhận diện Waveform v1. Chạy bản INT8 trên ESP32 ở tab 4 để đo hiệu năng.",
+    "Last check · {name} runs its own model. For USB benchmarks use Waveform v1. Page 8 can replace the app.":
+        "Lần kiểm tra gần nhất · {name} dùng mô hình tích hợp. Đo qua USB cần Waveform v1. Tab 8 cho phép thay ứng dụng.",
+    "For USB benchmarks use Waveform v1. For independent inference use Flash model on page 8.":
+        "Đo qua USB cần Waveform v1. Để chạy độc lập, chọn Nạp mô hình ở tab 8.",
+    "FP32 runs on PC. Page 8 creates an INT8 copy.": "FP32 chạy trên PC. Sang tab 8 để tạo bản INT8.",
+})
+
+VI.update({
+    "Start on PC · S runs a glass-break sample. Ctrl+R checks the app without saving.":
+        "Thử trên PC · S chạy mẫu kính vỡ. Ctrl+R kiểm tra ứng dụng, không lưu.",
+    "Custom model · 2 → F7 → Install demo · 8 → Convert · 4 → Demo dataset → PC":
+        "Mô hình riêng · 2 → F7 → Cài mẫu · 8 → Đổi INT8 · 4 → Bộ mẫu → PC",
+    "Enter Run   D Add folder   Delete Forget path   H History   F1 Help":
+        "Enter Chạy   D Thêm   Delete Gỡ đường dẫn   H Lịch sử   F1 Trợ giúp",
+    "FP32 · Page 4 tests on PC. Page 8 converts to INT8.": "FP32 · Tab 4 thử trên PC. Tab 8 đổi sang INT8.",
+    "INT8 · Open page 4 and select a dataset.": "INT8 · Sang tab 4 và chọn bộ dữ liệu.",
+    "FP32 · Press Enter to select, then 8 to convert or 4 to test on PC.":
+        "FP32 · Nhấn Enter để chọn, rồi 8 để đổi INT8 hoặc 4 để thử trên PC.",
+    "For the 440 Hz tone, install the FP32 demo on page 2 with F7.":
+        "Để nhận ra âm 440 Hz, cài mẫu FP32 bằng F7 ở tab 2.",
+    "For the 440 Hz tone, select rsed_demo_tone or its INT8 copy.":
+        "Để nhận ra âm 440 Hz, chọn rsed_demo_tone hoặc bản INT8 của nó.",
+})
+VI["Elapsed · {seconds:.1f} s"] = "Thời gian chạy · {seconds:.1f} giây"
+VI.update({
+    "Back up firmware": "Sao lưu firmware", "Verified backup": "Đã xác minh bản sao",
+    "This restarts the board and reads the entire flash. Keep the private backup safe.":
+        "Bo sẽ khởi động lại để đọc toàn bộ flash. Hãy giữ kín bản sao này.",
+    "Read complete flash": "Đọc toàn bộ flash", "Verify backup against board": "Đối chiếu bản sao với bo",
+    "Identify chip and read protection settings": "Nhận diện chip và kiểm tra bảo vệ",
+    "Protected board. No read or write.": "Bo có cơ chế bảo vệ. Đã dừng trước khi đọc hoặc ghi flash.",
+    "Backup checksum mismatch": "Bản sao bị thay đổi hoặc hỏng.",
+})
+VI.update({
+    "Restore firmware": "Khôi phục firmware", "Restore original app": "Ghi lại ứng dụng cũ",
+    "Choose the backup for this board": "Chọn bản sao của bo này", "No firmware backup found.": "Chưa có bản sao firmware.",
+    "Replace the current app with this backup? Keep power and USB connected.":
+        "Thay ứng dụng đang chạy bằng bản sao này? Giữ nguồn và cáp USB trong suốt quá trình ghi.",
+    "Restored and verified": "Đã khôi phục và xác minh",
+    "All flash bytes match the backup. Press U to read RSED firmware.":
+        "Toàn bộ flash khớp với bản sao. Nhấn U để đọc firmware RSED.",
+    "Check unchanged bootloader and data": "Đối chiếu bộ khởi động và dữ liệu",
+    "Verify entire flash": "Đối chiếu toàn bộ flash",
+    "Recovery · Page 5 → Restore firmware": "Khôi phục · Tab 5 → Khôi phục firmware",
+    "Backup belongs to a different board": "Bản sao thuộc bo khác. Chưa ghi.",
+    "Flash outside the app has changed. No write.": "Dữ liệu ngoài ứng dụng đã thay đổi. Chưa ghi.",
+})
+VI.update({
+    "Flash model": "Nạp mô hình", "Confirm flash write": "Xác nhận ghi flash",
+    "Demo audio": "Âm mẫu", "Running independently": "Đã xác minh chạy độc lập",
+    "Local audio loop · flash": "Lặp âm thanh từ flash",
+    "Windows {n} · Above threshold {hits}": "Cửa sổ đã xử lý {n} · Đạt ngưỡng {hits}",
+    "Longest step {ms:.2f} ms · Hop {hop:.2f} ms": "Bước lâu nhất {ms:.2f} ms · Khoảng bước {hop:.2f} ms",
+    "Use only trusted INT8 models. The board loops local audio after boot without a PC or mic. Choose audio to restart the board and back up flash. Confirm the write separately.":
+        "Chỉ nạp mô hình INT8 tin cậy. Bo tự lặp âm thanh từ flash sau khi bật nguồn, không cần PC hoặc mic. Chọn âm thanh để khởi động lại bo và sao lưu. Bước tiếp theo mới xác nhận ghi.",
+    "Replace the current app? The model and audio stay on the board. Keep power and USB connected.":
+        "Thay ứng dụng hiện tại? Mô hình và âm thanh sẽ lưu trên bo. Giữ nguồn và USB trong lúc ghi.",
+    "The board loops its saved audio. Page 5 checks progress. USB datasets require Waveform v1.":
+        "Bo tự chạy âm thanh đã lưu. Nhấn U ở tab 5 để xem tiến độ. Đo bộ dữ liệu qua USB cần Waveform v1.",
+    "Check current flash against backup": "Đối chiếu flash với bản sao",
+    "Write standalone app": "Ghi ứng dụng chạy độc lập",
+    "Verify written sectors": "Kiểm tra vùng vừa ghi", "Confirm independent inference": "Xác minh bo tự suy luận",
+    "No new local inference observed": "Chưa thấy số cửa sổ tăng. Kiểm tra lại bằng U ở tab 5.",
+    "Model and audio exceed the app partition": "Mô hình và âm thanh vượt dung lượng phân vùng ứng dụng.",
+    "Choose a shorter audio file": "Chọn tệp âm thanh ngắn hơn.",
+    "Active OTA layout is not supported": "Bo có lịch sử cập nhật OTA. Chưa hỗ trợ ghi vào sơ đồ này.",
+    "No firmware for this chip": "Chưa có firmware cho chip này.",
+    "Invalid or overlapping partitions": "Bảng phân vùng không hợp lệ hoặc chưa hỗ trợ.",
+    "Flash changed since backup. Back up again.": "Flash đã thay đổi sau khi sao lưu. Hãy tạo bản sao mới.",
+})
+VI.update({
+    "Enter opens page 4. Flash model saves the model and audio on the board.":
+        "Enter mở tab 4. Nạp mô hình lưu cả mô hình và âm thanh trên bo.",
+    "For independent inference, choose Flash model. Use page 5 to restore the previous firmware.":
+        "Để bo tự chạy, chọn Nạp mô hình. Tab 5 cho phép khôi phục firmware cũ.",
+})
+
+VI.update({
+    "Open page 8": "Mở tab 8",
+    "ESP32 runs {name}. Flash the selected model on page 8.": "ESP32 đang chạy {name}. Nạp mô hình đã chọn ở tab 8.",
+    "ESP32 runs {name}. Ready for USB tests and offline use.": "ESP32 đang chạy {name}. Có thể thử qua USB hoặc chạy độc lập.",
+    "Update the ESP32 on page 8 to enable USB testing.": "Cập nhật ESP32 một lần ở tab 8 để thử qua USB.",
+    "Different model on ESP32. Flash the selected model on page 8.": "ESP32 đang chạy mô hình khác. Hãy nạp mô hình đã chọn ở tab 8.",
+    "Check ESP32 on page 5 or flash your model on page 8.": "Kiểm tra ESP32 ở tab 5 hoặc nạp mô hình ở tab 8.",
+    "Waveform v1 firmware required. No model sent.": "ESP32 chưa chạy mô hình này. Mở tab 8 để nạp.",
+    "Firmware verification failed": "Chưa xác minh được chương trình vừa nạp. Kiểm tra bo ở tab 5.",
+})
+
+VI.update({
+    "Detectors · Enter to select": "Mô hình · Nhấn Enter để chọn",
+    "On ESP32": "Đang chạy trên ESP32",
+    "On ESP32 · update required": "Đã nạp · Cần cập nhật",
+    "Ready to flash": "Có thể nạp lên ESP32",
+    "On ESP32 · options": "Đã nạp · Tùy chọn",
+    "Update ESP32": "Cập nhật ESP32",
+    "Enter opens page 4 to run a dataset.": "Nhấn Enter để mở tab 4 và chạy bộ dữ liệu.",
+})
+
+VI.update({
+    "Model flashed to ESP32": "Nạp mô hình lên ESP32 thành công",
+    "{name} is running. Open page 4 to test it.": "ESP32 đang chạy {name}. Mở tab 4 để thử.",
+    "Backup verified. Replace the current app on {port}? Keep USB connected.": "Đã sao lưu. Thay chương trình hiện tại trên {port}? Giữ kết nối USB khi nạp.",
+    "Already installed. Nothing written.": "Đã có mô hình này trên ESP32. Không nạp lại.",
+    "Choose audio for offline use. The board restarts for backup before you confirm.": "Chọn âm thanh để bo tự chạy. Bo sẽ khởi động lại để sao lưu trước khi bạn xác nhận nạp.",
+    "Update once to test via USB. Keep the saved model and audio.": "Cập nhật một lần để thử qua USB. Giữ nguyên mô hình và âm thanh.",
+    "Change audio": "Đổi âm thanh",
+    "Open page 4": "Mở tab 4",
+    "Press U to check the board.": "Nhấn U để kiểm tra bo.",
+})
+
+VI["Select the model running on ESP32 on page 2."] = "Ở tab 2, chọn mô hình đang chạy trên ESP32."
+VI.update({
+    "PC microphone": "Mic máy tính",
+    "Press R to send microphone audio to ESP32 via USB.": "Nhấn R để gửi âm thanh từ mic máy tính sang ESP32 qua USB.",
+})
+
+VI.update({
+    "Details": "Chi tiết",
+    "Use board model": "Chọn mô hình trên bo",
+    "Running on ESP32 · {name}": "ESP32 đang chạy · {name}",
+    "Selected on PC · {name}": "Đang chọn trên PC · {name}",
+    "Install the matching package on page 2 with F7.": "Nhấn F7 ở tab 2 để cài đúng phiên bản mô hình.",
+    "Select Use board model to run tests.": "Bấm Chọn mô hình trên bo để dùng mô hình này trong ứng dụng.",
+    "Page 3 for recordings · Page 4 for datasets · Page 6 for a PC mic": "Tab 3 chạy bản ghi · Tab 4 chạy bộ dữ liệu · Tab 6 dùng mic máy tính",
+})

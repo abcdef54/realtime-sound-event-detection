@@ -7,7 +7,7 @@ import pytest
 
 
 pytestmark = pytest.mark.skipif(not os.environ.get("RSED_INT8_DELEGATE"), reason="requires the built CPU delegate")
-BUNDLES = Path(__file__).resolve().parents[1] / "src/rsed/metadata/detectors"
+BUNDLES = Path(__file__).resolve().parents[1] / "src/rsed/resources/detectors"
 
 
 def inputs(shape):

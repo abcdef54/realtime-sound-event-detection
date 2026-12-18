@@ -14,7 +14,7 @@ dependencies = ["numpy>=1.24", "soundfile>=0.12", "soxr>=0.3"]
 # Frozen detectors, terminal dashboard and optional serial transport.
 lite = ["ai-edge-litert>=2.4"]
 onnx = ["onnxruntime>=1.18"]
-desktop = ["rsed[lite,tui,board]"]
+desktop = ["rsed[lite,tui,board]", "esptool>=5.2,<6"]
 board = ["pyserial>=3.5"]
 tui = ["textual>=8.2,<9", "pyserial>=3.5"]
 # Research tools and legacy install names.
@@ -57,7 +57,13 @@ version = {attr = "rsed.__version__"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-rsed = ["sdk/py.typed", "tui/*.tcss", "metadata/*.csv", "metadata/detectors/*/*", "review/*/*.html", "review/*/*.js", "review/*/*.css"]
+rsed = ["resources/standalone/*.bin", "resources/standalone/*.json", "resources/standalone/*.txt",
+        "resources/demo/*.wav", "resources/demo/*.json", "resources/demo/*.zip",
+        "sdk/py.typed", "tui/*.tcss", "resources/samples/*.mp3", "resources/annotations/*.json",
+        "metadata/audioset_class_labels_indices.csv",
+        "resources/detectors/*/*.npz", "resources/detectors/*/*.tflite",
+        "resources/detectors/*/spec.json", "resources/detectors/*/features.json",
+        "review/*/*.html", "review/*/*.js", "review/*/*.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

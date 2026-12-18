@@ -10,6 +10,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, OptionList, Static
 from textual.widgets.option_list import Option
 
+from ..recordings.performance import describe
 from ..recordings.results import export_result, import_result, overlap_counts, read_result, saved_results
 from .controls import Details, Prompt
 from .events import Event, Hit
@@ -29,7 +30,7 @@ def saved_points(docs: dict[str, dict]) -> list[Event]:
 
 class SavedRuns(ModalScreen):
     BINDINGS = [("escape", "dismiss", "Close"), ("a", "add", "Import JSON"),
-                ("e", "score", "Score"), ("b", "overlay", "All runs"), ("x", "export", "Export CSV")]
+                ("f9", "report", "Report"), ("e", "score", "Score"), ("b", "overlay", "All runs"), ("x", "export", "Export CSV")]
 
     def __init__(self, store, slug):
         super().__init__()
@@ -49,6 +50,8 @@ class SavedRuns(ModalScreen):
             with Horizontal(classes="dialog-actions"):
                 yield Button("A  " + tr("Import JSON"), action="screen.add", flat=True)
                 yield Button("X  " + tr("Export CSV"), action="screen.export", flat=True)
+            with Horizontal(classes="dialog-actions"):
+                yield Button("F9  " + tr("Report"), action="screen.report", flat=True)
                 yield Button(tr("Esc  Close"), action="screen.dismiss", flat=True)
 
     def on_mount(self):
@@ -80,6 +83,12 @@ class SavedRuns(ModalScreen):
         self.query_one("#saved-status", Static).update(
             "" if self.docs else tr("No saved runs. Press A to import JSON."))
         options.focus()
+
+    @on(OptionList.OptionHighlighted)
+    def show_measurements(self, event):
+        if event.option.id in self.docs:
+            doc = self.docs[event.option.id]
+            self.query_one("#saved-status", Static).update(describe(doc))
 
     def action_add(self):
         def load(value):
@@ -134,6 +143,11 @@ class SavedRuns(ModalScreen):
             text.append(f"\n\n{profile or '—'}   ·   {matched}/{actual}\n")
             text.append(f"Recall {tr.percent(recall)}   Precision {tr.percent(precision)}   F1 {tr.percent(f1)}")
         self.app.push_screen(Details(tr("Event overlap"), text))
+
+    def action_report(self):
+        key = self.selection()
+        if key in self.docs:
+            self.dismiss(key)
 
     def action_export(self):
         key = self.selection()

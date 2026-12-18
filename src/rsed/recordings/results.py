@@ -169,7 +169,7 @@ def read_result(path: Path, slug: str, duration: float, *, legacy: bool = False)
 def import_result(store: RecordingStore, slug: str, path: Path) -> Path:
     doc = read_result(path, slug, store.meta(slug)["duration"])
     digest = hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
-    folder = store.path(slug) / "predictions"
+    folder = store.portable(slug)
     if folder.is_symlink():
         raise ValueError("predictions directory cannot be a symbolic link")
     target = folder / (digest + ".json")
@@ -179,9 +179,8 @@ def import_result(store: RecordingStore, slug: str, path: Path) -> Path:
 
 
 def saved_results(store: RecordingStore, slug: str):
-    folder = store.path(slug)
-    yield from sorted(folder.glob("model_*.json"))
-    yield from sorted((folder / "predictions").glob("*.json"))
+    yield from sorted(store.predictions(slug).glob("model_*.json"))
+    yield from sorted(p for p in store.portable(slug).glob("*.json") if not p.name.startswith("model_"))
 
 
 def export_result(doc: dict, path: Path) -> None:

@@ -1,4 +1,4 @@
-"""Compare saved runs without starting inference or changing the active detector."""
+"""Compare saved runs or prepare missing PC predictions after confirmation."""
 from __future__ import annotations
 
 from collections import Counter
@@ -14,8 +14,11 @@ from textual.widgets.option_list import Option
 from ..comparisons import history
 from ..comparisons.engine import Settings, compare, inventory, profiles
 from .controls import Details
+from .device import verdict
 from .published import archives, published_pair
-from .services import PROFILES
+from .services import PROFILES, detect
+from .library import Choice
+from ..samples import SAMPLES, prepare_sample
 from .views import note, table
 
 TOOLS = {
@@ -95,13 +98,16 @@ def details(report, tr, classes):
         text.append(f"\n{side}  {tr('Only here')} ({len(report[key])})   " + ", ".join(report[key]) + "\n")
     for slug, why in report["excluded"].items():
         text.append(f"{slug}   {tr(why)}\n")
-    title = ("ESP32 · median times and tensor arena size" if report["settings"]["published"] and report["performance"] else
+    title = ("ESP32 · median times and tensor arena size" if report["settings"]["published"] and "tensor_arena_bytes" in report["performance"] else
              "Performance · median over paired recordings")
     text.append("\n" + tr(title) + "\n", "bold")
     if not report["performance"]:
         text.append(tr("No paired timing or memory measurements.") + "\n")
     for key, item in report["performance"].items():
-        text.append(f"{tr(key)}   {item['a']:.3f} → {item['b']:.3f}   ({item['delta']:+.3f}, n={item['recordings']})\n")
+        scale = 2**20 if key.endswith("_bytes") else 1
+        unit = " MiB" if scale > 1 else " ms" if key.endswith("_ms") else ""
+        text.append(f"{tr(key)}   {item['a']/scale:.3f} → {item['b']/scale:.3f}{unit}   "
+                    f"({item['delta']/scale:+.3f}, n={item['recordings']})\n")
     text.append("\n" + tr("Scored recordings") + "\n" + ", ".join(report["scored"]))
     return text
 
@@ -110,6 +116,7 @@ class ComparePanel(VerticalScroll):
     def __init__(self):
         super().__init__(id="page-8", classes="page")
         self.files, self.archived = {}, {}
+        self.requested_dataset = None
         self.settings = self.report = self.folder = None
         self.progress = {}
         self.filter = "Changes"
@@ -132,6 +139,18 @@ class ComparePanel(VerticalScroll):
     def grid(self):
         return self.query_one("#pair-grid", DataTable)
 
+    def clear_project(self):
+        self.files, self.archived, self.progress = {}, {}, {}
+        self.requested_dataset = None
+        self.settings = self.report = self.folder = None
+        self.indices_shown = []
+        self.grid.clear(columns=True)
+
+    def open_dataset(self, item):
+        self.clear_project()
+        self.requested_dataset = item
+        self.app.action_page(8)
+
     def open(self, refresh=False):
         if self.settings is None or refresh:
             if self.app.busy:
@@ -141,11 +160,19 @@ class ComparePanel(VerticalScroll):
                 (self.files, skipped), self.archived = data
                 if skipped:
                     self.notify(self.app.tr("Skipped unreadable runs") + f" · {len(skipped)}", severity="warning")
-                self.defaults(len(self.files) < 2 and bool(self.archived))
+                self.archived.update((item.title, item.benchmark) for item in self.app.datasets)
+                requested, self.requested_dataset = self.requested_dataset, None
+                self.defaults(requested is not None)
+                if requested:
+                    cohort = requested.benchmark["cohort"]
+                    other = next(d for d in self.app.datasets if d.key != requested.key
+                                 and d.benchmark["cohort"] == cohort)
+                    self.settings = replace(self.settings, left=other.title, right=requested.title)
+                    self.reset_report()
                 if self.app.page == 8:
                     self.query_one("#pair-a").focus()
 
-            self.app.start_job(self.app.tr("Loading saved runs"), lambda: (inventory(self.app.store), archives()), ready)
+            self.app.start_job(self.app.tr("Loading saved runs"), lambda: (inventory(self.app.store), archives(self.app.store)), ready)
         else:
             self.render_panel()
             (self.grid if self.indices_shown else self.query_one("#pair-a")).focus()
@@ -153,7 +180,9 @@ class ComparePanel(VerticalScroll):
     def defaults(self, published):
         names = sorted(self.archived if published else self.files)
         b = self.app.model if self.app.model in names else (names[-1] if names else "")
-        a = next((k for k in ("strix_3.8", "strix_4.0", *names) if k in names and k != b), "")
+        if not published and not b and self.app.model in self.app.specs:
+            b = self.app.model
+        a = next((k for k in names if k != b), "")
         self.settings = Settings(a, b, self.app.profile, self.app.aware,
                                  None if self.app.deadline == "@any" else 5, published)
         self.reset_report()
@@ -161,13 +190,22 @@ class ComparePanel(VerticalScroll):
     def profile_choices(self):
         def available(name):
             if self.settings.published:
-                return list(self.archived.get(name, {}).get("env", {}))
+                from ..recordings.benchmarks import unpack
+                return list(unpack(self.archived[name])["class_aware_any"]) if name in self.archived else []
+            if name not in self.files and name in self.app.specs:
+                return list(self.app.specs[name][0].sites)
             return profiles(self.app.store, self.files.get(name, {}))
         left = available(self.settings.left)
         right = available(self.settings.right)
         return [p for p in left if p in right]
 
+    def overlap_only(self):
+        s = self.settings
+        return s.published and any(self.archived.get(k, {}).get("rule") == "overlap" for k in (s.left, s.right))
+
     def reset_report(self):
+        if self.overlap_only():
+            self.settings = replace(self.settings, aware=True, deadline=None)
         self.report = self.folder = None
         self.progress = {}
         sites = self.profile_choices()
@@ -179,15 +217,40 @@ class ComparePanel(VerticalScroll):
         if self.is_mounted and self.settings:
             self.update_buttons()
 
+    def device(self, name):
+        if not name:
+            return ""
+        if self.settings.published:
+            return self.archived.get(name, {}).get("device", "?")
+        if name.endswith("_board") or " · ESP32" in name:
+            return "ESP32"
+        if name.count(" · ") >= 2:
+            return name.rsplit(" · ", 1)[1]
+        return "PC"
+
+    def caption(self, name):
+        if not name:
+            return ""
+        device = self.device(name)
+        return name if name.startswith(device + " · ") else f"{device} · {name.removesuffix('_board')}"
+
     def update_buttons(self):
         tr, s, report = self.app.tr, self.settings, self.report
         if s is None:
             return
-        labels = dict(a=s.left or tr("Baseline"), b=s.right or tr("Candidate"),
-                      s=tr("Published" if s.published else "Local"),
+        if len(self.archived) >= 2:
+            labels_source = tr("Use recordings" if s.published else "Benchmarks")
+        else:
+            labels_source = ""
+        labels = dict(a=self.caption(s.left) or tr("Baseline"), b=self.caption(s.right) or tr("Candidate"),
+                      s=labels_source,
                       c=tr("Class-aware" if s.aware else "Class-agnostic"),
                       p=tr(PROFILES.get(s.profile, s.profile or "—")),
                       t="@5s" if s.deadline else "@any")
+        if report and "devices" in report:
+            for key, value, device in zip(("a", "b"), (s.left, s.right), report["devices"]):
+                if not labels[key].startswith(device + " · "):
+                    labels[key] = device + " · " + value
         if self.size.width < 104:
             labels.update(i=tr("Sounds"), o=tr("Scope"), f=tr("Filter"), u=tr("Review"), x=tr("Export files"))
         if self.size.width < 78:
@@ -198,7 +261,10 @@ class ComparePanel(VerticalScroll):
             shortcut = key.title() if key in ("space", "enter") else key.upper()
             button.label = Text(f"{shortcut} {value}", no_wrap=True, overflow="ellipsis")
             button.tooltip = tr(name)
-            button.disabled = ((not report and key in ("i", "o", "x"))
+            button.display = (key != "s" or len(self.archived) >= 2) and (
+                key not in ("c", "t") or not self.overlap_only()) and (
+                key not in ("i", "o", "x", "f", "u") or bool(report))
+            button.disabled = (not button.display or (not report and key in ("i", "o", "x"))
                                or (key in ("f", "u") and not (report and report["rows"]))
                                or (key in ("space", "enter") and not self.indices_shown))
 
@@ -211,13 +277,37 @@ class ComparePanel(VerticalScroll):
         notes = self.query_one("#pair-notes", Static)
         self.grid.display = self.query_one("#pair-enter").parent.display = False
         if not report:
-            summary_box.update(tr("A is the baseline. B is the candidate. Press R to compare."))
-            notes.update(tr("Choose two different runs.") if s.left and s.left == s.right else
-                         tr("Run two detectors on the same recording, then press F5.") if not s.left or not s.right
-                         else tr("Published totals have no playable events.") if s.published
-                         else tr("Select the same detector on PC and ESP32 to review device differences."))
+            summary_box.update(tr("Choose A and B. Press R to see what B gained or missed."))
+            if s.left and s.left == s.right:
+                hint = "Choose two different runs."
+            elif s.published:
+                hint = "Saved benchmarks · Choose two runs on the same dataset."
+            elif not s.left or not s.right or self.needs_predictions():
+                hint = ("Run two detectors on the bundled samples. Choose A and B, then press R." if not self.app.clips
+                        else "Choose A and B. R can run missing PC predictions on the same recordings.")
+            else:
+                hint = "Only shared recordings count. Add labels in Web review to measure accuracy."
+            notes.update(tr(hint))
             return
-        summary_box.update(summary(report, tr, self.app.current_theme))
+        content = summary(report, tr, self.app.current_theme)
+        if "rates" in report:
+            if not any(report["labeled"]):
+                content = Text(tr("No event labels. Accuracy is unavailable."))
+            a, b = report["rates"]
+            content.append(f"\n{tr('alerts/h')}   {a:.2f} → {b:.2f}")
+        timing = report["performance"].get("elapsed_ms")
+        if timing:
+            content.append(f"\n{tr('Time per run')}   {timing['a']:.1f} → {timing['b']:.1f} ms")
+        memory = report["performance"].get("process_peak_bytes")
+        if memory:
+            content.append(f"\n{tr('Peak process memory')}   {memory['a']/2**20:.1f} → {memory['b']/2**20:.1f} MiB")
+        devices = report.get("devices") or [self.device(k) for k in (s.left, s.right)]
+        for letter, device, perf in zip("AB", devices, report.get("device_performance", [{}, {}])):
+            line = "PC" if device == "PC" and "ESP32" in devices else verdict(device, perf, tr)
+            if "elapsed_ms" in perf:
+                line += f" · {perf['elapsed_ms']:.1f} ms/" + tr("File")
+            content.append(f"\n{letter}  " + line)
+        summary_box.update(content)
         notes.update(self.note())
         if not report["rows"]:
             return
@@ -252,7 +342,7 @@ class ComparePanel(VerticalScroll):
 
     def note(self):
         tr, r = self.app.tr, self.report
-        info = [tr(r.get("rule", "No matching results")), f"{len(r['scored'])} {tr('Recordings')}"]
+        info = [tr(r.get("rule", "No matching results")), f"{r.get('shared_count', len(r['scored']))} {tr('Recordings')}"]
         if r["only_a"] or r["only_b"] or r["excluded"]:
             info.append(f"A +{len(r['only_a'])}  B +{len(r['only_b'])}  {tr('Excluded')} {len(r['excluded'])}")
         if r["rows"]:
@@ -264,7 +354,7 @@ class ComparePanel(VerticalScroll):
             info.append(f"{tr('Gained')} {counts['Gained']}  ·  {tr('Lost')} {counts['Lost']}")
         reasons = list(r["warnings"]) + list(Counter(r["excluded"].values()))[:2]
         if r["settings"]["published"]:
-            reasons.append("Published totals have no playable events.")
+            reasons.append("Saved totals have no audio to play.")
         if any(k.startswith("hash:") for k in self.progress):
             reasons.append("Annotations changed. Compare again to update scores.")
         return "   ·   ".join(info) + ("\n" + " · ".join(tr(x) for x in reasons) if reasons else "")
@@ -286,11 +376,17 @@ class ComparePanel(VerticalScroll):
             self.reset_report()
 
         if key in ("a", "b"):
-            names = self.archived if s.published else self.files
+            if s.published:
+                options = [(name, self.caption(name)) for name in sorted(self.archived, key=self.device)]
+            else:
+                names = sorted(set(self.files) | set(self.app.specs), key=lambda k: (self.device(k) != "PC", k))
+                options = [(name, self.caption(name) + "   ·   " + (tr("{count} saved", count=len(self.files[name]))
+                            if name in self.files else tr("Run on PC"))) for name in names]
             field = "left" if key == "a" else "right"
-            self.choose(TOOLS[key], [(k, k) for k in sorted(names)], lambda k: update(**{field: k}), getattr(s, field))
+            self.choose(TOOLS[key], options, lambda k: update(**{field: k}), getattr(s, field))
         elif key == "s":
-            self.defaults(not s.published)
+            if len(self.archived) >= 2:
+                self.defaults(not s.published)
         elif key == "p":
             sites = self.profile_choices()
             self.choose("Profile", [(i, tr(PROFILES.get(k, k or "—"))) for i, k in enumerate(sites)],
@@ -304,6 +400,8 @@ class ComparePanel(VerticalScroll):
                 self.notify(tr("Choose two different runs."))
             elif not self.profile_choices():
                 self.notify(tr("No common profile. Use K in Recordings to overlay runs."), severity="warning")
+            elif self.needs_predictions():
+                self.offer_predictions()
             else:
                 self.run_pair()
         elif key == "h":
@@ -328,12 +426,78 @@ class ComparePanel(VerticalScroll):
         elif key in ("enter", "space") and self.indices_shown:
             self.inspect(key == "space")
 
+    def needs_predictions(self):
+        s = self.settings
+        return not s.published and not (self.files.get(s.left, {}).keys() & self.files.get(s.right, {}).keys())
+
+    def offer_predictions(self):
+        app, s = self.app, self.settings
+        models = (s.left, s.right)
+        # A saved device or external revision can only be paired on its existing recordings.
+        targets = set(app.clips)
+        for name in models:
+            if name not in app.specs:
+                targets.intersection_update(self.files.get(name, {}))
+        samples = not app.clips and all(name in app.specs for name in models)
+        if not targets and not samples:
+            self.notify(app.tr("No shared recordings. Run both detectors on the same audio first."))
+            return
+        count = len(SAMPLES) if samples else len(targets)
+        prompt = app.tr("Run missing predictions on PC?")
+        what = app.tr("Included samples") if samples else app.tr("Recordings")
+        detail = f"{s.left}  ↔  {s.right}\n{what} · {count}"
+        app.push_screen(Choice(prompt, detail, [("prepare-pair", "Run and compare")]),
+                        lambda ok: self.prepare_pair(models, sorted(targets), samples) if ok else None)
+
+    def prepare_pair(self, models, slugs, samples):
+        app, store = self.app, self.app.store
+
+        def compute():
+            if samples:
+                for name in SAMPLES:
+                    slugs.append(prepare_sample(store, name))
+            jobs = [(model, slug) for model in models if model in app.specs
+                    for slug in slugs if slug not in self.files.get(model, {})]
+            for i, (model, slug) in enumerate(jobs):
+                app.progress(i, len(jobs))
+                detect(store, slug, model, lambda n, total: app.progress(i * total + n, len(jobs) * total))
+            return inventory(store)
+
+        def refresh(error):
+            if samples:
+                for slug in slugs:
+                    app.clips[slug] = store.meta(slug)
+                    app.modified[slug] = store.path(slug).stat().st_mtime
+            for model in models:
+                app.local.pop(model, None)
+            app.fill_clips()
+            app.fill_scores()
+            if error:
+                self.settings = None
+                if app.page == 8:
+                    app.call_after_refresh(self.open)
+
+        def ready(result):
+            self.files, _ = result
+            self.reset_report()
+            self.run_pair()
+
+        app.start_job(app.tr("Run and compare"), compute, ready, can_stop=True, settled=refresh)
+
     def run_pair(self):
         s = self.settings
 
         def compute():
             data = (published_pair(s, self.archived) if s.published else
                     compare(self.app.store, s, files=self.files, progress=self.app.progress))
+            if s.published:
+                items = {d.title: d for d in self.app.datasets}
+                if s.left in items and s.right in items:
+                    runs = [items[k] for k in (s.left, s.right)]
+                    data["rule"] = "Dataset benchmarks"
+                    data["demo"] = all(d.demo for d in runs)
+                    data["rates"] = [d.rate(s.profile) for d in runs]
+                    data["labeled"] = [d.labeled for d in runs]
             return data, history.save(self.app.store, data)
 
         def ready(result):

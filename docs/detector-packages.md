@@ -12,7 +12,7 @@ A package describes the input audio, model files and sound labels in a `manifest
 
 Use **F6** for a batch. **F5** refreshes the detector list after external changes. **F8** asks before removing an installed copy. Saved results remain under **Recordings → K**.
 
-Waveform packages process recordings on the PC. Live audio requires streaming support, and ESP32 replay requires matching firmware.
+Waveform packages process recordings on the PC. Use [page 8](desktop.md) for INT8 conversion and page 4 for hardware testing with [Waveform v1](../rsed_c/README.md#waveform-v1). Live audio requires streaming support, and ESP32 replay requires matching firmware.
 
 ### Score saved runs
 
@@ -39,10 +39,10 @@ The repository includes [two small packages](../examples/detectors) that measure
 
 ```text
 rsed detectors install examples/detectors/peaks_tflite.zip
-rsed detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3 --model peaks_tflite --json
+rsed detect --sample glass_break --model peaks_tflite --json
 ```
 
-The JSON contains peak scores for the sample. To save predictions, [prepare a recording](../README.md#run-a-detector-on-a-recording) and run `rsed real-life run 01-home-hit-glass_break --model peaks_tflite`. Open **Recordings → K** to inspect them. Each package revision has its own file under `predictions/`. Repeating a run with the same revision replaces that file.
+The JSON contains peak scores for the sample. To save predictions, [prepare a recording](../README.md#run-a-detector-on-a-recording) and run `rsed real-life run glass_break --model peaks_tflite`. Open **Recordings → K** to inspect them. Each package revision has its own file under `predictions/`. Repeating a run with the same revision replaces that file.
 
 For the entire prepared library, use `rsed real-life run all --model peaks_tflite`.
 

@@ -5,8 +5,11 @@ from .services import REPORTS, read_json
 from ..comparisons.engine import paired
 
 
-def archives():
-    return {p.parent.name: read_json(p) for p in (REPORTS / "real_life_review").glob("*/results.json")}
+def archives(store=None):
+    if store is None:
+        return {p.parent.name: read_json(p) for p in (REPORTS / "real_life_review").glob("*/results.json")}
+    from ..recordings.benchmarks import shared
+    return dict(shared(store))
 
 
 def board_measurements(settings, ids):
@@ -32,6 +35,9 @@ def board_measurements(settings, ids):
 
 def published_pair(settings, reports):
     docs = [reports[k] for k in (settings.left, settings.right)]
+    if any("benchmark_version" in doc for doc in docs):
+        from ..recordings.benchmarks import compare_shared
+        return compare_shared(settings, docs)
     profiles = [d["env"][settings.profile]["event_recall"] for d in docs]
     ids = [set(d.get("recording_slugs", [])) for d in docs]
     warnings = []
@@ -50,7 +56,7 @@ def published_pair(settings, reports):
                     s.model + ("_board" if s.source == "ESP32" else "") == key), None)
         if not row or (row.hits, row.events, row.recordings) != (
                 profile["all"].get(settings.metric), profile["all"]["events"], doc["recordings"]):
-            raise ValueError("No matching published scores for this setting.")
+            raise ValueError("The imported scores do not cover this setting.")
         scores.append(row)
     if scores[0].inferred != scores[1].inferred:
         warnings.append("Different precision judgments")

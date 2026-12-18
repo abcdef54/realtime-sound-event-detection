@@ -25,10 +25,12 @@ class LiveMic(VerticalScroll):
         self.devices = []
         self.recent = deque(maxlen=6)
         self.count = 0
+        self.on_board = False
 
     def compose(self) -> ComposeResult:
         yield note("mic-title", "heading")
         yield note("mic-settings")
+        yield Button("ESP32", id="mic-target", flat=True)
         yield Select([("…", -1)], allow_blank=False, id="mic-device", disabled=True, compact=True)
         with Horizontal(classes="tools"):
             yield Button(id="mic-start", action="app.record_mic", disabled=True, classes="primary", flat=True)
@@ -47,28 +49,48 @@ class LiveMic(VerticalScroll):
     def message(self, value: str) -> None:
         self.query_one("#mic-state", Static).update(value)
 
+    def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "mic-target" and not self.recording and not self.app.busy:
+            self.on_board = not self.on_board
+            self.activate()
+
     def activate(self, *, refresh=False) -> None:
         if self.recording:
             self.query_one("#mic-stop").focus()
             return
         tr = self.app.tr
-        self.query_one("#mic-title", Static).update(f"{tr('Live mic')}   /   {self.app.model}   ·   PC")
+        custom = bool(self.app.package and not self.app.restriction("record_mic"))
+        target = self.query_one("#mic-target", Button)
+        target.display = custom
+        self.on_board = self.on_board and custom
+        target.label = tr("Use PC" if self.on_board else "Run on ESP32")
+        device = "ESP32" if self.on_board else "PC"
+        self.query_one("#mic-title", Static).update(f"{tr('Live mic')}   /   {self.app.model}   ·   {device}")
         for name, label in (("start", "R  Start recording"), ("stop", "Esc  Stop & save"),
                             ("discard", "X  Discard"), ("rescan", "F5  Refresh inputs")):
             button = self.query_one("#mic-" + name, Button)
             button.label = tr(label)
             button.refresh(layout=True)
         self.query_one("#mic-rescan").disabled = bool(self.app.restriction("record_mic"))
-        if self.app.model not in self.app.specs:
+        if not custom and self.app.model not in self.app.specs:
             self.query_one("#mic-settings", Static).update("")
             self.message(self.app.restriction("record_mic") or tr("Select a detector on page 2 first."))
             self.query_one(Select).disabled = True
             self.query_one("#mic-start").disabled = True
             return
-        spec = self.app.specs[self.app.model][0]
-        profiles = " + ".join(tr(PROFILES.get(s, s)) for s in spec.sites)
+        if custom:
+            from ..adapters.external import config
+            spec = config(self.app.package)
+            rate = spec.audio.sample_rate
+            self.duration = spec.windowing.window_frames / rate
+            hop = spec.windowing.hop_frames / rate
+            profiles = tr("PC microphone")
+        else:
+            spec = self.app.specs[self.app.model][0]
+            profiles = " + ".join(tr(PROFILES.get(s, s)) for s in spec.sites)
+            self.duration, hop = spec.window_seconds, spec.hop_seconds
         settings = tr("{profiles}   ·   {window:g} s window   ·   {hop:g} s step",
-                      profiles=profiles, window=spec.window_seconds, hop=spec.hop_seconds)
+                      profiles=profiles, window=self.duration, hop=hop)
         self.query_one("#mic-settings", Static).update(settings)
         if self.scanning:
             return
@@ -110,11 +132,13 @@ class LiveMic(VerticalScroll):
         select.disabled = self.query_one("#mic-start").disabled = False
         if self.display:
             self.query_one("#mic-start").focus()
-        self.message(tr("Choose an input and press R. Audio and alerts stay on this computer."))
+        self.message(tr("Press R to send microphone audio to ESP32 via USB." if self.on_board else
+                        "Choose an input and press R. Audio and alerts stay on this computer."))
 
     def begin(self) -> microphone.Microphone | None:
         if self.recording or self.scanning or not self.devices or self.query_one("#mic-start").disabled:
             return None
+        self.query_one("#mic-target").disabled = True
         self.recording = True
         self.stop.clear()
         self.discard.clear()
@@ -138,9 +162,15 @@ class LiveMic(VerticalScroll):
     def capture(self, device: microphone.Microphone) -> str | None:
         ui = self.app.call_from_thread
         try:
-            return live.record(self.app.store, self.app.model, device, self.stop, self.discard,
-                               lambda *args: ui(self.update_stream, *args),
-                               lambda error: ui(self.interrupted, error))
+            args = (self.app.store, self.app.model, device, self.stop, self.discard,
+                    lambda *items: ui(self.update_stream, *items), lambda error: ui(self.interrupted, error))
+            if self.app.package:
+                from .connection import connected
+                if self.on_board:
+                    with connected(self.app.port) as (_, board):
+                        return live.record_waveform(*args, board=board)
+                return live.record_waveform(*args)
+            return live.record(*args)
         finally:
             ui(self.reset_controls)
 
@@ -151,6 +181,7 @@ class LiveMic(VerticalScroll):
 
     def reset_controls(self) -> None:
         self.recording = False
+        self.query_one("#mic-target").disabled = False
         self.indicator("")
         self.remove_class("capturing")
         self.query_one(Select).disabled = False
@@ -173,7 +204,7 @@ class LiveMic(VerticalScroll):
         meter.append("─" * (width - n), self.app.current_theme.variables["line"])
         meter.append(f"  {db:5.1f} dBFS" if peak else "  " + tr("Silent"))
         self.query_one("#mic-level", Static).update(meter)
-        duration = self.app.specs[self.app.model][0].window_seconds
+        duration = self.duration
         if seconds < duration:
             self.query_one("#mic-window", Static).update(tr("First decision at {duration:g} s", duration=duration))
         for window in windows:

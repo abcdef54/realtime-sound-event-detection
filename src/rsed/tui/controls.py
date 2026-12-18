@@ -22,7 +22,7 @@ GRAPHITE = Theme("graphite", dark=True, background="#252422", foreground="#faf5e
                  panel="#413d38", primary="#ffb284", secondary="#d8b5fa", accent="#ffb284",
                  variables={"quiet": "#ccc2b6", "line": "#70685f", "picked": "#60402e", "contrast": "#291909"})
 
-PAGES = ("Home", "Detectors", "Recordings", "Benchmark", "ESP32-S3", "Live mic")
+PAGES = ("Home", "Detectors", "Recordings", "Benchmark", "ESP32", "Live mic")
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,17 @@ class Command:
 
 
 COMMANDS = {
+    "reset_demo": Command("ctrl+g", "Reset demo", "Remove saved demo benchmarks in this workspace"),
+    "doctor": Command("ctrl+r", "Doctor", "Check Desktop in a temporary workspace"),
+    "conversion": Command("8", "INT8", "Check custom models for ESP32"),
+    "convert_int8": Command("ctrl+k", "Convert to INT8", "Create an INT8 copy"),
+    "demo_dataset": Command("ctrl+t", "Demo dataset", "Benchmark two synthetic WAV files"),
+    "dataset": Command("ctrl+d", "Add dataset", "Run a detector on an audio folder"),
+    "dataset_history": Command("h", "Dataset history", "Reopen dataset scores or run another detector"),
+    "import_benchmark": Command("f11", "Import scores", "Open shared benchmark JSON files"),
+    "export_benchmark": Command("f12", "Export scores", "Export this detector's aggregate scores without audio"),
+    "project": Command("f10", "Workspace", "Create or switch workspaces"),
+    "examples": Command("shift+s", "Examples", "Choose a labeled sample to run"),
     "comparison": Command("7", "Compare", "Compare two saved runs and review changes"),
     "import_audio": Command("a", "Add file", "Import audio or extract sound from a video"),
     "microphone": Command("m", "Live mic", "Record a microphone and detect sounds live on PC"),
@@ -48,14 +59,16 @@ COMMANDS = {
     "restore": Command("ctrl+u", "Restore", "Restore the last removed recording"),
     "filter": Command("slash", "Find", "Search recordings by title or ID"),
     "detect": Command("r", "Run on PC", "Run the selected recording on this computer"),
-    "both": Command("b", "Run PC + ESP32", "Run on PC, then ESP32-S3 and compare alerts"),
+    "both": Command("b", "Run PC + ESP32", "Run on PC, then ESP32 and compare alerts"),
     "view": Command("v", "Switch view", "Cycle through PC, ESP32 and side-by-side results"),
     "differences": Command("d", "Show mismatched alerts", "Toggle between all alerts and differences in time or sound"),
     "review": Command("w", "Web review", "Open the spectrogram and detections. Run PC if needed"),
+    "report": Command("f9", "Report", "Save an offline HTML report with optional audio"),
     "export": Command("x", "Export CSV", "Export all alerts for the selected recording"),
     "profile": Command("p", "Profile", "Switch Quiet and Hospital thresholds"),
     "mode": Command("c", "Class", "Require the correct sound type or accept any"),
     "deadline": Command("t", "Time", "Switch between @any and @5s recall"),
+    "score_samples": Command("shift+e", "Run all samples", "Run the labeled samples on PC and score the detections"),
     "evaluate": Command("e", "Score local", "Score saved PC and ESP32 runs with your labels"),
     "install_detector": Command("f7", "Install package", "Install a detector from a ZIP or folder"),
     "remove_detector": Command("f8", "Remove", "Remove the selected external detector and keep saved results"),

@@ -14,6 +14,7 @@ from contextlib import closing
 
 import numpy as np
 
+from ..audio import tile_starts
 from ..adapters import BuiltinDetector
 from ..detector import Decisions, Detector
 from ..runtime.board import DetectBoard
@@ -39,8 +40,8 @@ def check_board(board: DetectBoard, det: Detector) -> dict:
     return info
 
 
-def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard, *, progress=None) -> dict:
-    pcm = store.pcm(slug)
+def stream_document(pcm, det, board, slug, info, progress=None):
+    """Run verified firmware without creating a recording or a PC feature cache."""
     duration = len(pcm) / SR
     if not len(pcm):
         raise ValueError(f"{slug}: empty audio file")
@@ -49,24 +50,47 @@ def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board
     win = int(det.spec.window_seconds * SR)
     if len(pcm) < win:
         pcm = np.pad(pcm, (0, win - len(pcm)))
+    from time import perf_counter
+    start = perf_counter()
     got = board.stream(pcm, int(det.spec.hop_seconds * SR), progress=progress)
-    starts = store.window_starts(slug, det.spec.window_seconds, det.spec.hop_seconds)
+    replay_ms = (perf_counter() - start) * 1000
+    hop = int(det.spec.hop_seconds * SR)
+    starts = [i / SR for i in tile_starts(len(pcm), win, hop)]
     if len(got) != len(starts):
         raise RuntimeError(f"{slug}: {len(got)} board windows, {len(starts)} expected")
     sites = list(det.spec.sites)
-    n_main = det.layout.n_main
     feats = np.stack([w.features for w in got])
     by_site = {s: Decisions(det.keys, np.stack([w.score[i] for w in got]), np.stack([w.primary[i] for w in got]),
                             np.stack([w.fired[i] for w in got]), np.array([w.onset[i] for w in got]))
                for i, s in enumerate(sites)}
     doc = model_document(det, starts, by_site, "board")
+    t = {k: np.array([getattr(w, k) for w in got]) / 1000 for k in ("mel_us", "invoke_us", "detector_us")}
+    doc["board"] = {"ms_median": {k[:-3]: float(np.median(v)) for k, v in t.items()},
+                    "ms_max": {k[:-3]: float(v.max()) for k, v in t.items()}}
+    with closing(BuiltinDetector(det)) as adapter:
+        version_native(doc, adapter.info, slug, duration, runtime="TFLite Micro", hardware="ESP32-S3")
+    total = sum(t.values())
+    doc["performance"].update(usb_replay_ms=replay_ms, elapsed_ms=replay_ms,
+                              max_step_ms=float(total.max()), hop_ms=1000 * hop / SR,
+                              real_time_factor=replay_ms / (1000 * duration))
+    for key, field in (("arena", "tensor_arena_bytes"), ("internal_free", "internal_free_bytes"),
+                       ("psram_free", "psram_free_bytes")):
+        if str((info or {}).get(key, "")).isdecimal():
+            doc["performance"][field] = int(info[key])
+    return doc, feats, by_site
+
+
+def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard, *, progress=None, info=None) -> dict:
+    doc, feats, by_site = stream_document(store.pcm(slug), det, board, slug, info, progress)
+    n_main = det.layout.n_main
+    sites = list(det.spec.sites)
     # comparisons
     pc_main, pc_extra = pc_features(store, slug, det, model, extract=False)
     with closing(BuiltinDetector(det)) as adapter:
         board_outputs = adapter.decisions(feats[:, :n_main], feats[:, n_main:])
         pc_outputs = adapter.decisions(pc_main, pc_extra)
     pc_raw = np.hstack([pc_main, pc_extra])
-    cmp = {"windows": len(got), "features_windows_differ": int((feats != pc_raw).any(1).sum()),
+    cmp = {"windows": len(feats), "features_windows_differ": int((feats != pc_raw).any(1).sum()),
            "features_values_differ": int((feats != pc_raw).sum()), "features_max_step": int(np.abs(feats.astype(int) - pc_raw).max())}
     for s in sites:
         on_board_feats, on_pc = board_outputs[s], pc_outputs[s]
@@ -76,10 +100,7 @@ def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board
                   "vs_pc_fired_differ": int((b.fired != on_pc.fired).sum()),
                   "vs_pc_onsets_differ": int((b.onset != on_pc.onset).sum()),
                   "vs_pc_max_score_diff": float(np.abs(b.scores - on_pc.scores).max())}
-    t = {k: np.array([getattr(w, k) for w in got]) / 1000 for k in ("mel_us", "invoke_us", "detector_us")}
-    doc["board"] = {"comparison": cmp, "ms_median": {k[:-3]: float(np.median(v)) for k, v in t.items()},
-                    "ms_max": {k[:-3]: float(v.max()) for k, v in t.items()}}
-    version_native(doc, adapter.info, slug, duration, runtime="TFLite Micro", hardware="ESP32-S3")
+    doc["board"]["comparison"] = cmp
     write_json(store.model_file(slug, board_model(model)), doc, indent=None)
     return doc
 
