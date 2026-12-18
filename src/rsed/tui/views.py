@@ -211,11 +211,14 @@ def alert_table(grid: DataTable, alerts, view: str, diff_only: bool, width: int,
     grid.add_column(tr("Result"), width=10)
     matches = 0
     for index, row in enumerate(alerts):
-        if row.pc == row.board:
+        if row.verdict == "Match":
             matches += 1
             if diff_only:
                 continue
         labels = [", ".join(tr(sound(k)) for k in names) or "—" for names in (row.pc, row.board)]
+        if row.verdict == "Span":
+            labels = [label + " " + "–".join(f"{v:g}" for v in span) + "s"
+                      for label, span in zip(labels, (row.pc_span, row.board_span))]
         grid.add_row(f"{row.time:.2f}s", tr(PROFILES.get(row.profile, row.profile)), *labels, tr(row.verdict), height=None, key=str(index))
     pc = sum(bool(row.pc) for row in alerts)
     board = sum(bool(row.board) for row in alerts)

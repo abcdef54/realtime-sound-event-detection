@@ -186,7 +186,7 @@ def changes(slug, events, left, right, scores, device):
         args = (", ".join(alert["labels"]), alert["time"], a.get("time"), b.get("time"))
         if not scores:
             add("Alert", *args, left=i, right=j)
-        if device and (not a or not b or a["time"] != b["time"]):
+        if device and any(a.get(k) != b.get(k) for k in ("time", "start", "end", "labels")):
             add("Device mismatch", *args, left=i, right=j)
         if scores:
             bad_a, bad_b = a.get("outcome") == "bad", b.get("outcome") == "bad"

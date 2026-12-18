@@ -15,6 +15,8 @@ class Alert:
     profile: str
     pc: Sounds
     board: Sounds
+    pc_span: tuple = ()
+    board_span: tuple = ()
 
     @property
     def verdict(self) -> str:
@@ -22,19 +24,28 @@ class Alert:
             return "ESP32 only"
         if not self.board:
             return "PC only"
-        return "Match" if self.pc == self.board else "Different"
+        if self.pc != self.board:
+            return "Different"
+        if self.pc_span and self.board_span and self.pc_span != self.board_span:
+            return "Span"
+        return "Match"
 
 
-def _episodes(doc: dict) -> dict[tuple[float, str], Sounds]:
+def _episodes(doc: dict) -> dict[tuple[float, str], tuple[Sounds, tuple]]:
     # The detector can emit at most one episode per profile and onset window.
-    return {(float(e["t_on"]), site): tuple(sorted(e["hazards"]))
+    return {(float(e["t_on"]), site): (tuple(sorted(e["hazards"])), tuple(e.get("span") or ()))
             for site, events in doc.get("episodes", {}).items() for e in events}
 
 
 def compare_alerts(pc: dict, board: dict) -> list[Alert]:
     """Full outer join. An onset shift is visible as two rows, never a silent match."""
     left, right = _episodes(pc), _episodes(board)
-    return [Alert(*key, left.get(key, ()), right.get(key, ())) for key in sorted(left.keys() | right.keys())]
+    rows = []
+    for key in sorted(left.keys() | right.keys()):
+        pc, a = left.get(key, ((), ()))
+        esp, b = right.get(key, ((), ()))
+        rows.append(Alert(*key, pc, esp, a, b))
+    return rows
 
 
 def export_alerts(folder: Path, model: str, alerts: list[Alert], *, paired: bool) -> Path:
@@ -42,8 +53,8 @@ def export_alerts(folder: Path, model: str, alerts: list[Alert], *, paired: bool
     with NamedTemporaryFile(mode="w", dir=folder, prefix=f"alerts_{model}_", suffix=".csv",
                             newline="", encoding="utf-8-sig", delete=False) as out:
         writer = csv.writer(out)
-        writer.writerow(("time_seconds", "profile", "pc", "esp32", "comparison"))
+        writer.writerow(("time_seconds", "profile", "pc", "esp32", "comparison", "pc_span_s", "esp32_span_s"))
         for row in alerts:
             writer.writerow((row.time, row.profile, ", ".join(row.pc), ", ".join(row.board),
-                             row.verdict if paired else ""))
+                             row.verdict if paired else "", str(row.pc_span or ""), str(row.board_span or "")))
         return Path(out.name)

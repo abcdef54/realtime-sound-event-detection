@@ -24,7 +24,7 @@ def group_events(alerts: list[Alert], view: str, differences: bool = False) -> l
     """One point per exact onset and sound set. Keep the original comparison row references."""
     groups = {}
     for index, alert in enumerate(alerts):
-        if view == "both" and differences and alert.pc == alert.board:
+        if view == "both" and differences and alert.verdict == "Match":
             continue
         for source in ("pc", "board") if view == "both" else (view,):
             sounds = getattr(alert, source)

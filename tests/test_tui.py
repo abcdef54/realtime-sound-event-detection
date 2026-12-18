@@ -722,3 +722,14 @@ def test_existing_recordings_do_not_trigger_a_sample_benchmark(app):
             await wait_for_jobs(app)
             assert app.store.slugs() == ["mine"] and not app.rows
     asyncio.run(exercise())
+
+
+def test_same_alert_time_with_different_end_is_a_mismatch():
+    from rsed.tui.comparison import compare_alerts
+    from rsed.tui.events import group_events
+
+    def run(end):
+        return {"episodes": {"hospital": [{"t_on": 6., "span": [4., end], "hazards": ["glass_break"]}]}}
+    rows = compare_alerts(run(10.), run(9.))
+    assert rows[0].verdict == "Span"
+    assert len(group_events(rows, "both", True)) == 1

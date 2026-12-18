@@ -824,3 +824,4 @@ VI.update({
     "Waveform v1 firmware required. No model sent.": "Cần firmware Waveform v1. Chưa gửi mô hình.",
     "ESP32 runs the graph. PC prepares audio and checks INT8 scores.": "ESP32 suy luận. PC xử lý âm thanh và đối chiếu điểm INT8.",
 })
+VI["Span"] = "Lệch đoạn"
