@@ -12,6 +12,8 @@ from tempfile import mkdtemp
 
 from ..workspace import home
 
+BLOCK = 0x10000
+
 
 def backups():
     return home() / "firmware-backups"
@@ -96,9 +98,9 @@ def snapshot(esp, board, progress):
 
 
 def restore(esp, board, folder, progress):
-    """Restore only changed app sectors and check flash against the full snapshot."""
+    """Restore only changed app blocks and check flash against the full snapshot."""
     import esptool
-    from .layout import app_slot, same_board, SECTOR
+    from .layout import app_slot, same_board
 
     meta, original = load_backup(folder)
     same_board(meta, board)
@@ -107,32 +109,18 @@ def restore(esp, board, folder, progress):
     require(matches(esp, 0, original[:offset]) and
             (offset+size == len(original) or matches(esp, offset+size, original[offset+size:])),
             "Flash outside the app has changed. No write.")
-    # Find the last changed sector without downloading the whole device again.
-    lo, hi = 0, size // SECTOR
-    receipt = folder / "deployment.json"
-    if receipt.exists():
-        written = json.loads(receipt.read_text(encoding="utf-8"))
-        end = offset + written["size"]
-        require(written["offset"] == offset and offset < end <= offset+size and end % SECTOR == 0,
-                "Invalid deployment record")
-        require(end == offset+size or matches(esp, end, original[end:offset+size]),
-                "Unexpected changes outside the deployment")
-        lo = hi = written["size"] // SECTOR
-    elif matches(esp, offset, original[offset:offset+size]):
-        hi = 0
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        start = offset + mid * SECTOR
-        if matches(esp, start, original[start:offset + size]):
-            hi = mid
-        else:
-            lo = mid
-    if hi:
+    # Any number of models may have been flashed since this backup. Compare every block on the board.
+    changed = []
+    for start in range(offset, offset+size, BLOCK):
+        block = original[start:min(start+BLOCK, offset+size)]
+        if not matches(esp, start, block):
+            changed.append((start, block))
+    if changed:
         progress("Restore original app")
-        esptool.write_flash(esp, [(offset, original[offset:offset+hi*SECTOR])], no_progress=True)
+        esptool.write_flash(esp, changed, no_progress=True)
     progress("Verify entire flash")
     require(matches(esp, 0, original), "Restored flash verification failed")
-    return dict(restored=hi*SECTOR, sha256=meta["sha256"])
+    return dict(restored=sum(len(block) for _, block in changed), sha256=meta["sha256"])
 
 
 def deploy(esp, board, folder, block, progress):
@@ -148,7 +136,6 @@ def deploy(esp, board, folder, block, progress):
         image = image[:OFFSET]
     progress("Check current flash against backup")
     require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
-    save(folder / "deployment.json", json.dumps(dict(offset=offset, size=len(image), sha256=digest(image))).encode())
     progress("Write standalone app")
     esptool.write_flash(esp, [(offset, image)], no_progress=True)
     progress("Verify written sectors")

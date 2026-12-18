@@ -58,7 +58,40 @@ def test_restore_restricts_writes(tmp_path, monkeypatch):
     actual[10] = 255
     assert not writes
     flash.restore(None, board, tmp_path, print)
-    assert actual == source and writes == [(65536, 8192)]
+    assert actual == source and writes == [(65536, 65536)]
+
+
+@pytest.mark.parametrize("sizes", [(3, 2), (2, 3), (2, 5, 3)])
+def test_restore_after_several_models(tmp_path, monkeypatch, sizes):
+    """Every backup stays usable after later models of any size."""
+    esptool = pytest.importorskip("esptool")
+    from rsed.deployment import image
+    original = bytearray(factory())
+    original[65536:65536 + 0xc0000] = b"S" * 0xc0000
+    actual = bytearray(original)
+    board = dict(chip="esp32", mac="aa", size=len(actual), revision=0, octal=False)
+
+    def write(esp, chunks, **kwargs):
+        for offset, body in chunks:
+            assert 65536 <= offset and offset + len(body) <= 65536 + 0xe0000
+            actual[offset:offset+len(body)] = body
+
+    monkeypatch.setattr(flash, "matches", lambda _, i, buf: actual[i:i+len(buf)] == buf)
+    monkeypatch.setattr(esptool, "write_flash", write)
+    saved = []
+    for n, size in enumerate(sizes):
+        folder = tmp_path / str(n)
+        folder.mkdir()
+        data = bytes(actual)
+        (folder/"flash.bin").write_bytes(data)
+        (folder/"board.json").write_text(json.dumps(dict(board, sha256=flash.digest(data))))
+        saved.append((folder, data))
+        body = bytes([65 + n]) * size * 65536
+        monkeypatch.setattr(image, "assemble", lambda *args, body=body: (65536, body))
+        flash.deploy(None, board, folder, b"model", print)
+    for folder, data in saved:
+        flash.restore(None, board, folder, print)
+        assert actual == data
 
 
 def test_packaged_images():
