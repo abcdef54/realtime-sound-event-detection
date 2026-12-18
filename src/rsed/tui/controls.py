@@ -37,6 +37,7 @@ class Command:
 
 
 COMMANDS = {
+    "reset_demo": Command("ctrl+g", "Reset demo", "Remove saved demo benchmarks in this workspace"),
     "doctor": Command("ctrl+r", "Doctor", "Check Desktop in a temporary workspace"),
     "conversion": Command("8", "INT8", "Check custom models for ESP32"),
     "convert_int8": Command("ctrl+k", "Convert to INT8", "Create an INT8 copy"),

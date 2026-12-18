@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from ..adapters.external import load_external
 from ..comparisons.engine import Settings, count_recording
+from ..demo import FOLDER
 from ..detector import Detector, bundle_names, bundle_path
 from ..reallife.run import detect
 from ..sdk import check_cancelled
@@ -31,6 +32,7 @@ class DatasetRun:
     labeled: int
     alerts: dict
     benchmark: dict
+    demo: bool = False
 
     @property
     def title(self):
@@ -136,7 +138,7 @@ def run_dataset(store, dataset, model, *, progress=None, cancel=None, board=None
     unpack(data)
     now = datetime.now().astimezone()
     item = DatasetRun(dataset.name, str(dataset.root), dataset.split, now.isoformat(timespec="seconds"),
-                      uuid4().hex[:8], frames / SR, labeled, dict(alerts), data)
+                      uuid4().hex[:8], frames / SR, labeled, dict(alerts), data, demo=dataset.root == FOLDER.resolve())
     path = store.benchmarks / "datasets" / f"{now:%Y%m%d-%H%M%S-%f}-{item.key}.json"
     check_cancelled(cancel)
     write_json(path, asdict(item))

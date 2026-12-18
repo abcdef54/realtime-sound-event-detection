@@ -510,6 +510,9 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
         self.action_page(2)
 
         def installed(doc, path):
+            from ..demo import PACKAGE, mark_demo
+            if path == PACKAGE:
+                mark_demo(doc)
             recent = [str(path.parent), *self.state.prefs.package_folders]
             self.remember(package_folders=tuple(dict.fromkeys(recent))[:6])
             self.action_reload()

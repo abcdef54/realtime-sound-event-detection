@@ -51,7 +51,10 @@ class ConversionActions:
         doc = self.packages[key]
 
         def ready(result):
+            from ..demo import managed_demo, mark_demo
             output, stats = result
+            if managed_demo(doc):
+                mark_demo(output)
             if self.page != 9:
                 self.action_page(9)
             self.action_reload()

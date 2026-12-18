@@ -84,6 +84,29 @@ class WorkspaceActions:
         if not self.busy:
             self.push_screen(History())
 
+    def action_reset_demo(self):
+        if self.busy:
+            return
+        from ..demo import reset_demo
+        from .library import Choice
+
+        def confirmed(action):
+            if not action:
+                return
+            try:
+                count = reset_demo(self.store, packages=action == "reset-packages")
+            except OSError as exc:
+                self.notify(str(exc), severity="error", markup=False)
+                return
+            self.comparisons.clear_project()
+            self.action_page(1)
+            self.action_reload()
+            self.status(self.tr("Removed demo items · {n}", n=count))
+
+        self.push_screen(Choice(self.tr("Reset demo"), self.tr(
+            "Remove demo dataset runs and demo comparisons here. Optionally uninstall the two demo packages for all workspaces. Keep recordings and exports."),
+            [("reset-results", "Results only"), ("reset-packages", "Results + packages")]), confirmed)
+
     def action_doctor(self):
         if self.busy:
             return

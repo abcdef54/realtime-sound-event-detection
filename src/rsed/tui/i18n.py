@@ -834,3 +834,9 @@ VI.update({
     "Temporary check finished. No results saved.": "Kiểm tra xong. Không lưu kết quả.",
     "No board": "Chưa kết nối bo", "F6 · Queue": "F6 · Hàng đợi", "4 · Demo": "4 · Bộ mẫu",
 })
+VI.update({
+    "Reset demo": "Đặt lại mẫu", "Remove saved demo benchmarks in this workspace": "Xóa kết quả đo mẫu trong dự án này",
+    "Removed demo items · {n}": "Đã xóa {n} mục mẫu", "Results only": "Chỉ kết quả", "Results + packages": "Kết quả và gói mẫu",
+    "Remove demo dataset runs and demo comparisons here. Optionally uninstall the two demo packages for all workspaces. Keep recordings and exports.":
+        "Xóa kết quả đo và so sánh bộ mẫu trong dự án này. Có thể gỡ thêm hai gói mẫu dùng chung mọi dự án. Giữ bản ghi và tệp đã xuất.",
+})

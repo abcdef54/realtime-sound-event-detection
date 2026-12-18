@@ -488,6 +488,7 @@ class ComparePanel(VerticalScroll):
                 if s.left in items and s.right in items:
                     runs = [items[k] for k in (s.left, s.right)]
                     data["rule"] = "Dataset benchmarks"
+                    data["demo"] = all(d.demo for d in runs)
                     data["rates"] = [d.rate(s.profile) for d in runs]
                     data["labeled"] = [d.labeled for d in runs]
             return data, history.save(self.app.store, data)
