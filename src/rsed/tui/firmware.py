@@ -4,9 +4,7 @@ from pathlib import Path
 from rich.text import Text
 
 from ..deployment import flash, jobs
-from .compare_panel import Pick
 from .controls import Details
-from .device import chip_name
 from .library import Choice
 
 
@@ -25,7 +23,7 @@ class FirmwareActions:
         def failed(error):
             body = self.tr.error(str(error))
             if folder:
-                body += "\n\n" + self.tr("Recovery · Page 5 → Restore firmware") + "\n" + str(folder)
+                body += "\n\n" + self.tr("Recovery · Page 5 → Backups and restore") + "\n" + str(folder)
             self.status(self.tr("Failed"))
             self.push_screen(Details(self.tr(label), Text(body)))
             return True
@@ -42,9 +40,8 @@ class FirmwareActions:
         port = self.port
 
         def saved(result):
-            folder = Path(result["folder"])
-            body = str(folder)
-            self.push_screen(Details(self.tr("Verified backup"), Text(body)))
+            heading = "Already backed up. No new copy." if result.get("reused") else "Verified backup"
+            self.push_screen(Details(self.tr(heading), Text(str(result["folder"]))))
 
         def begin(choice):
             if choice:
@@ -54,25 +51,12 @@ class FirmwareActions:
             "This restarts the board and reads the entire flash. Keep the private backup safe.") +
             "\n" + str(flash.backups()), [("backup-now", "Back up firmware")]), begin)
 
-    def backup_summary(self, item):
-        date = item.created
-        date = date.strftime("%d/%m/%Y %H:%M" if self.tr.lang == "vi" else "%Y-%m-%d %H:%M") if date else item.meta["created"]
-        return f"{item.name or self.tr('Unknown firmware')}  ·  {date}  ·  {chip_name(item.meta['chip'])}"
-
     def action_restore_firmware(self):
         if self.busy:
             return
-        from ..deployment.archive import saved
+        from .backups import Backups, created, title
         from .connection import board_mac
         port = self.port
-        items, mac = saved(), board_mac(port)
-        # A USB adapter does not report the chip. Show the MAC so the user can tell boards apart.
-        choices = [(item, self.backup_summary(item) + ("" if mac else "  ·  " + item.meta["mac"]))
-                   for item in items if mac in (None, item.meta["mac"])]
-        if not choices:
-            self.notify(self.tr("No backup of this board. {n} backups belong to other boards.", n=len(items)) if items
-                        else self.tr("No firmware backup found."), severity="warning")
-            return
 
         def confirm(selected):
             if not selected:
@@ -96,11 +80,11 @@ class FirmwareActions:
                     self.flash_job("Restore firmware", restore,
                                    restored, folder)
 
-            text = (self.port_label + "\n" + self.backup_summary(selected) + "\n" +
+            text = (self.port_label + "\n" + title(selected, self.tr) + "  ·  " + created(selected, self.tr) + "\n" +
                     self.tr("Replace the current app with this backup? Keep power and USB connected."))
             self.push_screen(Choice(self.tr("Restore firmware"), text, [("restore-now", "Restore firmware")]), begin)
 
-        self.push_screen(Pick(self.tr("Choose the backup for this board"), choices), confirm)
+        self.push_screen(Backups(board_mac(port)), confirm)
 
     def action_board_details(self):
         from .device import board_details

@@ -924,8 +924,7 @@ VI.update({
 })
 VI.update({
     "Restore firmware": "Khôi phục firmware", "Restore original app": "Ghi lại ứng dụng cũ",
-    "Choose the backup for this board": "Chọn bản sao của bo này", "Unknown firmware": "Firmware không rõ",
-    "No backup of this board. {n} backups belong to other boards.": "Bo này chưa có bản sao. {n} bản sao thuộc bo khác.", "No firmware backup found.": "Chưa có bản sao firmware.",
+    "Unknown firmware": "Firmware không rõ", "No firmware backup found.": "Chưa có bản sao firmware.",
     "Replace the current app with this backup? Keep power and USB connected.":
         "Thay ứng dụng đang chạy bằng bản sao này? Giữ nguồn và cáp USB trong suốt quá trình ghi.",
     "Restored and verified": "Đã khôi phục và xác minh",
@@ -933,7 +932,7 @@ VI.update({
         "Toàn bộ flash khớp với bản sao. Nhấn U để đọc firmware RSED.",
     "Check unchanged bootloader and data": "Đối chiếu bộ khởi động và dữ liệu",
     "Verify entire flash": "Đối chiếu toàn bộ flash",
-    "Recovery · Page 5 → Restore firmware": "Khôi phục · Tab 5 → Khôi phục firmware",
+    "Recovery · Page 5 → Backups and restore": "Khôi phục · Tab 5 → Bản sao và khôi phục",
     "Backup belongs to a different board": "Bản sao thuộc bo khác. Chưa ghi.",
     "Flash outside the app has changed. No write.": "Dữ liệu ngoài ứng dụng đã thay đổi. Chưa ghi.",
 })
@@ -1014,4 +1013,25 @@ VI.update({
     "Install the matching package on page 2 with F7.": "Nhấn F7 ở tab 2 để cài đúng phiên bản mô hình.",
     "Select Use board model to run tests.": "Bấm Chọn mô hình trên bo để dùng mô hình này trong ứng dụng.",
     "Page 3 for recordings · Page 4 for datasets · Page 6 for a PC mic": "Tab 3 chạy bản ghi · Tab 4 chạy bộ dữ liệu · Tab 6 dùng mic máy tính",
+})
+
+VI.update({
+    "Backups and restore": "Bản sao và khôi phục",
+    "Firmware backups": "Bản sao lưu firmware",
+    "Saved at": "Thời gian sao lưu", "Size": "Dung lượng", "Board": "Bo",
+    "This board": "Bo này", "Backup": "Bản sao", "Delete": "Xóa",
+    "{n} backups · {size:.0f} MB": "{n} bản sao · {size:.0f} MB",
+    "None belong to the connected board.": "Chưa có bản sao của bo đang kết nối.",
+    "Rename backup": "Đổi tên bản sao",
+    "Leave blank to show only the model name.": "Để trống nếu chỉ muốn hiện tên mô hình.",
+    "Delete {name}?": "Xóa {name}?",
+    "An identical backup remains.": "Vẫn còn một bản sao giống hệt.",
+    "Another backup of this model remains, from a different firmware build.": "Vẫn còn bản sao khác của mô hình này, từ một phiên bản firmware khác.",
+    "This is the only backup of this firmware. You cannot restore it after you delete it.":
+        "Đây là bản sao duy nhất của firmware này. Sau khi xóa, bạn không thể khôi phục lại.",
+    "The ESP32 does not change.": "ESP32 không thay đổi.",
+    "Compare with saved backups": "So sánh với các bản sao đã có",
+    "Already backed up. No new copy.": "Đã có bản sao giống hệt. Không tạo thêm.",
+    "This backup is not in the backup folder.": "Bản sao này không nằm trong thư mục sao lưu.",
+    "Use a name of up to 60 characters.": "Dùng tên dài tối đa 60 ký tự.",
 })

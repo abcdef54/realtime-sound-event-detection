@@ -7,9 +7,11 @@ from functools import lru_cache
 import json
 from mmap import ACCESS_READ, mmap
 from pathlib import Path
+from shutil import rmtree
 import struct
 
-from .flash import backups
+from ..recordings import write_json
+from .flash import backups, require
 from .image import HEADER, OFFSET
 from .layout import app_slot
 
@@ -20,6 +22,11 @@ class Backup:
     meta: dict
     name: str  # detector or package ID, else the firmware's own name, empty when unreadable
     model: str  # SHA-256 of the custom graph or the built-in bundle, empty for other firmware
+
+    @property
+    def label(self) -> str:
+        value = self.meta.get("label")
+        return value if isinstance(value, str) else ""
 
     @property
     def created(self) -> datetime | None:
@@ -81,3 +88,20 @@ def saved() -> list[Backup]:
         except (KeyError, TypeError, ValueError, OSError):
             continue
     return found
+
+
+def own_folder(item):
+    require(item.folder.parent == backups() and item.folder.is_dir() and not item.folder.is_symlink(),
+            "This backup is not in the backup folder.")
+
+
+def rename(item: Backup, label: str):
+    own_folder(item)
+    label = " ".join(label.split())
+    require(len(label) <= 60 and label.isprintable(), "Use a name of up to 60 characters.")
+    write_json(item.folder / "board.json", {**item.meta, "label": label})
+
+
+def remove(item: Backup):
+    own_folder(item)
+    rmtree(item.folder)

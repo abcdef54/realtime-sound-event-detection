@@ -141,6 +141,108 @@ def test_name_the_model_in_each_backup(tmp_path, monkeypatch):
     assert saved()[1].created.timestamp() == 1797603149
 
 
+def test_identical_flash_is_backed_up_once(tmp_path, monkeypatch):
+    esptool = pytest.importorskip("esptool")
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    data = factory()
+    board = dict(chip="esp32s3", mac="aa", size=len(data), revision=2, octal=True)
+    chip = type("Esp", (), dict(flash_md5sum=lambda self, i, n: hashlib.md5(data[i:i+n]).hexdigest()))()
+    reads = []
+    monkeypatch.setattr(esptool, "read_flash", lambda *args, **kwargs: reads.append(1) or data)
+    assert flash.saved_copy(chip, board, print) is None
+    first = flash.snapshot(chip, board, print)
+    assert flash.saved_copy(chip, board, print) == first
+    assert flash.saved_copy(chip, dict(board, mac="bb"), print) is None
+    (first/"flash.bin").write_bytes(bytes(len(data)))
+    assert flash.saved_copy(chip, board, print) is None
+
+    # A failed save must not leave a folder that looks like a backup.
+    def full(path, body):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(flash, "save", full)
+    with pytest.raises(OSError, match="No space"):
+        flash.snapshot(chip, board, print)
+    assert [p.name for p in flash.backups().iterdir()] == [first.name]
+
+
+def test_rename_and_remove_stay_inside_the_backup_folder(tmp_path, monkeypatch):
+    from dataclasses import replace
+    from rsed.deployment import archive
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    folder = keep(flash.backups()/"a", standalone())
+    archive.rename(archive.saved()[0], "  Before   demo ")
+    item = archive.saved()[0]
+    assert item.label == "Before demo" and flash.load_backup(folder)[0]["label"] == "Before demo"
+    with pytest.raises(ValueError, match="60 characters"):
+        archive.rename(item, "x" * 61)
+    outside = keep(tmp_path/"elsewhere", standalone())
+    for bad in (outside, flash.backups(), flash.backups()/"missing"):
+        with pytest.raises(ValueError, match="not in the backup folder"):
+            archive.remove(replace(item, folder=bad))
+    (flash.backups()/"link").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError, match="not in the backup folder"):
+        archive.remove(replace(item, folder=flash.backups()/"link"))
+    archive.remove(item)
+    assert not folder.exists() and (outside/"flash.bin").is_file()
+
+
+def test_backup_manager(tmp_path, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    from rsed.deployment import jobs
+    from rsed.tui import backups as panel, connection
+    from rsed.tui.app import RsedApp
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
+    base = flash.backups()
+    keep(base/"1", standalone("mine"), "20261218T141229Z")
+    keep(base/"2", standalone("mine"), "20261218T151229Z")
+    keep(base/"3", standalone("other"), "20261219T141229Z", mac="bb")
+    older_build = bytearray(standalone("mine"))
+    older_build[70000] ^= 1
+    keep(base/"0", older_build, "20261217T141229Z")
+    opened = []
+    monkeypatch.setattr(panel, "open_folder", opened.append)
+    monkeypatch.setattr(jobs, "run", lambda *args, **kwargs: pytest.fail("the manager must not touch the board"))
+
+    async def exercise():
+        app = RsedApp(store="check", port="manual", lang="vi")
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("5")
+            assert await pilot.click("#restore-firmware")
+            await pilot.pause()
+            manager = app.screen
+            assert [item.folder.name for item in manager.items] == ["2", "1", "0", "3"]
+            for button in manager.query("Button"):
+                assert button.region.bottom <= 24 and button.region.right <= 80
+            await pilot.press("o", "r")
+            app.screen.query_one("Input").value = "Trước khi thử"
+            await pilot.press("enter")
+            await pilot.pause()
+            assert opened == [base/"2"] and manager.items[0].label == "Trước khi thử"
+            await pilot.press("i")
+            assert "aa" in app.screen.body.plain and str(base/"2") in app.screen.body.plain
+            await pilot.press("escape", "delete")
+            assert "giống hệt" in app.screen.detail
+            await pilot.press("escape")
+            assert (base/"2").is_dir()
+            await pilot.press("delete")
+            assert await pilot.click("#delete-backup")
+            await pilot.pause()
+            assert not (base/"2").exists() and [item.folder.name for item in manager.items] == ["1", "0", "3"]
+            await pilot.press("delete")
+            assert "phiên bản firmware khác" in app.screen.detail
+            await pilot.press("escape", "down", "down", "delete")
+            assert "duy nhất" in app.screen.detail
+            await pilot.press("escape", "enter")
+            assert app.screen is manager  # This copy belongs to another board.
+            await pilot.press("up", "enter")
+            await pilot.pause()
+            assert app.screen.query("#restore-now")
+
+    asyncio.run(exercise())
+
+
 def test_packaged_images():
     pytest.importorskip("esptool")
     from rsed.deployment.image import firmware, IMAGES

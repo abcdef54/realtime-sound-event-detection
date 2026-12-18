@@ -44,8 +44,9 @@ def execute(action, port, root, folder=None):
     progress("Identify chip and read protection settings")
     with flash.connection(port) as (esp, board):
         if action == "backup":
-            folder = flash.snapshot(esp, board, progress)
-            return dict(folder=str(folder), board=board, port=port)
+            reused = flash.saved_copy(esp, board, progress)
+            folder = reused or flash.snapshot(esp, board, progress)
+            return dict(folder=str(folder), board=board, port=port, reused=bool(reused))
         folder = Path(folder)
         if action == "restore":
             return flash.restore(esp, board, folder, progress)

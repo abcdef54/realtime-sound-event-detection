@@ -28,7 +28,7 @@ Recall là tỷ lệ sự kiện tìm thấy. Precision là tỷ lệ cảnh bá
         """5 · ESP32 và firmware
 Cắm cáp dữ liệu vào USB Serial/JTAG. O chọn cổng, U đọc lại mô hình. Chi tiết mở thông số bộ nhớ và mã băm. Đóng ứng dụng khác đang giữ cổng.
 Với detect, chọn đúng mô hình ở 2, chạy R ở 3 rồi Y ở đây. B chạy cả hai. Kiểm tra cảnh báo ở 3. Với INT8, bấm Chọn mô hình trên bo nếu cần. Y chạy bản ghi trực tiếp trên ESP32. B chạy cả hai.
-Sao lưu firmware đọc toàn bộ flash. Giữ kín thư mục bản sao. Khôi phục firmware chọn bản theo MAC và thời điểm UTC, thay lại ứng dụng và đối chiếu toàn bộ flash. Giữ nguồn và USB trong lúc ghi.
+Sao lưu firmware đọc toàn bộ flash. Giữ kín thư mục bản sao. Bản sao và khôi phục liệt kê từng bản theo mô hình và giờ máy tính. Enter khôi phục, R đổi tên, Delete chỉ xóa bản sao trên máy tính. Giữ nguồn và USB trong lúc ghi.
 Với bản chạy độc lập, U đọc hai lần trên cùng kết nối. Số cửa sổ tăng cho biết bo đang tự chạy âm thanh từ flash.
 Thời gian xử lý trên bo không tính USB. Kịp thời gian không bảo đảm đúng nhãn. Ứng dụng không tự nạp firmware.""",
 
@@ -77,7 +77,7 @@ Recall counts events found. Precision measures correct alerts. F1 balances both.
         """5 · ESP32 and firmware
 Connect native USB Serial/JTAG. Close other serial monitors. O picks a port. U reads the active model. Details shows memory and hashes.
 With matching detect firmware, select a detector on 2, run R on 3 then Y here. B runs both. Inspect alerts on 3. For INT8 choose Use board model if needed, then Y for ESP32 or B for both.
-Back up firmware reads all flash. Keep snapshots private. Restore firmware selects a snapshot by MAC and UTC time, replaces the app and checks all flash. Keep power and USB connected.
+Back up firmware reads all flash. Keep snapshots private. Backups and restore lists each copy by model and local time. Enter restores it, R renames, Delete removes the copy from this computer only. Keep power and USB connected.
 For standalone firmware, U reads the window counter twice. An increasing count confirms local inference.
 The measured processing deadline excludes USB. Check accuracy separately. RSED never flashes automatically.""",
 

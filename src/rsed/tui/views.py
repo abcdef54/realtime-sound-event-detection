@@ -168,7 +168,7 @@ def translate_workspace(app, tr) -> None:
     app.query_one("#board-details", Button).label = tr("Details")
     app.query_one("#use-board", Button).label = tr("Use board model")
     app.query_one("#backup-firmware", Button).label = tr("Back up firmware")
-    app.query_one("#restore-firmware", Button).label = tr("Restore firmware")
+    app.query_one("#restore-firmware", Button).label = tr("Backups and restore")
     guide = app.query_one("#page-guide", Button)
     guide.label = "F1"
     guide.tooltip = tr("Page help")

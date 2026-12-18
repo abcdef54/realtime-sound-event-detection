@@ -165,6 +165,9 @@ Timeline.compact .dialog-actions { margin-top: 0; }
 #event-summary { margin: 1 0; border-left: thick $primary; padding-left: 1; text-style: bold; }
 #inspector { height: auto; }
 #saved-panel { height: 22; }
+#backup-panel { height: 22; }
+#backups { margin-top: 0; }
+#backup-info { height: auto; margin-top: 1; color: $quiet; }
 Screen.small #library-actions { height: 2; layout: grid; grid-size: 3; grid-rows: 1; }
 Screen.small #library-actions.with-trash { height: 3; }
 

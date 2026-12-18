@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+from shutil import rmtree
 from tempfile import mkdtemp
 
 from ..workspace import home
@@ -79,21 +80,43 @@ def matches(esp, offset, data):
     return esp.flash_md5sum(offset, len(data)).lower() == hashlib.md5(data, usedforsecurity=False).hexdigest()
 
 
+def saved_copy(esp, board, progress):
+    """Find a verified backup of exactly what the board holds now."""
+    from .layout import same_board
+    current = None
+    for path in sorted(backups().glob("*/board.json"), reverse=True):
+        try:
+            meta, data = load_backup(path.parent)
+            same_board(meta, board)
+        except (KeyError, TypeError, ValueError, OSError):
+            continue
+        if current is None:
+            progress("Compare with saved backups")
+            current = esp.flash_md5sum(0, board["size"]).lower()
+        if hashlib.md5(data, usedforsecurity=False).hexdigest() == current:
+            return path.parent
+    return None
+
+
 def snapshot(esp, board, progress):
     import esptool
-    base = backups()
-    base.mkdir(mode=0o700, parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    folder = Path(mkdtemp(prefix=stamp + "-" + board["mac"].replace(":", "") + "-", dir=base))
     progress("Read complete flash")
     data = esptool.read_flash(esp, 0, board["size"], no_progress=True)
     require(len(data) == board["size"], "Incomplete flash read")
-    save(folder / "flash.bin", data)
     progress("Verify backup against board")
     require(matches(esp, 0, data), "Flash verification failed")
     meta = dict(board, sha256=digest(data), created=stamp)
-    require(digest((folder / "flash.bin").read_bytes()) == meta["sha256"], "Backup checksum mismatch")
-    save(folder / "board.json", json.dumps(meta, indent=2).encode())
+    base = backups()
+    base.mkdir(mode=0o700, parents=True, exist_ok=True)
+    folder = Path(mkdtemp(prefix=stamp + "-" + board["mac"].replace(":", "") + "-", dir=base))
+    try:
+        save(folder / "flash.bin", data)
+        require(digest((folder / "flash.bin").read_bytes()) == meta["sha256"], "Backup checksum mismatch")
+        save(folder / "board.json", json.dumps(meta, indent=2).encode())
+    except BaseException:
+        rmtree(folder, ignore_errors=True)  # A full disk must not leave an unusable copy behind.
+        raise
     return folder
 
 

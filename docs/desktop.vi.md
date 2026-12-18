@@ -128,7 +128,7 @@ Nếu tab 8 đã hiện **Đã nạp · Tùy chọn**, hãy nhấn **Enter** đ�
 |---|---|
 | Chạy mô hình trên âm thanh lưu trong flash, không cần PC sau khi nạp | Tab 8 → **Nạp mô hình** |
 | Chạy bộ dữ liệu từ PC qua USB trên mô hình INT8 tùy chỉnh | Tab 4 → **Bộ mẫu** → chọn đúng INT8 → **Chạy trên ESP32** |
-| Dùng lại Strix 4.0 sau khi nạp | Tab 5 → **Khôi phục firmware** |
+| Dùng lại Strix 4.0 sau khi nạp | Tab 5 → **Bản sao và khôi phục** |
 
 Chế độ độc lập chạy lặp lại âm mẫu hoặc một tệp âm thanh bạn chọn. Bo tự chuẩn hóa âm thanh, lượng tử hóa đầu vào, suy luận và so điểm với ngưỡng từng lớp. Phiên bản này chưa thu âm môi trường từ mic. Khi thử qua USB, PC chuẩn bị dữ liệu, kiểm tra điểm INT8 và lưu kết quả. ESP32 chạy mô hình. Muốn dùng mic máy tính, mở tab 6.
 
@@ -137,14 +137,14 @@ Chế độ độc lập chạy lặp lại âm mẫu hoặc một tệp âm tha
 - Dùng bản Desktop có esptool. Các ảnh ứng dụng đã đi kèm gói. Bạn không cần cài ESP-IDF để dùng các nút này.
 - Đóng các ứng dụng giữ cổng. Ở tab 5, nhấn **O** để chọn đúng cổng nếu có nhiều bo hoặc dùng bộ chuyển USB sang UART. Windows thường hiển thị COM, Linux dùng /dev/ttyACM hoặc /dev/ttyUSB và macOS dùng /dev/cu. Với WSL, gắn thiết bị USB vào Linux trước.
 - Chỉ dùng gói mô hình bạn tin cậy. Khi ghi flash, giữ nguồn ổn định và giữ cáp USB kết nối. Ứng dụng đang chạy sẽ bị thay thế. Mất nguồn khi ghi có thể khiến bo không khởi động được.
-- **Sao lưu firmware** ở tab 5 khởi động lại bo, đọc toàn bộ flash và đối chiếu với thiết bị. Bản sao có thể chứa dữ liệu riêng tư. Giữ cả thư mục ngoài Git. Vị trí mặc định là ~/RSED/firmware-backups hoặc thư mục firmware-backups trong RSED_HOME. Dấu ~ chỉ thư mục người dùng.
+- **Sao lưu firmware** ở tab 5 khởi động lại bo, đọc toàn bộ flash và đối chiếu với thiết bị. Bản sao có thể chứa dữ liệu riêng tư. Giữ cả thư mục ngoài Git. Vị trí mặc định là ~/RSED/firmware-backups hoặc thư mục firmware-backups trong RSED_HOME. Dấu ~ chỉ thư mục người dùng. Nếu đã có bản sao giống hệt, RSED dùng lại bản đó và không lưu thêm 16 MB.
 
 ### Nạp và kiểm tra
 
 1. Tại tab 2, nhấn **F7** và chọn **Cài mẫu · FP32** hoặc gói riêng. Đã có bản INT8 thì sang bước 3.
 2. Tại tab 8, chọn dòng FP32 và nhấn **Enter**. Chọn **Âm mẫu** để thử. Đóng hộp kết quả.
 3. Chọn dòng INT8 rồi bấm **Nạp mô hình**. Chọn **Âm mẫu** để dùng một giây âm 440 Hz và một giây yên lặng. Hoặc chọn **Chọn WAV** để lưu âm thanh riêng trên bo.
-4. Chờ ứng dụng tự tạo và xác minh một bản sao mới. Kiểm tra tên mô hình và cổng. Nhấn **Esc** để dừng trước khi ghi nếu có sai khác.
+4. Chờ ứng dụng tự tạo và xác minh bản sao lưu. Kiểm tra tên mô hình và cổng. Nhấn **Esc** để dừng trước khi ghi nếu có sai khác.
 5. Xác nhận **Nạp mô hình**. RSED đối chiếu lại thiết bị, ghi riêng vùng ứng dụng và xác minh các sector vừa ghi. Chờ hộp **Nạp mô hình lên ESP32 thành công**. RSED tự chọn mô hình cho các tab khác.
 6. Khi đã hoàn tất, bạn có thể cấp nguồn riêng cho bo. Sau mỗi lần khởi động, bo đọc lại mô hình và âm thanh từ flash. Khi cần xem kết quả, kết nối lại và bấm **U** ở tab 5.
 
@@ -152,7 +152,7 @@ Trong **5 → Chi tiết**, **Cửa sổ đã xử lý** hiển thị hai lần 
 
 ### Khôi phục
 
-1. Tại tab 5, chọn **Khôi phục firmware**. Chọn bản sao theo tên mô hình và giờ máy tính. Danh sách chỉ gồm bản sao của bo đang kết nối. Nếu dùng bộ chuyển USB, danh sách gồm mọi bản sao kèm MAC. Có thể khôi phục bất kỳ bản sao nào của bo, kể cả sau khi đã nạp nhiều mô hình khác.
+1. Tại tab 5, chọn **Bản sao và khôi phục**. Chọn bản sao theo tên mô hình và giờ máy tính rồi nhấn **Enter**. Bản sao của bo đang kết nối nằm đầu danh sách và có ghi **Bo này**. Nếu dùng bộ chuyển USB, hãy đối chiếu MAC. Tại đây bạn cũng có thể đổi tên, xem chi tiết hoặc xóa bản sao. Xóa bản sao không làm thay đổi ESP32. Có thể khôi phục bất kỳ bản sao nào của bo, kể cả sau khi đã nạp nhiều mô hình khác.
 2. Kiểm tra cổng, tên mô hình và thời điểm rồi xác nhận. Ứng dụng kiểm tra đúng bo và dữ liệu ngoài vùng ứng dụng. Sau khi ghi, ứng dụng đối chiếu toàn bộ flash với bản sao.
 3. Nếu bản cũ là RSED, nhấn **U** để kiểm tra tên và mã băm. Với firmware khác, dùng công cụ của firmware đó. Nếu bo không khởi động, vào chế độ tải theo hướng dẫn nhà sản xuất rồi thử khôi phục trên cổng đúng. Không xóa toàn bộ flash.
 
