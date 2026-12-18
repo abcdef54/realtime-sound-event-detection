@@ -66,7 +66,11 @@ def test_demo_controls(tmp_path, monkeypatch):
             await settle()
             assert isinstance(app.screen, Details)
             assert app.checks["rsed_demo_tone_int8"].state == "INT8"
-            await pilot.press("escape", "2", "down", "enter")
+            await pilot.press("escape")
+            assert app.query_one("#convert-int8").disabled
+            await pilot.press("up")
+            assert not app.query_one("#convert-int8").disabled
+            await pilot.press("2", "down", "enter")
             assert app.model == "rsed_demo_tone_int8"
             for _ in range(2):
                 await pilot.press("4")
@@ -175,8 +179,7 @@ def test_conversion_progress_and_recovery(tmp_path, monkeypatch):
     async def exercise():
         app = RsedApp(store="progress", lang="vi", port="manual")
         async with app.run_test(size=(80, 24)) as pilot:
-            await pilot.press("8")
-            assert await pilot.click("#convert-int8")
+            await pilot.press("8", "enter")
             assert await pilot.click("#demo-calibration", offset=(2, 0))
             await pilot.pause(0.2)
             line = app.query_one("#convert-progress")

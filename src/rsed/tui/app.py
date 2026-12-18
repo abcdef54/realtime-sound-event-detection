@@ -457,6 +457,14 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
         if self.model in self.selectable:
             grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
 
+    @on(DataTable.RowHighlighted, "#convert-models")
+    def highlight_conversion(self):
+        self.conversion_hint()
+
+    @on(DataTable.RowSelected, "#convert-models")
+    def select_conversion(self):
+        self.action_convert_int8()
+
     @on(DataTable.RowHighlighted, "#models")
     def show_model(self, event: DataTable.RowHighlighted) -> None:
         name = event.row_key.value

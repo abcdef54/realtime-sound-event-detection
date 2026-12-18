@@ -1,6 +1,5 @@
 """Select an installed waveform package and calibrate a separate INT8 copy."""
 from rich.text import Text
-from textual import on
 from textual.widgets import Button, DataTable, Static
 
 from .browser import MediaPicker
@@ -23,7 +22,6 @@ class ConversionActions:
         self.query_one("#convert-title", Static).update(self.tr("Custom detectors · format check before hardware testing"))
         self.conversion_hint()
 
-    @on(DataTable.RowHighlighted, "#convert-models")
     def conversion_hint(self):
         grid = self.query_one("#convert-models", DataTable)
         key = grid.ordered_rows[grid.cursor_row].key.value if grid.row_count else None
@@ -36,7 +34,6 @@ class ConversionActions:
                     if check.state == "INT8" else check.reason)
         self.query_one("#convert-hint", Static).update(Text(self.tr(hint)))
 
-    @on(DataTable.RowSelected, "#convert-models")
     def action_convert_int8(self):
         if self.page != 9 or self.busy:
             return
@@ -59,6 +56,7 @@ class ConversionActions:
                 self.action_page(9)
             self.action_reload()
             grid.move_cursor(row=grid.get_row_index(output["id"]), animate=False)
+            grid.focus()
             self.push_screen(Details(output["id"], Text(self.tr(
                 "Calibrated {n} windows. Maximum absolute score change {delta:.6g}. Verify on ESP32 before use.",
                 n=stats["windows"], delta=stats["max_error"]))))
