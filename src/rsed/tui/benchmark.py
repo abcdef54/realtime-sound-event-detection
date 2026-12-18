@@ -56,3 +56,21 @@ def published(metric: str, root: Path = REPORTS) -> list[Score]:
     indexed = {(s.model, s.profile, s.source): s for s in rows}
     attach_breakdowns(indexed, root / "real_life_review/by_sound.csv", metric)
     return list(indexed.values())
+
+
+@dataclass(frozen=True)
+class PackageScore(Score):
+    performance: dict = field(compare=False)
+    rule: str = "overlap"
+
+
+def package_results(store, package):
+    from ..recordings.benchmarks import aggregate
+    rows = []
+    for board in (False, True):
+        timings = []
+        for row in package_scores(store, package, board=board, timings=timings, allow_empty=True):
+            rows.append(PackageScore(**vars(row), performance=aggregate(timings)))
+    if not rows:
+        raise ValueError("Run this detector on recordings with matching class labels first.")
+    return rows

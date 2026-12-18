@@ -92,7 +92,7 @@ def local_results(store: RecordingStore, model: str) -> dict[str, tuple[dict, di
     return results
 
 
-def package_scores(store: RecordingStore, package: dict) -> list[Score]:
+def package_scores(store: RecordingStore, package: dict, *, board=False, timings=None, allow_empty=False) -> list[Score]:
     """Aggregate matching recordings for a single-profile waveform detector."""
     from ..adapters.external import output_path
     from ..recordings.results import overlap_counts, read_result
@@ -101,7 +101,7 @@ def package_scores(store: RecordingStore, package: dict) -> list[Score]:
     totals = {key: [0, 0, 0] for key in package["labels"]}
     recordings = 0
     for slug in store.slugs():
-        path = output_path(store, slug, package)
+        path = output_path(store, slug, package, "board" if board else "pc")
         if not path.is_file():
             continue
         labels = store.labels_of(slug)
@@ -111,13 +111,17 @@ def package_scores(store: RecordingStore, package: dict) -> list[Score]:
         counts = overlap_counts(doc, labels, by_class=True).get(profile)
         if not counts:
             continue
+        if timings is not None:
+            timings.append(doc.get("performance", {}))
         recordings += 1
         for key, values in counts.items():
             for i, value in enumerate(values):
                 totals[key][i] += value
+    if not recordings and allow_empty:
+        return []
     if not recordings:
         raise ValueError("Run this detector on recordings with matching class labels first.")
     rows = tuple(SoundScore(n, h, h / a if a else None, key, h, a) for key, (h, n, a) in totals.items())
     hits, events, alerts = map(sum, zip(*totals.values()))
     return [Score(events, hits, hits / alerts if alerts else None, package["id"],
-                  "Same-class overlap", profile or "—", recordings, False, rows)]
+                  "ESP32" if board else "Same-class overlap", profile or "—", recordings, False, rows)]

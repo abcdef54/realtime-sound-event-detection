@@ -48,16 +48,14 @@ def collect(store, model, *, board=False):
     device = "ESP32" if board else "PC"
     key = model + ("_board" if board else "")
     if package:
-        if board:
-            raise ValueError("This detector has no ESP32 runtime.")
-        by_metric = {METRICS[0]: package_scores(store, package)}
+        by_metric = {METRICS[0]: package_scores(store, package, board=board)}
         files = {}
         for slug in store.slugs():
-            path = output_path(store, slug, package)
+            path = output_path(store, slug, package, "board" if board else "pc")
             labels = store.labels_of(slug)
             if path.is_file() and labels and labels.get("events"):
                 doc = read_result(path, slug, store.meta(slug)["duration"])
-                if overlap_counts(doc, labels):
+                if overlap_counts(doc, labels, by_class=True).get(next(iter(package.get("profiles", [])), None)):
                     files[slug] = path
     else:
         result = local_results(store, model).get("Local " + device)

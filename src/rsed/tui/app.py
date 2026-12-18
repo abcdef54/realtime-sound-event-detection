@@ -1154,7 +1154,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
                                lambda path: self.push_screen(Details(self.tr("Export scores"), Text(str(path)))))
 
         choices = [("PC", "PC")]
-        if not self.package:
+        if not self.package or self.checks[model].state == "INT8":
             choices.append(("ESP32", "ESP32"))
         self.push_screen(Pick(self.tr("Export scores") + " · " + model, choices), export)
 
@@ -1340,7 +1340,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.action_page(4)
             self.status(self.tr("Scored {model} on your labeled recordings.", model=model))
         self.start_job(self.tr("Scoring labeled recordings for {model}", model=model),
-                       lambda: (benchmark.package_scores(self.store, package) if package
+                       lambda: (benchmark.package_results(self.store, package) if package
                                 else benchmark.local_results(self.store, model)), complete)
 
     def action_port(self) -> None:
