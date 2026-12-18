@@ -14,7 +14,7 @@ dependencies = ["numpy>=1.24", "soundfile>=0.12", "soxr>=0.3"]
 # Frozen detectors, terminal dashboard and optional serial transport.
 lite = ["ai-edge-litert>=2.4"]
 onnx = ["onnxruntime>=1.18"]
-desktop = ["rsed[lite,tui,board]"]
+desktop = ["rsed[lite,tui,board]", "esptool>=5.2,<6"]
 board = ["pyserial>=3.5"]
 tui = ["textual>=8.2,<9", "pyserial>=3.5"]
 # Research tools and legacy install names.
