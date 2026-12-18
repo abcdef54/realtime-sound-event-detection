@@ -84,6 +84,7 @@ def test_demo_controls(tmp_path, monkeypatch):
             assert app.comparisons.report["devices"] == ["PC", "PC"]
             await pilot.press("1")
             assert await pilot.click("#reset-demo")
+            await pilot.pause()
             assert await pilot.click("#reset-packages")
             await settle()
             assert not app.packages and not app.datasets

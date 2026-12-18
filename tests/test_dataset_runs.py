@@ -100,8 +100,13 @@ def test_external_dataset(folder, monkeypatch):
 
 
 async def settle(app, pilot):
-    await app.workers.wait_for_complete()
-    await pilot.pause()
+    # Preparing missing runs starts comparison in a second worker.
+    for _ in range(4):
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        if not app.busy:
+            return
+    assert not app.busy
 
 
 def test_tui_run_reopen_and_compare_dataset(folder):
