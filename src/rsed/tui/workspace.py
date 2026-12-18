@@ -84,6 +84,23 @@ class WorkspaceActions:
         if not self.busy:
             self.push_screen(History())
 
+    def action_doctor(self):
+        if self.busy:
+            return
+        from .doctor import diagnose
+        port = self.port
+
+        def finished(rows):
+            body = Text(self.tr("Temporary check. Microphone inputs only. No recording or flashing.") + "\n\n")
+            for mark, name, detail in rows:
+                body.append(f"{mark}  {self.tr(name)}   {self.tr(detail)}\n",
+                            {"✗": "bold red", "!": "bold yellow", "○": "dim"}.get(mark, ""))
+            body.append("\n" + self.tr("✓ Passed   ! Differences   ○ Unverified   ✗ Failed"))
+            self.status(self.tr("Temporary check finished. No results saved."))
+            self.push_screen(Details(self.tr("Doctor"), body))
+
+        self.start_job(self.tr("Doctor"), lambda: diagnose(port), finished, transient=True)
+
     def action_diagnostics(self):
         if not self.busy:
             self.push_screen(Details(self.tr("System check"), diagnostics(self)))

@@ -826,3 +826,11 @@ VI.update({
 })
 VI["Span"] = "Lệch đoạn"
 VI["Match requires the same alert time, span, profile and sounds."] = "Cần khớp thời điểm báo, khoảng âm thanh, cấu hình và loại âm."
+VI.update({
+    "Doctor": "Kiểm tra", "Check Desktop in a temporary workspace": "Chạy thử chức năng trong dự án tạm",
+    "Temporary check. Microphone inputs only. No recording or flashing.":
+        "Kiểm tra tạm thời. Chỉ liệt kê đầu vào mic. Không ghi âm hay nạp firmware.",
+    "✓ Passed   ! Differences   ○ Unverified   ✗ Failed": "✓ Đạt   ! Có sai khác   ○ Chưa xác minh   ✗ Lỗi",
+    "Temporary check finished. No results saved.": "Kiểm tra xong. Không lưu kết quả.",
+    "No board": "Chưa kết nối bo", "F6 · Queue": "F6 · Hàng đợi", "4 · Demo": "4 · Bộ mẫu",
+})

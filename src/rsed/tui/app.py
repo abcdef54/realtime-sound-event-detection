@@ -1486,7 +1486,7 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             raise InterruptedError
         self.call_from_thread(self.status, f"{done/total:5.1%}   {self.tr('Esc to stop')}   /   {self.job_name}")
 
-    def start_job(self, label, operation, complete, *, can_stop=False, fallback="", settled=None, on_error=None) -> None:
+    def start_job(self, label, operation, complete, *, can_stop=False, fallback="", settled=None, on_error=None, transient=False) -> None:
         if self.busy:
             self.notify(self.tr("A task is already running."))
             return
@@ -1506,13 +1506,14 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
                 self.status(fallback + self.tr("Stopped. No partial result saved."))
             elif error is not None:
                 message = self.tr.error(str(error))
-                self.log_message(f"{label}   ·   {fallback}{message}")
+                if not transient:
+                    self.log_message(f"{label}   ·   {fallback}{message}")
                 if on_error and on_error(error):
                     return
                 self.status(f"{fallback}{self.tr('Failed')}   /   {message}")
                 self.notify(f"{fallback}{message}", title=label, severity="error", markup=False, timeout=7)
             else:
-                if not settled:
+                if not settled and not transient:
                     self.log_message("✓  " + label)
                 complete(result)
 

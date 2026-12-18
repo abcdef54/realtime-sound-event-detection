@@ -37,6 +37,7 @@ class Command:
 
 
 COMMANDS = {
+    "doctor": Command("ctrl+r", "Doctor", "Check Desktop in a temporary workspace"),
     "conversion": Command("8", "INT8", "Check custom models for ESP32"),
     "convert_int8": Command("ctrl+k", "Convert to INT8", "Create an INT8 copy"),
     "demo_dataset": Command("ctrl+t", "Demo dataset", "Benchmark two synthetic WAV files"),
