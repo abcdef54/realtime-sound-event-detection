@@ -95,14 +95,27 @@ class DatasetActions:
             info = self.tr("{count} files with event labels. Only these files contribute to accuracy.",
                            count=len(dataset.annotations)) if dataset.annotations else self.tr(
                 "No event labels. This run measures alerts per hour, speed and memory.")
+            actions = [("run-dataset", "Run on PC")]
+            if model in self.specs:
+                actions.append(("run-board-dataset", "Run on ESP32"))
             self.push_screen(Choice(prompt, f"{dataset.root}  {dataset.split}\n{info}",
-                                    [("run-dataset", "Run on PC")]),
-                             lambda ok: self.run_folder(dataset, model) if ok else None)
+                                    actions),
+                             lambda ok: self.run_folder(dataset, model, ok == "run-board-dataset") if ok else None)
 
         title = self.tr("Choose a detector") + " · " + dataset.name
         self.push_screen(Pick(title, [(m, m) for m in self.selectable], self.model), confirm)
 
-    def run_folder(self, dataset, model):
+    def run_folder(self, dataset, model, on_board=False):
+        port = self.port
+
+        def compute():
+            options = dict(progress=self.progress, cancel=self.cancel)
+            if on_board:
+                from .connection import connected
+                with connected(port) as (_, board):
+                    return run_dataset(self.store, dataset, model, board=board, **options)
+            return run_dataset(self.store, dataset, model, **options)
+
         def complete(item):
             self.load_datasets()
             self.comparisons.clear_project()
@@ -117,8 +130,9 @@ class DatasetActions:
             self.query_one("#scores", DataTable).move_cursor(row=row, animate=False)
             self.status(self.tr("Saved. H opens dataset history. Compare runs on page 7."))
 
-        self.start_job(f"{model} · {dataset.name} · {len(dataset.files):,}",
-                       lambda: run_dataset(self.store, dataset, model, progress=self.progress, cancel=self.cancel),
+        device = "ESP32" if on_board else "PC"
+        self.start_job(f"{device} · {model} · {dataset.name} · {len(dataset.files):,}",
+                       compute,
                        complete, can_stop=True)
 
     def action_dataset_history(self):

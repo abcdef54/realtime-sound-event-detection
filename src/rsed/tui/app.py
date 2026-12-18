@@ -1147,7 +1147,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         for index, score in enumerate(self.rows):
             source = self.tr(score.source)
             if isinstance(score, DatasetScore):
-                source = f"{score.run.name} · {score.key}"
+                source = f"{score.run.benchmark['device']} · {score.run.name} · {score.key}"
                 if score.profile not in svc.PROFILES:
                     source += " · " + score.profile
             elif isinstance(score, benchmark.ImportedScore):

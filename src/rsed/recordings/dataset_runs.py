@@ -7,7 +7,6 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 import hashlib
 import json
-from statistics import median
 from uuid import uuid4
 
 from ..adapters.external import load_external
@@ -15,7 +14,7 @@ from ..comparisons.engine import Settings, count_recording
 from ..detector import Detector, bundle_names, bundle_path
 from ..reallife.run import detect
 from ..sdk import check_cancelled
-from .benchmarks import METRICS, UNITS, unpack
+from .benchmarks import METRICS, aggregate, unpack
 from .metrics import Score, SoundScore
 from .performance import Profile
 from .store import SR, write_json
@@ -35,7 +34,7 @@ class DatasetRun:
 
     @property
     def title(self):
-        return f"{self.benchmark['model']} · {self.name} · {self.created} · {self.key}"
+        return f"{self.benchmark['device']} · {self.benchmark['model']} · {self.name} · {self.created} · {self.key}"
 
     def rate(self, profile):
         return self.alerts[profile] * 3600 / self.seconds
@@ -56,7 +55,7 @@ def history(store):
             continue
 
 
-def _score(model, native, site, count, totals, labeled):
+def _score(model, native, site, count, totals, labeled, device):
     def precision(c):
         return c["correct"] / c["alerts"] if c["alerts"] else None
 
@@ -64,7 +63,7 @@ def _score(model, native, site, count, totals, labeled):
                    for k, c in sorted((k, v) for k, v in totals.items() if k is not None))
     overall = totals[None]
     score = Score(overall["events"], overall["hits"], precision(overall), model,
-                  "PC" if native else "Same-class overlap", site, count, native and bool(labeled), sounds)
+                  device if native else "Same-class overlap", site, count, native and bool(labeled), sounds)
     return dict(asdict(score), breakdown=[asdict(s) for s in sounds])
 
 
@@ -76,11 +75,14 @@ def _predict(adapter, native, pcm, cancel):
     return timer.attach(doc, len(pcm) / SR)
 
 
-def run_dataset(store, dataset, model, *, progress=None, cancel=None):
+def run_dataset(store, dataset, model, *, progress=None, cancel=None, board=None):
     check_cancelled(cancel)
     if not dataset.files:
         raise ValueError("No supported audio files in this folder.")
     native = model in bundle_names()
+    device = "ESP32" if board is not None else "PC"
+    if board is not None and not native:
+        raise ValueError("Choose a built-in detector for detect firmware.")
     metrics = METRICS if native else METRICS[:1]
     context = nullcontext(Detector.load(bundle_path(model))) if native else closing(load_external(model))
     buckets = {m: defaultdict(lambda: defaultdict(Counter)) for m in metrics}
@@ -88,13 +90,20 @@ def run_dataset(store, dataset, model, *, progress=None, cancel=None):
     frames = labeled = 0
     count = len(dataset.files)
     with context as adapter, closing(dataset.recordings(cancel)) as recordings:
+        if board is not None:
+            from ..reallife.board import check_board, stream_document
+            info = check_board(board, adapter)
         for index, (pcm, labels) in enumerate(recordings):
             if progress:
                 progress(index, count)
             digest = hashlib.sha256(pcm.astype("<i2", copy=False))
             digest.update(json.dumps(labels, sort_keys=True).encode())
             signatures.append(digest.digest())
-            doc = _predict(adapter, native, pcm, cancel)
+            if board is None:
+                doc = _predict(adapter, native, pcm, cancel)
+            else:
+                doc, _, _ = stream_document(pcm, adapter, board, "dataset", info,
+                                            lambda *_: check_cancelled(cancel))
             frames += len(pcm)
             timings.append(doc["performance"])
             labeled += labels is not None
@@ -112,11 +121,11 @@ def run_dataset(store, dataset, model, *, progress=None, cancel=None):
                         except ValueError as exc:
                             raise ValueError(f"{dataset.files[index]} · {exc}") from exc
     check_cancelled(cancel)
-    perf = {k: median(t[k] for t in timings) for k in UNITS if all(k in t for t in timings)}
-    data = dict(benchmark_version=1, model=model, device="PC", performance=perf,
+    perf = aggregate(timings)
+    data = dict(benchmark_version=1, model=model, device=device, performance=perf,
                 revision=doc["detector"]["fingerprint"], rule="windows" if native else "overlap",
                 cohort=hashlib.sha256(b"".join(sorted(signatures))).hexdigest(),
-                scores={m: [_score(model, native, site, count, totals, labeled) for site, totals in sites.items()]
+                scores={m: [_score(model, native, site, count, totals, labeled, device) for site, totals in sites.items()]
                         for m, sites in buckets.items()})
     unpack(data)
     now = datetime.now().astimezone()
