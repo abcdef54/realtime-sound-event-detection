@@ -117,6 +117,15 @@
     "baby_cry",
     "scream"
    ]
+  },
+  "hospital@52.00": {
+   "verdict": "ok",
+   "time": 52,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "baby_cry"
+   ]
   }
  },
  "parts": {
@@ -125,5 +134,5 @@
    "note": ""
   }
  },
- "updated": "2026-12-02T08:02:12.945Z"
+ "updated": "2026-12-09T03:53:11.872Z"
 }

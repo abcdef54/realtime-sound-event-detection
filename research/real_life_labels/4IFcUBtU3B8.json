@@ -114,6 +114,24 @@
    "hazards": [
     "adult_cry"
    ]
+  },
+  "hospital@16.00": {
+   "verdict": "bad",
+   "time": 16,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@40.00": {
+   "verdict": "bad",
+   "time": 40,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "scream"
+   ]
   }
  },
  "parts": {
@@ -122,5 +140,5 @@
    "note": ""
   }
  },
- "updated": "2026-12-02T08:18:09.724Z"
+ "updated": "2026-12-09T03:52:55.184Z"
 }

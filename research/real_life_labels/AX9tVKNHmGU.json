@@ -358,12 +358,12 @@
    ]
   },
   "hospital@65.00": {
-   "verdict": "unsure",
+   "verdict": "ok",
    "time": 65,
    "thresholds": "hospital",
-   "source": "pc",
+   "source": "bubo_3.5",
    "hazards": [
-    "adult_cry"
+    "explosion"
    ]
   },
   "hospital@74.00": {
@@ -480,10 +480,11 @@
    "verdict": "bad",
    "time": 116,
    "thresholds": "hospital",
-   "source": "pc",
+   "source": "strix_3.5",
    "hazards": [
     "adult_cry",
-    "baby_cry"
+    "baby_cry",
+    "scream"
    ]
   },
   "hospital@124.00": {
@@ -675,6 +676,187 @@
    "hazards": [
     "scream"
    ]
+  },
+  "hospital@97.00": {
+   "verdict": "ok",
+   "time": 97,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@90.00": {
+   "verdict": "ok",
+   "time": 90,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@84.00": {
+   "verdict": "ok",
+   "time": 84,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@72.00": {
+   "verdict": "ok",
+   "time": 72,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@98.00": {
+   "verdict": "ok",
+   "time": 98,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@92.00": {
+   "verdict": "ok",
+   "time": 92,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@81.00": {
+   "verdict": "ok",
+   "time": 81,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "explosion",
+    "scream"
+   ]
+  },
+  "hospital@67.00": {
+   "verdict": "ok",
+   "time": 67,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@60.00": {
+   "verdict": "ok",
+   "time": 60,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@57.00": {
+   "verdict": "ok",
+   "time": 57,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@25.00": {
+   "verdict": "ok",
+   "time": 25,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@143.00": {
+   "verdict": "ok",
+   "time": 143,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "scream"
+   ]
+  },
+  "hospital@123.00": {
+   "verdict": "ok",
+   "time": 123,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "adult_cry"
+   ]
+  },
+  "hospital@137.00": {
+   "verdict": "ok",
+   "time": 137,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@131.00": {
+   "verdict": "ok",
+   "time": 131,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@129.00": {
+   "verdict": "ok",
+   "time": 129,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@126.00": {
+   "verdict": "ok",
+   "time": 126,
+   "thresholds": "hospital",
+   "source": "bubo_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@184.00": {
+   "verdict": "ok",
+   "time": 184,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@192.00": {
+   "verdict": "ok",
+   "time": 192,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "explosion"
+   ]
+  },
+  "hospital@199.00": {
+   "verdict": "bad",
+   "time": 199,
+   "thresholds": "hospital",
+   "source": "strix_3.5",
+   "hazards": [
+    "scream"
+   ]
   }
  },
  "parts": {
@@ -695,5 +877,5 @@
    "note": ""
   }
  },
- "updated": "2026-12-03T01:36:51.345Z"
+ "updated": "2026-12-09T03:56:53.936Z"
 }
