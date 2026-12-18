@@ -82,7 +82,7 @@ Add `--json` to `rsed detect clip.wav` to see scores for each audio window.
 For Lite or Desktop, replace the clone step with these commands. Both include the sample recordings.
 
 ```sh
-git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch codex/device-benchmarks --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 git sparse-checkout set src/rsed rsed_c/core
 ```
@@ -317,7 +317,7 @@ for profile in ("home", "hospital"):
 The board receives audio from a PC over USB. If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). Otherwise, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
 
 ```bash
-git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch codex/device-benchmarks --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/resources/detectors/strix_4.0
 python3 rsed_c/host/package_embedded.py

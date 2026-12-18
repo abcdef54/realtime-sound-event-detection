@@ -84,7 +84,7 @@ Thêm `--json` vào lệnh `rsed detect clip.wav` để xem điểm theo từng 
 Với Lite hoặc Desktop, dùng các lệnh sau thay cho bước clone. Cả hai đều có sẵn bản ghi mẫu.
 
 ```sh
-git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch codex/device-benchmarks --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 git sparse-checkout set src/rsed rsed_c/core
 ```
@@ -325,7 +325,7 @@ for profile in ("home", "hospital"):
 Bo mạch nhận âm thanh từ PC qua USB. Nếu đã nạp Strix 4.0, chuyển đến [bước phát lại](rsed_c/README.md#replay-a-recording). Để tạo gói firmware độc lập, dùng Git và Python 3. Nếu đã tải đầy đủ mã nguồn, chỉ chạy lệnh cuối.
 
 ```bash
-git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch codex/device-benchmarks --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/resources/detectors/strix_4.0
 python3 rsed_c/host/package_embedded.py

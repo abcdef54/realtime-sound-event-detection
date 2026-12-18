@@ -125,7 +125,7 @@ cd rsed_c/firmware
 idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
 ```
 
-2. Thay `PORT` bằng cổng thật. Lưu bản sao ở nơi riêng ngoài kho Git. Các lệnh sau giả định đang đứng trong `rsed_c/firmware` và dùng tên tệp mới. Đọc lại để kiểm tra trước khi tiếp tục.
+2. Thay `PORT` bằng cổng thật. Tạo thư mục riêng ngoài kho Git. Sao chép ảnh vừa biên dịch từ `build_wave/rsed_fw.bin` vào đó. Chuyển terminal sang thư mục riêng trước khi tiếp tục. Dùng tên tệp mới cho mỗi lần sao lưu. Đọc lại để kiểm tra trước khi tiếp tục.
 
 ```sh
 esptool --chip esp32s3 -p PORT flash-id
@@ -133,10 +133,16 @@ esptool --chip esp32s3 -p PORT read-flash 0 0x1000000 original.bin
 esptool --chip esp32s3 -p PORT verify-flash 0 original.bin
 ```
 
-3. Kiểm tra bảng phân vùng đã sao lưu bằng công cụ ESP-IDF. Chỉ sau khi đã xác nhận đúng bo và sơ đồ trên, ghi riêng ảnh ứng dụng.
+3. Xem bảng phân vùng bằng công cụ ESP-IDF. Với cấu hình dự án, bảng nằm ở sector 0x8000. Lệnh này chỉ đọc bản sao.
 
 ```sh
-esptool --chip esp32s3 -p PORT write-flash 0x10000 build_wave/rsed_fw.bin
+python -c "import os,sys,subprocess; from pathlib import Path; p=Path('partitions-copy.bin'); p.open('xb').write(Path('original.bin').read_bytes()[32768:36864]); subprocess.run([sys.executable,Path(os.environ['IDF_PATH'])/'components/partition_table/gen_esp32part.py',p],check=True)"
+```
+
+Chỉ sau khi đã xác nhận đúng bo và sơ đồ trên, ghi riêng ảnh ứng dụng.
+
+```sh
+esptool --chip esp32s3 -p PORT write-flash 0x10000 rsed_fw.bin
 ```
 
 4. Mở lại RSED, nhấn **5 → U** và kiểm tra dòng **RSED Waveform v1**. Ở **4**, chọn mô hình INT8 và **Chạy trên ESP32**. Xem thời gian, số đầu ra khác PC và vùng tensor. Thử lại trên PC với cùng bộ. Để dùng lại Strix, đóng RSED, khôi phục bản ứng dụng gốc theo hướng dẫn bên dưới.
@@ -144,7 +150,7 @@ esptool --chip esp32s3 -p PORT write-flash 0x10000 build_wave/rsed_fw.bin
 5. Tạo tệp chỉ chứa các sector mà ảnh thử đã ghi. Lệnh Python hoạt động trong cả hai loại terminal. Tệp `original.bin` phải thuộc đúng bo và đúng lần thử. Giữ nguyên tệp `rsed_fw.bin` đã nạp.
 
 ```sh
-python -c "from pathlib import Path as P; b=P('original.bin').read_bytes(); n=(P('build_wave/rsed_fw.bin').stat().st_size+4095)//4096*4096; assert len(b)==16777216 and 0<n<=15728640; P('app-original.bin').open('xb').write(b[65536:65536+n])"
+python -c "from pathlib import Path as P; b=P('original.bin').read_bytes(); n=(P('rsed_fw.bin').stat().st_size+4095)//4096*4096; assert len(b)==16777216 and 0<n<=15728640; P('app-original.bin').open('xb').write(b[65536:65536+n])"
 esptool --chip esp32s3 -p PORT write-flash 0x10000 app-original.bin
 esptool --chip esp32s3 -p PORT verify-flash 0 original.bin
 ```
