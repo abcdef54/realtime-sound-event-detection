@@ -106,12 +106,34 @@ def test_transient_doctor(tmp_path, monkeypatch):
         app = RsedApp(store="fresh", port="auto", state_dir=tmp_path / "cfg")
         async with app.run_test(size=(96, 28)) as pilot:
             original = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
-            monkeypatch.setattr(doctor, "diagnose", lambda _: [["✓", "sample", "ok"]])
+            from threading import Event
+            release = Event()
+            step = tmp_path / "step"
+
+            def check(port, *, watch):
+                step.write_text("4/15 Run built-in models on PC")
+                watch(step)
+                release.wait(5)
+                step.unlink()
+                return [["✓", "sample", "ok"]]
+
+            monkeypatch.setattr(doctor, "diagnose", check)
             assert await pilot.click("#doctor")
+            line = app.query_one("#doctor-progress")
+            try:
+                await pilot.pause(0.2)
+                before = str(line.content)
+                assert line.display and "4/15" in before and "PC" in before
+                assert app.query_one("#doctor").disabled
+                await pilot.pause(1.2)
+                assert str(line.content) != before and "00:00" not in str(line.content)
+            finally:
+                release.set()
             await app.workers.wait_for_complete()
             await pilot.pause()
             assert isinstance(app.screen, Details)
             assert "sample" in app.screen.body.plain
+            assert not line.display
             assert original == {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
             assert not app.state.messages
 

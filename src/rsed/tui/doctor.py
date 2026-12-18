@@ -10,13 +10,15 @@ from tempfile import TemporaryDirectory
 from threading import Event
 
 
-def diagnose(port):
+def diagnose(port, *, watch=None):
     from .connection import _USB_LOCK
     with TemporaryDirectory(prefix="rsed-check-") as temp:
         root = Path(temp)
         env = dict(os.environ, RSED_HOME=str(root / "projects"), RSED_DETECTOR_DIR=str(root / "packages"),
                    XDG_CONFIG_HOME=str(root / "config"), APPDATA=str(root / "config"))
         env.pop("RSED_WORKSPACE", None)
+        if watch:
+            watch(root / "step")
         with _USB_LOCK:
             process = subprocess.run([sys.executable, "-m", "rsed.tui.doctor", port, temp],
                                      env=env, capture_output=True, timeout=240)
@@ -25,7 +27,7 @@ def diagnose(port):
         return json.loads((root / "report.json").read_text(encoding="utf-8"))
 
 
-def run_checks(port):
+def run_checks(port, progress=None):
     from ..adapters.embedded import inspect_model
     from ..adapters.quantize import convert
     from ..comparisons import history
@@ -56,7 +58,16 @@ def run_checks(port):
         if not ok:
             raise RuntimeError(message)
 
-    def check(name, operation, optional=False):
+    number = 0
+
+    def check(name, description, operation, optional=False, skip=False):
+        nonlocal number
+        number += 1
+        if progress:
+            progress.write_text(f"{number}/15 {description}", encoding="utf-8")
+        if skip:
+            rows.append(["○", name, "No board"])
+            return
         try:
             result = operation()
         except Exception as exc:
@@ -187,24 +198,21 @@ def run_checks(port):
                 remove_package(key)
         require(not discover()[0], "Remove failed")
 
-    check("2 · F7", install)
-    check("8 · INT8", quantize)
-    check("3 · A / J / Ctrl+U", library)
-    check("F6 · Queue", batch)
-    check("3 · K / N / X", recording_tools)
-    check("3 · W", review_page)
-    check("3 · F9", lambda: export_report(store, "glass_break", model=model).name)
-    check("4 · F11 / F12", lambda: import_scores(store, export_scores(store, model)).suffix)
-    check("4 · Demo / Ctrl+G", benchmark)
-    check("7 · A/B / H / X", compare_clips)
-    if port == "auto" and not candidates():
-        rows.append(["○", "5 · ESP32", "No board"])
-    else:
-        check("5 · ESP32", board)
-    check("6 · FFmpeg", lambda: len(microphones()) or require(False, "No microphone"), optional=True)
-    check("3 · ffplay", lambda: Playback(store.path("glass_break") / "pcm.npy", 0).exe, optional=True)
-    check("F1", navigation)
-    check("2 · F8", remove)
+    check("2 · F7", "Install the FP32 demo", install)
+    check("8 · INT8", "Convert FP32 to INT8", quantize)
+    check("3 · A / J / Ctrl+U", "Import and restore audio", library)
+    check("F6 · Queue", "Run built-in models on PC", batch)
+    check("3 · K / N / X", "Check timeline and CSV", recording_tools)
+    check("3 · W", "Open local web review", review_page)
+    check("3 · F9", "Export the report", lambda: export_report(store, "glass_break", model=model).name)
+    check("4 · F11 / F12", "Import and export scores", lambda: import_scores(store, export_scores(store, model)).suffix)
+    check("4 · Demo / Ctrl+G", "Benchmark and reset demo", benchmark)
+    check("7 · A/B / H / X", "Compare saved runs", compare_clips)
+    check("5 · ESP32", "Check ESP32 over USB", board, skip=port == "auto" and not candidates())
+    check("6 · FFmpeg", "List microphone inputs", lambda: len(microphones()) or require(False, "No microphone"), optional=True)
+    check("3 · ffplay", "Check audio playback", lambda: Playback(store.path("glass_break") / "pcm.npy", 0).exe, optional=True)
+    check("F1", "Open tabs and help", navigation)
+    check("2 · F8", "Remove temporary models", remove)
     return rows
 
 
@@ -215,4 +223,4 @@ if __name__ == "__main__":
             or os.getenv("RSED_HOME") != str(root / "projects")
             or os.getenv("RSED_DETECTOR_DIR") != str(root / "packages")):
         raise SystemExit("Start Doctor from the Home page.")
-    (root / "report.json").write_text(json.dumps(run_checks(selected_port)), encoding="utf-8")
+    (root / "report.json").write_text(json.dumps(run_checks(selected_port, root / "step")), encoding="utf-8")

@@ -841,3 +841,22 @@ VI.update({
         "Xóa kết quả đo và so sánh bộ mẫu trong dự án này. Có thể gỡ thêm hai gói mẫu dùng chung mọi dự án. Giữ bản ghi và tệp đã xuất.",
 })
 VI["PC recordings · ESP32 dataset on page 4"] = "Bản ghi chạy trên PC · Đo ESP32 ở trang 4"
+
+VI.update({
+    "Checking": "Đang kiểm tra", "Step {number}": "Bước {number}", "Starting…": "Đang chuẩn bị…",
+    "Install the FP32 demo": "Cài mô hình mẫu FP32",
+    "Convert FP32 to INT8": "Đổi FP32 sang INT8",
+    "Import and restore audio": "Nhập và khôi phục bản ghi",
+    "Run built-in models on PC": "Chạy các mô hình tích hợp trên PC",
+    "Check timeline and CSV": "Kiểm tra dòng thời gian và CSV",
+    "Open local web review": "Mở trang kiểm tra cục bộ",
+    "Export the report": "Xuất báo cáo",
+    "Import and export scores": "Nhập và xuất điểm",
+    "Benchmark and reset demo": "Đo và đặt lại bộ mẫu",
+    "Compare saved runs": "So sánh các lần chạy",
+    "Check ESP32 over USB": "Kiểm tra ESP32 qua USB",
+    "List microphone inputs": "Liệt kê đầu vào mic",
+    "Check audio playback": "Kiểm tra trình phát âm thanh",
+    "Open tabs and help": "Mở các tab và trợ giúp",
+    "Remove temporary models": "Gỡ mô hình tạm",
+})

@@ -1499,7 +1499,8 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             raise InterruptedError
         self.call_from_thread(self.status, f"{done/total:5.1%}   {self.tr('Esc to stop')}   /   {self.job_name}")
 
-    def start_job(self, label, operation, complete, *, can_stop=False, fallback="", settled=None, on_error=None, transient=False) -> None:
+    def start_job(self, label, operation, complete, *, can_stop=False, fallback="", settled=None, on_error=None, transient=False,
+                  activity=None) -> None:
         if self.busy:
             self.notify(self.tr("A task is already running."))
             return
@@ -1507,10 +1508,16 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
         self.cancel.clear()
         self.job_name = label if can_stop else ""
         self.status(f"●  {label} …")
+        indicator = None
+        if activity:
+            from .activity import Activity
+            indicator = Activity(self, activity, label)
         self.sync_controls()
 
         def finish(result=None, error=None):
             self.busy = False
+            if indicator:
+                indicator.stop()
             if settled:
                 settled(error)
             self.sync_controls()
@@ -1532,7 +1539,7 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
 
         def process():
             try:
-                result = operation()
+                result = operation(indicator.watch) if indicator else operation()
             except Exception as exc:
                 self.call_from_thread(finish, error=exc)
             else:

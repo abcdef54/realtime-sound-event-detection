@@ -106,7 +106,8 @@ class WorkspaceActions:
             self.status(self.tr("Temporary check finished. No results saved."))
             self.push_screen(Details(self.tr("Doctor"), body))
 
-        self.start_job(self.tr("Doctor"), lambda: diagnose(port), finished, transient=True)
+        self.start_job(self.tr("Checking"), lambda watch: diagnose(port, watch=watch), finished,
+                       transient=True, activity="#doctor-progress")
 
     def action_diagnostics(self):
         if not self.busy:
@@ -187,7 +188,7 @@ class WorkspaceActions:
         self.query_one("#try-sample", Button).disabled = self.busy
         self.query_one("#library-actions").set_class(bool(self.removed), "with-trash")
         for button in self.query("#library-actions Button, #page-3 .tools Button, #more-samples, "
-                                 "#dataset, #dataset-history, #evaluate, #score-samples, #export-benchmark, #import-benchmark, "
+                                 "#doctor, #reset-demo, #dataset, #dataset-history, #evaluate, #score-samples, #export-benchmark, #import-benchmark, "
                                  "#page-5 .tools Button, #page-1 .tools Button, #settings"):
             action = (button.action or "").removeprefix("app.")
             if action in COMMANDS:

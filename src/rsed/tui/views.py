@@ -53,6 +53,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             with Horizontal(classes="dialog-actions"):
                 yield button("doctor", primary=True)
                 yield button("reset_demo")
+            yield note("doctor-progress", "progress-line")
             yield note("home-hint", "muted hint")
             for index in range(2):
                 yield Button(id=f"recent-{index}", flat=True, classes="recent", action=f"app.recent({index})")

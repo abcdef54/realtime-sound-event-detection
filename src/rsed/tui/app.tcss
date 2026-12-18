@@ -71,6 +71,7 @@ DataTable > .datatable--hover { background: $panel; color: $foreground; }
 #activity { height: 2; border-top: solid $line; padding: 0 2; }
 #stop { display: none; }
 #stop.running { display: block; }
+.progress-line { display: none; height: auto; margin-top: 1; color: $primary; text-style: bold; }
 #status.working { color: $primary; text-style: bold; }
 #keys { height: 1; padding: 0 2; color: $quiet; }
 ModalScreen { align: center middle; background: $foreground 20%; }
