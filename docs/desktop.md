@@ -78,9 +78,21 @@ Page 2 shows what the board can do with each detector. Highlight a detector and 
 | Backup | A backup of the connected board contains this model. | Restores the newest backup |
 | INT8 | The custom model is ready to flash. | Starts the steps in the next section |
 | FP32 | The custom model needs an INT8 copy. | Points to page 8 |
+| Can install | Desktop includes this detector for the ESP32-S3 N16R8. | Starts [the first installation](#install-strix-40-on-a-new-board) |
 | PC only | No backup of this board contains this detector. | Points to the [ESP-IDF build steps](../rsed_c/README.md#regenerate-the-reference-build) |
 
 **Back up, then restore** saves the current firmware first. **Restore only** replaces it without a copy. A changed model counts as a new model, so an old **Has run** mark does not carry over.
+
+### Install Strix 4.0 on a new board
+
+Desktop includes Strix 4.0 for the **ESP32-S3 N16R8** (16 MB flash, 8 MB octal PSRAM). You do not need ESP-IDF. The app refuses every other board before it writes.
+
+1. Connect the native USB port. Close other serial monitors. If page 5 finds no RSED reply, continue with the next step.
+2. On page 2 highlight **strix_4.0** and press **F**. Select **Back up firmware**. The board restarts. The app checks the chip, flash size and PSRAM, then saves the current flash. A blank flash needs no backup.
+3. Read what the app will replace. If the board can already start ESP-IDF apps and has room, only the app changes. Otherwise the app also writes the bootloader and partition table, and clears settings saved by the previous firmware.
+4. Select **Flash model**. Wait for **Model flashed to ESP32**. The app reads the detector's bundle hash from the board before it reports success.
+
+If the connection fails, hold **BOOT** while you reconnect USB, then try again.
 
 ## Flash a standalone model
 
@@ -91,10 +103,10 @@ Use **Flash model** on page 8 to run a trusted INT8 waveform classifier on a rep
 3. Install a package on page 2 with **F7**. On page 8 convert FP32 if needed. Select the INT8 row and press **Flash model**. Choose **Demo audio** for one second of 440 Hz followed by one second of silence. Or select a short WAV that you can store on the board.
 4. Wait for an automatic full backup. Check the model and port. Press **Esc** to cancel before writing. Flashing replaces the running app. Keep power and USB connected throughout the write to avoid interrupting boot.
 5. Confirm **Flash model**. RSED verifies the written sectors and the model hash. It reads two counters on one connection. Wait for **Model flashed to ESP32** before disconnecting. Power the board independently to replay the clip. Reconnect and press **U** on page 5 to read the counters. Some boards restart when a serial port opens.
-6. To return to the prior firmware, select **Backups and restore** on page 5. Pick a backup by model name and local time, then press **Enter**. Backups of the connected board come first and are marked **This board**. With a USB adapter, check the MAC instead. The same list renames, inspects and deletes copies. Deleting a copy does not change the ESP32. Check the port, model and date before confirming. Any backup of the board works, even after you flashed several other models. RSED writes only the application region, then verifies the entire flash. Press **U** for RSED firmware. Other firmware may have its own status tool. If boot fails, follow the board vendor's download-mode procedure and restore over the correct serial port.
+6. To return to the prior firmware, select **Backups and restore** on page 5. Pick a backup by model name and local time, then press **Enter**. Backups of the connected board come first and are marked **This board**. With a USB adapter, check the MAC instead. The same list renames, inspects and deletes copies. Deleting a copy does not change the ESP32. Check the port, model and date before confirming. Any backup of the board works, even after you flashed several other models. RSED writes only the application region, then verifies the entire flash. If the bootloader, partition table or saved settings changed since the backup, RSED stops and asks before it restores everything. Press **U** for RSED firmware. Other firmware may have its own status tool. If boot fails, follow the board vendor's download-mode procedure and restore over the correct serial port.
 
 **Windows** counts inference windows. **Above threshold** counts windows where at least one class reached its threshold. One event can span multiple windows. Neither value measures model accuracy.
 
 Hardware testing covered an ESP32-S3 N16R8 with 16 MiB flash, 8 MiB octal PSRAM, a 15 MiB factory partition and native USB Serial/JTAG. Additional builds cover ESP32, S2, generic S3, C2, C3, C5, C6, C61, H2 and P4. Those builds need testing on their respective boards. Generic builds use internal RAM. The octal S3 build reserves up to 2 MiB for tensors. Audio is limited to four million source frames and 2,097,152 resampled samples. The model and PCM must fit in the app slot.
 
-Deployment requires a compatible ESP-IDF bootloader and existing app, a checksummed partition table at 0x8000 and a factory slot or first OTA slot with empty OTA metadata. The tool refuses blank boards, protected devices, active OTA histories or ambiguous layouts. Restore stops if flash outside the application has changed. Keep the snapshot for recovery.
+Deployment requires a compatible ESP-IDF bootloader and existing app, a checksummed partition table at 0x8000 and a factory slot or first OTA slot with empty OTA metadata. The tool refuses protected devices, active OTA histories or ambiguous layouts. A blank ESP32-S3 N16R8 needs [Strix 4.0](#install-strix-40-on-a-new-board) first. Restore stops if flash outside the application has changed, then asks before it returns the whole flash to the backup. Keep the snapshot for recovery.

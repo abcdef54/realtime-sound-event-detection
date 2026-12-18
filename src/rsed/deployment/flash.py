@@ -14,6 +14,7 @@ from tempfile import mkdtemp
 from ..workspace import home
 
 BLOCK = 0x10000
+OUTSIDE = "Flash outside the app has changed. No write."
 
 
 def backups():
@@ -85,19 +86,19 @@ def matches(esp, offset, data):
     return esp.flash_md5sum(offset, len(data)).lower() == hashlib.md5(data, usedforsecurity=False).hexdigest()
 
 
-def saved_copy(esp, board, progress):
-    """Find a verified backup of exactly what the board holds now."""
+def blank(size):
+    return b"\xff" * size
+
+
+def saved_copy(board, current):
+    """Find a verified backup with the MD5 that the board reports for its whole flash."""
     from .layout import same_board
-    current = None
     for path in sorted(backups().glob("*/board.json"), reverse=True):
         try:
             meta, data = load_backup(path.parent)
             same_board(meta, board)
         except (KeyError, TypeError, ValueError, OSError):
             continue
-        if current is None:
-            progress("Compare with saved backups")
-            current = esp.flash_md5sum(0, board["size"]).lower()
         if hashlib.md5(data, usedforsecurity=False).hexdigest() == current:
             return path.parent
     return None
@@ -125,26 +126,30 @@ def snapshot(esp, board, progress):
     return folder
 
 
-def restore(esp, board, folder, progress):
-    """Restore only changed app blocks and check flash against the full snapshot."""
+def restore(esp, board, folder, progress, everything=False):
+    """Restore changed blocks and check flash against the full snapshot. Leave the app slot only when asked."""
     import esptool
     from .layout import app_slot, same_board
 
     meta, original = load_backup(folder)
     same_board(meta, board)
-    offset, size = app_slot(original)
-    progress("Check unchanged bootloader and data")
-    require(matches(esp, 0, original[:offset]) and
-            (offset+size == len(original) or matches(esp, offset+size, original[offset+size:])),
-            "Flash outside the app has changed. No write.")
+    try:
+        offset, size = app_slot(original)
+    except ValueError:
+        offset = size = 0  # Another layout. Every write needs the explicit choice.
+    if not everything:
+        progress("Check unchanged bootloader and data")
+        require(size and matches(esp, 0, original[:offset]) and
+                (offset+size == len(original) or matches(esp, offset+size, original[offset+size:])), OUTSIDE)
     # Any number of models may have been flashed since this backup. Compare every block on the board.
+    first, end = (0, len(original)) if everything else (offset, offset+size)
     changed = []
-    for start in range(offset, offset+size, BLOCK):
-        block = original[start:min(start+BLOCK, offset+size)]
+    for start in range(first, end, BLOCK):
+        block = original[start:min(start+BLOCK, end)]
         if not matches(esp, start, block):
             changed.append((start, block))
     if changed:
-        progress("Restore original app")
+        progress("Restore entire flash" if everything else "Restore original app")
         esptool.write_flash(esp, changed, no_progress=True)
     progress("Verify entire flash")
     require(matches(esp, 0, original), "Restored flash verification failed")
@@ -169,3 +174,23 @@ def deploy(esp, board, folder, block, progress):
     progress("Verify written sectors")
     require(matches(esp, offset, image), "Flash verification failed")
     return dict(offset=offset, size=len(image), sha256=digest(image))
+
+
+def install(esp, board, folder, progress):
+    """Write the packaged detector after checking that the backup still describes the board."""
+    import esptool
+    from .image import detector_chunks
+    from .layout import same_board
+    if folder:
+        meta, original = load_backup(folder)
+        same_board(meta, board)
+    else:
+        original = blank(board["size"])
+    chunks = detector_chunks(board, original)
+    progress("Check current flash against backup")
+    require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
+    for offset, body in chunks:
+        progress("Write detector firmware" if offset else "Write bootloader and partition table")
+        esptool.write_flash(esp, [(offset, body)], no_progress=True)
+    progress("Verify written sectors")
+    require(all(matches(esp, offset, body) for offset, body in chunks), "Flash verification failed")

@@ -7,7 +7,7 @@ Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC send
 | Current setup | Next step |
 |---|---|
 | The board already runs the matching `detect` firmware | [Replay a recording](#replay-a-recording) |
-| The board is new or runs different firmware | [Find the serial port](#choose-a-serial-port), then [build and flash Strix](#build-and-flash-strix-40) |
+| The board is new or runs different firmware | [Install from the Desktop app](../docs/desktop.md#install-strix-40-on-a-new-board), or [find the serial port](#choose-a-serial-port) and [build and flash Strix](#build-and-flash-strix-40) |
 | You need reference inputs and outputs for development | [Regenerate the reference build](#regenerate-the-reference-build) |
 | You need to time the neural network alone | [Run the speed benchmark](#speed-benchmark) |
 
@@ -103,6 +103,17 @@ The default detector uses one core for inference. Build with `-D RSED_DETECT_DUA
 `INFO` also reports memory in bytes. `arena` is the tensor memory used inside the `arena_reserved` allocation. For both `internal` and `psram`, the fields give the total 8-bit heap, current free space, minimum free space since boot and largest free block. Read them after streaming to include runtime allocations.
 
 [Strix 4.0 measurements and replay instructions](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
+
+### Rebuild the images in Desktop
+
+Desktop ships this build without dates or local paths. Stage the model as shown above. In an ESP-IDF 6.1.1 shell run the following commands from `rsed_c/firmware`.
+
+```bash
+idf.py -B build_release -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_release/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;variants/release.defaults" -D PROJECT_VER=strix_4.0 -D RSED_APP=detect -D RSED_DETECTOR=strix_4_0 build
+python package.py build_release
+```
+
+`package.py` checks the target and the detector hash, then updates `src/rsed/resources/esp32s3`. Test the images on a board before you commit them.
 
 ## Speed benchmark
 

@@ -1,0 +1,2 @@
+# Images shipped with Desktop: no build dates or local paths, so the same source gives the same bytes.
+CONFIG_APP_REPRODUCIBLE_BUILD=y

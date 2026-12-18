@@ -22,7 +22,8 @@ NO_BOARD = "Waiting for an ESP32. For a USB adapter, press O to select its port.
 MULTIPLE = "Multiple ESP32 boards found. Press O to select a port."
 NO_USBIPD = "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O."
 CHECK_USBIPD = "Cannot read USB devices. Check usbipd list in PowerShell."
-WRONG_FIRMWARE = "No RSED reply. Check the detect firmware and close other serial monitors."
+WRONG_FIRMWARE = ("No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 N16R8, "
+                  "choose strix_4.0 on page 2 and press F.")
 
 
 class ConnectionIssue(RuntimeError):

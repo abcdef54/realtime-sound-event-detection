@@ -101,6 +101,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.cancel = Event()
         self.job_name = ""
         self.board_info = {}
+        self.facts = None  # What page 2 shows about the board, reread on every refresh.
         self.missing_port = False
         self.connection_hint = ""
         self.checking_usb = False
@@ -452,6 +453,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.query_one("#recall", Static).update(chart)
 
     def fill_models(self) -> None:
+        self.facts = None
         grid = self.query_one("#models", DataTable)
         running = self.board_info.get("model_id") or self.board_info.get("detector")
         title = self.tr("Detectors · Enter to select")

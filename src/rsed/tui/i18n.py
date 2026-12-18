@@ -334,7 +334,8 @@ VI = {
     "Multiple ESP32 boards found. Press O to select a port.": "Tìm thấy nhiều bo mạch ESP32. Nhấn O để chọn cổng.",
     "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O.": "WSL cần usbipd-win để kết nối USB. Cài công cụ này trên Windows hoặc nhấn O để chọn cổng.",
     "Cannot read USB devices. Check usbipd list in PowerShell.": "Không đọc được danh sách USB. Chạy usbipd list trong PowerShell để kiểm tra.",
-    "No RSED reply. Check the detect firmware and close other serial monitors.": "Không nhận được phản hồi từ RSED. Kiểm tra firmware detect và đóng các ứng dụng khác đang dùng cổng này.",
+    "No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 N16R8, choose strix_4.0 on page 2 and press F.":
+        "Không nhận được phản hồi từ RSED. Đóng ứng dụng khác đang dùng cổng này. Để cài RSED lên ESP32-S3 N16R8, chọn strix_4.0 ở tab 2 rồi nhấn F.",
     "WSL could not attach the ESP32. Close Windows serial apps and press U.": "WSL không kết nối được với ESP32. Đóng ứng dụng đang dùng cổng trên Windows rồi nhấn U.",
     "Multiple ESP32 boards on Windows. Attach the intended board to WSL with usbipd.": "Windows nhận nhiều bo mạch ESP32. Dùng usbipd để kết nối bo mạch cần dùng với WSL.",
     "ESP32 already attached but no serial port is visible. Check usbipd list.": "ESP32 đã được kết nối nhưng chưa thấy cổng nối tiếp. Kiểm tra bằng usbipd list.",
@@ -1060,7 +1061,8 @@ VI.update({
     "Invalid audio samples": "Tệp âm thanh chứa mẫu không hợp lệ.",
     "Unsupported model metadata": "Thông tin mô hình chưa được hỗ trợ trên ESP32.",
     "Normalization is too small for float32": "Hệ số chuẩn hóa của mô hình quá nhỏ.",
-    "Expected a matching ESP-IDF bootloader and application": "Bo cần có sẵn bộ khởi động và ứng dụng ESP-IDF phù hợp.",
+    "Expected a matching ESP-IDF bootloader and application":
+        "Bo cần có sẵn bộ khởi động và ứng dụng ESP-IDF phù hợp. Với ESP32-S3 N16R8, hãy cài strix_4.0 ở tab 2 trước.",
     "Model checksum mismatch": "Mô hình trên ESP32 không khớp với tệp trên máy tính.",
     "Standalone firmware did not start": "Firmware vừa nạp chưa khởi động. Kiểm tra bo ở tab 5.",
     "No bootable application slot": "Không tìm thấy phân vùng ứng dụng có thể khởi động.",
@@ -1080,4 +1082,23 @@ VI.update({
     "TFLite Micro rejected the graph or ran out of arena memory": "TFLite Micro không chạy được mô hình hoặc thiếu bộ nhớ.",
     "ESP32 rejected the tensor size": "ESP32 từ chối kích thước dữ liệu đầu vào.",
     "ESP32 inference failed or output size changed": "ESP32 suy luận lỗi hoặc trả về sai kích thước kết quả.",
+})
+
+# Installing the packaged detector.
+VI.update({
+    "Blank board": "Bo trống",
+    "The flash is empty, so there is nothing to back up.": "Flash đang trống nên không có gì để sao lưu.",
+    "Can install": "Có thể cài", "Can install on ESP32-S3 N16R8": "Có thể cài lên ESP32-S3 N16R8",
+    "For ESP32-S3 N16R8. The board restarts for a backup. You confirm before anything is written.":
+        "Dành cho ESP32-S3 N16R8. Bo sẽ khởi động lại để sao lưu. Ứng dụng hỏi lại trước khi ghi.",
+    "This board is blank. Write the bootloader, partition table and app to {port}? Keep USB connected.":
+        "Bo đang trống. Ghi bộ khởi động, bảng phân vùng và ứng dụng vào {port}? Giữ kết nối USB.",
+    "Backup verified. Replace the bootloader, partition table and app on {port}? This also clears settings saved by the previous firmware. Keep USB connected.":
+        "Đã sao lưu. Thay bộ khởi động, bảng phân vùng và ứng dụng trên {port}? Cấu hình do firmware cũ lưu cũng bị xóa. Giữ kết nối USB.",
+    "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.": "Firmware này cần ESP32-S3 N16R8 có flash 16 MB và PSRAM octal.",
+    "Write detector firmware": "Ghi firmware", "Write bootloader and partition table": "Ghi bộ khởi động và bảng phân vùng",
+    "Confirm the detector starts": "Kiểm tra mô hình đã chạy",
+    "Restore entire flash": "Khôi phục toàn bộ flash",
+    "The bootloader, partition table or saved settings also changed since this backup. Nothing was written. Return the whole flash to {time}?":
+        "Bộ khởi động, bảng phân vùng hoặc cấu hình cũng đã thay đổi sau bản sao này. Chưa ghi gì. Đưa toàn bộ flash về lúc {time}?",
 })

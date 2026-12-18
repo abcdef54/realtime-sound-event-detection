@@ -1,0 +1,9 @@
+{
+  "detector": "strix_4.0",
+  "bundle_sha256": "0e9aebeb66e17ce6e6735262e5b58de5b234d8692c2807f10c7267af81906267",
+  "files": {
+    "bootloader.bin": "64d3314d2f947119322c978a8f34cd6bbb1988debb0731d7f1ddf8f390d0bc1b",
+    "partitions.bin": "d3f5b4b493314041255f3691f1277424dc876ae0fc2ab4b8a38eb84a772a8412",
+    "strix_4.0.bin": "054ff19aed05d43bccfe8f6cd249d10d8ffedfab2da122dce54aa6851c710449"
+  }
+}

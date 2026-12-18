@@ -10,11 +10,45 @@ from ..adapters.embedded import CAPACITY, analyze, payload
 from ..adapters.external import config
 from ..demo import FOLDER
 from .flash import digest, require
-from .layout import app_slot, SECTOR
+from .layout import app_slot, SECTOR, TABLE
 
 IMAGES = Path(__file__).resolve().parents[1] / "resources/standalone"
+DETECTOR = IMAGES.parent / "esp32s3"
 HEADER = struct.Struct("<8s7I2f68s32s")
 OFFSET = 0x90000
+
+
+def detector_manifest():
+    return json.loads((DETECTOR / "images.json").read_text(encoding="utf-8"))
+
+
+def detector_parts(board):
+    """The packaged bootloader, partition table and detector app, for the one board they were built for."""
+    require(board["chip"] == "esp32s3" and board["octal"] and board["size"] == 1 << 24,
+            "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.")
+    manifest = detector_manifest()
+    parts = []
+    for name in ("bootloader.bin", "partitions.bin", manifest["detector"] + ".bin"):
+        data = (DETECTOR / name).read_bytes()
+        require(digest(data) == manifest["files"][name], "Invalid firmware image")
+        parts.append(data)
+    minimum, maximum = struct.unpack_from("<HH", parts[0], 15)
+    require(minimum <= board["revision"] <= maximum, "Unsupported chip revision")
+    return parts
+
+
+def detector_chunks(board, original):
+    """Replace only the app when the board can start it. Otherwise lay out the whole flash, boot area last."""
+    boot, table, app = detector_parts(board)
+    n = (len(app) + SECTOR-1) // SECTOR * SECTOR
+    try:
+        offset, size = app_slot(original)
+        if original[0] == 0xe9 and original[12:14] == boot[12:14] and n <= size:
+            return [(offset, app + original[offset+len(app):offset+n])]
+    except ValueError:
+        pass
+    head = (boot.ljust(TABLE, b"\xff") + table).ljust(0x10000, b"\xff")
+    return [(0x10000, app.ljust(n, b"\xff")), (0, head)]
 
 
 def firmware(board):
@@ -68,6 +102,7 @@ def pack(doc, audio=None):
 def assemble(board, original, block):
     from esptool.targets import CHIP_DEFS
     binary = firmware(board)
+    require(original[TABLE:TABLE+2] == b"\xaa\x50", "Expected a matching ESP-IDF bootloader and application")
     offset, size = app_slot(original)
     boot = CHIP_DEFS[board["chip"]].BOOTLOADER_FLASH_OFFSET
     require(original[boot] == 0xe9 and original[boot+12:boot+14] == binary[12:14]

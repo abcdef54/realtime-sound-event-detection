@@ -19,8 +19,11 @@ def identity(port):
 
 
 class FirmwareActions:
-    def flash_job(self, label, work, done, folder=None):
+    def flash_job(self, label, work, done, folder=None, outside=None):
         def failed(error):
+            if outside and str(error) == flash.OUTSIDE:
+                outside()
+                return True
             body = self.tr.error(str(error))
             if folder:
                 body += "\n\n" + self.tr("Recovery · Page 5 → Backups and restore") + "\n" + str(folder)
@@ -40,6 +43,10 @@ class FirmwareActions:
         port = self.port
 
         def saved(result):
+            if result.get("blank"):
+                self.push_screen(Details(self.tr("Blank board"), Text(self.tr("The flash is empty, so there is nothing to back up."))))
+                return
+            self.refresh_device()
             heading = "Already backed up. No new copy." if result.get("reused") else "Verified backup"
             self.push_screen(Details(self.tr(heading), Text(str(result["folder"]))))
 
@@ -56,7 +63,13 @@ class FirmwareActions:
             return
         from .backups import Backups
         from .connection import board_mac
-        self.push_screen(Backups(board_mac(self.port)), lambda item: item and self.restore_backup(item))
+
+        def closed(item):
+            self.refresh_device()  # Copies may have been deleted.
+            if item:
+                self.restore_backup(item)
+
+        self.push_screen(Backups(board_mac(self.port)), closed)
 
     def restore_backup(self, item):
         from .backups import created, title
@@ -74,13 +87,18 @@ class FirmwareActions:
             def restore(watch):
                 if action == "backup-restore-now":
                     jobs.run("backup", port, watch)
-                jobs.run("restore", port, watch, folder=folder)
+                jobs.run("restore-all" if action == "restore-all" else "restore", port, watch, folder=folder)
                 try:
                     return identity(port)
                 except (OSError, RuntimeError, ValueError):
                     return {}
 
-            self.flash_job("Restore firmware", restore, restored, folder)
+            self.flash_job("Restore firmware", restore, restored, folder, outside)
+
+        def outside():
+            self.push_screen(Choice(self.tr("Restore entire flash"), self.tr(
+                "The bootloader, partition table or saved settings also changed since this backup. Nothing was written. "
+                "Return the whole flash to {time}?", time=created(item, self.tr)), [("restore-all", "Restore entire flash")]), begin)
 
         text = (self.port_label + "\n" + title(item, self.tr) + "  ·  " + created(item, self.tr) + "\n" +
                 self.tr("Replace the current app with this backup? Keep power and USB connected."))
@@ -101,13 +119,24 @@ class FirmwareActions:
 
     def board_backup(self, name):
         """The newest copy of this exact model that belongs to the connected board."""
+        key = self.model_hash(name)
+        return next((item for item in self.board_facts()[1] if key and item.model == key), None)
+
+    def board_facts(self):
+        """Models seen on a chip and copies of the connected board. Each table refresh reads them once."""
+        from ..deployment import history
         from .connection import board_mac
-        mac, key = board_mac(self.port), self.model_hash(name)
-        return next((item for item in archive.saved() if mac and key and item.model == key and item.meta["mac"] == mac), None)
+        if self.facts is None:
+            mac = board_mac(self.port)
+            self.facts = history.load(), [item for item in archive.saved() if mac and item.meta["mac"] == mac]
+        return self.facts
+
+    def installable(self, name):
+        from ..deployment.image import detector_manifest
+        return name == detector_manifest()["detector"] and self.board_info.get("chip", "esp32s3") == "esp32s3"
 
     def board_status(self, name, *, detail=False):
         """What the ESP32 can do with this model now. The table shows the first fact, the details show all."""
-        from ..deployment import history
         from .device import chip_name
         tr = self.tr
         if name in self.packages:
@@ -118,13 +147,15 @@ class FirmwareActions:
         else:
             current = tr("Needs an ESP-IDF build" if detail else "PC only")
             running = self.board_model() == name
-        chips = history.load().get(self.model_hash(name), {})
+            if self.installable(name):
+                current = tr("Can install on ESP32-S3 N16R8" if detail else "Can install")
+        chips = self.board_facts()[0].get(self.model_hash(name), {})
         facts = [tr("Running")] if running else []
         if chips:
             facts.append(tr("Has run") + " · " + ", ".join(map(chip_name, chips)))
         if self.board_backup(name):
             facts.append(tr("Backup of this board" if detail else "Backup"))
-        if not facts or detail and name in self.packages:
+        if not facts or detail and not running and (name in self.packages or self.installable(name)):
             facts.append(current)
         return "  ·  ".join(dict.fromkeys(facts)) if detail else facts[0]
 
@@ -142,6 +173,8 @@ class FirmwareActions:
             self.notify(self.tr("{name} is already running on the ESP32.", name=name))
         elif item := self.board_backup(name):
             self.restore_backup(item)
+        elif self.installable(name):
+            self.install_detector(name)
         else:
             self.notify(self.tr("No backup of {name} for this board. See the ESP-IDF build steps in rsed_c/README.md.", name=name),
                         severity="warning")
@@ -172,6 +205,37 @@ class FirmwareActions:
     def select_board_model(self, info):
         self.device_result(info)
         self.action_use_board()
+
+    def install_detector(self, name):
+        port = self.port
+
+        def finished(result):
+            self.select_board_model(result["info"])
+            self.push_screen(Details(self.tr("Model flashed to ESP32"), Text(
+                self.tr("{name} is running. Open page 4 to test it.", name=name))))
+
+        def prepared(snapshot):
+            folder = Path(snapshot["folder"]) if snapshot["folder"] else None
+            text = ("This board is blank. Write the bootloader, partition table and app to {port}? Keep USB connected."
+                    if snapshot["blank"] else
+                    "Backup verified. Replace the bootloader, partition table and app on {port}? This also clears settings "
+                    "saved by the previous firmware. Keep USB connected." if snapshot["boot"] else
+                    "Backup verified. Replace the current app on {port}? Keep USB connected.")
+
+            def begin(action):
+                if action:
+                    self.flash_job("Flash model", lambda watch: jobs.run("install", snapshot["port"], watch, folder=folder),
+                                   finished, folder)
+
+            self.push_screen(Choice(name, self.tr(text, port=snapshot["port"]), [("install-now", "Flash model")]), begin)
+
+        def begin(action):
+            if action:
+                self.flash_job("Back up firmware", lambda watch: jobs.run("prepare", port, watch), prepared)
+
+        self.push_screen(Choice(name, self.tr(
+            "For ESP32-S3 N16R8. The board restarts for a backup. You confirm before anything is written."),
+            [("prepare-install", "Back up firmware")]), begin)
 
     def action_deploy_model(self):
         from textual.widgets import DataTable
@@ -228,6 +292,7 @@ class FirmwareActions:
                 if installed(doc, current) and compatible(doc, current) and current.get("block_sha256") == flash.digest(block):
                     return None
                 snapshot = jobs.run("backup", port, watch)
+                flash.require(not snapshot.get("blank"), "Expected a matching ESP-IDF bootloader and application")
                 board, original = flash.load_backup(Path(snapshot["folder"]))
                 assemble(board, original, block)
                 return snapshot, block, source

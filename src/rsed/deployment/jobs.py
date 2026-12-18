@@ -1,5 +1,6 @@
 """Keep esptool output separate from Textual and hold one serial session per check."""
 from contextlib import closing
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -8,6 +9,7 @@ from tempfile import TemporaryDirectory
 import time
 
 from . import flash
+from .image import detector_chunks, detector_manifest, detector_parts
 
 
 def observe(port, expected=None):
@@ -33,6 +35,29 @@ def check_progress(board, first, expected=None):
     return dict(second, previous_windows=first["windows"])
 
 
+def started(port, bundle):
+    from ..runtime.board import DetectBoard
+    with closing(DetectBoard(port, timeout=6)) as board:
+        info = board.info()
+    flash.require(info.get("bundle_sha256") == bundle and info.get("model_ok") == "1", "Firmware verification failed")
+    return dict(info, serial_port=port)
+
+
+def back_up(esp, board, port, progress, install=False):
+    """Save the flash unless it is blank or already saved. Report what an install would replace."""
+    progress("Compare with saved backups")
+    current, original = esp.flash_md5sum(0, board["size"]).lower(), flash.blank(board["size"])
+    result = dict(board=board, port=port, folder="", blank=current == hashlib.md5(original, usedforsecurity=False).hexdigest())
+    if not result["blank"]:
+        reused = flash.saved_copy(board, current)
+        folder = reused or flash.snapshot(esp, board, progress)
+        result.update(folder=str(folder), reused=bool(reused))
+        original = flash.load_backup(folder)[1]
+    if install:
+        result["boot"] = len(detector_chunks(board, original)) > 1
+    return result
+
+
 def execute(action, port, root, folder=None):
     step = 0
 
@@ -43,16 +68,23 @@ def execute(action, port, root, folder=None):
 
     progress("Identify chip and read protection settings")
     with flash.connection(port) as (esp, board):
-        if action == "backup":
-            reused = flash.saved_copy(esp, board, progress)
-            folder = reused or flash.snapshot(esp, board, progress)
-            return dict(folder=str(folder), board=board, port=port, reused=bool(reused))
-        folder = Path(folder)
-        if action == "restore":
-            return flash.restore(esp, board, folder, progress)
-        flash.require(action == "deploy", "Unknown operation")
-        block = (root / "block").read_bytes()
-        result = flash.deploy(esp, board, folder, block, progress)
+        if action in ("backup", "prepare"):
+            if action == "prepare":
+                detector_parts(board)  # Refuse another board before the long read.
+            return back_up(esp, board, port, progress, install=action == "prepare")
+        folder = Path(folder) if folder else None
+        if action in ("restore", "restore-all"):
+            return flash.restore(esp, board, folder, progress, everything=action == "restore-all")
+        if action == "install":
+            flash.install(esp, board, folder, progress)
+        else:
+            flash.require(action == "deploy", "Unknown operation")
+            block = (root / "block").read_bytes()
+            result = flash.deploy(esp, board, folder, block, progress)
+    if action == "install":
+        progress("Confirm the detector starts")
+        time.sleep(1.5)
+        return dict(info=started(port, detector_manifest()["bundle_sha256"]))
     progress("Confirm independent inference")
     time.sleep(1.5)
     from .image import HEADER

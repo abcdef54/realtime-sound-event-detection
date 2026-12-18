@@ -316,7 +316,7 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-The board receives audio from a PC over USB. If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). Otherwise, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
+The board receives audio from a PC over USB. If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). On an ESP32-S3 N16R8, the Desktop app [installs Strix 4.0 from page 2](docs/desktop.md#install-strix-40-on-a-new-board) without ESP-IDF. To build the firmware yourself, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
 
 ```bash
 git clone --depth 1 --single-branch --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
