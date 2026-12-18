@@ -1,0 +1,116 @@
+"""The packaged first-run demo must work without a USB device or user data."""
+import asyncio
+
+import pytest
+
+from rsed.recordings import RecordingStore
+from rsed.recordings.benchmarks import aggregate
+from rsed.recordings.dataset import scan
+from rsed.recordings.dataset_runs import history, run_dataset
+from rsed.demo import PACKAGE, FOLDER, reset_demo
+from rsed.packages import discover, install_package
+from rsed.adapters.embedded import inspect_model
+from rsed.tui.device import verdict
+from rsed.tui.i18n import Translator
+
+
+def test_measured_limits():
+    tr = Translator("en")
+    p = aggregate([dict(max_step_ms=n, hop_ms=100, output_errors=2) for n in [10, 105, 20]])
+    assert "Over hop" in verdict("ESP32", p, tr)
+    assert "not measured" in verdict("PC", p, tr)
+    assert "no deadline" in verdict("ESP32", {}, tr)
+    assert p["output_errors"] == 6
+
+
+def test_preserve_other_results_and_packages(tmp_path, monkeypatch):
+    pytest.importorskip("ai_edge_litert")
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "pkgs"))
+    doc = install_package(PACKAGE)
+    assert inspect_model(doc).state == "FP32"
+    assert inspect_model(dict(doc, runtime="onnx")).state == "Blocked"
+    store = RecordingStore.named("private")
+    other = tmp_path / "demo"
+    other.mkdir()
+    (other / "quiet.wav").write_bytes((FOLDER / "quiet.wav").read_bytes())
+    normal = run_dataset(store, scan(other)[0], doc["id"])
+    run_dataset(store, scan(FOLDER)[0], doc["id"])
+    assert reset_demo(store, packages=True) == 1
+    assert list(history(store)) == [normal]
+    assert doc["id"] in discover()[0]
+
+
+def test_demo_controls(tmp_path, monkeypatch):
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from rsed.tui.app import RsedApp
+    from rsed.tui.controls import Details
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "pkgs"))
+
+    async def exercise():
+        app = RsedApp(store="first", lang="vi", port="manual")
+        async with app.run_test(size=(80, 24)) as pilot:
+            async def settle():
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            await pilot.press("2", "f7")
+            assert await pilot.click("#install-demo")
+            await settle()
+            assert app.highlighted_model() == "rsed_demo_tone"
+            await pilot.press("enter", "8")
+            assert app.page == 9
+            assert await pilot.click("#convert-int8")
+            assert await pilot.click("#demo-calibration")
+            await settle()
+            assert isinstance(app.screen, Details)
+            assert app.checks["rsed_demo_tone_int8"].state == "INT8"
+            await pilot.press("escape", "2", "down", "enter")
+            assert app.model == "rsed_demo_tone_int8"
+            for _ in range(2):
+                await pilot.press("4")
+                assert await pilot.click("#demo-dataset")
+                await settle()
+                await pilot.press("enter")
+                assert app.screen.query_one("#run-board-dataset")
+                assert await pilot.click("#run-dataset")
+                await settle()
+                assert app.rows[0].f1 == 1
+            await pilot.press("h", "enter")
+            assert await pilot.click("#compare-dataset")
+            await settle()
+            await pilot.press("r")
+            await settle()
+            assert app.comparisons.report["devices"] == ["PC", "PC"]
+            await pilot.press("1")
+            assert await pilot.click("#reset-demo")
+            assert await pilot.click("#reset-packages")
+            await settle()
+            assert not app.packages and not app.datasets
+            assert not list(app.store.comparisons.glob("*/snapshot.json"))
+
+    asyncio.run(exercise())
+
+
+def test_transient_doctor(tmp_path, monkeypatch):
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from rsed.tui.app import RsedApp
+    from rsed.tui.controls import Details
+    from rsed.tui import doctor
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "pkgs"))
+
+    async def exercise():
+        app = RsedApp(store="fresh", port="auto", state_dir=tmp_path / "cfg")
+        async with app.run_test(size=(96, 28)) as pilot:
+            original = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+            monkeypatch.setattr(doctor, "diagnose", lambda _: [["✓", "sample", "ok"]])
+            assert await pilot.click("#doctor")
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            assert isinstance(app.screen, Details)
+            assert "sample" in app.screen.body.plain
+            assert original == {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+            assert not app.state.messages
+
+    asyncio.run(exercise())
