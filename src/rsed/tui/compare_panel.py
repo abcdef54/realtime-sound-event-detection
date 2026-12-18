@@ -14,6 +14,7 @@ from textual.widgets.option_list import Option
 from ..comparisons import history
 from ..comparisons.engine import Settings, compare, inventory, profiles
 from .controls import Details
+from .device import verdict
 from .published import archives, published_pair
 from .services import PROFILES, detect
 from .library import Choice
@@ -216,6 +217,23 @@ class ComparePanel(VerticalScroll):
         if self.is_mounted and self.settings:
             self.update_buttons()
 
+    def device(self, name):
+        if not name:
+            return ""
+        if self.settings.published:
+            return self.archived.get(name, {}).get("device", "?")
+        if name.endswith("_board") or " · ESP32" in name:
+            return "ESP32"
+        if name.count(" · ") >= 2:
+            return name.rsplit(" · ", 1)[1]
+        return "PC"
+
+    def caption(self, name):
+        if not name:
+            return ""
+        device = self.device(name)
+        return name if name.startswith(device + " · ") else f"{device} · {name.removesuffix('_board')}"
+
     def update_buttons(self):
         tr, s, report = self.app.tr, self.settings, self.report
         if s is None:
@@ -224,7 +242,7 @@ class ComparePanel(VerticalScroll):
             labels_source = tr("Use recordings" if s.published else "Benchmarks")
         else:
             labels_source = ""
-        labels = dict(a=s.left or tr("Baseline"), b=s.right or tr("Candidate"),
+        labels = dict(a=self.caption(s.left) or tr("Baseline"), b=self.caption(s.right) or tr("Candidate"),
                       s=labels_source,
                       c=tr("Class-aware" if s.aware else "Class-agnostic"),
                       p=tr(PROFILES.get(s.profile, s.profile or "—")),
@@ -279,6 +297,9 @@ class ComparePanel(VerticalScroll):
         memory = report["performance"].get("process_peak_bytes")
         if memory:
             content.append(f"\n{tr('Peak process memory')}   {memory['a']/2**20:.1f} → {memory['b']/2**20:.1f} MiB")
+        devices = report.get("devices") or [self.device(k) for k in (s.left, s.right)]
+        for letter, device, perf in zip("AB", devices, report.get("device_performance", [{}, {}])):
+            content.append(f"\n{letter}  " + verdict(device, perf, tr))
         summary_box.update(content)
         notes.update(self.note())
         if not report["rows"]:
@@ -349,10 +370,10 @@ class ComparePanel(VerticalScroll):
 
         if key in ("a", "b"):
             if s.published:
-                options = [(name, name) for name in self.archived]
+                options = [(name, self.caption(name)) for name in sorted(self.archived, key=self.device)]
             else:
-                names = sorted(set(self.files) | set(self.app.specs))
-                options = [(name, name + "   ·   " + (tr("{count} saved", count=len(self.files[name]))
+                names = sorted(set(self.files) | set(self.app.specs), key=lambda k: (self.device(k) != "PC", k))
+                options = [(name, self.caption(name) + "   ·   " + (tr("{count} saved", count=len(self.files[name]))
                             if name in self.files else tr("Run on PC"))) for name in names]
             field = "left" if key == "a" else "right"
             self.choose(TOOLS[key], options, lambda k: update(**{field: k}), getattr(s, field))

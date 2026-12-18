@@ -47,6 +47,8 @@ def inventory(store):
                 except (ValueError, OSError, KeyError, TypeError, OverflowError):
                     skipped.append(str(path))
                     continue
+            if not path.name.startswith("model_") and doc.get("hardware") not in ("CPU", "PC"):
+                name += " · " + doc["hardware"]
             paths[name].setdefault(slug, []).append(path)
     return dict(paths), skipped
 
@@ -220,7 +222,7 @@ def compare(store, settings, *, files=None, progress=None):
                   identities={}, warnings=[], performance={}, classes={}, metrics={})
     counts = [defaultdict(Counter), defaultdict(Counter)]
     measures = defaultdict(list)
-    board = settings.left.endswith("_board") != settings.right.endswith("_board")
+    timings = [[], []]
     for n, slug in enumerate(shared):
         if progress:
             progress(n, len(shared))
@@ -261,7 +263,11 @@ def compare(store, settings, *, files=None, progress=None):
                 local = [defaultdict(Counter), defaultdict(Counter)]
                 scores = [_score(d, lab, events, a, settings, native, c, name)
                           for d, a, c, name in zip(docs, alerts, local, (settings.left, settings.right))]
-            rows = changes(slug, events, *alerts, scores, board)
+            devices = [("ESP32" if p.stem.endswith("_board") or d.get("hardware", "").startswith("ESP32")
+                        else "PC" if p.name.startswith("model_") or d.get("hardware") in ("CPU", "PC")
+                        else d.get("hardware", "?")) for d, p in zip(docs, paths)]
+            report["devices"] = devices
+            rows = changes(slug, events, *alerts, scores, set(devices) == {"PC", "ESP32"})
             report["clips"][slug] = dict(duration=duration, events=events, original=original,
                                          a=alerts[0], b=alerts[1], labels_hash=digest(lab),
                                          paths=[p.name for p in paths], hashes=[digest(d) for d in docs])
@@ -272,7 +278,9 @@ def compare(store, settings, *, files=None, progress=None):
                         bucket[key].update(value)
                 report["scored"].append(slug)
             a, b = map(_perf, docs)
-            mixed_cache = a.get("cache_hit") != b.get("cache_hit")
+            for values, perf in zip(timings, (a, b)):
+                values.append(perf)
+            mixed_cache = a.get("cache_hit", 0) != b.get("cache_hit", 0)
             if mixed_cache and "elapsed_ms" in a and "elapsed_ms" in b:
                 message = "Different cache use. Timing and memory changes are unavailable."
                 if message not in report["warnings"]:
@@ -285,6 +293,9 @@ def compare(store, settings, *, files=None, progress=None):
             report["excluded"][slug] = str(exc)
     if progress:
         progress(len(shared), len(shared))
+    if timings[0]:
+        from ..recordings.benchmarks import aggregate
+        report["device_performance"] = [aggregate(side) for side in timings]
     if report["scored"]:
         report["metrics"] = paired(*(_summary(side[None]) for side in counts))
         for key in report["identities"][0]["labels"]:

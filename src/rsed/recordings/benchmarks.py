@@ -195,10 +195,11 @@ def compare_shared(settings, docs):
     classes = [{s.key: values(s) for s in r.breakdown} for r in pair]
     perf = {}
     first, second = a["performance"], b["performance"]
-    if not warnings and first.get("cache_hit") == second.get("cache_hit"):
+    if not warnings and first.get("cache_hit", 0) == second.get("cache_hit", 0):
         for k in sorted(first.keys() & second.keys() - {"cache_hit"}):
             perf[k] = dict(a=first[k], b=second[k], delta=second[k]-first[k], recordings=pair[0].recordings)
-    return dict(settings=asdict(settings), warnings=warnings, clips={}, rows=[], performance=perf, excluded={},
+    return dict(devices=[d["device"] for d in docs], device_performance=[first, second],
+                settings=asdict(settings), warnings=warnings, clips={}, rows=[], performance=perf, excluded={},
                 only_a=[], only_b=[], scored=[], shared_count=pair[0].recordings if not warnings else 0,
                 rule="Imported benchmarks", identities=[dict(labels=sorted(c)) for c in classes],
                 metrics=paired(*map(values, pair), compatible=not warnings),
