@@ -89,4 +89,4 @@ if __name__ == "__main__":
         reply = execute(job, serial_port, directory, source)
         flash.save(directory / "result", json.dumps(reply).encode())
     except Exception as exc:
-        raise SystemExit(str(exc) or type(exc).__name__)
+        raise SystemExit(" ".join(str(exc).split()) or type(exc).__name__)

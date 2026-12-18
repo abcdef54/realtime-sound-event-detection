@@ -51,7 +51,12 @@ def connection(port):
     from esptool.util import flash_size_bytes
 
     require(port and "://" not in port and port != "auto", "Choose a local serial port")
-    esp = esptool.connect_esp(port=port, connect_attempts=4)
+    try:
+        esp = esptool.connect_esp(port=port, connect_attempts=4)
+    except (esptool.FatalError, OSError) as exc:
+        detail = next(iter(str(exc).splitlines()), type(exc).__name__)
+        raise RuntimeError("Cannot reach the ESP32 bootloader. Close other serial apps. If it still fails, hold BOOT "
+                           "while you reconnect USB, then try again. " + detail) from exc
     try:
         chip = esp.CHIP_NAME.lower().replace("-", "")
         require(re.fullmatch("esp32[a-z0-9]*", chip), "Unsupported chip")

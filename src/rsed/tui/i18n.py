@@ -46,6 +46,9 @@ ERROR_PREFIXES = {
     "Cannot read media streams from ": "Không đọc được dữ liệu từ ",
     "Could not extract media. ": "Không thể tách âm thanh. ",
     "Microphone stopped. ": "Mic đã dừng. ",
+    "Cannot reach the ESP32 bootloader. Close other serial apps. If it still fails, hold BOOT while you reconnect USB, then try again. ":
+        "Không kết nối được với bộ khởi động của ESP32. Đóng ứng dụng khác đang dùng cổng. Nếu vẫn lỗi, giữ nút BOOT khi cắm lại USB rồi thử lại. ",
+    "Standalone startup failed · ": "Firmware vừa nạp không khởi động được · ",
     "Check the board firmware. It must match ": "Kiểm tra firmware trên bo mạch. Cần dùng đúng bản ",
 }
 
@@ -1047,4 +1050,34 @@ VI.update({
     "Convert this model to INT8 on page 8 first.": "Hãy chuyển mô hình này sang INT8 ở tab 8 trước.",
     "No backup of {name} for this board. See the ESP-IDF build steps in rsed_c/README.md.":
         "Bo này chưa có bản sao {name}. Xem cách build bằng ESP-IDF trong rsed_c/README.md.",
+})
+
+# Firmware images, partitions and the flash transport.
+VI.update({
+    "Invalid firmware image": "Ảnh firmware không hợp lệ.",
+    "Unsupported chip revision": "Firmware này không hỗ trợ phiên bản chip của bo.",
+    "Audio shorter than one complete window": "Âm thanh ngắn hơn một cửa sổ của mô hình. Chọn tệp dài hơn.",
+    "Invalid audio samples": "Tệp âm thanh chứa mẫu không hợp lệ.",
+    "Unsupported model metadata": "Thông tin mô hình chưa được hỗ trợ trên ESP32.",
+    "Normalization is too small for float32": "Hệ số chuẩn hóa của mô hình quá nhỏ.",
+    "Expected a matching ESP-IDF bootloader and application": "Bo cần có sẵn bộ khởi động và ứng dụng ESP-IDF phù hợp.",
+    "Model checksum mismatch": "Mô hình trên ESP32 không khớp với tệp trên máy tính.",
+    "Standalone firmware did not start": "Firmware vừa nạp chưa khởi động. Kiểm tra bo ở tab 5.",
+    "No bootable application slot": "Không tìm thấy phân vùng ứng dụng có thể khởi động.",
+    "Missing partition checksum": "Bảng phân vùng thiếu mã kiểm tra.",
+    "Partition checksum mismatch": "Bảng phân vùng bị hỏng. Mã kiểm tra không khớp.",
+    "Unexpected partition entries": "Bảng phân vùng có mục không xác định.",
+    "Invalid app partition": "Phân vùng ứng dụng không hợp lệ.",
+    "Invalid OTA partition": "Phân vùng OTA không hợp lệ.",
+    "Invalid flash size": "Dung lượng của bản sao không hợp lệ.",
+    "Choose a local serial port": "Hãy chọn cổng nối tiếp trên máy này.",
+    "Incomplete flash read": "Chưa đọc hết flash. Kiểm tra cáp USB rồi thử lại.",
+    "Flash verification failed": "Dữ liệu trên flash không khớp sau khi kiểm tra. Hãy thử lại.",
+    "Restored flash verification failed": "Đã ghi bản sao nhưng flash chưa khớp. Giữ nguồn và thử khôi phục lại.",
+    "Unsupported chip": "Chưa hỗ trợ chip này.",
+    "Invalid board identity": "Không đọc được mã định danh của bo.",
+    "Unknown flash size": "Không xác định được dung lượng flash.",
+    "TFLite Micro rejected the graph or ran out of arena memory": "TFLite Micro không chạy được mô hình hoặc thiếu bộ nhớ.",
+    "ESP32 rejected the tensor size": "ESP32 từ chối kích thước dữ liệu đầu vào.",
+    "ESP32 inference failed or output size changed": "ESP32 suy luận lỗi hoặc trả về sai kích thước kết quả.",
 })

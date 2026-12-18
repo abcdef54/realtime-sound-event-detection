@@ -324,6 +324,43 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
     asyncio.run(exercise())
 
 
+def test_every_firmware_message_has_a_vietnamese_text():
+    import ast
+    from pathlib import Path
+    pytest.importorskip("textual")
+    import rsed
+    from rsed.tui.i18n import Translator
+    tr, missing = Translator("vi"), []
+    root = Path(rsed.__file__).parent
+    for path in (*(root/"deployment").glob("*.py"), root/"adapters/waveform_board.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(node, ast.Call):
+                continue
+            name = getattr(node.func, "id", getattr(node.func, "attr", ""))
+            args = node.args[1:2] if name == "require" else node.args[:1] if name in ("ValueError", "RuntimeError", "progress") else []
+            for text in args:
+                while isinstance(text, ast.BinOp):  # A fixed sentence followed by device details.
+                    text = text.left
+                if isinstance(text, ast.Constant) and tr.error(text.value) == text.value:
+                    missing.append(f"{path.name}:{node.lineno} {text.value}")
+    assert [line for line in missing if "Unknown operation" not in line] == []
+
+
+def test_connection_failure_is_one_actionable_line(monkeypatch):
+    esptool = pytest.importorskip("esptool")
+    pytest.importorskip("textual")
+    from rsed.tui.i18n import Translator
+
+    def fail(**kwargs):
+        raise esptool.FatalError("Failed to connect to ESP32-S3: No serial data received.\nFor troubleshooting steps visit: https://x")
+    monkeypatch.setattr(esptool, "connect_esp", fail)
+    with pytest.raises(RuntimeError) as error:
+        with flash.connection("/dev/ttyACM0"):
+            pass
+    text = Translator("vi").error(str(error.value))
+    assert "giữ nút BOOT" in text and text.endswith("No serial data received.") and "\n" not in text
+
+
 def test_packaged_images():
     pytest.importorskip("esptool")
     from rsed.deployment.image import firmware, IMAGES
