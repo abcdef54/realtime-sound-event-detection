@@ -88,6 +88,23 @@ class DatasetActions:
 
     def folder_controls(self):
         self.query_one("#run-folder", Button).disabled = self.busy
+        row = self.query_one("#dataset-folders", DataTable).cursor_row
+        self.query_one("#forget-folder", Button).disabled = self.busy or not row
+
+    def action_forget_folder(self):
+        grid = self.query_one("#dataset-folders", DataTable)
+        if self.busy or self.page != 4 or not grid.cursor_row:
+            return
+        selected = self.folders[grid.cursor_row - 1]
+
+        def confirm(action):
+            if action == "forget-path":
+                self.save_folders([p for p in self.folders if p != selected])
+            grid.focus()
+
+        self.push_screen(Choice(self.tr("Remove from this list?"),
+                                str(selected) + "\n" + self.tr("Files and saved scores will stay in place."),
+                                [("forget-path", "Forget path")]), confirm)
 
     def save_folders(self, folders, selected=None):
         try:

@@ -105,6 +105,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 yield Button(id="run-folder", flat=True, action="app.run_folder", classes="primary")
                 yield button("dataset")
                 yield button("demo_dataset")
+                yield Button(id="forget-folder", flat=True, action="app.forget_folder")
             yield note("metric-title", "heading")
             yield note("benchmark-intro", "hint")
             with Horizontal(classes="tools"):
@@ -153,6 +154,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
 def translate_workspace(app, tr) -> None:
     translate_buttons(app)
     app.query_one("#run-folder", Button).label = tr("Run selected")
+    app.query_one("#forget-folder", Button).label = tr("Forget path")
     guide = app.query_one("#page-guide", Button)
     guide.label = "F1"
     guide.tooltip = tr("Page help")

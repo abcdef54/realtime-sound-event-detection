@@ -292,6 +292,11 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             event.stop()
             self.query_one("#clips", DataTable).focus()
             return
+        if self.page == 4 and event.key == "delete" and self.focused is self.query_one("#dataset-folders"):
+            event.prevent_default()
+            event.stop()
+            self.action_forget_folder()
+            return
         if self.page == 4 and self.screen is self.screen_stack[0] and event.key == "d":
             event.prevent_default()
             event.stop()
@@ -1206,6 +1211,10 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             grid.add_row(*cells, key=str(index))
         if not self.rows:
             self.query_one("#score-info", Static).update(self.tr("Recall counts events found. Precision counts correct alerts. F1 combines both."))
+
+    @on(DataTable.RowHighlighted, "#dataset-folders")
+    def highlight_folder(self):
+        self.folder_controls()
 
     @on(DataTable.RowSelected, "#dataset-folders")
     def select_folder(self):

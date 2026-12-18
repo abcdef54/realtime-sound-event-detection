@@ -874,3 +874,8 @@ VI.update({
     "Datasets": "Bộ dữ liệu", "Folder · Enter to run": "Thư mục · Enter để chạy",
     "Run selected": "Chạy bộ đã chọn",
 })
+
+VI.update({
+    "Forget path": "Gỡ đường dẫn", "Remove from this list?": "Gỡ khỏi danh sách này?",
+    "Files and saved scores will stay in place.": "Giữ nguyên tệp gốc và các kết quả đã lưu.",
+})

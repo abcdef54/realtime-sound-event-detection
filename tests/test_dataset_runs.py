@@ -214,3 +214,31 @@ def test_remember_dataset_before_first_run(folder):
             assert isinstance(app.screen, Pick) and folder.name in app.screen.title_text
 
     asyncio.run(exercise())
+
+
+def test_forget_only_the_path(folder):
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from rsed.tui.app import RsedApp
+
+    async def exercise():
+        originals = {p: p.read_bytes() for p in folder.iterdir()}
+        app = RsedApp(store="forget", lang="vi", port="manual")
+        run = run_dataset(app.store, scan(folder)[0], "strix_4.0")
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("4")
+            grid = app.query_one("#dataset-folders")
+            assert app.query_one("#forget-folder").disabled
+            grid.focus()
+            await pilot.press("down", "delete", "escape")
+            assert grid.row_count == 2
+            assert await pilot.click("#forget-folder")
+            assert await pilot.click("#forget-path")
+            await pilot.pause()
+            assert grid.row_count == 1
+        app = RsedApp(store="forget", lang="vi", port="manual")
+        async with app.run_test() as pilot:
+            assert app.folders == [] and app.datasets == [run]
+            assert {p: p.read_bytes() for p in folder.iterdir()} == originals
+
+    asyncio.run(exercise())
