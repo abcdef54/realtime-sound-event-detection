@@ -4,7 +4,7 @@ GUIDES = {
         """1 · Bắt đầu và kiểm tra
 F10 tạo hoặc đổi dự án. Từng dự án giữ bản ghi và điểm riêng. Các gói mô hình dùng chung.
 S chạy mẫu kính vỡ trên PC và lưu vào dự án. Shift+S chọn mẫu khác. A thêm tệp. M mở mic.
-Ctrl+R kiểm tra các chức năng trong thư mục tạm, kể cả bo nếu có. Không ghi âm, không nạp firmware và không lưu báo cáo. Dấu ! báo sai khác. Dấu ○ là chưa xác minh.
+Ctrl+R hiện bước đang chạy và thời gian đã qua. Doctor kiểm tra các chức năng trong thư mục tạm, kể cả bo nếu có. Không ghi âm, không nạp firmware và không lưu báo cáo. Dấu ! báo sai khác. Dấu ○ là chưa xác minh.
 Ctrl+G xóa kết quả của bộ mẫu ở tab 4 và các so sánh chỉ dùng bộ đó. Chọn gỡ cả gói mẫu nếu muốn thử lại F7.""",
 
         """2 · Chọn bộ phát hiện
@@ -19,7 +19,9 @@ R chạy PC. B chạy PC rồi ESP32 với firmware detect khớp. V đổi ngu�
 Space nghe, Enter chọn cảnh báo. N mở dòng thời gian, W mở phổ và nhãn trên web. K xem hoặc nhập kết quả, X xuất CSV, F9 xuất HTML. F6 mở hàng đợi.""",
 
         """4 · Đánh giá và đo tốc độ
-Ctrl+T mở bộ mẫu hai giây. D chọn thư mục, gồm cả thư mục con. Chọn mô hình, xem số tệp rồi chọn PC hoặc ESP32. Esc dừng. H mở lịch sử, chạy lại hoặc so sánh.
+Chọn bộ dữ liệu bằng ↑↓ rồi nhấn Enter. Ctrl+T mở bộ mẫu hai giây. Để thử âm 440 Hz, chọn rsed_demo_tone hoặc bản INT8 rồi chọn PC.
+D thêm thư mục, quét cả thư mục con và lưu đường dẫn vào dự án. Chọn dòng và nhấn Delete để gỡ đường dẫn. Tệp và điểm vẫn còn.
+Kiểm tra ESP32 đọc firmware. Chỉ bo có Waveform v1 nhận được gói INT8 tùy chỉnh. Với Strix 4.0, chọn strix_4.0. Esc dừng. H mở lịch sử.
 E chấm các bản ghi đã có nhãn. Khi thư viện trống, E chạy mẫu trên PC nếu phù hợp. P đổi môi trường, C đổi cách ghép lớp, T đổi hạn báo. I xem từng âm. F11 nhập, F12 xuất điểm.
 Recall là tỷ lệ sự kiện tìm thấy. Precision là tỷ lệ cảnh báo đúng. F1 cân bằng hai tỷ lệ. Thiếu nhãn thì chỉ đọc tốc độ và số cảnh báo. Thời gian ESP32 cần nằm trong bước xử lý.""",
 
@@ -44,13 +46,13 @@ O xem phạm vi và thời gian. I xem từng âm. F lọc, U duyệt, Enter m�
         """8 · Kiểm tra và chuyển INT8
 Cài gói tin cậy bằng F7 ở tab 2. Dòng chưa đạt hiện lý do. Chọn mô hình TFLite FP32 bằng ↑↓ rồi Enter hoặc Ctrl+K. Chọn WAV đại diện. Âm mẫu chỉ để thử thao tác.
 Bản mới có đuôi _int8. F8 ở 2 gỡ bản cũ nếu cần chuyển lại. So sánh điểm trước và sau trên cùng dữ liệu.
-Chọn dòng INT8 và nhấn Enter để chuyển sang tab 4 với đúng mô hình. INT8 mới qua kiểm tra định dạng. Ở 4 chọn bản INT8 và ESP32 với Waveform v1 để thử trên bo. PC chuẩn bị đầu vào và đếm điểm lệch. Strix không nhận gói này.""",
+Theo dõi bước xử lý và thời gian trên thanh trạng thái. Chọn dòng INT8 và nhấn Enter để chuyển sang tab 4 với đúng mô hình. INT8 mới qua kiểm tra định dạng. Ở 4 chọn bản INT8 và ESP32 với Waveform v1 để thử trên bo. PC chuẩn bị đầu vào và đếm điểm lệch. Strix không nhận gói này.""",
     ),
     "en": (
         """1 · Start and verify
 F10 switches workspaces. Recordings and scores are local to a workspace. Installed detectors are shared.
 S saves a PC sample run. Shift+S selects a sample. A imports files. M opens microphone controls.
-Ctrl+R tests Desktop in temporary storage and checks an attached board. It never records, flashes or saves a report. ! marks differences and ○ means unverified.
+Ctrl+R shows the current step and elapsed time. Doctor tests Desktop in temporary storage and checks an attached board. It never records, flashes or saves a report. ! marks differences and ○ means unverified.
 Ctrl+G resets demo dataset results and demo-only comparisons. Optionally remove both demo packages to try F7 again.""",
 
         """2 · Select a detector
@@ -63,7 +65,9 @@ R runs on PC. B adds ESP32 replay with matching detect firmware. V switches view
 Space plays, Enter selects alerts, N opens the timeline. W opens web labels. K opens saved runs. X exports CSV and F9 exports HTML.""",
 
         """4 · Benchmark
-Ctrl+T opens the two-second demo. D selects a folder including subfolders. Check the count, select a model and choose PC or ESP32. Esc stops. H reopens runs for replay or comparison.
+Use ↑↓ and Enter to run a listed dataset. Ctrl+T opens the two-second demo. For the 440 Hz tone, choose rsed_demo_tone or its INT8 copy and run on PC.
+D scans a folder and its subfolders. This workspace remembers the path. Delete removes a selected path and keeps files and scores.
+Check ESP32 reads the firmware. Custom INT8 needs Waveform v1. For Strix 4.0 choose strix_4.0. Esc stops. H opens history.
 E scores labeled runs or starts compatible PC samples in an empty library. P selects profile, C class matching and T deadline. I shows per-sound scores. F11 imports and F12 exports scores.
 Recall counts events found. Precision measures correct alerts. F1 balances both. Unlabeled audio measures rate and speed only.""",
 
@@ -88,6 +92,6 @@ O shows coverage, I sound scores, F filters and U opens review. Enter inspects, 
         """8 · Check and convert
 Install a trusted package with F7 on page 2. Read the reason for blocked rows. Select a float32 TFLite model with ↑↓ and press Enter or Ctrl+K. Choose representative WAV audio. The demo tone is for practice.
 Select the separate _int8 copy on 2. F8 removes a previous copy before repeating conversion. Compare accuracy on identical data.
-Press Enter on an INT8 row to use it on page 4. INT8 is a format check. Test on 4 with Waveform v1. The PC prepares input and counts differences. Strix cannot accept these packages.""",
+The status bar shows the current step and elapsed time. Press Enter on an INT8 row to use it on page 4. INT8 is a format check. Test on 4 with Waveform v1. The PC prepares input and counts differences. Strix cannot accept these packages.""",
     ),
 }

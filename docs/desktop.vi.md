@@ -42,10 +42,10 @@ Chưa thử trực tiếp trên máy Mac. Cài Command Line Tools bằng `xcode-
 
 ## Chạy thử trong vài phút
 
-1. Mở **1 → Kiểm tra** hoặc nhấn **Ctrl+R**. Chờ hộp tổng kết. Dấu ✓ là đạt, ! là có sai khác, ○ là chưa xác minh và ✗ là lỗi. Đóng bằng Esc. Doctor dùng thư mục tạm riêng, không ghi lịch sử hoặc thay gói trong dự án. Doctor chỉ liệt kê đầu vào mic, kiểm tra công cụ phát và thử bo đã kết nối với firmware hiện có. Doctor không bật mic hay nạp firmware.
+1. Mở **1 → Kiểm tra** hoặc nhấn **Ctrl+R**. Theo dõi tên bước, số bước trên tổng số 15 và thời gian đã chạy. Hộp tổng kết hiện khi kiểm tra xong. Dấu ✓ là đạt, ! là có sai khác, ○ là chưa xác minh và ✗ là lỗi. Đóng bằng Esc. Doctor dùng thư mục tạm riêng, không ghi lịch sử hoặc thay gói trong dự án. Doctor chỉ liệt kê đầu vào mic, kiểm tra công cụ phát và thử bo đã kết nối với firmware hiện có. Doctor không bật mic hay nạp firmware.
 2. Nhấn **2**, **F7** và **Cài mẫu · FP32**. Chọn `rsed_demo_tone` bằng Enter. Gói mẫu tính độ tương đồng với âm 440 Hz theo từng cửa sổ 100 ms. Nhãn `alarm` chỉ để thử quy trình.
 3. Nhấn **4**, **Ctrl+T**, chọn mô hình vừa cài, chọn **Chạy trên PC**. Bộ mẫu gồm hai tệp WAV dài một giây. Một tệp có một sự kiện và tệp còn lại có nhãn rỗng. Kết quả mong đợi của mô hình mẫu là 1/1 và F1 bằng 100%. Hai giây này không đại diện cho độ chính xác thực tế.
-4. Nhấn **8**, chọn dòng FP32, nhấn Enter và chọn **Âm mẫu**. Hộp kết quả cho biết số cửa sổ và sai khác điểm lớn nhất. Bản gốc còn nguyên. Chọn `rsed_demo_tone_int8` ở **2** rồi lặp lại bước 3.
+4. Nhấn **8**, chọn dòng FP32, nhấn Enter và chọn **Âm mẫu**. Hộp kết quả cho biết số cửa sổ và sai khác điểm lớn nhất. Bản gốc còn nguyên. Đóng hộp kết quả. Nhấn **Enter** trên dòng INT8 để sang tab 4. Chọn **Bộ mẫu**, nhấn **Enter** và xác nhận mô hình INT8. Chọn **Chạy trên PC**.
 5. Nhấn **H** ở **4**, chọn một lần chạy và chọn **So sánh**. Xác định A và B, nhấn **R**. Cũng có thể mở **7**, nhấn **S** để chọn các điểm đã lưu. Muốn so sánh thiết bị, chạy lại cùng bộ bằng **ESP32** với firmware phù hợp.
 6. Nhấn **1 → Đặt lại mẫu**. **Chỉ kết quả** xóa lượt đo của bộ mẫu và so sánh chỉ gồm các lượt đó trong dự án hiện tại. **Kết quả và gói mẫu** gỡ thêm hai bản do quy trình mẫu tạo, dùng chung mọi dự án. Bản ghi, nhãn cá nhân, tệp đã xuất, dữ liệu nhập và kết quả trên thư mục riêng vẫn còn. Dùng **J** ở tab 3 để gỡ các bản ghi mẫu đã thêm bằng **S**.
 
@@ -76,7 +76,13 @@ Nhấn số để đổi trang. **F1** mở hướng dẫn của trang đang xem
 
 ### 4 · Đánh giá
 
-**D** chọn thư mục thật. RSED quét cả thư mục con và đọc từng tệp mà không nhập hết vào thư viện. Với USB lớn, hãy tạo thư mục nhỏ riêng và kiểm tra số tệp trước khi chạy. **Ctrl+T** dùng bộ mẫu có sẵn. Chọn mô hình rồi chọn thiết bị. **Esc** dừng mà không lưu điểm dở dang. **H** mở lịch sử, chạy lại cùng thư mục hoặc so sánh. **F12** xuất điểm của dòng thư mục đang chọn. Với bản ghi, chọn thiết bị để xuất điểm mô hình đang dùng. **F11** nhập điểm tổng hợp.
+Bảng **Bộ dữ liệu** luôn có **Bộ mẫu** gồm tone.wav và quiet.wav. Dùng **↑↓** rồi **Enter** hoặc **Chạy bộ đã chọn**. Ctrl+T mở thẳng bộ mẫu. Phím **E** bên dưới dành cho bản ghi và các đoạn mẫu của thư viện.
+
+1. Nhấn **D** hoặc **Ctrl+D** và chọn thư mục. RSED quét cả thư mục con. Sau khi quét thành công, ứng dụng lưu đường dẫn trong dự án. Bạn có thể nhấn **Esc** ở bước chọn mô hình và chạy sau.
+2. Chọn mô hình, kiểm tra số tệp rồi chọn **Chạy trên PC**. Muốn dùng bo, chọn **Kiểm tra ESP32** nếu chưa đọc firmware. Chọn **Chạy trên ESP32** khi firmware phù hợp.
+3. Để gỡ thư mục khỏi bảng, chọn dòng rồi nhấn **Delete** hoặc **Gỡ đường dẫn** và xác nhận. Tệp gốc và lịch sử điểm vẫn còn. Dùng **D** để thêm lại.
+
+RSED không sao chép cả thư mục vào thư viện. Mở ứng dụng không quét lại các thư mục đã lưu. Với USB lớn, hãy tạo thư mục nhỏ riêng và kiểm tra số tệp trước khi chạy. **Esc** dừng mà không lưu điểm dở dang. **H** mở lịch sử, chạy lại cùng thư mục hoặc so sánh. **F12** xuất điểm của dòng thư mục đang chọn. Với bản ghi, chọn thiết bị để xuất điểm mô hình đang dùng. **F11** nhập điểm tổng hợp.
 
 Đặt `clip.json` cạnh `clip.wav` để chấm điểm. Thời gian tính bằng giây. Nhãn phải thuộc danh sách lớp của mô hình.
 
@@ -104,13 +110,21 @@ PC tính chênh lệch B trừ A. A và B ghi nơi chạy suy luận. Có thể 
 
 ### 8 · Chuyển mô hình
 
-Chọn dòng FP32 và nhấn Enter hoặc **Ctrl+K**. Chọn một WAV đại diện cho môi trường thực tế. Bộ hiệu chuẩn dùng tối đa 20 giây, hai triệu khung nguồn và 32 cửa sổ mỗi tệp. Phần chuyển đổi chạy bằng LiteRT trên PC. Ứng dụng kiểm tra đầu ra và cài gói `_int8` riêng. Nếu trùng ID, dùng **F8** gỡ bản cũ sau khi kiểm tra. Đánh giá trên dữ liệu riêng với cùng ngưỡng trước khi sử dụng.
+Cài gói bằng **F7** ở tab 2. Mở tab 8, chọn dòng FP32 và nhấn Enter hoặc **Ctrl+K**. Chọn một WAV đại diện cho môi trường thực tế. Bộ hiệu chuẩn dùng tối đa 20 giây, hai triệu khung nguồn và 32 cửa sổ mỗi tệp. Phần chuyển đổi chạy bằng LiteRT trên PC. Theo dõi bước hiện tại và thời gian đã chạy. Mô hình nhỏ có thể hoàn tất cả 5 bước trong chưa đầy một giây. Ứng dụng kiểm tra đầu ra và cài gói `_int8` riêng. Nếu trùng ID, về tab 2 và dùng **F8** gỡ bản cũ sau khi kiểm tra. Đánh giá trên dữ liệu riêng với cùng ngưỡng trước khi sử dụng.
 
 Chỉ hỗ trợ gói TFLite waveform mono NT hoặc NTC có một đầu vào và một đầu ra điểm cố định. Kiểm tra danh sách phép toán trong [embedded.py](../src/rsed/adapters/embedded.py). Giới hạn gói mô hình đầu vào 8 MiB, đồ thị INT8 2 MiB và vùng tensor 2 MiB. Với ONNX, Python hoặc đồ thị bị chặn, xuất lại TFLite từ mã huấn luyện với phép toán phù hợp. Đổi đuôi tệp không chuyển được mô hình.
 
 ### F6 · Hàng đợi
 
 Lọc danh sách ở 3. **P** chọn đích cho tác vụ mới, **K** thêm dòng đang chọn, **A** thêm mọi dòng hiện ra. **R** chạy, tạm dừng hoặc tiếp tục. **D** xem nhật ký. **Y** thử lại dòng lỗi, **Enter** mở kết quả. **Delete** gỡ tác vụ, **C** dọn dòng đã xong. **F6** quay lại. Dùng tab 4 cho bộ INT8 tùy chỉnh trên bo.
+
+## Vì sao bo Strix không nhận mô hình INT8?
+
+Đổi sang INT8 tạo một bản sao trên PC. Firmware là chương trình đang chạy trên bo. Strix 4.0 chỉ chạy mô hình tích hợp của nó. Khi ứng dụng báo cần Waveform v1, bo chưa nhận mô hình tùy chỉnh.
+
+- Để thử bản INT8 ngay, chọn dòng INT8 ở tab 8, nhấn **Enter** và chạy bộ mẫu trên **PC**.
+- Để thử bo đang chạy Strix 4.0, ở tab 4 chọn bộ dữ liệu, chọn mô hình strix_4.0 và kiểm tra ESP32. Chọn **Chạy trên ESP32**. Dùng mẫu kính vỡ ở tab 1 để thử nhận dạng với Strix.
+- Để đo mô hình tùy chỉnh trên bo, cần firmware Waveform v1. Sau khi đổi bo hoặc firmware, nhấn **Kiểm tra lại ESP32** ở tab 4 hoặc **U** ở tab 5. Ứng dụng không tự thay firmware.
 
 ## Thử Waveform v1 trên phần cứng
 
