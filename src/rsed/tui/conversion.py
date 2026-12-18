@@ -1,4 +1,6 @@
 """Select an installed waveform package and calibrate a separate INT8 copy."""
+from time import monotonic
+
 from rich.text import Text
 from textual.widgets import Button, DataTable, Static
 
@@ -72,7 +74,7 @@ class ConversionActions:
         from ..adapters.quantize import convert
         doc = self.packages[key]
 
-        def ready(result):
+        def ready(started, result):
             from ..demo import managed_demo, mark_demo
             output, stats = result
             if managed_demo(doc):
@@ -82,7 +84,8 @@ class ConversionActions:
             self.action_reload()
             grid.move_cursor(row=grid.get_row_index(output["id"]), animate=False)
             grid.focus()
-            message = self.tr("INT8 copy created on PC. Calibrated {n} windows. Maximum score change {delta:.6g}.",
+            message = "5/5 · " + self.tr("Elapsed · {seconds:.1f} s", seconds=monotonic()-started) + "\n"
+            message += self.tr("INT8 copy created on PC. Calibrated {n} windows. Maximum score change {delta:.6g}.",
                               n=stats["windows"], delta=stats["max_error"])
             message += "\n\n" + self.tr("Close this window and press Enter on the INT8 row to open page 4.")
             message += "\n" + waveform_hint(self.board_info, self.tr)
@@ -94,9 +97,10 @@ class ConversionActions:
             if len(paths) > 1 or paths and not paths[0].is_file():
                 self.notify(self.tr("Choose one audio file."), severity="warning")
                 return
+            started = monotonic()
             self.start_job(self.tr("Converting to INT8"),
                            lambda watch: convert(doc, paths[0] if paths else None, watch=watch),
-                           ready, activity="#convert-progress")
+                           lambda result: ready(started, result), activity="#convert-progress")
 
         def chosen(action):
             if action == "demo-calibration":

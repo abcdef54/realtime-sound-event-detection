@@ -94,11 +94,14 @@ class WorkspaceActions:
     def action_doctor(self):
         if self.busy:
             return
+        from time import monotonic
         from .doctor import diagnose
         port = self.port
+        started = monotonic()
 
         def finished(rows):
-            body = Text(self.tr("Temporary check. Microphone inputs only. No recording or flashing.") + "\n\n")
+            body = Text(self.tr("Elapsed · {seconds:.1f} s", seconds=monotonic()-started) + "\n")
+            body.append(self.tr("Temporary check. Microphone inputs only. No recording or flashing.") + "\n\n")
             for mark, name, detail in rows:
                 body.append(f"{mark}  {self.tr(name)}   {self.tr(detail)}\n",
                             {"✗": "bold red", "!": "bold yellow", "○": "dim"}.get(mark, ""))

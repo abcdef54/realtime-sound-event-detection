@@ -37,7 +37,6 @@ def representative(doc, audio):
 
 
 def build(doc, audio, target, step):
-    step.write_text("1/5 Check the FP32 model", encoding="utf-8")
     try:
         from ai_edge_litert._pywrap_tensorflow_lite_calibration_wrapper import CalibrationWrapper
     except ImportError as exc:
@@ -81,6 +80,7 @@ def convert(doc, audio=None, *, watch=None):
         target = Path(folder) / "converted.zip"
         step = target.with_name("step")
         if watch:
+            step.write_text("1/5 Check the FP32 model", encoding="utf-8")
             watch(step)
         proc = subprocess.run([sys.executable, "-m", __name__, doc["id"], fingerprint(doc),
                                str(audio or ""), str(target)], capture_output=True, timeout=150)

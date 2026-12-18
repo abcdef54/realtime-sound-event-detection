@@ -913,3 +913,4 @@ VI.update({
     "For the 440 Hz tone, select rsed_demo_tone or its INT8 copy.":
         "Để nhận ra âm 440 Hz, chọn rsed_demo_tone hoặc bản INT8 của nó.",
 })
+VI["Elapsed · {seconds:.1f} s"] = "Thời gian chạy · {seconds:.1f} giây"

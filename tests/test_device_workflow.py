@@ -68,6 +68,7 @@ def test_demo_controls(tmp_path, monkeypatch):
             assert await pilot.click("#demo-calibration", offset=(2, 0))
             await settle()
             assert isinstance(app.screen, Details)
+            assert "5/5 · Thời gian chạy" in app.screen.body.plain
             assert app.checks["rsed_demo_tone_int8"].state == "INT8"
             await pilot.press("escape")
             assert app.query_one("#convert-int8").disabled

@@ -25,7 +25,7 @@ class Activity:
         elapsed = monotonic() - self.started
         frames = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
         frame = frames[int(elapsed * 10) % len(frames)]
-        minutes, seconds = divmod(int(elapsed), 60)
+        minutes, seconds = divmod(int(elapsed * 10), 600)
         if self.path:
             try:
                 step = self.path.read_text(encoding="utf-8").strip()
@@ -36,7 +36,7 @@ class Activity:
         number, _, name = self.step.partition(" ")
         detail = (self.app.tr("Step {number}", number=number) + " · " + self.app.tr(name)
                   if name else self.app.tr("Starting…"))
-        message = f"{frame}  {minutes:02}:{seconds:02}  {self.label} · {detail}"
+        message = f"{frame}  {minutes:02}:{seconds/10:04.1f}  {self.label} · {detail}"
         self.line.update(message)
         self.status.update(message)
 
