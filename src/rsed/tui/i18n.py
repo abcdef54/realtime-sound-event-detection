@@ -1001,3 +1001,7 @@ VI.update({
 })
 
 VI["Select the model running on ESP32 on page 2."] = "Ở tab 2, chọn mô hình đang chạy trên ESP32."
+VI.update({
+    "PC microphone": "Mic máy tính",
+    "Press R to send microphone audio to ESP32 via USB.": "Nhấn R để gửi âm thanh từ mic máy tính sang ESP32 qua USB.",
+})

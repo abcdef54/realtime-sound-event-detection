@@ -143,6 +143,8 @@ class WorkspaceActions:
         if action in ("detect", "review", "listen") and self.slug:
             if not (self.store.path(self.slug) / "pcm.npy").is_file():
                 return self.tr("Source audio is missing. Import the recording again.")
+        if action in ("microphone", "record_mic") and self.checks[self.model].state == "INT8":
+            return ""
         if action in ("replay", "both", "view", "differences") and self.checks[self.model].state == "INT8":
             if action in ("both", "replay") and self.board_info:
                 from ..adapters.waveform_board import compatible

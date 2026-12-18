@@ -109,3 +109,27 @@ def test_capture_pipe_reads_pcm_and_reports_interruption(monkeypatch):
         np.testing.assert_array_equal(next(stream), np.ones(SR // 10, np.int16))
     with pytest.raises(microphone.InputStopped, match="Disconnected"):
         next(stream)
+
+
+def test_live_custom_int8(tmp_path, monkeypatch):
+    pytest.importorskip("ai_edge_litert")
+    from rsed.demo import FOLDER, PACKAGE
+    from rsed.packages import install_package
+    from rsed.adapters.quantize import convert
+    from rsed.adapters.external import output_path
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "pkgs"))
+    doc, _ = convert(install_package(PACKAGE))
+    store = RecordingStore("demo", tmp_path / "audio", tmp_path / "labels")
+    pcm = np.tile(to_int16(load_audio(FOLDER / "tone.wav")), 2)
+    windows = []
+
+    def blocks(mic, stop):
+        for i in range(0, len(pcm), 750):
+            yield pcm[i:i + 750]
+
+    monkeypatch.setattr(microphone, "blocks", blocks)
+    slug = live.record_waveform(store, doc["id"], MIC, Event(), Event(),
+                                lambda _, __, rows: windows.extend(rows), pytest.fail)
+    assert windows and windows[0].onsets == {"home"}
+    assert json.loads(output_path(store, slug, doc).read_text())["events"][0]["label"] == "alarm"
+    assert not output_path(store, slug, doc, "board").exists()

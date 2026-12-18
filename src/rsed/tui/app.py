@@ -226,7 +226,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
                    "C Class   T Time   P Profile", "U Read   Y Replay" if "pc" in self.available else "U Check board   O Port", mic)
         if self.package:
             actions = ("A Add file   S Run sample", actions[1], recordings, "E Score labeled recordings",
-                       "U Check board   O Port", "2 Choose detector")
+                       "U Check board   O Port", mic if not self.restriction("record_mic") else "2 Choose detector")
         parts = [self.tr("1–8 Pages"), self.tr(actions[self.page - 1]), self.tr("? Commands"), self.tr("Q Quit")]
         focus = self.tr("F1 Help")
         if len("   ".join(parts + [focus])) <= self.size.width - 4:
@@ -930,7 +930,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.modified[slug] = time()
             self.clips[slug] = self.store.meta(slug)
             self.filter_text = ""
-            self.display_run(slug, "pc")
+            self.display_run(slug, "board" if self.mic.on_board else "pc")
+            self.comparisons.clear_project()
             self.dashboard()
             message = self.tr("Saved {slug}   ·   {count} alerts   ·   3  Recordings   ·   W  Web UI",
                               slug=slug, count=len(self.alerts))
