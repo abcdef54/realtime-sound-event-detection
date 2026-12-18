@@ -116,7 +116,11 @@ class SplitZip(ZipFile):
             entry.header_offset += fp.offsets[entry.volume]
         limit = self.start_dir
         for entry in sorted(self.filelist, key=lambda item: item.header_offset, reverse=True):
-            entry._end_offset = limit
+            # Earlier CPython maintenance releases have no ZipInfo._end_offset slot.
+            if entry.header_offset < 0 or entry.header_offset + 30 + entry.compress_size > limit:
+                raise BadZipFile("Invalid split ZIP member bounds")
+            if hasattr(entry, "_end_offset"):
+                entry._end_offset = limit
             limit = entry.header_offset
 
 
