@@ -923,3 +923,17 @@ VI.update({
     "Protected board. No read or write.": "Bo có cơ chế bảo vệ. Đã dừng trước khi đọc hoặc ghi flash.",
     "Backup checksum mismatch": "Bản sao bị thay đổi hoặc hỏng.",
 })
+VI.update({
+    "Restore firmware": "Khôi phục firmware", "Restore original app": "Ghi lại ứng dụng cũ",
+    "Choose the backup for this board": "Chọn bản sao của bo này", "No firmware backup found.": "Chưa có bản sao firmware.",
+    "Replace the current app with this backup? Keep power and USB connected.":
+        "Thay ứng dụng đang chạy bằng bản sao này? Giữ nguồn và cáp USB trong suốt quá trình ghi.",
+    "Restored and verified": "Đã khôi phục và xác minh",
+    "All flash bytes match the backup. Press U to read RSED firmware.":
+        "Toàn bộ flash khớp với bản sao. Nhấn U để đọc firmware RSED.",
+    "Check unchanged bootloader and data": "Đối chiếu bộ khởi động và dữ liệu",
+    "Verify entire flash": "Đối chiếu toàn bộ flash",
+    "Recovery · Page 5 → Restore firmware": "Khôi phục · Tab 5 → Khôi phục firmware",
+    "Backup belongs to a different board": "Bản sao thuộc bo khác. Chưa ghi.",
+    "Flash outside the app has changed. No write.": "Dữ liệu ngoài ứng dụng đã thay đổi. Chưa ghi.",
+})

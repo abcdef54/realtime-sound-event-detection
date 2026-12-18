@@ -48,3 +48,40 @@ class FirmwareActions:
     def backup_summary(self, meta, folder):
         return (f"{meta['chip'].upper()} · {meta['mac']} · {meta['size']/2**20:g} MiB\n"
                 f"{folder}\nSHA-256 · {meta['sha256']}")
+
+    def action_restore_firmware(self):
+        if self.busy:
+            return
+        port = self.port
+        choices = []
+        for path in sorted(flash.backups().glob("*/board.json"), reverse=True):
+            try:
+                meta = json.loads(path.read_text(encoding="utf-8"))
+                title = f"{meta['created']} · {meta['chip']} · {meta['mac']} · {meta['sha256'][:8]}"
+            except (KeyError, ValueError, OSError, TypeError):
+                continue
+            choices.append(((path.parent, meta), title))
+        if not choices:
+            self.notify(self.tr("No firmware backup found."), severity="warning")
+            return
+
+        def confirm(selected):
+            if not selected:
+                return
+            folder, meta = selected
+
+            def restored(result):
+                self.push_screen(Details(self.tr("Restored and verified"), Text(
+                    self.tr("All flash bytes match the backup. Press U to read RSED firmware.") +
+                    "\nSHA-256 · " + result["sha256"])))
+
+            def begin(action):
+                if action:
+                    self.flash_job("Restore firmware", lambda watch: jobs.run("restore", port, watch, folder=folder),
+                                   restored, folder)
+
+            text = (self.port_label + "\n" + self.backup_summary(meta, folder) + "\n" +
+                    self.tr("Replace the current app with this backup? Keep power and USB connected."))
+            self.push_screen(Choice(self.tr("Restore firmware"), text, [("restore-now", "Restore firmware")]), begin)
+
+        self.push_screen(Pick(self.tr("Choose the backup for this board"), choices), confirm)
