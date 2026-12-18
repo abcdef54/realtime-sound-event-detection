@@ -71,7 +71,7 @@ For CLI replay, [prepare and run the sample on the PC](../README.md#run-a-detect
 .venv/bin/rsed real-life board glass_break --model strix_4.0 --port /dev/ttyACM0
 ```
 
-The firmware checks the feature model hash at startup. Replay checks the bundle, model hashes, sound classes and profiles. It writes `model_strix_4.0_board.json` beside the recording. Use `all` as the target to replay the whole library and write `results/real_life/.benchmarks/replay_strix_4.0.json`.
+The firmware checks the feature model hash at startup. Replay checks the bundle, model hashes, sound classes and profiles. It writes `predictions/<id>/model_strix_4.0_board.json` in the active workspace. Use `all` as the target to replay the whole library and write `results/real_life/.benchmarks/replay_strix_4.0.json`.
 
 ## Troubleshooting
 
@@ -88,7 +88,7 @@ Use this workflow to reproduce the research builds with golden inputs and output
 rsed download-model --model mn01
 rsed data download esc50
 rsed build c-header strix_4.0
-python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_4.0/features_int8.tflite
+python rsed_c/host/stage_models.py src/rsed/resources/detectors/strix_4.0/features_int8.tflite
 ```
 
 Then open an ESP-IDF shell in `rsed_c/firmware`. Use the port from the table above. The following commands use the Linux example.

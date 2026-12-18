@@ -97,7 +97,20 @@ Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` 
 rsed tui
 ```
 
-Press `S` to run the sample or `A` to add a file. Open **Recordings** with `3`, select a recording and press `R` to run the detector. Press `K` to review saved runs or `Q` to quit.
+Press **S** to run the labeled glass-break example or **Shift+S** to choose another sample. Press **E** to score it. Use **A** to add your own file, **R** to run it, and **W** to review it in a browser.
+
+### Manage workspaces
+
+Press **F10** to create or switch workspaces. The first workspace lives in `~/RSED/Default`. Each workspace has a `project.json` file and its own recordings, annotations, predictions, benchmarks, comparisons, reports, and cache.
+
+```sh
+rsed workspace create "Test room"
+rsed workspace list
+rsed workspace use Default
+rsed workspace current
+```
+
+Use a name or an absolute path. Set `RSED_HOME` to change the parent folder. Set `RSED_WORKSPACE` to select an existing workspace for the current session.
 
 <details>
 <summary>Keyboard shortcuts, playback and batch processing</summary>
@@ -115,13 +128,13 @@ Use `rsed tui --store demo` to keep test recordings separate. Start in Vietnames
 | Sort benchmark results | Click a column or press `Z` to cycle through recall, precision, and F1 |
 | Stop a run or quit | `Esc` to stop, `Q` to quit |
 
-Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (usually `~/.config/rsed`) on Linux. History may include filenames and error details. Launch flags override saved settings for the session. To reset preferences, choose **Restore defaults** and **Save** in Settings.
+Preferences stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (usually `~/.config/rsed`) on Linux. Each workspace keeps its own task history. It may include filenames and error details. Launch flags override saved settings for the session. To reset preferences, choose **Restore defaults** and **Save** in Settings.
 
 | Key | Page | Actions |
 |---|---|---|
 | 1 | Home | View recall after scoring your labeled recordings |
 | 2 | Detectors | Use ↑↓ and Enter to select a detector, or `I` to inspect its scores by sound |
-| 3 | Recordings | `Space` listen, `/` find, `J` manage, `R` run on PC, `B` run on both devices, `W` open web review |
+| 3 | Recordings | `Space` listen, `/` find, `J` manage, `R` run on PC, `B` run on both devices, `W` open web review, **F9** save an HTML report |
 | 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
@@ -139,7 +152,7 @@ Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CON
 
 **Run a batch** with `F6`. Filter recordings with `/` on tab 3 first if needed. In the queue, `P` chooses PC or PC + ESP32 for new tasks. Press `K` to add the selected recording or `A` for all filtered recordings. `R` starts, pauses or resumes. Enter opens results while other tasks run, `D` shows the log and `Y` retries one failed row.
 
-Each library saves its queue in `results/<store>/.queue.json`. After an interruption, reopen the same library and press `F6`, then `R`. The interrupted stage restarts. A USB retry reuses the saved PC result and feature cache when available. Clearing completed rows keeps the recordings and results.
+Each library saves its queue in `recordings/.queue.json`. After an interruption, reopen the same library and press `F6`, then `R`. The interrupted stage restarts. A USB retry reuses the saved PC result and feature cache when available. Clearing completed rows keeps the recordings and results.
 
 #### Playback and inspection
 
@@ -149,7 +162,7 @@ Each library saves its queue in `results/<store>/.queue.json`. After an interrup
 
 The inspector shows the first firing window for each sound, its recent scores and the saved trigger rule. Scores are model outputs, not calibrated confidence estimates. Older recordings and board runs can lack rule details. Run on PC again to save a full trace.
 
-**Manage** with `J` to rename a recording, open its folder or remove it from the library. The original file and labels stay in place. Removed data stays in `results/<store>/.removed` and still uses disk space. `Ctrl+U` restores the most recent removal. Sort with the column headers or `Z`.
+**Manage** with `J` to rename a recording, open its folder or remove it from the library. The original file and labels stay in place. Removed data stays in `recordings/.removed` and still uses disk space. `Ctrl+U` restores the most recent removal. Sort with the column headers or `Z`.
 
 #### Microphone and video input
 
@@ -159,6 +172,8 @@ The inspector shows the first firing window for each sound, its recent scores an
 
 #### Review and compare alerts
 
+For a custom detector, open **Xem mọi mô hình** (all detectors) to select a run and profile, inspect available window scores, and edit event labels.
+
 **Web review** opens the highlighted alert at its timestamp and profile. Use `V` to choose PC or ESP32 before pressing `W`. The combined view opens PC results unless only the board reported the alert. Missing runs trigger PC inference. Keep the TUI open and use `[` and `]` in the browser to step through windows, inspect scores and follow the spectrogram.
 
 For recordings shorter than 2 seconds, RSED appends silence for one full detection window on both PC and ESP32-S3. The Recordings tab shows how much silence is added. The original file and playback stay unchanged.
@@ -167,11 +182,21 @@ For recordings shorter than 2 seconds, RSED appends silence for one full detecti
 
 **Benchmark** defaults to Class-aware @any. Class-aware checks the sound type. Class-agnostic accepts any detected type. @5s requires detection within five seconds of the event start. @any removes this deadline. Recall measures the fraction of labeled events detected. Precision measures the fraction of judged alerts that were correct, including inferred judgments where available. F1 is the harmonic mean of precision and recall. Press `I` for recall, precision and F1 per sound. A multi-sound alert counts once for each predicted sound. A group approval alone cannot verify every type, so each type is checked against event labels. A dash means the metric is unavailable.
 
+In **Benchmark**, press **F12** to export aggregate scores or **F11** to open a score file. [Compare results and interpret performance measurements](docs/comparing-detectors.md).
+
+#### Share an offline report
+
+On **Recordings**, select a recording with results. Press **F9** to include the selected detector’s PC and ESP32 results when available. For a single saved or imported run, press **K**, select the run, then press **F9**.
+
+Choose **No audio** to share the title, spectrogram, and detections. Choose **Include full audio** only if everyone who receives the file may hear the entire recording. Select **Open report** to check the file before you share it.
+
+From the command line, run `rsed real-life report clip --out clip.html`. Replace `clip` with the recording ID. Add `--include-audio` to embed the audio. Open the HTML file in a browser without RSED or an internet connection.
+
 </details>
 
 ### Run a detector on a recording
 
-From the repository root, `prepare` creates a local recording, `run` saves predictions and `review` starts the browser interface.
+In the active workspace, `prepare` creates a local recording, `run` saves predictions and `review` starts the browser interface.
 
 ```sh
 rsed real-life prepare --sample glass_break --parts 1
@@ -203,14 +228,14 @@ Use the recording ID from the folder printed by `prepare` (here, `clip`). To pro
 
 | What you need | Where to find it |
 |---|---|
-| Alert times and sound types | `results/real_life/clip/model_strix_4.0.json` |
-| Cached model features | `results/real_life/clip/features_strix_4.0.npz` |
-| Your labels and alert judgments | `results/real_life/.labels/clip.json` |
-| Default evaluation output | `results/real_life/.benchmarks/strix_4.0/results.json` |
+| Alert times and sound types | `predictions/clip/model_strix_4.0.json` |
+| Cached model features | `cache/clip/features_c_strix_4.0.npz` |
+| Your labels and alert judgments | `annotations/clip.json` |
+| Default evaluation output | `benchmarks/strix_4.0/results.json` |
 
-If you have labels from an earlier version, back up any existing labels. Copy your label files to `results/real_life/.labels/` with their original names.
+Paths start at the folder printed by `rsed workspace current`. To copy an older library, run `rsed workspace import OLD_RECORDINGS --labels OLD_LABELS`. Replace both folder names with your paths. The command preserves the originals and skips IDs already in the workspace.
 
-After marking events and judging alerts in the review app, run `rsed real-life eval --out results/my-evaluation` to measure event recall and alert precision.
+After marking events and judging alerts in the review app, run `rsed real-life eval` to measure event recall and alert precision.
 
 ## Strix 4.0 results
 
@@ -235,7 +260,7 @@ On PC, Strix 4.0 caught two more screams and two more baby cries within five sec
 
 In **Detectors**, press **F7** to [install an external package](docs/detector-packages.md) and **F8** to remove it. [Run compatible ONNX or TFLite models](docs/detector-packages.md#run-a-waveform-detector) on CPU. Press **Enter** to select a compatible package, then **3** and **R** to run a recording.
 
-Use `rsed detectors` to find built-in IDs for `rsed real-life run --model`. Each [bundle](src/rsed/metadata/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
+Use `rsed detectors` to find built-in IDs for `rsed real-life run --model`. Each [bundle](src/rsed/resources/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
 
 ```bash
 rsed detectors                   # List installed detectors and profiles
@@ -248,7 +273,7 @@ Add `--json` to `rsed detectors` or `rsed models` for scripts. Use `rsed --help`
 
 | Bundle ID | Backbone | Profiles | When to use it |
 |---|---|---|---|
-| [`strix_4.0`](src/rsed/metadata/detectors/strix_4.0) | MN04 | Both | Start here for new recordings |
+| [`strix_4.0`](src/rsed/resources/detectors/strix_4.0) | MN04 | Both | Start here for new recordings |
 | [`tyto_3.6`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/tyto_3.6/README.md) | MN02 | Both | Try a smaller model with 54 features per window |
 | [`strix_3.8`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.8/README.md) | MN04 | Both | Compare the previous alert thresholds |
 | [`strix_3.7_quiet`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) | MN04 | Quiet | Compare adult crying detection in quiet rooms |
@@ -268,7 +293,9 @@ import numpy as np
 from rsed.detector import Detector, bundle_path
 
 detector = Detector.load(bundle_path("strix_4.0"))
-with np.load("results/real_life/clip/features_strix_4.0.npz") as cache:
+from rsed.recordings import RecordingStore
+
+with np.load(RecordingStore.named().features_file("clip", "strix_4.0")) as cache:
     features = detector.features(cache["main"], cache["extra"])
 
 for profile in ("home", "hospital"):
@@ -285,7 +312,7 @@ The board receives audio from a PC over USB. If it already runs Strix 4.0, skip 
 ```bash
 git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
-git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/metadata/detectors/strix_4.0
+git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/resources/detectors/strix_4.0
 python3 rsed_c/host/package_embedded.py
 ```
 

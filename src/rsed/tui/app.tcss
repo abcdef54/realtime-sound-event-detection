@@ -152,6 +152,7 @@ Timeline.compact .dialog-actions { margin-top: 0; }
 #inspector { height: auto; }
 #saved-panel { height: 22; }
 Screen.small #library-actions { height: 2; layout: grid; grid-size: 3; grid-rows: 1; }
+Screen.small #library-actions.with-trash { height: 3; }
 
 #open-queue { margin-left: 1; }
 .queue-actions { height: 1; margin-top: 1; }

@@ -35,7 +35,7 @@ def _store(args):
 
 def _store_arg(p):
     p.add_argument("--store", default=STORE, metavar="NAME",
-                   help="Recording folder under results/ (default: %(default)s)")
+                   help="Named workspace (default: active workspace)")
 
 
 def _model_args(p, many: bool = False, *, external=False):
@@ -73,13 +73,17 @@ class RealLifePrepare(Command):
     def run(self, args):
         store = _store(args)
         if args.sample:
-            from ..tui.services import import_audio
-            slug = import_audio(store, SAMPLES[args.sample], unique=True, parts=args.parts)
+            from ..samples import prepare_sample
+            slug = prepare_sample(store, args.sample, parts=args.parts)
             print(f"prepared {store.path(slug)} ({store.meta(slug)['duration']:.1f} s)")
         elif not args.audio:
             raise SystemExit("Choose a FILE or use --sample glass_break.")
+        from ..recordings.media import import_media
         for src in args.audio:
-            slug = store.prepare(src, args.parts)
+            try:
+                slug = import_media(store, src, parts=args.parts)
+            except (ValueError, OSError, RuntimeError) as exc:
+                raise SystemExit(str(exc)) from exc
             print(f"prepared {store.path(slug)} ({store.meta(slug)['duration']:.1f} s)")
 
 
@@ -179,7 +183,7 @@ class RealLifeEval(Command):
         p.add_argument("--source", default="pc", choices=["pc", "board"], help="Results to score (default: %(default)s)")
         p.add_argument("--out", type=Path, default=None,
                        metavar="DIR", help="Write results.json here (default: "
-                       "results/<store>/.benchmarks/<model>[_board])")
+                       "<workspace>/benchmarks/<model>[_board])")
 
     def run(self, args):
         from ..detector import bundle_path
@@ -205,7 +209,7 @@ class RealLifeVerdicts(Command):
     def add_arguments(self, p):
         _model_args(p, many=True)
         p.add_argument("--out", type=Path, metavar="FILE",
-                       help="Write comparison JSON (default: results/<store>/.benchmarks/auto_verdicts.json)")
+                       help="Write comparison JSON (default: <workspace>/benchmarks/auto_verdicts.json)")
 
     def run(self, args):
         from ..reallife.verdicts import compare
@@ -276,7 +280,7 @@ class RealLifeBoard(Command):
         p.add_argument("--port", default=DEFAULT_PORT, help="USB serial port (default: %(default)s)")
         p.add_argument("--summary", type=Path, default=None,
                        metavar="FILE", help="Replay JSON for target 'all' (default: "
-                       "results/<store>/.benchmarks/replay_<model>.json)")
+                       "<workspace>/benchmarks/replay_<model>.json)")
 
     def run(self, args):
         from ..reallife.board import check_board, replay_summary, run_board
@@ -288,7 +292,7 @@ class RealLifeBoard(Command):
         slugs = store.slugs() if args.target == "all" else [args.target]
         docs = {}
         for n, slug in enumerate(slugs, 1):
-            docs[slug] = run_board(store, slug, det, args.model, board)
+            docs[slug] = run_board(store, slug, det, args.model, board, info=info)
             c = docs[slug]["board"]["comparison"]
             print(f"{n}/{len(slugs)} {slug}: {c['windows']} windows, features differ in {c['features_windows_differ']}, "
                   + ", ".join(f"{s}: vs PC {c[s]['vs_pc_fired_differ']} decisions / {c[s]['vs_pc_onsets_differ']} onsets"
@@ -305,7 +309,7 @@ class RealLifeBoard(Command):
 @command
 class RealLifeCompare(Command):
     path = ("real-life", "compare")
-    help = "Compare two saved detector runs or published benchmarks"
+    help = "Compare two saved detector runs or imported benchmarks"
     examples = ("real-life compare --list-runs", "real-life compare strix_3.8 strix_4.0 --profile hospital --within-5s",
                 "real-life compare strix_4.0 strix_4.0_board --export")
 
@@ -314,7 +318,7 @@ class RealLifeCompare(Command):
         p.add_argument("candidate", nargs="?")
         p.add_argument("--profile", help="Shared profile ID, e.g. home or hospital")
         p.add_argument("--list-runs", action="store_true", help="List IDs and profile choices")
-        p.add_argument("--published", action="store_true", help="Compare optional results under benchmarks/real_life_review/")
+        p.add_argument("--imported", "--published", dest="published", action="store_true", help="Compare imported benchmarks in this workspace")
         p.add_argument("--agnostic", action="store_true", help="Accept any detected class")
         p.add_argument("--within-5s", action="store_true", help="Limit recall to five seconds from label onset")
         p.add_argument("--export", action="store_true", help="Write CSV and JSON beside the saved snapshot")
@@ -325,16 +329,19 @@ class RealLifeCompare(Command):
         from collections import Counter
         from ..comparisons import history
         from ..comparisons.engine import Settings, compare, inventory, profiles
-        from ..tui.published import archives, published_pair
+        from ..recordings.benchmarks import compare_shared, shared as imported_scores
 
         store = _store(args)
-        files = archives() if args.published else inventory(store)[0]
+        files = dict(imported_scores(store)) if args.published else inventory(store)[0]
 
         def sites(name):
-            return list(files[name].get("env", {})) if args.published else profiles(store, files[name])
+            if args.published:
+                from ..recordings.benchmarks import unpack
+                return list(unpack(files[name])["class_aware_any"])
+            return profiles(store, files[name])
 
         if not files and args.published and not (args.list_runs and args.json):
-            raise SystemExit("No archives in benchmarks/real_life_review/. Omit --published to compare your runs.")
+            raise SystemExit("No imported benchmarks. Use 'rsed benchmark import FILE' first.")
         if args.list_runs:
             names = {name: sites(name) for name in sorted(files)}
             print(json.dumps(names) if args.json else "\n".join(f"{k}   {v}" for k, v in names.items()))
@@ -348,7 +355,8 @@ class RealLifeCompare(Command):
             raise SystemExit(f"Choose a shared profile from {shared}.")
         settings = Settings(a, b, profile, not args.agnostic, 5 if args.within_5s else None, args.published)
         try:
-            data = published_pair(settings, files) if args.published else compare(store, settings, files=files)
+            data = (compare_shared(settings, [files[a], files[b]]) if args.published
+                    else compare(store, settings, files=files))
             folder = history.save(store, data)
             exported = history.export(folder, data, {}) if args.export else None
         except (OSError, ValueError, KeyError) as exc:
@@ -357,7 +365,7 @@ class RealLifeCompare(Command):
             print(json.dumps(dict(data, folder=str(folder), export=str(exported) if exported else None)))
             return
         print(f"{a} → {b}   {profile or '—'}   {settings.metric}   {data.get('rule', '—')}")
-        print(f"Scored {len(data['scored'])}   A only {len(data['only_a'])}   B only {len(data['only_b'])}"
+        print(f"Scored {data.get('shared_count', len(data['scored']))}   A only {len(data['only_a'])}   B only {len(data['only_b'])}"
               f"   Excluded {len(data['excluded'])}")
         for message in data["warnings"] + list(set(data["excluded"].values()))[:4]:
             print(message)
@@ -372,3 +380,31 @@ class RealLifeCompare(Command):
         for key, count in Counter(row["kind"] for row in data["rows"]).items():
             print(f"{key:24} {count}")
         print(exported or folder)
+
+
+@command
+class RealLifeReport(Command):
+    path = ("real-life", "report")
+    help = "Create an offline HTML report from saved detections"
+    examples = ("real-life report clip --out clip.html", "real-life report clip --include-audio --lang vi",
+                "real-life report clip --run model_strix_4.0_board.json")
+
+    def add_arguments(self, p):
+        p.add_argument("slug", metavar="ID", help="Prepared recording ID")
+        source = p.add_mutually_exclusive_group()
+        source.add_argument("--model", default=DEFAULT_BUNDLE, metavar="ID",
+                            help="Include saved PC and ESP32 results for this detector (default: %(default)s)")
+        source.add_argument("--run", help="One saved result filename, including an imported JSON result")
+        p.add_argument("--out", type=Path, metavar="FILE", help="New .html file (default: workspace reports folder)")
+        p.add_argument("--include-audio", action="store_true", help="Embed the full listening audio for recipients")
+        p.add_argument("--lang", choices=["en", "vi"], default="en", help="Initial report language")
+        _store_arg(p)
+
+    def run(self, args):
+        from ..recordings.report import export_report
+        try:
+            path = export_report(_store(args), args.slug, model=args.model, run=args.run, out=args.out,
+                                 include_audio=args.include_audio, lang=args.lang)
+        except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+            raise SystemExit(f"Cannot create report: {exc}") from exc
+        print(path)

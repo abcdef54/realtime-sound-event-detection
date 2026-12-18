@@ -74,7 +74,10 @@ def test_cli_batch_and_removal(external, runtime, capsys):
     Runner(queue, "", Event(), {}, lambda *_: None).run(queue.tasks)
     assert queue.tasks[0].state == "Done"
     remove_package(model)
-    assert read_result(output_path(external, "example", doc), "example", .5) == direct
+    saved = read_result(output_path(external, "example", doc), "example", .5)
+    for output in (saved, direct):
+        assert output.pop("performance")["elapsed_ms"] > 0
+    assert saved == direct
 
 
 def test_preflight_before_any_task(external):

@@ -61,6 +61,8 @@ def test_live_matches_independent_file_run(tmp_path, monkeypatch, length):
     doc = json.loads(store.model_file(slug, DEFAULT_BUNDLE).read_text())
     det = Detector.load(bundle_path(DEFAULT_BUNDLE))
     offline = run(store, slug, det, DEFAULT_BUNDLE, pcm=pcm, out=tmp_path / "offline.json")
+    assert doc.pop("performance")["cache_hit"] == 1
+    assert offline.pop("performance")["cache_hit"] == 0
     assert doc == offline
     assert [w.end for w in windows] == list(range(2, length // SR + 1))
     for site, decisions in offline["decisions"].items():

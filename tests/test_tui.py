@@ -191,7 +191,9 @@ def test_compare_and_export_distinguish_missing_changed_and_shifted_alerts(tmp_p
     assert export_alerts(tmp_path, "model", rows, paired=True) != path
 
 
-def test_command_menu_themes_and_metric_controls(app, saved_benchmarks):
+def test_command_menu_themes_and_metric_controls(app, saved_benchmarks, monkeypatch):
+    published = benchmark.published
+    monkeypatch.setattr(benchmark, "published", lambda metric, root: published(metric, svc.REPORTS))
     from rsed.tui.controls import Details
 
 

@@ -45,6 +45,9 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 yield button("microphone")
                 yield button("sample")
                 yield Button("4  Benchmark", id="compare", action="app.page(4)", flat=True)
+            with Horizontal(classes="dialog-actions"):
+                yield button("project")
+                yield button("examples")
             yield note("home-hint", "muted hint")
             for index in range(2):
                 yield Button(id=f"recent-{index}", flat=True, classes="recent", action=f"app.recent({index})")
@@ -71,6 +74,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 yield button("listen")
                 yield button("timeline")
                 yield button("saved_runs")
+                yield button("report")
                 yield button("manage")
                 yield button("restore")
                 yield button("sort", "sort-clips")
@@ -89,6 +93,10 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 yield button("deadline")
                 yield button("evaluate", primary=True)
                 yield button("breakdown")
+            with Horizontal(classes="dialog-actions"):
+                yield button("import_benchmark")
+                yield button("export_benchmark")
+            yield note("score-hint")
             yield table("scores")
             yield note("score-info", "info")
         with VerticalScroll(id="page-5", classes="page"):
@@ -135,7 +143,7 @@ def recall_chart(rows, width: int, theme, tr) -> Text:
             text.append("\n")
         color = theme.primary if row.source.endswith("PC") else theme.secondary
         filled = round((row.recall or 0) * length)
-        source = "PC" if row.source == "Same-class overlap" else row.source.removeprefix("Local ")
+        source = "PC" if row.source == "Same-class overlap" else row.source.removeprefix("Local ").removeprefix("Imported ")
         text.append(f"{tr(PROFILES.get(row.profile, row.profile)):<10}{source:<7}")
         text.append("━" * filled, color).append("─" * (length - filled), theme.variables["line"])
         text.append(f"  {tr.percent(row.recall):>7}", "bold " + color)
@@ -151,7 +159,7 @@ def by_sound(row, theme, tr) -> Text:
         text.append(f"\n{tr(sound(score.key)):<16}{found:>7} {tr.percent(score.recall):>8}  {correct:>9}  "
                     f"{tr.percent(score.precision):>9} ", "not bold")
         text.append(f"{tr.percent(score.f1):>7}", theme.primary)
-    if row.source == "Same-class overlap":
+    if row.source == "Same-class overlap" or getattr(row, "rule", None) == "overlap":
         text.append("\n\n" + tr("Each labeled interval can match one alert of the same type."), "not bold")
         return text
     text.append(tr("\n\nFound = events detected. Correct = valid alerts of that type.\n"

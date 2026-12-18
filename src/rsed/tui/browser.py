@@ -246,3 +246,15 @@ class DetectorPicker(FilePicker):
             self.query_one(OptionList).focus()
             return
         self.dismiss(paths or list(self.selected))
+
+
+class BenchmarkPicker(FilePicker):
+    extensions = {".json"}
+    heading = "Import benchmarks"
+    hint = "Choose benchmark JSON files. Audio and labels stay in their original workspace."
+
+    def on_folder_change(self):
+        self.query_one("#add-folder", Button).display = False
+
+    def action_folder(self):
+        pass

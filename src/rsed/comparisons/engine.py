@@ -262,8 +262,14 @@ def compare(store, settings, *, files=None, progress=None):
                         bucket[key].update(value)
                 report["scored"].append(slug)
             a, b = map(_perf, docs)
+            mixed_cache = a.get("cache_hit") != b.get("cache_hit")
+            if mixed_cache and "elapsed_ms" in a and "elapsed_ms" in b:
+                message = "Different cache use. Timing and memory changes are unavailable."
+                if message not in report["warnings"]:
+                    report["warnings"].append(message)
+                continue
             for key in a.keys() & b.keys():
-                if key.endswith(("_ms", "_bytes")) and all(isinstance(v, (float, int)) for v in (a[key], b[key])):
+                if (key.endswith(("_ms", "_bytes")) or key == "real_time_factor") and all(isinstance(v, (float, int)) for v in (a[key], b[key])):
                     measures[key].append((a[key], b[key]))
         except (KeyError, OSError, TypeError, ValueError, IndexError, AttributeError, OverflowError) as exc:
             report["excluded"][slug] = str(exc)

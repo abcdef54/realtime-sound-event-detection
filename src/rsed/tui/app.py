@@ -1,6 +1,7 @@
 """RSED terminal workspace. Settings are local to this device."""
 from __future__ import annotations
 
+from dataclasses import replace
 from uuid import uuid4
 
 import errno
@@ -48,7 +49,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
     ENABLE_COMMAND_PALETTE = False
     BINDINGS = ([(str(i), f"page({i})", name) for i, name in enumerate(PAGES, 1)]
                 + [(cmd.key, "run_shortcut" if action == "detect" else action, cmd.label) for action, cmd in COMMANDS.items()]
-                + [("ctrl+p", "help", "Commands")])
+                + [("ctrl+p", "help", "Commands"), ("S", "examples", "Examples")])
 
     def __init__(self, model: str | None = None, store: str = "real_life", port: str | None = None,
                  theme: str | None = None, lang: str | None = None, *, state_dir: Path | None = None):
@@ -56,7 +57,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.register_theme(PAPER)
         self.register_theme(GRAPHITE)
         self.state_dir = state_dir
-        self.state = LocalState(state_dir)
+        self.store = RecordingStore.named(store)
+        self.state = LocalState(state_dir, history=self.store.project.path)
         prefs = self.state.prefs
         self.theme = theme or prefs.theme
         self.tr = Translator(lang or prefs.lang)
@@ -65,7 +67,6 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.comparisons = ComparePanel()
         self.before_queue = 3
         self.model = model or prefs.model
-        self.store = RecordingStore.named(store)
         self.review = ReviewSession(self.store)
         self.review_pending = False
         self.port = port or prefs.port
@@ -361,13 +362,13 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.show_device()
         if self.page == 7:
             self.tasks_panel.rebuild()
-        self.status(self.tr("Ready    /    {path}    /    {count} recordings", path=self.store.root, count=len(self.clips)))
+        self.status(self.tr("Ready    /    {path}    /    {count} recordings", path=self.store.name, count=len(self.clips)))
 
     def dashboard(self, screen_width: int | None = None) -> None:
         screen_width = screen_width or self.size.width
         self.recent_activity()
         active = f"{self.model}   /   {self.store.name}" if screen_width >= 106 else self.model
-        self.query_one("#active", Static).update(active if screen_width >= 90 else "")
+        self.query_one("#active", Static).update(Text(active if screen_width >= 90 else ""))
         summary = Text()
         if self.model in self.specs:
             spec, _ = self.specs[self.model]
@@ -390,9 +391,12 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             return
         data = [s for s in self.scores if s.model == self.model]
         local = [s for s in data if s.source.startswith("Local ")]
-        title = "Published recall" if data and not local else "Event recall"
+        title = "Imported scores" if data and not local else "Event recall"
         self.query_one("#chart-title", Static).update(f"{self.tr(title)}   /   {self.mode} {self.deadline}")
-        self.query_one("#recall", Static).update(recall_chart(local or data, screen_width, self.current_theme, self.tr))
+        chart = recall_chart(local or data, screen_width, self.current_theme, self.tr)
+        if not data and not self.clips:
+            chart = Text(self.tr("No scores yet. Press S to try a labeled example, then E to score it."))
+        self.query_one("#recall", Static).update(chart)
 
     def fill_models(self) -> None:
         grid = self.query_one("#models", DataTable)
@@ -668,7 +672,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             return
 
         device = "PC" if view == "pc" else "ESP32"
-        label.update(totals if comparing else f"{device}   /   {totals}")
+        from ..recordings.performance import describe
+        stats = describe(self.documents.get(view, {})) if not comparing else ""
+        label.update(totals if comparing else f"{device}   /   {totals}" + ("   ·   " + stats if stats else ""))
 
     def action_view(self) -> None:
         if self.blocked("view"):
@@ -832,11 +838,70 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.action_page(3)
         self.status(self.tr("Ready. Press R to run on PC or B to run on PC and ESP32-S3."))
 
+    def action_project(self):
+        from ..workspace import Project, recent
+        from .batch import Queue
+        from .compare_panel import Pick
+
+        if self.busy or self.review_pending or self.tasks_panel.running or self.mic.recording:
+            self.notify(self.tr("A task is already running."))
+            return
+
+        def switch(value, create=False):
+            if not value:
+                return
+            try:
+                project = Project.open(value, create=create)
+                store = RecordingStore.from_project(project)
+                queue = Queue(store)
+                project.activate()
+            except (ValueError, OSError) as exc:
+                self.notify(str(exc), severity="error", markup=False)
+                return
+            self.review.close()
+            self.review = ReviewSession(store)
+            self.store = store
+            self.state = LocalState(self.state_dir, history=project.path)
+            self.tasks_panel.queue = queue
+            self.tasks_panel.active = self.tasks_panel.progress = None
+            self.tasks_panel.board = any(t.board and t.state != "Done" for t in queue.tasks)
+            self.comparisons.clear_project()
+            self.slug = self.alert_selection = self.last_replay = None
+            self.filter_text, self.source, self.diff_only = "", "both", False
+            self.action_page(1)
+            self.action_reload()
+
+        def choose(value):
+            if value in ("new", "open"):
+                self.push_screen(Prompt("Workspace", "Enter a name or an absolute folder path."),
+                                 lambda path: switch(path, value == "new"))
+            elif value:
+                switch(value)
+
+        choices = [("new", self.tr("Create workspace")), ("open", self.tr("Open folder"))]
+        choices.extend((path, str(path)) for path in recent()
+                       if path != self.store.project.path and (path / "project.json").is_file())
+        self.push_screen(Pick(self.tr("Workspace") + "  ·  " + self.store.name, choices), choose)
+
+    def action_examples(self):
+        from ..samples import SAMPLES, prepare_sample
+        from .compare_panel import Pick
+
+        def choose(name):
+            if name:
+                def ready(slug):
+                    self.imported(slug)
+                    self.action_detect()
+                self.start_job(self.tr("Preparing sample"), lambda: prepare_sample(self.store, name), ready)
+        if not self.busy:
+            self.push_screen(Pick(self.tr("Examples"), [(k, self.tr(sound(k))) for k in SAMPLES]), choose)
+
     def action_sample(self) -> None:
         def prepared(slug):
             self.imported(slug)
             self.action_detect()
-        self.start_job(self.tr("Preparing sample"), lambda: svc.import_audio(self.store, svc.SAMPLE, unique=True), prepared)
+        from ..samples import prepare_sample
+        self.start_job(self.tr("Preparing sample"), lambda: prepare_sample(self.store, "glass_break"), prepared)
 
     def action_detect(self) -> None:
         self.run_pc(both=False)
@@ -854,16 +919,18 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         slug, model = self.slug, self.model
 
         def complete(doc):
+            from ..recordings.performance import describe
             self.display_run(slug, "pc")
+            self.comparisons.clear_project()
             if review and not self.cancel.is_set():
                 self.action_review()
             elif both and not self.cancel.is_set():
                 self.replay(slug, paired=True)
             elif self.package:
-                self.status(f"{self.tr('PC alerts')}   /   {len(doc['events'])}   /   {slug}")
+                self.status(f"{self.tr('PC alerts')}  ·  {len(doc['events'])}  ·  {describe(doc)}")
             else:
                 counts = "   ·   ".join(f"{self.tr(svc.PROFILES.get(k, k))} {len(v)}" for k, v in doc["episodes"].items())
-                self.status(f"{self.tr('PC alerts')}   /   {counts}   /   {slug}")
+                self.status(f"{self.tr('PC alerts')}  ·  {counts}  ·  {describe(doc)}")
 
         stage = "1/2  PC" if both else "PC"
         self.start_job(f"{stage}   /   {model}   /   {slug}",
@@ -910,7 +977,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.fill_scores()
         if selected:
             for index, row in enumerate(self.rows):
-                if (row.model, row.source) == (selected.model, selected.source):
+                if (row.model, row.source, getattr(row, "key", None)) == (selected.model, selected.source, getattr(selected, "key", None)):
                     grid.move_cursor(row=index, animate=False)
                     break
         self.action_page(4)
@@ -925,11 +992,55 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             profile = ", ".join(self.package.get("profiles", []))
             self.query_one("#metric-title", Static).update(Text(self.tr("Same-class overlap") + "   " + profile))
             self.scores = list(self.local.get(self.model, []))
+            self.scores.extend(s for s in benchmark.imported(self.store, "class_aware_any") if s.model == self.model)
             self.rows = list(self.scores)
         else:
             self.builtin_scores()
         self.dashboard()
         self.render_scores()
+
+    def action_import_benchmark(self):
+        from ..recordings.benchmarks import import_scores
+        from .browser import BenchmarkPicker
+
+        def accept(paths):
+            if not paths:
+                return
+            imported = 0
+            for path in paths:
+                try:
+                    import_scores(self.store, path)
+                    imported += 1
+                except (ValueError, OSError, RecursionError) as exc:
+                    self.notify(str(exc), severity="error", markup=False)
+            if not imported:
+                return
+            self.archive.clear()
+            self.comparisons.clear_project()
+            self.fill_scores()
+            self.action_page(4)
+            self.status(self.tr("Opened {count} benchmark files.", count=imported))
+
+        if not self.busy:
+            self.push_screen(BenchmarkPicker([str(self.store.benchmarks / "exports")]), accept)
+
+    def action_export_benchmark(self):
+        from ..recordings.benchmarks import export_scores
+        from .compare_panel import Pick
+        if self.busy:
+            return
+        model = self.model
+
+        def export(device):
+            if device:
+                self.start_job(self.tr("Export scores"),
+                               lambda: export_scores(self.store, model, board=device == "ESP32"),
+                               lambda path: self.push_screen(Details(self.tr("Export scores"), Text(str(path)))))
+
+        choices = [("PC", "PC")]
+        if not self.package:
+            choices.append(("ESP32", "ESP32"))
+        self.push_screen(Pick(self.tr("Export scores") + " · " + model, choices), export)
 
     def builtin_scores(self):
         kind = self.tr("Correct sound type") if self.aware else self.tr("Any sound type")
@@ -939,20 +1050,27 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.query_one("#mode", Button).label = f"C  {self.mode}"
         self.query_one("#profile", Button).label = f"P  {self.tr(svc.PROFILES[self.profile])}"
         if self.metric not in self.archive:
-            self.archive[self.metric] = benchmark.published(self.metric)
+            self.archive[self.metric] = benchmark.published(self.metric, self.store.benchmarks)
+            self.archive[self.metric].extend(benchmark.imported(self.store, self.metric))
         self.scores = list(self.archive[self.metric])
         for model, runs in self.local.items():
             if model not in self.specs:
                 continue
             for source, (report, verdict) in runs.items():
                 self.scores.extend(benchmark.scores(model, source, report, verdict, self.metric))
-        self.rows = sorted((s for s in self.scores if s.profile == self.profile),
+        self.rows = sorted((s for s in self.scores if s.profile == self.profile
+                            or isinstance(s, benchmark.ImportedScore) and s.profile not in svc.PROFILES),
                            key=lambda s: (s.model != self.model, not s.source.startswith("Local"),
                                           -(s.recall or 0), s.model, s.source))
 
     def render_scores(self):
         grid = self.query_one("#scores", DataTable)
         grid.clear()
+        grid.display = bool(self.rows)
+        hint = "Select a result and press Enter for scores by sound." if self.rows else (
+            "Press E to score saved runs. Add event labels in Web review first." if self.clips else
+            "Press S to try a labeled example or F11 to open a benchmark.")
+        self.query_one("#score-hint", Static).update(self.tr(hint))
         if self.score_sort:
             field, reverse = self.score_sort
             self.rows.sort(key=lambda row: getattr(row, field) or 0, reverse=reverse)
@@ -961,10 +1079,15 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             title = self.query_one("#metric-title", Static)
             title.update(str(title.content) + "   ·   " + self.tr("Different event counts"))
         for index, score in enumerate(self.rows):
-            grid.add_row(score.model, self.tr(score.source), f"{score.hits}/{score.events}", self.tr.percent(score.recall),
+            source = self.tr(score.source)
+            if isinstance(score, benchmark.ImportedScore):
+                source += " · " + score.key
+                if score.profile not in svc.PROFILES:
+                    source += " · " + score.profile
+            grid.add_row(Text(score.model), Text(source), f"{score.hits}/{score.events}", self.tr.percent(score.recall),
                          self.tr.percent(score.precision), self.tr.percent(score.f1), key=str(index))
         if not self.rows:
-            self.query_one("#score-info", Static).update(self.tr("No scores here yet. Press E to score labeled recordings."))
+            self.query_one("#score-info", Static).update(self.tr("Recall counts events found. Precision counts correct alerts. F1 combines both."))
 
     @on(DataTable.HeaderSelected, "#scores")
     def score_header(self, event):
@@ -996,7 +1119,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if event.cursor_row >= len(self.rows):
             return
         score = self.rows[event.cursor_row]
-        if score.source == "Same-class overlap":
+        if score.source == "Same-class overlap" or getattr(score, "rule", None) == "overlap":
             basis = self.tr("Each labeled interval can match one alert of the same type.")
         elif score.precision is None:
             basis = self.tr("—  No compatible alert judgments for this mode.")
@@ -1027,7 +1150,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             self.notify(self.tr("No breakdown by sound in this report."))
             return
         title = f"{row.model} · {self.tr(row.source)} · {self.tr(svc.PROFILES.get(row.profile, row.profile))}"
-        if row.source != "Same-class overlap":
+        if row.source != "Same-class overlap" and getattr(row, "rule", None) != "overlap":
             title += f" · {self.mode} {self.deadline}"
         self.push_screen(Details(title, by_sound(row, self.current_theme, self.tr)))
 

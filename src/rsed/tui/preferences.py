@@ -36,7 +36,8 @@ class Preferences:
 
 class LocalState:
     """Only persist explicit changes. Embedded users may opt into an in-memory session."""
-    def __init__(self, folder: Path | None):
+    def __init__(self, folder: Path | None, *, history: Path | None = None):
+        self.history_folder = history or folder
         self.folder = folder
         self.prefs = Preferences()
         self.error = ""
@@ -62,9 +63,13 @@ class LocalState:
         if isinstance(entries, list):
             self.messages = [e for e in entries[-50:] if isinstance(e, str)]
 
+    def _file(self, key):
+        folder = self.history_folder if key == "history" else self.folder
+        return folder / f"{key}.json"
+
     def _read(self, key: str) -> dict:
         try:
-            doc = json.loads((self.folder / f"{key}.json").read_text(encoding="utf-8"))
+            doc = json.loads((self._file(key)).read_text(encoding="utf-8"))
             if isinstance(doc, dict):
                 return doc
             self.error = f"{key}.json"
@@ -77,7 +82,7 @@ class LocalState:
     def _write(self, key, data):
         if self.folder:
             try:
-                write_json(self.folder / f"{key}.json", data)
+                write_json(self._file(key), data)
             except OSError as exc:
                 self.error = str(exc)
 

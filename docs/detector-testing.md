@@ -1,5 +1,16 @@
 # Test changes to a detector
 
+## Check a fresh Desktop install
+
+From a clean checkout, run the following commands with Python 3.12 and a C compiler. On Windows, use PowerShell with the [Windows compiler setup](../README.md#windows-10-or-11-x64--powershell).
+
+```sh
+uv sync --locked --python 3.12 --extra desktop --no-editable
+uv run --no-sync python -I tests/check_desktop_install.py
+```
+
+The check runs the installed package in a temporary directory. It opens the dashboard, scores all three samples on CPU, exports an offline report, and imports scores into a second workspace. A successful run prints `Desktop check passed`. The temporary workspaces are removed when the check ends.
+
 ## Run the sample tests
 
 Use the [Full environment](../README.md#development) from the repository root. These tests use bundled examples. You can run them without the research recordings or an ESP32-S3.
@@ -25,23 +36,16 @@ python -m pytest -q tests/test_detector_api.py tests/test_detector_baseline.py t
 
 ## Reproduce the reference results
 
-Use this check when you need to compare a change with the runtime at `a07317c`. The reference covers the eight detector bundles shipped at that commit.
+Run `python -m pytest tests/test_detector_baseline.py tests/test_golden.py` to check the bundled fixtures. These tests use short examples and saved feature arrays. You can run them without a private recording library.
 
-The [98-recording reference](../tests/golden/detector_corpus.json) stores hashes of window starts, scores, decisions and episodes, plus recall, precision and F1 for all four class and timing modes. Each run covers 5,909 windows. PC runs reuse cached int8 features. ESP32-S3 figures use archived Strix 4.0 board output. Compare each runtime with its own reference.
+The optional full check needs the original recordings, cached features, Strix 4.0 board predictions, and matching labels.
 
-Each cell shows the number of labeled events detected out of the total number of labels. A detection must match the sound class and event timing. There is no five-second deadline. The predictions are identical in both rows. The label sets differ.
+1. Open a workspace with the original recordings. Use `rsed workspace import OLD_RECORDINGS --labels OLD_LABELS` to copy an older library.
+2. Copy `real_life_digest.json` and `detector_corpus.json` from the [reference archive](https://github.com/abcdef54/realtime-sound-event-detection/tree/research/tests/golden) into a separate folder.
+3. Pass that folder and your label directory to the verifier.
 
-Use the first characters of the label set’s SHA-256 digest to identify the matching reference. The second set includes local edits outside the fixtures.
-
-| Label snapshot (SHA-256 prefix) | Strix 4.0 PC Quiet | PC Hospital | ESP32-S3 Quiet | ESP32-S3 Hospital |
-|---|---:|---:|---:|---:|
-| Committed at `a07317c` · `458fe9a84951` | 304/353 | 271/353 | 303/353 | 270/353 |
-| Local labels used for the README · `cabdea887962` | 305/355 | 272/355 | 303/355 | 270/355 |
-
-To recheck the corpus, the original 98 prepared recordings, feature caches, archived board predictions and either matching label snapshot must be available locally. The script writes temporary results and leaves existing runs untouched.
-
-```text
-python tests/test_detector_baseline.py --labels /path/to/reference-labels
+```sh
+python tests/test_detector_baseline.py --reference /path/to/archive --labels /path/to/annotations
 ```
 
-Pass multiple label directories after `--labels` to check both snapshots together. Use `--capture path/to/new-directory` only when deliberately creating a separate reference. Review changes against the original before replacing any fixtures.
+The verifier checks model hashes, scores, decisions, alerts, and evaluation metrics. It writes predictions in a temporary folder. Use `--capture path/to/new-directory` to save a separate baseline.

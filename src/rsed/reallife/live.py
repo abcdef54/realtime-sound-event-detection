@@ -80,5 +80,10 @@ def _capture(store, model, mic, stop, discard, update, interrupted, live):
         live.save_cache(staging, slug, model)
         # Replay the small cached features to save the full trace without extracting audio twice.
         run(staging, slug, model, extract=False)
+        if store.project:
+            for file, target in ((staging.features_file(slug, model), store.features_file(slug, model)),
+                                 (staging.model_file(slug, model), store.model_file(slug, model))):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                file.rename(target)
         folder.rename(store.path(slug))
     return slug

@@ -11,7 +11,24 @@ To find out which sounds a new detector caught or missed, run both detectors on 
 
 **I** shows recall, precision and F1 by sound. **O** lists included, missing and excluded recordings, plus median timing and memory figures when both runs recorded the same measurements.
 
-If you have saved benchmarks, put each report in `benchmarks/real_life_review/<model>/results.json`. With at least two reports, press **S** to switch sources. Use `--published` on the command line. Archived totals have no audio to play.
+## Share scores between workspaces
+
+In **Benchmark**, press **F12** to save scores under `benchmarks/exports/`. In the receiving workspace, press **F11** to open the file. After you import two files, press **S** in **Compare** to switch sources. You can also use the CLI.
+
+```sh
+rsed benchmark export --model strix_4.0 --out scores.json
+rsed benchmark import scores.json
+rsed benchmark list
+rsed real-life compare --imported --list-runs
+```
+
+The JSON includes the detector ID and revision, device, aggregate scores, performance measurements, and a hash of the audio and annotations. It omits audio, recording names, paths, notes, and individual labels. RSED shows differences only for matching recordings, annotations, and scoring rules.
+
+## Read performance measurements
+
+RSED times each prediction, including any feature cache reads. The real-time factor (RTF) divides processing time by audio duration. An RTF of 0.1 means that ten seconds of audio took one second to process. If cache use differs, rerun both detectors before comparing speed.
+
+On Windows and Linux, RSED samples resident memory (RSS) for the whole process every 20 milliseconds. The peak can miss short spikes and excludes child processes. For ESP32, RSED reports total USB replay time separately from on-board processing time. It also shows tensor arena size when the firmware supplies it.
 
 ## Inspect changes
 
@@ -34,7 +51,7 @@ RSED asks before saving label corrections or judgments. It saves the original an
 
 ## How scoring works
 
-Local scores use only shared recordings with compatible annotations, class mappings and detector revisions. If profiles differ, use **K** in Recordings to overlay individual results. Published comparisons hide changes when the recording sets or scoring rules cannot be matched.
+Local scores use only shared recordings with compatible annotations, class mappings and detector revisions. If profiles differ, use **K** in Recordings to overlay individual results. Imported comparisons hide changes when the recording sets or scoring rules cannot be matched.
 
 - **Window decisions** use the existing native benchmark rules. Precision uses human judgments when available and infers the rest from reference events. Check inferred false alarms against the audio, especially with incomplete labels.
 - **Interval overlap** applies to both sides when comparing portable predictions. Each prediction can match one overlapping reference event. The five-second limit affects recall. Precision still uses the full intervals.
@@ -49,4 +66,4 @@ rsed real-life compare --list-runs
 rsed real-life compare strix_3.8 strix_4.0 --profile hospital --within-5s --export
 ```
 
-Use `--store NAME` for another library, `--agnostic` to accept any sound class or `--json` for structured output. Quote run names containing spaces. Each comparison saves a snapshot in `results/<store>/.comparisons/<id>/`. **X** or `--export` creates a new folder containing `metrics.csv`, `events.csv` and `comparison.json`. These files include recording IDs and review information. Audio stays on your machine.
+Use `--store NAME` for another library, `--agnostic` to accept any sound class or `--json` for structured output. Quote run names containing spaces. Each comparison saves a snapshot in `comparisons/<id>/`. **X** or `--export` creates a new folder containing `metrics.csv`, `events.csv` and `comparison.json`. These files include recording IDs and review information. Audio stays on your machine.

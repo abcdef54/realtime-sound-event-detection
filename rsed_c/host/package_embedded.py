@@ -36,7 +36,7 @@ Use the RSED desktop app on the host to send recordings over USB.
 
 def package(output: Path) -> None:
     files = {name: (ROOT / "rsed_c" / name).read_bytes() for name in FILES}
-    model = (ROOT / "src/rsed/metadata/detectors/strix_4.0/features_int8.tflite").read_bytes()
+    model = (ROOT / "src/rsed/resources/detectors/strix_4.0/features_int8.tflite").read_bytes()
     if hashlib.sha256(model).hexdigest().encode() not in files["core/models/strix_4_0.h"]:
         raise ValueError("Strix 4.0 feature model does not match the detector header")
     files["firmware/models/features_int8.tflite"] = model

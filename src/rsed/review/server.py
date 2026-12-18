@@ -42,7 +42,10 @@ class RecordingsAPI:
 
     def get(self, path: str):
         if path == "recordings":
+            from ..recordings.results import saved_results
             return [{**{k: m[k] for k in ("slug", "title", "duration", "parts")}, "sources": self.store.models(m["slug"]),
+                     "results": [file.name for file in saved_results(self.store, m["slug"])
+                                 if not file.is_symlink() and not file.parent.is_symlink()],
                      **self._progress(m["slug"])} for m in map(self.store.meta, self.store.slugs())]
         if m := re.fullmatch(r"events/([^/]+)/([^/]+)", path):
             from ..recordings.results import read_result, saved_results
@@ -51,7 +54,8 @@ class RecordingsAPI:
                 for file in saved_results(self.store, slug):
                     if file.name == name and not file.is_symlink() and not file.parent.is_symlink():
                         doc = read_result(file, slug, self.store.meta(slug)["duration"], legacy=name.startswith("model_"))
-                        return {k: doc[k] for k in ("detector", "events", "score_kind")}
+                        return {k: doc[k] for k in ("detector", "events", "score_kind", "profiles", "classes",
+                                                    "windows", "performance", "hardware", "runtime") if k in doc}
             raise Reply(404)
         if (m := re.match(r"^labels/([^/]+)$", path)) and SLUG.match(m[1]):
             return self.store.labels_of(m[1])
@@ -142,6 +146,8 @@ def make_handler(app: Path, data: Path, api) -> type[BaseHTTPRequestHandler]:
             p = unquote(self.path.split("?")[0])
             if p.startswith("/api/"):
                 return self.api("get")
+            if isinstance(api, RecordingsAPI) and (m := re.fullmatch(r"/data/([A-Za-z0-9_-]+)/model_([A-Za-z0-9_.-]+)\.json", p)):
+                return self.file(api.store.model_file(m[1], m[2]), api.store.predictions(m[1]))
             if p.startswith("/data/"):
                 return self.file(data / p[len("/data/"):], data)
             return self.file(app / ("index.html" if p == "/" else p.lstrip("/")), app)

@@ -37,6 +37,10 @@ class Command:
 
 
 COMMANDS = {
+    "import_benchmark": Command("f11", "Import scores", "Open shared benchmark JSON files"),
+    "export_benchmark": Command("f12", "Export scores", "Export this detector's aggregate scores without audio"),
+    "project": Command("f10", "Workspace", "Create or switch workspaces"),
+    "examples": Command("shift+s", "Examples", "Choose a labeled sample to run"),
     "comparison": Command("7", "Compare", "Compare two saved runs and review changes"),
     "import_audio": Command("a", "Add file", "Import audio or extract sound from a video"),
     "microphone": Command("m", "Live mic", "Record a microphone and detect sounds live on PC"),
@@ -52,6 +56,7 @@ COMMANDS = {
     "view": Command("v", "Switch view", "Cycle through PC, ESP32 and side-by-side results"),
     "differences": Command("d", "Show mismatched alerts", "Toggle between all alerts and differences in time or sound"),
     "review": Command("w", "Web review", "Open the spectrogram and detections. Run PC if needed"),
+    "report": Command("f9", "Report", "Save an offline HTML report with optional audio"),
     "export": Command("x", "Export CSV", "Export all alerts for the selected recording"),
     "profile": Command("p", "Profile", "Switch Quiet and Hospital thresholds"),
     "mode": Command("c", "Class", "Require the correct sound type or accept any"),

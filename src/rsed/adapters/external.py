@@ -25,7 +25,7 @@ def fingerprint(doc):
 
 
 def output_path(store, slug, doc):
-    return store.path(slug) / "predictions" / (fingerprint(doc) + ".json")
+    return store.portable(slug) / (fingerprint(doc) + ".json")
 
 
 def config(doc):

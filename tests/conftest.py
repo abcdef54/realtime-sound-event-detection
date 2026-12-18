@@ -2,6 +2,12 @@
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def isolated_projects(tmp_path_factory, monkeypatch):
+    monkeypatch.setenv("RSED_HOME", str(tmp_path_factory.mktemp("user-projects")))
+    monkeypatch.delenv("RSED_WORKSPACE", raising=False)
+
+
 @pytest.fixture
 def saved_benchmarks(tmp_path, monkeypatch):
     from rsed.recordings import write_json

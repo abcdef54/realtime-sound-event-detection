@@ -62,7 +62,8 @@ def store(tmp_path, monkeypatch):
     (s.root / "rec1").mkdir(parents=True)
     (s.root / "rec1" / "meta.json").write_text(json.dumps(
         {"slug": "rec1", "title": "t", "duration": 3.0, "parts": [], "source_file": "data/x.wav"}))
-    (s.root / "rec1" / "model_strix_3.2.json").write_text("{}")
+    s.predictions("rec1").mkdir()
+    s.model_file("rec1", "strix_3.2").write_text("{}")
     return s
 
 

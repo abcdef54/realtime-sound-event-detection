@@ -99,7 +99,20 @@ Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-
 rsed tui --lang vi
 ```
 
-Nhấn `S` để chạy mẫu hoặc `A` để thêm tệp. Nhấn `3` để mở **Bản ghi**, chọn một bản ghi rồi nhấn `R` để chạy mô hình. Nhấn `K` để xem kết quả đã lưu hoặc `Q` để thoát.
+Nhấn **S** để chạy mẫu kính vỡ có nhãn hoặc **Shift+S** để chọn mẫu khác. Nhấn **E** để chấm điểm. Dùng **A** để thêm tệp của bạn, **R** để chạy và **W** để xem kết quả trên web.
+
+### Quản lý dự án
+
+Nhấn **F10** để tạo hoặc đổi dự án. Dự án đầu tiên ở `~/RSED/Default`. Mỗi dự án có tệp `project.json` cùng bản ghi, nhãn, dự đoán, điểm, lịch sử so sánh, báo cáo và bộ nhớ đệm riêng.
+
+```sh
+rsed workspace create "Phòng thử"
+rsed workspace list
+rsed workspace use Default
+rsed workspace current
+```
+
+Dùng tên dự án hoặc đường dẫn tuyệt đối. Đặt `RSED_HOME` để đổi thư mục chứa các dự án. Đặt `RSED_WORKSPACE` để chọn một dự án có sẵn cho phiên hiện tại.
 
 <details>
 <summary>Phím tắt, phát âm thanh và xử lý hàng loạt</summary>
@@ -117,13 +130,13 @@ Dùng `rsed tui --lang vi --store demo` để lưu riêng bản ghi thử nghi�
 | Sắp xếp bảng đánh giá | Bấm tiêu đề cột hoặc nhấn `Z` để chuyển giữa Recall, Precision và F1 |
 | Dừng tác vụ hoặc thoát | `Esc` để dừng, `Q` để thoát |
 
-Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_HOME/rsed` (thường là `~/.config/rsed`) trên Linux. Lịch sử có thể chứa tên tệp và chi tiết lỗi. Tham số khi khởi chạy được ưu tiên trong phiên đó. Để đặt lại cài đặt, chọn **Về mặc định** rồi **Lưu**.
+Máy lưu cài đặt tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_HOME/rsed` (thường là `~/.config/rsed`) trên Linux. Mỗi dự án lưu lịch sử tác vụ riêng. Lịch sử có thể chứa tên tệp và chi tiết lỗi. Tham số khi khởi chạy được ưu tiên trong phiên đó. Để đặt lại cài đặt, chọn **Về mặc định** rồi **Lưu**.
 
 | Phím | Màn hình | Thao tác |
 |---|---|---|
 | 1 | Trang chủ | Xem tỷ lệ phát hiện sau khi chấm các bản ghi đã gán nhãn |
 | 2 | Mô hình | Dùng ↑↓ và Enter để chọn bộ phát hiện, nhấn `I` để xem điểm từng loại âm thanh |
-| 3 | Bản ghi | `Space` nghe, `/` tìm, `J` quản lý, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
+| 3 | Bản ghi | `Space` nghe, `/` tìm, `J` quản lý, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web, **F9** xuất báo cáo HTML |
 | 4 | Đánh giá | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
 | 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
@@ -141,7 +154,7 @@ Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặ
 
 **Chạy hàng loạt** với `F6`. Nếu cần, dùng `/` ở tab 3 để lọc bản ghi trước. Trong hàng đợi, `P` chọn PC hoặc PC + ESP32 cho tác vụ mới. Nhấn `K` để thêm bản ghi đã chọn hoặc `A` để thêm tất cả bản ghi đang hiển thị. `R` chạy, tạm dừng hoặc tiếp tục. Nhấn Enter để xem kết quả trong khi máy xử lý các bản ghi khác, `D` để xem nhật ký và `Y` để thử lại dòng bị lỗi.
 
-Mỗi thư viện lưu hàng đợi tại `results/<store>/.queue.json`. Nếu bị gián đoạn, mở lại thư viện, nhấn `F6` rồi `R`. Ứng dụng chạy lại từ đầu bước bị gián đoạn. Khi thử lại qua USB, ứng dụng dùng lại kết quả và đặc trưng đã lưu trên PC nếu còn đủ hai tệp. Bỏ các dòng đã xong vẫn giữ bản ghi và kết quả.
+Mỗi thư viện lưu hàng đợi tại `recordings/.queue.json`. Nếu bị gián đoạn, mở lại thư viện, nhấn `F6` rồi `R`. Ứng dụng chạy lại từ đầu bước bị gián đoạn. Khi thử lại qua USB, ứng dụng dùng lại kết quả và đặc trưng đã lưu trên PC nếu còn đủ hai tệp. Bỏ các dòng đã xong vẫn giữ bản ghi và kết quả.
 
 #### Nghe và xem chi tiết
 
@@ -151,7 +164,7 @@ Mỗi thư viện lưu hàng đợi tại `results/<store>/.queue.json`. Nếu b
 
 Phần chi tiết hiển thị cửa sổ đầu tiên phát hiện từng âm thanh, các điểm gần nhất và quy tắc đã kích hoạt cảnh báo. Điểm mô hình chưa được hiệu chuẩn thành mức độ tin cậy. Kết quả cũ hoặc từ bo mạch có thể thiếu chi tiết quy tắc. Chạy lại trên PC để lưu đầy đủ.
 
-**Quản lý** bằng phím `J` để đổi tên, mở thư mục hoặc gỡ bản ghi. Tệp gốc và nhãn được giữ nguyên. Dữ liệu đã gỡ vẫn chiếm dung lượng tại `results/<store>/.removed`. Nhấn `Ctrl+U` để khôi phục bản ghi vừa gỡ. Bấm tiêu đề cột hoặc nhấn `Z` để sắp xếp.
+**Quản lý** bằng phím `J` để đổi tên, mở thư mục hoặc gỡ bản ghi. Tệp gốc và nhãn được giữ nguyên. Dữ liệu đã gỡ vẫn chiếm dung lượng tại `recordings/.removed`. Nhấn `Ctrl+U` để khôi phục bản ghi vừa gỡ. Bấm tiêu đề cột hoặc nhấn `Z` để sắp xếp.
 
 #### Micrô và video
 
@@ -160,6 +173,8 @@ Phần chi tiết hiển thị cửa sổ đầu tiên phát hiện từng âm t
 **Thêm tệp video** cần FFmpeg và FFprobe. Trên Ubuntu, chạy `sudo apt install ffmpeg`. Nếu dùng bản Windows, hãy thêm thư mục chứa hai chương trình vào `PATH` của WSL. Nhấn `A` rồi dán đường dẫn đến tệp MP4, MOV, MKV hoặc WebM. Chọn `Y` để giữ video phát đồng bộ hoặc `N` để chỉ lấy âm thanh. Cả hai lựa chọn đều dùng đường âm thanh đầu tiên để chạy mô hình và giữ nguyên tệp gốc.
 
 #### Xem và so sánh cảnh báo
+
+Với mô hình tùy chỉnh, chọn **Xem mọi mô hình** để đổi kết quả và cấu hình, xem điểm theo cửa sổ nếu có và sửa nhãn sự kiện.
 
 **Xem trên web** bằng cách nhấn `W`. Trình duyệt mở đúng thời điểm và môi trường của cảnh báo đang chọn. Dùng `V` trước khi nhấn `W` để chọn kết quả PC hoặc ESP32. Khi xem song song, trang web mở kết quả PC, trừ khi chỉ ESP32 phát cảnh báo. Nếu chưa có kết quả, RSED sẽ chạy mô hình trên PC. Giữ giao diện terminal mở và dùng `[` hoặc `]` trong trình duyệt để duyệt từng cửa sổ âm thanh, xem điểm và theo dõi phổ âm.
 
@@ -175,11 +190,21 @@ Với bản ghi ngắn hơn 2 giây, RSED thêm khoảng lặng vào cuối đ�
 
 Nhấn `I` để xem ba chỉ số theo từng loại âm thanh. Nếu một cảnh báo có nhiều loại, mỗi loại được tính một lần và đối chiếu riêng với nhãn sự kiện. Dấu gạch ngang cho biết chưa đủ dữ liệu để tính chỉ số.
 
+Trong tab **Đánh giá**, nhấn **F12** để xuất điểm tổng hợp hoặc **F11** để mở tệp điểm. [Cách so sánh kết quả và đọc số đo hiệu năng](docs/comparing-detectors.vi.md).
+
+#### Chia sẻ báo cáo ngoại tuyến
+
+Trong **Bản ghi**, chọn bản ghi đã có kết quả. Nhấn **F9** để xuất các kết quả hiện có trên PC và ESP32 của mô hình đã chọn. Để xuất riêng một kết quả đã lưu hoặc nhập từ tệp, nhấn **K**, chọn kết quả rồi nhấn **F9**.
+
+Chọn **Không kèm âm thanh** để chia sẻ tên bản ghi, phổ âm và kết quả phát hiện. Chỉ chọn **Kèm cả bản ghi** nếu mọi người nhận tệp đều được phép nghe toàn bộ bản ghi. Chọn **Mở báo cáo** để kiểm tra trước khi chia sẻ.
+
+Nếu dùng dòng lệnh, chạy `rsed real-life report clip --lang vi --out clip.html`. Thay `clip` bằng mã bản ghi. Thêm `--include-audio` nếu muốn kèm âm thanh. Người nhận có thể mở tệp HTML bằng trình duyệt mà không cần cài RSED hoặc kết nối mạng.
+
 </details>
 
 ### Chạy thử trên bản ghi mẫu
 
-Chạy các lệnh sau từ thư mục gốc của dự án. Lệnh `prepare` tạo bản ghi trên máy, `run` lưu dự đoán và `review` khởi động giao diện web.
+Lệnh `prepare` tạo bản ghi trên máy, `run` lưu dự đoán và `review` khởi động giao diện web.
 
 ```sh
 rsed real-life prepare --sample glass_break --parts 1
@@ -211,14 +236,14 @@ Dùng tên thư mục cuối cùng trong đường dẫn mà lệnh `prepare` in
 
 | Dữ liệu | Vị trí |
 |---|---|
-| Thời điểm cảnh báo và loại âm thanh | `results/real_life/clip/model_strix_4.0.json` |
-| Đặc trưng mô hình đã lưu để dùng lại | `results/real_life/clip/features_strix_4.0.npz` |
-| Nhãn sự kiện và đánh giá cảnh báo của bạn | `results/real_life/.labels/clip.json` |
-| Kết quả chấm mặc định | `results/real_life/.benchmarks/strix_4.0/results.json` |
+| Thời điểm cảnh báo và loại âm thanh | `predictions/clip/model_strix_4.0.json` |
+| Đặc trưng mô hình đã lưu để dùng lại | `cache/clip/features_c_strix_4.0.npz` |
+| Nhãn sự kiện và đánh giá cảnh báo của bạn | `annotations/clip.json` |
+| Kết quả chấm mặc định | `benchmarks/strix_4.0/results.json` |
 
-Khi nâng cấp, hãy chép các tệp nhãn cũ của bạn vào `results/real_life/.labels/`. Giữ nguyên tên tệp và sao lưu nhãn hiện có trước khi chép.
+Các đường dẫn trên tính từ thư mục mà `rsed workspace current` hiển thị. Để sao chép thư viện cũ, chạy `rsed workspace import OLD_RECORDINGS --labels OLD_LABELS`. Thay hai tên thư mục bằng đường dẫn thực tế. Lệnh giữ nguyên dữ liệu gốc và bỏ qua mã bản ghi đã có trong dự án.
 
-Sau khi gắn nhãn sự kiện và đánh giá cảnh báo trên web, chạy `rsed real-life eval --out results/my-evaluation` để tính recall của sự kiện và precision của cảnh báo.
+Sau khi gắn nhãn sự kiện và đánh giá cảnh báo trên web, chạy `rsed real-life eval` để tính recall của sự kiện và precision của cảnh báo.
 
 ## Kết quả của Strix 4.0
 
@@ -243,7 +268,7 @@ Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường 
 
 Trong tab **Mô hình**, nhấn **F7** để [cài gói mô hình từ ngoài](docs/detector-packages.md) và **F8** để gỡ. Bạn có thể [chạy mô hình ONNX hoặc TFLite tương thích](docs/detector-packages.md#run-a-waveform-detector) trên CPU. Nhấn **Enter** để chọn mô hình, sau đó nhấn **3** và **R** để chạy trên bản ghi.
 
-Chạy `rsed detectors` để tìm mã mô hình có sẵn dùng với `rsed real-life run --model`. Mỗi [gói](src/rsed/metadata/detectors) gồm mô hình trích xuất đặc trưng, cấu hình, các bộ phân loại đã huấn luyện và quy tắc cảnh báo.
+Chạy `rsed detectors` để tìm mã mô hình có sẵn dùng với `rsed real-life run --model`. Mỗi [gói](src/rsed/resources/detectors) gồm mô hình trích xuất đặc trưng, cấu hình, các bộ phân loại đã huấn luyện và quy tắc cảnh báo.
 
 ```bash
 rsed detectors                   # Liệt kê bộ phát hiện và cấu hình đã cài
@@ -256,7 +281,7 @@ Khi viết tập lệnh, thêm `--json` vào `rsed detectors` hoặc `rsed model
 
 | Mã gói | Backbone | Cấu hình | Khi nào nên dùng |
 |---|---|---|---|
-| [`strix_4.0`](src/rsed/metadata/detectors/strix_4.0) | MN04 | Cả hai | Bắt đầu với bản ghi mới |
+| [`strix_4.0`](src/rsed/resources/detectors/strix_4.0) | MN04 | Cả hai | Bắt đầu với bản ghi mới |
 | [`tyto_3.6`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/tyto_3.6/README.md) | MN02 | Cả hai | Thử mô hình nhỏ hơn với 54 đặc trưng mỗi cửa sổ |
 | [`strix_3.8`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.8/README.md) | MN04 | Cả hai | So sánh với ngưỡng cảnh báo của phiên bản trước |
 | [`strix_3.7_quiet`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) | MN04 | Quiet | So sánh khả năng phát hiện tiếng người lớn khóc trong phòng yên tĩnh |
@@ -276,7 +301,9 @@ import numpy as np
 from rsed.detector import Detector, bundle_path
 
 detector = Detector.load(bundle_path("strix_4.0"))
-with np.load("results/real_life/clip/features_strix_4.0.npz") as cache:
+from rsed.recordings import RecordingStore
+
+with np.load(RecordingStore.named().features_file("clip", "strix_4.0")) as cache:
     features = detector.features(cache["main"], cache["extra"])
 
 for profile in ("home", "hospital"):
@@ -293,7 +320,7 @@ Bo mạch nhận âm thanh từ PC qua USB. Nếu đã nạp Strix 4.0, chuyển
 ```bash
 git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
-git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/metadata/detectors/strix_4.0
+git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/resources/detectors/strix_4.0
 python3 rsed_c/host/package_embedded.py
 ```
 

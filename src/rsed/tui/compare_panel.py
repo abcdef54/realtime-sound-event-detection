@@ -95,13 +95,16 @@ def details(report, tr, classes):
         text.append(f"\n{side}  {tr('Only here')} ({len(report[key])})   " + ", ".join(report[key]) + "\n")
     for slug, why in report["excluded"].items():
         text.append(f"{slug}   {tr(why)}\n")
-    title = ("ESP32 · median times and tensor arena size" if report["settings"]["published"] and report["performance"] else
+    title = ("ESP32 · median times and tensor arena size" if report["settings"]["published"] and "tensor_arena_bytes" in report["performance"] else
              "Performance · median over paired recordings")
     text.append("\n" + tr(title) + "\n", "bold")
     if not report["performance"]:
         text.append(tr("No paired timing or memory measurements.") + "\n")
     for key, item in report["performance"].items():
-        text.append(f"{tr(key)}   {item['a']:.3f} → {item['b']:.3f}   ({item['delta']:+.3f}, n={item['recordings']})\n")
+        scale = 2**20 if key.endswith("_bytes") else 1
+        unit = " MiB" if scale > 1 else " ms" if key.endswith("_ms") else ""
+        text.append(f"{tr(key)}   {item['a']/scale:.3f} → {item['b']/scale:.3f}{unit}   "
+                    f"({item['delta']/scale:+.3f}, n={item['recordings']})\n")
     text.append("\n" + tr("Scored recordings") + "\n" + ", ".join(report["scored"]))
     return text
 
@@ -132,6 +135,12 @@ class ComparePanel(VerticalScroll):
     def grid(self):
         return self.query_one("#pair-grid", DataTable)
 
+    def clear_project(self):
+        self.files, self.archived, self.progress = {}, {}, {}
+        self.settings = self.report = self.folder = None
+        self.indices_shown = []
+        self.grid.clear(columns=True)
+
     def open(self, refresh=False):
         if self.settings is None or refresh:
             if self.app.busy:
@@ -145,7 +154,7 @@ class ComparePanel(VerticalScroll):
                 if self.app.page == 8:
                     self.query_one("#pair-a").focus()
 
-            self.app.start_job(self.app.tr("Loading saved runs"), lambda: (inventory(self.app.store), archives()), ready)
+            self.app.start_job(self.app.tr("Loading saved runs"), lambda: (inventory(self.app.store), archives(self.app.store)), ready)
         else:
             self.render_panel()
             (self.grid if self.indices_shown else self.query_one("#pair-a")).focus()
@@ -161,13 +170,20 @@ class ComparePanel(VerticalScroll):
     def profile_choices(self):
         def available(name):
             if self.settings.published:
-                return list(self.archived.get(name, {}).get("env", {}))
+                from ..recordings.benchmarks import unpack
+                return list(unpack(self.archived[name])["class_aware_any"]) if name in self.archived else []
             return profiles(self.app.store, self.files.get(name, {}))
         left = available(self.settings.left)
         right = available(self.settings.right)
         return [p for p in left if p in right]
 
+    def overlap_only(self):
+        s = self.settings
+        return s.published and any(self.archived.get(k, {}).get("rule") == "overlap" for k in (s.left, s.right))
+
     def reset_report(self):
+        if self.overlap_only():
+            self.settings = replace(self.settings, aware=True, deadline=None)
         self.report = self.folder = None
         self.progress = {}
         sites = self.profile_choices()
@@ -184,7 +200,7 @@ class ComparePanel(VerticalScroll):
         if s is None:
             return
         labels = dict(a=s.left or tr("Baseline"), b=s.right or tr("Candidate"),
-                      s=tr("Published" if s.published else "Local"),
+                      s=tr("From file" if s.published else "My runs"),
                       c=tr("Class-aware" if s.aware else "Class-agnostic"),
                       p=tr(PROFILES.get(s.profile, s.profile or "—")),
                       t="@5s" if s.deadline else "@any")
@@ -198,7 +214,9 @@ class ComparePanel(VerticalScroll):
             shortcut = key.title() if key in ("space", "enter") else key.upper()
             button.label = Text(f"{shortcut} {value}", no_wrap=True, overflow="ellipsis")
             button.tooltip = tr(name)
-            button.display = key != "s" or len(self.archived) >= 2
+            button.display = (key != "s" or len(self.archived) >= 2) and (
+                key not in ("c", "t") or not self.overlap_only()) and (
+                key not in ("i", "o", "x", "f", "u") or bool(report))
             button.disabled = (not button.display or (not report and key in ("i", "o", "x"))
                                or (key in ("f", "u") and not (report and report["rows"]))
                                or (key in ("space", "enter") and not self.indices_shown))
@@ -212,13 +230,20 @@ class ComparePanel(VerticalScroll):
         notes = self.query_one("#pair-notes", Static)
         self.grid.display = self.query_one("#pair-enter").parent.display = False
         if not report:
-            summary_box.update(tr("A is the baseline. B is the candidate. Press R to compare."))
+            summary_box.update(tr("Choose A and B. Press R to see what B gained or missed."))
             notes.update(tr("Choose two different runs.") if s.left and s.left == s.right else
                          tr("Run two detectors on the same recording, then press F5.") if not s.left or not s.right
-                         else tr("Published totals have no playable events.") if s.published
-                         else tr("Select the same detector on PC and ESP32 to review device differences."))
+                         else tr("Imported scores have no audio to play.") if s.published
+                         else tr("Only shared recordings count. Add labels in Web review to measure accuracy."))
             return
-        summary_box.update(summary(report, tr, self.app.current_theme))
+        content = summary(report, tr, self.app.current_theme)
+        timing = report["performance"].get("elapsed_ms")
+        if timing:
+            content.append(f"\n{tr('Time per run')}   {timing['a']:.1f} → {timing['b']:.1f} ms")
+        memory = report["performance"].get("process_peak_bytes")
+        if memory:
+            content.append(f"\n{tr('Peak process memory')}   {memory['a']/2**20:.1f} → {memory['b']/2**20:.1f} MiB")
+        summary_box.update(content)
         notes.update(self.note())
         if not report["rows"]:
             return
@@ -253,7 +278,7 @@ class ComparePanel(VerticalScroll):
 
     def note(self):
         tr, r = self.app.tr, self.report
-        info = [tr(r.get("rule", "No matching results")), f"{len(r['scored'])} {tr('Recordings')}"]
+        info = [tr(r.get("rule", "No matching results")), f"{r.get('shared_count', len(r['scored']))} {tr('Recordings')}"]
         if r["only_a"] or r["only_b"] or r["excluded"]:
             info.append(f"A +{len(r['only_a'])}  B +{len(r['only_b'])}  {tr('Excluded')} {len(r['excluded'])}")
         if r["rows"]:
@@ -265,7 +290,7 @@ class ComparePanel(VerticalScroll):
             info.append(f"{tr('Gained')} {counts['Gained']}  ·  {tr('Lost')} {counts['Lost']}")
         reasons = list(r["warnings"]) + list(Counter(r["excluded"].values()))[:2]
         if r["settings"]["published"]:
-            reasons.append("Published totals have no playable events.")
+            reasons.append("Imported scores have no audio to play.")
         if any(k.startswith("hash:") for k in self.progress):
             reasons.append("Annotations changed. Compare again to update scores.")
         return "   ·   ".join(info) + ("\n" + " · ".join(tr(x) for x in reasons) if reasons else "")
@@ -290,8 +315,9 @@ class ComparePanel(VerticalScroll):
             names = self.archived if s.published else self.files
             field = "left" if key == "a" else "right"
             self.choose(TOOLS[key], [(k, k) for k in sorted(names)], lambda k: update(**{field: k}), getattr(s, field))
-        elif key == "s" and len(self.archived) >= 2:
-            self.defaults(not s.published)
+        elif key == "s":
+            if len(self.archived) >= 2:
+                self.defaults(not s.published)
         elif key == "p":
             sites = self.profile_choices()
             self.choose("Profile", [(i, tr(PROFILES.get(k, k or "—"))) for i, k in enumerate(sites)],

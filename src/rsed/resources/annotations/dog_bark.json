@@ -1,0 +1,13 @@
+{
+  "events": [
+    {
+      "hazard": "dog_bark",
+      "start": 2.01609375,
+      "end": 9.37609375,
+      "id": "dog_bark",
+      "note": ""
+    }
+  ],
+  "verdicts": {},
+  "parts": {}
+}

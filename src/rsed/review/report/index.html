@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RSED</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<script type="application/json" id="data"><!--DATA--></script>
+<div id="media" hidden><!--MEDIA--></div>
+<header>
+  <div class="brand"><svg width="29" height="28" viewBox="0 0 29 28" aria-hidden="true">
+    <path d="M3 12v4m5-9v14m6-18v22m6-16v10m6-7v4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>RSED</div>
+  <span data-i="report"></span>
+  <button id="lang"></button><button id="print" data-i="print"></button>
+</header>
+<main>
+  <div class="intro"><div><h1 id="title"></h1><div id="details"></div></div><span id="privacy"></span></div>
+  <section class="panel">
+    <div class="bar"><h2 data-i="timeline"></h2><span id="segment"></span>
+      <button id="prevPart" aria-label="Previous">←</button><button id="nextPart" aria-label="Next">→</button>
+    </div>
+    <div id="plot">
+      <div id="spectrum"></div>
+      <div id="lanes"></div>
+      <div id="needle"></div>
+    </div>
+    <div class="ticks"><span id="from"></span><span data-i="hint"></span><span id="to"></span></div>
+    <div class="transport">
+      <button id="play" class="accent"></button>
+      <output id="time"></output>
+      <input id="seek" type="range" min="0" step=".001" value="0">
+      <span id="total"></span>
+      <select id="speed"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select>
+    </div>
+    <div id="message" role="status"></div>
+  </section>
+  <section class="panel">
+    <div class="bar filters"><h2 data-i="detections"></h2><span id="count"></span>
+      <select id="profile"></select><select id="sound"></select>
+      <label id="diff"><input type="checkbox" id="only"><span data-i="diff"></span></label>
+    </div>
+    <div id="list"><table><thead><tr id="columns"></tr></thead><tbody></tbody></table>
+      <p id="empty" data-i="empty"></p>
+    </div>
+    <div class="bar bottom">
+      <span id="note"></span><button id="prev" data-i="prev"></button><button id="next" data-i="next"></button>
+    </div>
+  </section>
+  <footer><span id="build"></span><span data-i="offline"></span></footer>
+</main>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

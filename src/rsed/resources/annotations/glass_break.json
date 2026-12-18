@@ -1,0 +1,13 @@
+{
+  "events": [
+    {
+      "hazard": "glass_break",
+      "start": 4.7600625,
+      "end": 8.7600625,
+      "id": "glass_break",
+      "note": ""
+    }
+  ],
+  "verdicts": {},
+  "parts": {}
+}

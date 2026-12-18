@@ -39,7 +39,7 @@ def check_board(board: DetectBoard, det: Detector) -> dict:
     return info
 
 
-def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard, *, progress=None) -> dict:
+def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard, *, progress=None, info=None) -> dict:
     pcm = store.pcm(slug)
     duration = len(pcm) / SR
     if not len(pcm):
@@ -49,7 +49,10 @@ def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board
     win = int(det.spec.window_seconds * SR)
     if len(pcm) < win:
         pcm = np.pad(pcm, (0, win - len(pcm)))
+    from time import perf_counter
+    start = perf_counter()
     got = board.stream(pcm, int(det.spec.hop_seconds * SR), progress=progress)
+    replay_ms = (perf_counter() - start) * 1000
     starts = store.window_starts(slug, det.spec.window_seconds, det.spec.hop_seconds)
     if len(got) != len(starts):
         raise RuntimeError(f"{slug}: {len(got)} board windows, {len(starts)} expected")
@@ -80,6 +83,11 @@ def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board
     doc["board"] = {"comparison": cmp, "ms_median": {k[:-3]: float(np.median(v)) for k, v in t.items()},
                     "ms_max": {k[:-3]: float(v.max()) for k, v in t.items()}}
     version_native(doc, adapter.info, slug, duration, runtime="TFLite Micro", hardware="ESP32-S3")
+    doc["performance"]["usb_replay_ms"] = replay_ms
+    for key, field in (("arena", "tensor_arena_bytes"), ("internal_free", "internal_free_bytes"),
+                       ("psram_free", "psram_free_bytes")):
+        if str((info or {}).get(key, "")).isdecimal():
+            doc["performance"][field] = int(info[key])
     write_json(store.model_file(slug, board_model(model)), doc, indent=None)
     return doc
 

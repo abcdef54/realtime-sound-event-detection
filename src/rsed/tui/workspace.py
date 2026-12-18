@@ -23,7 +23,7 @@ GUIDE = (
     "Choose an input and press R to record. Esc saves the audio and alerts. X discards the recording.",
     "Filter recordings on tab 3 with /. P changes the target for new tasks. K adds one recording, A adds all visible. "
     "R starts, pauses or resumes. Y retries one failed row. Enter opens results. Removing tasks keeps saved results.",
-    "A and B choose saved runs. S switches between local runs and publications. R calculates B minus A. "
+    "Choose two runs on the same audio. R shows how B differs from A. "
     "O explains coverage. F filters changes. U resumes pending reviews. H restores snapshots. X exports JSON and CSV.",
 )
 
@@ -91,6 +91,7 @@ class WorkspaceActions:
         if not self.busy:
             text = Text(self.tr(GUIDE[self.page - 1]) + "\n\n")
             if self.page == 3:
+                text.append(self.tr("F9 saves an offline HTML report. Choose whether to include audio.") + "\n")
                 text.append(self.tr("K opens saved runs and imports JSON predictions.") + "\n")
                 text.append(self.tr("N opens the timeline. Enter on a row inspects an event. P cycles its results.") + "\n")
                 text.append(self.tr("Space plays a recording. Enter selects its alerts. Press Space on an alert to hear "
@@ -148,7 +149,7 @@ class WorkspaceActions:
             return self.tr("Run both devices with B to compare their alerts.")
         if action == "replay" and "pc" not in self.available:
             return self.tr("Run this recording on the PC with the selected detector first.")
-        if action == "export" and not self.available:
+        if action in ("export", "report") and not self.available:
             return self.tr("Select a recording with results first.")
         if action == "filter" and not self.clips:
             return self.tr("Press A to import a recording first.")
