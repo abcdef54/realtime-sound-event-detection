@@ -90,7 +90,10 @@ class WorkspaceActions:
     def action_guide(self):
         if not self.busy:
             text = Text(self.tr(GUIDE[self.page - 1]) + "\n\n")
+            if self.page == 4:
+                text.append(self.tr("In an empty workspace, E runs and scores the bundled samples on PC.") + "\n\n")
             if self.page == 3:
+                text.append(self.tr("Browse samples with ↑↓. Space previews one. Enter runs it on PC.") + "\n")
                 text.append(self.tr("F9 saves an offline HTML report. Choose whether to include audio.") + "\n")
                 text.append(self.tr("K opens saved runs and imports JSON predictions.") + "\n")
                 text.append(self.tr("N opens the timeline. Enter on a row inspects an event. P cycles its results.") + "\n")
@@ -135,6 +138,11 @@ class WorkspaceActions:
             (action == "review" and self.available))
         if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue"):
             return self.tr("A task is already running.")
+        if action == "score_samples" and not self.can_benchmark_samples:
+            return self.tr("Use a new workspace for the sample benchmark." if self.clips else
+                           "No sample matches this detector. Add a recording on page 3 or choose another detector on page 2.")
+        if action == "listen" and self.page == 3 and not self.clips:
+            return ""
         if action == "remove_detector" and (self.page != 2 or self.highlighted_model() not in self.packages):
             return self.tr("Select an external detector first.")
         if action == "sort" and self.page not in (3, 4):
@@ -157,8 +165,11 @@ class WorkspaceActions:
 
     def sync_controls(self):
         self.query_one("#restore", Button).display = bool(self.removed)
+        self.query_one("#restore-empty", Button).display = not self.clips and bool(self.removed)
+        self.query_one("#try-sample", Button).disabled = self.busy
         self.query_one("#library-actions").set_class(bool(self.removed), "with-trash")
-        for button in self.query("#library-actions Button, #page-3 .tools Button, "
+        for button in self.query("#library-actions Button, #page-3 .tools Button, #more-samples, "
+                                 "#evaluate, #score-samples, #export-benchmark, #import-benchmark, "
                                  "#page-5 .tools Button, #page-1 .tools Button, #settings"):
             action = (button.action or "").removeprefix("app.")
             if action in COMMANDS:

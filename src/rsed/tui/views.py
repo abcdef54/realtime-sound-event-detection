@@ -62,9 +62,16 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 yield button("remove_detector")
             yield note("details", "info")
         with VerticalScroll(id="page-3", classes="page"):
-            yield note("recording-title", "heading")
-            with Horizontal(classes="tools"):
+            with Horizontal(id="recording-header"):
+                yield note("recording-title", "")
+                yield button("examples", "more-samples")
+            yield note("sample-hint")
+            yield table("sample-list")
+            with Horizontal(classes="tools", id="recording-tools"):
+                yield Button(id="try-sample", action="app.try_sample", flat=True, classes="primary")
+                yield button("listen", "preview-sample")
                 yield button("import_audio", "import")
+                yield button("restore", "restore-empty")
                 yield button("filter", "find")
                 yield button("detect", "run")
                 yield button("both", primary=True)
@@ -87,6 +94,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             yield table("events")
         with VerticalScroll(id="page-4", classes="page"):
             yield note("metric-title", "heading")
+            yield note("benchmark-intro", "hint")
             with Horizontal(classes="tools"):
                 yield button("profile")
                 yield button("mode")
@@ -96,6 +104,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             with Horizontal(classes="dialog-actions"):
                 yield button("import_benchmark")
                 yield button("export_benchmark")
+                yield button("score_samples")
             yield note("score-hint")
             yield table("scores")
             yield note("score-info", "info")

@@ -51,6 +51,40 @@ ERROR_PREFIXES = {
 
 
 VI = {
+    "On page 3, run a recording with R and label events with W. Then press E here.":
+        "Ở tab 3, nhấn R để chạy bản ghi và W để gán nhãn. Sau đó quay lại đây và nhấn E.",
+    "Included samples": "Mẫu có sẵn",
+    "Sample": "Mẫu",
+    "File": "Tệp",
+    "Labeled event": "Khoảng có tiếng",
+    "Ready    /    {path}": "Sẵn sàng    /    {path}",
+    "These samples include labels. Run a sample to add it to this workspace.":
+        "Các mẫu đã có nhãn. Chạy mẫu để thêm vào dự án này.",
+    "Browse samples with ↑↓. Space previews one. Enter runs it on PC.":
+        "Dùng ↑↓ để chọn mẫu. Nhấn Space để nghe thử hoặc Enter để chạy trên PC.",
+    "↑↓ Browse   Space Preview   Enter Run   A Add file   4 Benchmark":
+        "↑↓ Chọn   Space Nghe thử   Enter Chạy   A Thêm tệp   4 Đánh giá",
+    "E Run & score samples   F11 Import scores   3 Recordings   Q Quit":
+        "E Chạy và chấm mẫu   F11 Mở điểm   3 Bản ghi   Q Thoát",
+    "Run & score samples": "Chạy và chấm mẫu",
+    "Run all samples": "Chạy tất cả mẫu",
+    "Run the labeled samples on PC and score the detections": "Chạy các mẫu có nhãn trên PC rồi chấm điểm",
+    "Running samples on PC": "Đang chạy các mẫu trên PC",
+    "Sample benchmark complete. Open page 3 to inspect the alerts.":
+        "Đã chấm xong các mẫu. Mở tab 3 để xem cảnh báo.",
+    "Labeled samples for {model}": "Mẫu có nhãn để thử {model}",
+    "Use a new workspace for the sample benchmark.": "Nhấn F10 để tạo dự án riêng cho bộ mẫu.",
+    "No sample matches this detector. Add a recording on page 3 or choose another detector on page 2.":
+        "Chưa có mẫu phù hợp với mô hình này. Thêm bản ghi ở tab 3 hoặc đổi mô hình ở tab 2.",
+    "Press E to run the samples on PC and see recall, precision and F1.":
+        "Nhấn E để chạy mẫu trên PC và xem Recall, Precision, F1.",
+    "Press F11 to open a benchmark file.": "Nhấn F11 để mở tệp điểm.",
+    "Local scores use sample audio. Press Enter for results by sound.":
+        "Điểm thử trên các mẫu có sẵn. Nhấn Enter để xem từng loại âm.",
+    "E scores saved runs. Shift+E runs and scores all compatible samples.":
+        "E chấm kết quả đã lưu. Shift+E chạy và chấm tất cả mẫu phù hợp.",
+    "In an empty workspace, E runs and scores the bundled samples on PC.":
+        "Trong dự án trống, nhấn E để chạy và chấm các mẫu có sẵn trên PC.",
     "Import scores": "Mở điểm",
     "Export scores": "Xuất điểm",
     "Open shared benchmark JSON files": "Mở tệp JSON chứa kết quả đánh giá",
@@ -646,7 +680,7 @@ VI = {
     "Scored {model} on your labeled recordings.": "Đã chấm {model} trên bản ghi bạn đã gán nhãn.",
     "Scoring labeled recordings for {model}": "Đang chấm các bản ghi đã gán nhãn cho {model}",
     "No labeled results yet. Run a clip, then label it in rsed review real-life.":
-        "Chưa có kết quả đã gán nhãn. Chạy bản ghi rồi gán nhãn bằng rsed review real-life.",
+        "Chưa có bản ghi đủ dữ liệu để chấm. Ở tab 3, nhấn R để chạy rồi W để gán nhãn.",
     # USB
     "ESP32-S3   /   USB connection": "ESP32-S3   /   Kết nối USB",
     "Example   COM3": "Ví dụ   COM3",

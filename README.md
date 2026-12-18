@@ -97,7 +97,11 @@ Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` 
 rsed tui
 ```
 
-Press **S** to run the labeled glass-break example or **Shift+S** to choose another sample. Press **E** to score it. Use **A** to add your own file, **R** to run it, and **W** to review it in a browser.
+In an empty workspace, open **3 · Recordings** to browse the three labeled samples. Use **Space** to listen and **Enter** to run the selected sample on PC. **Shift+S** opens the sample picker once you have recordings.
+
+To try all three at once, open **4 · Benchmark** and press **E** in an empty workspace. RSED runs the detector and shows recall, precision, and F1. These scores describe the samples only. With recordings in the workspace, **E** scores saved runs. Use **Shift+E** to run the full sample set in a workspace that contains only samples.
+
+Use **A** to add your own file, **R** to run it, and **W** to review it in a browser.
 
 ### Manage workspaces
 

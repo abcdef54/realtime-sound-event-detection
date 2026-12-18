@@ -99,7 +99,11 @@ Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-
 rsed tui --lang vi
 ```
 
-Nhấn **S** để chạy mẫu kính vỡ có nhãn hoặc **Shift+S** để chọn mẫu khác. Nhấn **E** để chấm điểm. Dùng **A** để thêm tệp của bạn, **R** để chạy và **W** để xem kết quả trên web.
+Trong dự án trống, mở **3 · Bản ghi** để chọn một trong ba mẫu có nhãn. Nhấn **Space** để nghe thử hoặc **Enter** để chạy mẫu trên PC. Khi đã có bản ghi, nhấn **Shift+S** để mở lại danh sách mẫu.
+
+Để thử cả ba mẫu cùng lúc, mở **4 · Đánh giá** trong dự án trống rồi nhấn **E**. Ứng dụng chạy mô hình và hiển thị Recall, Precision và F1 trên ba mẫu đó. Khi dự án đã có bản ghi, **E** chấm kết quả đã lưu. Nếu dự án chỉ có bản ghi mẫu, nhấn **Shift+E** để chạy và chấm cả bộ.
+
+Dùng **A** để thêm tệp của bạn, **R** để chạy và **W** để xem kết quả trên web.
 
 ### Quản lý dự án
 

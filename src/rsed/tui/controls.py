@@ -61,6 +61,7 @@ COMMANDS = {
     "profile": Command("p", "Profile", "Switch Quiet and Hospital thresholds"),
     "mode": Command("c", "Class", "Require the correct sound type or accept any"),
     "deadline": Command("t", "Time", "Switch between @any and @5s recall"),
+    "score_samples": Command("shift+e", "Run all samples", "Run the labeled samples on PC and score the detections"),
     "evaluate": Command("e", "Score local", "Score saved PC and ESP32 runs with your labels"),
     "install_detector": Command("f7", "Install package", "Install a detector from a ZIP or folder"),
     "remove_detector": Command("f8", "Remove", "Remove the selected external detector and keep saved results"),

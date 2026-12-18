@@ -643,3 +643,82 @@ def test_missing_serial_port_guidance_and_reconnect(app, monkeypatch):
             assert "Strix 4.0" in device.content and not app.missing_port
 
     asyncio.run(exercise())
+
+
+def test_recordings_browse_preview_and_run_bundled_samples(app, monkeypatch):
+    pytest.importorskip("ai_edge_litert")
+    from rsed.tui import player
+    from rsed.samples import SAMPLES
+
+    monkeypatch.setattr(player, "ffplay", lambda: "unused")
+    monkeypatch.setattr(player.Player, "on_mount", lambda self: None)
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("3", "down", "g")
+            grid = app.query_one("#sample-list")
+            assert grid.display and grid.has_focus and grid.row_count == len(SAMPLES)
+            assert grid.get_row_at(1)[:2] == ["Chó sủa", "dog_bark.mp3"]
+            assert not app.query_one("#clips").display
+            assert await pilot.click("#preview-sample")
+            assert isinstance(app.screen, player.Player)
+            assert app.screen.audio.duration == pytest.approx(10)
+            await pilot.press("escape")
+            assert not app.store.slugs()
+            await pilot.press("enter")
+            await wait_for_jobs(app)
+            assert app.slug == "dog_bark" and app.available == {"pc"}
+            assert not grid.display and app.query_one("#clips").has_focus
+            assert app.store.slugs() == ["dog_bark"] and app.store.labels_of(app.slug)["events"]
+            await pilot.press("4", "e")
+            await wait_for_jobs(app)
+            assert app.rows[0].recordings == 1
+            await pilot.press("shift+e")
+            await wait_for_jobs(app)
+            assert app.rows[0].recordings == 3
+            assert set(app.store.slugs()) == set(SAMPLES)
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("method", ["keyboard", "mouse"])
+def test_empty_benchmark_runs_and_scores_samples(app, method):
+    pytest.importorskip("ai_edge_litert")
+    from rsed.samples import SAMPLES
+
+    async def exercise():
+        async with app.run_test(size=(80, 24) if method == "keyboard" else (120, 36)) as pilot:
+            await pilot.press("4")
+            assert "Run & score" in app.query_one("#evaluate").label.plain
+            assert not app.store.slugs() and not app.rows
+            if method == "keyboard":
+                await pilot.press("e")
+            else:
+                assert await pilot.click("#evaluate")
+            await wait_for_jobs(app)
+            assert app.page == 4 and app.query_one("#scores").has_focus
+            assert app.rows[0].events == app.rows[0].recordings == len(SAMPLES)
+            assert app.rows[0].recall == 1 and app.rows[0].f1 is not None
+            assert {s.key for s in app.rows[0].breakdown if s.events} == set(SAMPLES)
+            for slug in SAMPLES:
+                assert app.store.model_file(slug, app.model).exists()
+            await pilot.press("t", "p", "c")
+            assert app.rows[0].profile == "hospital" and app.metric == "class_agnostic_at_5s"
+            await pilot.press("3")
+            assert app.query_one("#clips").row_count == len(SAMPLES)
+    asyncio.run(exercise())
+
+
+def test_existing_recordings_do_not_trigger_a_sample_benchmark(app):
+    write_json(app.store.path("mine") / "meta.json", {"duration": 10, "title": "Mine"})
+
+    async def exercise():
+        async with app.run_test() as pilot:
+            await pilot.press("3")
+            assert not app.query_one("#sample-list").display
+            assert app.query_one("#more-samples").display
+            await pilot.press("4")
+            assert not app.query_one("#score-samples").display
+            await pilot.press("e")
+            await wait_for_jobs(app)
+            assert app.store.slugs() == ["mine"] and not app.rows
+    asyncio.run(exercise())

@@ -26,6 +26,7 @@ from .connection import AUTO, ConnectionIssue, NO_BOARD
 from .comparison import Alert, compare_alerts, export_alerts
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
 from .events import group_events
+from .examples import SampleActions
 from .timeline import Timeline
 from .i18n import Translator, search_text
 from .library import Choice, LibraryActions, removed_clips
@@ -43,13 +44,14 @@ NEXT_VIEW = {"both": "pc", "pc": "board", "board": "both"}
 VIEW_ACTION = {"pc": "Show PC only", "board": "Show ESP32 only", "both": "Compare PC + ESP32"}
 
 
-class RsedApp(WorkspaceActions, LibraryActions, App):
+class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
     TITLE = "RSED"
     CSS_PATH = "app.tcss"
     ENABLE_COMMAND_PALETTE = False
     BINDINGS = ([(str(i), f"page({i})", name) for i, name in enumerate(PAGES, 1)]
                 + [(cmd.key, "run_shortcut" if action == "detect" else action, cmd.label) for action, cmd in COMMANDS.items()]
-                + [("ctrl+p", "help", "Commands"), ("S", "examples", "Examples")])
+                + [("ctrl+p", "help", "Commands"), ("S", "examples", "Examples"),
+                   ("E", "score_samples", "Run all samples")])
 
     def __init__(self, model: str | None = None, store: str = "real_life", port: str | None = None,
                  theme: str | None = None, lang: str | None = None, *, state_dir: Path | None = None):
@@ -102,6 +104,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.packages = {}
         self.scores = []
         self.clips = {}
+        self.rows = []
 
     def compose(self):
         yield from workspace(self.mic, self.tasks_panel, self.comparisons)
@@ -118,6 +121,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
 
     def translate(self) -> None:
         translate_workspace(self, self.tr)
+        self.translate_catalog()
         self.navigation(self.size.width)
         for name, columns in {
             "models": ("Detector", "Backbone", "Features", "Profiles"),
@@ -178,6 +182,12 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
     def shortcuts(self) -> None:
         if self.browsing_detections:
             self.query_one("#keys", Static).update(self.tr("Esc Recordings   Enter Timeline   Space Listen"))
+            return
+        if self.page == 3 and not self.clips and not self.busy:
+            self.query_one("#keys", Static).update(self.tr("↑↓ Browse   Space Preview   Enter Run   A Add file   4 Benchmark"))
+            return
+        if self.page == 4 and not self.clips and not self.rows and not self.busy and self.can_benchmark_samples:
+            self.query_one("#keys", Static).update(self.tr("E Run & score samples   F11 Import scores   3 Recordings   Q Quit"))
             return
         if self.page == 8 and not self.busy:
             self.query_one("#keys", Static).update(self.tr("A/B Runs   R Compare   F Filter   U Review   H History   F1 Help"))
@@ -243,6 +253,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
 
     def command_label(self, action: str) -> str:
         """Name the next action in both the toolbar and the command menu."""
+        if action == "evaluate" and not self.clips and self.can_benchmark_samples:
+            return self.tr("Run & score samples")
         if action == "queue" and self.page == 7:
             return self.tr("Back")
         if action == "theme_switch":
@@ -297,6 +309,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.query_one(ContentSwitcher).current = f"page-{page}"
         for i, item in enumerate(self.query("#nav Button"), 1):
             item.set_class((8 if i == 7 else i) == page, "current")
+        if page == 4:
+            self.update_score_hint()
         if page == 7:
             self.tasks_panel.open()
         elif page == 8:
@@ -304,7 +318,11 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         elif page == 6:
             self.mic.activate()
         else:
-            focus = ("#add", "#models", "#clips", "#scores", "#probe")[page - 1]
+            library = "#clips" if self.clips else "#sample-list"
+            scores = "#scores" if self.rows else "#evaluate"
+            if not self.rows and not self.clips and not self.compatible_samples:
+                scores = "#import-benchmark"
+            focus = ("#add", "#models", library, scores, "#probe")[page - 1]
             self.query_one(focus).focus()
         self.stop_control()
         self.sync_controls()
@@ -362,7 +380,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.show_device()
         if self.page == 7:
             self.tasks_panel.rebuild()
-        self.status(self.tr("Ready    /    {path}    /    {count} recordings", path=self.store.name, count=len(self.clips)))
+        self.status(self.tr("Ready    /    {path}    /    {count} recordings" if self.clips else "Ready    /    {path}",
+                            path=self.store.name, count=len(self.clips)))
 
     def dashboard(self, screen_width: int | None = None) -> None:
         screen_width = screen_width or self.size.width
@@ -522,6 +541,8 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
             duration = meta["duration"]
             length = f"{duration:.3f}s" if duration < window else display_duration(duration)
             name = Text(meta.get("title") or slug)
+            if meta.get("sample") == name.plain:
+                name = Text(self.tr("Sample") + " · " + self.tr(sound(name.plain)))
             name.truncate(32, overflow="ellipsis")
             grid.add_row(name,
                          length, *results, "✓" if meta.get("video") else "—", key=slug)
@@ -530,6 +551,7 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         if self.slug:
             grid.move_cursor(row=visible.index(self.slug), animate=False)
         self.show_alerts()
+        self.sample_controls()
 
     @on(DataTable.RowHighlighted, "#clips")
     def highlight_clip(self, event: DataTable.RowHighlighted) -> None:
@@ -537,6 +559,10 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                 and self.slug != event.row_key.value):
             self.slug = event.row_key.value
             self.show_alerts()
+
+    @on(DataTable.RowSelected, "#sample-list")
+    def action_try_sample(self):
+        self.run_sample(self.selected_sample())
 
     @on(DataTable.RowSelected, "#clips")
     def focus_alerts(self) -> None:
@@ -577,6 +603,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         return rows[index] if 0 <= index < len(rows) else None
 
     def action_listen(self):
+        if self.page == 3 and not self.clips and not self.busy:
+            self.preview_sample()
+            return
         if (self.busy and not self.tasks_panel.running) or not self.slug:
             if not self.busy:
                 self.notify(self.tr("Select or import a recording first."))
@@ -883,27 +912,10 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                        if path != self.store.project.path and (path / "project.json").is_file())
         self.push_screen(Pick(self.tr("Workspace") + "  ·  " + self.store.name, choices), choose)
 
-    def action_examples(self):
-        from ..samples import SAMPLES, prepare_sample
-        from .compare_panel import Pick
-
-        def choose(name):
-            if name:
-                def ready(slug):
-                    self.imported(slug)
-                    self.action_detect()
-                self.start_job(self.tr("Preparing sample"), lambda: prepare_sample(self.store, name), ready)
-        if not self.busy:
-            self.push_screen(Pick(self.tr("Examples"), [(k, self.tr(sound(k))) for k in SAMPLES]), choose)
-
-    def action_sample(self) -> None:
-        def prepared(slug):
-            self.imported(slug)
-            self.action_detect()
-        from ..samples import prepare_sample
-        self.start_job(self.tr("Preparing sample"), lambda: prepare_sample(self.store, "glass_break"), prepared)
-
     def action_detect(self) -> None:
+        if self.page == 3 and not self.clips:
+            self.action_try_sample()
+            return
         self.run_pc(both=False)
 
     def action_both(self) -> None:
@@ -1063,14 +1075,27 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
                            key=lambda s: (s.model != self.model, not s.source.startswith("Local"),
                                           -(s.recall or 0), s.model, s.source))
 
+    def update_score_hint(self):
+        if self.rows:
+            hint = "Select a result and press Enter for scores by sound."
+            if self.clips and self.can_benchmark_samples and self.model in self.local:
+                hint = "Local scores use sample audio. Press Enter for results by sound."
+        elif self.clips and self.can_benchmark_samples:
+            hint = "E scores saved runs. Shift+E runs and scores all compatible samples."
+        elif self.clips:
+            hint = "On page 3, run a recording with R and label events with W. Then press E here."
+        elif self.compatible_samples:
+            hint = "Press E to run the samples on PC and see recall, precision and F1."
+        else:
+            hint = "Press F11 to open a benchmark file."
+        self.query_one("#score-hint", Static).update(self.tr(hint))
+
     def render_scores(self):
         grid = self.query_one("#scores", DataTable)
         grid.clear()
         grid.display = bool(self.rows)
-        hint = "Select a result and press Enter for scores by sound." if self.rows else (
-            "Press E to score saved runs. Add event labels in Web review first." if self.clips else
-            "Press S to try a labeled example or F11 to open a benchmark.")
-        self.query_one("#score-hint", Static).update(self.tr(hint))
+        self.query_one("#breakdown", Button).display = bool(self.rows)
+        self.update_score_hint()
         if self.score_sort:
             field, reverse = self.score_sort
             self.rows.sort(key=lambda row: getattr(row, field) or 0, reverse=reverse)
@@ -1155,6 +1180,9 @@ class RsedApp(WorkspaceActions, LibraryActions, App):
         self.push_screen(Details(title, by_sound(row, self.current_theme, self.tr)))
 
     def action_evaluate(self) -> None:
+        if not self.clips:
+            self.action_score_samples()
+            return
         model, package = self.model, self.package
 
         def complete(result):

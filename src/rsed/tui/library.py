@@ -296,8 +296,8 @@ class LibraryActions:
         self.filter_text = ""
         if restore:
             self.slug = slug
-        self.action_page(3)
         self.action_reload()
+        self.action_page(3)
         self.status(self.tr("Restored {slug}" if restore else "Removed {slug}   ·   Ctrl+U to restore", slug=slug))
 
     def clip_value(self, slug, meta, field):
