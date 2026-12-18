@@ -93,3 +93,84 @@ def test_int8_block(tmp_path, monkeypatch):
     assert values[2:8] == (16000, 8000, 800, 800, 1, 15200)
     assert flash.digest(blob[144:144+values[1]]) == values[-1].hex()
     assert HEADER.unpack_from(pack(doc, FOLDER / "quiet.wav"))[2] == 8000
+
+
+def test_inference_requires_progress(monkeypatch):
+    from types import SimpleNamespace
+    from rsed.deployment import jobs
+    monkeypatch.setattr(jobs.time, "sleep", lambda _: None)
+    reading = dict(standalone="1", model_ok="1", model_sha256="abc", windows="2", uptime_ms="300", hop_us="100000")
+    board = SimpleNamespace(info=lambda: reading)
+    with pytest.raises(ValueError, match="No new"):
+        jobs.check_progress(board, reading)
+    with pytest.raises(ValueError, match="checksum"):
+        jobs.check_progress(board, reading, "def")
+    board.info = lambda: dict(reading, windows="22", uptime_ms="2300")
+    assert jobs.check_progress(board, reading, "abc")["previous_windows"] == "2"
+
+
+def test_desktop_flash_flow(tmp_path, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from rsed.tui.app import RsedApp
+    from rsed.demo import PACKAGE
+    from rsed.packages import install_package
+    from rsed.adapters.quantize import convert
+    from rsed.deployment import jobs, image
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "models"))
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    doc, _ = convert(install_package(PACKAGE))
+    folder = flash.backups()/"test"
+    folder.mkdir(parents=True)
+    data = factory()
+    meta = dict(chip="esp32", mac="aa", revision=0, octal=False, size=len(data),
+                sha256=flash.digest(data), created="now")
+    (folder/"flash.bin").write_bytes(data)
+    (folder/"board.json").write_text(json.dumps(meta))
+    calls = []
+
+    def run(action, port, watch, **kwargs):
+        calls.append(action)
+        if action == "backup":
+            return dict(folder=str(folder), board=meta, port="manual")
+        assert kwargs["folder"] == folder
+        if action == "restore":
+            return meta
+        assert kwargs["block"].startswith(b"RSEDPCM1")
+        return dict(info=dict(detector="Standalone INT8", standalone="1", model_id=doc["id"], windows="32",
+                              hits="20", previous_windows="11", peak_us="500", hop_us="100000"))
+
+    monkeypatch.setattr(jobs, "run", run)
+    monkeypatch.setattr(image, "assemble", lambda *args: (65536, b"example"))
+
+    async def exercise():
+        app = RsedApp(store="check", model=doc["id"], port="manual", lang="vi")
+        async with app.run_test(size=(80, 24)) as pilot:
+            async def click(key):
+                assert await pilot.click("#"+key)
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            await pilot.press("5")
+            await click("backup-firmware")
+            await click("backup-now")
+            assert "SHA-256" in app.screen.body.plain
+            await pilot.press("escape", "8")
+            await click("deploy-model")
+            await click("flash-demo")
+            await pilot.press("escape")
+            assert calls == ["backup", "backup"]
+            await click("deploy-model")
+            await click("flash-demo")
+            await click("deploy-now")
+            assert app.page == 5 and "11 → 32" in app.screen.body.plain
+            await pilot.press("escape")
+            await click("restore-firmware")
+            await pilot.press("enter")
+            await click("restore-now")
+            assert meta["sha256"] in app.screen.body.plain
+            assert calls == ["backup", "backup", "backup", "deploy", "restore"]
+
+    asyncio.run(exercise())

@@ -136,6 +136,8 @@ class WorkspaceActions:
 
     def restriction(self, action):
         from ..adapters.external import restriction
+        if action in ("both", "replay") and self.board_info.get("standalone") == "1":
+            return self.tr("The board loops its saved audio. Page 5 checks progress. USB datasets require Waveform v1.")
         if not self.package:
             return ""
         if action in ("detect", "review", "listen") and self.slug:

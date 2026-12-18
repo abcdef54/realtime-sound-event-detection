@@ -157,6 +157,8 @@ def run_checks(port, progress=None):
 
     def board():
         info = services.probe(port)
+        if info.get("standalone") == "1":
+            return f"{info['model_id']} · {info['previous_windows']} → {info['windows']}"
         if info.get("waveform") == "1":
             with services.connected(port) as (_, device):
                 result = run_dataset(store, scan(FOLDER)[0], "rsed_demo_tone_int8", board=device)

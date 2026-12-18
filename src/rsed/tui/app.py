@@ -1442,7 +1442,10 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             lines = [self.tr("No device reading. Connect a board running the detect firmware."),
                      self.tr("Select Check board to see memory and firmware details.")]
         self.query_one("#device", Static).update("\n".join(lines))
-        if self.package:
+        if info.get("standalone") == "1":
+            from .device import waveform_hint
+            self.query_one("#replay-result", Static).update(waveform_hint(info, self.tr))
+        elif self.package:
             from .device import waveform_hint
             check = self.checks[self.model]
             hint = waveform_hint(info, self.tr) if check.state == "INT8" else (

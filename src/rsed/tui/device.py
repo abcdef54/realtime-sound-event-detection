@@ -20,6 +20,14 @@ def verdict(device, perf, tr):
 
 def board_details(info, tr):
     lines = []
+    if info.get("standalone") == "1":
+        windows = info.get("windows", "?")
+        if "previous_windows" in info:
+            windows = f"{info['previous_windows']} → {windows}"
+        lines.extend([info.get("model_id", "?") + " · " + tr("Local audio loop · flash"),
+                      tr("Windows {n} · Above threshold {hits}", n=windows, hits=info.get("hits", "?")),
+                      tr("Longest step {ms:.2f} ms · Hop {hop:.2f} ms",
+                         ms=int(info.get("peak_us", 0))/1000, hop=int(info.get("hop_us", 0))/1000)])
     for label, used, total in (("Tensor arena used", "arena", "arena_reserved"),
                                ("Internal heap free", "internal_free", "internal_total"),
                                ("PSRAM free", "psram_free", "psram_total")):
@@ -38,6 +46,8 @@ def board_details(info, tr):
 
 
 def waveform_hint(info, tr):
+    if info.get("standalone") == "1":
+        return tr("The board loops its saved audio. Page 5 checks progress. USB datasets require Waveform v1.")
     if info.get("waveform") == "1":
         return tr("Waveform v1 detected. Use page 4 to measure INT8 on ESP32.")
     if info.get("detector"):

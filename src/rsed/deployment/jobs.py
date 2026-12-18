@@ -15,19 +15,22 @@ def observe(port, expected=None):
 
     # Opening the port can reset a USB board. Compare two readings on one connection.
     with closing(DetectBoard(port, timeout=6)) as board:
-        first = board.info()
-        if first.get("standalone") != "1":
-            raise ValueError("Standalone firmware did not start")
-        if first.get("model_ok") != "1":
-            raise ValueError("Standalone startup failed · " + first.get("state", "?"))
-        if expected is not None:
-            flash.require(first["model_sha256"] == expected, "Model checksum mismatch")
-        time.sleep(min(12, max(2.1, int(first["hop_us"])/1e6 + 0.3)))
-        second = board.info()
-        flash.require(second.get("model_ok") == "1" and first["model_sha256"] == second["model_sha256"]
-                      and int(second["windows"]) > int(first["windows"])
-                      and int(second["uptime_ms"]) > int(first["uptime_ms"]), "No new local inference observed")
-        return dict(second, serial_port=port, previous_windows=first["windows"])
+        return dict(check_progress(board, board.info(), expected), serial_port=port)
+
+
+def check_progress(board, first, expected=None):
+    if first.get("standalone") != "1":
+        raise ValueError("Standalone firmware did not start")
+    if first.get("model_ok") != "1":
+        raise ValueError("Standalone startup failed · " + first.get("state", "?"))
+    if expected is not None:
+        flash.require(first["model_sha256"] == expected, "Model checksum mismatch")
+    time.sleep(min(12, max(2.1, int(first["hop_us"])/1e6 + 0.3)))
+    second = board.info()
+    flash.require(second.get("model_ok") == "1" and first["model_sha256"] == second["model_sha256"]
+                  and int(second["windows"]) > int(first["windows"])
+                  and int(second["uptime_ms"]) > int(first["uptime_ms"]), "No new local inference observed")
+    return dict(second, previous_windows=first["windows"])
 
 
 def execute(action, port, root, folder=None):

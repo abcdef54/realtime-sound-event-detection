@@ -125,6 +125,9 @@ def probe(port: str, *, current=None) -> dict | None:
             raise ConnectionIssue(WRONG_FIRMWARE) from exc
         if not info.get("detector") or not info.get("sites") or not info.get("hazards"):
             raise ConnectionIssue(WRONG_FIRMWARE)
+        if info.get("standalone") == "1":
+            from ..deployment.jobs import check_progress
+            info = check_progress(board, info)
         if info.get("model_ok") == "0":
             raise ConnectionIssue("RSED firmware responded but failed to load its detector.")
         return dict(info, serial_port=device)
