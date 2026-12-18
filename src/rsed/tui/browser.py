@@ -88,6 +88,8 @@ class FilePicker(ModalScreen[list[Path]]):
             yield Select([(Text(str(p)), str(p)) for p in self.folders],
                          prompt=tr("Recent folders"), compact=True, id="folders")
             yield Static(markup=False, id="folder-name")
+            if isinstance(self, DetectorPicker):
+                yield Button(tr("Install demo · FP32"), id="install-demo", flat=True, action="screen.demo")
             yield OptionList(id="files")
             yield Static(tr(self.hint), classes="muted")
             with Horizontal(classes="dialog-actions"):
@@ -200,6 +202,10 @@ class MediaPicker(FilePicker):
 
 class DetectorPicker(FilePicker):
     """Choose one ZIP or a directory with a root manifest."""
+
+    def action_demo(self):
+        from ..demo import PACKAGE
+        self.dismiss([PACKAGE])
 
     extensions = {".zip"}
     heading = "Install detector"

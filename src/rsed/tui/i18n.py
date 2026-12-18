@@ -794,3 +794,4 @@ VI = {
     "This file has no audio track. Choose a recording with sound.": "Tệp này không có âm thanh. Chọn bản ghi có tiếng.",
     "Install ffprobe alongside ffmpeg to import video.": "Cài thêm ffprobe cùng với ffmpeg để nhập video.",
 }
+VI["Install demo · FP32"] = "Cài mẫu · FP32"
