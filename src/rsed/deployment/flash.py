@@ -93,3 +93,34 @@ def snapshot(esp, board, progress):
     require(digest((folder / "flash.bin").read_bytes()) == meta["sha256"], "Backup checksum mismatch")
     save(folder / "board.json", json.dumps(meta, indent=2).encode())
     return folder
+
+
+def restore(esp, board, folder, progress):
+    """Restore only changed app sectors and check flash against the full snapshot."""
+    import esptool
+    from .layout import app_slot, same_board, SECTOR
+
+    meta, original = load_backup(folder)
+    same_board(meta, board)
+    offset, size = app_slot(original)
+    progress("Check unchanged bootloader and data")
+    require(matches(esp, 0, original[:offset]) and
+            (offset+size == len(original) or matches(esp, offset+size, original[offset+size:])),
+            "Flash outside the app has changed. No write.")
+    # Find the last changed sector without downloading the whole device again.
+    lo, hi = 0, size // SECTOR
+    if matches(esp, offset, original[offset:offset+size]):
+        hi = 0
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        start = offset + mid * SECTOR
+        if matches(esp, start, original[start:offset + size]):
+            hi = mid
+        else:
+            lo = mid
+    if hi:
+        progress("Restore original app")
+        esptool.write_flash(esp, [(offset, original[offset:offset+hi*SECTOR])], no_progress=True)
+    progress("Verify entire flash")
+    require(matches(esp, 0, original), "Restored flash verification failed")
+    return dict(restored=hi*SECTOR, sha256=meta["sha256"])

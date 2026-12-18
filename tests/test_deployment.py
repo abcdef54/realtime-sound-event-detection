@@ -20,3 +20,42 @@ def test_backup_roundtrip_and_tampering(tmp_path, monkeypatch):
     (folder / "flash.bin").write_bytes(data[:-1] + b"x")
     with pytest.raises(ValueError, match="checksum"):
         flash.load_backup(folder)
+
+
+def factory():
+    data = bytearray(b"\xff" * 2**20)
+    entry = struct.pack("<HBBII16sI", 0x50AA, 0, 0, 0x10000, 0xe0000, b"factory", 0)
+    data[0x8000:0x8040] = entry + b"\xeb\xeb" + b"\xff" * 14 + hashlib.md5(entry).digest()
+    return bytes(data)
+
+
+def test_restore_restricts_writes(tmp_path, monkeypatch):
+    esptool = pytest.importorskip("esptool")
+    from rsed.deployment.layout import app_slot
+    source = factory()
+    assert app_slot(source) == (65536, 0xe0000)
+    with pytest.raises(ValueError):
+        app_slot(source[:0x8030] + bytes(16) + source[0x8040:])
+    board = dict(chip="esp32", mac="aa", size=len(source), revision=0, octal=False)
+    (tmp_path/"flash.bin").write_bytes(source)
+    (tmp_path/"board.json").write_text(json.dumps(dict(board, sha256=flash.digest(source))))
+    actual = bytearray(source)
+    writes = []
+
+    def write(esp, chunks, **kwargs):
+        (offset, body), = chunks
+        writes.append((offset, len(body)))
+        actual[offset:offset+len(body)] = body
+
+    monkeypatch.setattr(flash, "matches", lambda _, i, buf: actual[i:i+len(buf)] == buf)
+    monkeypatch.setattr(esptool, "write_flash", write)
+    actual[65536+4096] = 0
+    with pytest.raises(ValueError, match="different"):
+        flash.restore(None, dict(board, mac="bb"), tmp_path, print)
+    actual[10] = 0
+    with pytest.raises(ValueError, match="outside"):
+        flash.restore(None, board, tmp_path, print)
+    actual[10] = 255
+    assert not writes
+    flash.restore(None, board, tmp_path, print)
+    assert actual == source and writes == [(65536, 8192)]
