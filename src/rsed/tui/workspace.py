@@ -195,6 +195,8 @@ class WorkspaceActions:
                 reason = self.unavailable(action)
                 button.disabled = bool(reason)
                 button.tooltip = reason or self.tr(COMMANDS[action].description)
+        if self.page == 9:
+            self.conversion_hint()
         if self.page == 7:
             self.tasks_panel.controls()
         self.shortcuts()

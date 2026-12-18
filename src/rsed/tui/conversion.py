@@ -28,7 +28,7 @@ class ConversionActions:
         grid = self.query_one("#convert-models", DataTable)
         key = grid.ordered_rows[grid.cursor_row].key.value if grid.row_count else None
         check = self.checks.get(key)
-        self.query_one("#convert-int8", Button).disabled = not check or check.state != "FP32"
+        self.query_one("#convert-int8", Button).disabled = self.busy or not check or check.state != "FP32"
         hint = "F7 installs a ZIP. Try the FP32 demo."
         if check:
             hint = ("Enter converts a trusted model. Keep the original and compare scores on page 4."
@@ -69,7 +69,9 @@ class ConversionActions:
             if len(paths) > 1 or paths and not paths[0].is_file():
                 self.notify(self.tr("Choose one audio file."), severity="warning")
                 return
-            self.start_job(self.tr("Convert to INT8"), lambda: convert(doc, paths[0] if paths else None), ready)
+            self.start_job(self.tr("Converting to INT8"),
+                           lambda watch: convert(doc, paths[0] if paths else None, watch=watch),
+                           ready, activity="#convert-progress")
 
         def chosen(action):
             if action == "demo-calibration":

@@ -138,6 +138,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             with Horizontal(classes="dialog-actions"):
                 yield button("install_detector", "install-custom")
                 yield button("convert_int8", primary=True)
+            yield note("convert-progress", "progress-line")
             yield note("convert-hint", "info")
     with Horizontal(id="activity"):
         yield note("mic-indicator", "")

@@ -860,3 +860,12 @@ VI.update({
     "Open tabs and help": "Mở các tab và trợ giúp",
     "Remove temporary models": "Gỡ mô hình tạm",
 })
+
+VI.update({
+    "Converting to INT8": "Đang đổi sang INT8",
+    "Check the FP32 model": "Kiểm tra mô hình FP32",
+    "Calibrate with audio": "Hiệu chuẩn bằng âm thanh",
+    "Quantize weights and activations": "Lượng tử hóa trọng số và giá trị kích hoạt",
+    "Compare FP32 and INT8 scores": "Đối chiếu điểm FP32 và INT8",
+    "Install the INT8 copy": "Cài bản sao INT8",
+})

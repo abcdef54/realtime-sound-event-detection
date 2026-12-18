@@ -150,3 +150,44 @@ def test_export_device_aggregate_without_folder(tmp_path, monkeypatch):
     path = export_document(store, run.benchmark)
     assert read_scores(path) == run.benchmark
     assert str(FOLDER) not in path.read_text()
+
+
+def test_conversion_progress_and_recovery(tmp_path, monkeypatch):
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from threading import Event
+    from rsed.tui.app import RsedApp
+    from rsed.adapters import quantize
+
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "pkgs"))
+    install_package(PACKAGE)
+    release = Event()
+
+    def fail(doc, audio, *, watch):
+        path = tmp_path / "step"
+        path.write_text("2/5 Calibrate with audio")
+        watch(path)
+        release.wait(5)
+        raise ValueError("Calibration failed")
+
+    monkeypatch.setattr(quantize, "convert", fail)
+
+    async def exercise():
+        app = RsedApp(store="progress", lang="vi", port="manual")
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("8")
+            assert await pilot.click("#convert-int8")
+            assert await pilot.click("#demo-calibration", offset=(2, 0))
+            await pilot.pause(0.2)
+            line = app.query_one("#convert-progress")
+            try:
+                assert line.display and "2/5" in str(line.content) and "Hiệu chuẩn" in str(line.content)
+                assert app.query_one("#convert-int8").disabled
+            finally:
+                release.set()
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            assert not line.display and not app.query_one("#convert-int8").disabled
+            assert "Calibration failed" in str(app.query_one("#status").content)
+
+    asyncio.run(exercise())

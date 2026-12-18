@@ -36,7 +36,8 @@ def representative(doc, audio):
             yield ((window - prep.get("mean", 0)) / prep.get("std", 1)).reshape(shape)
 
 
-def build(doc, audio, target):
+def build(doc, audio, target, step):
+    step.write_text("1/5 Check the FP32 model", encoding="utf-8")
     try:
         from ai_edge_litert._pywrap_tensorflow_lite_calibration_wrapper import CalibrationWrapper
     except ImportError as exc:
@@ -47,6 +48,7 @@ def build(doc, audio, target):
     original = WaveformDetector(doc, data)
     calibrator = CalibrationWrapper(data, [], [])
     calibrator.Prepare()
+    step.write_text("2/5 Calibrate with audio", encoding="utf-8")
     count = 0
     for window in representative(doc, audio):
         calibrator.FeedTensor([window])
@@ -54,11 +56,13 @@ def build(doc, audio, target):
     if not count:
         raise ValueError("Empty calibration audio")
     q = np.dtype(np.int8).num
+    step.write_text("3/5 Quantize weights and activations", encoding="utf-8")
     binary = calibrator.QuantizeModel(q, q, False, q, np.dtype(np.int32).num, False, False)
     if analyze(doc, binary).state != "INT8":
         raise ValueError("Conversion did not produce full INT8")
     result = dict(doc, id=doc["id"][:59] + "_int8", name=doc["name"] + " INT8",
                   model="model.tflite", artifacts={"model.tflite": hashlib.sha256(binary).hexdigest()})
+    step.write_text("4/5 Compare FP32 and INT8 scores", encoding="utf-8")
     converted = WaveformDetector(result, binary)
     errors = []
     for window in representative(doc, audio):
@@ -71,16 +75,20 @@ def build(doc, audio, target):
     print(json.dumps(dict(windows=count, max_error=max(errors))))
 
 
-def convert(doc, audio=None):
+def convert(doc, audio=None, *, watch=None):
     """Never overwrite an installed detector. Publish only after both runtimes ran."""
     with TemporaryDirectory() as folder:
         target = Path(folder) / "converted.zip"
+        step = target.with_name("step")
+        if watch:
+            watch(step)
         proc = subprocess.run([sys.executable, "-m", __name__, doc["id"], fingerprint(doc),
                                str(audio or ""), str(target)], capture_output=True, timeout=150)
         if proc.returncode:
             lines = proc.stderr.decode(errors="replace").strip().splitlines()
             raise ValueError(lines[-1] if lines else f"LiteRT exit {proc.returncode}")
         stats = json.loads(proc.stdout.splitlines()[-1])
+        step.write_text("5/5 Install the INT8 copy", encoding="utf-8")
         return install_package(target), stats
 
 
@@ -89,4 +97,4 @@ if __name__ == "__main__":
     package = discover()[0][name]
     if fingerprint(package) != expected:
         raise ValueError("Package changed during validation")
-    build(package, Path(source) if source else None, Path(output))
+    build(package, Path(source) if source else None, Path(output), Path(output).with_name("step"))
