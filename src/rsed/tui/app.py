@@ -27,6 +27,7 @@ from .connection import AUTO, ConnectionIssue, NO_BOARD
 from .comparison import Alert, compare_alerts, export_alerts
 from .device import verdict
 from .conversion import ConversionActions
+from .firmware import FirmwareActions
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
 from .datasets import DatasetActions, DatasetScore, dataset_rows
 from .events import group_events
@@ -48,7 +49,7 @@ NEXT_VIEW = {"both": "pc", "pc": "board", "board": "both"}
 VIEW_ACTION = {"pc": "Show PC only", "board": "Show ESP32 only", "both": "Compare PC + ESP32"}
 
 
-class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions, DatasetActions, App):
+class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActions, SampleActions, DatasetActions, App):
     TITLE = "RSED"
     CSS_PATH = "app.tcss"
     ENABLE_COMMAND_PALETTE = False

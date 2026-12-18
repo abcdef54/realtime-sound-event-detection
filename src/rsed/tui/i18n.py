@@ -914,3 +914,12 @@ VI.update({
         "Để nhận ra âm 440 Hz, chọn rsed_demo_tone hoặc bản INT8 của nó.",
 })
 VI["Elapsed · {seconds:.1f} s"] = "Thời gian chạy · {seconds:.1f} giây"
+VI.update({
+    "Back up firmware": "Sao lưu firmware", "Verified backup": "Đã xác minh bản sao",
+    "This restarts the board and reads the entire flash. Keep the private backup safe.":
+        "Bo sẽ khởi động lại để đọc toàn bộ flash. Hãy giữ kín bản sao này.",
+    "Read complete flash": "Đọc toàn bộ flash", "Verify backup against board": "Đối chiếu bản sao với bo",
+    "Identify chip and read protection settings": "Nhận diện chip và kiểm tra bảo vệ",
+    "Protected board. No read or write.": "Bo có cơ chế bảo vệ. Đã dừng trước khi đọc hoặc ghi flash.",
+    "Backup checksum mismatch": "Bản sao bị thay đổi hoặc hỏng.",
+})

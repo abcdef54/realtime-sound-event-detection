@@ -189,6 +189,8 @@ class WorkspaceActions:
         self.query_one("#restore", Button).display = bool(self.removed)
         self.query_one("#restore-empty", Button).display = not self.clips and bool(self.removed)
         self.query_one("#try-sample", Button).disabled = self.busy
+        for item in self.query("#firmware-actions Button"):
+            item.disabled = self.busy
         self.query_one("#library-actions").set_class(bool(self.removed), "with-trash")
         for button in self.query("#library-actions Button, #page-3 .tools Button, #more-samples, "
                                  "#doctor, #reset-demo, #demo-dataset, #dataset, #dataset-history, #evaluate, #score-samples, #export-benchmark, #import-benchmark, "
