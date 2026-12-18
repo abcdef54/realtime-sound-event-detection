@@ -8,8 +8,8 @@ Split policy: FSD50K dev -> `tune` (choosing class groups / thresholds); FSD50K 
 FSD50K selection: the hazard label must be rated present-and-predominant by every rater
 (FSD50K.metadata/pp_pnp_ratings_FSD50K.json, all votes == 1.0); clips carrying an excluded label (per hazard
 and `FSD50K_EXCLUDE_ALWAYS`) are dropped. FSD50K has no usable label for alarms, so the alarm hazard (and part
-of the siren hazard) comes from the manual review in metadata/fsd50k_alarm_review.csv, with its segments; adult crying (and
-the baby cries hidden under Crying_and_sobbing) from metadata/fsd50k_crying_review.csv.
+of the siren hazard) comes from the manual review in results/reviews/fsd50k_alarm_review.csv, with its segments; adult crying (and
+the baby cries hidden under Crying_and_sobbing) from results/reviews/fsd50k_crying_review.csv.
 """
 from __future__ import annotations
 
@@ -18,12 +18,11 @@ import json
 import re
 from collections import Counter
 from dataclasses import asdict, dataclass, fields
-from importlib import resources
 from pathlib import Path
 
+from ..review import ALARM_REVIEW, CRYING_REVIEW, required_review
 from .classes import FSD50K_EXCLUDE_ALWAYS, HAZARDS, Hazard, enabled_hazards
 
-REVIEW_FILES = ("metadata/fsd50k_alarm_review.csv", "metadata/fsd50k_crying_review.csv")
 TEST_PRIORITY = ("fsd50k", "esc50", "aob")
 
 
@@ -74,8 +73,13 @@ def _review_events(hazards: tuple[Hazard, ...], review_file: Path | None = None)
     want = {lab: h.key for h in hazards for lab in h.fsd50k_review}
     if not want:
         return []
-    texts = ([Path(review_file).read_text()] if review_file else
-             [resources.files("rsed").joinpath(f).read_text("utf-8") for f in REVIEW_FILES])
+    files = [Path(review_file)] if review_file else []
+    if not review_file:
+        if {"adult_cry", "baby_cry"} & want.keys():
+            files.append(CRYING_REVIEW)
+        if want.keys() - {"adult_cry", "baby_cry"}:
+            files.append(ALARM_REVIEW)
+    texts = [required_review(f).read_text("utf-8") for f in files]
     events = []
     for r in (r for text in texts for r in csv.DictReader(text.splitlines())):
         if r["label"] not in want:

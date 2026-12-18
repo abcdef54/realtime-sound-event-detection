@@ -9,7 +9,7 @@ from pathlib import Path
 from ..reallife import evaluate
 from ..reallife.verdicts import compare
 from ..recordings import RecordingStore
-from .services import PROFILES, REPORTS, read_json
+from .services import REPORTS, read_json
 
 
 @dataclass(frozen=True)
@@ -112,26 +112,7 @@ def published(metric: str, root: Path = REPORTS) -> list[Score]:
                                verdicts.get("board" if board else "pc", {}), metric))
         except (KeyError, TypeError, AttributeError, ValueError):
             continue  # A malformed local report should not hide other reports.
-    # The journal rescored older Strix versions on the same 355 events as Strix 4.0.
-    # Keep board results and any newer standalone PC evaluations.
-    journal = read_json(root.parent / "model_timeline/web-reports/2026-12-16/data.json")
     indexed = {(s.model, s.profile, s.source): s for s in rows}
-    for entry in journal.get("series", []):
-        version = entry["version"]
-        model = {"MN04": "MN04", "3.7": "strix_3.7_quiet"}.get(version, f"strix_{version.lower()}")
-        for profile in PROFILES:
-            item = entry.get(profile)
-            if not item or metric not in item:
-                continue
-            key = (model, profile, "PC")
-            current = indexed.get(key)
-            if current and (current.events > item["events"] or current.events == item["events"] and current.inferred):
-                continue
-            # The journal lacks counts of alerts that hit a different class.
-            known = metric.startswith("class_aware_") and item.get("alerts")
-            indexed[key] = Score(item["events"], item[metric], item["correct"] / item["alerts"] if known else None,
-                                 model, "PC", profile, journal["recordings"], bool(known),
-                                 breakdown(item.get("classes", {}), metric, {}))
     attach_breakdowns(indexed, root / "real_life_review/by_sound.csv", metric)
     return list(indexed.values())
 

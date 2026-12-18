@@ -55,8 +55,8 @@ class HeadRecipe:
 def generation_3_heads(weight_decay: float = 0.1, crying_context_windows: int = 2) -> tuple[HeadRecipe, ...]:
     """The three heads of the generation 3.5 detectors, all on the feature vector: 7 hazard outputs (explosion and
     fireworks still apart: the detector merges them by a calibrated OR of their AudioSet logits), baby crying, adult
-    crying with context. `weight_decay`: the main and baby crying heads (0.1: research/benchmark_results/
-    head_weight_decay); the adult crying head chooses its own by hold-out average precision."""
+    crying with context. `weight_decay`: the main and baby crying heads use 0.1 by default.
+    The adult crying head chooses its own value by hold-out average precision."""
     main = ("explosion", "glass_break", "scream", "alarm", "siren", "fireworks", "dog_bark")
     return (HeadRecipe("main", main, HazardMixtures(), (weight_decay,)),
             HeadRecipe("baby_cry", ("baby_cry",), ExtraPositives("baby_train", negatives_of="main"), (weight_decay,)),

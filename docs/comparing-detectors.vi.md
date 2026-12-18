@@ -4,14 +4,14 @@
 
 Để biết mô hình mới bắt thêm hoặc bỏ sót âm thanh nào, hãy chạy cả hai mô hình trên cùng bản ghi ở tab 3. Sau đó mở **7 · So sánh**. RSED đọc kết quả đã lưu nên bạn có thể đổi cách tính điểm mà không cần chạy lại mô hình.
 
-1. Nhấn **S** để chuyển giữa kết quả trên máy và số liệu đã công bố. Số liệu tổng hợp không kèm âm thanh từng sự kiện. Nhấn **F5** để tìm kết quả vừa chạy.
+1. Nhấn **F5** để tìm kết quả vừa chạy. Muốn tính điểm, hãy gán nhãn sự kiện trong giao diện web.
 2. Nhấn **A** chọn mô hình làm mốc, **B** chọn ứng viên. Để so sánh PC với ESP32, chọn kết quả trên PC và bản có đuôi `_board` của cùng mô hình.
 3. Nhấn **P** chọn môi trường chung. Dùng **C** để yêu cầu đúng loại âm hoặc chấp nhận mọi loại. Dùng **T** để giới hạn trong 5 giây từ lúc âm thanh bắt đầu hoặc tính mọi thời điểm hợp lệ.
-4. Nhấn **R**. RSED lấy điểm B trừ điểm A trước khi làm tròn. Ví dụ, trên 98 bản ghi ở chế độ Bệnh viện, đúng loại âm trong 5 giây, Strix 3.8 phát hiện 247/355 sự kiện và Strix 4.0 phát hiện 251/355. Tỷ lệ phát hiện tăng **1,13 điểm phần trăm**.
+4. Nhấn **R**. Chênh lệch là điểm B trừ điểm A trước khi làm tròn.
 
 Nhấn **I** để xem recall, precision và F1 theo loại âm. Nhấn **O** để xem bản ghi đã tính điểm, bản ghi thiếu hoặc bị loại và lý do. Nếu hai bên cùng đo thời gian hoặc bộ nhớ, bảng này cũng hiển thị trung vị của từng số đo.
 
-Để xem ví dụ trên ESP32, chọn hai kết quả đã công bố `strix_3.2_board` và `strix_4.0_board`. Nhấn **O** để so sánh thời gian xử lý trung vị và vùng nhớ tensor mà TensorFlow Lite Micro sử dụng. RSED kiểm tra cả hai lần chạy có cùng bản ghi và số cửa sổ. Bạn vẫn xem được các số đo phần cứng khi nhãn gốc thay đổi.
+Nếu có báo cáo lưu sẵn, hãy đặt mỗi tệp tại `benchmarks/real_life_review/<model>/results.json`. Khi có ít nhất hai báo cáo, nhấn **S** để đổi nguồn. Dùng `--published` trên dòng lệnh. Báo cáo tổng hợp không kèm bản ghi để nghe.
 
 ## Nghe và duyệt thay đổi
 
@@ -42,8 +42,10 @@ RSED chỉ tính điểm trên các bản ghi chung có nhãn và cách quy đ�
 ## Dòng lệnh và xuất kết quả
 
 ```sh
+rsed real-life prepare --sample glass_break --parts 1
+rsed real-life run glass_break --model strix_3.8
+rsed real-life run glass_break --model strix_4.0
 rsed real-life compare --list-runs
-rsed real-life compare strix_3.8 strix_4.0 --profile hospital --within-5s --published
 rsed real-life compare strix_3.8 strix_4.0 --profile hospital --within-5s --export
 ```
 

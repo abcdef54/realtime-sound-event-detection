@@ -12,9 +12,10 @@ From the repository root, try the included glass-break sample. The code loads a 
 from pathlib import Path
 from rsed.adapters import load_builtin
 from rsed.audio import load_audio, to_int16
+from rsed.samples import SAMPLES
 from rsed.sdk import Audio, predict_once
 
-sample = Path("research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3")
+sample = SAMPLES["glass_break"]
 detector = load_builtin("strix_4.0")
 rate = detector.info.audio.sample_rate
 pcm = to_int16(load_audio(sample, rate))
@@ -116,12 +117,12 @@ Use a stream when audio arrives in chunks. The example splits the bundled sample
 
 ```python
 from contextlib import closing
-from pathlib import Path
 from rsed.adapters import load_builtin
 from rsed.audio import load_audio, to_int16
+from rsed.samples import SAMPLES
 from rsed.sdk import Audio
 
-sample = Path("research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3")
+sample = SAMPLES["glass_break"]
 with closing(load_builtin()) as detector, closing(detector.open_stream()) as stream:
     rate = detector.info.audio.sample_rate
     samples = to_int16(load_audio(sample, rate))

@@ -1,7 +1,7 @@
 """Capture one complete benchmark block from the board's serial console and save it.
 
     . ~/esp/esp-idf/export.sh && python rsed_c/host/collect_bench.py --label dcache64 \
-        --out research/benchmark_results/esp32s3_latency
+        --out results/esp32s3_latency
 
 The firmware repeats its benchmark forever, printing a block between
 '=== rsed bench start' and '=== rsed bench done'. This waits for the next complete block
@@ -82,7 +82,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", default="/dev/ttyACM0")
     ap.add_argument("--label", required=True)
-    ap.add_argument("--out", type=Path, default=Path("research/benchmark_results/esp32s3_latency"))
+    ap.add_argument("--out", type=Path, default=Path("results/esp32s3_latency"))
     ap.add_argument("--timeout", type=float, default=900)
     args = ap.parse_args()
     block = capture(args.port, args.timeout)

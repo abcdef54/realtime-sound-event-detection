@@ -108,7 +108,9 @@ def test_hospital_background_leaves_out_the_clips_with_a_heard_hazard(tmp_path):
     assert [r.bg_key for r in kept.hw.rows] == ["cochl/b", "cochl/c", "cochl/d"]  # only a confirmed hazard leaves
     assert kept.raw["a"][:, 0].tolist() == [2, 3, 4, 5, 6, 7]
     assert replace(HOSPITAL, background_review=None).without_hazards(s) is s and HOME.without_hazards(s) is s
-    assert sum(k.startswith("cochl/") for k in data.background_hazard_clips()) == 40
+    assert data.background_hazard_clips(review) == {"cochl/a"}
+    with pytest.raises(FileNotFoundError, match="Supply your review CSV"):
+        data.background_hazard_clips(tmp_path / "absent.csv")
 
 
 # ---------------------------------------------------------------------------------------- golden freeze

@@ -2,7 +2,7 @@
 
 The site backgrounds (CochlScene, SINS) are labelled by place only, yet every alert on them counts as a false alarm and
 raises the site's thresholds. `prepare` renders the suspected clips (audio peak-normalised, log-mel image, manifest);
-the verdicts are kept in rsed/metadata/background_review.csv, one row per clip, keyed by background file and start:
+the verdicts are kept in results/reviews/background_review.csv, one row per clip, keyed by background file and start:
   result = hazard    `hazards` (space-separated keys) are heard in the clip
   result = none      no hazard is heard
   result = unsure
@@ -16,8 +16,9 @@ from pathlib import Path
 
 import numpy as np
 
+from . import BACKGROUND_REVIEW as REVIEW_CSV
+
 OUT = Path("results/background_review")
-REVIEW_CSV = Path(__file__).resolve().parents[1] / "metadata/background_review.csv"
 COLUMNS = ("bg_key", "start", "end", "result", "hazards", "suspects", "group", "note", "reviewed")
 RESULTS = ("", "hazard", "none", "unsure")
 SR, SECONDS = 32000, 10.0
@@ -70,7 +71,7 @@ class BackgroundReviewAPI:
     def _rows(self) -> dict[tuple[str, str], dict]:
         if not self.file.exists():
             return {}
-        with open(self.file, newline="") as f:
+        with open(self.file, encoding="utf-8", newline="") as f:
             return {self._key(r): r for r in csv.DictReader(f)}
 
     def get(self, path: str):
@@ -98,8 +99,9 @@ class BackgroundReviewAPI:
                 rows[self._key(c)] = dict(zip(COLUMNS, (
                     *self._key(c), f"{c['start'] + c['duration']:g}", result, " ".join(k for k in HAZARDS if k in hazards),
                     " ".join(c["suspects"]), c["group"], note, date.today().isoformat())))
+            self.file.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.file.with_suffix(".tmp")
-            with open(tmp, "w", newline="") as f:
+            with open(tmp, "w", encoding="utf-8", newline="") as f:
                 w = csv.DictWriter(f, COLUMNS)
                 w.writeheader()
                 w.writerows(rows[k] for k in sorted(rows, key=lambda k: (k[0], float(k[1]))))

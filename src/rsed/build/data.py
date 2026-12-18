@@ -21,6 +21,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from ..review import BACKGROUND_REVIEW, CRYING_REVIEW, required_review
 from ..detector.features import Features, FeatureLayout
 from ..hazards.mixtures import RENDER_VERSION, HazardWindows, MixRow
 
@@ -36,8 +37,6 @@ EIGHT_K_PARTS = frozenset({"sins_test"})  # on the SINS home background: band-li
 # the heads train on.
 HELD_OUT_PARTS = ((TRAIN_MIX, None), ("baby_train", ("baby_cry",)), ("train", ("adult_cry",)))
 N_BACKGROUND = 150000  # background windows sampled (seed 0) from TRAIN_STREAM for head training
-CRYING_REVIEW = Path(__file__).resolve().parents[1] / "metadata" / "fsd50k_crying_review.csv"
-BACKGROUND_REVIEW = Path(__file__).resolve().parents[1] / "metadata" / "background_review.csv"
 LABEL_OVERLAP_S = 0.2  # a window is positive when it overlaps the event by at least this much
 
 
@@ -159,13 +158,13 @@ def crying_labels(w: dict) -> tuple[np.ndarray, np.ndarray]:
 
 def reviewed_crying_clips() -> set[str]:
     """FSD50K dev clips reviewed as adult crying (the crying training events)."""
-    with open(CRYING_REVIEW) as f:
+    with required_review(CRYING_REVIEW).open(encoding="utf-8") as f:
         return {f"dev/{r['fname']}" for r in csv.DictReader(f) if r["label"] == "adult_cry"}
 
 
 def background_hazard_clips(review: Path = BACKGROUND_REVIEW) -> set[str]:
     """Background recordings (bg_key) in which a listener heard a real hazard (`rsed review background`)."""
-    with open(review) as f:
+    with required_review(review).open(encoding="utf-8") as f:
         return {r["bg_key"] for r in csv.DictReader(f) if r["result"] == "hazard"}
 
 

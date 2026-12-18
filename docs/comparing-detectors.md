@@ -4,14 +4,14 @@
 
 To find out which sounds a new detector caught or missed, run both detectors on the same recordings in tab 3. Then open **7 · Compare**. RSED reads the saved results, so you can try several scoring rules without running inference again.
 
-1. Press **S** to switch between local results and published benchmarks. Published totals have no playable events. Press **F5** to rescan after a new run.
+1. Press **F5** to find new runs. To measure accuracy, label the events in the web viewer.
 2. Choose a baseline with **A** and a candidate with **B**. For a device comparison, pair a PC result with its `_board` result.
 3. Choose a shared profile with **P**. Use **C** to require a matching sound class or accept any class. Use **T** to count detections within five seconds of the labeled start or at any eligible time.
-4. Press **R**. Changes are B minus A, calculated before rounding. For example, Strix 3.8 and 4.0 found 247 and 251 of 355 events on 98 recordings under Hospital, class-aware, @5s. That is a gain of **1.13 percentage points** in recall.
+4. Press **R**. Changes are B minus A, calculated before rounding.
 
 **I** shows recall, precision and F1 by sound. **O** lists included, missing and excluded recordings, plus median timing and memory figures when both runs recorded the same measurements.
 
-For an ESP32 example, choose the published `strix_3.2_board` and `strix_4.0_board` results. Press **O** to compare median processing times and the tensor arena (working memory used by TensorFlow Lite Micro). RSED checks that both replays used the same recordings and window counts. These hardware measurements remain available even when the reference labels changed.
+If you have saved benchmarks, put each report in `benchmarks/real_life_review/<model>/results.json`. With at least two reports, press **S** to switch sources. Use `--published` on the command line. Archived totals have no audio to play.
 
 ## Inspect changes
 
@@ -42,8 +42,10 @@ Local scores use only shared recordings with compatible annotations, class mappi
 ## Command line and exports
 
 ```sh
+rsed real-life prepare --sample glass_break --parts 1
+rsed real-life run glass_break --model strix_3.8
+rsed real-life run glass_break --model strix_4.0
 rsed real-life compare --list-runs
-rsed real-life compare strix_3.8 strix_4.0 --profile hospital --within-5s --published
 rsed real-life compare strix_3.8 strix_4.0 --profile hospital --within-5s --export
 ```
 

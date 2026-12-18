@@ -20,18 +20,18 @@ def test_tui_store_is_a_folder_under_results():
             parser.parse_args(["tui", "--store", path])
 
 
-def test_published_results_distinguish_profiles_sources_and_deadlines():
+def test_published_results_distinguish_profiles_sources_and_deadlines(saved_benchmarks):
     def scores(metric):
         return {(s.model, s.source, s.profile): s for s in benchmark.published(metric)}
 
     any_time = scores("class_aware_any")
     quiet = any_time["strix_4.0", "PC", "home"]
-    assert (quiet.recordings, quiet.hits, quiet.events) == (98, 305, 355)
-    assert quiet.inferred and round(quiet.f1 * 100, 2) == 77.20
-    assert any_time["strix_4.0", "ESP32", "hospital"].hits == 270
-    assert any_time["strix_3.7_quiet", "PC", "home"].hits == 302
-    assert ("strix_3.7_quiet", "PC", "hospital") not in any_time
-    assert scores("class_aware_at_5s")["strix_4.0", "ESP32", "hospital"].hits == 244
+    assert (quiet.recordings, quiet.hits, quiet.events) == (1, 4, 5)
+    assert quiet.inferred and round(quiet.f1 * 100, 2) == 61.54
+    assert any_time["strix_4.0", "ESP32", "hospital"].hits == 3
+    assert any_time["quiet_only", "PC", "home"].hits == 2
+    assert ("quiet_only", "PC", "hospital") not in any_time
+    assert scores("class_aware_at_5s")["strix_4.0", "ESP32", "hospital"].hits == 2
 
 
 def test_import_preserves_labels_and_existing_recordings(tmp_path, monkeypatch):
@@ -79,6 +79,12 @@ def test_navigation_and_missing_device(app, monkeypatch):
     async def exercise():
         async with app.run_test(size=(110, 32)) as pilot:
             assert not app.clips and not app.scores
+            assert "No scores" in str(app.query_one("#recall").content)
+            await pilot.press("7")
+            await wait_for_jobs(app)
+            assert not app.query_one("#pair-s").display
+            await pilot.press("s")
+            assert "Run two detectors" in str(app.query_one("#pair-notes").content)
             names = list(app.specs)
             previous = names[names.index(app.model) - 1]
             await pilot.press("2", "up", "enter")
@@ -144,22 +150,24 @@ def test_sample_alerts_and_local_score(app):
             assert app.rows[0].recall == app.rows[0].precision == 1
             glass = next(c for c in app.rows[0].breakdown if c.key == "glass_break")
             assert glass.recall == glass.precision == glass.f1 == 1
+            assert "1/1" in str(app.query_one("#recall").content)
             assert not svc.REPORTS.exists()
+            assert not Path("research").exists()
 
     asyncio.run(exercise())
 
 
-def test_class_agnostic_scores_use_other_class_verdicts():
+def test_class_agnostic_scores_use_other_class_verdicts(saved_benchmarks):
     rows = {(r.model, r.profile, r.source): r for r in benchmark.published("class_agnostic_any")}
     quiet = rows["strix_4.0", "home", "PC"]
-    assert quiet.hits == 323 and quiet.precision == pytest.approx((314 + 13) / 448)
+    assert quiet.hits == 5 and quiet.precision == 0.75
     glass = next(s for s in quiet.breakdown if s.key == "glass_break")
-    assert (glass.hits, glass.events, glass.correct, glass.alerts) == (31, 44, 42, 72)
-    assert glass.precision == pytest.approx(42 / 72)
-    assert rows["strix_4.0", "hospital", "ESP32"].hits == 291
-    assert rows["strix_3.7_quiet", "home", "PC"].f1 is None
+    assert (glass.hits, glass.events, glass.correct, glass.alerts) == (5, 5, 3, 4)
+    assert glass.precision == 0.75
+    assert rows["strix_4.0", "hospital", "ESP32"].hits == 4
+    assert rows["quiet_only", "home", "PC"].f1 is None
     early = benchmark.published("class_agnostic_at_5s")
-    assert next(r.hits for r in early if (r.model, r.profile, r.source) == ("strix_4.0", "home", "ESP32")) == 311
+    assert next(r.hits for r in early if (r.model, r.profile, r.source) == ("strix_4.0", "home", "ESP32")) == 4
 
 
 def test_compare_and_export_distinguish_missing_changed_and_shifted_alerts(tmp_path):
@@ -183,12 +191,9 @@ def test_compare_and_export_distinguish_missing_changed_and_shifted_alerts(tmp_p
     assert export_alerts(tmp_path, "model", rows, paired=True) != path
 
 
-def test_command_menu_themes_and_metric_controls(app, monkeypatch):
+def test_command_menu_themes_and_metric_controls(app, saved_benchmarks):
     from rsed.tui.controls import Details
 
-    report_root = Path(__file__).resolve().parents[1] / svc.REPORTS
-    published = benchmark.published
-    monkeypatch.setattr(benchmark, "published", lambda metric: published(metric, report_root))
 
     async def exercise():
         async with app.run_test(size=(80, 24)) as pilot:
@@ -201,14 +206,14 @@ def test_command_menu_themes_and_metric_controls(app, monkeypatch):
             assert app.metric == "class_aware_any"
             assert await pilot.click("#mode")
             await pilot.press("t", "p")
-            assert app.metric == "class_agnostic_at_5s" and app.rows[0].hits == 276
+            assert app.metric == "class_agnostic_at_5s" and app.rows[0].hits == 3
             await pilot.press("enter")
             assert isinstance(app.screen, Details)
             await pilot.press("escape", "l")
             assert app.theme == "paper"
             await pilot.resize_terminal(64, 24)
             await pilot.press("c", "t", "p")
-            assert app.rows[0].hits == 305
+            assert app.rows[0].hits == 4
             await pilot.press("question_mark", *"import", "enter", "escape")
             assert len(app.screen_stack) == 1
 
@@ -341,8 +346,9 @@ def test_run_both_and_recover_from_usb_failure(app, monkeypatch, connected):
 
 
 @pytest.mark.parametrize("metric", ("class_aware_any", "class_aware_at_5s", "class_agnostic_any", "class_agnostic_at_5s"))
-def test_published_sound_counts_sum_to_each_benchmark(metric):
+def test_published_sound_counts_sum_to_each_benchmark(metric, saved_benchmarks):
     rows = benchmark.published(metric)
+    assert rows
     for row in rows:
         assert row.breakdown
         assert sum(c.hits for c in row.breakdown) == row.hits
@@ -354,9 +360,9 @@ def test_published_sound_counts_sum_to_each_benchmark(metric):
     if metric == "class_aware_any":
         quiet = next(s for s in rows if (s.model, s.source, s.profile) == ("strix_4.0", "PC", "home"))
         glass = next(s for s in quiet.breakdown if s.key == "glass_break")
-        assert glass.recall == pytest.approx(25 / 44)
-        assert glass.precision == pytest.approx(23 / 72)
-        assert round(glass.f1 * 100, 2) == 40.90
+        assert glass.recall == pytest.approx(4 / 5)
+        assert glass.precision == 0.5
+        assert round(glass.f1 * 100, 2) == 61.54
 
 
 def test_sound_precision_does_not_copy_a_group_approval_to_every_sound():
@@ -572,9 +578,6 @@ def test_vietnamese_workspace_and_language_switch(tmp_path, monkeypatch):
         return [microphone.Microphone("USB", "unused", ())]
 
     monkeypatch.setattr(microphone, "microphones", devices)
-    reports = svc.REPORTS.resolve()
-    published = benchmark.published
-    monkeypatch.setattr(benchmark, "published", lambda metric: published(metric, reports))
     monkeypatch.chdir(tmp_path)
     app = RsedApp(store="demo", lang="vi")
     write_json(app.store.path("clip") / "meta.json", {"duration": 10})
@@ -585,7 +588,7 @@ def test_vietnamese_workspace_and_language_switch(tmp_path, monkeypatch):
         async with app.run_test(size=(104, 32)) as pilot:
             assert not scans
             assert "Thu âm" in str(app.query_one("#nav-6").label)
-            assert "Yên tĩnh" in str(app.query_one("#recall").content)
+            assert "Chưa có điểm" in str(app.query_one("#recall").content)
             await pilot.press("3")
             assert app.query_one("#events").get_row_at(0)[1:] == ["Bệnh viện", "Kính vỡ"]
             await pilot.press("4", "c", "t", "p", "down")

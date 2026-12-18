@@ -8,6 +8,8 @@ Bộ phát hiện mặc định **Strix 4.0** dùng chung một mô hình với 
 
 [Nghe 6 ví dụ](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu) · [Xem kết quả đánh giá](#kết-quả-của-strix-40) · [Chạy trên ESP32-S3](#esp32-s3) · [Đọc nhật ký nghiên cứu](https://abcdef54.github.io/realtime-sound-event-detection/)
 
+Nhánh `main` có sẵn các mẫu `glass_break`, `dog_bark` và `alarm`. Thư viện của bạn ban đầu trống. Các bản ghi và nhãn dùng trong báo cáo không đi kèm ứng dụng.
+
 ## Bắt đầu nhanh
 
 Chọn hướng dẫn theo hệ điều hành để cài bản Desktop và chạy đoạn âm thanh mẫu dài 10 giây trên CPU. Gói cài đặt đã có sẵn mô hình.
@@ -18,11 +20,11 @@ Lite và Desktop chạy trực tiếp trên Windows. Cài Git, [uv](https://docs
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
-git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch main https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe --version
-.\.venv\Scripts\rsed.exe detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
+.\.venv\Scripts\rsed.exe detect --sample glass_break
 ```
 
 Cả `home` và `hospital` đều báo một lần kính vỡ (`glass_break`) ở **giây thứ 6**.
@@ -34,12 +36,12 @@ Nếu cài MSYS2 ở nơi khác, hãy sửa đường dẫn tương ứng. Trong
 Cài Git, trình biên dịch C (Ubuntu dùng `sudo apt install build-essential`) và [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy từ terminal mới. Lệnh dưới đây tải phiên bản mới nhất, bỏ qua lịch sử Git và tạo môi trường Python 3.12 theo `uv.lock`.
 
 ```bash
-git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch main https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop
 source .venv/bin/activate
 rsed --version
-rsed detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
+rsed detect --sample glass_break
 ```
 
 Cả `home` và `hospital` đều báo một lần kính vỡ (`glass_break`) ở **giây thứ 6**.
@@ -77,13 +79,12 @@ Thêm `--json` vào lệnh `rsed detect clip.wav` để xem điểm theo từng 
 
 #### Chỉ tải phần cần dùng trên PC
 
-Dùng các lệnh dưới đây thay cho bước clone. Lite chỉ cần ba lệnh đầu. Với Desktop, chạy thêm lệnh cuối để có bản ghi mẫu và số liệu cho TUI.
+Với Lite hoặc Desktop, dùng các lệnh sau thay cho bước clone. Cả hai đều có sẵn bản ghi mẫu.
 
 ```sh
-git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 git sparse-checkout set src/rsed rsed_c/core
-git sparse-checkout add research/benchmark_results/real_life_review research/benchmark_results/esp32s3_detector research/model_timeline/web-reports/2026-11-30/audio research/model_timeline/web-reports/2026-12-16
 ```
 
 Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-checkout disable` khi cần đầy đủ mã nguồn.
@@ -92,7 +93,7 @@ Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-
 
 ### Mở giao diện terminal (tùy chọn)
 
-![Giao diện terminal của RSED hiển thị tỷ lệ phát hiện của Strix 4.0 trên PC và ESP32-S3](docs/terminal.vi.png)
+![Trang chủ của RSED khi mở thư viện mới](docs/terminal.vi.png)
 
 ```bash
 rsed tui --lang vi
@@ -120,7 +121,7 @@ Máy lưu cài đặt và lịch sử tại `%APPDATA%\rsed` trên Windows hoặ
 
 | Phím | Màn hình | Thao tác |
 |---|---|---|
-| 1 | Trang chủ | Xem tỷ lệ phát hiện đã công bố cho môi trường yên tĩnh và bệnh viện |
+| 1 | Trang chủ | Xem tỷ lệ phát hiện sau khi chấm các bản ghi đã gán nhãn |
 | 2 | Mô hình | Dùng ↑↓ và Enter để chọn bộ phát hiện, nhấn `I` để xem điểm từng loại âm thanh |
 | 3 | Bản ghi | `Space` nghe, `/` tìm, `J` quản lý, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web |
 | 4 | Đánh giá | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
@@ -181,8 +182,8 @@ Nhấn `I` để xem ba chỉ số theo từng loại âm thanh. Nếu một c�
 Chạy các lệnh sau từ thư mục gốc của dự án. Lệnh `prepare` tạo bản ghi trên máy, `run` lưu dự đoán và `review` khởi động giao diện web.
 
 ```sh
-rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3" --parts 1
-rsed real-life run 01-home-hit-glass_break
+rsed real-life prepare --sample glass_break --parts 1
+rsed real-life run glass_break
 rsed review real-life
 ```
 
@@ -212,7 +213,10 @@ Dùng tên thư mục cuối cùng trong đường dẫn mà lệnh `prepare` in
 |---|---|
 | Thời điểm cảnh báo và loại âm thanh | `results/real_life/clip/model_strix_4.0.json` |
 | Đặc trưng mô hình đã lưu để dùng lại | `results/real_life/clip/features_strix_4.0.npz` |
-| Nhãn sự kiện và đánh giá cảnh báo của bạn | `research/real_life_labels/clip.json` |
+| Nhãn sự kiện và đánh giá cảnh báo của bạn | `results/real_life/.labels/clip.json` |
+| Kết quả chấm mặc định | `results/real_life/.benchmarks/strix_4.0/results.json` |
+
+Khi nâng cấp, hãy chép các tệp nhãn cũ của bạn vào `results/real_life/.labels/`. Giữ nguyên tên tệp và sao lưu nhãn hiện có trước khi chép.
 
 Sau khi gắn nhãn sự kiện và đánh giá cảnh báo trên web, chạy `rsed real-life eval --out results/my-evaluation` để tính recall của sự kiện và precision của cảnh báo.
 
@@ -233,7 +237,7 @@ Khi chạy lại trên Linux với mã C tính phổ từ RSED 0.5.0, Quiet phá
 
 Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường hợp tiếng hét và 2 trường hợp trẻ khóc trong vòng 5 giây so với Strix 3.8. Kết quả ở Quiet giữ nguyên. Nhóm đã dùng các bản ghi này để tinh chỉnh bộ phát hiện. Hiệu quả tại một bệnh viện mới vẫn chưa được kiểm chứng.
 
-[Ghi chú phát hành](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [Kết quả PC](research/benchmark_results/real_life_review/strix_4.0/results.json) · [Kết quả ESP32-S3](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [So sánh 16 phiên bản mô hình](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
+[Ghi chú phát hành](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [Kết quả PC](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0/results.json) · [Kết quả ESP32-S3](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [So sánh 16 phiên bản mô hình](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
 ## Các gói mô hình phát hiện
 
@@ -253,10 +257,10 @@ Khi viết tập lệnh, thêm `--json` vào `rsed detectors` hoặc `rsed model
 | Mã gói | Backbone | Cấu hình | Khi nào nên dùng |
 |---|---|---|---|
 | [`strix_4.0`](src/rsed/metadata/detectors/strix_4.0) | MN04 | Cả hai | Bắt đầu với bản ghi mới |
-| [`tyto_3.6`](research/benchmark_results/labelled_hazards/tyto_3.6/README.md) | MN02 | Cả hai | Thử mô hình nhỏ hơn với 54 đặc trưng mỗi cửa sổ |
-| [`strix_3.8`](research/benchmark_results/labelled_hazards/strix_3.8/README.md) | MN04 | Cả hai | So sánh với ngưỡng cảnh báo của phiên bản trước |
-| [`strix_3.7_quiet`](research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) | MN04 | Quiet | So sánh khả năng phát hiện tiếng người lớn khóc trong phòng yên tĩnh |
-| [`strix_3.6`](research/benchmark_results/labelled_hazards/strix_3.6/README.md) | MN04 | Cả hai | Tái lập thí nghiệm phát hiện tiếng kính vỡ |
+| [`tyto_3.6`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/tyto_3.6/README.md) | MN02 | Cả hai | Thử mô hình nhỏ hơn với 54 đặc trưng mỗi cửa sổ |
+| [`strix_3.8`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.8/README.md) | MN04 | Cả hai | So sánh với ngưỡng cảnh báo của phiên bản trước |
+| [`strix_3.7_quiet`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) | MN04 | Quiet | So sánh khả năng phát hiện tiếng người lớn khóc trong phòng yên tĩnh |
+| [`strix_3.6`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.6/README.md) | MN04 | Cả hai | Tái lập thí nghiệm phát hiện tiếng kính vỡ |
 
 ### Nguyên lý hoạt động
 
@@ -287,7 +291,7 @@ for profile in ("home", "hospital"):
 Bo mạch nhận âm thanh từ PC qua USB. Nếu đã nạp Strix 4.0, chuyển đến [bước phát lại](rsed_c/README.md#replay-a-recording). Để tạo gói firmware độc lập, dùng Git và Python 3. Nếu đã tải đầy đủ mã nguồn, chỉ chạy lệnh cuối.
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/metadata/detectors/strix_4.0
 python3 rsed_c/host/package_embedded.py
@@ -309,14 +313,14 @@ Xem [hướng dẫn nạp firmware và chọn cổng](rsed_c/README.md#detector-
 Để tự động kết nối, mở tab 5 trong TUI. Nếu dùng dòng lệnh, hãy [chạy bản ghi mẫu trên PC](#chạy-thử-trên-bản-ghi-mẫu) trước, sau đó chọn lệnh theo hệ điều hành và thay cổng ví dụ bằng cổng thực tế.
 
 ```powershell
-.\.venv\Scripts\rsed.exe real-life board 01-home-hit-glass_break --port COM8
+.\.venv\Scripts\rsed.exe real-life board glass_break --port COM8
 ```
 
 ```bash
-.venv/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
+.venv/bin/rsed real-life board glass_break --port /dev/ttyACM0
 ```
 
-[Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch](research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Các thử nghiệm trước trên bo mạch](research/benchmark_results/esp32s3_detector/README.md)
+[Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Các thử nghiệm trước trên bo mạch](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/README.md)
 
 ## Phát triển
 
@@ -331,10 +335,12 @@ uv sync --locked --python 3.12 --extra full
 
 ### Tạo lại bộ phát hiện
 
-Chạy `rsed build recipes` để xem những mô hình có thể huấn luyện và hiệu chuẩn bằng dòng lệnh. Ví dụ dưới đây tạo lại Strix 3.5. Strix 4.0 có [các tập lệnh phát hành và kiểm chứng riêng](research/benchmark_results/labelled_hazards/strix_4.0).
+Chạy `rsed build recipes` để xem những mô hình có thể huấn luyện và hiệu chuẩn bằng dòng lệnh. Ví dụ dưới đây tạo lại Strix 3.5. Strix 4.0 có [các tập lệnh phát hành và kiểm chứng riêng](https://github.com/abcdef54/realtime-sound-event-detection/tree/research/research/benchmark_results/labelled_hazards/strix_4.0).
 
 <details>
 <summary>Chuẩn bị dữ liệu và chạy quy trình tạo Strix 3.5</summary>
+
+Quy trình huấn luyện cần ba tệp đánh giá trong `results/reviews/` gồm `background_review.csv`, `fsd50k_alarm_review.csv` và `fsd50k_crying_review.csv`. Dùng nhãn của bạn hoặc tải [các tệp dùng cho thí nghiệm gốc](https://github.com/abcdef54/realtime-sound-event-detection/tree/research/src/rsed/metadata). Các mô hình có sẵn chạy độc lập với những tệp này.
 
 Các tệp trọng số được tải vào `checkpoints/`, trừ khi bạn đặt biến môi trường `RSED_CHECKPOINT_DIR`.
 
@@ -371,6 +377,6 @@ render_windows --conditions cochl_full --splits tune val --kinds stream
 
 ### Nhật ký nghiên cứu
 
-[Xem dòng thời gian và thư viện kết quả đánh giá bằng tiếng Việt](https://abcdef54.github.io/realtime-sound-event-detection/). Để chạy nhật ký trên máy, dùng `npm --prefix research/model_timeline ci`, sau đó chạy `npm --prefix research/model_timeline run dev`.
+[Xem dòng thời gian và thư viện kết quả đánh giá bằng tiếng Việt](https://abcdef54.github.io/realtime-sound-event-detection/).
 
-[Mã nguồn Python](src/rsed) · [Quy trình tạo mô hình](src/rsed/build/recipe.py) · [Mã C chạy trên thiết bị](rsed_c) · [Kiểm thử](tests) · [Báo cáo đánh giá](research/benchmark_results)
+[Mã nguồn Python](src/rsed) · [Quy trình tạo mô hình](src/rsed/build/recipe.py) · [Mã C chạy trên thiết bị](rsed_c) · [Kiểm thử](tests) · [Báo cáo đánh giá](https://github.com/abcdef54/realtime-sound-event-detection/tree/research/research/benchmark_results)

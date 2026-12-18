@@ -8,6 +8,8 @@ The default detector, **Strix 4.0**, applies two sets of alert thresholds to the
 
 [Listen to six examples](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu) · [View benchmarks](#strix-40-results) · [Run on ESP32-S3](#esp32-s3) · [Browse the research journal](https://abcdef54.github.io/realtime-sound-event-detection/)
 
+The `main` branch includes three samples. Try `glass_break`, `dog_bark`, or `alarm` with `rsed detect --sample`. Your library starts empty. The benchmark recordings and labels are separate.
+
 ## Quick start
 
 Install the Desktop profile to run the included 10-second recording on a CPU. The model is bundled. Choose the instructions for your operating system.
@@ -18,11 +20,11 @@ Lite and Desktop run natively. Install Git, [uv](https://docs.astral.sh/uv/getti
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
-git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch main https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe --version
-.\.venv\Scripts\rsed.exe detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
+.\.venv\Scripts\rsed.exe detect --sample glass_break
 ```
 
 Both `home` and `hospital` should report one `glass_break` alert at **6.00 s**.
@@ -34,12 +36,12 @@ Adjust the MSYS2 path if needed. In the commands below, replace `rsed` with `.\.
 Install Git, a C compiler (`sudo apt install build-essential` on Ubuntu) and [uv](https://docs.astral.sh/uv/getting-started/installation/). In a fresh terminal, fetch the current snapshot without the Git history and create a Python 3.12 environment from `uv.lock`.
 
 ```bash
-git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch main https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop
 source .venv/bin/activate
 rsed --version
-rsed detect research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3
+rsed detect --sample glass_break
 ```
 
 Both `home` and `hospital` should report one `glass_break` alert at **6.00 s**.
@@ -75,13 +77,12 @@ Add `--json` to `rsed detect clip.wav` to see scores for each audio window.
 
 #### Download a smaller PC checkout
 
-Use these commands in place of the clone step. Lite needs the first three lines. For Desktop, include the last line to fetch the sample and dashboard benchmarks.
+For Lite or Desktop, replace the clone step with these commands. Both include the sample recordings.
 
 ```sh
-git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 git sparse-checkout set src/rsed rsed_c/core
-git sparse-checkout add research/benchmark_results/real_life_review research/benchmark_results/esp32s3_detector research/model_timeline/web-reports/2026-11-30/audio research/model_timeline/web-reports/2026-12-16
 ```
 
 Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` to restore the full source tree.
@@ -90,7 +91,7 @@ Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` 
 
 ### Open the terminal dashboard (optional)
 
-![RSED terminal dashboard showing Strix 4.0 recall on PC and ESP32-S3](docs/terminal.png)
+![RSED Home with an empty library](docs/terminal.png)
 
 ```bash
 rsed tui
@@ -118,7 +119,7 @@ Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CON
 
 | Key | Page | Actions |
 |---|---|---|
-| 1 | Home | See published recall for Quiet and Hospital |
+| 1 | Home | View recall after scoring your labeled recordings |
 | 2 | Detectors | Use ↑↓ and Enter to select a detector, or `I` to inspect its scores by sound |
 | 3 | Recordings | `Space` listen, `/` find, `J` manage, `R` run on PC, `B` run on both devices, `W` open web review |
 | 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
@@ -173,8 +174,8 @@ For recordings shorter than 2 seconds, RSED appends silence for one full detecti
 From the repository root, `prepare` creates a local recording, `run` saves predictions and `review` starts the browser interface.
 
 ```sh
-rsed real-life prepare "research/model_timeline/web-reports/2026-11-30/audio/01-home-hit-glass_break.mp3" --parts 1
-rsed real-life run 01-home-hit-glass_break
+rsed real-life prepare --sample glass_break --parts 1
+rsed real-life run glass_break
 rsed review real-life
 ```
 
@@ -204,7 +205,10 @@ Use the recording ID from the folder printed by `prepare` (here, `clip`). To pro
 |---|---|
 | Alert times and sound types | `results/real_life/clip/model_strix_4.0.json` |
 | Cached model features | `results/real_life/clip/features_strix_4.0.npz` |
-| Your labels and alert judgments | `research/real_life_labels/clip.json` |
+| Your labels and alert judgments | `results/real_life/.labels/clip.json` |
+| Default evaluation output | `results/real_life/.benchmarks/strix_4.0/results.json` |
+
+If you have labels from an earlier version, back up any existing labels. Copy your label files to `results/real_life/.labels/` with their original names.
 
 After marking events and judging alerts in the review app, run `rsed real-life eval --out results/my-evaluation` to measure event recall and alert precision.
 
@@ -225,7 +229,7 @@ A later Linux run used the C audio frontend introduced in RSED 0.5.0. Quiet dete
 
 On PC, Strix 4.0 caught two more screams and two more baby cries within five seconds than 3.8 under the `hospital` profile. Quiet results stayed the same. The team used these recordings to tune the detector. Performance in a new hospital remains unverified.
 
-[Release notes](research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [PC results](research/benchmark_results/real_life_review/strix_4.0/results.json) · [ESP32-S3 results](research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
+[Release notes](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [PC results](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0/results.json) · [ESP32-S3 results](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
 ## Detector bundles
 
@@ -245,10 +249,10 @@ Add `--json` to `rsed detectors` or `rsed models` for scripts. Use `rsed --help`
 | Bundle ID | Backbone | Profiles | When to use it |
 |---|---|---|---|
 | [`strix_4.0`](src/rsed/metadata/detectors/strix_4.0) | MN04 | Both | Start here for new recordings |
-| [`tyto_3.6`](research/benchmark_results/labelled_hazards/tyto_3.6/README.md) | MN02 | Both | Try a smaller model with 54 features per window |
-| [`strix_3.8`](research/benchmark_results/labelled_hazards/strix_3.8/README.md) | MN04 | Both | Compare the previous alert thresholds |
-| [`strix_3.7_quiet`](research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) | MN04 | Quiet | Compare adult crying detection in quiet rooms |
-| [`strix_3.6`](research/benchmark_results/labelled_hazards/strix_3.6/README.md) | MN04 | Both | Reproduce the glass-break study |
+| [`tyto_3.6`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/tyto_3.6/README.md) | MN02 | Both | Try a smaller model with 54 features per window |
+| [`strix_3.8`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.8/README.md) | MN04 | Both | Compare the previous alert thresholds |
+| [`strix_3.7_quiet`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.7_quiet/README.md) | MN04 | Quiet | Compare adult crying detection in quiet rooms |
+| [`strix_3.6`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.6/README.md) | MN04 | Both | Reproduce the glass-break study |
 
 ### How it works
 
@@ -279,7 +283,7 @@ for profile in ("home", "hospital"):
 The board receives audio from a PC over USB. If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). Otherwise, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/metadata/detectors/strix_4.0
 python3 rsed_c/host/package_embedded.py
@@ -301,14 +305,14 @@ Follow the [firmware and serial port guide](rsed_c/README.md#detector-on-the-boa
 For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run the sample on the PC](#run-a-detector-on-a-recording), then choose the command for your host and replace the example port.
 
 ```powershell
-.\.venv\Scripts\rsed.exe real-life board 01-home-hit-glass_break --port COM8
+.\.venv\Scripts\rsed.exe real-life board glass_break --port COM8
 ```
 
 ```bash
-.venv/bin/rsed real-life board 01-home-hit-glass_break --port /dev/ttyACM0
+.venv/bin/rsed real-life board glass_break --port /dev/ttyACM0
 ```
 
-[Strix 4.0 board measurements and raw data](research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](research/benchmark_results/esp32s3_detector/README.md)
+[Strix 4.0 board measurements and raw data](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/README.md)
 
 ## Development
 
@@ -323,10 +327,12 @@ uv sync --locked --python 3.12 --extra full
 
 ### Rebuild a detector
 
-Run `rsed build recipes` to list the models you can train and calibrate with the CLI. The example below rebuilds Strix 3.5. Strix 4.0 has separate [release and verification scripts](research/benchmark_results/labelled_hazards/strix_4.0).
+Run `rsed build recipes` to list the models you can train and calibrate with the CLI. The example below rebuilds Strix 3.5. Strix 4.0 has separate [release and verification scripts](https://github.com/abcdef54/realtime-sound-event-detection/tree/research/research/benchmark_results/labelled_hazards/strix_4.0).
 
 <details>
 <summary>Prepare datasets and run the Strix 3.5 recipe</summary>
+
+Training requires `background_review.csv`, `fsd50k_alarm_review.csv`, and `fsd50k_crying_review.csv` in `results/reviews/`. Use your own labels or copy the [original training reviews](https://github.com/abcdef54/realtime-sound-event-detection/tree/research/src/rsed/metadata). Built-in detectors run without these files.
 
 Checkpoints download to `checkpoints/` unless you set `RSED_CHECKPOINT_DIR`.
 
@@ -363,6 +369,6 @@ The [site protocols](src/rsed/build/sites.py) use SINS for quiet rooms and Cochl
 
 ### Research journal
 
-[Explore the timeline and benchmark library in Vietnamese](https://abcdef54.github.io/realtime-sound-event-detection/). To run the journal locally, use `npm --prefix research/model_timeline ci` followed by `npm --prefix research/model_timeline run dev`.
+[Explore the timeline and benchmark library in Vietnamese](https://abcdef54.github.io/realtime-sound-event-detection/).
 
-[Python source](src/rsed) · [Build recipes](src/rsed/build/recipe.py) · [C runtime](rsed_c) · [Tests](tests) · [Benchmark reports](research/benchmark_results)
+[Python source](src/rsed) · [Build recipes](src/rsed/build/recipe.py) · [C runtime](rsed_c) · [Tests](tests) · [Benchmark reports](https://github.com/abcdef54/realtime-sound-event-detection/tree/research/research/benchmark_results)

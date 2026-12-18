@@ -104,8 +104,6 @@ def test_detector_cancellation_close_and_reset(tmp_path):
 
 def test_queue_calls_sdk_and_preserves_cache(tmp_path, monkeypatch):
     pytest.importorskip("ai_edge_litert")
-    if not SAMPLE.is_file():
-        pytest.skip("sample omitted from sparse checkout")
     store = RecordingStore("test", tmp_path / "recordings", tmp_path / "labels")
     audio = to_int16(load_audio(SAMPLE))
     write_json(store.path("test") / "meta.json", {"duration": len(audio) / SR})

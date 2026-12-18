@@ -41,7 +41,7 @@ Use the first characters of the label set’s SHA-256 digest to identify the mat
 To recheck the corpus, the original 98 prepared recordings, feature caches, archived board predictions and either matching label snapshot must be available locally. The script writes temporary results and leaves existing runs untouched.
 
 ```text
-python tests/test_detector_baseline.py --labels research/real_life_labels
+python tests/test_detector_baseline.py --labels /path/to/reference-labels
 ```
 
 Pass multiple label directories after `--labels` to check both snapshots together. Use `--capture path/to/new-directory` only when deliberately creating a separate reference. Review changes against the original before replacing any fixtures.
