@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from collections import Counter, defaultdict
 
-from .evaluate import ENVS, LAG_S, labelled_events, match_verdicts, recorded_sites
+from .evaluate import ENVS, LAG_S, labelled_events, recording_votes, recorded_sites
 from ..recordings import RecordingStore
 
 PAIRS = {"alarm": {"siren"}, "siren": {"alarm"}, "scream": {"adult_cry"}, "adult_cry": {"scream"}}
@@ -32,7 +32,7 @@ def sound_verdicts(episode: dict, verdict: str | None, events: list[dict]):
     cannot tell us which sound was right, so check each against the labels.
     """
     for hazard in episode["hazards"]:
-        if verdict == "bad" or (verdict == "ok" and len(episode["hazards"]) == 1):
+        if verdict in ("bad", "other_class") or (verdict == "ok" and len(episode["hazards"]) == 1):
             yield hazard, verdict
         else:
             yield hazard, inferred({**episode, "hazards": [hazard]}, events)
@@ -54,12 +54,12 @@ def compare(store: RecordingStore, models: list[str], *, by_sound: bool = False)
             for env in recorded_sites(m):
                 counts = tally[env]
                 eps = m["episodes"][env]
-                for e, v in zip(eps, match_verdicts(env, eps, lab["verdicts"], m.get("label_map", {}))):
+                for e, v in zip(eps, recording_votes(lab, model, env, m)):
                     auto = inferred(e, events)
-                    if v in ("ok", "bad"):
+                    if v in ("ok", "bad", "other_class"):
                         agree[(v, auto)] += 1
-                    final = v if v in ("ok", "bad") else auto
-                    counts[f"{'user' if v in ('ok', 'bad') else 'inferred'}_{final}"] += 1
+                    final = v if v in ("ok", "bad", "other_class") else auto
+                    counts[f"{'user' if v in ('ok', 'bad', 'other_class') else 'inferred'}_{final}"] += 1
                     counts[final] += 1
                     if by_sound:
                         for key, outcome in sound_verdicts(e, v, events):

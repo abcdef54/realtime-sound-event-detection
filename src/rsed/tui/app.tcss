@@ -167,3 +167,27 @@ Screen.small #queue-title, Screen.small #task-info { margin: 0; }
 Screen.small #task-log { height: 4; }
 Screen.small .queue-actions { layout: grid; grid-size: 2; grid-rows: 1; height: 2; margin-top: 0; }
 Screen.small .queue-actions Button { width: 1fr; }
+
+/* Saved comparison workspace */
+.pair-tools { height: 1; margin-top: 1; }
+.pair-tools Button { width: 1fr; margin-right: 1; padding: 0; }
+#pair-summary { height: auto; margin-top: 1; }
+#pair-notes { height: auto; margin: 1 0; }
+#pair-grid { height: 1fr; min-height: 4; }
+#pair-options { height: 22; }
+#pair-inspector { width: 108; max-height: 98%; }
+#pair-plot { height: auto; margin: 1 0; }
+#pair-legend { height: auto; }
+#pair-transport { color: $secondary; }
+Screen.small .pair-tools { margin-top: 0; }
+Screen.small #pair-summary { margin-top: 0; }
+Screen.narrow #pair-inspector { padding: 0 1; }
+Screen.small #pair-inspector { padding: 0 1; }
+Screen.small #pair-inspector .dialog-actions { margin-top: 0; }
+Screen.small #pair-plot { margin: 0 0 1 0; }
+Screen.narrow #page-8 .pair-tools Button { margin-right: 0; }
+Screen.compact #pair-t { width: 8; }
+Screen.compact #pair-r { width: 11; }
+Screen.compact #pair-tools-iofuhx { layout: grid; grid-size: 3; grid-rows: 1; height: 2; }
+Screen.compact #pair-tools-iofuhx Button { width: 100%; }
+Screen.compact #pair-grid, Screen.compact #pair-notes { margin: 0; }

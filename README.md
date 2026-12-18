@@ -95,6 +95,7 @@ Preferences and task history stay under `%APPDATA%\rsed` on Windows or `$XDG_CON
 | 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
+| 7 | [Compare](docs/comparing-detectors.md) | `A` baseline, `B` candidate, `R` compare, `F` filter changes, `U` review, `H` history, `X` export |
 
 **Automatic ESP32 connection** works with the board’s native USB Serial/JTAG port on Windows, Linux and WSL 2. Open tab 5 to connect and watch for reconnection. Replay and batch jobs also find the board on demand. Press `O` to pin a port for USB adapters or multiple boards. Choose **Automatic connection** to switch back, or launch with `rsed tui --port auto`.
 

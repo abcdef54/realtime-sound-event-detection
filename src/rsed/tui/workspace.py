@@ -23,6 +23,8 @@ GUIDE = (
     "Choose an input and press R to record. Esc saves the audio and alerts. X discards the recording.",
     "Filter recordings on tab 3 with /. P changes the target for new tasks. K adds one recording, A adds all visible. "
     "R starts, pauses or resumes. Y retries one failed row. Enter opens results. Removing tasks keeps saved results.",
+    "A and B choose saved runs. S switches between local runs and publications. R calculates B minus A. "
+    "O explains coverage. F filters changes. U resumes pending reviews. H restores snapshots. X exports JSON and CSV.",
 )
 
 
@@ -97,7 +99,7 @@ class WorkspaceActions:
             for action in ("settings", "diagnostics", "history", "copy_selection", "help"):
                 cmd = COMMANDS[action]
                 text.append(f"{cmd.shortcut:<9}{self.tr(cmd.label)}\n")
-            self.push_screen(Details(self.tr("Task queue" if self.page == 7 else PAGES[self.page - 1]), text))
+            self.push_screen(Details(self.tr({7: "Task queue", 8: "Compare"}.get(self.page) or PAGES[self.page - 1]), text))
 
     def action_copy_selection(self):
         table = self.focused

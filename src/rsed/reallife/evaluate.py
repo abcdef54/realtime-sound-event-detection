@@ -76,6 +76,19 @@ def match_verdicts(site: str, eps: list[dict], verdicts: dict, label_map: dict) 
     return out
 
 
+def review_key(site, episode):
+    """Bind a review to the exact onset, span and sounds rather than nearby alerts."""
+    return json.dumps([site, episode["t_on"], episode["span"], sorted(episode["hazards"])],
+                      separators=(",", ":"))
+
+
+def recording_votes(labels, model, site, document):
+    episodes = document["episodes"][site]
+    votes = match_verdicts(site, episodes, labels.get("verdicts", {}), document.get("label_map", {}))
+    saved = labels.get("run_verdicts", {}).get(model, {})
+    return [saved.get(review_key(site, episode), v) for episode, v in zip(episodes, votes)]
+
+
 def labelled_events(labels: dict, m: dict) -> list[dict]:
     """Hazard events of a recording, with merged classes renamed to the model's hazard."""
     lm = m.get("label_map", {})
@@ -129,7 +142,7 @@ def evaluate(store: RecordingStore, model: str, background_fa: dict | None = Non
             for ev in labelled_events(lab, m):
                 delays[ev["hazard"]].append(detection_delays(m, env, ev["hazard"], ev["start"], ev["end"]))
             eps = m["episodes"][env]
-            for e, v in zip(eps, match_verdicts(env, eps, lab["verdicts"], m.get("label_map", {}))):
+            for e, v in zip(eps, recording_votes(lab, model, env, m)):
                 v = v or "unjudged"
                 totals[env][v] += 1
                 for k in e["hazards"]:

@@ -37,6 +37,7 @@ async function reviewEvents() {
   }
   function select(event, button, play) {
     selected = event;
+    $("span").hidden = false;
     active?.removeAttribute("aria-current");
     active = button;
     button.setAttribute("aria-current", "true");
@@ -57,15 +58,17 @@ async function reviewEvents() {
     $("events").append(b);
   }
   if (!meta.parts?.length) throw new Error("Bản ghi thiếu âm thanh và phổ âm.");
-  if (!events.length) {
+  const requested = query.has("t") ? Number(query.get("t")) : null;
+  const index = chosen ? events.indexOf(chosen) : events.findIndex(e =>
+    Math.abs(when(e) - requested) < 0.0001 && (e.profile || "") === query.get("profile"));
+  if (!events.length || (index < 0 && Number.isFinite(requested))) {
     $("span").hidden = true;
-    $("detail").textContent = "Không có sự kiện trong bản ghi.";
-    seek(0, false);
+    $("detail").textContent = events.length ? "Không có cảnh báo tại mốc đã chọn." : "Không có sự kiện trong bản ghi.";
+    seek(Number.isFinite(requested) ? requested : 0, false);
     return;
   }
-  const index = chosen ? events.indexOf(chosen) : Math.max(0, events.findIndex(e => when(e) === Number(query.get("t")) &&
-      (e.profile || "") === query.get("profile")));
-  select(events[index], $("events").children[index], false);
+  const initial = Math.max(0, index);
+  select(events[initial], $("events").children[initial], false);
   active.scrollIntoView({block: "nearest"});
 }
 reviewEvents().catch(error => { document.getElementById("title").textContent = error.message; });
