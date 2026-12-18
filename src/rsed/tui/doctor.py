@@ -158,12 +158,16 @@ def run_checks(port, progress=None):
     def board():
         info = services.probe(port)
         if info.get("standalone") == "1":
-            return f"{info['model_id']} · {info['previous_windows']} → {info['windows']}"
-        if info.get("waveform") == "1":
+            from ..adapters.waveform_board import compatible
+            demo = discover()[0].get("rsed_demo_tone_int8")
+            if not demo or not compatible(demo, info):
+                return f"{info['model_id']} · {info['previous_windows']} → {info['windows']}"
+        if info.get("waveform") == "1" or info.get("standalone") == "1":
             with services.connected(port) as (_, device):
                 result = run_dataset(store, scan(FOLDER)[0], "rsed_demo_tone_int8", board=device)
             perf = result.benchmark["performance"]
             require(not perf.get("output_errors"), "INT8 mismatch")
+            require(unpack(result.benchmark)[METRICS[0]]["home"].f1 == 1, "Unexpected demo score")
         else:
             from ..detector import DetectorSpec, bundle_path
             selected = next((k for k in bundle_names() if DetectorSpec.load(bundle_path(k)).name == info["detector"]), None)
@@ -177,7 +181,7 @@ def run_checks(port, progress=None):
                     rows.append(["!", "5 · PC ↔ ESP32 · " + site,
                                  f"Δ fired {cmp['vs_pc_fired_differ']} · Δ onset {cmp['vs_pc_onsets_differ']}"])
         require(perf["max_step_ms"] <= perf["hop_ms"], "Over hop")
-        return f"{info['detector']} · {perf['max_step_ms']:.2f}/{perf['hop_ms']:g} ms"
+        return f"{info.get('model_id') or info['detector']} · {perf['max_step_ms']:.2f}/{perf['hop_ms']:g} ms"
 
     def navigation():
         import asyncio
