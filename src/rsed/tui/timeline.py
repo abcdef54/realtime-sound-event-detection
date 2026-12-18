@@ -214,7 +214,7 @@ class Timeline(PlaybackScreen):
         tr = self.app.tr
         hit = self.hit
         doc = self.docs[hit.source]
-        event = doc["events"][hit.row]
+        event = doc["events"][hit.row if hit.event_index is None else hit.event_index]
         identity = doc["detector"]
         profile = tr(PROFILES.get(hit.profile, hit.profile))
         source = doc.get("hardware") or doc.get("source", "")

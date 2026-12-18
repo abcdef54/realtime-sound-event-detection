@@ -80,12 +80,13 @@ def features(store: RecordingStore, slug: str, det: Detector, model: str, extrac
     return FeatureCache(store, slug, model, extract).read(det, audio, starts, progress)
 
 
-@dataclass(frozen=True)
+@dataclass
 class FeatureCache:
     store: RecordingStore
     slug: str
     model: str
     extract: bool = True
+    hit: bool = False
 
     @property
     def path(self):
@@ -94,7 +95,7 @@ class FeatureCache:
     def read(self, det: Detector, audio: np.ndarray, starts: list[int], progress=None):
         path = self.path
         if not self.extract and not path.exists():
-            path = self.store.path(self.slug) / f"features_{self.model}.npz"
+            path = self.store.cache(self.slug) / f"features_{self.model}.npz"
         win = int(det.spec.window_seconds * SR)
         sha, key = feature_key(det, audio)
         if path.exists():
@@ -111,6 +112,7 @@ class FeatureCache:
             except (KeyError, OSError, ValueError, EOFError, zipfile.BadZipFile):
                 pass  # a corrupt cache is recomputed below
             if fits:
+                self.hit = True
                 if progress is not None:
                     progress(len(starts), len(starts))
                 return main, extra
@@ -129,6 +131,7 @@ class FeatureCache:
 
 def save_features(path: Path, main: np.ndarray, extra: np.ndarray, sha: str, key: str) -> None:
     """Atomic write: an interrupted run leaves no truncated cache behind."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp.npz")
     np.savez(tmp, main=main, extra=extra, feature_model_sha256=np.array(sha), cache_key=np.array(key))
     tmp.replace(path)

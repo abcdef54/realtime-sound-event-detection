@@ -14,6 +14,7 @@ from ..audio import tile_starts
 from ..adapters.external import load_external, output_path
 from ..detector import Detector, bundle_names
 from ..recordings import SR, RecordingStore, write_json
+from ..recordings.performance import Profile
 from ..recordings.results import result_document, version_native
 from ..sdk import Audio, Cancellation, Detector as DetectorAPI, predict_once
 
@@ -55,14 +56,18 @@ def run(store: RecordingStore, slug: str, det: Detector | str, model: str | None
         cache = FeatureCache(store, slug, model, extract)
     elif not extract:
         raise FileNotFoundError("uncached audio requires extraction")
-    doc = _predict(det, pcm, slug, cancel, cache, progress)
+    with Profile() as profile:
+        doc = _predict(det, pcm, slug, cancel, cache, progress)
+    profile.attach(doc, len(pcm) / SR, cached=bool(cache and cache.hit))
     write_json(out or store.model_file(slug, model), doc, indent=None)
     return doc
 
 
 def run_external(store, slug, adapter, *, pcm=None, out=None, progress=None, cancel=None):
     samples = store.pcm(slug) if pcm is None else pcm
-    doc = adapter.recording(samples, slug, progress=progress, cancel=cancel)
+    with Profile() as profile:
+        doc = adapter.recording(samples, slug, progress=progress, cancel=cancel)
+    profile.attach(doc, len(samples) / SR)
     path = out or output_path(store, slug, adapter.doc)
     if path.parent.is_symlink():
         raise ValueError("Invalid results directory")
@@ -72,7 +77,10 @@ def run_external(store, slug, adapter, *, pcm=None, out=None, progress=None, can
 
 def detect(det: Detector | str, pcm: np.ndarray, *, slug: str = "memory", cancel=None) -> dict:
     """Analyse one in-memory recording without writing any files."""
-    if isinstance(det, str) and det not in bundle_names():
-        with closing(load_external(det)) as adapter:
-            return adapter.recording(pcm, slug, cancel=cancel)
-    return _predict(det, pcm, slug, cancel)
+    with Profile() as profile:
+        if isinstance(det, str) and det not in bundle_names():
+            with closing(load_external(det)) as adapter:
+                doc = adapter.recording(pcm, slug, cancel=cancel)
+        else:
+            doc = _predict(det, pcm, slug, cancel)
+    return profile.attach(doc, len(pcm) / SR)

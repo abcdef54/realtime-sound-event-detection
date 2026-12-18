@@ -222,6 +222,7 @@ def remove_package(name: str) -> None:
         raise ValueError("Installed detector ID does not match its filename")
     (package_dir() / (name + ".trust.json")).unlink(missing_ok=True)
     path.unlink()
+    (package_dir() / ("." + name + ".demo.json")).unlink(missing_ok=True)
 
 
 def detector_names():

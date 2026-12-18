@@ -66,7 +66,7 @@ def test_standalone_embedded_project(tmp_path):
         assert not any(p.endswith((".py", ".wav", ".mp3", ".json")) for p in archive.namelist())
         prefix = "rsed-embedded-strix_4.0/"
         assert archive.read(prefix + "firmware/models/features_int8.tflite") == (
-            ROOT / "src/rsed/metadata/detectors/strix_4.0/features_int8.tflite").read_bytes()
+            ROOT / "src/rsed/resources/detectors/strix_4.0/features_int8.tflite").read_bytes()
         assert archive.read(prefix + "firmware/main/model_table.inc")
 
 
@@ -79,7 +79,7 @@ def test_packaged_sample_in_an_empty_library(name, tmp_path, monkeypatch):
     main(["real-life", "prepare", "--sample", name, "--store", "demo", "--parts", "1"])
     assert store.slugs() == [name]
     assert len(store.meta(name)["parts"]) == 1
-    assert store.labels == Path("results/demo/.labels")
+    assert store.labels == store.project.path / "annotations"
     write_json(store.labels / "meta.json", {"events": []})
     assert store.slugs() == [name]
     assert RecordingStore.named().labels_of("meta") is None

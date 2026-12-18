@@ -24,7 +24,6 @@ from .evaluate import DELAYS, detection_delays, labelled_events, recorded_sites
 from ..recordings import SR, RecordingStore, write_json
 from .run import int8_stream
 
-OUT = Path("results/real_life_split")
 
 
 def split_events(store: RecordingStore, slug: str, det: Detector, model: str) -> dict:
@@ -33,7 +32,7 @@ def split_events(store: RecordingStore, slug: str, det: Detector, model: str) ->
     events = sorted(labelled_events(store.labels_of(slug), full), key=lambda e: e["start"])
     pcm = store.pcm(slug)
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
-    cache = OUT / model / slug
+    cache = store.cache(slug) / "split" / model
     cache.mkdir(parents=True, exist_ok=True)
     with closing(BuiltinDetector(det)) as adapter:
         for n, e in enumerate(events, 1):

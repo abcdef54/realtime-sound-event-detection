@@ -12,7 +12,7 @@ A package describes the input audio, model files and sound labels in a `manifest
 
 Use **F6** for a batch. **F5** refreshes the detector list after external changes. **F8** asks before removing an installed copy. Saved results remain under **Recordings → K**.
 
-Waveform packages process recordings on the PC. Live audio requires streaming support, and ESP32 replay requires matching firmware.
+Waveform packages process recordings on the PC. Use [page 8](desktop.md) for INT8 conversion and page 4 for hardware testing with [Waveform v1](../rsed_c/README.md#waveform-v1). Live audio requires streaming support, and ESP32 replay requires matching firmware.
 
 ### Score saved runs
 

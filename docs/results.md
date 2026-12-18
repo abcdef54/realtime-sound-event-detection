@@ -64,7 +64,7 @@ Import the predictions from the same working directory.
 rsed real-life import-results garden birds.json
 ```
 
-The import command prints a path under `results/<store>/<id>/predictions/`. Identical JSON content produces the same filename. To export the imported events, replace `FILE.json` with the filename from that path.
+The import command prints a path under `predictions/<id>/`. Identical JSON content produces the same filename. To export the imported events, replace `FILE.json` with the filename from that path.
 
 ```text
 rsed real-life export-results garden FILE.json --out birds.csv

@@ -11,6 +11,7 @@ class Hit:
     row: int
     source: str
     profile: str
+    event_index: int | None = None
 
 
 @dataclass(frozen=True)
@@ -24,12 +25,12 @@ def group_events(alerts: list[Alert], view: str, differences: bool = False) -> l
     """One point per exact onset and sound set. Keep the original comparison row references."""
     groups = {}
     for index, alert in enumerate(alerts):
-        if view == "both" and differences and alert.pc == alert.board:
+        if view == "both" and differences and alert.verdict == "Match":
             continue
         for source in ("pc", "board") if view == "both" else (view,):
             sounds = getattr(alert, source)
             if sounds:
-                groups.setdefault((alert.time, sounds), []).append(Hit(index, source, alert.profile))
+                groups.setdefault((alert.time, sounds), []).append(Hit(index, source, alert.profile, getattr(alert, source + "_index")))
     return [Event(time, sounds, tuple(hits)) for (time, sounds), hits in groups.items()]
 
 

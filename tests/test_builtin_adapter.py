@@ -123,7 +123,10 @@ def test_queue_calls_sdk_and_preserves_cache(tmp_path, monkeypatch):
     doc = json.loads(store.model_file("test", DEFAULT_BUNDLE).read_text())
     validate_result(doc, "test", len(audio) / SR)
     assert doc["events"][0]["alert_s"] == 6
-    assert run(store, "test", DEFAULT_BUNDLE, extract=False) == doc
+    cached = run(store, "test", DEFAULT_BUNDLE, extract=False)
+    assert cached.pop("performance")["cache_hit"] == 1
+    assert doc.pop("performance")["cache_hit"] == 0
+    assert cached == doc
     assert len(calls) == 2 and all(c.closed for c in calls)
 
 

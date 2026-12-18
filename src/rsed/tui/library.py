@@ -78,6 +78,11 @@ class Choice(ModalScreen):
         self.dismiss(None if event.button.id == "cancel" else event.button.id)
 
 
+class ReportChoice(Choice):
+    BINDINGS = [("1", "dismiss('silent-report')", "Without audio"),
+                ("2", "dismiss('audio-report')", "Include audio")]
+
+
 def scan_files(paths, cancel):
     tracks, errors = {}, []
     for path in paths:
@@ -177,6 +182,45 @@ class LibraryActions:
                 body = "\n".join(f"{p.name}   ·   {self.tr.error(e)}" for p, e in errors)
                 self.push_screen(Details(summary, Text(body)))
 
+    def action_report(self):
+        if self.busy:
+            return
+        if not self.slug or not self.available:
+            self.notify(self.tr("Select a recording with results first."))
+            return
+        self.report_for(self.slug, self.result_path().name if self.package else None)
+
+    def report_for(self, slug, run=None):
+        from ..recordings.report import export_report
+        tr, model = self.tr, self.model
+        source = run or f"{model}  ·  " + " + ".join(
+            name for key, name in (("pc", "PC"), ("board", "ESP32")) if key in self.available)
+
+        def saved(path):
+            def open_output(action):
+                try:
+                    if action == "show-report":
+                        open_folder(path.parent)
+                    elif action == "open-report":
+                        open_folder(path)
+                except (OSError, subprocess.SubprocessError) as exc:
+                    self.notify(str(exc), severity="error", markup=False)
+
+            self.status(tr("Report saved") + "  ·  " + str(path))
+            self.push_screen(Choice(tr("Report saved"), str(path.resolve()),
+                                    [("open-report", "Open report"), ("show-report", "Open folder")]), open_output)
+
+        def create(choice):
+            if choice in ("silent-report", "audio-report"):
+                self.start_job(tr("Creating HTML report"),
+                               lambda: export_report(self.store, slug, model=model, run=run, lang=tr.lang,
+                                                     include_audio=choice == "audio-report"), saved)
+
+        detail = (f"{slug}   ·   {source}\n\n" +
+                  tr("The report includes the title, spectrogram and detections. Anyone with the file can play any audio you include."))
+        self.push_screen(ReportChoice(tr("Save an offline HTML report"), detail,
+                                     [("silent-report", "1  No audio"), ("audio-report", "2  Include full audio")]), create)
+
     def action_saved_runs(self):
         from .saved import SavedRuns
         from .timeline import Timeline
@@ -190,7 +234,9 @@ class LibraryActions:
                 self.open_review(hit.source, hit.profile, timestamp, event_index=hit.row)
 
         def show(selection):
-            if selection:
+            if isinstance(selection, str):
+                self.report_for(slug, selection)
+            elif selection:
                 docs, points = selection
                 self.push_screen(Timeline(points, docs, self.store.path(slug), self.clips[slug]["duration"],
                                           points[0].hits[0].row, "", saved=True), open_saved)
@@ -250,8 +296,8 @@ class LibraryActions:
         self.filter_text = ""
         if restore:
             self.slug = slug
-        self.action_page(3)
         self.action_reload()
+        self.action_page(3)
         self.status(self.tr("Restored {slug}" if restore else "Removed {slug}   ·   Ctrl+U to restore", slug=slug))
 
     def clip_value(self, slug, meta, field):
@@ -265,7 +311,7 @@ class LibraryActions:
             return bool(meta.get("video"))
         if self.package:
             from ..adapters.external import output_path
-            return field == "pc" and output_path(self.store, slug, self.package).is_file()
+            return output_path(self.store, slug, self.package, field).is_file()
         return self.store.model_file(slug, self.model + ("_board" if field == "board" else "")).exists()
 
     def sort_clips(self, field):

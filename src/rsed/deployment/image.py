@@ -1,0 +1,93 @@
+"""Pack a model, its decision thresholds and local audio into a single app slot."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+from ..adapters.embedded import CAPACITY, analyze, payload
+from ..adapters.external import config
+from ..demo import FOLDER
+from .flash import digest, require
+from .layout import app_slot, SECTOR
+
+IMAGES = Path(__file__).resolve().parents[1] / "resources/standalone"
+HEADER = struct.Struct("<8s7I2f68s32s")
+OFFSET = 0x90000
+
+
+def firmware(board):
+    from esptool.targets import CHIP_DEFS
+    profile = board["chip"] + ("-octal" if board["octal"] else "")
+    hashes = json.loads((IMAGES / "images.json").read_text())
+    require(profile in hashes and board["chip"] in CHIP_DEFS, "No firmware for this chip")
+    image = (IMAGES / (profile + ".bin")).read_bytes()
+    chip = CHIP_DEFS[board["chip"]]
+    require(len(image) <= OFFSET and digest(image) == hashes[profile] and image[0] == 0xe9
+            and int.from_bytes(image[12:14], "little") == chip.IMAGE_CHIP_ID, "Invalid firmware image")
+    minimum, maximum = struct.unpack_from("<HH", image, 15)
+    require(minimum <= board["revision"] <= (maximum or 65535), "Unsupported chip revision")
+    return image
+
+
+def local_audio(rate, audio):
+    import numpy as np
+    import soundfile as sf
+    import soxr
+    from ..audio import to_int16
+    chunks = []
+    for path in ([audio] if audio else [FOLDER/"tone.wav", FOLDER/"quiet.wav"]):
+        with sf.SoundFile(path) as f:
+            require(f.channels <= 8 and f.samplerate <= 384000 and 0 < f.frames <= 4_000_000
+                    and f.frames * rate <= CAPACITY * f.samplerate, "Choose a shorter audio file")
+            pcm = f.read(dtype="float32", always_2d=True).mean(axis=1)
+            require(np.isfinite(pcm).all(), "Invalid audio samples")
+            chunks.append(to_int16(soxr.resample(pcm, f.samplerate, rate)))
+    return np.concatenate(chunks).astype("<i2")
+
+
+def pack(doc, audio=None):
+    graph = payload(doc)
+    require(analyze(doc, graph).state == "INT8", "Convert to INT8")
+    spec = config(doc)
+    plan, rate = spec.windowing, spec.audio.sample_rate
+    samples = local_audio(rate, audio)
+    last = plan.processed_frames(len(samples)) - plan.window_frames
+    require(0 <= last < len(samples), "Audio shorter than one complete window")
+    thresholds = doc["outputs"]["thresholds"]
+    prep = doc["preprocessing"]
+    require(0 < len(thresholds) <= 4096 and len(doc["id"].encode()) <= 64, "Unsupported model metadata")
+    header = HEADER.pack(b"RSEDPCM1", len(graph), len(samples), rate, plan.window_frames, plan.hop_frames,
+                         len(thresholds), last, prep.get("mean", 0), prep.get("std", 1),
+                         doc["id"].encode(), hashlib.sha256(graph).digest())
+    require(struct.unpack_from("<f", header, 40)[0] > 0, "Normalization is too small for float32")
+    return header + graph + bytes(-len(graph) % 16) + struct.pack(f"<{len(thresholds)}f", *thresholds) + samples.tobytes()
+
+
+def assemble(board, original, block):
+    from esptool.targets import CHIP_DEFS
+    binary = firmware(board)
+    offset, size = app_slot(original)
+    boot = CHIP_DEFS[board["chip"]].BOOTLOADER_FLASH_OFFSET
+    require(original[boot] == 0xe9 and original[boot+12:boot+14] == binary[12:14]
+            and original[offset] == 0xe9 and original[offset+12:offset+14] == binary[12:14],
+            "Expected a matching ESP-IDF bootloader and application")
+    image = binary.ljust(OFFSET, b"\xff") + block
+    n = (len(image) + SECTOR-1) // SECTOR * SECTOR
+    require(n <= size, "Model and audio exceed the app partition")
+    return offset, image + original[offset+len(image):offset+n]
+
+
+def saved_block(original, doc):
+    """Recover a matching RSED payload for a firmware-only upgrade."""
+    offset, size = app_slot(original)
+    start = offset + OFFSET
+    header = HEADER.unpack_from(original, start)
+    length = HEADER.size + ((header[1] + 15) & ~15) + 4 * header[6] + 2 * header[2]
+    block = original[start:start + length]
+    require(header[0] == b"RSEDPCM1" and header[10].rstrip(b"\0") == doc["id"].encode()
+            and OFFSET + length <= size and len(block) == length
+            and digest(block[HEADER.size:HEADER.size + header[1]]) == header[11].hex()
+            == doc["artifacts"][doc["model"]], "Model checksum mismatch")
+    return block

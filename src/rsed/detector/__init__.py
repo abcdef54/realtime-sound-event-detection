@@ -14,7 +14,7 @@ from .sources import SOURCES, ScoreSource
 from .spec import DetectorSpec, HazardSpec, Site
 
 DEFAULT_BUNDLE = "strix_4.0"
-BUNDLES = Path(__file__).resolve().parents[1] / "metadata" / "detectors"
+BUNDLES = Path(__file__).resolve().parents[1] / "resources" / "detectors"
 
 
 def bundle_names() -> list[str]:

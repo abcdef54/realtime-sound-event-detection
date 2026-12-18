@@ -29,7 +29,7 @@ class ReviewRecordings(Command):
 
     def add_arguments(self, p):
         p.add_argument("--store", default="real_life", metavar="NAME",
-                       help="Recording folder under results/ (default: %(default)s)")
+                       help="Named workspace (default: active workspace)")
         _port(p, 8765)
 
     def run(self, args):

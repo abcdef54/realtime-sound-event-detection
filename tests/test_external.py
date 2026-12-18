@@ -74,7 +74,10 @@ def test_cli_batch_and_removal(external, runtime, capsys):
     Runner(queue, "", Event(), {}, lambda *_: None).run(queue.tasks)
     assert queue.tasks[0].state == "Done"
     remove_package(model)
-    assert read_result(output_path(external, "example", doc), "example", .5) == direct
+    saved = read_result(output_path(external, "example", doc), "example", .5)
+    for output in (saved, direct):
+        assert output.pop("performance")["elapsed_ms"] > 0
+    assert saved == direct
 
 
 def test_preflight_before_any_task(external):
@@ -175,6 +178,12 @@ def test_overlap_scores_require_matching_labels_and_count_false_alarms(external)
     row, = package_scores(external, package)
     assert row.recall == 1 and row.precision == .5 and row.f1 == pytest.approx(2 / 3)
     assert row.breakdown[0].alerts == 1 and row.breakdown[0].correct == 0
+    from rsed.tui.benchmark import package_results
+    result.update(hardware="ESP32-S3", performance={"max_step_ms": 4.5})
+    write_json(output_path(external, "test", package, "board"), result)
+    pc, board = package_results(external, package)
+    assert board.source == "ESP32" and board.f1 == pc.f1
+    assert board.performance["max_step_ms"] == 4.5 and pc.performance == {}
 
 
 def test_board_job_rejected_before_inference(external):

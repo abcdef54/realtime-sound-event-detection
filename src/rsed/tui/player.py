@@ -45,7 +45,11 @@ class Playback:
         self.exe = ffplay()
         if not self.exe:
             raise FileNotFoundError("Install ffplay for playback or set RSED_FFPLAY.")
-        self.samples = np.load(path, mmap_mode="r", allow_pickle=False)
+        if path.suffix == ".mp3":
+            from ..audio import load_audio, to_int16
+            self.samples = to_int16(load_audio(path, SR))
+        else:
+            self.samples = np.load(path, mmap_mode="r", allow_pickle=False)
         if self.samples.ndim != 1 or self.samples.dtype != np.int16 or not self.samples.size:
             raise ValueError("Invalid recording audio.")
         self.duration = len(self.samples) / SR

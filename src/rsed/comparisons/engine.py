@@ -47,6 +47,8 @@ def inventory(store):
                 except (ValueError, OSError, KeyError, TypeError, OverflowError):
                     skipped.append(str(path))
                     continue
+            if not path.name.startswith("model_") and doc.get("hardware") not in ("CPU", "PC"):
+                name += " · " + doc["hardware"]
             paths[name].setdefault(slug, []).append(path)
     return dict(paths), skipped
 
@@ -132,6 +134,16 @@ def _score(doc, labels, events, alerts, settings, native, counts, model):
     return times, hits
 
 
+def count_recording(doc, labels, settings, native, counts):
+    """Apply the paired comparison rules to one annotated file in a dataset."""
+    events = labelled_events(labels, doc)
+    unknown = {e["hazard"] for e in events}.difference(doc["classes"])
+    if unknown:
+        raise ValueError("Unknown annotation class · " + ", ".join(sorted(unknown)))
+    alerts = _alerts(doc, settings.profile, native)
+    _score(doc, labels, events, alerts, settings, native, counts, settings.left)
+
+
 def _pair_alerts(left, right):
     """Match the closest overlapping alert of the same classes, without reusing rows."""
     used = set()
@@ -174,7 +186,7 @@ def changes(slug, events, left, right, scores, device):
         args = (", ".join(alert["labels"]), alert["time"], a.get("time"), b.get("time"))
         if not scores:
             add("Alert", *args, left=i, right=j)
-        if device and (not a or not b or a["time"] != b["time"]):
+        if device and any(a.get(k) != b.get(k) for k in ("time", "start", "end", "labels")):
             add("Device mismatch", *args, left=i, right=j)
         if scores:
             bad_a, bad_b = a.get("outcome") == "bad", b.get("outcome") == "bad"
@@ -210,7 +222,7 @@ def compare(store, settings, *, files=None, progress=None):
                   identities={}, warnings=[], performance={}, classes={}, metrics={})
     counts = [defaultdict(Counter), defaultdict(Counter)]
     measures = defaultdict(list)
-    board = settings.left.endswith("_board") != settings.right.endswith("_board")
+    timings = [[], []]
     for n, slug in enumerate(shared):
         if progress:
             progress(n, len(shared))
@@ -251,7 +263,11 @@ def compare(store, settings, *, files=None, progress=None):
                 local = [defaultdict(Counter), defaultdict(Counter)]
                 scores = [_score(d, lab, events, a, settings, native, c, name)
                           for d, a, c, name in zip(docs, alerts, local, (settings.left, settings.right))]
-            rows = changes(slug, events, *alerts, scores, board)
+            devices = [("ESP32" if p.stem.endswith("_board") or d.get("hardware", "").startswith("ESP32")
+                        else "PC" if p.name.startswith("model_") or d.get("hardware") in ("CPU", "PC")
+                        else d.get("hardware", "?")) for d, p in zip(docs, paths)]
+            report["devices"] = devices
+            rows = changes(slug, events, *alerts, scores, set(devices) == {"PC", "ESP32"})
             report["clips"][slug] = dict(duration=duration, events=events, original=original,
                                          a=alerts[0], b=alerts[1], labels_hash=digest(lab),
                                          paths=[p.name for p in paths], hashes=[digest(d) for d in docs])
@@ -262,13 +278,24 @@ def compare(store, settings, *, files=None, progress=None):
                         bucket[key].update(value)
                 report["scored"].append(slug)
             a, b = map(_perf, docs)
+            for values, perf in zip(timings, (a, b)):
+                values.append(perf)
+            mixed_cache = a.get("cache_hit", 0) != b.get("cache_hit", 0)
+            if mixed_cache and "elapsed_ms" in a and "elapsed_ms" in b:
+                message = "Different cache use. Timing and memory changes are unavailable."
+                if message not in report["warnings"]:
+                    report["warnings"].append(message)
+                continue
             for key in a.keys() & b.keys():
-                if key.endswith(("_ms", "_bytes")) and all(isinstance(v, (float, int)) for v in (a[key], b[key])):
+                if (key.endswith(("_ms", "_bytes")) or key == "real_time_factor") and all(isinstance(v, (float, int)) for v in (a[key], b[key])):
                     measures[key].append((a[key], b[key]))
         except (KeyError, OSError, TypeError, ValueError, IndexError, AttributeError, OverflowError) as exc:
             report["excluded"][slug] = str(exc)
     if progress:
         progress(len(shared), len(shared))
+    if timings[0]:
+        from ..recordings.benchmarks import aggregate
+        report["device_performance"] = [aggregate(side) for side in timings]
     if report["scored"]:
         report["metrics"] = paired(*(_summary(side[None]) for side in counts))
         for key in report["identities"][0]["labels"]:

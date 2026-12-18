@@ -195,13 +195,15 @@ function renderHeader() {
   $("links").innerHTML = (S.meta.youtube ? `<a href="${esc(S.meta.youtube)}" target="_blank" rel="noopener">Video YouTube</a> · ` : "")
     + `${fmt0(S.meta.duration)} · ${S.meta.parts.length} phần · mô hình ${esc(M().model)}`;
   renderRecList();
-  $("source").innerHTML = Object.keys(S.models).map(s => `<option value="${s}"${s === S.source ? " selected" : ""}>${esc(S.models[s].model)}${S.models[s].source === "board" ? " · chạy trên ESP32-S3" : ""}</option>`).join("");
+  $("source").innerHTML = Object.keys(S.models).map(s => `<option value="${esc(s)}"${s === S.source ? " selected" : ""}>${esc(S.models[s].model)}${S.models[s].source === "board" ? " · chạy trên ESP32-S3" : ""}</option>`).join("");
   const sites = Object.keys(M().decisions);
   if (!sites.includes(S.set)) S.set = sites[0];
-  for (const option of $("set").options) option.disabled = !sites.includes(option.value);
+  $("set").replaceChildren(...sites.map(site => new Option(
+    ({home: "Yên tĩnh", hospital: "Bệnh viện"})[site] || site, site)));
+  $("all-results").href = "events.html?" + new URLSearchParams({source:"model_" + S.source + ".json", profile:S.set}) + "#" + encodeURIComponent(S.slug);
   $("set").value = S.set;
-  $("setnote").textContent = SET_NOTE[S.set];
-  $("l-hazard").innerHTML = [...M().hazards, "other"].map(k => `<option value="${k}">${NAMES[k]}</option>`).join("");
+  $("setnote").textContent = SET_NOTE[S.set] || S.set;
+  $("l-hazard").replaceChildren(...[...M().hazards, "other"].map(k => new Option(NAMES[k] || k, k)));
 }
 
 function renderParts() {
@@ -238,7 +240,7 @@ function renderPlot() {
   // spectrogram + labels + selection
   const labs = S.labels.events.filter(e => overlaps(e.start, e.end, a, b)).map(e => {
     const l = x(Math.max(a, e.start)), r = x(Math.min(b, e.end));
-    return `<div class="lab ${e.hazard === "other" ? "other" : ""}" style="left:${l}px;width:${Math.max(2, r - l)}px"><span>${esc(NAMES[e.hazard])}${e.note ? " · " + esc(e.note) : ""}</span></div>`;
+    return `<div class="lab ${e.hazard === "other" ? "other" : ""}" style="left:${l}px;width:${Math.max(2, r - l)}px"><span>${esc(NAMES[e.hazard] || e.hazard)}${e.note ? " · " + esc(e.note) : ""}</span></div>`;
   }).join("");
   const sel = S.sel && overlaps(S.sel[0], S.sel[1], a, b)
     ? `<div class="sel" style="left:${x(Math.max(a, S.sel[0]))}px;width:${x(Math.min(b, S.sel[1])) - x(Math.max(a, S.sel[0]))}px"></div>` : "";
@@ -254,7 +256,7 @@ function renderPlot() {
   let lanes = `<svg id="lanes" width="${width}" height="${lanesH}" viewBox="0 0 ${width} ${lanesH}">`;
   m.hazards.forEach((k, j) => {
     const y0 = 2 + j * ROW_H;
-    lanes += `<text x="${L - 8}" y="${y0 + 13}" text-anchor="end" class="lane-label${k === S.hz ? " cur" : ""}" data-hz="${k}">${k === S.hz ? "▸ " : ""}${NAMES[k]}</text>
+    lanes += `<text x="${L - 8}" y="${y0 + 13}" text-anchor="end" class="lane-label${k === S.hz ? " cur" : ""}" data-hz="${esc(k)}">${k === S.hz ? "▸ " : ""}${esc(NAMES[k] || k)}</text>
       <rect x="${L}" y="${y0 + 2}" width="${PW}" height="${ROW_H - 4}" rx="3" fill="${k === S.hz ? "#e6eefa" : C.lane}"/>`;
     for (const i of idx) {
       const f = d.fired[i][j], above = SC()[i][j] >= thr(k);
@@ -279,7 +281,7 @@ function renderPlot() {
   }
   ch += `<text x="${L - 6}" y="${CH_TOP + CH_PLOT / 2}" text-anchor="end" class="tick" transform="rotate(-90 ${L - 38} ${CH_TOP + CH_PLOT / 2})">điểm</text>`;
   ch += `<line x1="${L}" x2="${width - R}" y1="${y(t0)}" y2="${y(t0)}" stroke="${C.ink}" stroke-width="1.5"/>
-    <text x="${width - R - 4}" y="${y(t0) + 13}" text-anchor="end" class="ref">ngưỡng ${NAMES[S.hz]} (${t0.toFixed(4)})</text>`;
+    <text x="${width - R - 4}" y="${y(t0) + 13}" text-anchor="end" class="ref">ngưỡng ${esc(NAMES[S.hz] || S.hz)} (${t0.toFixed(4)})</text>`;
   const shown = idx.filter(i => winEnd(i) >= a && winEnd(i) <= b);
   if (shown.length > 1) ch += `<polyline fill="none" stroke="${C.s1}" stroke-width="2" stroke-linejoin="round" points="${shown.map(i => `${x(winEnd(i))},${y(SC()[i][h])}`).join(" ")}"/>`;
   for (const i of shown) {
@@ -300,7 +302,7 @@ function renderPlot() {
     <span><i style="background:${C.pink}"></i>điểm vượt ngưỡng (chưa đủ luật k-of-N)</span>
     <span><i style="background:${C.critical}"></i>cửa sổ quyết định là có nguy hiểm</span>
     <span><i class="line" style="background:${C.critical};width:3px;height:12px;vertical-align:-1px"></i>bắt đầu một cảnh báo</span>
-    <span><i class="line" style="background:${C.s1}"></i>điểm ${NAMES[S.hz]} tại cuối mỗi cửa sổ 2 giây</span>
+    <span><i class="line" style="background:${C.s1}"></i>điểm ${esc(NAMES[S.hz] || S.hz)} tại cuối mỗi cửa sổ 2 giây</span>
     <span><i class="line" style="background:${C.ink}"></i>ngưỡng</span>`;
   S.geom = { a, b, x, PW, width, idx, y };
   bindPlot();
@@ -408,7 +410,7 @@ function bindPlot() {
         j = Math.min(m.hazards.length - 1, Math.max(0, Math.floor((ev.clientY - r.top - 2) / ROW_H)));
       }
       const k = m.hazards[j], sc = SC()[i][j];
-      tip(ev, `cửa sổ ${fmt(m.window_starts[i])}–${fmt(winEnd(i))}<br><b>${NAMES[k]}</b>: ${sc.toFixed(4)} (ngưỡng ${thr(k).toFixed(4)})`
+      tip(ev, `cửa sổ ${fmt(m.window_starts[i])}–${fmt(winEnd(i))}<br><b>${esc(NAMES[k] || k)}</b>: ${sc.toFixed(4)} (ngưỡng ${thr(k).toFixed(4)})`
         + (d.fired[i][j] ? "<br>→ quyết định: có nguy hiểm" : sc >= thr(k) ? "<br>vượt ngưỡng, chưa đủ luật k-of-N" : ""));
     };
     el.onmouseleave = () => tip(null, null);
@@ -421,7 +423,7 @@ function chips(list, cls = "") { return list.length ? list.map(k => `<span class
 function renderLabels() {
   const p = part();
   const evs = S.labels.events.filter(e => overlaps(e.start, e.end, p.start, p.end) || partOf(e.start) === S.part).sort((u, v) => u.start - v.start);
-  const opts = k => [...new Set([...M().hazards, ...S.labels.events.map(e => e.hazard), "other"])].map(h => `<option value="${h}"${h === k ? " selected" : ""}>${NAMES[h]}</option>`).join("");
+  const opts = k => [...new Set([...M().hazards, ...S.labels.events.map(e => e.hazard), "other"])].map(h => `<option value="${esc(h)}"${h === k ? " selected" : ""}>${esc(NAMES[h] || h)}</option>`).join("");
   $("labels").innerHTML = `<thead><tr><th></th><th>Bắt đầu</th><th>Kết thúc</th><th>Loại</th><th>Ghi chú</th><th>Mô hình báo</th><th></th></tr></thead><tbody>`
     + (evs.length ? evs.map(e => {
       const fired = hazardsDuring(e);
@@ -471,7 +473,7 @@ function renderSummary() {
   }).filter(r => r.lab || r.al);
   const vAll = eps.map(e => S.labels.verdicts[e.key]?.verdict);
   $("summary").innerHTML = `<thead><tr><th>Loại</th><th>Số nhãn</th><th>Mô hình phát hiện</th><th>Số cảnh báo có loại này</th><th>✓ Đúng</th><th>✗ Sai</th><th>? Chưa rõ</th><th>Chưa đánh giá</th><th>Cảnh báo không trùng nhãn cùng loại</th></tr></thead><tbody>`
-    + (rows.length ? rows.map(r => `<tr><td>${NAMES[r.k]}</td><td class="num">${r.lab}</td><td class="num">${r.hit == null ? "–" : r.lab ? `${r.hit}/${r.lab} (${Math.round(100 * r.hit / r.lab)}%)` : "–"}</td>
+    + (rows.length ? rows.map(r => `<tr><td>${esc(NAMES[r.k] || r.k)}</td><td class="num">${r.lab}</td><td class="num">${r.hit == null ? "–" : r.lab ? `${r.hit}/${r.lab} (${Math.round(100 * r.hit / r.lab)}%)` : "–"}</td>
       <td class="num">${r.al}</td><td class="num">${r.ok}</td><td class="num">${r.bad}</td><td class="num">${r.unsure}</td><td class="num">${r.todo}</td><td class="num">${r.unmatched}</td></tr>`).join("")
       : `<tr><td colspan="9" class="empty">Chưa có nhãn hay cảnh báo nào.</td></tr>`)
     + `<tr><td><b>Tổng số lần cảnh báo</b></td><td></td><td></td><td class="num"><b>${eps.length}</b> (${(eps.length / Math.max(hours, 1e-9)).toFixed(0)}/giờ)</td>
@@ -514,7 +516,7 @@ async function openRecording(slug, partNo = 1) {
   if (!Object.hasOwn(S.models, S.source)) S.source = Object.keys(S.models)[0];
   S.slug = slug;
   S.meta = meta;
-  S.labels = labels ?? emptyLabels();
+  S.labels = Object.assign(emptyLabels(), labels || {});
   renderHeader();
   setupVideo();
   await goPart(Math.min(S.meta.parts.length, Math.max(1, partNo)) - 1);
@@ -617,7 +619,13 @@ let lastW = 0;
 new ResizeObserver(() => { const w = $("plot").clientWidth; if (S.geom && w !== lastW) { lastW = w; renderPlot(); } }).observe($("plot"));
 
 (async () => {
-  S.recs = (await fetch("/api/recordings").then(r => r.json())).filter(r => r.sources.length);
+  const all = await fetch("/api/recordings").then(r => r.json());
+  const requested = decodeURIComponent(location.hash.slice(1)).split("/")[0];
+  S.recs = all.filter(r => r.sources.length);
+  if (all.length && (!S.recs.length || all.some(r => r.slug === requested && !r.sources.length))) {
+    location.replace("events.html" + location.search + location.hash);
+    return;
+  }
   if (!S.recs.length) { $("title").textContent = "Chưa có bản ghi nào (chạy rsed real-life prepare và rsed real-life run trước)"; return; }
   const [slug, p] = decodeURIComponent(location.hash.slice(1)).split("/");
   const rec = S.recs.find(r => r.slug === slug) ?? S.recs[0];

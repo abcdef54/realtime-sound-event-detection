@@ -17,7 +17,7 @@ from rsed.recordings.results import validate_result, version_native
 from rsed.reallife.run import detect, int8_stream, run
 from rsed.recordings import SR, RecordingStore, write_json
 from rsed.recordings.document import episodes
-from rsed.tui.benchmark import local_results, scores
+from rsed.recordings.metrics import local_results, scores
 from rsed.tui.services import SAMPLE
 
 GOLD = Path(__file__).parent / "golden"
@@ -90,10 +90,10 @@ def test_audio_reproduces_predictions(model):
                 assert got[field] == want[field], (model, case, field)
 
 
-def corpus(label_sets: list[Path]):
+def corpus(label_sets: list[Path], reference: Path):
     """Read the original 98 cached feature sets. Never replace a user's saved run."""
     original = RecordingStore.named()
-    slugs = sorted(json.loads((GOLD / "real_life_digest.json").read_text())["Strix 3.5"])
+    slugs = sorted(json.loads((reference / "real_life_digest.json").read_text())["Strix 3.5"])
     assert len(slugs) == 98
     result = {"bundles": {}, "runs": {}, "recordings": len(slugs), "evaluations": {}}
     stores = {}
@@ -114,8 +114,7 @@ def corpus(label_sets: list[Path]):
                 print("Checking", key, flush=True)
                 hashes = {f: hashlib.sha256() for f in ("window_starts", "scores_by_set", "decisions", "episodes")}
                 for slug in slugs:
-                    target = original.model_file(slug, key).relative_to(original.root)
-                    target = Path(folder) / target
+                    target = Path(folder) / slug / original.model_file(slug, key).name
                     if key == model:
                         doc = run(original, slug, det, model, extract=False, out=target)
                     else:
@@ -148,6 +147,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reference", type=Path, required=True, help="Folder with the full reference JSON files")
     parser.add_argument("--labels", type=Path, nargs="+", required=True)
     parser.add_argument("--capture", type=Path, help="Write a new baseline in a new directory instead of verifying")
     args = parser.parse_args()
@@ -156,10 +156,10 @@ if __name__ == "__main__":
     if args.capture:
         args.capture.mkdir(parents=True)
         capture_samples(args.capture / "detector_samples.npz")
-        write_json(args.capture / "detector_corpus.json", corpus(args.labels), sort_keys=True)
+        write_json(args.capture / "detector_corpus.json", corpus(args.labels, args.reference), sort_keys=True)
     else:
-        expected = json.loads((GOLD / "detector_corpus.json").read_text())
-        actual = corpus(args.labels)
+        expected = json.loads((args.reference / "detector_corpus.json").read_text())
+        actual = corpus(args.labels, args.reference)
         for field in ("recordings", "bundles"):
             assert actual[field] == expected[field], field
         for model, reference in expected["runs"].items():

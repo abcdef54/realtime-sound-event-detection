@@ -180,6 +180,8 @@ class Detect(Command):
         if args.json:
             print(json.dumps(doc))
             return
+        from ..recordings.performance import describe
+        print(describe(doc))
         if "episodes" not in doc:
             print(f"{args.model}  {len(pcm) / SR:.2f} s  {len(doc['events'])} events")
             for event in doc["events"]:

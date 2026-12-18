@@ -1,0 +1,85 @@
+# RSED Desktop guide
+
+[Hướng dẫn tiếng Việt](desktop.vi.md) · [Detector packages](detector-packages.md) · [Comparison rules](comparing-detectors.md)
+
+## Install
+
+Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and a C compiler. Install FFmpeg with `ffprobe` and `ffplay` for video, microphone and playback. Download the source code.
+
+```sh
+git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+```
+
+**Windows x64**. Install MSYS2 and run `pacman -S mingw-w64-ucrt-x86_64-gcc` in UCRT64. Use PowerShell in the checkout.
+
+```powershell
+$env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+uv sync --locked --python 3.12 --extra desktop --no-editable
+.\.venv\Scripts\rsed.exe tui --lang en
+```
+
+Add `--reinstall-package rsed` to the sync command after a code change. Device Manager lists COM ports. Allow desktop microphone access in Windows settings if needed.
+
+**Ubuntu or WSL 2**. Install prerequisites with `sudo apt install build-essential ffmpeg`. Check `/dev/serial/by-id/`. On Ubuntu, a port owned by `dialout` may require `sudo usermod -aG dialout "$USER"` and a new login. For WSL, [forward the board from Windows](../rsed_c/README.md#forward-usb-to-wsl-2). Drive E is usually `/mnt/e`.
+
+**macOS**. This platform has not been tested here. Install Command Line Tools with `xcode-select --install`. If using Homebrew, run `brew install uv ffmpeg`. Check `/dev/cu.usbmodem*` and grant Terminal microphone permission. You may need Fn for the function keys. Desktop requires a compatible LiteRT wheel.
+
+On Linux, WSL or macOS, run
+
+```sh
+uv sync --locked --python 3.12 --extra desktop
+./.venv/bin/rsed tui --lang en
+```
+
+## First run
+
+1. Select **Doctor** on Home. Follow the current step out of 15 and the elapsed time. It exercises Desktop with temporary packages, audio and results. Read ✓ as passed, ! as a measured difference, ○ as unverified and ✗ as an error. Doctor enumerates microphone inputs and checks for a player. It never records or flashes. It tests a connected board with the current firmware.
+2. Press **2**, **F7**, **Install demo · FP32**, then Enter. The demo computes correlation with a 440 Hz tone in 100 ms windows. Its `alarm` label only exercises the interface.
+3. Press **4**, **Ctrl+T**, pick `rsed_demo_tone` and select **Run on PC**. Expect one hit and F1 of 100% on the two synthetic seconds. This does not measure real-world accuracy.
+4. On **8**, select the float detector and press Enter. Choose **Demo tone**. Read the calibration error and close the dialog. Press **Enter** on the INT8 row to open page 4. Run the demo on PC with the new detector.
+5. Press **H** on **4** and select a run and **Compare**. Check A and B. Press **R**. To compare devices, use the same model and folder twice with the required firmware.
+6. On Home, **Reset demo** clears demo folder runs and comparisons between those runs in this workspace. Optionally remove the two managed packages across workspaces. Recordings, labels, exports and results on personal folders remain.
+
+## Pages and controls
+
+Press **F1** for the current page, **?** to search commands, **G** for language, **L** for theme and **Q** to quit.
+
+| Page | Workflow |
+|---|---|
+| **1 Home** | F10 creates or switches projects. F2 sets preferences, F3 lists dependencies, F4 opens history. S saves a PC glass-break run. Shift+S picks another sample. Ctrl+R runs Doctor and Ctrl+G resets demos. |
+| **2 Detectors** | F7 installs a trusted ZIP or folder containing manifest.json. ↑↓ previews, Enter selects, I shows per-class scores, F5 refreshes and F8 uninstalls a copy. The ESP32 column describes format eligibility. Check blocked models on 8. |
+| **3 Recordings** | A imports media or whole folders. / filters and Z sorts. J manages a recording. Confirm Remove to move it to `recordings/.removed`. Ctrl+U restores the last removal. Sources and labels remain. R runs PC. B also runs the matching built-in or flashed INT8 model on ESP32. V changes views and D shows differences including durations. Space plays, Enter inspects, N opens the timeline, W opens web labeling, K opens saved results, X exports CSV and F9 exports HTML with optional audio. |
+| **4 Benchmark** | Select a dataset with ↑↓ and Enter. Ctrl+T opens the two demo files. D scans a folder recursively and saves its path in this workspace. Delete removes the selected path after confirmation. Files and scores stay intact. Choose the device after checking the count. Esc stops, H opens history, E scores labeled recordings or runs compatible samples in an empty library. P sets profile, C class matching, T deadline and I per-sound details. F12 exports the selected folder result or local device scores. F11 imports aggregates. |
+| **5 ESP32** | Connect native USB. O chooses a port and U reads the firmware, hashes, profiles, inference cores and memory. For detect, run R on 3 before Y here or press B for both. For INT8 select Use board model if needed, then Y to run the recording directly on ESP32. Details opens diagnostics. |
+| **6 Live mic** | Select a built-in or INT8 detector. For INT8 choose Run on ESP32 to send PC microphone audio over USB. Saving processes the complete recording again on that device. F5 refreshes inputs. Choose an input and press R. Strix needs two seconds before its first decision. Recording continues across pages. Esc stops and saves. X on 6 discards. |
+| **7 Compare** | The PC computes B minus A. Device labels show where inference ran. A and B choose runs. S switches to aggregates when at least two exist. R compares. Only missing PC predictions can be generated here with confirmation. O shows coverage, I classes, F filters, U pending reviews, Enter details, H history and X exports. |
+| **8 INT8** | Install a trusted package with F7 on page 2. On page 8 select the TFLite FP32 model and press Enter or Ctrl+K. The status bar shows the current step out of five and elapsed time. Use a representative WAV. Conversion reads up to the first 20 seconds, two million source frames and 32 windows per file. It installs a new `_int8` package. Compare it on independent recordings and verify on hardware. F8 on 2 removes an older copy. |
+| **F6 Queue** | Filter on 3 first. P sets a target for new tasks. K adds one and A adds all visible clips. R starts, pauses or resumes. Y retries, D shows logs and Enter opens results. Delete removes a task, C clears completed rows and F6 goes back. |
+
+## Read device results
+
+Choose a small folder before testing a large drive. Pair `clip.wav` with `clip.json` containing `{"events":[{"hazard":"alarm","start":0.1,"end":0.9}]}`. A reviewed negative file uses `{"events":[]}`. Omit JSON for unlabeled audio. Only labeled audio supports accuracy claims. Recall measures the fraction of labeled events found. Precision measures the fraction of judged alerts that were correct. F1 combines them.
+
+**Within hop** means the slowest measured step fit the time between windows. For detect this includes mel, model and rules. For INT8 over USB it measures the model alone. File time also includes USB transfers and host-side operations. Check raw INT8 differences and accuracy separately. PC-only scores cannot establish board performance.
+
+**Check ESP32** on page 4 reads the firmware. Strix 4.0 runs its built-in detector. Choose strix_4.0 to test that board. To test a custom INT8 copy, select **Run on PC** or flash it once on page 8 and choose **Run on ESP32**. After changing boards or firmware, select **Check ESP32 again**. The app enables **Run on ESP32** for compatible firmware. This USB benchmark does not flash the board.
+
+**INT8** means static checks passed. The Waveform v1 app runs one trusted TFLite graph from PSRAM with a 2 MiB model limit and a 2 MiB arena. It accepts fixed-shape mono NT or NTC inputs and a single output of class scores. See the [supported operators](../src/rsed/adapters/embedded.py). Unsupported formats such as ONNX need a separate export from the training framework. The PC prepares audio, checks raw outputs and groups alerts. Strix uses a separate firmware image. See [build and recovery instructions](../rsed_c/README.md#waveform-v1).
+
+## Flash a standalone model
+
+Use **Flash model** on page 8 to run a trusted INT8 waveform classifier on a repeating audio clip. The board reads both the graph and PCM from flash at boot. It normalizes and quantizes each window, runs inference and checks class thresholds. It needs power only after deployment. When connected, the same model accepts USB audio for pages 3–6 and F6, then resumes the clip. Page 7 compares the saved results. No microphone is connected directly to the board. For older offline-only firmware, choose **Update ESP32** once to keep the model and audio. If already installed, press Enter on the INT8 row for page 4 or use **Change audio**.
+
+1. Install Desktop, which includes esptool and the app images. Close other serial clients. On page 5 press **O** to pick a port for a USB-to-UART adapter or multiple boards. On WSL attach the device to Linux first.
+2. On page 5 select **Back up firmware** for a separate snapshot. The board restarts. Keep the entire backup directory private. It can contain sensitive data. The default is ~/RSED/firmware-backups, or firmware-backups under RSED_HOME.
+3. Install a package on page 2 with **F7**. On page 8 convert FP32 if needed. Select the INT8 row and press **Flash model**. Choose **Demo audio** for one second of 440 Hz followed by one second of silence. Or select a short WAV that you can store on the board.
+4. Wait for an automatic full backup. Check the model and port. Press **Esc** to cancel before writing. Flashing replaces the running app. Keep power and USB connected throughout the write to avoid interrupting boot.
+5. Confirm **Flash model**. RSED verifies the written sectors and the model hash. It reads two counters on one connection. Wait for **Model flashed to ESP32** before disconnecting. Power the board independently to replay the clip. Reconnect and press **U** on page 5 to read the counters. Some boards restart when a serial port opens.
+6. To return to the prior firmware, select **Restore firmware** on page 5. Pick the matching MAC and UTC timestamp, starting with the latest deployment. Check the port, date and MAC before confirming. RSED writes only the application region, then verifies the entire flash. Press **U** for RSED firmware. Other firmware may have its own status tool. If boot fails, follow the board vendor's download-mode procedure and restore over the correct serial port.
+
+**Windows** counts inference windows. **Above threshold** counts windows where at least one class reached its threshold. One event can span multiple windows. Neither value measures model accuracy.
+
+Hardware testing covered an ESP32-S3 N16R8 with 16 MiB flash, 8 MiB octal PSRAM, a 15 MiB factory partition and native USB Serial/JTAG. Additional builds cover ESP32, S2, generic S3, C2, C3, C5, C6, C61, H2 and P4. Those builds need testing on their respective boards. Generic builds use internal RAM. The octal S3 build reserves up to 2 MiB for tensors. Audio is limited to four million source frames and 2,097,152 resampled samples. The model and PCM must fit in the app slot.
+
+Deployment requires a compatible ESP-IDF bootloader and existing app, a checksummed partition table at 0x8000 and a factory slot or first OTA slot with empty OTA metadata. The tool refuses blank boards, protected devices, active OTA histories or ambiguous layouts. Restore stops if flash outside the application has changed. Keep the snapshot for recovery.

@@ -9,7 +9,7 @@ from .base import Command, command, install_command
 
 def store_name(value: str) -> str:
     if not value.strip() or value in (".", "..") or PureWindowsPath(value).name != value:
-        raise argparse.ArgumentTypeError("use a folder name under results/, e.g. demo")
+        raise argparse.ArgumentTypeError("use a workspace name, e.g. demo")
     return value
 
 
@@ -32,7 +32,7 @@ class Tui(Command):
         p.add_argument("--model", choices=detector_names(), metavar="ID",
                        help="Initial detector from 'rsed detectors' (overrides saved setting)")
         p.add_argument("--store", type=store_name, default="real_life",
-                       help="Recording folder under results/ (default: %(default)s)")
+                       help="Named workspace (default: active workspace)")
         p.add_argument("--lang", choices=("en", "vi"),
                        help="Interface language, English or Vietnamese (press G to switch)")
         p.add_argument("--theme", choices=("paper", "graphite"),

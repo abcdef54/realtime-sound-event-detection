@@ -115,6 +115,8 @@ def test_compare_dashboard(store, monkeypatch):
             await pilot.press("7")
             await settle()
             panel = app.comparisons
+            assert not app.query_one("#status").has_class("working")
+            assert "Loading saved runs" not in str(app.query_one("#status").content)
             assert panel.settings.profile == "home"
             await pilot.press("r")
             await settle()
@@ -203,7 +205,7 @@ def test_external_detector_uses_one_to_one_matching_on_both_sides(store):
                recording=dict(id="clip", duration_s=30), profiles=["home"], score_kind="probability",
                hardware="cpu", runtime="onnx", classes=["tone", "bell"],
                events=[dict(label="bell", profile="home", start_s=0, end_s=7, alert_s=6)])
-    write_json(store.path("clip") / "predictions" / "external.json", doc)
+    write_json(store.portable("clip") / "external.json", doc)
     name = next(n for n in inventory(store)[0] if n.startswith("outside "))
     report = compare(store, Settings("a", name, "home"))
     assert report["rule"] == "Interval overlap"

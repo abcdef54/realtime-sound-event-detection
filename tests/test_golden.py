@@ -5,7 +5,7 @@ tests/golden/real_life_fixture.npz
     recordings. Together they exercise every decision path: both relabelling rules, fallback-only fires, the
     calibrated-OR explosion score and the adult crying context head. Only model features are stored, no audio.
 tests/golden/real_life_digest.json
-    sha256 of the same arrays for all 98 reviewed recordings (the full-corpus check needs results/real_life).
+    SHA-256 digests of the arrays in the two test fixtures.
 tests/golden/freeze.json
     frozen decision parameters (thresholds, offsets, rules, relabelling thetas) and the dataset results.
 
@@ -88,11 +88,9 @@ def test_detector_reproduces_the_fixture(fixture, tag):
             _check(det, det.run(f, env), want, meta["keys"])
 
 
-REAL = Path(__file__).resolve().parents[1] / "results"
-
-
 def _corpus_inputs(tag: str, slug: str):
-    with np.load(REAL / "real_life" / slug / f"features_{MODELS[tag][1]}.npz") as z:
+    cache = Path(os.environ["RSED_FULL_CORPUS"]) / "cache" / slug
+    with np.load(cache / f"features_{MODELS[tag][1]}.npz") as z:
         return z["main"], z["extra"]
 
 
@@ -101,7 +99,9 @@ def _corpus_inputs(tag: str, slug: str):
 def test_detector_reproduces_the_whole_corpus(tag):
     from rsed.detector import Detector, bundle_path
     name, bundle = MODELS[tag]
-    digest = json.loads((GOLD / "real_life_digest.json").read_text())[name]
+    reference = Path(os.environ["RSED_FULL_CORPUS"]) / "real_life_digest.json"
+    digest = json.loads(reference.read_text())[name]
+    assert len(digest) == 98
     keys = json.loads(str(np.load(GOLD / "real_life_fixture.npz")["meta_json"]))["keys"]
     det = Detector.load(bundle_path(bundle))
     perm = [det.keys.index(k) for k in keys]

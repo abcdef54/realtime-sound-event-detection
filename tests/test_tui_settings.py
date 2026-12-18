@@ -40,7 +40,8 @@ def test_tui_preferences_overrides_and_reset(tmp_path, monkeypatch):
             assert first.port == "COM8"
             await pilot.press("f1", "escape", "f3", "escape", "f4", "escape", "3")
             assert first.query_one("#run").disabled
-            assert "Enter" not in str(first.query_one("#keys").content)
+            assert first.focused.id == "sample-list"
+            assert "Enter" in str(first.query_one("#keys").content)
         app = RsedApp(state_dir=folder, lang="en")
         assert app.theme == "graphite" and app.tr.lang == "en" and app.port == "COM8"
         assert app.profile == "hospital" and app.metric == "class_agnostic_at_5s"

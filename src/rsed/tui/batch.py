@@ -128,7 +128,11 @@ class Runner:
             for task in tasks:
                 if task.model not in builtins:
                     if task.board:
-                        raise ValueError(restriction("both"))
+                        from ..adapters.embedded import inspect_model
+                        from ..packages import discover
+                        doc = discover()[0].get(task.model)
+                        if not doc or inspect_model(doc).state != "INT8":
+                            raise ValueError(restriction("both"))
                     if task.model not in external:
                         adapter = load_external(task.model)
                         stack.callback(adapter.close)
@@ -145,7 +149,7 @@ class Runner:
         for index, task in enumerate(tasks):
             if self.cancel.is_set():
                 break
-            if task.stage == "ESP32" and not self._has_pc(task):
+            if task.stage == "ESP32" and not self._has_pc(task, external):
                 task.stage = "PC"
             task.state, task.error = "Running", ""
             task.attempts += 1
@@ -172,7 +176,7 @@ class Runner:
 
                 try:
                     progress(0, 1)
-                    if task.model in external:
+                    if stage == "PC" and task.model in external:
                         run_external(store, task.slug, external[task.model], progress=progress, cancel=self.cancel)
                     elif stage == "PC":
                         svc.detect(store, task.slug, task.model, progress)
@@ -202,8 +206,11 @@ class Runner:
                     break
             completed += weights[index]
 
-    def _has_pc(self, task):
+    def _has_pc(self, task, external):
         store = self.queue.store
+        if task.model in external:
+            from ..adapters.external import output_path
+            return output_path(store, task.slug, external[task.model].doc).is_file()
         return (store.model_file(task.slug, task.model).is_file()
                 and store.features_file(task.slug, task.model).is_file())
 

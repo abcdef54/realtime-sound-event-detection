@@ -55,11 +55,23 @@ DataTable > .datatable--cursor { background: $panel; color: $foreground; }
 DataTable:focus > .datatable--cursor { background: $picked; color: $foreground; text-style: bold; }
 DataTable > .datatable--odd-row { background: $surface; }
 DataTable > .datatable--hover { background: $panel; color: $foreground; }
+#recording-header { height: 1; margin-top: 1; }
+#recording-title { width: 1fr; text-style: bold; }
+#more-samples { color: $primary; }
+#sample-list { height: 5; min-height: 5; }
+#sample-hint, #benchmark-intro { height: auto; margin-top: 1; }
+#page-3.library #sample-list, #page-3.library #sample-hint,
+#page-3.library #try-sample, #page-3.library #preview-sample,
+#page-3.catalog #more-samples, #page-3.catalog #find, #page-3.catalog #run,
+#page-3.catalog #both, #page-3.catalog #review, #page-3.catalog #export,
+#page-3.catalog #library-actions, #page-3.catalog #clips, #page-3.catalog #results-bar { display: none; }
+#page-3.catalog #recording-tools Button { padding: 0 1; }
 #clips { height: 1fr; }
 #events { height: 1fr; margin-top: 0; }
 #activity { height: 2; border-top: solid $line; padding: 0 2; }
 #stop { display: none; }
 #stop.running { display: block; }
+.progress-line { display: none; height: auto; margin-top: 1; color: $primary; text-style: bold; }
 #status.working { color: $primary; text-style: bold; }
 #keys { height: 1; padding: 0 2; color: $quiet; }
 ModalScreen { align: center middle; background: $foreground 20%; }
@@ -84,6 +96,8 @@ Screen.small .tools, Screen.small .tools Button { height: 1; }
 Screen.small .tools Button, Screen.small #page-4 .tools Button { padding: 0; }
 Screen.small #page-3 .tools { layout: grid; grid-size: 3; grid-rows: 1; height: 2; }
 Screen.small #page-3 .tools Button { width: 100%; }
+Screen.small #page-3.catalog #recording-tools Button { padding: 0; }
+Screen.small #page-3.catalog #recording-tools { grid-columns: 1.4fr 1fr 1fr; }
 Screen.small #results-bar.paired { layout: vertical; height: 2; margin-bottom: 0; }
 Screen.small #results-bar.paired #selected { width: 100%; }
 Screen.small #profile { width: 14; }
@@ -152,6 +166,7 @@ Timeline.compact .dialog-actions { margin-top: 0; }
 #inspector { height: auto; }
 #saved-panel { height: 22; }
 Screen.small #library-actions { height: 2; layout: grid; grid-size: 3; grid-rows: 1; }
+Screen.small #library-actions.with-trash { height: 3; }
 
 #open-queue { margin-left: 1; }
 .queue-actions { height: 1; margin-top: 1; }
@@ -191,3 +206,17 @@ Screen.compact #pair-r { width: 11; }
 Screen.compact #pair-tools-iofuhx { layout: grid; grid-size: 3; grid-rows: 1; height: 2; }
 Screen.compact #pair-tools-iofuhx Button { width: 100%; }
 Screen.compact #pair-grid, Screen.compact #pair-notes { margin: 0; }
+#convert-models { height: 1fr; min-height: 4; }
+Screen.narrow #logo { display: none; }
+
+#dataset-folders { height: 5; min-height: 2; border-left: thick $primary; }
+Screen.small #dataset-folders { height: 3; margin-top: 0; }
+Screen.small #page-4 .dialog-actions, Screen.small #page-4 .heading,
+Screen.small #page-4 .tools, Screen.small #scores { margin-top: 0; }
+Screen.small #page-4 .tools { height: 1; layout: horizontal; }
+Screen.small #page-4 .tools Button { width: auto !important; }
+
+Screen.compact #folder-actions, Screen.compact #score-actions {
+    layout: grid; grid-size: 2; grid-rows: 1; height: 2;
+}
+Screen.compact #folder-actions Button, Screen.compact #score-actions Button { width: 100%; }

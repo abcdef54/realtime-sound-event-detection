@@ -1,0 +1,292 @@
+"""Flash tests use synthetic bytes and a simulated serial transport."""
+import hashlib
+import json
+import struct
+
+import pytest
+
+from rsed.deployment import flash
+
+
+def test_backup_roundtrip_and_tampering(tmp_path, monkeypatch):
+    esptool = pytest.importorskip("esptool")
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    data = bytes(2**20)
+    board = dict(chip="esp32s3", size=len(data), mac="00:11:22:33:44:55", revision=2, octal=True)
+    monkeypatch.setattr(esptool, "read_flash", lambda *a, **kw: data)
+    monkeypatch.setattr(flash, "matches", lambda *a: True)
+    folder = flash.snapshot(None, board, lambda _: None)
+    assert flash.load_backup(folder)[1] == data
+    (folder / "flash.bin").write_bytes(data[:-1] + b"x")
+    with pytest.raises(ValueError, match="checksum"):
+        flash.load_backup(folder)
+
+
+def factory():
+    data = bytearray(b"\xff" * 2**20)
+    entry = struct.pack("<HBBII16sI", 0x50AA, 0, 0, 0x10000, 0xe0000, b"factory", 0)
+    data[0x8000:0x8040] = entry + b"\xeb\xeb" + b"\xff" * 14 + hashlib.md5(entry).digest()
+    return bytes(data)
+
+
+def test_restore_restricts_writes(tmp_path, monkeypatch):
+    esptool = pytest.importorskip("esptool")
+    from rsed.deployment.layout import app_slot
+    source = factory()
+    assert app_slot(source) == (65536, 0xe0000)
+    with pytest.raises(ValueError):
+        app_slot(source[:0x8030] + bytes(16) + source[0x8040:])
+    board = dict(chip="esp32", mac="aa", size=len(source), revision=0, octal=False)
+    (tmp_path/"flash.bin").write_bytes(source)
+    (tmp_path/"board.json").write_text(json.dumps(dict(board, sha256=flash.digest(source))))
+    actual = bytearray(source)
+    writes = []
+
+    def write(esp, chunks, **kwargs):
+        (offset, body), = chunks
+        writes.append((offset, len(body)))
+        actual[offset:offset+len(body)] = body
+
+    monkeypatch.setattr(flash, "matches", lambda _, i, buf: actual[i:i+len(buf)] == buf)
+    monkeypatch.setattr(esptool, "write_flash", write)
+    actual[65536+4096] = 0
+    with pytest.raises(ValueError, match="different"):
+        flash.restore(None, dict(board, mac="bb"), tmp_path, print)
+    actual[10] = 0
+    with pytest.raises(ValueError, match="outside"):
+        flash.restore(None, board, tmp_path, print)
+    actual[10] = 255
+    assert not writes
+    flash.restore(None, board, tmp_path, print)
+    assert actual == source and writes == [(65536, 8192)]
+
+
+def test_packaged_images():
+    pytest.importorskip("esptool")
+    from rsed.deployment.image import firmware, IMAGES
+    profiles = json.loads((IMAGES / "images.json").read_text())
+    assert {"esp32", "esp32s3", "esp32s3-octal", "esp32c3"} <= profiles.keys()
+    for profile in profiles:
+        chip = profile.split("-")[0]
+        raw = (IMAGES / (profile + ".bin")).read_bytes()
+        rev = int.from_bytes(raw[15:17], "little")
+        assert b"usb_invoke 1" in raw
+        assert firmware(dict(chip=chip, octal=profile.endswith("-octal"), revision=rev)) == raw
+    with pytest.raises(ValueError, match="No firmware"):
+        firmware(dict(chip="esp8266", octal=False, revision=0))
+
+
+def test_int8_block(tmp_path, monkeypatch):
+    pytest.importorskip("ai_edge_litert")
+    from rsed.demo import PACKAGE, FOLDER
+    from rsed.adapters.quantize import convert
+    from rsed.packages import install_package
+    from rsed.deployment.image import HEADER, pack
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "models"))
+    doc = install_package(PACKAGE)
+    with pytest.raises(ValueError, match="Convert to INT8"):
+        pack(doc)
+    doc, _ = convert(doc)
+    blob = pack(doc)
+    values = HEADER.unpack_from(blob)
+    assert HEADER.size == 144
+    assert values[0] == b"RSEDPCM1"
+    assert values[2:8] == (16000, 8000, 800, 800, 1, 15200)
+    assert flash.digest(blob[144:144+values[1]]) == values[-1].hex()
+    assert HEADER.unpack_from(pack(doc, FOLDER / "quiet.wav"))[2] == 8000
+    from rsed.deployment.image import OFFSET, saved_block
+    original = bytearray(factory())
+    pos = 65536 + OFFSET
+    original[pos:pos + len(blob)] = blob
+    assert saved_block(original, doc) == blob
+    original[pos + HEADER.size] ^= 1
+    with pytest.raises(ValueError, match="checksum"):
+        saved_block(original, doc)
+
+
+def test_inference_requires_progress(monkeypatch):
+    from types import SimpleNamespace
+    from rsed.deployment import jobs
+    monkeypatch.setattr(jobs.time, "sleep", lambda _: None)
+    reading = dict(standalone="1", model_ok="1", model_sha256="abc", windows="2", uptime_ms="300", hop_us="100000")
+    board = SimpleNamespace(info=lambda: reading)
+    with pytest.raises(ValueError, match="No new"):
+        jobs.check_progress(board, reading)
+    with pytest.raises(ValueError, match="checksum"):
+        jobs.check_progress(board, reading, "def")
+    board.info = lambda: dict(reading, windows="22", uptime_ms="2300")
+    assert jobs.check_progress(board, reading, "abc")["previous_windows"] == "2"
+
+
+def test_desktop_flash_flow(tmp_path, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from rsed.tui.app import RsedApp
+    from rsed.demo import PACKAGE
+    from rsed.packages import install_package
+    from rsed.adapters.quantize import convert
+    from rsed.deployment import jobs, image
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "models"))
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    doc, _ = convert(install_package(PACKAGE))
+    folder = flash.backups()/"test"
+    folder.mkdir(parents=True)
+    data = factory()
+    meta = dict(chip="esp32", mac="aa", revision=0, octal=False, size=len(data),
+                sha256=flash.digest(data), created="now")
+    (folder/"flash.bin").write_bytes(data)
+    (folder/"board.json").write_text(json.dumps(meta))
+    calls = []
+
+    def run(action, port, watch, **kwargs):
+        calls.append(action)
+        if action == "backup":
+            return dict(folder=str(folder), board=meta, port="manual")
+        assert kwargs["folder"] == folder
+        if action == "restore":
+            return meta
+        assert kwargs["block"].startswith(b"RSEDPCM1")
+        return dict(info=dict(identity(port), windows="32", hits="20", previous_windows="11",
+                              peak_us="500", hop_us="100000"))
+
+    from rsed.tui import firmware
+    def identity(port):
+        if calls and calls[-1] == "deploy":
+            return dict(detector="Standalone INT8", standalone="1", model_id=doc["id"], model_ok="1",
+                        usb_invoke="1", model_sha256=doc["artifacts"][doc["model"]], serial_port=port)
+        return dict(serial_port=port)
+
+    monkeypatch.setattr(firmware, "identity", identity)
+    monkeypatch.setattr(jobs, "run", run)
+    monkeypatch.setattr(image, "assemble", lambda *args: (65536, b"example"))
+
+    async def exercise():
+        app = RsedApp(store="check", model=doc["id"], port="manual", lang="vi")
+        async with app.run_test(size=(80, 24)) as pilot:
+            async def click(key):
+                assert await pilot.click("#"+key)
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            await pilot.press("5")
+            await click("backup-firmware")
+            await click("backup-now")
+            assert str(folder) in app.screen.body.plain
+            await pilot.press("escape", "8")
+            await click("deploy-model")
+            await click("flash-demo")
+            await pilot.press("escape")
+            assert calls == ["backup", "backup"]
+            await click("deploy-model")
+            await click("flash-demo")
+            app.model = "strix_4.0"
+            await click("deploy-now")
+            assert app.model == doc["id"] and app.board_model() == doc["id"]
+            assert app.page == 5 and "thành công" in app.screen.title_text
+            assert doc["id"] in app.screen.body.plain
+            await pilot.press("escape")
+            assert "sha256" not in str(app.query_one("#device").content)
+            await click("board-details")
+            assert "11 → 32" in app.screen.body.plain
+            await pilot.press("escape", "8")
+            assert "Đã nạp" in str(app.query_one("#deploy-model").label)
+            await click("deploy-model")
+            assert "Không nạp lại" in app.screen.title_text
+            assert calls[-1] == "deploy"
+            await pilot.press("escape", "5")
+            await pilot.press("escape")
+            await click("restore-firmware")
+            await pilot.press("enter")
+            await click("restore-now")
+            assert "SHA-256" not in app.screen.body.plain
+            assert calls == ["backup", "backup", "backup", "deploy", "restore"]
+
+    asyncio.run(exercise())
+
+
+def test_pinned_model_needs_matching_graph_and_usb():
+    from rsed.adapters.waveform_board import compatible, installed
+    doc = dict(id="demo", model="graph", artifacts={"graph": "123"})
+    info = dict(standalone="1", model_id="demo", model_sha256="123", model_ok="1")
+    assert installed(doc, info) and not compatible(doc, info)
+    info.update(usb_invoke="1")
+    assert compatible(doc, info)
+    for change in (dict(model_id="other"), dict(model_sha256="456"), dict(model_ok="0")):
+        assert not compatible(doc, dict(info, **change))
+    assert compatible(doc, {"waveform": "1"})
+
+
+def test_paired_portable_events_keep_separate_indexes():
+    from rsed.tui.comparison import portable_alerts
+    from rsed.tui.events import group_events
+
+    a = dict(start_s=0, end_s=1, label="a")
+    b = dict(start_s=0, end_s=2, label="b")
+    rows = portable_alerts(dict(pc=dict(events=[a, b]), board=dict(events=[b])))
+    assert [row.verdict for row in rows] == ["PC only", "Match"]
+    assert group_events(rows, "board")[0].hits[0].event_index == 0
+    assert group_events(rows, "pc")[1].hits[0].event_index == 1
+
+
+def test_hybrid_queue_benchmark_and_comparison(tmp_path, monkeypatch):
+    pytest.importorskip("ai_edge_litert")
+    import numpy as np
+    from contextlib import contextmanager
+    from threading import Event
+    from rsed.adapters.external import output_path
+    from rsed.adapters.quantize import convert
+    from rsed.adapters.waveform_board import BoardWaveform
+    from rsed.comparisons.engine import inventory
+    from rsed.demo import FOLDER, PACKAGE
+    from rsed.packages import install_package
+    from rsed.recordings import RecordingStore, write_json
+    from rsed.recordings.benchmarks import collect, unpack
+    from rsed.recordings.dataset import scan
+    from rsed.recordings.dataset_runs import run_dataset
+    from rsed.tui import services
+    from rsed.tui.batch import Queue, Runner
+
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "packages"))
+    doc, _ = convert(install_package(PACKAGE))
+    name = doc["id"]
+    store = RecordingStore("demo", tmp_path/"data", tmp_path/"labels")
+    slug = store.prepare(FOLDER/"tone.wav", parts=1)
+    write_json(store.labels / (slug + ".json"), {"events": [dict(hazard="alarm", start=0, end=1)]})
+
+    class Board:
+        def info(self):
+            return dict(standalone="1", model_id=name, model_ok="1", usb_invoke="1", arena="1234",
+                        model_sha256=doc["artifacts"][doc["model"]])
+
+    @contextmanager
+    def connected(port):
+        yield port, Board()
+
+    calls = []
+
+    def infer(adapter, x):
+        calls.append(x.shape)
+        scale, zero = adapter.source["quantization"]
+        samples = np.clip(np.rint(x / scale) + zero, -128, 127).astype(np.int8)
+        adapter.reference.set_tensor(adapter.source["index"], samples)
+        adapter.reference.invoke()
+        adapter.times.append(0.1)
+        scale, zero = adapter.target["quantization"]
+        return (adapter.reference.get_tensor(adapter.target["index"]).astype(np.float32) - zero) * scale
+
+    monkeypatch.setattr(services, "connected", connected)
+    monkeypatch.setattr(BoardWaveform, "infer", infer)
+    queue = Queue(store)
+    queue.add([slug], name, True)
+    Runner(queue, "manual", Event(), {}, lambda *_: None).run(queue.tasks)
+    assert queue.tasks[0].state == "Done" and len(calls) == 10
+    assert output_path(store, slug, doc).is_file() and output_path(store, slug, doc, "board").is_file()
+    assert len(inventory(store)[0]) == 2
+    for board in (False, True):
+        result = collect(store, name, board=board)
+        assert result["device"] == ("ESP32" if board else "PC")
+        assert unpack(result)["class_aware_any"]["home"].f1 == 1
+    result = run_dataset(store, scan(FOLDER)[0], name, board=Board())
+    assert len(calls) == 30 and result.benchmark["device"] == "ESP32"

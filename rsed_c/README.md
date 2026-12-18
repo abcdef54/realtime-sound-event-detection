@@ -71,7 +71,7 @@ For CLI replay, [prepare and run the sample on the PC](../README.md#run-a-detect
 .venv/bin/rsed real-life board glass_break --model strix_4.0 --port /dev/ttyACM0
 ```
 
-The firmware checks the feature model hash at startup. Replay checks the bundle, model hashes, sound classes and profiles. It writes `model_strix_4.0_board.json` beside the recording. Use `all` as the target to replay the whole library and write `results/real_life/.benchmarks/replay_strix_4.0.json`.
+The firmware checks the feature model hash at startup. Replay checks the bundle, model hashes, sound classes and profiles. It writes `predictions/<id>/model_strix_4.0_board.json` in the active workspace. Use `all` as the target to replay the whole library and write `results/real_life/.benchmarks/replay_strix_4.0.json`.
 
 ## Troubleshooting
 
@@ -88,7 +88,7 @@ Use this workflow to reproduce the research builds with golden inputs and output
 rsed download-model --model mn01
 rsed data download esc50
 rsed build c-header strix_4.0
-python rsed_c/host/stage_models.py src/rsed/metadata/detectors/strix_4.0/features_int8.tflite
+python rsed_c/host/stage_models.py src/rsed/resources/detectors/strix_4.0/features_int8.tflite
 ```
 
 Then open an ESP-IDF shell in `rsed_c/firmware`. Use the port from the table above. The following commands use the Linux example.
@@ -153,3 +153,53 @@ These figures describe the initial board check. For memory use during detection,
 | Chip | ESP32-S3 rev v0.2, 2 cores, 239 MHz measured |
 | Flash / PSRAM | 16 MB / 8 MB (8064 KB largest free block) |
 | Internal heap | 380 KB free of 430 KB, largest block 288 KB |
+
+## Waveform v1
+
+Use an ESP32-S3 N16R8 dedicated to testing trusted INT8 waveform classifiers. This app replaces the running detector if flashed. It accepts graphs over USB into PSRAM, checks the FlatBuffer and returns a SHA-256 digest. The desktop checks that digest before sending windows. Each reply includes the raw scores and inference time. The host prepares audio and applies thresholds.
+
+Build in an ESP-IDF 6.1 shell from the repository root.
+
+~~~sh
+cd rsed_c/firmware
+idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
+~~~
+
+**Preserve the original firmware first.** Verify the port, board identity, flash size, actual partition table and a complete restorable backup. Keep all backups outside the repository. The tested setup used an unencrypted 16 MiB device with a 15 MiB factory app at 0x10000. Do not use these offsets with a different layout. See the [backup and recovery procedure in Vietnamese](../docs/desktop.vi.md#thử-waveform-v1-trên-phần-cứng).
+
+For that layout only, an app-only write uses the following command. Replace PORT with the real serial port. Close other serial clients and maintain power.
+
+~~~sh
+esptool --chip esp32s3 -p PORT write-flash 0x10000 build_wave/rsed_fw.bin
+~~~
+
+Check **5 → U** for RSED Waveform v1. On **4**, select the INT8 package and **Run on ESP32**. Compare raw differences, on-board inference time and accuracy. When restoring the original app, replace **all sectors touched by the test image** with the corresponding original bytes. Verify the entire flash against the backup and check the detector and model hashes with **5 → U**.
+
+## Standalone INT8 firmware
+
+Desktop includes the images built from [standalone](standalone). Follow the [deployment and restore guide](../docs/desktop.md#flash-a-standalone-model) to test a classifier on audio stored in flash. The INFO request reads results. No input, model upload or clock from the host is required at runtime.
+
+Command 9 accepts one quantized input window for the model already in flash and returns its scores and invocation time. The local audio loop resumes after each request or input timeout. The desktop verifies the model ID and SHA-256 before sending audio.
+
+### Rebuild app images
+
+Use an ESP-IDF 6.1.1 shell with the toolchains for your targets. From the repository root run the following commands in Bash. The temporary directory keeps each chip's dependency lock, sdkconfig and build products separate. They produce app images only. Keep the existing bootloader and partition table.
+
+~~~bash
+set -e
+out=$(mktemp -d)
+for profile in esp32 esp32s2 esp32s3 esp32s3-octal esp32c2 esp32c3 esp32c5 esp32c6 esp32c61 esp32h2 esp32p4
+do
+    cp -R rsed_c/standalone "$out/$profile"
+    chip=$(echo "$profile" | cut -d- -f1)
+    defaults=sdkconfig.defaults
+    if [ "$profile" = esp32s3-octal ]
+    then
+        defaults="sdkconfig.defaults;octal.defaults"
+    fi
+    (cd "$out/$profile" && idf.py -D IDF_TARGET="$chip" -D SDKCONFIG_DEFAULTS="$defaults" build)
+done
+python rsed_c/standalone/package.py "$out"
+~~~
+
+The packaging script updates the binaries and SHA-256 index in the Desktop source tree. Reinstall Desktop before testing. Each binary occupies at most 0x90000 bytes. The packer appends a 144-byte header, a 16-byte-aligned TFLite graph, float32 class thresholds and mono PCM16. The firmware reads the payload from its running application partition. Do not flash a bare app binary without the payload.

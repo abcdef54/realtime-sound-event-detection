@@ -6,7 +6,7 @@ from rsed.cli import COMMANDS, build_parser
 from rsed.registry import Registry
 
 EXPECTED = {
-    "tui": [], "detect": ["clip.wav"], "detectors": [], "models": [], "download-model": [], "infer": ["x.wav"],
+    "tui": [], "workspace": [], "benchmark": ["list"], "detect": ["clip.wav"], "detectors": [], "models": [], "download-model": [], "infer": ["x.wav"],
     "data download": [], "data verify": [],
     "hazards list": [], "hazards select": [], "hazards extract": [],
     "build recipes": [], "build export": ["--recipe", "strix_3.5"], "build mixtures": [], "build features": ["--recipe", "strix_3.5"],
@@ -14,6 +14,7 @@ EXPECTED = {
     "build false-alarms": ["--recipe", "strix_3.5"], "build c-header": ["strix_3.5"],
     "real-life prepare": ["x.wav"], "real-life run": ["all"], "real-life eval": [], "real-life verdicts": [],
     "real-life compare": ["strix_3.8", "strix_4.0"],
+    "real-life report": ["clip"],
     "real-life import-results": ["clip", "predictions.json"],
     "real-life export-results": ["clip", "model_test.json", "--out", "events.csv"],
     "real-life video": [], "real-life split": ["slug"], "real-life board": ["all"],
