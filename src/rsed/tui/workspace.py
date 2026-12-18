@@ -10,23 +10,7 @@ from .controls import COMMANDS, PAGES, Details
 from .i18n import Translator
 from .settings import History, Settings, diagnostics
 
-GUIDE = (
-    "Press S to try a 10-second recording. A adds your own file. M opens the microphone controls. "
-    "Quiet and Hospital use different thresholds on the same detector.",
-    "Use ↑↓ to preview a detector, I for results by sound, and Enter to make it your default.",
-    "R runs the selected file on PC. B compares PC and ESP32. Each profile can alert on the same sound. "
-    "W opens the spectrogram. X exports all alerts.",
-    "Recall measures how many labeled events were found. Precision measures how many judged alerts were correct. "
-    "F1 balances the two. Compare rows on the same recordings. C changes sound matching, T changes the deadline "
-    "and P changes the environment.",
-    "Auto connects while this tab is open. O switches ports. U checks again. Run on PC before replaying with Y.",
-    "Choose an input and press R to record. Esc saves the audio and alerts. X discards the recording.",
-    "Filter recordings on tab 3 with /. P changes the target for new tasks. K adds one recording, A adds all visible. "
-    "R starts, pauses or resumes. Y retries one failed row. Enter opens results. Removing tasks keeps saved results.",
-    "Choose two runs on the same audio. R shows how B differs from A. "
-    "O explains coverage. F filters changes. U resumes pending reviews. H restores snapshots. X exports JSON and CSV.",
-    "F7 installs a ZIP. Try the FP32 demo.",
-)
+from .guides import GUIDES
 
 
 def duration(seconds):
@@ -130,17 +114,7 @@ class WorkspaceActions:
 
     def action_guide(self):
         if not self.busy:
-            text = Text(self.tr(GUIDE[self.page - 1]) + "\n\n")
-            if self.page == 4:
-                text.append(self.tr("In an empty workspace, E runs and scores the bundled samples on PC.") + "\n\n")
-            if self.page == 3:
-                text.append(self.tr("Browse samples with ↑↓. Space previews one. Enter runs it on PC.") + "\n")
-                text.append(self.tr("F9 saves an offline HTML report. Choose whether to include audio.") + "\n")
-                text.append(self.tr("K opens saved runs and imports JSON predictions.") + "\n")
-                text.append(self.tr("N opens the timeline. Enter on a row inspects an event. P cycles its results.") + "\n")
-                text.append(self.tr("Space plays a recording. Enter selects its alerts. Press Space on an alert to hear "
-                                    "three seconds either side of it, or W to see it on the spectrogram. "
-                                    "J manages the recording. Ctrl+U restores it.") + "\n\n")
+            text = Text(GUIDES[self.tr.lang][self.page - 1] + "\n\n")
             for action in ("settings", "diagnostics", "history", "copy_selection", "help"):
                 cmd = COMMANDS[action]
                 text.append(f"{cmd.shortcut:<9}{self.tr(cmd.label)}\n")
