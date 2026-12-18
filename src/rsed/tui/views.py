@@ -137,10 +137,11 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
         yield comparisons
         with VerticalScroll(id="page-9", classes="page"):
             yield note("convert-title", "heading")
+            yield note("convert-empty", "info")
             yield table("convert-models")
             with Horizontal(classes="dialog-actions"):
-                yield button("install_detector", "install-custom")
                 yield button("convert_int8", primary=True)
+                yield Button(id="benchmark-int8", flat=True, action="app.benchmark_int8", classes="primary")
             yield note("convert-progress", "progress-line")
             yield note("convert-hint", "info")
     with Horizontal(id="activity"):
@@ -155,6 +156,7 @@ def translate_workspace(app, tr) -> None:
     translate_buttons(app)
     app.query_one("#run-folder", Button).label = tr("Run selected")
     app.query_one("#forget-folder", Button).label = tr("Forget path")
+    app.query_one("#benchmark-int8", Button).label = tr("Test this model on page 4")
     guide = app.query_one("#page-guide", Button)
     guide.label = "F1"
     guide.tooltip = tr("Page help")

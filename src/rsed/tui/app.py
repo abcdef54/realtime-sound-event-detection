@@ -200,7 +200,7 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             self.query_one("#keys", Static).update(self.tr("D Add dataset   E Run samples   F11 Import scores   Q Quit"))
             return
         if self.page == 9 and not self.busy:
-            self.query_one("#keys", Static).update(self.tr("F7 Install   Enter Convert   F1 Help"))
+            self.query_one("#keys", Static).update(self.tr("2 Models   Enter Convert or test   F1 Help"))
             return
         if self.page == 8 and not self.busy:
             self.query_one("#keys", Static).update(self.tr("A/B Runs   R Compare   F Filter   U Review   H History   F1 Help"))
@@ -494,6 +494,10 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             return
         if name not in self.selectable:
             return
+        self.use_model(name)
+        self.status(self.tr("Selected {model}. Press 3 to choose a recording.", model=self.model))
+
+    def use_model(self, name):
         self.model = name
         self.remember(model=self.model)
         self.source = "both"
@@ -501,7 +505,6 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
         self.fill_models()
         self.fill_clips()
         self.fill_scores()
-        self.status(self.tr("Selected {model}. Press 3 to choose a recording.", model=self.model))
 
     def package_details(self, name):
         doc = self.packages[name]

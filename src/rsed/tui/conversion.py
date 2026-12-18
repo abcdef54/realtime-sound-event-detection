@@ -19,6 +19,10 @@ class ConversionActions:
             grid.add_row(Text(key), self.tr(check.state), Text(self.tr(check.reason)), key=key)
         if self.model in self.checks:
             grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
+        grid.display = bool(self.checks)
+        empty = self.query_one("#convert-empty", Static)
+        empty.display = not grid.display
+        empty.update(self.tr("No custom models yet. On page 2 press F7 and install the FP32 demo. Then return to page 8."))
         self.query_one("#convert-title", Static).update(self.tr("Custom detectors · format check before hardware testing"))
         self.conversion_hint()
 
@@ -27,12 +31,28 @@ class ConversionActions:
         key = grid.ordered_rows[grid.cursor_row].key.value if grid.row_count else None
         check = self.checks.get(key)
         self.query_one("#convert-int8", Button).disabled = self.busy or not check or check.state != "FP32"
-        hint = "F7 installs a ZIP. Try the FP32 demo."
+        test = self.query_one("#benchmark-int8", Button)
+        test.display = bool(check and check.state == "INT8")
+        test.disabled = self.busy or key not in self.selectable
+        self.query_one("#convert-int8", Button).display = bool(check and not test.display)
+        self.query_one("#convert-hint", Static).display = bool(check)
+        hint = ""
         if check:
             hint = ("Enter converts a trusted model. Keep the original and compare scores on page 4."
                     if check.state == "FP32" else "Use page 4 with Waveform v1 firmware. Strix cannot load this model."
                     if check.state == "INT8" else check.reason)
         self.query_one("#convert-hint", Static).update(Text(self.tr(hint)))
+
+    def action_benchmark_int8(self):
+        grid = self.query_one("#convert-models", DataTable)
+        if self.page != 9 or self.busy or not grid.row_count:
+            return
+        key = grid.ordered_rows[grid.cursor_row].key.value
+        if self.checks[key].state == "INT8" and key in self.selectable:
+            self.use_model(key)
+            self.action_page(4)
+            self.query_one("#dataset-folders").focus()
+            self.status(self.tr("{model} · Select a dataset and press Enter.", model=key))
 
     def action_convert_int8(self):
         if self.page != 9 or self.busy:
@@ -41,6 +61,9 @@ class ConversionActions:
         if not grid.row_count:
             return
         key = grid.ordered_rows[grid.cursor_row].key.value
+        if self.checks[key].state == "INT8":
+            self.action_benchmark_int8()
+            return
         if self.checks[key].state != "FP32":
             self.conversion_hint()
             return

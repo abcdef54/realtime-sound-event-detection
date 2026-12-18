@@ -810,9 +810,12 @@ VI.update({
 })
 VI.update({
     "1–8 Pages": "1–8 Trang", "Check custom models for ESP32": "Kiểm tra mô hình tùy chỉnh cho ESP32",
-    "Create an INT8 copy": "Tạo bản sao INT8", "F7 Install   Enter Convert   F1 Help": "F7 Cài gói   Enter Chuyển đổi   F1 Hướng dẫn",
+    "Create an INT8 copy": "Tạo bản sao INT8", "2 Models   Enter Convert or test   F1 Help": "2 Mô hình   Enter Đổi hoặc thử   F1 Hướng dẫn",
     "Custom detectors · format check before hardware testing": "Mô hình tùy chỉnh · kiểm tra định dạng trước khi thử trên bo",
-    "F7 installs a ZIP. Try the FP32 demo.": "Nhấn F7 để cài gói ZIP. Bạn có thể chọn mẫu FP32.",
+    "No custom models yet. On page 2 press F7 and install the FP32 demo. Then return to page 8.":
+        "Bạn chưa có mô hình tùy chỉnh. Qua tab 2, nhấn F7 và chọn Cài mẫu · FP32. Sau đó quay lại tab 8.",
+    "Test this model on page 4": "Thử mô hình này ở tab 4",
+    "{model} · Select a dataset and press Enter.": "{model} · Chọn bộ dữ liệu rồi nhấn Enter.",
     "Enter converts a trusted model. Keep the original and compare scores on page 4.": "Enter chuyển mô hình tin cậy. Bản gốc được giữ lại để so sánh ở trang 4.",
     "Use page 4 with Waveform v1 firmware. Strix cannot load this model.": "Đo ở trang 4 với firmware Waveform v1. Strix không nạp được mô hình này.",
     "Use trusted models only. Choose representative audio or try the synthetic tone.": "Chỉ chạy mô hình tin cậy. Chọn âm thanh đại diện hoặc thử âm mẫu.",

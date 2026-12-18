@@ -42,9 +42,9 @@ Muốn so PC với bo, chạy B ở 3 hoặc đo cùng thư mục hai lần ở 
 O xem phạm vi và thời gian. I xem từng âm. F lọc, U duyệt, Enter mở chi tiết, H xem lịch sử, X xuất. Điểm tổng hợp không kèm âm thanh.""",
 
         """8 · Kiểm tra và chuyển INT8
-F7 cài gói tin cậy. Dòng chưa đạt hiện lý do. Chọn mô hình TFLite FP32 bằng ↑↓ rồi Enter hoặc Ctrl+K. Chọn WAV đại diện. Âm mẫu chỉ để thử thao tác.
+Cài gói tin cậy bằng F7 ở tab 2. Dòng chưa đạt hiện lý do. Chọn mô hình TFLite FP32 bằng ↑↓ rồi Enter hoặc Ctrl+K. Chọn WAV đại diện. Âm mẫu chỉ để thử thao tác.
 Bản mới có đuôi _int8. F8 ở 2 gỡ bản cũ nếu cần chuyển lại. So sánh điểm trước và sau trên cùng dữ liệu.
-INT8 mới qua kiểm tra định dạng. Ở 4 chọn bản INT8 và ESP32 với Waveform v1 để thử trên bo. PC chuẩn bị đầu vào và đếm điểm lệch. Strix không nhận gói này.""",
+Chọn dòng INT8 và nhấn Enter để chuyển sang tab 4 với đúng mô hình. INT8 mới qua kiểm tra định dạng. Ở 4 chọn bản INT8 và ESP32 với Waveform v1 để thử trên bo. PC chuẩn bị đầu vào và đếm điểm lệch. Strix không nhận gói này.""",
     ),
     "en": (
         """1 · Start and verify
@@ -86,8 +86,8 @@ Run B on 3 or benchmark the same folder on each device on 4. Align profile P, cl
 O shows coverage, I sound scores, F filters and U opens review. Enter inspects, H reopens history and X exports. Aggregates contain no audio.""",
 
         """8 · Check and convert
-F7 installs a trusted package. Read the reason for blocked rows. Select a float32 TFLite model with ↑↓ and press Enter or Ctrl+K. Choose representative WAV audio. The demo tone is for practice.
+Install a trusted package with F7 on page 2. Read the reason for blocked rows. Select a float32 TFLite model with ↑↓ and press Enter or Ctrl+K. Choose representative WAV audio. The demo tone is for practice.
 Select the separate _int8 copy on 2. F8 removes a previous copy before repeating conversion. Compare accuracy on identical data.
-INT8 is a format check. Test on 4 with Waveform v1. The PC prepares input and counts differences. Strix cannot accept these packages.""",
+Press Enter on an INT8 row to use it on page 4. INT8 is a format check. Test on 4 with Waveform v1. The PC prepares input and counts differences. Strix cannot accept these packages.""",
     ),
 }

@@ -54,6 +54,9 @@ def test_demo_controls(tmp_path, monkeypatch):
                 await app.workers.wait_for_complete()
                 await pilot.pause()
 
+            await pilot.press("8")
+            assert not list(app.query("#install-custom"))
+            assert app.query_one("#convert-empty").display
             await pilot.press("2", "f7")
             assert await pilot.click("#install-demo")
             await settle()
@@ -70,7 +73,8 @@ def test_demo_controls(tmp_path, monkeypatch):
             assert app.query_one("#convert-int8").disabled
             await pilot.press("up")
             assert not app.query_one("#convert-int8").disabled
-            await pilot.press("2", "down", "enter")
+            await pilot.press("down", "enter")
+            assert app.page == 4 and app.query_one("#dataset-folders").has_focus
             assert app.model == "rsed_demo_tone_int8"
             for _ in range(2):
                 await pilot.press("4")
