@@ -51,6 +51,7 @@ def test_demo_controls(tmp_path, monkeypatch):
         app = RsedApp(store="first", lang="vi", port="manual")
         async with app.run_test(size=(80, 24)) as pilot:
             async def settle():
+                await pilot.pause()  # Let the dialog dismissal start its worker first.
                 await app.workers.wait_for_complete()
                 await pilot.pause()
 
@@ -67,7 +68,7 @@ def test_demo_controls(tmp_path, monkeypatch):
             await pilot.pause()
             assert await pilot.click("#demo-calibration", offset=(2, 0))
             await settle()
-            assert isinstance(app.screen, Details)
+            assert isinstance(app.screen, Details), (app.busy, app.query_one("#status").content)
             assert "5/5 · Thời gian chạy" in app.screen.body.plain
             assert app.checks["rsed_demo_tone_int8"].state == "INT8"
             await pilot.press("escape")

@@ -1,6 +1,7 @@
 """Run Desktop checks in a new process with temporary workspaces and detector storage."""
 from __future__ import annotations
 
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
@@ -12,13 +13,14 @@ from threading import Event
 
 def diagnose(port, *, watch=None):
     from .connection import _USB_LOCK
-    with TemporaryDirectory(prefix="rsed-check-") as temp:
+    with TemporaryDirectory(prefix="rsed-check-") as temp, ExitStack() as cleanup:
         root = Path(temp)
         env = dict(os.environ, RSED_HOME=str(root / "projects"), RSED_DETECTOR_DIR=str(root / "packages"),
                    XDG_CONFIG_HOME=str(root / "config"), APPDATA=str(root / "config"))
         env.pop("RSED_WORKSPACE", None)
         if watch:
             watch(root / "step")
+            cleanup.callback(watch, None)
         with _USB_LOCK:
             process = subprocess.run([sys.executable, "-m", "rsed.tui.doctor", port, temp],
                                      env=env, capture_output=True, timeout=240)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+from contextlib import ExitStack
 import json
 from pathlib import Path
 import subprocess
@@ -76,12 +77,13 @@ def build(doc, audio, target, step):
 
 def convert(doc, audio=None, *, watch=None):
     """Never overwrite an installed detector. Publish only after both runtimes ran."""
-    with TemporaryDirectory() as folder:
+    with TemporaryDirectory() as folder, ExitStack() as cleanup:
         target = Path(folder) / "converted.zip"
         step = target.with_name("step")
         if watch:
             step.write_text("1/5 Check the FP32 model", encoding="utf-8")
             watch(step)
+            cleanup.callback(watch, None)
         proc = subprocess.run([sys.executable, "-m", __name__, doc["id"], fingerprint(doc),
                                str(audio or ""), str(target)], capture_output=True, timeout=150)
         if proc.returncode:
