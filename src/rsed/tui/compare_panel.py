@@ -247,6 +247,10 @@ class ComparePanel(VerticalScroll):
                       c=tr("Class-aware" if s.aware else "Class-agnostic"),
                       p=tr(PROFILES.get(s.profile, s.profile or "—")),
                       t="@5s" if s.deadline else "@any")
+        if report and "devices" in report:
+            for key, value, device in zip(("a", "b"), (s.left, s.right), report["devices"]):
+                if not labels[key].startswith(device + " · "):
+                    labels[key] = device + " · " + value
         if self.size.width < 104:
             labels.update(i=tr("Sounds"), o=tr("Scope"), f=tr("Filter"), u=tr("Review"), x=tr("Export files"))
         if self.size.width < 78:
@@ -299,7 +303,10 @@ class ComparePanel(VerticalScroll):
             content.append(f"\n{tr('Peak process memory')}   {memory['a']/2**20:.1f} → {memory['b']/2**20:.1f} MiB")
         devices = report.get("devices") or [self.device(k) for k in (s.left, s.right)]
         for letter, device, perf in zip("AB", devices, report.get("device_performance", [{}, {}])):
-            content.append(f"\n{letter}  " + verdict(device, perf, tr))
+            line = "PC" if device == "PC" and "ESP32" in devices else verdict(device, perf, tr)
+            if "elapsed_ms" in perf:
+                line += f" · {perf['elapsed_ms']:.1f} ms/" + tr("File")
+            content.append(f"\n{letter}  " + line)
         summary_box.update(content)
         notes.update(self.note())
         if not report["rows"]:
