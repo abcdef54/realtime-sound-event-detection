@@ -61,7 +61,8 @@ def test_demo_controls(tmp_path, monkeypatch):
             await pilot.press("enter", "8")
             assert app.page == 9
             assert await pilot.click("#convert-int8")
-            assert await pilot.click("#demo-calibration")
+            await pilot.pause()
+            assert await pilot.click("#demo-calibration", offset=(2, 0))
             await settle()
             assert isinstance(app.screen, Details)
             assert app.checks["rsed_demo_tone_int8"].state == "INT8"
@@ -85,7 +86,7 @@ def test_demo_controls(tmp_path, monkeypatch):
             await pilot.press("1")
             assert await pilot.click("#reset-demo")
             await pilot.pause()
-            assert await pilot.click("#reset-packages")
+            assert await pilot.click("#reset-packages", offset=(2, 0))
             await settle()
             assert not app.packages and not app.datasets
             assert not list(app.store.comparisons.glob("*/snapshot.json"))
