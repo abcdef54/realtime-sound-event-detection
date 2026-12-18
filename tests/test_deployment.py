@@ -94,6 +94,14 @@ def test_int8_block(tmp_path, monkeypatch):
     assert values[2:8] == (16000, 8000, 800, 800, 1, 15200)
     assert flash.digest(blob[144:144+values[1]]) == values[-1].hex()
     assert HEADER.unpack_from(pack(doc, FOLDER / "quiet.wav"))[2] == 8000
+    from rsed.deployment.image import OFFSET, saved_block
+    original = bytearray(factory())
+    pos = 65536 + OFFSET
+    original[pos:pos + len(blob)] = blob
+    assert saved_block(original, doc) == blob
+    original[pos + HEADER.size] ^= 1
+    with pytest.raises(ValueError, match="checksum"):
+        saved_block(original, doc)
 
 
 def test_inference_requires_progress(monkeypatch):
@@ -220,3 +228,65 @@ def test_paired_portable_events_keep_separate_indexes():
     assert [row.verdict for row in rows] == ["PC only", "Match"]
     assert group_events(rows, "board")[0].hits[0].event_index == 0
     assert group_events(rows, "pc")[1].hits[0].event_index == 1
+
+
+def test_hybrid_queue_benchmark_and_comparison(tmp_path, monkeypatch):
+    pytest.importorskip("ai_edge_litert")
+    import numpy as np
+    from contextlib import contextmanager
+    from threading import Event
+    from rsed.adapters.external import output_path
+    from rsed.adapters.quantize import convert
+    from rsed.adapters.waveform_board import BoardWaveform
+    from rsed.comparisons.engine import inventory
+    from rsed.demo import FOLDER, PACKAGE
+    from rsed.packages import install_package
+    from rsed.recordings import RecordingStore, write_json
+    from rsed.recordings.benchmarks import collect, unpack
+    from rsed.recordings.dataset import scan
+    from rsed.recordings.dataset_runs import run_dataset
+    from rsed.tui import services
+    from rsed.tui.batch import Queue, Runner
+
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "packages"))
+    doc, _ = convert(install_package(PACKAGE))
+    name = doc["id"]
+    store = RecordingStore("demo", tmp_path/"data", tmp_path/"labels")
+    slug = store.prepare(FOLDER/"tone.wav", parts=1)
+    write_json(store.labels / (slug + ".json"), {"events": [dict(hazard="alarm", start=0, end=1)]})
+
+    class Board:
+        def info(self):
+            return dict(standalone="1", model_id=name, model_ok="1", usb_invoke="1", arena="1234",
+                        model_sha256=doc["artifacts"][doc["model"]])
+
+    @contextmanager
+    def connected(port):
+        yield port, Board()
+
+    calls = []
+
+    def infer(adapter, x):
+        calls.append(x.shape)
+        scale, zero = adapter.source["quantization"]
+        samples = np.clip(np.rint(x / scale) + zero, -128, 127).astype(np.int8)
+        adapter.reference.set_tensor(adapter.source["index"], samples)
+        adapter.reference.invoke()
+        adapter.times.append(0.1)
+        scale, zero = adapter.target["quantization"]
+        return (adapter.reference.get_tensor(adapter.target["index"]).astype(np.float32) - zero) * scale
+
+    monkeypatch.setattr(services, "connected", connected)
+    monkeypatch.setattr(BoardWaveform, "infer", infer)
+    queue = Queue(store)
+    queue.add([slug], name, True)
+    Runner(queue, "manual", Event(), {}, lambda *_: None).run(queue.tasks)
+    assert queue.tasks[0].state == "Done" and len(calls) == 10
+    assert output_path(store, slug, doc).is_file() and output_path(store, slug, doc, "board").is_file()
+    assert len(inventory(store)[0]) == 2
+    for board in (False, True):
+        result = collect(store, name, board=board)
+        assert result["device"] == ("ESP32" if board else "PC")
+        assert unpack(result)["class_aware_any"]["home"].f1 == 1
+    result = run_dataset(store, scan(FOLDER)[0], name, board=Board())
+    assert len(calls) == 30 and result.benchmark["device"] == "ESP32"
