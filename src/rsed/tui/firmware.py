@@ -10,6 +10,16 @@ from .controls import Details
 from .library import Choice
 
 
+def identity(port):
+    from .connection import connected
+    with connected(port, timeout=3) as (device, board):
+        try:
+            return dict(board.info(), serial_port=device)
+        except (TimeoutError, ValueError, IndexError):
+            # Non-RSED apps can still be backed up before a confirmed write.
+            return {"serial_port": device}
+
+
 class FirmwareActions:
     def flash_job(self, label, work, done, folder=None):
         def failed(error):
@@ -20,9 +30,9 @@ class FirmwareActions:
             self.push_screen(Details(self.tr(label), Text(body)))
             return True
 
-        self.board_info = {}
-        self.last_replay = None
-        self.show_device()
+        if folder:
+            self.last_replay = None
+            self.device_result({})
         self.start_job(self.tr(label), work, done, activity="#flash-progress" if self.page == 5 else "#convert-progress",
                        on_error=failed)
 
@@ -34,7 +44,7 @@ class FirmwareActions:
         def saved(result):
             folder = Path(result["folder"])
             meta, _ = flash.load_backup(folder)
-            body = self.backup_summary(meta, folder)
+            body = str(folder)
             self.push_screen(Details(self.tr("Verified backup"), Text(body)))
 
         def begin(choice):
@@ -46,8 +56,13 @@ class FirmwareActions:
             "\n" + str(flash.backups()), [("backup-now", "Back up firmware")]), begin)
 
     def backup_summary(self, meta, folder):
-        return (f"{meta['chip'].upper()} · {meta['mac']} · {meta['size']/2**20:g} MiB\n"
-                f"{folder}\nSHA-256 · {meta['sha256']}")
+        from datetime import datetime
+        date = meta["created"]
+        try:
+            date = datetime.strptime(date, "%Y%m%dT%H%M%SZ").strftime("%Y-%m-%d %H:%M:%S UTC")
+        except ValueError:
+            pass
+        return f"{date} · {meta['chip'].upper()} · {meta['mac']}"
 
     def action_restore_firmware(self):
         if self.busy:
@@ -57,7 +72,7 @@ class FirmwareActions:
         for path in sorted(flash.backups().glob("*/board.json"), reverse=True):
             try:
                 meta = json.loads(path.read_text(encoding="utf-8"))
-                title = f"{meta['created']} · {meta['chip']} · {meta['mac']} · {meta['sha256'][:8]}"
+                title = self.backup_summary(meta, path.parent)
             except (KeyError, ValueError, OSError, TypeError):
                 continue
             choices.append(((path.parent, meta), title))
@@ -71,13 +86,20 @@ class FirmwareActions:
             folder, meta = selected
 
             def restored(result):
+                self.select_board_model(result)
                 self.push_screen(Details(self.tr("Restored and verified"), Text(
-                    self.tr("All flash bytes match the backup. Press U to read RSED firmware.") +
-                    "\nSHA-256 · " + result["sha256"])))
+                    result.get("model_id") or result.get("detector") or self.tr("Press U to check the board."))))
+
+            def restore(watch):
+                jobs.run("restore", port, watch, folder=folder)
+                try:
+                    return identity(port)
+                except (OSError, RuntimeError, ValueError):
+                    return {}
 
             def begin(action):
                 if action:
-                    self.flash_job("Restore firmware", lambda watch: jobs.run("restore", port, watch, folder=folder),
+                    self.flash_job("Restore firmware", restore,
                                    restored, folder)
 
             text = (self.port_label + "\n" + self.backup_summary(meta, folder) + "\n" +
@@ -86,11 +108,24 @@ class FirmwareActions:
 
         self.push_screen(Pick(self.tr("Choose the backup for this board"), choices), confirm)
 
+    def select_board_model(self, info):
+        from ..adapters.waveform_board import installed
+        self.device_result(info)
+        name = info.get("model_id")
+        if name in self.selectable and name in self.packages and installed(self.packages[name], info):
+            self.use_model(name)
+            self.fill_conversion()
+        elif info.get("detector"):
+            for key, (spec, _) in self.specs.items():
+                if spec.name == info["detector"]:
+                    self.use_model(key)
+                    break
+
     def action_deploy_model(self):
         from textual.widgets import DataTable
         from ..deployment.image import assemble, pack
         from .browser import MediaPicker
-        from .device import board_details
+        from ..adapters.waveform_board import compatible, installed
 
         if self.busy or self.page != 9:
             return
@@ -102,26 +137,27 @@ class FirmwareActions:
             return
         doc, port = self.packages[key], self.port
 
-        def confirmed(result):
-            snapshot, block, offset, size, source = result
-            folder = Path(snapshot["folder"])
-            board = snapshot["board"]
-            detail = (f"{key} · {source}\n{snapshot['port']} · {board['chip'].upper()} · {board['mac']}\n"
-                      f"0x{offset:X} · {size:,} bytes\n" + self.tr("Verified backup") + f"\n{folder}\n" +
-                      self.tr("Replace the current app? The model and audio stay on the board. Keep power and USB connected."))
+        def finished(report):
+            self.select_board_model(report["info"])
+            self.action_page(5)
+            self.push_screen(Details(self.tr("Model flashed to ESP32"), Text(
+                self.tr("{name} is running. Open page 4 to test it.", name=key))))
 
-            def finished(report):
-                self.device_result(report["info"])
-                self.action_page(5)
-                text = "\n".join(board_details(report["info"], self.tr)) + "\n\n" + self.tr("Verified backup") + f"\n{folder}"
-                self.push_screen(Details(self.tr("Running independently"), Text(text)))
+        def confirmed(result):
+            if result is None:
+                self.notify(self.tr("Already installed. Nothing written."))
+                return
+            snapshot, block, source = result
+            folder = Path(snapshot["folder"])
+            detail = self.tr("Backup verified. Replace the current app on {port}? Keep USB connected.",
+                             port=snapshot["port"])
 
             def begin(action):
                 if action == "deploy-now":
                     self.flash_job("Flash model", lambda watch: jobs.run(
                         "deploy", snapshot["port"], watch, folder=folder, block=block), finished, folder)
 
-            self.push_screen(Choice(self.tr("Confirm flash write"), detail, [("deploy-now", "Flash model")]), begin)
+            self.push_screen(Choice(key + " · " + source, detail, [("deploy-now", "Flash model")]), begin)
 
         def prepare(paths):
             if paths is None:
@@ -130,14 +166,17 @@ class FirmwareActions:
                 self.notify(self.tr("Choose one audio file."), severity="warning")
                 return
             audio = paths[0] if paths else None
-            source = audio.name if audio else self.tr("Demo dataset")
+            source = audio.name if audio else self.tr("Demo audio")
 
             def work(watch):
                 block = pack(doc, audio)
+                current = identity(port)
+                if installed(doc, current) and compatible(doc, current) and current.get("block_sha256") == flash.digest(block):
+                    return None
                 snapshot = jobs.run("backup", port, watch)
                 board, original = flash.load_backup(Path(snapshot["folder"]))
-                offset, image = assemble(board, original, block)
-                return snapshot, block, offset, len(image), source
+                assemble(board, original, block)
+                return snapshot, block, source
 
             self.flash_job("Back up firmware", work, confirmed)
 
@@ -146,8 +185,44 @@ class FirmwareActions:
                 prepare([])
             elif action == "flash-file":
                 self.push_screen(MediaPicker(self.state.prefs.folders), prepare)
+            elif action == "test-existing":
+                self.action_page(4)
+                self.query_one("#dataset-folders").focus()
+            elif action == "change-audio":
+                audio_picker()
 
-        self.push_screen(Choice(key + " · " + self.port_label, self.tr(
-            "Use only trusted INT8 models. The board loops local audio after boot without a PC or mic. "
-            "Choose audio to restart the board and back up flash. Confirm the write separately."),
-            [("flash-demo", "Demo audio"), ("flash-file", "Choose WAV")]), choose)
+        def audio_picker():
+            self.push_screen(Choice(key, self.tr(
+                "Choose audio for offline use. The board restarts for backup before you confirm."),
+                [("flash-demo", "Demo audio"), ("flash-file", "Choose WAV")]), choose)
+
+        def checked(info):
+            nonlocal port
+            port = info["serial_port"]
+            self.device_result(info if info.get("detector") else {})
+            if installed(doc, info) and compatible(doc, info):
+                self.select_board_model(info)
+                self.push_screen(Choice(self.tr("Already installed. Nothing written."),
+                                        self.tr("{name} is running. Open page 4 to test it.", name=key),
+                                        [("test-existing", "Open page 4"), ("change-audio", "Change audio")]), choose)
+            elif installed(doc, info):
+                self.push_screen(Choice(key, self.tr("Update once to test via USB. Keep the saved model and audio."),
+                                        [("update-only", "Update ESP32")]), upgrade)
+            else:
+                audio_picker()
+
+        def upgrade(action):
+            if not action:
+                return
+
+            def work(watch):
+                from ..deployment.image import saved_block
+                snapshot = jobs.run("backup", port, watch)
+                board, original = flash.load_backup(Path(snapshot["folder"]))
+                block = saved_block(original, doc)
+                assemble(board, original, block)
+                return snapshot, block, self.tr("Update ESP32")
+
+            self.flash_job("Back up firmware", work, confirmed)
+
+        self.flash_job("Check ESP32", lambda watch: identity(port), checked)

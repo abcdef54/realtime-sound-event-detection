@@ -142,6 +142,14 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
         return dict(info=dict(detector="Standalone INT8", standalone="1", model_id=doc["id"], windows="32",
                               hits="20", previous_windows="11", peak_us="500", hop_us="100000"))
 
+    from rsed.tui import firmware
+    def identity(port):
+        if calls and calls[-1] == "deploy":
+            return dict(detector="Standalone INT8", standalone="1", model_id=doc["id"], model_ok="1",
+                        usb_invoke="1", model_sha256=doc["artifacts"][doc["model"]], serial_port=port)
+        return dict(serial_port=port)
+
+    monkeypatch.setattr(firmware, "identity", identity)
     monkeypatch.setattr(jobs, "run", run)
     monkeypatch.setattr(image, "assemble", lambda *args: (65536, b"example"))
 
@@ -157,7 +165,7 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
             await pilot.press("5")
             await click("backup-firmware")
             await click("backup-now")
-            assert "SHA-256" in app.screen.body.plain
+            assert str(folder) in app.screen.body.plain
             await pilot.press("escape", "8")
             await click("deploy-model")
             await click("flash-demo")
@@ -166,12 +174,18 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
             await click("deploy-model")
             await click("flash-demo")
             await click("deploy-now")
-            assert app.page == 5 and "11 → 32" in app.screen.body.plain
+            assert app.page == 5 and "thành công" in app.screen.title_text
+            assert doc["id"] in app.screen.body.plain
+            await pilot.press("escape", "8")
+            await click("deploy-model")
+            assert "Không nạp lại" in app.screen.title_text
+            assert calls[-1] == "deploy"
+            await pilot.press("escape", "5")
             await pilot.press("escape")
             await click("restore-firmware")
             await pilot.press("enter")
             await click("restore-now")
-            assert meta["sha256"] in app.screen.body.plain
+            assert "SHA-256" not in app.screen.body.plain
             assert calls == ["backup", "backup", "backup", "deploy", "restore"]
 
     asyncio.run(exercise())

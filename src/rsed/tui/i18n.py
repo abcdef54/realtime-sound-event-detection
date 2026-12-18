@@ -987,3 +987,15 @@ VI.update({
     "Update ESP32": "Cập nhật ESP32",
     "Enter opens page 4 to run a dataset.": "Nhấn Enter để mở tab 4 và chạy bộ dữ liệu.",
 })
+
+VI.update({
+    "Model flashed to ESP32": "Nạp mô hình lên ESP32 thành công",
+    "{name} is running. Open page 4 to test it.": "ESP32 đang chạy {name}. Mở tab 4 để thử.",
+    "Backup verified. Replace the current app on {port}? Keep USB connected.": "Đã sao lưu. Thay chương trình hiện tại trên {port}? Giữ kết nối USB khi nạp.",
+    "Already installed. Nothing written.": "Đã có mô hình này trên ESP32. Không nạp lại.",
+    "Choose audio for offline use. The board restarts for backup before you confirm.": "Chọn âm thanh để bo tự chạy. Bo sẽ khởi động lại để sao lưu trước khi bạn xác nhận nạp.",
+    "Update once to test via USB. Keep the saved model and audio.": "Cập nhật một lần để thử qua USB. Giữ nguyên mô hình và âm thanh.",
+    "Change audio": "Đổi âm thanh",
+    "Open page 4": "Mở tab 4",
+    "Press U to check the board.": "Nhấn U để kiểm tra bo.",
+})

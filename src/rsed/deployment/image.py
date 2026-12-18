@@ -77,3 +77,17 @@ def assemble(board, original, block):
     n = (len(image) + SECTOR-1) // SECTOR * SECTOR
     require(n <= size, "Model and audio exceed the app partition")
     return offset, image + original[offset+len(image):offset+n]
+
+
+def saved_block(original, doc):
+    """Recover a matching RSED payload for a firmware-only upgrade."""
+    offset, size = app_slot(original)
+    start = offset + OFFSET
+    header = HEADER.unpack_from(original, start)
+    length = HEADER.size + ((header[1] + 15) & ~15) + 4 * header[6] + 2 * header[2]
+    block = original[start:start + length]
+    require(header[0] == b"RSEDPCM1" and header[10].rstrip(b"\0") == doc["id"].encode()
+            and OFFSET + length <= size and len(block) == length
+            and digest(block[HEADER.size:HEADER.size + header[1]]) == header[11].hex()
+            == doc["artifacts"][doc["model"]], "Model checksum mismatch")
+    return block
