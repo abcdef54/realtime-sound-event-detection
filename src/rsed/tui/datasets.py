@@ -183,10 +183,11 @@ class DatasetActions:
                     info += "\n" + self.tr("Board · {name}. This model needs {expected} firmware.",
                                             name=board.get("detector", "?"), expected=expected)
             else:
-                compatible = board.get("waveform") == "1"
-                info += "\n" + waveform_hint(board, self.tr)
-                if compatible:
-                    info += "\n" + self.tr("ESP32 runs the graph. PC prepares audio and checks INT8 scores.")
+                from ..adapters.waveform_board import compatible as can_run
+                compatible = can_run(self.packages[model], board)
+                info += "\n" + waveform_hint(board, self.tr, self.packages[model])
+                if board and not compatible:
+                    actions.append(("open-deployment", "Open page 8"))
             if compatible:
                 actions.append(("run-board-dataset", "Run on ESP32"))
             else:
@@ -206,7 +207,10 @@ class DatasetActions:
             return True
 
         def choose(action):
-            if action == "check-dataset-board":
+            if action == "open-deployment":
+                self.use_model(model)
+                self.action_page(9)
+            elif action == "check-dataset-board":
                 port = self.port
                 self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: services.probe(port),
                                checked, on_error=failed)

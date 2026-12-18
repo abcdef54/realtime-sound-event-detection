@@ -966,3 +966,14 @@ VI.update({
     "For independent inference, choose Flash model. Use page 5 to restore the previous firmware.":
         "Để bo tự chạy, chọn Nạp mô hình. Tab 5 cho phép khôi phục firmware cũ.",
 })
+
+VI.update({
+    "Open page 8": "Mở tab 8",
+    "ESP32 runs {name}. Flash the selected model on page 8.": "ESP32 đang chạy {name}. Nạp mô hình đã chọn ở tab 8.",
+    "ESP32 runs {name}. Ready for USB tests and offline use.": "ESP32 đang chạy {name}. Có thể thử qua USB hoặc chạy độc lập.",
+    "Update the ESP32 on page 8 to enable USB testing.": "Cập nhật ESP32 một lần ở tab 8 để thử qua USB.",
+    "Different model on ESP32. Flash the selected model on page 8.": "ESP32 đang chạy mô hình khác. Hãy nạp mô hình đã chọn ở tab 8.",
+    "Check ESP32 on page 5 or flash your model on page 8.": "Kiểm tra ESP32 ở tab 5 hoặc nạp mô hình ở tab 8.",
+    "Waveform v1 firmware required. No model sent.": "ESP32 chưa chạy mô hình này. Mở tab 8 để nạp.",
+    "Firmware verification failed": "Chưa xác minh được chương trình vừa nạp. Kiểm tra bo ở tab 5.",
+})

@@ -45,12 +45,17 @@ def board_details(info, tr):
     return lines
 
 
-def waveform_hint(info, tr):
+def waveform_hint(info, tr, doc=None):
+    from ..adapters.waveform_board import installed
+    name = info.get("model_id") or info.get("detector")
     if info.get("standalone") == "1":
-        return tr("The board loops its saved audio. Page 5 checks progress. USB datasets require Waveform v1.")
+        if doc and not installed(doc, info):
+            return tr("ESP32 runs {name}. Flash the selected model on page 8.", name=name)
+        if info.get("usb_invoke") == "1":
+            return tr("ESP32 runs {name}. Ready for USB tests and offline use.", name=name)
+        return tr("Update the ESP32 on page 8 to enable USB testing.")
     if info.get("waveform") == "1":
         return tr("Waveform v1 detected. Use page 4 to measure INT8 on ESP32.")
-    if info.get("detector"):
-        return tr("Last check · {name} runs its own model. For USB benchmarks use Waveform v1. Page 8 can replace the app.",
-                  name=info["detector"])
-    return tr("For USB benchmarks use Waveform v1. For independent inference use Flash model on page 8.")
+    if name:
+        return tr("ESP32 runs {name}. Flash the selected model on page 8.", name=name)
+    return tr("Check ESP32 on page 5 or flash your model on page 8.")
