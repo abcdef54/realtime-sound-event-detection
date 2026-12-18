@@ -56,6 +56,12 @@ class DatasetActions:
         self.datasets = list(history(self.store))
         self.query_one("#dataset-history", Button).display = bool(self.datasets)
 
+    def action_demo_dataset(self):
+        from ..demo import FOLDER
+        if not self.busy:
+            self.action_page(4)
+            self.scan_dataset(FOLDER)
+
     def action_dataset(self):
         if self.busy:
             return

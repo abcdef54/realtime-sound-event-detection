@@ -795,3 +795,4 @@ VI = {
     "Install ffprobe alongside ffmpeg to import video.": "Cài thêm ffprobe cùng với ffmpeg để nhập video.",
 }
 VI["Install demo · FP32"] = "Cài mẫu · FP32"
+VI.update({"Demo dataset": "Bộ mẫu", "Benchmark two synthetic WAV files": "Đo với hai tệp WAV nhân tạo"})

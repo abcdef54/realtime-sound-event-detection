@@ -37,6 +37,7 @@ class Command:
 
 
 COMMANDS = {
+    "demo_dataset": Command("ctrl+t", "Demo dataset", "Benchmark two synthetic WAV files"),
     "dataset": Command("ctrl+d", "Add dataset", "Run a detector on an audio folder"),
     "dataset_history": Command("h", "Dataset history", "Reopen dataset scores or run another detector"),
     "import_benchmark": Command("f11", "Import scores", "Open shared benchmark JSON files"),

@@ -97,6 +97,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             with Horizontal(classes="dialog-actions"):
                 yield button("dataset", primary=True)
                 yield button("dataset_history")
+                yield button("demo_dataset")
             yield note("benchmark-intro", "hint")
             with Horizontal(classes="tools"):
                 yield button("profile")
