@@ -29,6 +29,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
         yield button("language")
         yield button("theme_switch")
         yield button("settings")
+        yield Button("F1", id="page-guide", flat=True, action="app.guide")
         yield button("help")
     with Horizontal(id="nav"):
         for i, name in enumerate(PAGES, 1):
@@ -147,6 +148,9 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
 
 def translate_workspace(app, tr) -> None:
     translate_buttons(app)
+    guide = app.query_one("#page-guide", Button)
+    guide.label = "F1"
+    guide.tooltip = tr("Page help")
     compare = app.query_one("#compare", Button)
     compare.label = "4  " + tr("Benchmark")
     compare.refresh(layout=True)
