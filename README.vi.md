@@ -10,6 +10,8 @@ Bộ phát hiện mặc định **Strix 4.0** dùng chung một mô hình với 
 
 Nhánh `main` có sẵn các mẫu `glass_break`, `dog_bark` và `alarm`. Thư viện của bạn ban đầu trống. Các bản ghi và nhãn dùng trong báo cáo không đi kèm ứng dụng.
 
+**[Hướng dẫn 8 tab, Doctor, bộ mẫu và ESP32](docs/desktop.vi.md)**
+
 ## Bắt đầu nhanh
 
 Chọn hướng dẫn theo hệ điều hành để cài bản Desktop và chạy đoạn âm thanh mẫu dài 10 giây trên CPU. Gói cài đặt đã có sẵn mô hình.
@@ -20,7 +22,7 @@ Lite và Desktop chạy trực tiếp trên Windows. Cài Git, [uv](https://docs
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
-git clone --depth 1 --single-branch --branch main https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch codex/device-benchmarks https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe --version
@@ -36,7 +38,7 @@ Nếu cài MSYS2 ở nơi khác, hãy sửa đường dẫn tương ứng. Trong
 Cài Git, trình biên dịch C (Ubuntu dùng `sudo apt install build-essential`) và [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy từ terminal mới. Lệnh dưới đây tải phiên bản mới nhất, bỏ qua lịch sử Git và tạo môi trường Python 3.12 theo `uv.lock`.
 
 ```bash
-git clone --depth 1 --single-branch --branch main https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch codex/device-benchmarks https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop
 source .venv/bin/activate
@@ -145,6 +147,7 @@ Máy lưu cài đặt tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_H
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
 | 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
 | 7 | [So sánh](docs/comparing-detectors.vi.md) | `A` chọn mốc, `B` chọn ứng viên, `R` so sánh, `F` lọc thay đổi, `U` duyệt, `H` lịch sử, `X` xuất tệp |
+| 8 | INT8 | F7 cài mẫu, Enter đổi FP32 sang INT8, tab 4 thử trên Waveform v1 |
 
 #### Kết nối bo mạch
 
@@ -184,7 +187,7 @@ Với mô hình tùy chỉnh, chọn **Xem mọi mô hình** để đổi kết 
 
 Với bản ghi ngắn hơn 2 giây, RSED thêm khoảng lặng vào cuối để đủ một cửa sổ khi chạy trên PC và ESP32-S3. Tab Bản ghi hiển thị thời lượng thêm vào. Tệp gốc và âm thanh phát lại vẫn giữ nguyên.
 
-**Chạy PC + ESP32** (`B`) phân tích bản ghi trên PC trước, sau đó gửi cùng bản ghi đến bo mạch có [firmware tương ứng](#esp32-s3). Hai cảnh báo khớp khi có cùng thời điểm, cấu hình môi trường và các loại âm thanh. Nhấn `V` để lần lượt xem kết quả trên PC, ESP32 và cả hai thiết bị cạnh nhau. Nhấn `D` để chỉ xem cảnh báo không khớp. Nhấn lại để xem tất cả. Phím `X` xuất toàn bộ cảnh báo ra tệp CSV mới trong thư mục bản ghi. Nếu kết nối USB gặp lỗi, bạn vẫn có thể xem kết quả PC.
+**Chạy PC + ESP32** (`B`) phân tích bản ghi trên PC trước, sau đó gửi cùng bản ghi đến bo mạch có [firmware tương ứng](#esp32-s3). Hai cảnh báo khớp khi có cùng thời điểm báo, khoảng âm thanh nếu có, cấu hình môi trường và các loại âm thanh. Nhấn `V` để lần lượt xem kết quả trên PC, ESP32 và cả hai thiết bị cạnh nhau. Nhấn `D` để chỉ xem cảnh báo không khớp. Nhấn lại để xem tất cả. Phím `X` xuất toàn bộ cảnh báo ra tệp CSV mới trong thư mục bản ghi. Nếu kết nối USB gặp lỗi, bạn vẫn có thể xem kết quả PC.
 
 **Benchmark** mặc định dùng **Class-aware @any**. Class-aware yêu cầu nhận diện đúng loại âm thanh. Class-agnostic chấp nhận bất kỳ loại âm thanh nào được phát hiện. @5s giới hạn thời gian phát hiện trong 5 giây kể từ khi sự kiện bắt đầu. @any bỏ giới hạn này.
 

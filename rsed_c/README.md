@@ -153,3 +153,24 @@ These figures describe the initial board check. For memory use during detection,
 | Chip | ESP32-S3 rev v0.2, 2 cores, 239 MHz measured |
 | Flash / PSRAM | 16 MB / 8 MB (8064 KB largest free block) |
 | Internal heap | 380 KB free of 430 KB, largest block 288 KB |
+
+## Waveform v1
+
+Use an ESP32-S3 N16R8 dedicated to testing trusted INT8 waveform classifiers. This app replaces the running detector if flashed. It accepts graphs over USB into PSRAM, checks the FlatBuffer and returns a SHA-256 digest. The desktop checks that digest before sending windows. Each reply includes the raw scores and inference time. The host prepares audio and applies thresholds.
+
+Build in an ESP-IDF 6.1 shell from the repository root.
+
+~~~sh
+cd rsed_c/firmware
+idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
+~~~
+
+**Preserve the original firmware first.** Verify the port, board identity, flash size, actual partition table and a complete restorable backup. Keep all backups outside the repository. The tested setup used an unencrypted 16 MiB device with a 15 MiB factory app at 0x10000. Do not use these offsets with a different layout. See the [backup and recovery procedure in Vietnamese](../docs/desktop.vi.md#thử-waveform-v1-trên-phần-cứng).
+
+For that layout only, an app-only write uses the following command. Replace PORT with the real serial port. Close other serial clients and maintain power.
+
+~~~sh
+esptool --chip esp32s3 -p PORT write-flash 0x10000 build_wave/rsed_fw.bin
+~~~
+
+Check **5 → U** for RSED Waveform v1. On **4**, select the INT8 package and **Run on ESP32**. Compare raw differences, on-board inference time and accuracy. When restoring the original app, replace **all sectors touched by the test image** with the corresponding original bytes. Verify the entire flash against the backup and check the detector and model hashes with **5 → U**.

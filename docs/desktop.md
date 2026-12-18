@@ -1,0 +1,66 @@
+# RSED Desktop guide
+
+[Hướng dẫn tiếng Việt](desktop.vi.md) · [Detector packages](detector-packages.md) · [Comparison rules](comparing-detectors.md)
+
+## Install
+
+Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and a C compiler. Install FFmpeg with `ffprobe` and `ffplay` for video, microphone and playback. Get the branch that includes the device workflows.
+
+```sh
+git clone --depth 1 --branch codex/device-benchmarks https://github.com/abcdef54/realtime-sound-event-detection.git
+cd realtime-sound-event-detection
+```
+
+**Windows x64**. Install MSYS2 and run `pacman -S mingw-w64-ucrt-x86_64-gcc` in UCRT64. Use PowerShell in the checkout.
+
+```powershell
+$env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+uv sync --locked --python 3.12 --extra desktop --no-editable
+.\.venv\Scripts\rsed.exe tui --lang en
+```
+
+Add `--reinstall-package rsed` to the sync command after a code change. Device Manager lists COM ports. Allow desktop microphone access in Windows settings if needed.
+
+**Ubuntu or WSL 2**. Install prerequisites with `sudo apt install build-essential ffmpeg`. Check `/dev/serial/by-id/`. On Ubuntu, a port owned by `dialout` may require `sudo usermod -aG dialout "$USER"` and a new login. For WSL, [forward the board from Windows](../rsed_c/README.md#forward-usb-to-wsl-2). Drive E is usually `/mnt/e`.
+
+**macOS**. This platform has not been tested here. Install Command Line Tools with `xcode-select --install`. If using Homebrew, run `brew install uv ffmpeg`. Check `/dev/cu.usbmodem*` and grant Terminal microphone permission. You may need Fn for the function keys. Desktop requires a compatible LiteRT wheel.
+
+On Linux, WSL or macOS, run
+
+```sh
+uv sync --locked --python 3.12 --extra desktop
+./.venv/bin/rsed tui --lang en
+```
+
+## First run
+
+1. Select **Doctor** on Home. It exercises Desktop with temporary packages, audio and results. Read ✓ as passed, ! as a measured difference, ○ as unverified and ✗ as an error. Doctor enumerates microphone inputs and checks for a player. It never records or flashes. It tests a connected board with the current firmware.
+2. Press **2**, **F7**, **Install demo · FP32**, then Enter. The demo computes correlation with a 440 Hz tone in 100 ms windows. Its `alarm` label only exercises the interface.
+3. Press **4**, **Ctrl+T**, pick `rsed_demo_tone` and select **Run on PC**. Expect one hit and F1 of 100% on the two synthetic seconds. This does not measure real-world accuracy.
+4. On **8**, select the float detector and press Enter. Choose **Demo tone**. Read the calibration error, then select `rsed_demo_tone_int8` on **2**. Repeat step 3 with the new detector.
+5. Press **H** on **4** and select a run and **Compare**. Check A and B. Press **R**. To compare devices, use the same model and folder twice with the required firmware.
+6. On Home, **Reset demo** clears demo folder runs and comparisons between those runs in this workspace. Optionally remove the two managed packages across workspaces. Recordings, labels, exports and results on personal folders remain.
+
+## Pages and controls
+
+Press **F1** for the current page, **?** to search commands, **G** for language, **L** for theme and **Q** to quit.
+
+| Page | Workflow |
+|---|---|
+| **1 Home** | F10 creates or switches projects. F2 sets preferences, F3 lists dependencies, F4 opens history. S saves a PC glass-break run. Shift+S picks another sample. Ctrl+R runs Doctor and Ctrl+G resets demos. |
+| **2 Detectors** | F7 installs a trusted ZIP or folder containing manifest.json. ↑↓ previews, Enter selects, I shows per-class scores, F5 refreshes and F8 uninstalls a copy. The ESP32 column describes format eligibility. Check blocked models on 8. |
+| **3 Recordings** | A imports media or whole folders. / filters and Z sorts. J manages a recording. Confirm Remove to move it to `recordings/.removed`. Ctrl+U restores the last removal. Sources and labels remain. R runs PC. B adds matching detect firmware. V changes views and D shows differences including durations. Space plays, Enter inspects, N opens the timeline, W opens web labeling, K opens saved results, X exports CSV and F9 exports HTML with optional audio. |
+| **4 Benchmark** | Ctrl+T loads two demo files. D scans a folder recursively without importing the library. Choose the device after checking the count. Esc stops, H opens history, E scores labeled recordings or runs compatible samples in an empty library. P sets profile, C class matching, T deadline and I per-sound details. F12 exports the selected folder result or local device scores. F11 imports aggregates. |
+| **5 ESP32-S3** | Connect native USB. O chooses a port and U reads the firmware, hashes, profiles, inference cores and memory. For detect, run R on 3 before Y here or press B for both. For Waveform v1 use 4. |
+| **6 Live mic** | Select a built-in detector. F5 refreshes inputs. Choose an input and press R. Strix needs two seconds before its first decision. Recording continues across pages. Esc stops and saves. X on 6 discards. |
+| **7 Compare** | The PC computes B minus A. Device labels show where inference ran. A and B choose runs. S switches to aggregates when at least two exist. R compares. Only missing PC predictions can be generated here with confirmation. O shows coverage, I classes, F filters, U pending reviews, Enter details, H history and X exports. |
+| **8 INT8** | Select a trusted TFLite FP32 package and press Enter or Ctrl+K. Use a representative WAV. Conversion reads up to the first 20 seconds, two million source frames and 32 windows per file. It installs a new `_int8` package. Compare it on independent recordings and verify on hardware. F8 on 2 removes an older copy. |
+| **F6 Queue** | Filter on 3 first. P sets a target for new tasks. K adds one and A adds all visible clips. R starts, pauses or resumes. Y retries, D shows logs and Enter opens results. Delete removes a task, C clears completed rows and F6 goes back. |
+
+## Read device results
+
+Choose a small folder before testing a large drive. Pair `clip.wav` with `clip.json` containing `{"events":[{"hazard":"alarm","start":0.1,"end":0.9}]}`. A reviewed negative file uses `{"events":[]}`. Omit JSON for unlabeled audio. Only labeled audio supports accuracy claims. Recall measures the fraction of labeled events found. Precision measures the fraction of judged alerts that were correct. F1 combines them.
+
+**Within hop** means the slowest measured step fit the time between windows. For detect this includes mel, model and rules. For Waveform it measures the model alone. File time also includes USB transfers and host-side operations. Check raw INT8 differences and accuracy separately. PC-only scores cannot establish board performance.
+
+**INT8** means static checks passed. The Waveform v1 app runs one trusted TFLite graph from PSRAM with a 2 MiB model limit and a 2 MiB arena. It accepts fixed-shape mono NT or NTC inputs and a single output of class scores. See the [supported operators](../src/rsed/adapters/embedded.py). Unsupported formats such as ONNX need a separate export from the training framework. The PC prepares audio, checks raw outputs and groups alerts. Strix uses a separate firmware image. See [build and recovery instructions](../rsed_c/README.md#waveform-v1).

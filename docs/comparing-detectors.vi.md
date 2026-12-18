@@ -5,7 +5,7 @@
 Mở **7 · So sánh** để thử hai mô hình có sẵn trên các bản ghi của bạn. Nếu dự án trống, RSED đề nghị chạy bộ mẫu. Bạn cũng có thể chọn kết quả đã lưu của các mô hình khác.
 
 1. Nhấn **F5** để tìm kết quả vừa chạy. Muốn tính điểm, hãy gán nhãn sự kiện trong giao diện web.
-2. Nhấn **A** chọn mô hình làm mốc, **B** chọn ứng viên. Để so sánh PC với ESP32, chọn kết quả trên PC và bản có đuôi `_board` của cùng mô hình.
+2. Nhấn **A** chọn mô hình làm mốc, **B** chọn ứng viên. Để so sánh PC với ESP32, chọn hai dòng **PC** và **ESP32** của cùng mô hình. PC tính chênh lệch từ kết quả đã lưu.
 3. Nhấn **P** chọn môi trường chung. Dùng **C** để yêu cầu đúng loại âm hoặc chấp nhận mọi loại. Dùng **T** để giới hạn trong 5 giây từ lúc âm thanh bắt đầu hoặc tính mọi thời điểm hợp lệ.
 4. Nhấn **R**. Nếu hai mô hình chưa có kết quả trên cùng bản ghi, hãy xác nhận chạy phần còn thiếu trên PC. Nếu đã có, RSED so sánh trên các bản ghi chung. Chênh lệch là điểm B trừ điểm A trước khi làm tròn.
 
@@ -14,7 +14,7 @@ Nhấn **I** để xem recall, precision và F1 theo loại âm. Nhấn **O** đ
 ## Đánh giá trên một thư mục âm thanh
 
 1. Mở **4 · Đánh giá** rồi nhấn **D**. Dán đường dẫn và nhấn **Enter**, hoặc duyệt đến thư mục rồi bấm **Chọn thư mục này**.
-2. Chọn mô hình và kiểm tra số tệp. Bấm **Chạy trên PC**. Nhấn **Esc** nếu muốn dừng.
+2. Chọn mô hình và kiểm tra số tệp. Bấm **Chạy trên PC** hoặc **Chạy trên ESP32** với firmware phù hợp. Nhấn **Esc** nếu muốn dừng.
 3. Nhấn **H** để xem lại kết quả. Chọn **Chạy mô hình khác** để quét lại cùng thư mục.
 4. Để so sánh kết quả đã lưu, mở **7 · So sánh** và nhấn **S**. Dùng **A** và **B** chọn hai lần chạy rồi nhấn **R**.
 

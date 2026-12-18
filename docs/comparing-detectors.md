@@ -5,7 +5,7 @@
 Open **7 · Compare** to compare two built-in detectors on your recordings. If the project is empty, RSED offers to run the bundled samples. You can also select saved results from other detectors.
 
 1. Press **F5** to find new runs. To measure accuracy, label the events in the web viewer.
-2. Choose a baseline with **A** and a candidate with **B**. For a device comparison, pair a PC result with its `_board` result.
+2. Choose a baseline with **A** and a candidate with **B**. For a device comparison, choose the **PC** and **ESP32** rows for the same model. The PC calculates differences.
 3. Choose a shared profile with **P**. Use **C** to require a matching sound class or accept any class. Use **T** to count detections within five seconds of the labeled start or at any eligible time.
 4. Press **R**. If the models have no recordings in common, confirm the missing PC runs. Otherwise, RSED compares their shared recordings. Changes are B minus A, calculated before rounding.
 
@@ -14,7 +14,7 @@ Open **7 · Compare** to compare two built-in detectors on your recordings. If t
 ## Benchmark an audio folder
 
 1. Open **4 · Benchmark** and press **D**. Paste a folder path and press **Enter**, or browse and select **Use this folder**.
-2. Choose a detector and check the file count. Select **Run on PC**. **Esc** cancels the run.
+2. Choose a detector and check the file count. Select **Run on PC** or **Run on ESP32** with matching firmware. **Esc** cancels the run.
 3. Press **H** to reopen a result. Choose **Run another detector** to scan the same folder again.
 4. To compare saved results, open **7 · Compare** and press **S**. Select two runs with **A** and **B**, then press **R**.
 

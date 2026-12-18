@@ -10,6 +10,8 @@ The default detector, **Strix 4.0**, applies two sets of alert thresholds to the
 
 The `main` branch includes three samples. Try `glass_break`, `dog_bark`, or `alarm` with `rsed detect --sample`. Your library starts empty. The benchmark recordings and labels are separate.
 
+**[Guide to all eight pages, Doctor, demo packages and ESP32](docs/desktop.md)**
+
 ## Quick start
 
 Install the Desktop profile to run the included 10-second recording on a CPU. The model is bundled. Choose the instructions for your operating system.
@@ -20,7 +22,7 @@ Lite and Desktop run natively. Install Git, [uv](https://docs.astral.sh/uv/getti
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
-git clone --depth 1 --single-branch --branch main https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch codex/device-benchmarks https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop --no-editable
 .\.venv\Scripts\rsed.exe --version
@@ -36,7 +38,7 @@ Adjust the MSYS2 path if needed. In the commands below, replace `rsed` with `.\.
 Install Git, a C compiler (`sudo apt install build-essential` on Ubuntu) and [uv](https://docs.astral.sh/uv/getting-started/installation/). In a fresh terminal, fetch the current snapshot without the Git history and create a Python 3.12 environment from `uv.lock`.
 
 ```bash
-git clone --depth 1 --single-branch --branch main https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 --single-branch --branch codex/device-benchmarks https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop
 source .venv/bin/activate
@@ -143,6 +145,7 @@ Preferences stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (u
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
 | 7 | [Compare](docs/comparing-detectors.md) | `A` baseline, `B` candidate, `R` compare, `F` filter changes, `U` review, `H` history, `X` export |
+| 8 | INT8 | F7 installs a demo, Enter converts FP32 to INT8, page 4 tests Waveform v1 |
 
 #### Connect a board
 
@@ -182,7 +185,7 @@ For a custom detector, open **Xem mọi mô hình** (all detectors) to select a 
 
 For recordings shorter than 2 seconds, RSED appends silence for one full detection window on both PC and ESP32-S3. The Recordings tab shows how much silence is added. The original file and playback stay unchanged.
 
-**Run PC + ESP32** (`B`) runs detection on the PC first, then sends the same clip to a board with [matching firmware](#esp32-s3). A match requires the same alert time, profile and sound types. Press `V` to cycle through PC, ESP32 and side-by-side results. Press `D` to show only mismatched alerts or press it again to restore all alerts. `X` saves all alerts to a new CSV in the recording folder. If USB fails, the PC result stays available.
+**Run PC + ESP32** (`B`) runs detection on the PC first, then sends the same clip to a board with [matching firmware](#esp32-s3). A match requires the same alert time, span when available, profile and sound types. Press `V` to cycle through PC, ESP32 and side-by-side results. Press `D` to show only mismatched alerts or press it again to restore all alerts. `X` saves all alerts to a new CSV in the recording folder. If USB fails, the PC result stays available.
 
 **Benchmark** defaults to Class-aware @any. Class-aware checks the sound type. Class-agnostic accepts any detected type. @5s requires detection within five seconds of the event start. @any removes this deadline. Recall measures the fraction of labeled events detected. Precision measures the fraction of judged alerts that were correct, including inferred judgments where available. F1 is the harmonic mean of precision and recall. Press `I` for recall, precision and F1 per sound. A multi-sound alert counts once for each predicted sound. A group approval alone cannot verify every type, so each type is checked against event labels. A dash means the metric is unavailable.
 
