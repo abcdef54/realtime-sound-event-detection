@@ -157,6 +157,12 @@ class DatasetActions:
             return
 
         title = self.tr("Choose a detector") + " · " + dataset.name
+        if dataset.root == FOLDER:
+            title = self.tr("Choose a detector") + " · " + self.tr("Demo dataset")
+            if "rsed_demo_tone" not in self.packages:
+                title += "\n" + self.tr("For the 440 Hz tone, install the FP32 demo on page 2 with F7.")
+            else:
+                title += "\n" + self.tr("For the 440 Hz tone, select rsed_demo_tone or its INT8 copy.")
         self.push_screen(Pick(title, [(m, m) for m in self.selectable], self.model),
                          lambda model: self.confirm_dataset(dataset, model) if model else None)
 

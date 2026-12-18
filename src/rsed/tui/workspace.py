@@ -208,7 +208,8 @@ class WorkspaceActions:
         if self.recent:
             hint = self.tr("Recent recordings   ·   Select to reopen")
         else:
-            hint = self.tr("Record from a microphone, import a file or try the 10 s sample.")
+            hint = self.tr("Start on PC · S runs a glass-break sample. Ctrl+R checks the app without saving.")
+            hint += "\n" + self.tr("Custom model · 2 → F7 → Install demo · 8 → Convert · 4 → Demo dataset → PC")
         self.query_one("#home-hint", Static).update(hint)
         for i, button in enumerate(self.query(".recent")):
             button.display = i < len(self.recent)

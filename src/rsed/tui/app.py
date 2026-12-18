@@ -183,6 +183,8 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
     def browsing_detections(self):
         return self.page == 3 and self.focused is not None and self.focused.id == "events"
 
+    @on(events.DescendantFocus, "#dataset-folders")
+    @on(events.DescendantBlur, "#dataset-folders")
     @on(events.DescendantFocus, "#events")
     @on(events.DescendantBlur, "#events")
     def update_detection_hints(self):
@@ -196,8 +198,8 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
         if self.page == 3 and (not self.clips or self.pending_sample) and not self.busy:
             self.query_one("#keys", Static).update(self.tr("↑↓ Browse   Space Preview   Enter Run   A Add file   4 Benchmark"))
             return
-        if self.page == 4 and not self.clips and not self.rows and not self.busy and self.can_benchmark_samples:
-            self.query_one("#keys", Static).update(self.tr("D Add dataset   E Run samples   F11 Import scores   Q Quit"))
+        if self.page == 4 and not self.busy and self.query_one("#dataset-folders").has_focus:
+            self.query_one("#keys", Static).update(self.tr("Enter Run   D Add folder   Delete Forget path   H History   F1 Help"))
             return
         if self.page == 9 and not self.busy:
             self.query_one("#keys", Static).update(self.tr("2 Models   Enter Convert or test   F1 Help"))
@@ -495,7 +497,12 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
         if name not in self.selectable:
             return
         self.use_model(name)
-        self.status(self.tr("Selected {model}. Press 3 to choose a recording.", model=self.model))
+        if name in self.checks and self.checks[name].state == "FP32":
+            self.status(self.tr("FP32 · Page 4 tests on PC. Page 8 converts to INT8."))
+        elif name in self.checks and self.checks[name].state == "INT8":
+            self.status(self.tr("INT8 · Open page 4 and select a dataset."))
+        else:
+            self.status(self.tr("Selected {model}. Press 3 to choose a recording.", model=self.model))
 
     def use_model(self, name):
         self.model = name
@@ -538,7 +545,8 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             if self.page == 2 and doc["id"] in self.packages:
                 grid.move_cursor(row=grid.get_row_index(doc["id"]), animate=False)
                 grid.focus()
-            self.status(self.package_status(doc))
+            self.status(self.tr("FP32 · Press Enter to select, then 8 to convert or 4 to test on PC.")
+                        if self.checks[doc["id"]].state == "FP32" else self.package_status(doc))
 
         def install(paths):
             if paths:

@@ -896,3 +896,20 @@ VI.update({
         "Bạn có thể thử INT8 trên PC ngay. ESP32 cần firmware Waveform v1 để nhận mô hình tùy chỉnh. Strix chỉ chạy mô hình tích hợp.",
     "FP32 runs on PC. Page 8 creates an INT8 copy.": "FP32 chạy trên PC. Sang tab 8 để tạo bản INT8.",
 })
+
+VI.update({
+    "Start on PC · S runs a glass-break sample. Ctrl+R checks the app without saving.":
+        "Thử trên PC · S chạy mẫu kính vỡ. Ctrl+R kiểm tra ứng dụng, không lưu.",
+    "Custom model · 2 → F7 → Install demo · 8 → Convert · 4 → Demo dataset → PC":
+        "Mô hình riêng · 2 → F7 → Cài mẫu · 8 → Đổi INT8 · 4 → Bộ mẫu → PC",
+    "Enter Run   D Add folder   Delete Forget path   H History   F1 Help":
+        "Enter Chạy   D Thêm   Delete Gỡ đường dẫn   H Lịch sử   F1 Trợ giúp",
+    "FP32 · Page 4 tests on PC. Page 8 converts to INT8.": "FP32 · Tab 4 thử trên PC. Tab 8 đổi sang INT8.",
+    "INT8 · Open page 4 and select a dataset.": "INT8 · Sang tab 4 và chọn bộ dữ liệu.",
+    "FP32 · Press Enter to select, then 8 to convert or 4 to test on PC.":
+        "FP32 · Nhấn Enter để chọn, rồi 8 để đổi INT8 hoặc 4 để thử trên PC.",
+    "For the 440 Hz tone, install the FP32 demo on page 2 with F7.":
+        "Để nhận ra âm 440 Hz, cài mẫu FP32 bằng F7 ở tab 2.",
+    "For the 440 Hz tone, select rsed_demo_tone or its INT8 copy.":
+        "Để nhận ra âm 440 Hz, chọn rsed_demo_tone hoặc bản INT8 của nó.",
+})
