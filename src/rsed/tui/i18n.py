@@ -825,3 +825,4 @@ VI.update({
     "ESP32 runs the graph. PC prepares audio and checks INT8 scores.": "ESP32 suy luận. PC xử lý âm thanh và đối chiếu điểm INT8.",
 })
 VI["Span"] = "Lệch đoạn"
+VI["Match requires the same alert time, span, profile and sounds."] = "Cần khớp thời điểm báo, khoảng âm thanh, cấu hình và loại âm."

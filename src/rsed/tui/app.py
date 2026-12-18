@@ -697,11 +697,6 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
                 doc = svc.read_json(self.store.model_file(self.slug, self.model + suffix))
                 if isinstance(doc.get("episodes"), dict):
                     docs[source] = doc
-        result = self.query_one("#device-verdict", Static)
-        result.display = bool(docs)
-        if docs:
-            device = "ESP32" if "board" in docs and self.source != "pc" or set(docs) == {"board"} else "PC"
-            result.update(verdict(device, docs.get("board", {}).get("performance", {}), self.tr))
         self.documents = docs
         self.available = set(docs)
         if self.package:
@@ -716,6 +711,10 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
     def render_alerts(self) -> None:
         paired = len(self.available) == 2
         view = self.source if paired else next(iter(self.available), "pc")
+        result = self.query_one("#device-verdict", Static)
+        result.display = bool(self.available)
+        device = "ESP32" if view in ("board", "both") else "PC"
+        result.update(verdict(device, self.documents.get("board", {}).get("performance", {}), self.tr))
         comparing = view == "both" and paired
         grid = self.query_one("#events", DataTable)
         self.query_one("#results-bar").set_class(paired, "paired")
@@ -770,7 +769,7 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
         self.source = "both"
         self.diff_only = not self.diff_only
         self.render_alerts()
-        self.status(self.tr("Match requires the same start time, profile and set of sound types."))
+        self.status(self.tr("Match requires the same alert time, span, profile and sounds."))
 
     def action_export(self) -> None:
         if self.page == 6 and self.mic.recording:
