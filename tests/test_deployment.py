@@ -59,3 +59,37 @@ def test_restore_restricts_writes(tmp_path, monkeypatch):
     assert not writes
     flash.restore(None, board, tmp_path, print)
     assert actual == source and writes == [(65536, 8192)]
+
+
+def test_packaged_images():
+    pytest.importorskip("esptool")
+    from rsed.deployment.image import firmware, IMAGES
+    profiles = json.loads((IMAGES / "images.json").read_text())
+    assert {"esp32", "esp32s3", "esp32s3-octal", "esp32c3"} <= profiles.keys()
+    for profile in profiles:
+        chip = profile.split("-")[0]
+        raw = (IMAGES / (profile + ".bin")).read_bytes()
+        rev = int.from_bytes(raw[15:17], "little")
+        assert firmware(dict(chip=chip, octal=profile.endswith("-octal"), revision=rev)) == raw
+    with pytest.raises(ValueError, match="No firmware"):
+        firmware(dict(chip="esp8266", octal=False, revision=0))
+
+
+def test_int8_block(tmp_path, monkeypatch):
+    pytest.importorskip("ai_edge_litert")
+    from rsed.demo import PACKAGE, FOLDER
+    from rsed.adapters.quantize import convert
+    from rsed.packages import install_package
+    from rsed.deployment.image import HEADER, pack
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "models"))
+    doc = install_package(PACKAGE)
+    with pytest.raises(ValueError, match="Convert to INT8"):
+        pack(doc)
+    doc, _ = convert(doc)
+    blob = pack(doc)
+    values = HEADER.unpack_from(blob)
+    assert HEADER.size == 144
+    assert values[0] == b"RSEDPCM1"
+    assert values[2:8] == (16000, 8000, 800, 800, 1, 15200)
+    assert flash.digest(blob[144:144+values[1]]) == values[-1].hex()
+    assert HEADER.unpack_from(pack(doc, FOLDER / "quiet.wav"))[2] == 8000

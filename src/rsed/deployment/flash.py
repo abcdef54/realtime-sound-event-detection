@@ -109,7 +109,16 @@ def restore(esp, board, folder, progress):
             "Flash outside the app has changed. No write.")
     # Find the last changed sector without downloading the whole device again.
     lo, hi = 0, size // SECTOR
-    if matches(esp, offset, original[offset:offset+size]):
+    receipt = folder / "deployment.json"
+    if receipt.exists():
+        written = json.loads(receipt.read_text(encoding="utf-8"))
+        end = offset + written["size"]
+        require(written["offset"] == offset and offset < end <= offset+size and end % SECTOR == 0,
+                "Invalid deployment record")
+        require(end == offset+size or matches(esp, end, original[end:offset+size]),
+                "Unexpected changes outside the deployment")
+        lo = hi = written["size"] // SECTOR
+    elif matches(esp, offset, original[offset:offset+size]):
         hi = 0
     while hi - lo > 1:
         mid = (lo + hi) // 2
@@ -124,3 +133,21 @@ def restore(esp, board, folder, progress):
     progress("Verify entire flash")
     require(matches(esp, 0, original), "Restored flash verification failed")
     return dict(restored=hi*SECTOR, sha256=meta["sha256"])
+
+
+def deploy(esp, board, folder, block, progress):
+    """A full verified snapshot of this exact device state is a write prerequisite."""
+    import esptool
+    from .image import assemble
+    from .layout import same_board
+    meta, original = load_backup(folder)
+    same_board(meta, board)
+    offset, image = assemble(board, original, block)
+    progress("Check current flash against backup")
+    require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
+    save(folder / "deployment.json", json.dumps(dict(offset=offset, size=len(image), sha256=digest(image))).encode())
+    progress("Write standalone app")
+    esptool.write_flash(esp, [(offset, image)], no_progress=True)
+    progress("Verify written sectors")
+    require(matches(esp, offset, image), "Flash verification failed")
+    return dict(offset=offset, size=len(image), sha256=digest(image))

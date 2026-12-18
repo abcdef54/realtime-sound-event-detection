@@ -57,7 +57,8 @@ version = {attr = "rsed.__version__"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-rsed = ["resources/demo/*.wav", "resources/demo/*.json", "resources/demo/*.zip",
+rsed = ["resources/standalone/*.bin", "resources/standalone/*.json", "resources/standalone/*.txt",
+        "resources/demo/*.wav", "resources/demo/*.json", "resources/demo/*.zip",
         "sdk/py.typed", "tui/*.tcss", "resources/samples/*.mp3", "resources/annotations/*.json",
         "metadata/audioset_class_labels_indices.csv",
         "resources/detectors/*/*.npz", "resources/detectors/*/*.tflite",
