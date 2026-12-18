@@ -465,8 +465,9 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
 
     @on(DataTable.RowHighlighted, "#convert-models")
-    def highlight_conversion(self):
-        self.conversion_hint()
+    def highlight_conversion(self, event):
+        if self.page == 9 and event.data_table.is_attached and self.screen is self.screen_stack[0]:
+            self.conversion_hint()
 
     @on(DataTable.RowSelected, "#convert-models")
     def select_conversion(self):
@@ -1224,8 +1225,9 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             self.query_one("#score-info", Static).update(self.tr("Recall counts events found. Precision counts correct alerts. F1 combines both."))
 
     @on(DataTable.RowHighlighted, "#dataset-folders")
-    def highlight_folder(self):
-        self.folder_controls()
+    def highlight_folder(self, event):
+        if self.page == 4 and event.data_table.is_attached and self.screen is self.screen_stack[0]:
+            self.folder_controls()
 
     @on(DataTable.RowSelected, "#dataset-folders")
     def select_folder(self):
