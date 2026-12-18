@@ -243,6 +243,87 @@ def test_backup_manager(tmp_path, monkeypatch):
     asyncio.run(exercise())
 
 
+def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from rsed.adapters.quantize import convert
+    from rsed.demo import PACKAGE
+    from rsed.deployment import jobs
+    from rsed.deployment.archive import builtin_hashes
+    from rsed.packages import install_package
+    from rsed.tui import connection, firmware
+    from rsed.tui.app import RsedApp
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path/"models"))
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
+    doc, _ = convert(install_package(PACKAGE))
+    bundle = next(key for key, name in builtin_hashes().items() if name == "strix_4.0")
+    strix = dict(detector="Strix 4.0", bundle_sha256=bundle, model_ok="1", serial_port="manual",
+                 hazards=[], sites=[])
+    custom = dict(detector="Standalone INT8", standalone="1", model_id=doc["id"], model_ok="1", usb_invoke="1",
+                  chip="esp32s3", model_sha256=doc["artifacts"][doc["model"]], serial_port="manual")
+    old = keep(flash.backups()/"1", firmware_app(bundle.encode()), "20261218T141229Z")
+    new = keep(flash.backups()/"2", firmware_app(bundle.encode()), "20261218T151229Z")
+    keep(flash.backups()/"3", firmware_app(bundle.encode()), "20261219T141229Z", mac="bb")
+    calls = []
+    monkeypatch.setattr(jobs, "run", lambda action, port, watch, **kw: calls.append((action, kw.get("folder"))))
+    monkeypatch.setattr(firmware, "identity", lambda port: strix if calls else custom)
+
+    async def exercise():
+        app = RsedApp(store="check", port="manual", lang="en")
+        async with app.run_test(size=(80, 24)) as pilot:
+            def row(name):
+                return str(app.query_one("#models").get_row(name)[1])
+
+            async def settle():
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            grid = app.query_one("#models")
+            await pilot.press("2")
+            assert (row("strix_4.0"), row("strix_3.5"), row(doc["id"])) == ("Backup", "PC only", "INT8")
+            assert row("rsed_demo_tone") == "FP32"
+
+            app.device_result(custom)
+            assert row(doc["id"]) == "Running"
+            grid.move_cursor(row=grid.get_row_index("strix_4.0"))
+            await pilot.press("f")
+            await pilot.pause()
+            assert "Strix" in app.screen.detail or "strix_4.0" in app.screen.detail
+            assert await pilot.click("#backup-restore-now")
+            await settle()
+            assert calls == [("backup", None), ("restore", new)] and old.exists()
+            await pilot.press("escape")
+            await pilot.pause()
+            assert row("strix_4.0") == "Running" and row(doc["id"]) == "Has run · ESP32-S3"
+
+            calls.clear()
+            grid.move_cursor(row=grid.get_row_index("strix_4.0"))
+            await pilot.press("f")
+            await pilot.pause()
+            assert app.screen is app.screen_stack[0] and not calls
+
+            # The same name from another bundle is not the packaged detector.
+            app.device_result(dict(strix, bundle_sha256="0" * 64))
+            assert app.board_model() is None and row("strix_4.0") == "Has run · ESP32-S3"
+            app.device_result(dict(custom, model_ok="0"))
+            assert row(doc["id"]) == "Has run · ESP32-S3"
+
+            for name in ("strix_3.5", "rsed_demo_tone"):
+                grid.move_cursor(row=grid.get_row_index(name))
+                await pilot.press("f")
+                await pilot.pause()
+                assert app.screen is app.screen_stack[0] and not calls
+            grid.move_cursor(row=grid.get_row_index(doc["id"]))
+            await pilot.press("f")
+            await settle()
+            assert app.screen.query("#change-audio") and not calls  # Already installed on this board.
+
+    asyncio.run(exercise())
+
+
 def test_packaged_images():
     pytest.importorskip("esptool")
     from rsed.deployment.image import firmware, IMAGES

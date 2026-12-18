@@ -3,7 +3,7 @@ from pathlib import Path
 
 from rich.text import Text
 
-from ..deployment import flash, jobs
+from ..deployment import archive, flash, jobs
 from .controls import Details
 from .library import Choice
 
@@ -31,8 +31,8 @@ class FirmwareActions:
         if folder:
             self.last_replay = None
             self.device_result({})
-        self.start_job(self.tr(label), work, done, activity="#flash-progress" if self.page == 5 else "#convert-progress",
-                       on_error=failed)
+        self.start_job(self.tr(label), work, done, on_error=failed,
+                       activity={2: "#model-progress", 5: "#flash-progress"}.get(self.page, "#convert-progress"))
 
     def action_backup_firmware(self):
         if self.busy:
@@ -54,37 +54,97 @@ class FirmwareActions:
     def action_restore_firmware(self):
         if self.busy:
             return
-        from .backups import Backups, created, title
+        from .backups import Backups
         from .connection import board_mac
-        port = self.port
+        self.push_screen(Backups(board_mac(self.port)), lambda item: item and self.restore_backup(item))
 
-        def confirm(selected):
-            if not selected:
+    def restore_backup(self, item):
+        from .backups import created, title
+        port, folder = self.port, item.folder
+
+        def restored(result):
+            self.select_board_model(result)
+            self.push_screen(Details(self.tr("Restored and verified"), Text(
+                result.get("model_id") or result.get("detector") or self.tr("Press U to check the board."))))
+
+        def begin(action):
+            if not action:
                 return
-            folder = selected.folder
-
-            def restored(result):
-                self.select_board_model(result)
-                self.push_screen(Details(self.tr("Restored and verified"), Text(
-                    result.get("model_id") or result.get("detector") or self.tr("Press U to check the board."))))
 
             def restore(watch):
+                if action == "backup-restore-now":
+                    jobs.run("backup", port, watch)
                 jobs.run("restore", port, watch, folder=folder)
                 try:
                     return identity(port)
                 except (OSError, RuntimeError, ValueError):
                     return {}
 
-            def begin(action):
-                if action:
-                    self.flash_job("Restore firmware", restore,
-                                   restored, folder)
+            self.flash_job("Restore firmware", restore, restored, folder)
 
-            text = (self.port_label + "\n" + title(selected, self.tr) + "  ·  " + created(selected, self.tr) + "\n" +
-                    self.tr("Replace the current app with this backup? Keep power and USB connected."))
-            self.push_screen(Choice(self.tr("Restore firmware"), text, [("restore-now", "Restore firmware")]), begin)
+        text = (self.port_label + "\n" + title(item, self.tr) + "  ·  " + created(item, self.tr) + "\n" +
+                self.tr("Replace the current app with this backup? Keep power and USB connected."))
+        self.push_screen(Choice(self.tr("Restore firmware"), text,
+                                [("backup-restore-now", "Back up, then restore"), ("restore-now", "Restore only")]), begin)
 
-        self.push_screen(Backups(board_mac(port)), confirm)
+    def remember_board(self, info):
+        from ..deployment import history
+        try:
+            history.record(info)
+        except OSError as exc:
+            self.notify(str(exc), severity="warning", markup=False)
+
+    def model_hash(self, name):
+        if doc := self.packages.get(name):
+            return doc["artifacts"].get(doc.get("model"), "")
+        return next((key for key, value in archive.builtin_hashes().items() if value == name), "")
+
+    def board_backup(self, name):
+        """The newest copy of this exact model that belongs to the connected board."""
+        from .connection import board_mac
+        mac, key = board_mac(self.port), self.model_hash(name)
+        return next((item for item in archive.saved() if mac and key and item.model == key and item.meta["mac"] == mac), None)
+
+    def board_status(self, name, *, detail=False):
+        """What the ESP32 can do with this model now. The table shows the first fact, the details show all."""
+        from ..deployment import history
+        from .device import chip_name
+        tr = self.tr
+        if name in self.packages:
+            current = self.model_state(name, detail=detail)
+            if self.checks[name].state != "INT8":
+                return current
+            running = self.board_info.get("model_id") == name and self.board_model() == name
+        else:
+            current = tr("Needs an ESP-IDF build" if detail else "PC only")
+            running = self.board_model() == name
+        chips = history.load().get(self.model_hash(name), {})
+        facts = [tr("Running")] if running else []
+        if chips:
+            facts.append(tr("Has run") + " · " + ", ".join(map(chip_name, chips)))
+        if self.board_backup(name):
+            facts.append(tr("Backup of this board" if detail else "Backup"))
+        if not facts or detail and name in self.packages:
+            facts.append(current)
+        return "  ·  ".join(dict.fromkeys(facts)) if detail else facts[0]
+
+    def action_flash_detector(self):
+        if self.busy or self.page != 2:
+            return
+        name = self.highlighted_model()
+        if name in self.packages:
+            if self.checks[name].state == "INT8":
+                self.deploy_package(name)
+            else:
+                self.notify(self.model_state(name, detail=True) if self.checks[name].state != "FP32" else
+                            self.tr("Convert this model to INT8 on page 8 first."), severity="warning")
+        elif name and name == self.board_model():
+            self.notify(self.tr("{name} is already running on the ESP32.", name=name))
+        elif item := self.board_backup(name):
+            self.restore_backup(item)
+        else:
+            self.notify(self.tr("No backup of {name} for this board. See the ESP-IDF build steps in rsed_c/README.md.", name=name),
+                        severity="warning")
 
     def action_board_details(self):
         from .device import board_details
@@ -98,7 +158,9 @@ class FirmwareActions:
         name = info.get("model_id")
         if name in self.packages and installed(self.packages[name], info) and name in self.selectable:
             return name
-        return next((k for k, (spec, _) in self.specs.items() if spec.name == info.get("detector")), None)
+        # Firmware built from another revision of the same detector is not this detector.
+        return next((k for k, (spec, _) in self.specs.items() if spec.name == info.get("detector")
+                     and info.get("bundle_sha256") in (None, self.model_hash(k))), None)
 
     def action_use_board(self):
         name = self.board_model()
@@ -113,18 +175,20 @@ class FirmwareActions:
 
     def action_deploy_model(self):
         from textual.widgets import DataTable
-        from ..deployment.image import assemble, pack
-        from .browser import MediaPicker
-        from ..adapters.waveform_board import compatible, installed
-
         if self.busy or self.page != 9:
             return
         grid = self.query_one("#convert-models", DataTable)
         if not grid.row_count:
             return
         key = grid.ordered_rows[grid.cursor_row].key.value
-        if self.checks[key].state != "INT8":
-            return
+        if self.checks[key].state == "INT8":
+            self.deploy_package(key)
+
+    def deploy_package(self, key):
+        from ..deployment.image import assemble, pack
+        from .browser import MediaPicker
+        from ..adapters.waveform_board import compatible, installed
+
         doc, port = self.packages[key], self.port
 
         def finished(report):

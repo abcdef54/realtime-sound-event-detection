@@ -132,6 +132,21 @@ Nếu tab 8 đã hiện **Đã nạp · Tùy chọn**, hãy nhấn **Enter** đ�
 
 Chế độ độc lập chạy lặp lại âm mẫu hoặc một tệp âm thanh bạn chọn. Bo tự chuẩn hóa âm thanh, lượng tử hóa đầu vào, suy luận và so điểm với ngưỡng từng lớp. Phiên bản này chưa thu âm môi trường từ mic. Khi thử qua USB, PC chuẩn bị dữ liệu, kiểm tra điểm INT8 và lưu kết quả. ESP32 chạy mô hình. Muốn dùng mic máy tính, mở tab 6.
 
+### Đổi mô hình trên ESP32
+
+Tab 2 cho biết bo có thể làm gì với từng mô hình. Chọn một mô hình rồi nhấn **F** để đưa lên bo.
+
+| Cột ESP32 | Ý nghĩa | Khi nhấn **F** |
+|---|---|---|
+| Đang chạy | Bo đang kết nối chạy đúng mô hình này. | Không ghi lại. Mô hình tùy chỉnh có thể đổi âm thanh |
+| Đã chạy | Đúng mô hình này đã từng chạy trên chip được ghi bên cạnh. | Khôi phục bản sao hoặc nạp bản INT8 |
+| Bản sao | Có bản sao lưu của bo đang kết nối chứa mô hình này. | Khôi phục bản sao mới nhất |
+| INT8 | Mô hình tùy chỉnh đã sẵn sàng để nạp. | Bắt đầu các bước nạp bên dưới |
+| FP32 | Mô hình tùy chỉnh cần bản INT8. | Nhắc mở tab 8 |
+| Chỉ PC | Chưa có bản sao nào của bo này chứa mô hình. | Chỉ tới [cách build bằng ESP-IDF](../rsed_c/README.md#regenerate-the-reference-build) |
+
+**Sao lưu rồi khôi phục** lưu firmware hiện tại trước khi ghi. **Chỉ khôi phục** ghi luôn mà không lưu. Mô hình đã thay đổi được tính là mô hình mới, nên dấu **Đã chạy** cũ không còn áp dụng.
+
 ### Chuẩn bị
 
 - Dùng bản Desktop có esptool. Các ảnh ứng dụng đã đi kèm gói. Bạn không cần cài ESP-IDF để dùng các nút này.

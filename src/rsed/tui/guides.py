@@ -10,7 +10,7 @@ Ctrl+G xóa kết quả của bộ mẫu ở tab 4 và các so sánh chỉ dùng
         """2 · Chọn bộ phát hiện
 ↑↓ xem thông tin. Enter chọn mô hình cho những lần chạy tiếp theo. I xem điểm theo âm thanh.
 F7 cài ZIP hoặc thư mục chứa manifest.json. Nút Cài mẫu đưa mô hình FP32 vào danh sách này. Chỉ dùng gói tin cậy. F5 tải lại, F8 gỡ bản đã cài.
-Cột ESP32 cho biết định dạng. detect cần firmware khớp với bộ tích hợp. Chọn 8 để xem lý do bị chặn hoặc đổi FP32. Với INT8, nạp một lần ở tab 8. Dòng Đang chạy trên ESP32 cho biết mô hình đã khớp với bo.
+Cột ESP32 cho biết mô hình đang chạy, đã chạy hoặc có bản sao của bo này. F đưa mô hình đang chọn lên bo: khôi phục bản sao hoặc nạp bản INT8. FP32 cần đổi ở tab 8 trước.
 Chọn 3 để chạy bản ghi hoặc 4 để đo thư mục.""",
 
         """3 · Quản lý và kiểm tra bản ghi
@@ -60,7 +60,7 @@ Ctrl+G resets demo dataset results and demo-only comparisons. Optionally remove 
 
         """2 · Select a detector
 Use ↑↓ to inspect, Enter to select and I for scores by sound. F7 installs a trusted ZIP, a folder containing manifest.json or the FP32 demo. F5 refreshes. F8 removes the installed copy.
-The ESP32 column distinguishes built-in detect firmware, FP32, INT8 and blocked packages. Open 8 for reasons and conversion. Flash INT8 once on 8. On ESP32 marks the exact installed model.""",
+The ESP32 column shows whether a model is running, has run or has a backup of this board. F puts the highlighted model on the board from a backup or the INT8 copy. Convert FP32 on 8 first.""",
 
         """3 · Recordings and alerts
 A imports files or folders. / filters. Z sorts. J opens management. Confirm Remove to unlist. Ctrl+U restores the latest removal. Originals stay in place.

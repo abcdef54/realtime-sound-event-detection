@@ -1035,3 +1035,16 @@ VI.update({
     "This backup is not in the backup folder.": "Bản sao này không nằm trong thư mục sao lưu.",
     "Use a name of up to 60 characters.": "Dùng tên dài tối đa 60 ký tự.",
 })
+
+VI.update({
+    "Run from ESP32 flash": "Đưa lên ESP32",
+    "Put the highlighted detector on the ESP32 after a backup": "Đưa mô hình đang chọn lên ESP32, có sao lưu trước",
+    "Choose a detector on page 2 first.": "Hãy chọn mô hình ở tab 2 trước.",
+    "Back up, then restore": "Sao lưu rồi khôi phục", "Restore only": "Chỉ khôi phục",
+    "Has run": "Đã chạy", "Backup of this board": "Có bản sao của bo này",
+    "Needs an ESP-IDF build": "Cần build ESP-IDF",
+    "{name} is already running on the ESP32.": "ESP32 đang chạy {name} rồi.",
+    "Convert this model to INT8 on page 8 first.": "Hãy chuyển mô hình này sang INT8 ở tab 8 trước.",
+    "No backup of {name} for this board. See the ESP-IDF build steps in rsed_c/README.md.":
+        "Bo này chưa có bản sao {name}. Xem cách build bằng ESP-IDF trong rsed_c/README.md.",
+})

@@ -51,6 +51,12 @@ def image_size(data, offset):
     return pos - offset
 
 
+@lru_cache(maxsize=256)
+def file_contents(path, modified):
+    with path.open("rb") as f, mmap(f.fileno(), 0, access=ACCESS_READ) as data:
+        return contents(data)
+
+
 def contents(data) -> tuple[str, str]:
     """Return the model name and hash stored in a flash image."""
     try:
@@ -82,9 +88,10 @@ def saved() -> list[Backup]:
             meta = json.loads(path.read_text(encoding="utf-8"))
             if not all(isinstance(meta[key], str) for key in ("created", "chip", "mac", "sha256")):
                 continue
-            with (path.parent / "flash.bin").open("rb") as f, mmap(f.fileno(), 0, access=ACCESS_READ) as data:
-                if len(data) == meta["size"]:
-                    found.append(Backup(path.parent, meta, *contents(data)))
+            image = path.parent / "flash.bin"
+            stat = image.stat()
+            if stat.st_size and stat.st_size == meta["size"]:
+                found.append(Backup(path.parent, meta, *file_contents(image, stat.st_mtime_ns)))
         except (KeyError, TypeError, ValueError, OSError):
             continue
     return found

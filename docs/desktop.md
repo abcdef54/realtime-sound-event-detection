@@ -67,6 +67,21 @@ Choose a small folder before testing a large drive. Pair `clip.wav` with `clip.j
 
 **INT8** means static checks passed. The Waveform v1 app runs one trusted TFLite graph from PSRAM with a 2 MiB model limit and a 2 MiB arena. It accepts fixed-shape mono NT or NTC inputs and a single output of class scores. See the [supported operators](../src/rsed/adapters/embedded.py). Unsupported formats such as ONNX need a separate export from the training framework. The PC prepares audio, checks raw outputs and groups alerts. Strix uses a separate firmware image. See [build and recovery instructions](../rsed_c/README.md#waveform-v1).
 
+## Switch the model on the ESP32
+
+Page 2 shows what the board can do with each detector. Highlight a detector and press **F** to put it on the board.
+
+| ESP32 column | Meaning | **F** does |
+|---|---|---|
+| Running | The connected board runs this exact model. | Nothing, or offers new audio for a custom model |
+| Has run | This exact model has loaded on the chip shown. | Restores a backup or flashes the INT8 model |
+| Backup | A backup of the connected board contains this model. | Restores the newest backup |
+| INT8 | The custom model is ready to flash. | Starts the steps in the next section |
+| FP32 | The custom model needs an INT8 copy. | Points to page 8 |
+| PC only | No backup of this board contains this detector. | Points to the [ESP-IDF build steps](../rsed_c/README.md#regenerate-the-reference-build) |
+
+**Back up, then restore** saves the current firmware first. **Restore only** replaces it without a copy. A changed model counts as a new model, so an old **Has run** mark does not carry over.
+
 ## Flash a standalone model
 
 Use **Flash model** on page 8 to run a trusted INT8 waveform classifier on a repeating audio clip. The board reads both the graph and PCM from flash at boot. It normalizes and quantizes each window, runs inference and checks class thresholds. It needs power only after deployment. When connected, the same model accepts USB audio for pages 3–6 and F6, then resumes the clip. Page 7 compares the saved results. No microphone is connected directly to the board. For older offline-only firmware, choose **Update ESP32** once to keep the model and audio. If already installed, press Enter on the INT8 row for page 4 or use **Change audio**.

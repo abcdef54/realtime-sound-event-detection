@@ -133,7 +133,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.fill_folders()
         self.navigation(self.size.width)
         for name, columns in {
-            "models": ("Detector", "Backbone", "Features", "Profiles", "ESP32"),
+            "models": ("Detector", "ESP32", "Backbone", "Features", "Profiles"),
             "clips": ("Recording", "Length", "PC", "ESP32", "Video"),
         }.items():
             grid = self.query_one("#" + name, DataTable)
@@ -461,13 +461,13 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         grid.clear()
         for name, (spec, width) in self.specs.items():
             title = Text(("● " if self.model == name else "  ") + name, "bold" if self.model == name else "")
-            grid.add_row(title, spec.backbone, width, ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites),
-                         self.tr("On ESP32") if self.board_info.get("detector") == spec.name else "detect", key=name)
+            grid.add_row(title, self.board_status(name), spec.backbone, width,
+                         ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites), key=name)
         for name, doc in self.packages.items():
             profiles = ", ".join(doc.get("profiles", [])) or "—"
             title = Text(("● " if name == self.model else "  ") + name)
-            grid.add_row(title, doc["runtime"], "—", self.tr("Inspection only") if external.unavailable(doc)
-                         else Text(profiles), self.model_state(name), key=name)
+            grid.add_row(title, self.board_status(name), doc["runtime"], "—",
+                         self.tr("Inspection only") if external.unavailable(doc) else Text(profiles), key=name)
         self.query_one("#remove-detector", Button).disabled = self.model not in self.packages
         if self.model in self.selectable:
             grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
@@ -498,7 +498,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.query_one("#details", Static).update(
                 self.tr("{name}   ·   {window:g} s window / {hop:g} s hop\nSounds   {sounds}\nHeads    {heads}",
                         name=spec.name, window=spec.window_seconds, hop=spec.hop_seconds,
-                        sounds=", ".join(self.tr(sound(k)) for k in spec.keys), heads=", ".join(spec.heads)))
+                        sounds=", ".join(self.tr(sound(k)) for k in spec.keys), heads=", ".join(spec.heads)) +
+                "\nESP32    " + self.board_status(name, detail=True))
 
     @on(DataTable.RowSelected, "#models")
     def select_model(self, event: DataTable.RowSelected) -> None:
@@ -531,7 +532,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         doc = self.packages[name]
         audio = doc["audio"]
         return (f"{doc['name']} {doc['version']}   ·   {doc['runtime']}   ·   {audio['sample_rate']} Hz\n"
-                + self.package_status(doc) + "\nESP32 · " + self.model_state(name, detail=True) + "\n" + ", ".join(doc["labels"]))
+                + self.package_status(doc) + "\nESP32 · " + self.board_status(name, detail=True) + "\n" + ", ".join(doc["labels"]))
 
     def package_status(self, doc):
         if reason := external.unavailable(doc):
@@ -1362,7 +1363,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     def watch_board(self):
         """Check presence without reopening a connected device or attaching outside page 5."""
-        if self.page != 5 and (self.page not in (2, 3, 4, 9) or not self.packages):
+        if self.page not in (2, 5) and (self.page not in (3, 4, 9) or not self.packages):
             return
         if (self.port != AUTO or self.busy or self.checking_usb
                 or self.screen is not self.screen_stack[0] or monotonic() < self.retry_usb_after):
@@ -1393,6 +1394,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             elif info:
                 self.board_info = info
                 self.connection_hint = ""
+                self.remember_board(info)
             else:
                 return
             self.refresh_device()
@@ -1531,6 +1533,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     def device_result(self, info) -> None:
         self.board_info = info
+        self.remember_board(info)
         self.connection_hint = ""
         self.missing_port = False
         self.refresh_device()

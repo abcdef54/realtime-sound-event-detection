@@ -176,6 +176,8 @@ class WorkspaceActions:
             return ""
         if action == "remove_detector" and (self.page != 2 or self.highlighted_model() not in self.packages):
             return self.tr("Select an external detector first.")
+        if action == "flash_detector" and self.page != 2:
+            return self.tr("Choose a detector on page 2 first.")
         if action == "sort" and self.page not in (3, 4):
             return self.tr("Open Recordings or Benchmark to sort.")
         if action == "timeline" and not self.groups:

@@ -63,9 +63,12 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             yield note("model-title", "heading")
             yield table("models")
             with Horizontal(classes="dialog-actions"):
+                yield button("flash_detector")
                 yield button("breakdown", "model-scores")
+            with Horizontal(classes="dialog-actions"):
                 yield button("install_detector")
                 yield button("remove_detector")
+            yield note("model-progress", "progress-line")
             yield note("details", "info")
         with VerticalScroll(id="page-3", classes="page"):
             with Horizontal(id="recording-header"):
