@@ -73,6 +73,7 @@ def test_demo_controls(tmp_path, monkeypatch):
             assert app.checks["rsed_demo_tone_int8"].state == "INT8"
             await pilot.press("escape")
             assert app.query_one("#convert-int8").disabled
+            assert app.query_one("#benchmark-int8").display
             await pilot.press("up")
             assert not app.query_one("#convert-int8").disabled
             await pilot.press("down", "enter")

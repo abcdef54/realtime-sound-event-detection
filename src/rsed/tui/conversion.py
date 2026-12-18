@@ -83,6 +83,7 @@ class ConversionActions:
                 self.action_page(9)
             self.action_reload()
             grid.move_cursor(row=grid.get_row_index(output["id"]), animate=False)
+            self.conversion_hint()
             grid.focus()
             message = "5/5 · " + self.tr("Elapsed · {seconds:.1f} s", seconds=monotonic()-started) + "\n"
             message += self.tr("INT8 copy created on PC. Calibrated {n} windows. Maximum score change {delta:.6g}.",
