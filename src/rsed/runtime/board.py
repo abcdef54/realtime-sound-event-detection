@@ -34,6 +34,7 @@ class DetectBoard:
         import serial
         self.s = serial.Serial()
         self.s.port, self.s.baudrate, self.s.timeout = port, 115200, timeout
+        self.s.write_timeout = timeout
         self.s.dtr = self.s.rts = False  # do not reset the board on open
         self.s.open()
         time.sleep(1.0)
@@ -43,13 +44,22 @@ class DetectBoard:
         self.s.close()
 
     def _request(self, cmd: int, n: int = 0, payload: bytes = b"") -> None:
-        self.s.write(b"RSRQ" + struct.pack("<III", cmd, n, 0) + payload)
+        try:
+            self.s.write(b"RSRQ" + struct.pack("<III", cmd, n, 0) + payload)
+        except OSError as exc:
+            from serial import SerialTimeoutException
+            if not isinstance(exc, SerialTimeoutException):
+                raise
+            # A blank chip never reads its input. Closing the port would wait for the unsent bytes.
+            self.s.reset_output_buffer()
+            raise TimeoutError("the board does not accept requests") from exc
 
     def _expect(self, magic: bytes) -> None:
-        got = b""
+        # Other firmware can print without a pause, so silence alone cannot end the wait.
+        got, end = b"", time.monotonic() + self.s.timeout
         while not got.endswith(magic):
             c = self.s.read(1)
-            if not c:
+            if not c or time.monotonic() > end:
                 raise TimeoutError(f"no {magic!r} from the board")
             got = (got + c)[-8:]
 

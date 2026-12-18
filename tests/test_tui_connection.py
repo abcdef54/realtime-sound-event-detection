@@ -164,3 +164,48 @@ def test_mac_comes_from_the_usb_descriptor(monkeypatch):
     assert usb.board_mac("auto") is None and usb.board_mac("/dev/ttyACM1") == "7c:e8:b1:00:00:02"
     board.serial_number = "6&1a2b3c"
     assert usb.board_mac("/dev/ttyACM0") is None
+
+
+def test_a_board_that_never_reads_is_not_rsed(monkeypatch):
+    serial = pytest.importorskip("serial")
+    from rsed.runtime.board import DetectBoard
+    done = []
+
+    class Blank:
+        dtr = rts = False
+
+        def write(self, data):
+            assert self.write_timeout == 3
+            raise serial.SerialTimeoutException("Write timeout")
+
+        def __getattr__(self, name):
+            if name in ("open", "close", "reset_input_buffer", "reset_output_buffer"):
+                return lambda: done.append(name)
+            raise AttributeError(name)
+
+    monkeypatch.setattr(serial, "Serial", Blank)
+    monkeypatch.setattr("rsed.runtime.board.time.sleep", lambda s: None)
+    with pytest.raises(TimeoutError, match="does not accept"):
+        DetectBoard("COM8", timeout=3).info()
+    assert done[-1] == "reset_output_buffer"
+    monkeypatch.setattr(usb, "candidates", lambda: ["COM8"])
+    with pytest.raises(usb.ConnectionIssue, match="strix_4.0 on page 2"):
+        usb.probe("COM8")
+
+
+@pytest.mark.parametrize("reply", [b"", b"RSIF"])
+def test_a_board_that_never_stops_printing_still_times_out(reply):
+    """A blank chip restarts in a loop and prints boot errors forever."""
+    from itertools import chain, cycle
+    from time import monotonic
+    from rsed.runtime.board import DetectBoard
+    noise = chain(b"invalid header: 0xffffffff" + reply, cycle(b"rst:0x7 "))
+    board = DetectBoard.__new__(DetectBoard)
+    board.s = SimpleNamespace(timeout=0.2, read=lambda n: bytes([next(noise)]))
+    start = monotonic()
+    if reply:
+        board._expect(b"RSIF")
+    else:
+        with pytest.raises(TimeoutError, match="RSIF"):
+            board._expect(b"RSIF")
+    assert monotonic() - start < 2

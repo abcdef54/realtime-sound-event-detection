@@ -95,6 +95,8 @@ class _FakeSerial:
     """Replies like the detect firmware: INFO text, RESET, one window per chunk once 2 s are held, and the
     MEL / MODEL diagnostics (here: the first bytes of the request, negated)."""
 
+    timeout = 1.0
+
     def __init__(self, n_sites=2, n_hazards=3, n_features=5):
         import struct
         self.struct, self.buf, self.have = struct, b"", 0
