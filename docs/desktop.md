@@ -4,10 +4,10 @@
 
 ## Install
 
-Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and a C compiler. Install FFmpeg with `ffprobe` and `ffplay` for video, microphone and playback. Get the branch that includes the device workflows.
+Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and a C compiler. Install FFmpeg with `ffprobe` and `ffplay` for video, microphone and playback. Download the source code.
 
 ```sh
-git clone --depth 1 --branch codex/device-benchmarks https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 ```
 

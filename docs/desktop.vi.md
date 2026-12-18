@@ -4,10 +4,10 @@ Dùng **1 → Kiểm tra** để thử ứng dụng. Dùng **2 → F7 → Cài m
 
 ## Cài từ mã nguồn
 
-Cài Git và [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy trong terminal. Các lệnh bên dưới lấy đúng nhánh chứa tính năng mới. Nếu đã có thư mục dự án trên nhánh này, bỏ qua bước tải.
+Cài Git và [uv](https://docs.astral.sh/uv/getting-started/installation/). Chạy trong terminal. Nếu đã có thư mục dự án, bỏ qua bước tải.
 
 ```sh
-git clone --depth 1 --branch codex/device-benchmarks https://github.com/abcdef54/realtime-sound-event-detection.git
+git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 ```
 
