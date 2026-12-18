@@ -70,6 +70,7 @@ def test_packaged_images():
         chip = profile.split("-")[0]
         raw = (IMAGES / (profile + ".bin")).read_bytes()
         rev = int.from_bytes(raw[15:17], "little")
+        assert b"usb_invoke 1" in raw
         assert firmware(dict(chip=chip, octal=profile.endswith("-octal"), revision=rev)) == raw
     with pytest.raises(ValueError, match="No firmware"):
         firmware(dict(chip="esp8266", octal=False, revision=0))
@@ -174,3 +175,15 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
             assert calls == ["backup", "backup", "backup", "deploy", "restore"]
 
     asyncio.run(exercise())
+
+
+def test_pinned_model_needs_matching_graph_and_usb():
+    from rsed.adapters.waveform_board import compatible, installed
+    doc = dict(id="demo", model="graph", artifacts={"graph": "123"})
+    info = dict(standalone="1", model_id="demo", model_sha256="123", model_ok="1")
+    assert installed(doc, info) and not compatible(doc, info)
+    info.update(usb_invoke="1")
+    assert compatible(doc, info)
+    for change in (dict(model_id="other"), dict(model_sha256="456"), dict(model_ok="0")):
+        assert not compatible(doc, dict(info, **change))
+    assert compatible(doc, {"waveform": "1"})

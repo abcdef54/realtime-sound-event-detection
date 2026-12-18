@@ -138,11 +138,14 @@ def restore(esp, board, folder, progress):
 def deploy(esp, board, folder, block, progress):
     """A full verified snapshot of this exact device state is a write prerequisite."""
     import esptool
-    from .image import assemble
+    from .image import assemble, OFFSET
     from .layout import same_board
     meta, original = load_backup(folder)
     same_board(meta, board)
     offset, image = assemble(board, original, block)
+    # Upgrade older firmware without erasing the matching model or its audio.
+    if original[offset+OFFSET:offset+OFFSET+len(block)] == block:
+        image = image[:OFFSET]
     progress("Check current flash against backup")
     require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
     save(folder / "deployment.json", json.dumps(dict(offset=offset, size=len(image), sha256=digest(image))).encode())

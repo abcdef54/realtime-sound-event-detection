@@ -56,6 +56,8 @@ def execute(action, port, root, folder=None):
     time.sleep(1.5)
     from .image import HEADER
     result["info"] = observe(port, HEADER.unpack_from(block)[-1].hex())
+    flash.require(result["info"].get("usb_invoke") == "1" and
+                  result["info"].get("block_sha256") == flash.digest(block), "Firmware verification failed")
     return result
 
 

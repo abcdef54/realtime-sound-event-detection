@@ -1,4 +1,4 @@
-// Standalone waveform inference. The only host command is read-only INFO.
+// Standalone inference with INFO and optional benchmark windows on the same graph.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -34,7 +34,7 @@ static const float *thresholds;
 static tflite::MicroMutableOpResolver<24> ops;
 static tflite::MicroInterpreter *model;
 static size_t reserved;
-static char hash_text[65];
+static char hash_text[65], block_hash[65];
 static uint32_t windows, hits, peak_us, position, last_label;
 static float last_score;
 static const char *error = "init";
@@ -64,6 +64,12 @@ static const char *start()
         psa_hash_compute(PSA_ALG_SHA_256, graph, h.bytes, digest, sizeof digest, &n) != PSA_SUCCESS ||
         n != 32 || memcmp(digest, h.digest, 32)) return "model-sha256";
     for (unsigned i = 0; i < 32; i++) snprintf(hash_text + 2*i, 3, "%02x", digest[i]);
+    psa_hash_operation_t hash = PSA_HASH_OPERATION_INIT;
+    if (psa_hash_setup(&hash, PSA_ALG_SHA_256) != PSA_SUCCESS ||
+        psa_hash_update(&hash, reinterpret_cast<const uint8_t*>(&h), sizeof h) != PSA_SUCCESS ||
+        psa_hash_update(&hash, graph, length) != PSA_SUCCESS ||
+        psa_hash_finish(&hash, digest, sizeof digest, &n) != PSA_SUCCESS) return "block-sha256";
+    for (unsigned i = 0; i < 32; i++) snprintf(block_hash + 2*i, 3, "%02x", digest[i]);
     flatbuffers::Verifier check(graph, h.bytes);
     if (!tflite::VerifyModelBuffer(check) || tflite::GetModel(graph)->version() != TFLITE_SCHEMA_VERSION)
         return "tflite";
@@ -113,15 +119,62 @@ static void infer()
     position = position == h.last ? 0 : std::min(position + h.hop, h.last);
 }
 
+static int receive(bool usb, void *data, size_t n, TickType_t wait)
+{
+#if SOC_USB_SERIAL_JTAG_SUPPORTED
+    if (usb) return usb_serial_jtag_read_bytes(data, n, wait);
+#endif
+    return uart_read_bytes(UART_NUM_0, data, n, wait);
+}
+
+static bool send_bytes(bool usb, const void *data, size_t n)
+{
+    auto p = static_cast<const uint8_t *>(data);
+    while (n) {
+        int sent;
+#if SOC_USB_SERIAL_JTAG_SUPPORTED
+        if (usb) sent = usb_serial_jtag_write_bytes(p, n, pdMS_TO_TICKS(500));
+        else
+#endif
+        sent = uart_write_bytes(UART_NUM_0, p, n);
+        if (sent <= 0) return false;
+        p += sent;
+        n -= sent;
+    }
+    return true;
+}
+
+// Handle a single host window synchronously. No persistent mode change, even
+// if the host disconnects or cancels a benchmark partway through a transfer.
+static void benchmark(bool usb, uint32_t n)
+{
+    uint32_t accepted = !error && n == model->input(0)->bytes ? n : 0;
+    if (!send_bytes(usb, "RSIN", 4) || !send_bytes(usb, &accepted, 4) || !accepted) return;
+    auto dst = model->input(0)->data.int8;
+    while (n) {
+        int got = receive(usb, dst, std::min<uint32_t>(n, 1024), pdMS_TO_TICKS(1500));
+        if (got <= 0) return;
+        dst += got;
+        n -= got;
+    }
+    int64_t start_us = esp_timer_get_time();
+    bool ok = model->Invoke() == kTfLiteOk;
+    uint32_t elapsed = esp_timer_get_time() - start_us;
+    uint32_t count = ok ? model->output(0)->bytes : 0;
+    if (!send_bytes(usb, "RSOU", 4) || !send_bytes(usb, &count, 4) || !ok) return;
+    if (send_bytes(usb, &elapsed, 4)) send_bytes(usb, model->output(0)->data.int8, count);
+}
+
 static void reply(bool usb)
 {
     char buf[1024];
     int n = snprintf(buf + 8, sizeof buf - 8,
         "detector Standalone INT8\nstandalone 1\nsite 0 local\nhazard 0 waveform\n"
         "model_ok %u\nmodel_id %.64s\nmodel_sha256 %s\nstate %s\nsource flash-pcm\n"
+        "usb_invoke 1\nchip " CONFIG_IDF_TARGET "\nblock_sha256 %s\n"
         "windows %lu\nhits %lu\npeak_us %lu\nhop_us %lu\ntop_index %lu\ntop_score %.6g\n"
         "uptime_ms %lu\narena %u\narena_reserved %u\npsram_total %u\npsram_free %u\ninference_cores 1\n",
-        error ? 0u : 1u, h.id, hash_text, error ? error : "running",
+        error ? 0u : 1u, h.id, hash_text, error ? error : "running", block_hash,
         (unsigned long)windows, (unsigned long)hits, (unsigned long)peak_us,
         (unsigned long)(h.rate ? 1000000ULL * h.hop / h.rate : 0), (unsigned long)last_label, last_score,
         (unsigned long)(esp_timer_get_time()/1000),
@@ -130,13 +183,7 @@ static void reply(bool usb)
     if (n <= 0 || n >= int(sizeof buf - 8)) return;
     memcpy(buf, "RSIF", 4);
     memcpy(buf + 4, &n, 4);
-#if SOC_USB_SERIAL_JTAG_SUPPORTED
-    if (usb) {
-        usb_serial_jtag_write_bytes(buf, n+8, pdMS_TO_TICKS(50));
-        return;
-    }
-#endif
-    uart_write_bytes(UART_NUM_0, buf, n+8);
+    send_bytes(usb, buf, n+8);
 }
 
 struct Reader {
@@ -144,12 +191,7 @@ struct Reader {
     unsigned pos = 0;
     void poll(bool usb) {
         uint8_t data[64];
-        int count;
-#if SOC_USB_SERIAL_JTAG_SUPPORTED
-        if (usb) count = usb_serial_jtag_read_bytes(data, sizeof data, 0);
-        else
-#endif
-        count = uart_read_bytes(UART_NUM_0, data, sizeof data, 0);
+        int count = receive(usb, data, sizeof data, 0);
         for (int i = 0; i < count; ++i) {
             if (pos < 4 && data[i] != "RSRQ"[pos]) {
                 pos = data[i] == 'R';
@@ -157,7 +199,11 @@ struct Reader {
             }
             buf[pos++] = data[i];
             if (pos == sizeof buf) {
-                if (buf[4] == 1 && !buf[5] && !buf[6] && !buf[7]) reply(usb);
+                uint32_t cmd, length;
+                memcpy(&cmd, buf + 4, 4);
+                memcpy(&length, buf + 8, 4);
+                if (cmd == 1) reply(usb);
+                else if (cmd == 9) benchmark(usb, length);
                 pos = 0;
             }
         }
@@ -171,6 +217,7 @@ extern "C" void app_main(void)
     Reader serial;
 #if SOC_USB_SERIAL_JTAG_SUPPORTED
     usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    cfg.rx_buffer_size = 4096;
     cfg.tx_buffer_size = 2048;
     bool native = usb_serial_jtag_driver_install(&cfg) == ESP_OK;
     Reader usb;

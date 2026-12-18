@@ -179,6 +179,8 @@ Check **5 → U** for RSED Waveform v1. On **4**, select the INT8 package and **
 
 Desktop includes the images built from [standalone](standalone). Follow the [deployment and restore guide](../docs/desktop.md#flash-a-standalone-model) to test a classifier on audio stored in flash. The INFO request reads results. No input, model upload or clock from the host is required at runtime.
 
+Command 9 accepts one quantized input window for the model already in flash and returns its scores and invocation time. The local audio loop resumes after each request or input timeout. The desktop verifies the model ID and SHA-256 before sending audio.
+
 ### Rebuild app images
 
 Use an ESP-IDF 6.1.1 shell with the toolchains for your targets. From the repository root run the following commands in Bash. The temporary directory keeps each chip's dependency lock, sdkconfig and build products separate. They produce app images only. Keep the existing bootloader and partition table.
