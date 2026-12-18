@@ -937,3 +937,26 @@ VI.update({
     "Backup belongs to a different board": "Bản sao thuộc bo khác. Chưa ghi.",
     "Flash outside the app has changed. No write.": "Dữ liệu ngoài ứng dụng đã thay đổi. Chưa ghi.",
 })
+VI.update({
+    "Flash model": "Nạp mô hình", "Confirm flash write": "Xác nhận ghi flash",
+    "Demo audio": "Âm mẫu", "Running independently": "Đã xác minh chạy độc lập",
+    "Local audio loop · flash": "Lặp âm thanh từ flash",
+    "Windows {n} · Above threshold {hits}": "Cửa sổ đã xử lý {n} · Đạt ngưỡng {hits}",
+    "Longest step {ms:.2f} ms · Hop {hop:.2f} ms": "Bước lâu nhất {ms:.2f} ms · Khoảng bước {hop:.2f} ms",
+    "Use only trusted INT8 models. The board loops local audio after boot without a PC or mic. Choose audio to restart the board and back up flash. Confirm the write separately.":
+        "Chỉ nạp mô hình INT8 tin cậy. Bo tự lặp âm thanh từ flash sau khi bật nguồn, không cần PC hoặc mic. Chọn âm thanh để khởi động lại bo và sao lưu. Bước tiếp theo mới xác nhận ghi.",
+    "Replace the current app? The model and audio stay on the board. Keep power and USB connected.":
+        "Thay ứng dụng hiện tại? Mô hình và âm thanh sẽ lưu trên bo. Giữ nguồn và USB trong lúc ghi.",
+    "The board loops its saved audio. Page 5 checks progress. USB datasets require Waveform v1.":
+        "Bo tự chạy âm thanh đã lưu. Nhấn U ở tab 5 để xem tiến độ. Đo bộ dữ liệu qua USB cần Waveform v1.",
+    "Check current flash against backup": "Đối chiếu flash với bản sao",
+    "Write standalone app": "Ghi ứng dụng chạy độc lập",
+    "Verify written sectors": "Kiểm tra vùng vừa ghi", "Confirm independent inference": "Xác minh bo tự suy luận",
+    "No new local inference observed": "Chưa thấy số cửa sổ tăng. Kiểm tra lại bằng U ở tab 5.",
+    "Model and audio exceed the app partition": "Mô hình và âm thanh vượt dung lượng phân vùng ứng dụng.",
+    "Choose a shorter audio file": "Chọn tệp âm thanh ngắn hơn.",
+    "Active OTA layout is not supported": "Bo có lịch sử cập nhật OTA. Chưa hỗ trợ ghi vào sơ đồ này.",
+    "No firmware for this chip": "Chưa có firmware cho chip này.",
+    "Invalid or overlapping partitions": "Bảng phân vùng không hợp lệ hoặc chưa hỗ trợ.",
+    "Flash changed since backup. Back up again.": "Flash đã thay đổi sau khi sao lưu. Hãy tạo bản sao mới.",
+})

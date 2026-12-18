@@ -37,6 +37,9 @@ class ConversionActions:
         test = self.query_one("#benchmark-int8", Button)
         test.display = bool(check and check.state == "INT8")
         test.disabled = self.busy or key not in self.selectable
+        deploy = self.query_one("#deploy-model", Button)
+        deploy.display = test.display
+        deploy.disabled = self.busy
         self.query_one("#convert-int8", Button).display = bool(check and not test.display)
         self.query_one("#convert-hint", Static).display = bool(check)
         if check:

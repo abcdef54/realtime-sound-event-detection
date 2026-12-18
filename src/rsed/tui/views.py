@@ -146,6 +146,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             with Horizontal(classes="dialog-actions"):
                 yield button("convert_int8", primary=True)
                 yield Button(id="benchmark-int8", flat=True, action="app.benchmark_int8", classes="primary")
+                yield Button(id="deploy-model", flat=True, action="app.deploy_model")
             yield note("convert-progress", "progress-line")
             yield note("convert-hint", "info")
     with Horizontal(id="activity"):
@@ -161,6 +162,7 @@ def translate_workspace(app, tr) -> None:
     app.query_one("#run-folder", Button).label = tr("Run selected")
     app.query_one("#forget-folder", Button).label = tr("Forget path")
     app.query_one("#benchmark-int8", Button).label = tr("Test this model on page 4")
+    app.query_one("#deploy-model", Button).label = tr("Flash model")
     app.query_one("#backup-firmware", Button).label = tr("Back up firmware")
     app.query_one("#restore-firmware", Button).label = tr("Restore firmware")
     guide = app.query_one("#page-guide", Button)

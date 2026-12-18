@@ -85,3 +85,69 @@ class FirmwareActions:
             self.push_screen(Choice(self.tr("Restore firmware"), text, [("restore-now", "Restore firmware")]), begin)
 
         self.push_screen(Pick(self.tr("Choose the backup for this board"), choices), confirm)
+
+    def action_deploy_model(self):
+        from textual.widgets import DataTable
+        from ..deployment.image import assemble, pack
+        from .browser import MediaPicker
+        from .device import board_details
+
+        if self.busy or self.page != 9:
+            return
+        grid = self.query_one("#convert-models", DataTable)
+        if not grid.row_count:
+            return
+        key = grid.ordered_rows[grid.cursor_row].key.value
+        if self.checks[key].state != "INT8":
+            return
+        doc, port = self.packages[key], self.port
+
+        def confirmed(result):
+            snapshot, block, offset, size, source = result
+            folder = Path(snapshot["folder"])
+            board = snapshot["board"]
+            detail = (f"{key} · {source}\n{snapshot['port']} · {board['chip'].upper()} · {board['mac']}\n"
+                      f"0x{offset:X} · {size:,} bytes\n" + self.tr("Verified backup") + f"\n{folder}\n" +
+                      self.tr("Replace the current app? The model and audio stay on the board. Keep power and USB connected."))
+
+            def finished(report):
+                self.device_result(report["info"])
+                self.action_page(5)
+                text = "\n".join(board_details(report["info"], self.tr)) + "\n\n" + self.tr("Verified backup") + f"\n{folder}"
+                self.push_screen(Details(self.tr("Running independently"), Text(text)))
+
+            def begin(action):
+                if action == "deploy-now":
+                    self.flash_job("Flash model", lambda watch: jobs.run(
+                        "deploy", snapshot["port"], watch, folder=folder, block=block), finished, folder)
+
+            self.push_screen(Choice(self.tr("Confirm flash write"), detail, [("deploy-now", "Flash model")]), begin)
+
+        def prepare(paths):
+            if paths is None:
+                return
+            if len(paths) > 1 or paths and not paths[0].is_file():
+                self.notify(self.tr("Choose one audio file."), severity="warning")
+                return
+            audio = paths[0] if paths else None
+            source = audio.name if audio else self.tr("Demo dataset")
+
+            def work(watch):
+                block = pack(doc, audio)
+                snapshot = jobs.run("backup", port, watch)
+                board, original = flash.load_backup(Path(snapshot["folder"]))
+                offset, image = assemble(board, original, block)
+                return snapshot, block, offset, len(image), source
+
+            self.flash_job("Back up firmware", work, confirmed)
+
+        def choose(action):
+            if action == "flash-demo":
+                prepare([])
+            elif action == "flash-file":
+                self.push_screen(MediaPicker(self.state.prefs.folders), prepare)
+
+        self.push_screen(Choice(key + " · " + self.port_label, self.tr(
+            "Use only trusted INT8 models. The board loops local audio after boot without a PC or mic. "
+            "Choose audio to restart the board and back up flash. Confirm the write separately."),
+            [("flash-demo", "Demo audio"), ("flash-file", "Choose WAV")]), choose)
