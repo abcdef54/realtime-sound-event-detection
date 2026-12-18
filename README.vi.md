@@ -149,7 +149,7 @@ Máy lưu cài đặt tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_H
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
 | 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
 | 7 | [So sánh](docs/comparing-detectors.vi.md) | `A` chọn mốc, `B` chọn ứng viên, `R` so sánh, `F` lọc thay đổi, `U` duyệt, `H` lịch sử, `X` xuất tệp |
-| 8 | INT8 | F7 cài mẫu, Enter đổi FP32 sang INT8, tab 4 thử trên Waveform v1 |
+| 8 | INT8 | F7 ở tab 2 cài mẫu. Đổi sang INT8 và [nạp một lần để chạy độc lập và dùng qua USB](docs/desktop.vi.md#nạp-mô-hình-để-bo-tự-chạy) |
 
 #### Kết nối bo mạch
 

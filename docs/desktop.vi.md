@@ -46,7 +46,7 @@ Chưa thử trực tiếp trên máy Mac. Cài Command Line Tools bằng `xcode-
 2. Nhấn **2**, **F7** và **Cài mẫu · FP32**. Chọn `rsed_demo_tone` bằng Enter. Gói mẫu tính độ tương đồng với âm 440 Hz theo từng cửa sổ 100 ms. Nhãn `alarm` chỉ để thử quy trình.
 3. Nhấn **4**, **Ctrl+T**, chọn mô hình vừa cài, chọn **Chạy trên PC**. Bộ mẫu gồm hai tệp WAV dài một giây. Một tệp có một sự kiện và tệp còn lại có nhãn rỗng. Kết quả mong đợi của mô hình mẫu là 1/1 và F1 bằng 100%. Hai giây này không đại diện cho độ chính xác thực tế.
 4. Nhấn **8**, chọn dòng FP32, nhấn Enter và chọn **Âm mẫu**. Hộp kết quả cho biết số cửa sổ và sai khác điểm lớn nhất. Bản gốc còn nguyên. Đóng hộp kết quả. Nhấn **Enter** trên dòng INT8 để sang tab 4. Chọn **Bộ mẫu**, nhấn **Enter** và xác nhận mô hình INT8. Chọn **Chạy trên PC**.
-5. Nhấn **H** ở **4**, chọn một lần chạy và chọn **So sánh**. Xác định A và B, nhấn **R**. Cũng có thể mở **7**, nhấn **S** để chọn các điểm đã lưu. Muốn so sánh thiết bị, chạy lại cùng bộ bằng **ESP32** với firmware phù hợp.
+5. Nhấn **H** ở **4**, chọn một lần chạy và chọn **So sánh**. Xác định A và B, nhấn **R**. Cũng có thể mở **7**, nhấn **S** để chọn các điểm đã lưu. Muốn so sánh thiết bị, nạp bản INT8 một lần ở tab 8 theo hướng dẫn bên dưới. Ở tab 4, chạy lại cùng bộ mẫu và chọn **Chạy trên ESP32**.
 6. Nhấn **1 → Đặt lại mẫu**. **Chỉ kết quả** xóa lượt đo của bộ mẫu và so sánh chỉ gồm các lượt đó trong dự án hiện tại. **Kết quả và gói mẫu** gỡ thêm hai bản do quy trình mẫu tạo, dùng chung mọi dự án. Bản ghi, nhãn cá nhân, tệp đã xuất, dữ liệu nhập và kết quả trên thư mục riêng vẫn còn. Dùng **J** ở tab 3 để gỡ các bản ghi mẫu đã thêm bằng **S**.
 
 ## Từng trang
@@ -65,14 +65,14 @@ Nhấn số để đổi trang. **F1** mở hướng dẫn của trang đang xem
 |---|---|
 | detect | Mô hình tích hợp cần đúng firmware, mã băm, thứ tự lớp và cấu hình. Xem tab 5. |
 | FP32 | Gói TFLite có thể thử đổi ở tab 8. Phép đổi vẫn có thể thất bại. |
-| INT8 | Đã qua kiểm tra định dạng. Nạp ở tab 8 hoặc đo qua USB ở tab 4 với Waveform v1. |
+| INT8 | Đã qua kiểm tra định dạng. Nạp một lần ở tab 8 để chạy độc lập và thử qua USB. |
 | Chưa đạt | Tab 8 nêu lý do, chẳng hạn lệnh chưa hỗ trợ, dạng tensor không khớp hoặc mô hình ONNX. |
 
 ### 3 · Bản ghi
 
 **A** thêm tệp âm thanh, video hoặc thư mục vào dự án. Chọn thư mục sẽ gồm cả thư mục con. **/** lọc, **Z** sắp xếp. **J** đổi tên, mở thư mục hoặc gỡ. Sau xác nhận, bản ghi chuyển vào `recordings/.removed` và vẫn chiếm dung lượng. **Ctrl+U** khôi phục bản vừa gỡ. Tệp nguồn được giữ nguyên.
 
-**R** chạy trên PC. **B** chạy PC rồi bo với bộ tích hợp. **V** đổi giữa PC, ESP32 và hai bên. **D** chỉ xem khác biệt. Hai cảnh báo có thể cùng thời điểm báo nhưng kết thúc khác nhau. Cột kết quả ghi **Lệch đoạn** khi biết hai khoảng. **Space** nghe, **Enter** chọn cảnh báo, **N** xem dòng thời gian, **W** xem phổ và chỉnh nhãn trên web. Giữ terminal mở khi dùng trang web. **K** mở hoặc nhập kết quả, **X** xuất CSV, **F9** tạo báo cáo HTML. Chỉ chọn kèm âm thanh khi muốn người nhận nghe được.
+**R** chạy trên PC. **B** chạy PC rồi bo với bộ tích hợp phù hợp hoặc bản INT8 đã nạp. Chọn đúng dòng **Đang chạy trên ESP32** ở tab 2. **V** đổi giữa PC, ESP32 và hai bên. **D** chỉ xem khác biệt. Hai cảnh báo có thể cùng thời điểm báo nhưng kết thúc khác nhau. Cột kết quả ghi **Lệch đoạn** khi biết hai khoảng. **Space** nghe, **Enter** chọn cảnh báo, **N** xem dòng thời gian, **W** xem phổ và chỉnh nhãn trên web. Giữ terminal mở khi dùng trang web. **K** mở hoặc nhập kết quả, **X** xuất CSV, **F9** tạo báo cáo HTML. Chỉ chọn kèm âm thanh khi muốn người nhận nghe được.
 
 ### 4 · Đánh giá
 
@@ -94,11 +94,11 @@ Dùng `{"events": []}` khi đã xác minh tệp không có sự kiện. Bỏ t�
 
 ### 5 · ESP32
 
-**O** chọn cổng, **U** đọc lại. Đối chiếu tên firmware, số lõi suy luận, lớp, môi trường, mã băm và RAM. Vùng tensor là dung lượng đã dùng trên dung lượng cấp phát. RAM trong và PSRAM là dung lượng trống trên tổng. **Y** chạy lại trên bo sau khi đã chạy **R** ở 3. Nếu báo sai firmware, không đổi tên mô hình để bỏ qua kiểm tra. Xem [hướng dẫn Strix](../rsed_c/README.md).
+**O** chọn cổng, **U** đọc lại tên mô hình. Nếu đang chọn khác mô hình, bấm **Chọn mô hình trên bo**. Bấm **Chi tiết** để xem thông số. Đối chiếu tên firmware, số lõi suy luận, lớp, môi trường, mã băm và RAM. Vùng tensor là dung lượng đã dùng trên dung lượng cấp phát. RAM trong và PSRAM là dung lượng trống trên tổng. Với INT8 đã nạp, **Y** chạy bản ghi đang chọn trên bo. Với bộ tích hợp, chạy **R** ở 3 trước khi nhấn **Y**. Nếu báo sai firmware, không đổi tên mô hình để bỏ qua kiểm tra. Xem [hướng dẫn Strix](../rsed_c/README.md).
 
 ### 6 · Thu âm
 
-Chọn bộ tích hợp. **F5** quét mic. Chọn đầu vào và nhấn **R**. Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
+Chọn bộ tích hợp hoặc INT8 ở tab 2. Với INT8, mặc định PC xử lý. Bấm **Chạy trên ESP32** nếu muốn gửi âm thanh từ mic máy tính cho bo qua USB. Khi lưu, ứng dụng xử lý lại bản thu trên thiết bị đã chọn để tính cả đoạn cuối. **F5** quét mic. Chọn đầu vào và nhấn **R**. Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
 
 ### 7 · So sánh
 
@@ -106,7 +106,7 @@ PC tính chênh lệch B trừ A. A và B ghi nơi chạy suy luận. Có thể 
 
 **O** xem phạm vi, lý do loại và số đo. **I** xem từng loại âm, **F** lọc, **U** duyệt, **Enter** xem chi tiết, **H** mở lịch sử, **X** xuất JSON và CSV. Điểm tổng hợp không có âm thanh. [Cách ghép và đọc kết quả](comparing-detectors.vi.md).
 
-**Kịp thời gian xử lý** nghĩa là bước chậm nhất đã đo không vượt khoảng giữa hai cửa sổ. Với detect, bước gồm tạo phổ, suy luận và áp quy tắc. Với Waveform, phép đo chỉ gồm suy luận trên bo. Thời gian mỗi tệp trên bo gồm truyền USB và phần xử lý phía PC. Bộ nhớ đệm có thể rút ngắn thời gian PC. Xem riêng độ chính xác, sai khác INT8 và tốc độ. Dòng PC hoặc kết quả cũ thiếu thời gian không xác nhận được khả năng chạy trên ESP32.
+**Kịp thời gian xử lý** nghĩa là bước chậm nhất đã đo không vượt khoảng giữa hai cửa sổ. Với detect, bước gồm tạo phổ, suy luận và áp quy tắc. Với INT8 qua USB, phép đo chỉ gồm suy luận trên bo. Thời gian mỗi tệp trên bo gồm truyền USB và phần xử lý phía PC. Bộ nhớ đệm có thể rút ngắn thời gian PC. Xem riêng độ chính xác, sai khác INT8 và tốc độ. Dòng PC hoặc kết quả cũ thiếu thời gian không xác nhận được khả năng chạy trên ESP32.
 
 ### 8 · Chuyển mô hình
 
@@ -116,19 +116,21 @@ Chỉ hỗ trợ gói TFLite waveform mono NT hoặc NTC có một đầu vào v
 
 ### F6 · Hàng đợi
 
-Lọc danh sách ở 3. **P** chọn đích cho tác vụ mới, **K** thêm dòng đang chọn, **A** thêm mọi dòng hiện ra. **R** chạy, tạm dừng hoặc tiếp tục. **D** xem nhật ký. **Y** thử lại dòng lỗi, **Enter** mở kết quả. **Delete** gỡ tác vụ, **C** dọn dòng đã xong. **F6** quay lại. Dùng tab 4 cho bộ INT8 tùy chỉnh trên bo.
+Lọc danh sách ở 3. **P** chọn đích cho tác vụ mới, **K** thêm dòng đang chọn, **A** thêm mọi dòng hiện ra. **R** chạy, tạm dừng hoặc tiếp tục. **D** xem nhật ký. **Y** thử lại dòng lỗi, **Enter** mở kết quả. **Delete** gỡ tác vụ, **C** dọn dòng đã xong. **F6** quay lại. Chọn **PC + ESP32** để chạy cùng một bản ghi trên PC rồi trên mô hình INT8 đã nạp. Nếu một bước lỗi, mở nhật ký bằng **D**.
 
 ## Nạp mô hình để bo tự chạy
 
-Chọn chế độ theo việc bạn muốn làm.
+**Chỉ nạp một lần.** Khi cấp nguồn, bo tự chạy âm thanh đã lưu. Khi nhận dữ liệu từ RSED qua USB, bo dùng chính mô hình đó để xử lý, rồi tiếp tục âm thanh đã lưu. Không cần nạp thêm firmware để dùng tab 4.
+
+Nếu tab 8 đã hiện **Đã nạp · Tùy chọn**, hãy nhấn **Enter** để sang tab 4. Với bản cũ chỉ chạy độc lập, chọn **Cập nhật ESP32**. RSED sao lưu và cập nhật phần chương trình, giữ nguyên mô hình và âm thanh.
 
 | Mục tiêu | Thao tác |
 |---|---|
 | Chạy mô hình trên âm thanh lưu trong flash, không cần PC sau khi nạp | Tab 8 → **Nạp mô hình** |
-| Chạy bộ dữ liệu từ PC qua USB trên mô hình INT8 tùy chỉnh | Tab 4 với firmware Waveform v1 |
+| Chạy bộ dữ liệu từ PC qua USB trên mô hình INT8 tùy chỉnh | Tab 4 → **Bộ mẫu** → chọn đúng INT8 → **Chạy trên ESP32** |
 | Dùng lại Strix 4.0 sau khi nạp | Tab 5 → **Khôi phục firmware** |
 
-Chế độ độc lập chạy lặp lại âm mẫu hoặc một tệp âm thanh bạn chọn. Bo tự chuẩn hóa âm thanh, lượng tử hóa đầu vào, suy luận và so điểm với ngưỡng từng lớp. Phiên bản này chưa thu âm môi trường từ mic. PC chỉ cần thiết để nạp, đọc bộ đếm và khôi phục.
+Chế độ độc lập chạy lặp lại âm mẫu hoặc một tệp âm thanh bạn chọn. Bo tự chuẩn hóa âm thanh, lượng tử hóa đầu vào, suy luận và so điểm với ngưỡng từng lớp. Phiên bản này chưa thu âm môi trường từ mic. Khi thử qua USB, PC chuẩn bị dữ liệu, kiểm tra điểm INT8 và lưu kết quả. ESP32 chạy mô hình. Muốn dùng mic máy tính, mở tab 6.
 
 ### Chuẩn bị
 
@@ -142,16 +144,16 @@ Chế độ độc lập chạy lặp lại âm mẫu hoặc một tệp âm tha
 1. Tại tab 2, nhấn **F7** và chọn **Cài mẫu · FP32** hoặc gói riêng. Đã có bản INT8 thì sang bước 3.
 2. Tại tab 8, chọn dòng FP32 và nhấn **Enter**. Chọn **Âm mẫu** để thử. Đóng hộp kết quả.
 3. Chọn dòng INT8 rồi bấm **Nạp mô hình**. Chọn **Âm mẫu** để dùng một giây âm 440 Hz và một giây yên lặng. Hoặc chọn **Chọn WAV** để lưu âm thanh riêng trên bo.
-4. Chờ ứng dụng tự tạo và xác minh một bản sao mới. Kiểm tra tên mô hình, cổng, dòng chip, MAC và đường dẫn bản sao. Nhấn **Esc** để dừng trước khi ghi nếu có sai khác.
-5. Xác nhận **Nạp mô hình**. RSED đối chiếu lại thiết bị, ghi riêng vùng ứng dụng và xác minh các sector vừa ghi. Chờ hộp **Đã xác minh chạy độc lập**.
+4. Chờ ứng dụng tự tạo và xác minh một bản sao mới. Kiểm tra tên mô hình và cổng. Nhấn **Esc** để dừng trước khi ghi nếu có sai khác.
+5. Xác nhận **Nạp mô hình**. RSED đối chiếu lại thiết bị, ghi riêng vùng ứng dụng và xác minh các sector vừa ghi. Chờ hộp **Nạp mô hình lên ESP32 thành công**. RSED tự chọn mô hình cho các tab khác.
 6. Khi đã hoàn tất, bạn có thể cấp nguồn riêng cho bo. Sau mỗi lần khởi động, bo đọc lại mô hình và âm thanh từ flash. Khi cần xem kết quả, kết nối lại và bấm **U** ở tab 5.
 
-**Cửa sổ đã xử lý** hiển thị hai lần đọc trên cùng phiên kết nối. Số thứ hai phải lớn hơn số đầu. **Đạt ngưỡng** đếm cửa sổ có ít nhất một lớp đạt ngưỡng. Một sự kiện dài có thể đóng góp nhiều cửa sổ. Mở cổng có thể khởi động lại một số bo. So sánh hai số trong cùng dòng.
+Trong **5 → Chi tiết**, **Cửa sổ đã xử lý** hiển thị hai lần đọc trên cùng phiên kết nối. Số thứ hai phải lớn hơn số đầu. **Đạt ngưỡng** đếm cửa sổ có ít nhất một lớp đạt ngưỡng. Một sự kiện dài có thể đóng góp nhiều cửa sổ. Mở cổng có thể khởi động lại một số bo. So sánh hai số trong cùng dòng.
 
 ### Khôi phục
 
 1. Tại tab 5, chọn **Khôi phục firmware**. Chọn bản sao theo thời điểm UTC và MAC. Ưu tiên bản ngay trước lần nạp gần nhất.
-2. Kiểm tra đường dẫn và SHA-256 rồi xác nhận. Ứng dụng kiểm tra đúng bo và dữ liệu ngoài vùng ứng dụng. Sau khi ghi, ứng dụng đối chiếu toàn bộ flash với bản sao.
+2. Kiểm tra cổng, thời điểm và MAC rồi xác nhận. Ứng dụng kiểm tra đúng bo và dữ liệu ngoài vùng ứng dụng. Sau khi ghi, ứng dụng đối chiếu toàn bộ flash với bản sao.
 3. Nếu bản cũ là RSED, nhấn **U** để kiểm tra tên và mã băm. Với firmware khác, dùng công cụ của firmware đó. Nếu bo không khởi động, vào chế độ tải theo hướng dẫn nhà sản xuất rồi thử khôi phục trên cổng đúng. Không xóa toàn bộ flash.
 
 ### Phạm vi hỗ trợ
@@ -164,13 +166,15 @@ Mô hình cần vừa trong RAM và phân vùng cùng với âm thanh. Ảnh S3 
 
 ## Vì sao bo Strix không nhận mô hình INT8?
 
-Đổi sang INT8 tạo một bản sao trên PC. Firmware là chương trình đang chạy trên bo. Strix 4.0 chỉ chạy mô hình tích hợp của nó. Khi ứng dụng báo cần Waveform v1, bo chưa nhận mô hình tùy chỉnh.
+Đổi sang INT8 tạo một bản sao trên PC. Firmware là chương trình đang chạy trên bo. Strix 4.0 chỉ chạy mô hình tích hợp của nó. Để thay Strix bằng mô hình tùy chỉnh, dùng **Nạp mô hình** ở tab 8. Giữ bản sao Strix để khôi phục khi cần.
 
 - Để thử bản INT8 ngay, chọn dòng INT8 ở tab 8, nhấn **Enter** và chạy bộ mẫu trên **PC**.
 - Để thử bo đang chạy Strix 4.0, ở tab 4 chọn bộ dữ liệu, chọn mô hình strix_4.0 và kiểm tra ESP32. Chọn **Chạy trên ESP32**. Dùng mẫu kính vỡ ở tab 1 để thử nhận dạng với Strix.
-- Để đo mô hình tùy chỉnh trên bo, cần firmware Waveform v1. Sau khi đổi bo hoặc firmware, nhấn **Kiểm tra lại ESP32** ở tab 4 hoặc **U** ở tab 5. Ứng dụng không tự thay firmware.
+- Để đo mô hình tùy chỉnh, chọn đúng bản INT8 đang chạy trên bo. Sau khi đổi bo hoặc firmware, nhấn **Kiểm tra lại ESP32** ở tab 4 hoặc **U** ở tab 5. Ứng dụng không tự thay firmware.
 
-## Thử Waveform v1 trên phần cứng
+## Phụ lục cho lập trình viên dùng Waveform v1
+
+Bỏ qua phần này nếu bạn đã dùng **Nạp mô hình** ở tab 8. Các lệnh sau thay chương trình hiện tại bằng bản thử nghiệm chỉ chạy khi kết nối PC.
 
 Waveform v1 chạy mô hình tùy chỉnh từ PSRAM của ESP32-S3 N16R8. PC vẫn chuẩn bị âm thanh, đối chiếu đầu ra INT8, ghép sự kiện và lưu điểm. Mỗi lần chạy, ứng dụng kiểm tra loại firmware, gửi mô hình qua USB và đối chiếu SHA-256. Firmware Strix không nhận đồ thị động. Chế độ đo qua USB không ghi flash.
 
