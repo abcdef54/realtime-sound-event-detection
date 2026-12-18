@@ -346,6 +346,7 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
         self.stop_control()
         self.sync_controls()
         if page == 5:
+            self.show_device()
             self.call_after_refresh(self.watch_board)
 
     @property
@@ -498,7 +499,8 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
     def package_status(self, doc):
         if reason := external.unavailable(doc):
             return self.tr("Inspection only") + " · " + self.tr(reason)
-        return self.tr("PC recordings only") + " · " + (", ".join(doc.get("profiles", [])) or "—")
+        status = "PC recordings · ESP32 dataset on page 4" if self.checks[doc["id"]].state == "INT8" else "PC recordings only"
+        return self.tr(status) + " · " + (", ".join(doc.get("profiles", [])) or "—")
 
     def highlighted_model(self):
         grid = self.query_one("#models", DataTable)
@@ -1300,7 +1302,7 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
 
     def watch_board(self):
         """Poll only on the device tab. Do not occupy the foreground job slot."""
-        if (self.package or self.page != 5 or self.port != AUTO or self.busy or self.checking_usb
+        if (self.page != 5 or self.port != AUTO or self.busy or self.checking_usb
                 or self.screen is not self.screen_stack[0] or monotonic() < self.retry_usb_after):
             return
         previous = self.board_info
@@ -1399,7 +1401,8 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
                      self.tr("Select Check board to see memory and firmware details.")]
         self.query_one("#device", Static).update("\n".join(lines))
         if self.package:
-            self.query_one("#replay-result", Static).update(self.restriction("replay"))
+            self.query_one("#replay-result", Static).update(self.tr(self.checks[self.model].reason) + "\n" +
+                self.tr("Use page 4 with Waveform v1 firmware. Strix cannot load this model."))
         elif self.last_replay is None:
             self.query_one("#replay-result", Static).update("")
         else:

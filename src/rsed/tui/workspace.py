@@ -137,6 +137,8 @@ class WorkspaceActions:
         if action in ("detect", "review", "listen") and self.slug:
             if not (self.store.path(self.slug) / "pcm.npy").is_file():
                 return self.tr("Source audio is missing. Import the recording again.")
+        if action in ("replay", "both", "view", "differences") and self.checks[self.model].state == "INT8":
+            return self.tr("PC recordings · ESP32 dataset on page 4")
         return self.tr(restriction(action))
 
     def blocked(self, action):

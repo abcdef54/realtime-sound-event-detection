@@ -296,7 +296,7 @@ VI = {
     "PC recordings only": "Chạy bản ghi trên PC",
     "Unsupported runtime. Choose ONNX or TFLite.": "Chưa hỗ trợ định dạng này. Hãy chọn ONNX hoặc TFLite.",
     "Press R to run on PC.": "Nhấn R để chạy trên PC.",
-    "External detectors support PC inference only.": "Mô hình ngoài chỉ chạy trên PC, chưa hỗ trợ ESP32.",
+    "External detectors support PC inference only.": "Bản ghi dùng PC. Kiểm tra khả năng chạy ESP32 ở trang 8.",
     "This detector cannot stream live audio. Run a recording on page 3.": "Mô hình này chưa hỗ trợ mic trực tiếp. Hãy chạy bản ghi ở tab 3.",
     "This detector uses same-class interval overlap and a fixed profile.": "Mô hình này dùng một cấu hình cố định và ghép sự kiện cùng loại trùng thời gian.",
     "Same-class overlap": "Cùng loại, trùng thời gian",
@@ -840,3 +840,4 @@ VI.update({
     "Remove demo dataset runs and demo comparisons here. Optionally uninstall the two demo packages for all workspaces. Keep recordings and exports.":
         "Xóa kết quả đo và so sánh bộ mẫu trong dự án này. Có thể gỡ thêm hai gói mẫu dùng chung mọi dự án. Giữ bản ghi và tệp đã xuất.",
 })
+VI["PC recordings · ESP32 dataset on page 4"] = "Bản ghi chạy trên PC · Đo ESP32 ở trang 4"
