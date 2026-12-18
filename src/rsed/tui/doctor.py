@@ -46,6 +46,8 @@ def run_checks(port):
     from .library import move_clip
     from .player import ffplay
 
+    if discover()[0]:
+        raise RuntimeError("Doctor needs an empty temporary detector directory")
     store = RecordingStore.named("check")
     rows = []
     model = "strix_4.0"
@@ -146,8 +148,9 @@ def run_checks(port):
         return "1–8 / F6"
 
     def remove():
-        for key in list(discover()[0]):
-            remove_package(key)
+        for key in ("rsed_demo_tone", "rsed_demo_tone_int8"):
+            if key in discover()[0]:
+                remove_package(key)
         require(not discover()[0], "Remove failed")
 
     check("2 · F7", install)
@@ -171,4 +174,9 @@ def run_checks(port):
 
 if __name__ == "__main__":
     _, selected_port, directory = sys.argv
-    Path(directory, "report.json").write_text(json.dumps(run_checks(selected_port)), encoding="utf-8")
+    root = Path(directory)
+    if (not root.name.startswith("rsed-check-") or any(root.iterdir())
+            or os.getenv("RSED_HOME") != str(root / "projects")
+            or os.getenv("RSED_DETECTOR_DIR") != str(root / "packages")):
+        raise SystemExit("Start Doctor from the Home page.")
+    (root / "report.json").write_text(json.dumps(run_checks(selected_port)), encoding="utf-8")
