@@ -91,6 +91,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 with Horizontal(id="alert-controls"):
                     yield button("view", "source")
                     yield button("differences")
+            yield note("device-verdict")
             yield table("events")
         with VerticalScroll(id="page-4", classes="page"):
             yield note("metric-title", "heading")

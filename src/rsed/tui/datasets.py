@@ -174,4 +174,5 @@ class DatasetActions:
                  f"{perf['elapsed_ms']:.1f} " + self.tr("ms/file")]
         if "process_peak_bytes" in perf:
             parts.append(f"RSS {perf['process_peak_bytes']/2**20:.1f} MiB")
-        return " · ".join(parts)
+        from .device import verdict
+        return verdict(item.benchmark["device"], perf, self.tr) + "\n" + " · ".join(parts)

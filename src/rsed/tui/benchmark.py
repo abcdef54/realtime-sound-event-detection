@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import csv
 from collections import defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ..recordings.metrics import Metrics, Score, SoundScore, breakdown, local_results, package_scores, scores
@@ -14,6 +14,7 @@ from .services import REPORTS, read_json
 class ImportedScore(Score):
     key: str
     rule: str
+    performance: dict = field(default_factory=dict, kw_only=True, compare=False)
 
 
 def imported(store, metric):
@@ -21,7 +22,7 @@ def imported(store, metric):
     for name, doc in shared(store):
         for row in unpack(doc).get(metric, {}).values():
             fields = dict(vars(row), source="Imported " + doc["device"])
-            yield ImportedScore(**fields, key=name.rsplit(" · ", 1)[-1], rule=doc["rule"])
+            yield ImportedScore(**fields, key=name.rsplit(" · ", 1)[-1], rule=doc["rule"], performance=doc["performance"])
 
 
 def attach_breakdowns(indexed: dict, path: Path, metric: str) -> None:

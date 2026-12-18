@@ -796,3 +796,9 @@ VI = {
 }
 VI["Install demo · FP32"] = "Cài mẫu · FP32"
 VI.update({"Demo dataset": "Bộ mẫu", "Benchmark two synthetic WAV files": "Đo với hai tệp WAV nhân tạo"})
+VI.update({
+    "PC · ESP32 not measured": "PC · Chưa đo trên ESP32",
+    "ESP32 · no deadline measurement": "ESP32 · Chưa đo thời gian từng bước",
+    "Within hop": "Kịp thời gian xử lý", "Over hop": "Xử lý quá chậm",
+    "INT8 differences": "Sai khác INT8",
+})

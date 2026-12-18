@@ -25,6 +25,7 @@ from . import benchmark, services as svc
 from .browser import DetectorPicker
 from .connection import AUTO, ConnectionIssue, NO_BOARD
 from .comparison import Alert, compare_alerts, export_alerts
+from .device import verdict
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
 from .datasets import DatasetActions, DatasetScore, dataset_rows
 from .events import group_events
@@ -682,6 +683,11 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
                 doc = svc.read_json(self.store.model_file(self.slug, self.model + suffix))
                 if isinstance(doc.get("episodes"), dict):
                     docs[source] = doc
+        result = self.query_one("#device-verdict", Static)
+        result.display = bool(docs)
+        if docs:
+            device = "ESP32" if "board" in docs and self.source != "pc" or set(docs) == {"board"} else "PC"
+            result.update(verdict(device, docs.get("board", {}).get("performance", {}), self.tr))
         self.documents = docs
         self.available = set(docs)
         if self.package:
@@ -1146,6 +1152,8 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
             title.update(str(title.content) + "   ·   " + self.tr("Different event counts"))
         for index, score in enumerate(self.rows):
             source = self.tr(score.source)
+            if score.source == "Same-class overlap":
+                source = "PC · " + source
             if isinstance(score, DatasetScore):
                 source = f"{score.run.benchmark['device']} · {score.run.name} · {score.key}"
                 if score.profile not in svc.PROFILES:
@@ -1210,7 +1218,14 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         else:
             basis = (self.tr("Precision uses reviewed and inferred alerts.") if score.inferred
                      else self.tr("Precision uses reviewed alerts only."))
-        self.query_one("#score-info", Static).update(self.tr(
+        device = "ESP32" if score.source.endswith("ESP32") else "PC"
+        perf = getattr(score, "performance", None) or {}
+        if score.source == "Local ESP32":
+            from ..recordings.benchmarks import aggregate
+            report = self.local[score.model][score.source][0]
+            perf = aggregate([svc.read_json(self.store.model_file(k, score.model + "_board")).get("performance", {})
+                              for k in report.get("recording_slugs", [])] or [{}])
+        self.query_one("#score-info", Static).update(verdict(device, perf, self.tr) + "\n" + self.tr(
             "{clips} recordings   ·   {events} events   ·   {missed} missed\n{basis}  Enter shows per-sound scores.",
             clips=score.recordings, events=score.events, missed=score.events - score.hits, basis=basis))
 
@@ -1376,7 +1391,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
             self.query_one("#replay-result", Static).update(self.tr(
                 "Last replay    {model}    /    {slug}\nMedian mel {mel:.1f} ms   ·   Model {invoke:.1f} ms   ·   "
                 "Rules {detector:.2f} ms\nPress 3 to inspect board alerts.", model=model, slug=slug,
-                mel=timing["mel"], invoke=timing["invoke"], detector=timing["detector"]))
+                mel=timing["mel"], invoke=timing["invoke"], detector=timing["detector"]) + "\n" + verdict("ESP32", getattr(self, "last_perf", {}), self.tr))
 
     def edit_port(self, value: str | None) -> None:
         if value:
@@ -1416,6 +1431,8 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
             info, doc = result
             timing = doc["board"]["ms_median"]
             self.last_replay = model, slug, timing
+            self.last_perf = doc.get("performance", {})
+            self.comparisons.clear_project()
             self.device_result(info)
             self.display_run(slug, "both" if paired else "board")
             if paired:
