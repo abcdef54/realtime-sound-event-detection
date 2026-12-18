@@ -1096,11 +1096,18 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             self.push_screen(BenchmarkPicker([str(self.store.benchmarks / "exports")]), accept)
 
     def action_export_benchmark(self):
-        from ..recordings.benchmarks import export_scores
+        from ..recordings.benchmarks import export_document, export_scores
         from .compare_panel import Pick
         if self.busy:
             return
         model = self.model
+
+        selected = self.query_one("#scores", DataTable).cursor_row
+        row = self.rows[selected] if self.page == 4 and selected < len(self.rows) else None
+        if isinstance(row, DatasetScore):
+            self.start_job(self.tr("Export scores"), lambda: export_document(self.store, row.run.benchmark),
+                           lambda path: self.push_screen(Details(row.run.title, Text(str(path)))))
+            return
 
         def export(device):
             if device:

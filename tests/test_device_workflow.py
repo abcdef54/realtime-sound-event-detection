@@ -114,3 +114,15 @@ def test_transient_doctor(tmp_path, monkeypatch):
             assert not app.state.messages
 
     asyncio.run(exercise())
+
+
+def test_export_device_aggregate_without_folder(tmp_path, monkeypatch):
+    pytest.importorskip("ai_edge_litert")
+    from rsed.recordings.benchmarks import export_document, read_scores
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "pkgs"))
+    doc = install_package(PACKAGE)
+    store = RecordingStore.named("export")
+    run = run_dataset(store, scan(FOLDER)[0], doc["id"])
+    path = export_document(store, run.benchmark)
+    assert read_scores(path) == run.benchmark
+    assert str(FOLDER) not in path.read_text()

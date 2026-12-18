@@ -142,8 +142,14 @@ def unpack(data):
 
 
 def export_scores(store, model, *, board=False, target=None):
-    data = collect(store, model, board=board)
+    return export_document(store, collect(store, model, board=board), target=target)
+
+
+def export_document(store, data, *, target=None):
     unpack(data)
+    model = data["model"]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", model):
+        raise ValueError("Invalid detector ID")
     path = target or store.benchmarks / "exports" / f"{model}-{uuid4().hex[:8]}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8") as f:
