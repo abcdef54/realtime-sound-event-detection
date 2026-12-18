@@ -115,6 +115,8 @@ def test_compare_dashboard(store, monkeypatch):
             await pilot.press("7")
             await settle()
             panel = app.comparisons
+            assert not app.query_one("#status").has_class("working")
+            assert "Loading saved runs" not in str(app.query_one("#status").content)
             assert panel.settings.profile == "home"
             await pilot.press("r")
             await settle()

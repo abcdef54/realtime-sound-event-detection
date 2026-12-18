@@ -1545,6 +1545,8 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             self.busy = False
             if indicator:
                 indicator.stop()
+            # A callback may open a dialog without updating the activity bar.
+            self.status(self.tr("Ready"))
             if settled:
                 settled(error)
             self.sync_controls()
