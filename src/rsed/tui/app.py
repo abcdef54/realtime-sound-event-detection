@@ -483,6 +483,11 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     @on(DataTable.RowHighlighted, "#models")
     def show_model(self, event: DataTable.RowHighlighted) -> None:
+        # A highlight can still be queued when the settings dialog closes or the app exits.
+        if not event.data_table.is_attached or not self.screen_stack or self.screen is not self.screen_stack[0]:
+            return
+        if not self.query("#remove-detector"):
+            return
         name = event.row_key.value
         self.query_one("#remove-detector", Button).disabled = name not in self.packages
         self.query_one("#model-scores", Button).disabled = name not in self.selectable
@@ -1374,7 +1379,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
         def checked(info, error):
             self.checking_usb = False
-            if self.port != AUTO or self.board_info is not previous or self.busy:
+            if (self.port != AUTO or self.board_info is not previous or self.busy
+                    or not self.screen_stack or self.screen is not self.screen_stack[0]):
                 return
             if error:
                 # Avoid sending repeated requests to a busy or incompatible board.
