@@ -3,13 +3,16 @@
 #   detect  the complete detector on a continuous audio stream; the detector configuration is
 #           rsed_c/core/models/<RSED_DETECTOR>.h (rsed build c-header), the staged model must be its feature model
 # Models and golden files are staged into ../models by rsed_c/host/stage_models.py.
-set(RSED_APP "bench" CACHE STRING "Firmware app: bench or detect")
+set(RSED_APP "bench" CACHE STRING "Firmware app: bench, waveform or detect")
 set(RSED_DETECTOR "strix_4_0" CACHE STRING "Detector configuration for the detect app (rsed_c/core/models/<name>.h)")
 option(RSED_BENCH_FRAME_MN06 "Time the 16 kHz frame_mn06 path from PCM to frame logits" OFF)
 file(GLOB RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/*.tflite"
                            "${CMAKE_CURRENT_LIST_DIR}/../models/*.bin")
 set(RSED_CORE "${CMAKE_CURRENT_LIST_DIR}/../../core")
-if(RSED_APP STREQUAL "detect")
+if(RSED_APP STREQUAL "waveform")
+    set(RSED_SRCS "waveform.cc")
+    set(RSED_MODEL_FILES "")
+elseif(RSED_APP STREQUAL "detect")
     set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c")
 else()
     set(RSED_SRCS "bench.cc")
