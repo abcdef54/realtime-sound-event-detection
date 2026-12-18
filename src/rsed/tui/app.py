@@ -128,6 +128,8 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
     def translate(self) -> None:
         translate_workspace(self, self.tr)
         self.translate_catalog()
+        if hasattr(self, "folders"):
+            self.fill_folders()
         self.navigation(self.size.width)
         for name, columns in {
             "models": ("Detector", "Backbone", "Features", "Profiles", "ESP32"),
@@ -338,9 +340,7 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             self.mic.activate()
         else:
             library = "#clips" if self.clips else "#sample-list"
-            scores = "#scores" if self.rows else "#evaluate"
-            if not self.rows and not self.clips and not self.compatible_samples:
-                scores = "#dataset"
+            scores = "#scores" if self.rows else "#dataset-folders"
             focus = ("#add", "#models", library, scores, "#probe")[page - 1]
             self.query_one(focus).focus()
         self.stop_control()
@@ -1206,6 +1206,10 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             grid.add_row(*cells, key=str(index))
         if not self.rows:
             self.query_one("#score-info", Static).update(self.tr("Recall counts events found. Precision counts correct alerts. F1 combines both."))
+
+    @on(DataTable.RowSelected, "#dataset-folders")
+    def select_folder(self):
+        self.action_run_folder()
 
     @on(DataTable.HeaderSelected, "#scores")
     def score_header(self, event):

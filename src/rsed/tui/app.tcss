@@ -208,3 +208,10 @@ Screen.compact #pair-tools-iofuhx Button { width: 100%; }
 Screen.compact #pair-grid, Screen.compact #pair-notes { margin: 0; }
 #convert-models { height: 1fr; min-height: 4; }
 Screen.narrow #logo { display: none; }
+
+#dataset-folders { height: 5; min-height: 2; border-left: thick $primary; }
+Screen.small #dataset-folders { height: 3; margin-top: 0; }
+Screen.small #page-4 .dialog-actions, Screen.small #page-4 .heading,
+Screen.small #page-4 .tools, Screen.small #scores { margin-top: 0; }
+Screen.small #page-4 .tools { height: 1; layout: horizontal; }
+Screen.small #page-4 .tools Button { width: auto !important; }

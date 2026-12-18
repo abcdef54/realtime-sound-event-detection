@@ -2,10 +2,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from pathlib import Path
 
+from rich.text import Text
 from textual.widgets import Button, DataTable
 
+from ..demo import FOLDER
+from ..recordings import write_json
 from ..recordings.benchmarks import METRICS, unpack
 from ..recordings.dataset import scan
 from ..recordings.dataset_runs import DatasetRun, history, run_dataset
@@ -56,22 +60,68 @@ class DatasetActions:
         self.datasets = list(history(self.store))
         self.query_one("#dataset-history", Button).display = bool(self.datasets)
 
+        self.folder_file = self.store.project.path / "dataset-folders.json"
+        try:
+            saved = json.loads(self.folder_file.read_text(encoding="utf-8"))
+            if not isinstance(saved, list) or not all(isinstance(x, str) and Path(x).is_absolute() for x in saved):
+                raise ValueError("Invalid folder list")
+        except FileNotFoundError:
+            saved = [d.folder for d in self.datasets if not d.demo]
+        except (OSError, ValueError) as exc:
+            self.notify(str(exc), severity="warning", markup=False)
+            saved = []
+        self.folders = list(dict.fromkeys(Path(x) for x in saved if Path(x) != FOLDER))
+        self.fill_folders()
+
+    def fill_folders(self, selected=None):
+        grid = self.query_one("#dataset-folders", DataTable)
+        row = grid.cursor_row
+        grid.clear(columns=True)
+        grid.add_columns(self.tr("Datasets"), self.tr("Folder · Enter to run"))
+        grid.add_row(self.tr("Demo dataset"), "tone.wav + quiet.wav  ·  2 s")
+        for path in self.folders:
+            grid.add_row(Text(path.name or str(path)), Text(str(path)))
+        if selected in self.folders:
+            row = self.folders.index(selected) + 1
+        grid.move_cursor(row=min(row, len(self.folders)), animate=False)
+        self.folder_controls()
+
+    def folder_controls(self):
+        self.query_one("#run-folder", Button).disabled = self.busy
+
+    def save_folders(self, folders, selected=None):
+        try:
+            write_json(self.folder_file, list(map(str, folders)))
+        except OSError as exc:
+            self.notify(str(exc), severity="error", markup=False)
+            return
+        self.folders = folders
+        self.fill_folders(selected)
+
+    def action_run_folder(self):
+        if self.page == 4 and not self.busy:
+            row = self.query_one("#dataset-folders", DataTable).cursor_row
+            self.scan_dataset(self.folders[row-1] if row else FOLDER)
+
     def action_demo_dataset(self):
-        from ..demo import FOLDER
         if not self.busy:
             self.action_page(4)
+            self.query_one("#dataset-folders", DataTable).move_cursor(row=0, animate=False)
             self.scan_dataset(FOLDER)
 
     def action_dataset(self):
         if self.busy:
             return
         self.action_page(4)
-        recent = list(dict.fromkeys(d.folder for d in self.datasets))[:6]
+        recent = [str(path) for path in self.folders[:6]]
         self.push_screen(DatasetPicker(recent or self.state.prefs.folders),
-                         lambda paths: self.scan_dataset(paths[0]) if paths else None)
+                         lambda paths: self.scan_dataset(paths[0], remember=True) if paths else None)
 
-    def scan_dataset(self, folder, split=None):
+    def scan_dataset(self, folder, split=None, *, remember=False):
         def choose(items):
+            if remember and items and items[0].root != FOLDER:
+                path = items[0].root
+                self.save_folders([path, *(p for p in self.folders if p != path)], path)
             if split is not None:
                 items = [item for item in items if item.split == split]
             if not items:

@@ -869,3 +869,8 @@ VI.update({
     "Compare FP32 and INT8 scores": "Đối chiếu điểm FP32 và INT8",
     "Install the INT8 copy": "Cài bản sao INT8",
 })
+
+VI.update({
+    "Datasets": "Bộ dữ liệu", "Folder · Enter to run": "Thư mục · Enter để chạy",
+    "Run selected": "Chạy bộ đã chọn",
+})

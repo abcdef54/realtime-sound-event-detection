@@ -100,11 +100,12 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             yield note("device-verdict")
             yield table("events")
         with VerticalScroll(id="page-4", classes="page"):
-            yield note("metric-title", "heading")
+            yield table("dataset-folders")
             with Horizontal(classes="dialog-actions"):
-                yield button("dataset", primary=True)
-                yield button("dataset_history")
+                yield Button(id="run-folder", flat=True, action="app.run_folder", classes="primary")
+                yield button("dataset")
                 yield button("demo_dataset")
+            yield note("metric-title", "heading")
             yield note("benchmark-intro", "hint")
             with Horizontal(classes="tools"):
                 yield button("profile")
@@ -113,6 +114,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 yield button("evaluate", primary=True)
                 yield button("breakdown")
             with Horizontal(classes="dialog-actions"):
+                yield button("dataset_history")
                 yield button("import_benchmark")
                 yield button("export_benchmark")
                 yield button("score_samples")
@@ -150,6 +152,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
 
 def translate_workspace(app, tr) -> None:
     translate_buttons(app)
+    app.query_one("#run-folder", Button).label = tr("Run selected")
     guide = app.query_one("#page-guide", Button)
     guide.label = "F1"
     guide.tooltip = tr("Page help")

@@ -188,13 +188,15 @@ class WorkspaceActions:
         self.query_one("#try-sample", Button).disabled = self.busy
         self.query_one("#library-actions").set_class(bool(self.removed), "with-trash")
         for button in self.query("#library-actions Button, #page-3 .tools Button, #more-samples, "
-                                 "#doctor, #reset-demo, #dataset, #dataset-history, #evaluate, #score-samples, #export-benchmark, #import-benchmark, "
+                                 "#doctor, #reset-demo, #demo-dataset, #dataset, #dataset-history, #evaluate, #score-samples, #export-benchmark, #import-benchmark, "
                                  "#page-5 .tools Button, #page-1 .tools Button, #settings"):
             action = (button.action or "").removeprefix("app.")
             if action in COMMANDS:
                 reason = self.unavailable(action)
                 button.disabled = bool(reason)
                 button.tooltip = reason or self.tr(COMMANDS[action].description)
+        if self.page == 4:
+            self.folder_controls()
         if self.page == 9:
             self.conversion_hint()
         if self.page == 7:

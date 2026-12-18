@@ -185,3 +185,32 @@ def test_sample_navigation_and_missing_comparison_runs(folder):
             assert app.comparisons.report["metrics"]["a"]["events"] == 2
             assert app.model == "strix_4.0"
     asyncio.run(exercise())
+
+
+def test_remember_dataset_before_first_run(folder):
+    pytest.importorskip("textual")
+    from rsed.tui.app import RsedApp
+    from rsed.tui.compare_panel import Pick
+
+    async def exercise():
+        app = RsedApp(store="folders", lang="vi", port="manual")
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("4")
+            grid = app.query_one("#dataset-folders")
+            assert grid.row_count == 1 and "tone.wav" in str(grid.get_row_at(0))
+            for _ in range(2):
+                app.scan_dataset(folder, remember=True)
+                await settle(app, pilot)
+                assert isinstance(app.screen, Pick)
+                await pilot.press("escape")
+            assert grid.row_count == 2 and grid.cursor_row == 1
+            assert not app.datasets and not app.clips
+
+        app = RsedApp(store="folders", lang="vi", port="manual")
+        async with app.run_test(size=(80, 24)) as pilot:
+            assert app.folders == [folder]
+            await pilot.press("4", "down", "enter")
+            await settle(app, pilot)
+            assert isinstance(app.screen, Pick) and folder.name in app.screen.title_text
+
+    asyncio.run(exercise())
