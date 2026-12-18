@@ -99,7 +99,7 @@ Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-
 rsed tui --lang vi
 ```
 
-Trong dự án trống, mở **3 · Bản ghi** để chọn một trong ba mẫu có nhãn. Nhấn **Space** để nghe thử hoặc **Enter** để chạy mẫu trên PC. Khi đã có bản ghi, nhấn **Shift+S** để mở lại danh sách mẫu.
+Trong dự án trống, mở **3 · Bản ghi** để chọn một trong ba mẫu có nhãn. Nhấn **Space** để nghe thử hoặc **Enter** để chạy mẫu trên PC. Sau lần chạy đầu, hai mẫu còn lại vẫn hiện trong danh sách. Nhấn **Shift+S** để mở danh sách mẫu trong bất kỳ dự án nào.
 
 Để thử cả ba mẫu cùng lúc, mở **4 · Đánh giá** trong dự án trống rồi nhấn **E**. Ứng dụng chạy mô hình và hiển thị Recall, Precision và F1 trên ba mẫu đó. Khi dự án đã có bản ghi, **E** chấm kết quả đã lưu. Nếu dự án chỉ có bản ghi mẫu, nhấn **Shift+E** để chạy và chấm cả bộ.
 
@@ -141,7 +141,7 @@ Máy lưu cài đặt tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_H
 | 1 | Trang chủ | Xem tỷ lệ phát hiện sau khi chấm các bản ghi đã gán nhãn |
 | 2 | Mô hình | Dùng ↑↓ và Enter để chọn bộ phát hiện, nhấn `I` để xem điểm từng loại âm thanh |
 | 3 | Bản ghi | `Space` nghe, `/` tìm, `J` quản lý, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web, **F9** xuất báo cáo HTML |
-| 4 | Đánh giá | `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
+| 4 | Đánh giá | [**D** để chạy một bộ dữ liệu, **H** xem lịch sử](docs/comparing-detectors.vi.md#đánh-giá-trên-một-thư-mục-âm-thanh), `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
 | 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
 | 7 | [So sánh](docs/comparing-detectors.vi.md) | `A` chọn mốc, `B` chọn ứng viên, `R` so sánh, `F` lọc thay đổi, `U` duyệt, `H` lịch sử, `X` xuất tệp |

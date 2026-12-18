@@ -2,14 +2,33 @@
 
 [Tiếng Việt](comparing-detectors.vi.md) · [Dashboard setup](../README.md)
 
-To find out which sounds a new detector caught or missed, run both detectors on the same recordings in tab 3. Then open **7 · Compare**. RSED reads the saved results, so you can try several scoring rules without running inference again.
+Open **7 · Compare** to compare two built-in detectors on your recordings. If the project is empty, RSED offers to run the bundled samples. You can also select saved results from other detectors.
 
 1. Press **F5** to find new runs. To measure accuracy, label the events in the web viewer.
 2. Choose a baseline with **A** and a candidate with **B**. For a device comparison, pair a PC result with its `_board` result.
 3. Choose a shared profile with **P**. Use **C** to require a matching sound class or accept any class. Use **T** to count detections within five seconds of the labeled start or at any eligible time.
-4. Press **R**. Changes are B minus A, calculated before rounding.
+4. Press **R**. If the models have no recordings in common, confirm the missing PC runs. Otherwise, RSED compares their shared recordings. Changes are B minus A, calculated before rounding.
 
 **I** shows recall, precision and F1 by sound. **O** lists included, missing and excluded recordings, plus median timing and memory figures when both runs recorded the same measurements.
+
+## Benchmark an audio folder
+
+1. Open **4 · Benchmark** and press **D**. Paste a folder path and press **Enter**, or browse and select **Use this folder**.
+2. Choose a detector and check the file count. Select **Run on PC**. **Esc** cancels the run.
+3. Press **H** to reopen a result. Choose **Run another detector** to scan the same folder again.
+4. To compare saved results, open **7 · Compare** and press **S**. Select two runs with **A** and **B**, then press **R**.
+
+RSED scans subfolders for WAV, FLAC, MP3, Ogg, Opus, and AIFF files. For CochlScene, select the folder with the ZIP and its volumes. Choose Train, Val, or Test. Scene names describe the environment. They cannot verify individual alerts.
+
+For event scores, place a JSON file beside each labeled recording. For example, save the following as `clip.json` beside `clip.wav`. Use detector class IDs and times in seconds.
+
+```json
+{"events": [{"hazard": "dog_bark", "start": 1.2, "end": 3.5}]}
+```
+
+Use `{"events": []}` for a verified negative recording. Omit the JSON file for unreviewed audio. Only labeled files contribute to recall, precision, and F1. All files contribute to alerts per hour and median inference time and memory. An alert counts even if nobody has verified it.
+
+Each completed run saves a summary and the source folder path in `benchmarks/datasets/` in the workspace. RSED checks the audio and event labels before showing score differences. To inspect individual alerts, add the recording in **3 · Recordings**.
 
 ## Share scores between workspaces
 

@@ -16,6 +16,7 @@ from textual.app import App
 from textual.widgets import Button, ContentSwitcher, DataTable, Static
 
 from ..adapters import external
+from ..recordings.benchmarks import METRICS
 from ..recordings.results import export_result, read_result
 from ..detector import DEFAULT_BUNDLE, DetectorSpec, FeatureLayout, bundle_names, bundle_path
 from ..recordings import RecordingStore
@@ -25,6 +26,7 @@ from .browser import DetectorPicker
 from .connection import AUTO, ConnectionIssue, NO_BOARD
 from .comparison import Alert, compare_alerts, export_alerts
 from .controls import COMMANDS, GRAPHITE, PAGES, PAPER, CommandMenu, Details, Prompt, translate_buttons
+from .datasets import DatasetActions, DatasetScore, dataset_rows
 from .events import group_events
 from .examples import SampleActions
 from .timeline import Timeline
@@ -44,7 +46,7 @@ NEXT_VIEW = {"both": "pc", "pc": "board", "board": "both"}
 VIEW_ACTION = {"pc": "Show PC only", "board": "Show ESP32 only", "both": "Compare PC + ESP32"}
 
 
-class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
+class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, App):
     TITLE = "RSED"
     CSS_PATH = "app.tcss"
     ENABLE_COMMAND_PALETTE = False
@@ -74,6 +76,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         self.port = port or prefs.port
         self.page = 1
         self.slug = None
+        self.pending_sample = None
         self.filter_text = ""
         self.source = "both"
         self.diff_only = False
@@ -105,6 +108,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         self.scores = []
         self.clips = {}
         self.rows = []
+        self.datasets = []
 
     def compose(self):
         yield from workspace(self.mic, self.tasks_panel, self.comparisons)
@@ -126,7 +130,6 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         for name, columns in {
             "models": ("Detector", "Backbone", "Features", "Profiles"),
             "clips": ("Recording", "Length", "PC", "ESP32", "Video"),
-            "scores": ("Detector", "Run", "Found", "Recall", "Precision", "F1"),
         }.items():
             grid = self.query_one("#" + name, DataTable)
             grid.clear(columns=True)
@@ -183,11 +186,11 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         if self.browsing_detections:
             self.query_one("#keys", Static).update(self.tr("Esc Recordings   Enter Timeline   Space Listen"))
             return
-        if self.page == 3 and not self.clips and not self.busy:
+        if self.page == 3 and (not self.clips or self.pending_sample) and not self.busy:
             self.query_one("#keys", Static).update(self.tr("↑↓ Browse   Space Preview   Enter Run   A Add file   4 Benchmark"))
             return
         if self.page == 4 and not self.clips and not self.rows and not self.busy and self.can_benchmark_samples:
-            self.query_one("#keys", Static).update(self.tr("E Run & score samples   F11 Import scores   3 Recordings   Q Quit"))
+            self.query_one("#keys", Static).update(self.tr("D Add dataset   E Run samples   F11 Import scores   Q Quit"))
             return
         if self.page == 8 and not self.busy:
             self.query_one("#keys", Static).update(self.tr("A/B Runs   R Compare   F Filter   U Review   H History   F1 Help"))
@@ -279,6 +282,11 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
             event.stop()
             self.query_one("#clips", DataTable).focus()
             return
+        if self.page == 4 and self.screen is self.screen_stack[0] and event.key == "d":
+            event.prevent_default()
+            event.stop()
+            self.action_dataset()
+            return
         if self.page == 8 and self.screen is self.screen_stack[0] and event.key in TOOLS:
             event.prevent_default()
             event.stop()
@@ -321,7 +329,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
             library = "#clips" if self.clips else "#sample-list"
             scores = "#scores" if self.rows else "#evaluate"
             if not self.rows and not self.clips and not self.compatible_samples:
-                scores = "#import-benchmark"
+                scores = "#dataset"
             focus = ("#add", "#models", library, scores, "#probe")[page - 1]
             self.query_one(focus).focus()
         self.stop_control()
@@ -346,6 +354,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         if self.page == 8:
             self.comparisons.open(refresh=True)
             return
+        self.load_datasets()
         self.tasks_panel.queue.reload()
         self.packages, warnings = discover()
         for warning in warnings:
@@ -546,6 +555,11 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
             name.truncate(32, overflow="ellipsis")
             grid.add_row(name,
                          length, *results, "✓" if meta.get("video") else "—", key=slug)
+        self.pending_sample = None
+        for name, seconds in self.remaining_samples():
+            title = self.tr("Sample") + " · " + self.tr(sound(name))
+            if not query or query in search_text(f"{name} {title}"):
+                grid.add_row(Text(title), display_duration(seconds), self.tr("Ready"), "—", "—", key="sample:" + name)
         if self.slug not in visible:
             self.slug = visible[0] if visible else None
         if self.slug:
@@ -555,9 +569,14 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
 
     @on(DataTable.RowHighlighted, "#clips")
     def highlight_clip(self, event: DataTable.RowHighlighted) -> None:
-        if (event.cursor_row == event.data_table.cursor_row and event.data_table.row_count
-                and self.slug != event.row_key.value):
-            self.slug = event.row_key.value
+        grid = event.data_table
+        if not grid.row_count or grid.ordered_rows[grid.cursor_row].key != event.row_key:
+            return
+        key = event.row_key.value
+        pending = key.removeprefix("sample:") if key.startswith("sample:") else None
+        slug = None if pending else key
+        if (slug, pending) != (self.slug, self.pending_sample):
+            self.slug, self.pending_sample = slug, pending
             self.show_alerts()
 
     @on(DataTable.RowSelected, "#sample-list")
@@ -566,6 +585,9 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
 
     @on(DataTable.RowSelected, "#clips")
     def focus_alerts(self) -> None:
+        if self.pending_sample:
+            self.run_sample(self.pending_sample)
+            return
         table = self.query_one("#events", DataTable)
         if table.row_count:
             table.focus()
@@ -603,7 +625,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         return rows[index] if 0 <= index < len(rows) else None
 
     def action_listen(self):
-        if self.page == 3 and not self.clips and not self.busy:
+        if self.page == 3 and (not self.clips or self.pending_sample) and not self.busy:
             self.preview_sample()
             return
         if (self.busy and not self.tasks_panel.running) or not self.slug:
@@ -644,7 +666,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         self.query_one("#run").set_class(bool(self.package), "primary")
         self.query_one("#both").set_class(not self.package, "primary")
         count = self.query_one("#clips", DataTable).row_count
-        title = self.tr("Recordings   /   {visible} of {total}", visible=count, total=len(self.clips))
+        title = self.tr("Recordings   /   {visible} of {total}", visible=count, total=len(self.clips) + len(self.remaining_samples()))
         note = self.padding_note(self.slug, self.model)
         self.query_one("#recording-title", Static).update("    /    ".join(filter(None, (title, note, self.filter_text))))
         docs = {}
@@ -694,6 +716,8 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         if not self.available:
             if self.slug:
                 label.update(self.tr("Press R to run on PC." if self.package else "No results yet. R runs on PC, B runs on PC + ESP32."))
+            elif self.pending_sample:
+                label.update(self.tr("Space Preview   ·   Enter Run on PC"))
             elif self.filter_text:
                 label.update(self.tr("No results. Clear the search with /."))
             else:
@@ -913,6 +937,9 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         self.push_screen(Pick(self.tr("Workspace") + "  ·  " + self.store.name, choices), choose)
 
     def action_detect(self) -> None:
+        if self.page == 3 and self.pending_sample:
+            self.run_sample(self.pending_sample)
+            return
         if self.page == 3 and not self.clips:
             self.action_try_sample()
             return
@@ -1008,6 +1035,14 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
             self.rows = list(self.scores)
         else:
             self.builtin_scores()
+        for row in dataset_rows(self.datasets, METRICS[0] if self.package else self.metric):
+            if self.package:
+                if row.model != self.model:
+                    continue
+            elif row.profile in svc.PROFILES and row.profile != self.profile:
+                continue
+            self.rows.append(row)
+        self.query_one("#benchmark-intro", Static).display = not self.clips and not self.rows
         self.dashboard()
         self.render_scores()
 
@@ -1076,7 +1111,9 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
                                           -(s.recall or 0), s.model, s.source))
 
     def update_score_hint(self):
-        if self.rows:
+        if any(isinstance(row, DatasetScore) for row in self.rows):
+            hint = "H reopens dataset runs. Rates per hour count alerts, including unverified ones."
+        elif self.rows:
             hint = "Select a result and press Enter for scores by sound."
             if self.clips and self.can_benchmark_samples and self.model in self.local:
                 hint = "Local scores use sample audio. Press Enter for results by sound."
@@ -1092,25 +1129,40 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
 
     def render_scores(self):
         grid = self.query_one("#scores", DataTable)
-        grid.clear()
+        grid.clear(columns=True)
+        headings = ["Detector", "Run", "Found", "Recall", "Precision", "F1"]
+        if self.datasets:
+            headings.append("alerts/h")
+        grid.add_columns(*(self.tr(key) for key in headings))
         grid.display = bool(self.rows)
         self.query_one("#breakdown", Button).display = bool(self.rows)
         self.update_score_hint()
         if self.score_sort:
             field, reverse = self.score_sort
-            self.rows.sort(key=lambda row: getattr(row, field) or 0, reverse=reverse)
-            self.rows.sort(key=lambda row: getattr(row, field) is None)
+            self.rows.sort(key=lambda row: getattr(row, field, None) or 0, reverse=reverse)
+            self.rows.sort(key=lambda row: getattr(row, field, None) is None)
         if len({row.events for row in self.rows}) > 1:
             title = self.query_one("#metric-title", Static)
             title.update(str(title.content) + "   ·   " + self.tr("Different event counts"))
         for index, score in enumerate(self.rows):
             source = self.tr(score.source)
-            if isinstance(score, benchmark.ImportedScore):
+            if isinstance(score, DatasetScore):
+                source = f"{score.run.name} · {score.key}"
+                if score.profile not in svc.PROFILES:
+                    source += " · " + score.profile
+            elif isinstance(score, benchmark.ImportedScore):
                 source += " · " + score.key
                 if score.profile not in svc.PROFILES:
                     source += " · " + score.profile
-            grid.add_row(Text(score.model), Text(source), f"{score.hits}/{score.events}", self.tr.percent(score.recall),
-                         self.tr.percent(score.precision), self.tr.percent(score.f1), key=str(index))
+            found = f"{score.hits}/{score.events}" if score.events else "—"
+            name = Text(source, no_wrap=True)
+            if isinstance(score, DatasetScore):
+                name.truncate(max(16, min(self.size.width - 67, 36)), overflow="ellipsis")
+            cells = [Text(score.model), name, found, self.tr.percent(score.recall),
+                     self.tr.percent(score.precision), self.tr.percent(score.f1)]
+            if self.datasets:
+                cells.append(f"{score.rate:.2f}" if isinstance(score, DatasetScore) else "—")
+            grid.add_row(*cells, key=str(index))
         if not self.rows:
             self.query_one("#score-info", Static).update(self.tr("Recall counts events found. Precision counts correct alerts. F1 combines both."))
 
@@ -1119,7 +1171,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         self.sort_scores(event.column_index)
 
     def sort_scores(self, column):
-        field = ("model", "source", "hits", "recall", "precision", "f1")[column]
+        field = ("model", "source", "hits", "recall", "precision", "f1", "rate")[column]
         reverse = not self.score_sort[1] if self.score_sort and self.score_sort[0] == field else column >= 2
         self.score_sort = field, reverse
         self.update_benchmark()
@@ -1144,6 +1196,13 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
         if event.cursor_row >= len(self.rows):
             return
         score = self.rows[event.cursor_row]
+        if isinstance(score, DatasetScore):
+            item = score.run
+            basis = (self.tr("Labeled files") + f" {item.labeled}/{score.recordings}" if item.labeled else
+                     self.tr("No event labels. Accuracy is unavailable."))
+            self.query_one("#score-info", Static).update(
+                self.dataset_info(score, item) + "\n" + basis + " · " + item.created)
+            return
         if score.source == "Same-class overlap" or getattr(score, "rule", None) == "overlap":
             basis = self.tr("Each labeled interval can match one alert of the same type.")
         elif score.precision is None:
@@ -1171,6 +1230,9 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, App):
             if not self.rows:
                 return
             row = self.rows[self.query_one("#scores", DataTable).cursor_row]
+        if isinstance(row, DatasetScore) and not row.run.labeled:
+            self.show_dataset(row.run)
+            return
         if not row.breakdown:
             self.notify(self.tr("No breakdown by sound in this report."))
             return

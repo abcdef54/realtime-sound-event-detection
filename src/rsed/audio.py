@@ -7,6 +7,7 @@ dependency); tests/test_frontend_audio.py checks equality against librosa when i
 from __future__ import annotations
 
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 import soundfile as sf
@@ -15,9 +16,9 @@ import soxr
 AUDIO_EXTENSIONS = {".wav", ".flac", ".ogg", ".mp3", ".aiff", ".aif", ".opus"}
 
 
-def load_audio(path: str | Path, sample_rate: int = 32000) -> np.ndarray:
+def load_audio(path: str | Path | BinaryIO, sample_rate: int = 32000) -> np.ndarray:
     """Load any soundfile-readable file as mono float32 at `sample_rate`."""
-    data, sr = sf.read(str(path), dtype="float32", always_2d=True)  # (n_samples, n_channels)
+    data, sr = sf.read(path, dtype="float32", always_2d=True)  # (n_samples, n_channels)
     y = data.mean(axis=1) if data.shape[1] > 1 else data[:, 0]
     if sr != sample_rate:
         y = soxr.resample(y, sr, sample_rate, quality="HQ")

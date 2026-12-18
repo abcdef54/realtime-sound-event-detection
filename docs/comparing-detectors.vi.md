@@ -2,14 +2,33 @@
 
 [English](comparing-detectors.md) · [Cài đặt giao diện](../README.vi.md)
 
-Để biết mô hình mới bắt thêm hoặc bỏ sót âm thanh nào, hãy chạy cả hai mô hình trên cùng bản ghi ở tab 3. Sau đó mở **7 · So sánh**. RSED đọc kết quả đã lưu nên bạn có thể đổi cách tính điểm mà không cần chạy lại mô hình.
+Mở **7 · So sánh** để thử hai mô hình có sẵn trên các bản ghi của bạn. Nếu dự án trống, RSED đề nghị chạy bộ mẫu. Bạn cũng có thể chọn kết quả đã lưu của các mô hình khác.
 
 1. Nhấn **F5** để tìm kết quả vừa chạy. Muốn tính điểm, hãy gán nhãn sự kiện trong giao diện web.
 2. Nhấn **A** chọn mô hình làm mốc, **B** chọn ứng viên. Để so sánh PC với ESP32, chọn kết quả trên PC và bản có đuôi `_board` của cùng mô hình.
 3. Nhấn **P** chọn môi trường chung. Dùng **C** để yêu cầu đúng loại âm hoặc chấp nhận mọi loại. Dùng **T** để giới hạn trong 5 giây từ lúc âm thanh bắt đầu hoặc tính mọi thời điểm hợp lệ.
-4. Nhấn **R**. Chênh lệch là điểm B trừ điểm A trước khi làm tròn.
+4. Nhấn **R**. Nếu hai mô hình chưa có kết quả trên cùng bản ghi, hãy xác nhận chạy phần còn thiếu trên PC. Nếu đã có, RSED so sánh trên các bản ghi chung. Chênh lệch là điểm B trừ điểm A trước khi làm tròn.
 
 Nhấn **I** để xem recall, precision và F1 theo loại âm. Nhấn **O** để xem bản ghi đã tính điểm, bản ghi thiếu hoặc bị loại và lý do. Nếu hai bên cùng đo thời gian hoặc bộ nhớ, bảng này cũng hiển thị trung vị của từng số đo.
+
+## Đánh giá trên một thư mục âm thanh
+
+1. Mở **4 · Đánh giá** rồi nhấn **D**. Dán đường dẫn và nhấn **Enter**, hoặc duyệt đến thư mục rồi bấm **Chọn thư mục này**.
+2. Chọn mô hình và kiểm tra số tệp. Bấm **Chạy trên PC**. Nhấn **Esc** nếu muốn dừng.
+3. Nhấn **H** để xem lại kết quả. Chọn **Chạy mô hình khác** để quét lại cùng thư mục.
+4. Để so sánh kết quả đã lưu, mở **7 · So sánh** và nhấn **S**. Dùng **A** và **B** chọn hai lần chạy rồi nhấn **R**.
+
+RSED tìm tệp WAV, FLAC, MP3, Ogg, Opus và AIFF trong cả thư mục con. Với CochlScene, chọn thư mục chứa tệp ZIP cùng các phần của nó. Chọn tập Train, Val hoặc Test. Nhãn bối cảnh chỉ mô tả môi trường nên chưa đủ để xác minh từng cảnh báo.
+
+Để chấm điểm, đặt tệp JSON cạnh mỗi bản ghi đã gán nhãn. Ví dụ, lưu nội dung sau vào `clip.json` cạnh `clip.wav`. Dùng mã loại âm thanh của mô hình và ghi thời gian theo giây.
+
+```json
+{"events": [{"hazard": "dog_bark", "start": 1.2, "end": 3.5}]}
+```
+
+Dùng `{"events": []}` khi đã xác minh bản ghi không có sự kiện. Với bản ghi chưa kiểm tra, bỏ qua tệp JSON. RSED tính Recall, Precision và F1 trên các tệp có nhãn. Mọi tệp đều góp vào số cảnh báo mỗi giờ, trung vị thời gian suy luận và bộ nhớ. Số cảnh báo gồm cả những cảnh báo chưa xác minh.
+
+Sau mỗi lần chạy hoàn tất, RSED lưu bảng tổng hợp và đường dẫn nguồn ở `benchmarks/datasets/` trong dự án. RSED kiểm tra âm thanh và nhãn trước khi tính chênh lệch điểm. Để xem từng cảnh báo, thêm bản ghi ở **3 · Bản ghi**.
 
 ## Chia sẻ điểm giữa các dự án
 

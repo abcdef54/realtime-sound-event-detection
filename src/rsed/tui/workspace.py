@@ -141,7 +141,8 @@ class WorkspaceActions:
         if action == "score_samples" and not self.can_benchmark_samples:
             return self.tr("Use a new workspace for the sample benchmark." if self.clips else
                            "No sample matches this detector. Add a recording on page 3 or choose another detector on page 2.")
-        if action == "listen" and self.page == 3 and not self.clips:
+        if self.page == 3 and ((action == "listen" and not self.clips) or
+                               (self.pending_sample and action in ("listen", "detect"))):
             return ""
         if action == "remove_detector" and (self.page != 2 or self.highlighted_model() not in self.packages):
             return self.tr("Select an external detector first.")
@@ -169,7 +170,7 @@ class WorkspaceActions:
         self.query_one("#try-sample", Button).disabled = self.busy
         self.query_one("#library-actions").set_class(bool(self.removed), "with-trash")
         for button in self.query("#library-actions Button, #page-3 .tools Button, #more-samples, "
-                                 "#evaluate, #score-samples, #export-benchmark, #import-benchmark, "
+                                 "#dataset, #dataset-history, #evaluate, #score-samples, #export-benchmark, #import-benchmark, "
                                  "#page-5 .tools Button, #page-1 .tools Button, #settings"):
             action = (button.action or "").removeprefix("app.")
             if action in COMMANDS:

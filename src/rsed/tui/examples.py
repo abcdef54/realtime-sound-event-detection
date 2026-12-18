@@ -30,15 +30,22 @@ class SampleActions:
         table = self.query_one("#sample-list", DataTable)
         return table.ordered_rows[table.cursor_row].key.value
 
+    def remaining_samples(self):
+        added = {meta.get("sample") for meta in self.clips.values()}
+        if not added.intersection(SAMPLES):
+            return []
+        return [(name, seconds) for name, _, seconds, *_ in catalog() if name not in added]
+
     def preview_sample(self):
-        name = self.selected_sample()
+        name = self.pending_sample or self.selected_sample()
+        target = "#clips" if self.pending_sample else "#sample-list"
         try:
             audio = Playback(SAMPLES[name], self.state.prefs.volume)
         except (OSError, ValueError, RuntimeError) as exc:
             self.notify(self.tr.error(str(exc)), severity="error", markup=False)
             return
         self.push_screen(Player(audio, self.tr(sound(name)), [], None),
-                         lambda _: self.query_one("#sample-list", DataTable).focus())
+                         lambda _: self.query_one(target, DataTable).focus())
 
     def action_examples(self):
         if not self.busy:

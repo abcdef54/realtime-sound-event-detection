@@ -97,7 +97,7 @@ Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` 
 rsed tui
 ```
 
-In an empty workspace, open **3 · Recordings** to browse the three labeled samples. Use **Space** to listen and **Enter** to run the selected sample on PC. **Shift+S** opens the sample picker once you have recordings.
+In an empty workspace, open **3 · Recordings** to browse the three labeled samples. Use **Space** to listen and **Enter** to run the selected sample on PC. The other samples stay in the list after your first run. **Shift+S** opens the sample picker in any workspace.
 
 To try all three at once, open **4 · Benchmark** and press **E** in an empty workspace. RSED runs the detector and shows recall, precision, and F1. These scores describe the samples only. With recordings in the workspace, **E** scores saved runs. Use **Shift+E** to run the full sample set in a workspace that contains only samples.
 
@@ -139,7 +139,7 @@ Preferences stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (u
 | 1 | Home | View recall after scoring your labeled recordings |
 | 2 | Detectors | Use ↑↓ and Enter to select a detector, or `I` to inspect its scores by sound |
 | 3 | Recordings | `Space` listen, `/` find, `J` manage, `R` run on PC, `B` run on both devices, `W` open web review, **F9** save an HTML report |
-| 4 | Benchmark | `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
+| 4 | Benchmark | [**D** to run a dataset, **H** for saved runs](docs/comparing-detectors.md#benchmark-an-audio-folder), `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
 | 7 | [Compare](docs/comparing-detectors.md) | `A` baseline, `B` candidate, `R` compare, `F` filter changes, `U` review, `H` history, `X` export |

@@ -94,6 +94,9 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             yield table("events")
         with VerticalScroll(id="page-4", classes="page"):
             yield note("metric-title", "heading")
+            with Horizontal(classes="dialog-actions"):
+                yield button("dataset", primary=True)
+                yield button("dataset_history")
             yield note("benchmark-intro", "hint")
             with Horizontal(classes="tools"):
                 yield button("profile")

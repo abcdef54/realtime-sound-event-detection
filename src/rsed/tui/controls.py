@@ -37,6 +37,8 @@ class Command:
 
 
 COMMANDS = {
+    "dataset": Command("ctrl+d", "Add dataset", "Run a detector on an audio folder"),
+    "dataset_history": Command("h", "Dataset history", "Reopen dataset scores or run another detector"),
     "import_benchmark": Command("f11", "Import scores", "Open shared benchmark JSON files"),
     "export_benchmark": Command("f12", "Export scores", "Export this detector's aggregate scores without audio"),
     "project": Command("f10", "Workspace", "Create or switch workspaces"),

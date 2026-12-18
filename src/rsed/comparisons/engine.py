@@ -132,6 +132,16 @@ def _score(doc, labels, events, alerts, settings, native, counts, model):
     return times, hits
 
 
+def count_recording(doc, labels, settings, native, counts):
+    """Apply the paired comparison rules to one annotated file in a dataset."""
+    events = labelled_events(labels, doc)
+    unknown = {e["hazard"] for e in events}.difference(doc["classes"])
+    if unknown:
+        raise ValueError("Unknown annotation class · " + ", ".join(sorted(unknown)))
+    alerts = _alerts(doc, settings.profile, native)
+    _score(doc, labels, events, alerts, settings, native, counts, settings.left)
+
+
 def _pair_alerts(left, right):
     """Match the closest overlapping alert of the same classes, without reusing rows."""
     used = set()

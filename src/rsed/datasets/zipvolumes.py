@@ -52,7 +52,13 @@ class VolumeReader(io.RawIOBase):
         while size > 0:
             disk = bisect.bisect_right(self.offsets, self.position) - 1
             length = min(size, self.offsets[disk + 1] - self.position)
-            chunk = os.pread(self.handles[disk].fileno(), length, self.position - self.offsets[disk])
+            handle = self.handles[disk]
+            offset = self.position - self.offsets[disk]
+            if hasattr(os, "pread"):
+                chunk = os.pread(handle.fileno(), length, offset)
+            else:  # Native Windows. Each reader owns its handles.
+                handle.seek(offset)
+                chunk = handle.read(length)
             if not chunk:
                 raise OSError("Truncated ZIP volume")
             self.position += len(chunk)
