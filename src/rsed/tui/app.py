@@ -129,7 +129,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         self.translate_catalog()
         self.navigation(self.size.width)
         for name, columns in {
-            "models": ("Detector", "Backbone", "Features", "Profiles"),
+            "models": ("Detector", "Backbone", "Features", "Profiles", "ESP32"),
             "clips": ("Recording", "Length", "PC", "ESP32", "Video"),
         }.items():
             grid = self.query_one("#" + name, DataTable)
@@ -358,6 +358,8 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         self.load_datasets()
         self.tasks_panel.queue.reload()
         self.packages, warnings = discover()
+        from ..adapters.embedded import inspect_model
+        self.checks = {k: inspect_model(doc) for k, doc in self.packages.items()}
         for warning in warnings:
             self.notify(warning, severity="warning", markup=False)
         self.specs.clear()
@@ -432,12 +434,12 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         grid.clear()
         for name, (spec, width) in self.specs.items():
             title = Text(("● " if self.model == name else "  ") + name, "bold" if self.model == name else "")
-            grid.add_row(title, spec.backbone, width, ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites), key=name)
+            grid.add_row(title, spec.backbone, width, ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites), "detect", key=name)
         for name, doc in self.packages.items():
             profiles = ", ".join(doc.get("profiles", [])) or "—"
             title = Text(("● " if name == self.model else "  ") + name)
             grid.add_row(title, doc["runtime"], "—", self.tr("Inspection only") if external.unavailable(doc)
-                         else Text(profiles), key=name)
+                         else Text(profiles), self.tr(self.checks[name].state), key=name)
         self.query_one("#remove-detector", Button).disabled = self.model not in self.packages
         if self.model in self.selectable:
             grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
@@ -479,7 +481,7 @@ class RsedApp(WorkspaceActions, LibraryActions, SampleActions, DatasetActions, A
         doc = self.packages[name]
         audio = doc["audio"]
         return (f"{doc['name']} {doc['version']}   ·   {doc['runtime']}   ·   {audio['sample_rate']} Hz\n"
-                + self.package_status(doc) + "\n" + ", ".join(doc["labels"]))
+                + self.package_status(doc) + "\nESP32 · " + self.tr(self.checks[name].reason) + "\n" + ", ".join(doc["labels"]))
 
     def package_status(self, doc):
         if reason := external.unavailable(doc):

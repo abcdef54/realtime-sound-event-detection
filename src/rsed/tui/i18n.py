@@ -802,3 +802,9 @@ VI.update({
     "Within hop": "Kịp thời gian xử lý", "Over hop": "Xử lý quá chậm",
     "INT8 differences": "Sai khác INT8",
 })
+VI.update({
+    "Blocked": "Chưa đạt", "Requires a TFLite waveform package": "Cần gói TFLite nhận dạng sóng âm",
+    "Convert to INT8": "Đổi sang INT8", "Waveform v1 · verify on ESP32": "Waveform v1 · cần thử trên ESP32",
+    "Requires signed INT8 input and output": "Cần đầu vào và đầu ra INT8 có dấu",
+    "Invalid TFLite model": "Mô hình TFLite không hợp lệ",
+})
