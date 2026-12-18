@@ -12,6 +12,8 @@ Nhánh `main` có sẵn các mẫu `glass_break`, `dog_bark` và `alarm`. Thư v
 
 **[Hướng dẫn 8 tab, Doctor, bộ mẫu và ESP32](docs/desktop.vi.md)**
 
+[Nạp mô hình INT8 để chạy độc lập và khôi phục firmware](docs/desktop.vi.md#nạp-mô-hình-để-bo-tự-chạy)
+
 ## Bắt đầu nhanh
 
 Chọn hướng dẫn theo hệ điều hành để cài bản Desktop và chạy đoạn âm thanh mẫu dài 10 giây trên CPU. Gói cài đặt đã có sẵn mô hình.

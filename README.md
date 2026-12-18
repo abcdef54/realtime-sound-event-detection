@@ -12,6 +12,8 @@ The `main` branch includes three samples. Try `glass_break`, `dog_bark`, or `ala
 
 **[Guide to all eight pages, Doctor, demo packages and ESP32](docs/desktop.md)**
 
+[Flash a standalone INT8 model and restore your firmware](docs/desktop.md#flash-a-standalone-model)
+
 ## Quick start
 
 Install the Desktop profile to run the included 10-second recording on a CPU. The model is bundled. Choose the instructions for your operating system.

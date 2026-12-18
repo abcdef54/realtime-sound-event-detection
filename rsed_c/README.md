@@ -174,3 +174,30 @@ esptool --chip esp32s3 -p PORT write-flash 0x10000 build_wave/rsed_fw.bin
 ~~~
 
 Check **5 → U** for RSED Waveform v1. On **4**, select the INT8 package and **Run on ESP32**. Compare raw differences, on-board inference time and accuracy. When restoring the original app, replace **all sectors touched by the test image** with the corresponding original bytes. Verify the entire flash against the backup and check the detector and model hashes with **5 → U**.
+
+## Standalone INT8 firmware
+
+Desktop includes the images built from [standalone](standalone). Follow the [deployment and restore guide](../docs/desktop.md#flash-a-standalone-model) to test a classifier on audio stored in flash. The INFO request reads results. No input, model upload or clock from the host is required at runtime.
+
+### Rebuild app images
+
+Use an ESP-IDF 6.1.1 shell with the toolchains for your targets. From the repository root run the following commands in Bash. The temporary directory keeps each chip's dependency lock, sdkconfig and build products separate. They produce app images only. Keep the existing bootloader and partition table.
+
+~~~bash
+set -e
+out=$(mktemp -d)
+for profile in esp32 esp32s2 esp32s3 esp32s3-octal esp32c2 esp32c3 esp32c5 esp32c6 esp32c61 esp32h2 esp32p4
+do
+    cp -R rsed_c/standalone "$out/$profile"
+    chip=$(echo "$profile" | cut -d- -f1)
+    defaults=sdkconfig.defaults
+    if [ "$profile" = esp32s3-octal ]
+    then
+        defaults="sdkconfig.defaults;octal.defaults"
+    fi
+    (cd "$out/$profile" && idf.py -D IDF_TARGET="$chip" -D SDKCONFIG_DEFAULTS="$defaults" build)
+done
+python rsed_c/standalone/package.py "$out"
+~~~
+
+The packaging script updates the binaries and SHA-256 index in the Desktop source tree. Reinstall Desktop before testing. Each binary occupies at most 0x90000 bytes. The packer appends a 144-byte header, a 16-byte-aligned TFLite graph, float32 class thresholds and mono PCM16. The firmware reads the payload from its running application partition. Do not flash a bare app binary without the payload.
