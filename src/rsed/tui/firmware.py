@@ -1,5 +1,4 @@
 """Explicit confirmations for flash operations, independent of the recording library."""
-import json
 from pathlib import Path
 
 from rich.text import Text
@@ -7,6 +6,7 @@ from rich.text import Text
 from ..deployment import flash, jobs
 from .compare_panel import Pick
 from .controls import Details
+from .device import chip_name
 from .library import Choice
 
 
@@ -54,35 +54,30 @@ class FirmwareActions:
             "This restarts the board and reads the entire flash. Keep the private backup safe.") +
             "\n" + str(flash.backups()), [("backup-now", "Back up firmware")]), begin)
 
-    def backup_summary(self, meta):
-        from datetime import datetime
-        date = meta["created"]
-        try:
-            date = datetime.strptime(date, "%Y%m%dT%H%M%SZ").strftime("%Y-%m-%d %H:%M:%S UTC")
-        except ValueError:
-            pass
-        return f"{date} · {meta['chip'].upper()} · {meta['mac']}"
+    def backup_summary(self, item):
+        date = item.created
+        date = date.strftime("%d/%m/%Y %H:%M" if self.tr.lang == "vi" else "%Y-%m-%d %H:%M") if date else item.meta["created"]
+        return f"{item.name or self.tr('Unknown firmware')}  ·  {date}  ·  {chip_name(item.meta['chip'])}"
 
     def action_restore_firmware(self):
         if self.busy:
             return
+        from ..deployment.archive import saved
+        from .connection import board_mac
         port = self.port
-        choices = []
-        for path in sorted(flash.backups().glob("*/board.json"), reverse=True):
-            try:
-                meta = json.loads(path.read_text(encoding="utf-8"))
-                title = self.backup_summary(meta)
-            except (KeyError, ValueError, OSError, TypeError):
-                continue
-            choices.append(((path.parent, meta), title))
+        items, mac = saved(), board_mac(port)
+        # A USB adapter does not report the chip. Show the MAC so the user can tell boards apart.
+        choices = [(item, self.backup_summary(item) + ("" if mac else "  ·  " + item.meta["mac"]))
+                   for item in items if mac in (None, item.meta["mac"])]
         if not choices:
-            self.notify(self.tr("No firmware backup found."), severity="warning")
+            self.notify(self.tr("No backup of this board. {n} backups belong to other boards.", n=len(items)) if items
+                        else self.tr("No firmware backup found."), severity="warning")
             return
 
         def confirm(selected):
             if not selected:
                 return
-            folder, meta = selected
+            folder = selected.folder
 
             def restored(result):
                 self.select_board_model(result)
@@ -101,7 +96,7 @@ class FirmwareActions:
                     self.flash_job("Restore firmware", restore,
                                    restored, folder)
 
-            text = (self.port_label + "\n" + self.backup_summary(meta) + "\n" +
+            text = (self.port_label + "\n" + self.backup_summary(selected) + "\n" +
                     self.tr("Replace the current app with this backup? Keep power and USB connected."))
             self.push_screen(Choice(self.tr("Restore firmware"), text, [("restore-now", "Restore firmware")]), begin)
 

@@ -148,3 +148,19 @@ def test_tab_watches_disconnect_and_changed_port_without_reopening(tmp_path, mon
             assert app.port == "auto" and "COM12" in app.port_label
 
     asyncio.run(exercise())
+
+
+def test_mac_comes_from_the_usb_descriptor(monkeypatch):
+    from types import SimpleNamespace as Port
+    from serial.tools import list_ports
+    board = Port(device="/dev/ttyACM0", vid=0x303A, pid=0x1001, serial_number="7C:E8:B1:00:00:01")
+    other = Port(device="/dev/ttyACM1", vid=0x303A, pid=0x1001, serial_number="7C:E8:B1:00:00:02")
+    adapter = Port(device="/dev/ttyUSB0", vid=0x10C4, pid=0xEA60, serial_number="7C:E8:B1:00:00:03")
+    found = [board, adapter]
+    monkeypatch.setattr(list_ports, "comports", lambda: found)
+    assert usb.board_mac("auto") == usb.board_mac("/dev/ttyACM0") == "7c:e8:b1:00:00:01"
+    assert usb.board_mac("/dev/ttyUSB0") is None
+    found.append(other)
+    assert usb.board_mac("auto") is None and usb.board_mac("/dev/ttyACM1") == "7c:e8:b1:00:00:02"
+    board.serial_number = "6&1a2b3c"
+    assert usb.board_mac("/dev/ttyACM0") is None

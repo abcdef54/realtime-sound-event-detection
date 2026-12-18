@@ -94,6 +94,53 @@ def test_restore_after_several_models(tmp_path, monkeypatch, sizes):
         assert actual == data
 
 
+def standalone(name="demo_int8", digest=b"\x11" * 32):
+    from rsed.deployment.image import HEADER, OFFSET
+    data = bytearray(factory())
+    data[65536:65536 + 2] = b"\xe9\x00"
+    data[65536 + OFFSET:65536 + OFFSET + HEADER.size] = HEADER.pack(
+        b"RSEDPCM1", 4, 4, 16000, 4, 4, 1, 0, 0, 1, name.encode(), digest)
+    return bytes(data)
+
+
+def firmware_app(text, project=b"blink"):
+    """A minimal ESP-IDF image with one segment."""
+    body = struct.pack("<I4x8x32s32s", 0xABCD5432, b"1.2", project) + text
+    data = bytearray(factory())
+    app = b"\xe9\x01" + bytes(22) + struct.pack("<II", 0, len(body)) + body
+    data[65536:65536 + len(app)] = app
+    return data
+
+
+def keep(folder, data, created="20261218T141229Z", mac="aa"):
+    folder.mkdir(parents=True)
+    (folder/"flash.bin").write_bytes(data)
+    (folder/"board.json").write_text(json.dumps(dict(
+        chip="esp32s3", mac=mac, revision=2, octal=True, size=len(data), sha256=flash.digest(data), created=created)))
+    return folder
+
+
+def test_name_the_model_in_each_backup(tmp_path, monkeypatch):
+    from rsed.deployment.archive import builtin_hashes, contents, saved
+    key = next(k for k, name in builtin_hashes().items() if name == "strix_4.0")
+    assert contents(standalone()) == ("demo_int8", "11" * 32)
+    assert contents(firmware_app(key.encode())) == ("strix_4.0", key)
+    assert contents(firmware_app(b"")) == ("blink 1.2", "")
+    # Bytes left behind the current app belong to an older firmware.
+    leftover = firmware_app(b"")
+    leftover[65536 + 4096:65536 + 4096 + 64] = key.encode()
+    assert contents(leftover) == ("blink 1.2", "")
+    assert contents(b"\xff" * 2**20) == ("", "")
+
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    keep(flash.backups() / "a", standalone("old"), "20261218T141229Z")
+    keep(flash.backups() / "b", standalone("new"), "20261219T141229Z")
+    (keep(flash.backups() / "c", standalone("cut")) / "flash.bin").write_bytes(b"short")
+    (flash.backups() / "d").mkdir()
+    assert [item.name for item in saved()] == ["new", "old"]
+    assert saved()[1].created.timestamp() == 1797603149
+
+
 def test_packaged_images():
     pytest.importorskip("esptool")
     from rsed.deployment.image import firmware, IMAGES

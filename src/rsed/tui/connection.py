@@ -36,6 +36,14 @@ def candidates() -> list[str]:
     return sorted({p.device for p in comports() if (p.vid, p.pid) == USB_ID})
 
 
+def board_mac(port: str) -> str | None:
+    """Read the chip's MAC from its native USB descriptor, without opening the port or restarting the board."""
+    from serial.tools.list_ports import comports
+    found = [p for p in comports() if (p.vid, p.pid) == USB_ID and port in (AUTO, p.device)]
+    mac = (found[0].serial_number or "").lower() if len(found) == 1 else ""
+    return mac if re.fullmatch(r"[0-9a-f]{2}(:[0-9a-f]{2}){5}", mac) else None
+
+
 def _usbipd(*args):
     exe = shutil.which("usbipd.exe")
     if not exe:

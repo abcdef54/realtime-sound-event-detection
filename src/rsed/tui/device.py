@@ -1,6 +1,10 @@
 """Separate measured inference deadlines from accuracy and transport timing."""
 
 
+def chip_name(chip):
+    return chip.upper().replace("ESP32", "ESP32-").rstrip("-")
+
+
 def verdict(device, perf, tr):
     if device == "PC":
         return tr("PC · ESP32 not measured")

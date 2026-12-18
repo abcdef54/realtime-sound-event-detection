@@ -924,7 +924,8 @@ VI.update({
 })
 VI.update({
     "Restore firmware": "Khôi phục firmware", "Restore original app": "Ghi lại ứng dụng cũ",
-    "Choose the backup for this board": "Chọn bản sao của bo này", "No firmware backup found.": "Chưa có bản sao firmware.",
+    "Choose the backup for this board": "Chọn bản sao của bo này", "Unknown firmware": "Firmware không rõ",
+    "No backup of this board. {n} backups belong to other boards.": "Bo này chưa có bản sao. {n} bản sao thuộc bo khác.", "No firmware backup found.": "Chưa có bản sao firmware.",
     "Replace the current app with this backup? Keep power and USB connected.":
         "Thay ứng dụng đang chạy bằng bản sao này? Giữ nguồn và cáp USB trong suốt quá trình ghi.",
     "Restored and verified": "Đã khôi phục và xác minh",

@@ -152,8 +152,8 @@ Trong **5 → Chi tiết**, **Cửa sổ đã xử lý** hiển thị hai lần 
 
 ### Khôi phục
 
-1. Tại tab 5, chọn **Khôi phục firmware**. Chọn bản sao theo thời điểm UTC và MAC. Ưu tiên bản ngay trước lần nạp gần nhất.
-2. Kiểm tra cổng, thời điểm và MAC rồi xác nhận. Ứng dụng kiểm tra đúng bo và dữ liệu ngoài vùng ứng dụng. Sau khi ghi, ứng dụng đối chiếu toàn bộ flash với bản sao.
+1. Tại tab 5, chọn **Khôi phục firmware**. Chọn bản sao theo tên mô hình và giờ máy tính. Danh sách chỉ gồm bản sao của bo đang kết nối. Nếu dùng bộ chuyển USB, danh sách gồm mọi bản sao kèm MAC. Có thể khôi phục bất kỳ bản sao nào của bo, kể cả sau khi đã nạp nhiều mô hình khác.
+2. Kiểm tra cổng, tên mô hình và thời điểm rồi xác nhận. Ứng dụng kiểm tra đúng bo và dữ liệu ngoài vùng ứng dụng. Sau khi ghi, ứng dụng đối chiếu toàn bộ flash với bản sao.
 3. Nếu bản cũ là RSED, nhấn **U** để kiểm tra tên và mã băm. Với firmware khác, dùng công cụ của firmware đó. Nếu bo không khởi động, vào chế độ tải theo hướng dẫn nhà sản xuất rồi thử khôi phục trên cổng đúng. Không xóa toàn bộ flash.
 
 ### Phạm vi hỗ trợ
