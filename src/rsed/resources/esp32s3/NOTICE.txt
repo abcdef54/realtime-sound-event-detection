@@ -1,4 +1,4 @@
-RSED Strix 4.0 firmware for ESP32-S3 N16R8
+RSED detector firmware for ESP32-S3 N16R8
 Source and build instructions: rsed_c/firmware and rsed_c/README.md
 
 Built with ESP-IDF v6.1.1, Espressif ESP-DSP 1.8.2, ESP-NN 1.5.0,

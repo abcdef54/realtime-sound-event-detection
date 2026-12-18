@@ -289,7 +289,7 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
 
             grid = app.query_one("#models")
             await pilot.press("2")
-            assert (row("strix_4.0"), row("strix_3.5"), row(doc["id"])) == ("Backup", "PC only", "INT8")
+            assert (row("strix_4.0"), row("strix_3.5"), row(doc["id"])) == ("Backup", "Can install", "INT8")
             assert row("rsed_demo_tone") == "FP32"
 
             app.device_result(custom)
@@ -317,11 +317,31 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
             app.device_result(dict(custom, model_ok="0"))
             assert row(doc["id"]) == "Has run · ESP32-S3"
 
-            for name in ("strix_3.5", "rsed_demo_tone"):
+            grid.move_cursor(row=grid.get_row_index("rsed_demo_tone"))
+            await pilot.press("f")
+            await pilot.pause()
+            assert app.screen is app.screen_stack[0] and not calls
+            app.device_result(dict(custom, chip="esp32c3"))  # The packaged firmware needs an ESP32-S3.
+            assert row("strix_3.5") == "PC only"
+            grid.move_cursor(row=grid.get_row_index("strix_3.5"))
+            await pilot.press("f")
+            await pilot.pause()
+            assert app.screen is app.screen_stack[0] and not calls
+
+            # Without esptool the app says how to get it before it asks anything.
+            app.device_result(custom)
+            monkeypatch.setattr(firmware, "find_spec", lambda name: None)
+            for name in ("strix_3.5", "strix_4.0"):  # One would install, the other would restore a backup.
                 grid.move_cursor(row=grid.get_row_index(name))
                 await pilot.press("f")
                 await pilot.pause()
-                assert app.screen is app.screen_stack[0] and not calls
+                assert "esptool" in app.screen.title_text and "uv pip install --python" in app.screen.body.plain
+                await pilot.press("escape")
+                await pilot.pause()
+            assert not calls
+            monkeypatch.undo()
+            monkeypatch.setattr(firmware, "identity", lambda port: custom)
+            monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path/"models"))
             grid.move_cursor(row=grid.get_row_index(doc["id"]))
             await pilot.press("f")
             await settle()
@@ -337,11 +357,18 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
     from rsed.deployment.image import detector_chunks, detector_manifest, detector_parts
     from rsed.deployment.layout import app_slot
     board = dict(chip="esp32s3", mac="aa", size=1 << 24, revision=2, octal=True)
-    boot, table, app = detector_parts(board)
-    assert builtin_hashes()[detector_manifest()["bundle_sha256"]] == "strix_4.0"
+    apps = detector_manifest()["apps"]
+    assert {entry["bundle_sha256"]: name for name, entry in apps.items()} == builtin_hashes()
+    for name, entry in apps.items():
+        data = bytearray(firmware_app(b""))
+        data[65536:] = detector_parts(board, name)[2]
+        data[0x8000:0x8020] = struct.pack("<HBBII16sI", 0x50AA, 0, 0, 0x10000, len(data) // 4096 * 4096 - 0x10000, b"factory", 0)
+        data[0x8030:0x8040] = hashlib.md5(data[0x8000:0x8020]).digest()
+        assert contents(bytes(data)) == (name, entry["bundle_sha256"])
+    boot, table, app = detector_parts(board, "strix_4.0")
     for wrong in (dict(chip="esp32c3"), dict(octal=False), dict(size=1 << 23)):
         with pytest.raises(ValueError, match="N16R8"):
-            detector_parts(dict(board, **wrong))
+            detector_parts(dict(board, **wrong), "strix_4.0")
 
     actual, writes = bytearray(), []
 
@@ -364,9 +391,9 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
     for name, before, boot_area in (("blank", blank, True), ("foreign", bytes(foreign), True), ("ours", bytes(ours), False)):
         actual[:], writes[:] = before, []
         folder = None if name == "blank" else keep(tmp_path/name, before)
-        assert (len(detector_chunks(board, before)) > 1) == boot_area
-        flash.install(None, board, folder, print)
-        assert contents(bytes(actual)) == ("strix_4.0", detector_manifest()["bundle_sha256"]) and app_slot(actual)
+        assert (len(detector_chunks(board, before, "strix_4.0")) > 1) == boot_area
+        flash.install(None, board, folder, "strix_4.0", print)
+        assert contents(bytes(actual)) == ("strix_4.0", apps["strix_4.0"]["bundle_sha256"]) and app_slot(actual)
         assert actual[0x10000:0x10000+len(app)] == app
         assert (writes[-1][0] == 0) == boot_area
         if not boot_area:
@@ -384,7 +411,7 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
     actual[:] = blank
     actual[0x300000] = 0
     with pytest.raises(ValueError, match="changed since backup"):
-        flash.install(None, board, None, print)
+        flash.install(None, board, None, "strix_4.0", print)
 
 
 def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
@@ -396,12 +423,13 @@ def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
     from rsed.tui.app import RsedApp
     monkeypatch.setenv("RSED_HOME", str(tmp_path))
     monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
-    strix = dict(detector="Strix 4.0", bundle_sha256=detector_manifest()["bundle_sha256"], model_ok="1",
+    strix = dict(detector="Strix 4.0", bundle_sha256=detector_manifest()["apps"]["strix_4.0"]["bundle_sha256"], model_ok="1",
                  serial_port="manual", hazards=[], sites=[])
     calls, ready = [], dict(folder="", port="manual", blank=True, boot=True)
 
-    def run(action, port, watch, folder=None, block=None):
+    def run(action, port, watch, folder=None, block=None, model=None):
         calls.append((action, folder))
+        assert model == ("strix_4.0" if action in ("prepare", "install") else None)
         if action == "prepare":
             return dict(ready)
         if action == "install":
@@ -429,7 +457,7 @@ def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
 
             grid = app.query_one("#models")
             await pilot.press("2")
-            assert str(grid.get_row("strix_4.0")[1]) == "Can install" and str(grid.get_row("strix_3.5")[1]) == "PC only"
+            assert str(grid.get_row("strix_4.0")[1]) == str(grid.get_row("strix_3.5")[1]) == "Can install"
             app.device_result(dict(standalone="1", model_id="x", chip="esp32c3"))
             assert str(grid.get_row("strix_4.0")[1]) == "PC only"
             app.device_result({})

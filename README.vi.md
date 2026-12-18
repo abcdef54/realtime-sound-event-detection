@@ -324,7 +324,7 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-Bo mạch nhận âm thanh từ PC qua USB. Nếu đã nạp Strix 4.0, chuyển đến [bước phát lại](rsed_c/README.md#replay-a-recording). Với ESP32-S3 N16R8, bản Desktop [cài Strix 4.0 ngay ở tab 2](docs/desktop.vi.md#cài-strix-40-lên-bo-mới) mà không cần ESP-IDF. Để tự tạo gói firmware độc lập, dùng Git và Python 3. Nếu đã tải đầy đủ mã nguồn, chỉ chạy lệnh cuối.
+Bo mạch nhận âm thanh từ PC qua USB. Nếu đã nạp Strix 4.0, chuyển đến [bước phát lại](rsed_c/README.md#replay-a-recording). Với ESP32-S3 N16R8, bản Desktop [cài Strix 4.0 hoặc mô hình tích hợp khác ngay ở tab 2](docs/desktop.vi.md#cài-mô-hình-tích-hợp) mà không cần ESP-IDF. Để tự tạo gói firmware độc lập, dùng Git và Python 3. Nếu đã tải đầy đủ mã nguồn, chỉ chạy lệnh cuối.
 
 ```bash
 git clone --depth 1 --single-branch --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git

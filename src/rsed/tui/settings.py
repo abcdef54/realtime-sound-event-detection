@@ -43,6 +43,7 @@ def diagnostics(app):
         ("Playback", ffplay(), "Install ffplay for playback or set RSED_FFPLAY."),
         ("Video", video, "Install FFmpeg and FFprobe."),
         ("USB", find_spec("serial"), "Install pyserial."),
+        ("ESP32 firmware", find_spec("esptool"), "Install the desktop extra."),
     ]
     for name, present, hint in checks:
         body.append(f"{'✓' if present else '○'}  {tr(name):<18}  {tr('Available') if present else tr(hint)}\n", "not bold")

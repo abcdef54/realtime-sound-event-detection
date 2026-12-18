@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import lzma
 from pathlib import Path
 import struct
 
 from ..adapters.embedded import CAPACITY, analyze, payload
 from ..adapters.external import config
 from ..demo import FOLDER
+from ..detector import bundle_path
 from .flash import digest, require
 from .layout import app_slot, SECTOR, TABLE
 
@@ -19,27 +21,30 @@ OFFSET = 0x90000
 
 
 def detector_manifest():
-    return json.loads((DETECTOR / "images.json").read_text(encoding="utf-8"))
+    return json.loads((DETECTOR / "manifest.json").read_text(encoding="utf-8"))
 
 
-def detector_parts(board):
+def detector_parts(board, name):
     """The packaged bootloader, partition table and detector app, for the one board they were built for."""
     require(board["chip"] == "esp32s3" and board["octal"] and board["size"] == 1 << 24,
             "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.")
     manifest = detector_manifest()
-    parts = []
-    for name in ("bootloader.bin", "partitions.bin", manifest["detector"] + ".bin"):
-        data = (DETECTOR / name).read_bytes()
-        require(digest(data) == manifest["files"][name], "Invalid firmware image")
-        parts.append(data)
-    minimum, maximum = struct.unpack_from("<HH", parts[0], 15)
+    boot, table = ((DETECTOR / file).read_bytes() for file in ("bootloader.bin", "partitions.bin"))
+    # The app is stored without its feature model, which the PC detector already ships.
+    entry = manifest["apps"][name]
+    rest = lzma.decompress((DETECTOR / (name + ".xz")).read_bytes())
+    at = entry["model_offset"]
+    app = rest[:at] + (bundle_path(name) / "features_int8.tflite").read_bytes() + rest[at:]
+    require(digest(app) == entry["sha256"] and digest(boot) == manifest["files"]["bootloader.bin"]
+            and digest(table) == manifest["files"]["partitions.bin"], "Invalid firmware image")
+    minimum, maximum = struct.unpack_from("<HH", boot, 15)
     require(minimum <= board["revision"] <= maximum, "Unsupported chip revision")
-    return parts
+    return boot, table, app
 
 
-def detector_chunks(board, original):
+def detector_chunks(board, original, name):
     """Replace only the app when the board can start it. Otherwise lay out the whole flash, boot area last."""
-    boot, table, app = detector_parts(board)
+    boot, table, app = detector_parts(board, name)
     n = (len(app) + SECTOR-1) // SECTOR * SECTOR
     try:
         offset, size = app_slot(original)

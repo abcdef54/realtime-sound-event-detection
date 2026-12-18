@@ -176,7 +176,7 @@ def deploy(esp, board, folder, block, progress):
     return dict(offset=offset, size=len(image), sha256=digest(image))
 
 
-def install(esp, board, folder, progress):
+def install(esp, board, folder, name, progress):
     """Write the packaged detector after checking that the backup still describes the board."""
     import esptool
     from .image import detector_chunks
@@ -186,7 +186,7 @@ def install(esp, board, folder, progress):
         same_board(meta, board)
     else:
         original = blank(board["size"])
-    chunks = detector_chunks(board, original)
+    chunks = detector_chunks(board, original, name)
     progress("Check current flash against backup")
     require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
     for offset, body in chunks:

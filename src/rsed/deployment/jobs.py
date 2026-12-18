@@ -43,7 +43,7 @@ def started(port, bundle):
     return dict(info, serial_port=port)
 
 
-def back_up(esp, board, port, progress, install=False):
+def back_up(esp, board, port, progress, install=None):
     """Save the flash unless it is blank or already saved. Report what an install would replace."""
     progress("Compare with saved backups")
     current, original = esp.flash_md5sum(0, board["size"]).lower(), flash.blank(board["size"])
@@ -54,7 +54,7 @@ def back_up(esp, board, port, progress, install=False):
         result.update(folder=str(folder), reused=bool(reused))
         original = flash.load_backup(folder)[1]
     if install:
-        result["boot"] = len(detector_chunks(board, original)) > 1
+        result["boot"] = len(detector_chunks(board, original, install)) > 1
     return result
 
 
@@ -68,15 +68,16 @@ def execute(action, port, root, folder=None):
 
     progress("Identify chip and read protection settings")
     with flash.connection(port) as (esp, board):
+        name = (root / "model").read_text(encoding="utf-8") if action in ("prepare", "install") else None
         if action in ("backup", "prepare"):
-            if action == "prepare":
-                detector_parts(board)  # Refuse another board before the long read.
-            return back_up(esp, board, port, progress, install=action == "prepare")
+            if name:
+                detector_parts(board, name)  # Refuse another board before the long read.
+            return back_up(esp, board, port, progress, install=name)
         folder = Path(folder) if folder else None
         if action in ("restore", "restore-all"):
             return flash.restore(esp, board, folder, progress, everything=action == "restore-all")
         if action == "install":
-            flash.install(esp, board, folder, progress)
+            flash.install(esp, board, folder, name, progress)
         else:
             flash.require(action == "deploy", "Unknown operation")
             block = (root / "block").read_bytes()
@@ -84,7 +85,7 @@ def execute(action, port, root, folder=None):
     if action == "install":
         progress("Confirm the detector starts")
         time.sleep(1.5)
-        return dict(info=started(port, detector_manifest()["bundle_sha256"]))
+        return dict(info=started(port, detector_manifest()["apps"][name]["bundle_sha256"]))
     progress("Confirm independent inference")
     time.sleep(1.5)
     from .image import HEADER
@@ -94,7 +95,7 @@ def execute(action, port, root, folder=None):
     return result
 
 
-def run(action, port, watch, *, folder=None, block=None):
+def run(action, port, watch, *, folder=None, block=None, model=None):
     from ..tui.connection import _USB_LOCK, resolve_port
 
     with _USB_LOCK, TemporaryDirectory(prefix="rsed-flash-") as tmp:
@@ -102,6 +103,8 @@ def run(action, port, watch, *, folder=None, block=None):
         port = resolve_port(port)
         if block is not None:
             flash.save(root / "block", block)
+        if model:
+            flash.save(root / "model", model.encode())
         watch(root / "step")
         try:
             proc = subprocess.run([sys.executable, "-m", __name__, action, port, tmp, str(folder or "")],

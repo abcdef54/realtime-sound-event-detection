@@ -1,5 +1,8 @@
 """Explicit confirmations for flash operations, independent of the recording library."""
+from importlib import invalidate_caches
+from importlib.util import find_spec
 from pathlib import Path
+import sys
 
 from rich.text import Text
 
@@ -19,6 +22,17 @@ def identity(port):
 
 
 class FirmwareActions:
+    def can_flash(self):
+        """Explain a missing esptool before any question, not after the last one."""
+        invalidate_caches()
+        if find_spec("esptool"):
+            return True
+        command = f'uv pip install --python "{sys.executable}" "esptool>=5.2,<6"'
+        self.push_screen(Details(self.tr("esptool is missing"), Text(self.tr(
+            "The app needs esptool to read and write ESP32 flash. Run this command in a terminal, then try again.") +
+            "\n\n" + command)))
+        return False
+
     def flash_job(self, label, work, done, folder=None, outside=None):
         def failed(error):
             if outside and str(error) == flash.OUTSIDE:
@@ -38,7 +52,7 @@ class FirmwareActions:
                        activity={2: "#model-progress", 5: "#flash-progress"}.get(self.page, "#convert-progress"))
 
     def action_backup_firmware(self):
-        if self.busy:
+        if self.busy or not self.can_flash():
             return
         port = self.port
 
@@ -73,6 +87,8 @@ class FirmwareActions:
 
     def restore_backup(self, item):
         from .backups import created, title
+        if not self.can_flash():
+            return
         port, folder = self.port, item.folder
 
         def restored(result):
@@ -133,7 +149,7 @@ class FirmwareActions:
 
     def installable(self, name):
         from ..deployment.image import detector_manifest
-        return name == detector_manifest()["detector"] and self.board_info.get("chip", "esp32s3") == "esp32s3"
+        return name in detector_manifest()["apps"] and self.board_info.get("chip", "esp32s3") == "esp32s3"
 
     def board_status(self, name, *, detail=False):
         """What the ESP32 can do with this model now. The table shows the first fact, the details show all."""
@@ -207,6 +223,8 @@ class FirmwareActions:
         self.action_use_board()
 
     def install_detector(self, name):
+        if not self.can_flash():
+            return
         port = self.port
 
         def finished(result):
@@ -224,14 +242,15 @@ class FirmwareActions:
 
             def begin(action):
                 if action:
-                    self.flash_job("Flash model", lambda watch: jobs.run("install", snapshot["port"], watch, folder=folder),
+                    self.flash_job("Flash model", lambda watch: jobs.run(
+                        "install", snapshot["port"], watch, folder=folder, model=name),
                                    finished, folder)
 
             self.push_screen(Choice(name, self.tr(text, port=snapshot["port"]), [("install-now", "Flash model")]), begin)
 
         def begin(action):
             if action:
-                self.flash_job("Back up firmware", lambda watch: jobs.run("prepare", port, watch), prepared)
+                self.flash_job("Back up firmware", lambda watch: jobs.run("prepare", port, watch, model=name), prepared)
 
         self.push_screen(Choice(name, self.tr(
             "For ESP32-S3 N16R8. The board restarts for a backup. You confirm before anything is written."),
@@ -311,6 +330,8 @@ class FirmwareActions:
                 audio_picker()
 
         def audio_picker():
+            if not self.can_flash():
+                return
             self.push_screen(Choice(key, self.tr(
                 "Choose audio for offline use. The board restarts for backup before you confirm."),
                 [("flash-demo", "Demo audio"), ("flash-file", "Choose WAV")]), choose)
@@ -331,7 +352,7 @@ class FirmwareActions:
                 audio_picker()
 
         def upgrade(action):
-            if not action:
+            if not action or not self.can_flash():
                 return
 
             def work(watch):

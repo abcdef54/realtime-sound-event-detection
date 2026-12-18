@@ -1,0 +1,48 @@
+{
+  "files": {
+    "bootloader.bin": "64d3314d2f947119322c978a8f34cd6bbb1988debb0731d7f1ddf8f390d0bc1b",
+    "partitions.bin": "d3f5b4b493314041255f3691f1277424dc876ae0fc2ab4b8a38eb84a772a8412"
+  },
+  "apps": {
+    "bubo_3.5": {
+      "bundle_sha256": "c308ada34045d39f2b1158ad1aee55e67d632db97da94d3351a3c2115a04a532",
+      "sha256": "74e30be948215b57bb49fe0ce42d70b868c23ccbc20f676ba5c6ac5ee62466b5",
+      "model_offset": 113996
+    },
+    "strix_3.5": {
+      "bundle_sha256": "6d2a136dadbf2506ca508f72ece71d995e14b7beaacacf477ddcae7002fd6a6f",
+      "sha256": "ef14846b4b522d2ba53070c43681a4cfb0189d40e55bb4753b818a20ddb46da6",
+      "model_offset": 110492
+    },
+    "strix_3.6": {
+      "bundle_sha256": "7e9ac89f64eac6aed4e281c142eceb1ca57db8ffa1c95b2bd843006d7827842f",
+      "sha256": "8ac1bcac3b39894897551d94e508bef82554f5a4e1a580f6c86de9828f6171b3",
+      "model_offset": 114184
+    },
+    "strix_3.7_quiet": {
+      "bundle_sha256": "824b2a83b60db3a7913750003b10cef9413937ee0ef36d43501062ce0d4bea6d",
+      "sha256": "50a93c184ff25ef429de1c5152da203dd57866cd02aa61ea71debe1b0998af0c",
+      "model_offset": 109960
+    },
+    "strix_3.8": {
+      "bundle_sha256": "85935c650646cb17b811959c2222065e61d90797eb4c7c1b80a711e8f4fbc91f",
+      "sha256": "e9700367cef1d3c4525c845cebbe9045acfd42e6e1a6a7971e279de171597b0d",
+      "model_offset": 114184
+    },
+    "strix_4.0": {
+      "bundle_sha256": "0e9aebeb66e17ce6e6735262e5b58de5b234d8692c2807f10c7267af81906267",
+      "sha256": "57319f87f880a53549e9f452a9bfe719a222cf6c5215a73170940c6ba2da153f",
+      "model_offset": 114184
+    },
+    "tyto_3.5": {
+      "bundle_sha256": "c403daecd8993259aa2b5892533ccb30999663c78bb6899658c9f37c09cd1a95",
+      "sha256": "90d4b5195147fb0f4657e64488b94bc2ab701537cf828b72875b752bf193ebb7",
+      "model_offset": 103412
+    },
+    "tyto_3.6": {
+      "bundle_sha256": "7f94ede02e4b95b0d9ada83e159ff243f18232f0f2024206f2cf883a49d6abb3",
+      "sha256": "a9b44c7b996c070258fd4d02dbe696c011135e0f0103af83b3a2200a61bd93fe",
+      "model_offset": 98732
+    }
+  }
+}

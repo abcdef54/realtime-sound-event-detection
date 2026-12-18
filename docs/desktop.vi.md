@@ -143,21 +143,21 @@ Tab 2 cho biết bo có thể làm gì với từng mô hình. Chọn một mô 
 | Bản sao | Có bản sao lưu của bo đang kết nối chứa mô hình này. | Khôi phục bản sao mới nhất |
 | INT8 | Mô hình tùy chỉnh đã sẵn sàng để nạp. | Bắt đầu các bước nạp bên dưới |
 | FP32 | Mô hình tùy chỉnh cần bản INT8. | Nhắc mở tab 8 |
-| Có thể cài | Bản Desktop có sẵn mô hình này cho ESP32-S3 N16R8. | Bắt đầu [cài lần đầu](#cài-strix-40-lên-bo-mới) |
-| Chỉ PC | Chưa có bản sao nào của bo này chứa mô hình. | Chỉ tới [cách build bằng ESP-IDF](../rsed_c/README.md#regenerate-the-reference-build) |
+| Có thể cài | Bản Desktop có sẵn firmware của mô hình này cho ESP32-S3 N16R8. | Bắt đầu [cài mô hình](#cài-mô-hình-tích-hợp) |
+| Chỉ PC | Chưa có firmware cho chip đang kết nối và chưa có bản sao nào của bo này chứa mô hình. | Chỉ tới [cách build bằng ESP-IDF](../rsed_c/README.md#regenerate-the-reference-build) |
 
 **Sao lưu rồi khôi phục** lưu firmware hiện tại trước khi ghi. **Chỉ khôi phục** ghi luôn mà không lưu. Mô hình đã thay đổi được tính là mô hình mới, nên dấu **Đã chạy** cũ không còn áp dụng.
 
-### Cài Strix 4.0 lên bo mới
+### Cài mô hình tích hợp
 
-Bản Desktop có sẵn Strix 4.0 cho **ESP32-S3 N16R8** (flash 16 MB, PSRAM octal 8 MB). Bạn không cần ESP-IDF. Ứng dụng từ chối mọi bo khác trước khi ghi.
+Bản Desktop có sẵn firmware của mọi mô hình tích hợp cho **ESP32-S3 N16R8** (flash 16 MB, PSRAM octal 8 MB). Bo mới hoặc bo trống cũng dùng được. Bạn không cần ESP-IDF. Ứng dụng từ chối mọi bo khác trước khi ghi.
 
 1. Cắm vào cổng USB tích hợp của bo. Đóng các ứng dụng khác đang giữ cổng. Nếu tab 5 không nhận được phản hồi từ RSED, hãy làm tiếp bước sau.
-2. Ở tab 2, chọn **strix_4.0** và nhấn **F**. Chọn **Sao lưu firmware**. Bo khởi động lại. Ứng dụng kiểm tra chip, dung lượng flash và PSRAM rồi lưu flash hiện tại. Flash trống thì không cần sao lưu.
+2. Ở tab 2, chọn một mô hình, ví dụ **strix_4.0**, rồi nhấn **F**. Chọn **Sao lưu firmware**. Bo khởi động lại. Ứng dụng kiểm tra chip, dung lượng flash và PSRAM rồi lưu flash hiện tại. Flash trống thì không cần sao lưu.
 3. Đọc kỹ phần sẽ bị thay thế. Nếu bo đã chạy được ứng dụng ESP-IDF và còn đủ chỗ, chỉ phần ứng dụng thay đổi. Nếu không, ứng dụng ghi cả bộ khởi động và bảng phân vùng, đồng thời xóa cấu hình do firmware cũ lưu.
 4. Chọn **Nạp mô hình**. Chờ hộp **Nạp mô hình lên ESP32 thành công**. Ứng dụng đọc mã băm của mô hình từ bo trước khi báo thành công.
 
-Nếu không kết nối được, giữ nút **BOOT** khi cắm lại USB rồi thử lại.
+Nếu không kết nối được, giữ nút **BOOT** khi cắm lại USB rồi thử lại. Nếu ứng dụng báo thiếu esptool, chạy lệnh hiện trên màn hình. Cấu hình `desktop` đã có sẵn esptool.
 
 ### Chuẩn bị
 
@@ -187,7 +187,7 @@ Trong **5 → Chi tiết**, **Cửa sổ đã xử lý** hiển thị hai lần 
 
 Đã thử thật trên ESP32-S3 N16R8, flash 16 MiB, PSRAM 8 MiB, USB Serial/JTAG, ứng dụng factory 15 MiB. Các ảnh cho ESP32, S2, S3 thông thường, C2, C3, C5, C6, C61, H2 và P4 đã biên dịch. Cần kiểm tra phần cứng từng bo trước khi triển khai thực tế.
 
-RSED chọn ảnh theo chip, kiểm tra phiên bản và phân vùng. Cần bộ khởi động và ứng dụng ESP-IDF phù hợp, bảng phân vùng có mã kiểm tại 0x8000 và phân vùng factory hoặc OTA đầu tiên khi thông tin OTA còn trống. Ứng dụng từ chối phân vùng không xác định, OTA có lịch sử, Secure Boot hoặc flash mã hóa. Bo ESP32-S3 N16R8 còn trống cần [cài Strix 4.0](#cài-strix-40-lên-bo-mới) trước. Chức năng khôi phục chỉ ghi vùng ứng dụng. Nếu vùng khác đã đổi, ứng dụng dừng và hỏi trước khi khôi phục toàn bộ flash.
+RSED chọn ảnh theo chip, kiểm tra phiên bản và phân vùng. Cần bộ khởi động và ứng dụng ESP-IDF phù hợp, bảng phân vùng có mã kiểm tại 0x8000 và phân vùng factory hoặc OTA đầu tiên khi thông tin OTA còn trống. Ứng dụng từ chối phân vùng không xác định, OTA có lịch sử, Secure Boot hoặc flash mã hóa. Bo ESP32-S3 N16R8 còn trống cần [cài một mô hình tích hợp](#cài-mô-hình-tích-hợp) trước. Chức năng khôi phục chỉ ghi vùng ứng dụng. Nếu vùng khác đã đổi, ứng dụng dừng và hỏi trước khi khôi phục toàn bộ flash.
 
 Mô hình cần vừa trong RAM và phân vùng cùng với âm thanh. Ảnh S3 octal dùng tối đa 2 MiB cho tensor. Các ảnh dùng RAM trong có thể chỉ chạy được mô hình nhỏ. Nếu không đủ RAM, bản sao vẫn còn để khôi phục. Chọn WAV ngắn, tối đa 4 triệu khung đầu vào và 2.097.152 mẫu sau đổi tần số. Hãy kiểm tra giới hạn phân vùng thực tế của bo.
 

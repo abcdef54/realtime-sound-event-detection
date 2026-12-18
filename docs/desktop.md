@@ -78,21 +78,21 @@ Page 2 shows what the board can do with each detector. Highlight a detector and 
 | Backup | A backup of the connected board contains this model. | Restores the newest backup |
 | INT8 | The custom model is ready to flash. | Starts the steps in the next section |
 | FP32 | The custom model needs an INT8 copy. | Points to page 8 |
-| Can install | Desktop includes this detector for the ESP32-S3 N16R8. | Starts [the first installation](#install-strix-40-on-a-new-board) |
-| PC only | No backup of this board contains this detector. | Points to the [ESP-IDF build steps](../rsed_c/README.md#regenerate-the-reference-build) |
+| Can install | Desktop includes firmware for this detector on the ESP32-S3 N16R8. | Starts [the installation](#install-a-built-in-detector) |
+| PC only | No firmware is available for the connected chip, and no backup of this board contains this detector. | Points to the [ESP-IDF build steps](../rsed_c/README.md#regenerate-the-reference-build) |
 
 **Back up, then restore** saves the current firmware first. **Restore only** replaces it without a copy. A changed model counts as a new model, so an old **Has run** mark does not carry over.
 
-### Install Strix 4.0 on a new board
+### Install a built-in detector
 
-Desktop includes Strix 4.0 for the **ESP32-S3 N16R8** (16 MB flash, 8 MB octal PSRAM). You do not need ESP-IDF. The app refuses every other board before it writes.
+Desktop includes firmware for every built-in detector on the **ESP32-S3 N16R8** (16 MB flash, 8 MB octal PSRAM). It works on a new or blank board too. You do not need ESP-IDF. The app refuses every other board before it writes.
 
 1. Connect the native USB port. Close other serial monitors. If page 5 finds no RSED reply, continue with the next step.
-2. On page 2 highlight **strix_4.0** and press **F**. Select **Back up firmware**. The board restarts. The app checks the chip, flash size and PSRAM, then saves the current flash. A blank flash needs no backup.
+2. On page 2 highlight a detector such as **strix_4.0** and press **F**. Select **Back up firmware**. The board restarts. The app checks the chip, flash size and PSRAM, then saves the current flash. A blank flash needs no backup.
 3. Read what the app will replace. If the board can already start ESP-IDF apps and has room, only the app changes. Otherwise the app also writes the bootloader and partition table, and clears settings saved by the previous firmware.
 4. Select **Flash model**. Wait for **Model flashed to ESP32**. The app reads the detector's bundle hash from the board before it reports success.
 
-If the connection fails, hold **BOOT** while you reconnect USB, then try again.
+If the connection fails, hold **BOOT** while you reconnect USB, then try again. If the app says that esptool is missing, run the command it shows. The `desktop` extra already includes esptool.
 
 ## Flash a standalone model
 
@@ -109,4 +109,4 @@ Use **Flash model** on page 8 to run a trusted INT8 waveform classifier on a rep
 
 Hardware testing covered an ESP32-S3 N16R8 with 16 MiB flash, 8 MiB octal PSRAM, a 15 MiB factory partition and native USB Serial/JTAG. Additional builds cover ESP32, S2, generic S3, C2, C3, C5, C6, C61, H2 and P4. Those builds need testing on their respective boards. Generic builds use internal RAM. The octal S3 build reserves up to 2 MiB for tensors. Audio is limited to four million source frames and 2,097,152 resampled samples. The model and PCM must fit in the app slot.
 
-Deployment requires a compatible ESP-IDF bootloader and existing app, a checksummed partition table at 0x8000 and a factory slot or first OTA slot with empty OTA metadata. The tool refuses protected devices, active OTA histories or ambiguous layouts. A blank ESP32-S3 N16R8 needs [Strix 4.0](#install-strix-40-on-a-new-board) first. Restore stops if flash outside the application has changed, then asks before it returns the whole flash to the backup. Keep the snapshot for recovery.
+Deployment requires a compatible ESP-IDF bootloader and existing app, a checksummed partition table at 0x8000 and a factory slot or first OTA slot with empty OTA metadata. The tool refuses protected devices, active OTA histories or ambiguous layouts. A blank ESP32-S3 N16R8 needs [a built-in detector](#install-a-built-in-detector) first. Restore stops if flash outside the application has changed, then asks before it returns the whole flash to the backup. Keep the snapshot for recovery.

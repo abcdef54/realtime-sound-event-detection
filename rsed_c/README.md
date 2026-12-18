@@ -7,7 +7,7 @@ Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC send
 | Current setup | Next step |
 |---|---|
 | The board already runs the matching `detect` firmware | [Replay a recording](#replay-a-recording) |
-| The board is new or runs different firmware | [Install from the Desktop app](../docs/desktop.md#install-strix-40-on-a-new-board), or [find the serial port](#choose-a-serial-port) and [build and flash Strix](#build-and-flash-strix-40) |
+| The board is new or runs different firmware | [Install from the Desktop app](../docs/desktop.md#install-a-built-in-detector), or [find the serial port](#choose-a-serial-port) and [build and flash Strix](#build-and-flash-strix-40) |
 | You need reference inputs and outputs for development | [Regenerate the reference build](#regenerate-the-reference-build) |
 | You need to time the neural network alone | [Run the speed benchmark](#speed-benchmark) |
 
@@ -106,14 +106,14 @@ The default detector uses one core for inference. Build with `-D RSED_DETECT_DUA
 
 ### Rebuild the images in Desktop
 
-Desktop ships this build without dates or local paths. Stage the model as shown above. In an ESP-IDF 6.1.1 shell run the following commands from `rsed_c/firmware`.
+Desktop ships one build per built-in detector, without dates or local paths. The builds need the files listed above. In an ESP-IDF 6.1.1 shell run the following commands from the repository root. Name every detector, because `package.py` replaces the complete set.
 
 ```bash
-idf.py -B build_release -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_release/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;variants/release.defaults" -D PROJECT_VER=strix_4.0 -D RSED_APP=detect -D RSED_DETECTOR=strix_4_0 build
-python package.py build_release
+bash rsed_c/firmware/release.sh .venv/bin/python build/firmware bubo_3.5 strix_3.5 strix_3.6 strix_3.7_quiet strix_3.8 strix_4.0 tyto_3.5 tyto_3.6
+python rsed_c/firmware/package.py build/firmware
 ```
 
-`package.py` checks the target and the detector hash, then updates `src/rsed/resources/esp32s3`. Test the images on a board before you commit them.
+`package.py` checks the target and the detector hash, then updates `src/rsed/resources/esp32s3`. It stores each app without its feature model, because Desktop already holds that file. A build in another folder changes the ELF hash that ESP-IDF stores and the image checksums, but not the code. Test the images on a board before you commit them.
 
 ## Speed benchmark
 

@@ -1102,3 +1102,9 @@ VI.update({
     "The bootloader, partition table or saved settings also changed since this backup. Nothing was written. Return the whole flash to {time}?":
         "Bộ khởi động, bảng phân vùng hoặc cấu hình cũng đã thay đổi sau bản sao này. Chưa ghi gì. Đưa toàn bộ flash về lúc {time}?",
 })
+
+VI.update({
+    "esptool is missing": "Thiếu esptool", "ESP32 firmware": "Nạp ESP32",
+    "The app needs esptool to read and write ESP32 flash. Run this command in a terminal, then try again.":
+        "Ứng dụng cần esptool để đọc và ghi flash của ESP32. Chạy lệnh sau trong terminal rồi thử lại.",
+})
