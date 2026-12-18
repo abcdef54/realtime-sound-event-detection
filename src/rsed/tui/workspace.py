@@ -136,15 +136,20 @@ class WorkspaceActions:
 
     def restriction(self, action):
         from ..adapters.external import restriction
-        if action in ("both", "replay") and self.board_info.get("standalone") == "1":
-            return self.tr("The board loops its saved audio. Page 5 checks progress. USB datasets require Waveform v1.")
+        if action in ("both", "replay") and not self.package and self.board_info.get("standalone") == "1":
+            return self.tr("Select the model running on ESP32 on page 2.")
         if not self.package:
             return ""
         if action in ("detect", "review", "listen") and self.slug:
             if not (self.store.path(self.slug) / "pcm.npy").is_file():
                 return self.tr("Source audio is missing. Import the recording again.")
         if action in ("replay", "both", "view", "differences") and self.checks[self.model].state == "INT8":
-            return self.tr("PC recordings · ESP32 dataset on page 4")
+            if action in ("both", "replay") and self.board_info:
+                from ..adapters.waveform_board import compatible
+                from .device import waveform_hint
+                if not compatible(self.package, self.board_info):
+                    return waveform_hint(self.board_info, self.tr, self.package)
+            return ""
         return self.tr(restriction(action))
 
     def blocked(self, action):
@@ -179,7 +184,7 @@ class WorkspaceActions:
             return self.tr("Select or import a recording first.")
         if action in ("view", "differences") and len(self.available) != 2:
             return self.tr("Run both devices with B to compare their alerts.")
-        if action == "replay" and "pc" not in self.available:
+        if action == "replay" and not self.package and "pc" not in self.available:
             return self.tr("Run this recording on the PC with the selected detector first.")
         if action in ("export", "report") and not self.available:
             return self.tr("Select a recording with results first.")

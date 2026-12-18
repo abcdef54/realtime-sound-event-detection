@@ -11,6 +11,7 @@ class Hit:
     row: int
     source: str
     profile: str
+    event_index: int | None = None
 
 
 @dataclass(frozen=True)
@@ -29,7 +30,7 @@ def group_events(alerts: list[Alert], view: str, differences: bool = False) -> l
         for source in ("pc", "board") if view == "both" else (view,):
             sounds = getattr(alert, source)
             if sounds:
-                groups.setdefault((alert.time, sounds), []).append(Hit(index, source, alert.profile))
+                groups.setdefault((alert.time, sounds), []).append(Hit(index, source, alert.profile, getattr(alert, source + "_index")))
     return [Event(time, sounds, tuple(hits)) for (time, sounds), hits in groups.items()]
 
 

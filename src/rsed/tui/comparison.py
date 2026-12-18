@@ -17,6 +17,8 @@ class Alert:
     board: Sounds
     pc_span: tuple = ()
     board_span: tuple = ()
+    pc_index: int | None = None
+    board_index: int | None = None
 
     @property
     def verdict(self) -> str:
@@ -58,3 +60,20 @@ def export_alerts(folder: Path, model: str, alerts: list[Alert], *, paired: bool
             writer.writerow((row.time, row.profile, ", ".join(row.pc), ", ".join(row.board),
                              row.verdict if paired else "", str(row.pc_span or ""), str(row.board_span or "")))
         return Path(out.name)
+
+
+def portable_alerts(docs):
+    """Join by label and onset. Preserve each side's own review index."""
+    pairs = {}
+    for source, doc in docs.items():
+        seen = {}
+        for i, event in enumerate(doc["events"]):
+            time = event["start_s"] if event.get("alert_s") is None else event["alert_s"]
+            key = (time, event.get("profile") or "", event["label"])
+            rank = seen.get(key, 0)
+            seen[key] = rank + 1
+            data = pairs.setdefault((*key, rank), dict(pc=(), board=()))
+            data[source] = (event["label"],)
+            data[source + "_span"] = (event["start_s"], event["end_s"])
+            data[source + "_index"] = i
+    return [Alert(*key[:2], **pairs[key]) for key in sorted(pairs)]

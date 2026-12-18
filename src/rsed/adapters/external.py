@@ -24,8 +24,11 @@ def fingerprint(doc):
     return hashlib.sha256(json.dumps(doc, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
-def output_path(store, slug, doc):
-    return store.portable(slug) / (fingerprint(doc) + ".json")
+def output_path(store, slug, doc, source="pc"):
+    key = fingerprint(doc)
+    if source == "board":
+        key = hashlib.sha256(("ESP32:" + key).encode()).hexdigest()
+    return store.portable(slug) / (key + ".json")
 
 
 def config(doc):

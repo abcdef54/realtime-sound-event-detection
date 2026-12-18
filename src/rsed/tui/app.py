@@ -24,7 +24,7 @@ from ..packages import discover, install_package, remove_package
 from . import benchmark, services as svc
 from .browser import DetectorPicker
 from .connection import AUTO, ConnectionIssue, NO_BOARD
-from .comparison import Alert, compare_alerts, export_alerts
+from .comparison import compare_alerts, export_alerts, portable_alerts
 from .device import verdict
 from .conversion import ConversionActions
 from .firmware import FirmwareActions
@@ -531,7 +531,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
     def package_status(self, doc):
         if reason := external.unavailable(doc):
             return self.tr("Inspection only") + " · " + self.tr(reason)
-        status = "PC recordings · ESP32 dataset on page 4" if self.checks[doc["id"]].state == "INT8" else "PC recordings only"
+        status = "PC + ESP32" if self.checks[doc["id"]].state == "INT8" else "PC recordings only"
         return self.tr(status) + " · " + (", ".join(doc.get("profiles", [])) or "—")
 
     def highlighted_model(self):
@@ -662,7 +662,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             if selected:
                 hit, timestamp = selected
                 if self.package:
-                    self.open_review(self.result_path().name, hit.profile, timestamp, event_index=hit.row)
+                    self.open_review(self.result_path(hit.source).name, hit.profile, timestamp, event_index=hit.event_index)
                 else:
                     self.open_review(hit.source, hit.profile, timestamp)
 
@@ -711,8 +711,10 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         ms = round((window - duration) * 1000)
         return self.tr("Detection adds {ms} ms of silence", ms=ms or "<1")
 
-    def result_path(self):
-        return external.output_path(self.store, self.slug, self.package)
+    def result_path(self, source=None):
+        if source is None:
+            source = "board" if "board" in self.available and (self.source == "board" or "pc" not in self.available) else "pc"
+        return external.output_path(self.store, self.slug, self.package, source)
 
     def show_alerts(self) -> None:
         self.show_device()
@@ -724,12 +726,13 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.query_one("#recording-title", Static).update("    /    ".join(filter(None, (title, note, self.filter_text))))
         docs = {}
         if self.slug and self.package:
-            try:
-                docs["pc"] = read_result(self.result_path(), self.slug, self.clips[self.slug]["duration"])
-            except FileNotFoundError:
-                pass
-            except (OSError, ValueError) as exc:
-                self.notify(str(exc), severity="warning", markup=False)
+            for source in ("pc", "board"):
+                try:
+                    docs[source] = read_result(self.result_path(source), self.slug, self.clips[self.slug]["duration"])
+                except FileNotFoundError:
+                    pass
+                except (OSError, ValueError) as exc:
+                    self.notify(str(exc), severity="warning", markup=False)
         elif self.slug:
             for source, suffix in (("pc", ""), ("board", "_board")):
                 doc = svc.read_json(self.store.model_file(self.slug, self.model + suffix))
@@ -738,9 +741,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.documents = docs
         self.available = set(docs)
         if self.package:
-            self.alerts = [Alert(e["start_s"] if e.get("alert_s") is None else e["alert_s"],
-                                 e.get("profile") or "", (e["label"],), ())
-                           for e in docs.get("pc", {}).get("events", [])]
+            self.alerts = portable_alerts(docs)
         else:
             self.alerts = compare_alerts(docs.get("pc", {}), docs.get("board", {}))
         self.render_alerts()
@@ -819,9 +820,11 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.notify(self.tr("Select a recording with results first."))
             return
         try:
-            if self.package:
-                path = self.store.path(self.slug) / f"{self.model}-{uuid4().hex[:10]}.csv"
-                export_result(self.documents["pc"], path)
+            if self.package and not (self.source == "both" and len(self.available) == 2):
+                source = self.source if self.source in self.available else next(iter(self.available))
+                device = "ESP32" if source == "board" else "PC"
+                path = self.store.path(self.slug) / f"{self.model}-{device}-{uuid4().hex[:10]}.csv"
+                export_result(self.documents[source], path)
             else:
                 path = export_alerts(self.store.path(self.slug), self.model, self.alerts, paired=len(self.available) == 2)
         except OSError as exc:
@@ -854,8 +857,10 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         alert = self.selected_alert()
         if self.package:
             grid = self.query_one("#events", DataTable)
-            index = int(grid.ordered_rows[grid.cursor_row].key.value) if alert else None
-            self.open_review(self.result_path().name, alert.profile if alert else "",
+            source = "board" if "board" in self.available and (
+                self.source == "board" or "pc" not in self.available or (alert and not alert.pc)) else "pc"
+            index = getattr(alert, source + "_index") if alert else None
+            self.open_review(self.result_path(source).name, alert.profile if alert else "",
                              alert.time if alert else None, event_index=index)
             return
         board = ("pc" not in self.available or (self.source == "board" and "board" in self.available)
@@ -1520,6 +1525,17 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
         def complete(result):
             info, doc = result
+            if self.package:
+                self.comparisons.clear_project()
+                self.device_result(info)
+                self.display_run(slug, "both" if paired else "board")
+                if paired:
+                    self.action_page(3)
+                    self.focus_alerts()
+                message = f"{slug} · " + verdict("ESP32", doc["performance"], self.tr)
+                self.query_one("#replay-result", Static).update(Text(message))
+                self.status(message)
+                return
             timing = doc["board"]["ms_median"]
             self.last_replay = model, slug, timing
             self.last_perf = doc.get("performance", {})

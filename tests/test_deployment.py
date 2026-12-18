@@ -201,3 +201,15 @@ def test_pinned_model_needs_matching_graph_and_usb():
     for change in (dict(model_id="other"), dict(model_sha256="456"), dict(model_ok="0")):
         assert not compatible(doc, dict(info, **change))
     assert compatible(doc, {"waveform": "1"})
+
+
+def test_paired_portable_events_keep_separate_indexes():
+    from rsed.tui.comparison import portable_alerts
+    from rsed.tui.events import group_events
+
+    a = dict(start_s=0, end_s=1, label="a")
+    b = dict(start_s=0, end_s=2, label="b")
+    rows = portable_alerts(dict(pc=dict(events=[a, b]), board=dict(events=[b])))
+    assert [row.verdict for row in rows] == ["PC only", "Match"]
+    assert group_events(rows, "board")[0].hits[0].event_index == 0
+    assert group_events(rows, "pc")[1].hits[0].event_index == 1

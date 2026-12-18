@@ -48,6 +48,16 @@ def detect(store: RecordingStore, slug: str, model: str, progress=None) -> dict:
 
 
 def replay(store: RecordingStore, slug: str, model: str, port: str, progress=None) -> tuple[dict, dict]:
+    from ..detector import bundle_names
+    if model not in bundle_names():
+        from contextlib import closing
+        from ..adapters.external import output_path
+        from ..adapters.waveform_board import BoardWaveform
+        from ..reallife.run import run_external
+        with connected(port) as (device, board), closing(BoardWaveform(model, board)) as adapter:
+            doc = run_external(store, slug, adapter, progress=progress,
+                               out=output_path(store, slug, adapter.doc, "board"))
+            return dict(adapter.identity, serial_port=device), doc
     detector = Detector.load(bundle_path(model))
     try:
         features(store, slug, detector, model, extract=False)

@@ -311,7 +311,7 @@ class LibraryActions:
             return bool(meta.get("video"))
         if self.package:
             from ..adapters.external import output_path
-            return field == "pc" and output_path(self.store, slug, self.package).is_file()
+            return output_path(self.store, slug, self.package, field).is_file()
         return self.store.model_file(slug, self.model + ("_board" if field == "board" else "")).exists()
 
     def sort_clips(self, field):

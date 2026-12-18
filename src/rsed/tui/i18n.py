@@ -999,3 +999,5 @@ VI.update({
     "Open page 4": "Mở tab 4",
     "Press U to check the board.": "Nhấn U để kiểm tra bo.",
 })
+
+VI["Select the model running on ESP32 on page 2."] = "Ở tab 2, chọn mô hình đang chạy trên ESP32."
