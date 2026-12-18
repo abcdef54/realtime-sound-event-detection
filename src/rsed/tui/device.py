@@ -51,6 +51,6 @@ def waveform_hint(info, tr):
     if info.get("waveform") == "1":
         return tr("Waveform v1 detected. Use page 4 to measure INT8 on ESP32.")
     if info.get("detector"):
-        return tr("Last check · {name} only runs its built-in model. Run this INT8 on PC or use a board with Waveform v1.",
+        return tr("Last check · {name} runs its own model. For USB benchmarks use Waveform v1. Page 8 can replace the app.",
                   name=info["detector"])
-    return tr("Try this INT8 on PC first. ESP32 needs Waveform v1 firmware to receive custom models. Strix cannot load them.")
+    return tr("For USB benchmarks use Waveform v1. For independent inference use Flash model on page 8.")

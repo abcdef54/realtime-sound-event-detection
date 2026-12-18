@@ -1428,7 +1428,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         elif self.connection_hint:
             lines = [self.tr.error(self.connection_hint)]
         elif self.port == AUTO:
-            lines = [self.tr("Looking for an ESP32-S3…")]
+            lines = [self.tr("Looking for an ESP32…")]
         elif self.missing_port:
             lines = [self.tr("Serial port {port} not found.", port=self.port)]
             if os.environ.get("WSL_DISTRO_NAME"):

@@ -91,7 +91,7 @@ def analyze(doc, data):
         if (t.Type() != types.INT8 or not q or q.ScaleLength() != 1 or q.ZeroPointLength() != 1
                 or not math.isfinite(q.Scale(0)) or q.Scale(0) <= 0 or not -128 <= q.ZeroPoint(0) <= 127):
             raise ValueError("Requires signed INT8 input and output")
-    return Check("INT8", "Waveform v1 · verify on ESP32")
+    return Check("INT8", "INT8 · ready for a board test")
 
 
 def inspect_model(doc):

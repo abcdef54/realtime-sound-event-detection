@@ -22,7 +22,7 @@ GRAPHITE = Theme("graphite", dark=True, background="#252422", foreground="#faf5e
                  panel="#413d38", primary="#ffb284", secondary="#d8b5fa", accent="#ffb284",
                  variables={"quiet": "#ccc2b6", "line": "#70685f", "picked": "#60402e", "contrast": "#291909"})
 
-PAGES = ("Home", "Detectors", "Recordings", "Benchmark", "ESP32-S3", "Live mic")
+PAGES = ("Home", "Detectors", "Recordings", "Benchmark", "ESP32", "Live mic")
 
 
 @dataclass(frozen=True)

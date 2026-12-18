@@ -326,8 +326,8 @@ VI = {
     "auto or a serial port": "auto hoặc tên cổng nối tiếp",
     "Auto finds the native ESP32 USB port. For a USB adapter, select or enter its port.": "Ứng dụng tự tìm cổng USB tích hợp của ESP32. Nếu dùng bộ chuyển đổi USB, chọn hoặc nhập cổng của thiết bị.",
     "Auto connects while this tab is open. O switches ports. U checks again. Run on PC before replaying with Y.": "Ở chế độ tự động, ứng dụng tìm bo mạch khi mở tab này. Nhấn O để đổi cổng, U để kiểm tra lại. Chạy trên PC trước khi nhấn Y để phát lại trên bo mạch.",
-    "Looking for an ESP32-S3…": "Đang tìm ESP32-S3…",
-    "Waiting for an ESP32-S3. For a USB adapter, press O to select its port.": "Đang chờ ESP32-S3. Nếu dùng bộ chuyển đổi USB, nhấn O để chọn cổng.",
+    "Looking for an ESP32…": "Đang tìm ESP32…",
+    "Waiting for an ESP32. For a USB adapter, press O to select its port.": "Đang chờ ESP32. Nếu dùng bộ chuyển đổi USB, nhấn O để chọn cổng.",
     "Multiple ESP32 boards found. Press O to select a port.": "Tìm thấy nhiều bo mạch ESP32. Nhấn O để chọn cổng.",
     "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O.": "WSL cần usbipd-win để kết nối USB. Cài công cụ này trên Windows hoặc nhấn O để chọn cổng.",
     "Cannot read USB devices. Check usbipd list in PowerShell.": "Không đọc được danh sách USB. Chạy usbipd list trong PowerShell để kiểm tra.",
@@ -721,7 +721,7 @@ VI = {
     "No labeled results yet. Run a clip, then label it in rsed review real-life.":
         "Chưa có bản ghi đủ dữ liệu để chấm. Ở tab 3, nhấn R để chạy rồi W để gán nhãn.",
     # USB
-    "ESP32-S3   /   USB connection": "ESP32-S3   /   Kết nối USB",
+    "ESP32   /   USB connection": "ESP32   /   Kết nối USB",
     "Example   COM3": "Ví dụ   COM3",
     "Example   /dev/ttyACM0": "Ví dụ   /dev/ttyACM0",
     "Reading {port}": "Đang đọc cổng {port}",
@@ -804,7 +804,7 @@ VI.update({
 })
 VI.update({
     "Blocked": "Chưa đạt", "Requires a TFLite waveform package": "Cần gói TFLite nhận dạng sóng âm",
-    "Convert to INT8": "Đổi sang INT8", "Waveform v1 · verify on ESP32": "Đạt định dạng · ESP32 cần Waveform v1",
+    "Convert to INT8": "Đổi sang INT8", "INT8 · ready for a board test": "Đạt định dạng · Có thể thử nạp",
     "Requires signed INT8 input and output": "Cần đầu vào và đầu ra INT8 có dấu",
     "Invalid TFLite model": "Mô hình TFLite không hợp lệ",
 })
@@ -890,10 +890,10 @@ VI.update({
         "Bo đang chạy {name}. Mô hình đã chọn cần firmware {expected}.",
     "Waveform v1 detected. Use page 4 to measure INT8 on ESP32.":
         "Đã nhận diện Waveform v1. Chạy bản INT8 trên ESP32 ở tab 4 để đo hiệu năng.",
-    "Last check · {name} only runs its built-in model. Run this INT8 on PC or use a board with Waveform v1.":
-        "Lần kiểm tra gần nhất · {name} chỉ chạy mô hình tích hợp. Chọn PC để thử bản INT8 này hoặc dùng bo có firmware Waveform v1.",
-    "Try this INT8 on PC first. ESP32 needs Waveform v1 firmware to receive custom models. Strix cannot load them.":
-        "Bạn có thể thử INT8 trên PC ngay. ESP32 cần firmware Waveform v1 để nhận mô hình tùy chỉnh. Strix chỉ chạy mô hình tích hợp.",
+    "Last check · {name} runs its own model. For USB benchmarks use Waveform v1. Page 8 can replace the app.":
+        "Lần kiểm tra gần nhất · {name} dùng mô hình tích hợp. Đo qua USB cần Waveform v1. Tab 8 cho phép thay ứng dụng.",
+    "For USB benchmarks use Waveform v1. For independent inference use Flash model on page 8.":
+        "Đo qua USB cần Waveform v1. Để chạy độc lập, chọn Nạp mô hình ở tab 8.",
     "FP32 runs on PC. Page 8 creates an INT8 copy.": "FP32 chạy trên PC. Sang tab 8 để tạo bản INT8.",
 })
 
@@ -959,4 +959,10 @@ VI.update({
     "No firmware for this chip": "Chưa có firmware cho chip này.",
     "Invalid or overlapping partitions": "Bảng phân vùng không hợp lệ hoặc chưa hỗ trợ.",
     "Flash changed since backup. Back up again.": "Flash đã thay đổi sau khi sao lưu. Hãy tạo bản sao mới.",
+})
+VI.update({
+    "Enter opens page 4. Flash model saves the model and audio on the board.":
+        "Enter mở tab 4. Nạp mô hình lưu cả mô hình và âm thanh trên bo.",
+    "For independent inference, choose Flash model. Use page 5 to restore the previous firmware.":
+        "Để bo tự chạy, chọn Nạp mô hình. Tab 5 cho phép khôi phục firmware cũ.",
 })

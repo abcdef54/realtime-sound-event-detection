@@ -174,7 +174,7 @@ def translate_workspace(app, tr) -> None:
     for widget, text in (
         ("home-hint", "Record from a microphone, import a file or try the 10 s sample."),
         ("model-title", "Detectors   /   Enter selects a built-in detector or shows package details"),
-        ("board-title", "ESP32-S3   /   USB connection"),
+        ("board-title", "ESP32   /   USB connection"),
     ):
         app.query_one("#" + widget, Static).update(tr(text))
 

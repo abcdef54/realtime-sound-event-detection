@@ -47,7 +47,8 @@ class ConversionActions:
             if check.state == "FP32":
                 hint = self.tr("Enter converts a trusted model. Keep the original and compare scores on page 4.")
             elif check.state == "INT8":
-                hint = waveform_hint(self.board_info, self.tr)
+                hint = self.tr("Enter opens page 4. Flash model saves the model and audio on the board.")
+                hint += "\n" + waveform_hint(self.board_info, self.tr)
             self.query_one("#convert-hint", Static).update(Text(hint))
 
     def action_benchmark_int8(self):
@@ -92,7 +93,7 @@ class ConversionActions:
             message += self.tr("INT8 copy created on PC. Calibrated {n} windows. Maximum score change {delta:.6g}.",
                               n=stats["windows"], delta=stats["max_error"])
             message += "\n\n" + self.tr("Close this window and press Enter on the INT8 row to open page 4.")
-            message += "\n" + waveform_hint(self.board_info, self.tr)
+            message += "\n" + self.tr("For independent inference, choose Flash model. Use page 5 to restore the previous firmware.")
             self.push_screen(Details(output["id"], Text(message)))
 
         def start(paths):
