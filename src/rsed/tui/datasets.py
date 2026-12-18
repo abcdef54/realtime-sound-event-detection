@@ -96,7 +96,9 @@ class DatasetActions:
                            count=len(dataset.annotations)) if dataset.annotations else self.tr(
                 "No event labels. This run measures alerts per hour, speed and memory.")
             actions = [("run-dataset", "Run on PC")]
-            if model in self.specs:
+            if model in self.checks and self.checks[model].state == "INT8":
+                info += "\n" + self.tr("ESP32 runs the graph. PC prepares audio and checks INT8 scores.")
+            if model in self.specs or model in self.checks and self.checks[model].state == "INT8":
                 actions.append(("run-board-dataset", "Run on ESP32"))
             self.push_screen(Choice(prompt, f"{dataset.root}  {dataset.split}\n{info}",
                                     actions),

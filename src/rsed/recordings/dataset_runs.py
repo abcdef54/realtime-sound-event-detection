@@ -81,16 +81,20 @@ def run_dataset(store, dataset, model, *, progress=None, cancel=None, board=None
         raise ValueError("No supported audio files in this folder.")
     native = model in bundle_names()
     device = "ESP32" if board is not None else "PC"
-    if board is not None and not native:
-        raise ValueError("Choose a built-in detector for detect firmware.")
     metrics = METRICS if native else METRICS[:1]
-    context = nullcontext(Detector.load(bundle_path(model))) if native else closing(load_external(model))
+    if native:
+        context = nullcontext(Detector.load(bundle_path(model)))
+    elif board is None:
+        context = closing(load_external(model))
+    else:
+        from ..adapters.waveform_board import BoardWaveform
+        context = closing(BoardWaveform(model, board))
     buckets = {m: defaultdict(lambda: defaultdict(Counter)) for m in metrics}
     timings, signatures, alerts = [], [], Counter()
     frames = labeled = 0
     count = len(dataset.files)
     with context as adapter, closing(dataset.recordings(cancel)) as recordings:
-        if board is not None:
+        if board is not None and native:
             from ..reallife.board import check_board, stream_document
             info = check_board(board, adapter)
         for index, (pcm, labels) in enumerate(recordings):
@@ -101,6 +105,8 @@ def run_dataset(store, dataset, model, *, progress=None, cancel=None, board=None
             signatures.append(digest.digest())
             if board is None:
                 doc = _predict(adapter, native, pcm, cancel)
+            elif not native:
+                doc = adapter.recording(pcm, "dataset", cancel=cancel)
             else:
                 doc, _, _ = stream_document(pcm, adapter, board, "dataset", info,
                                             lambda *_: check_cancelled(cancel))

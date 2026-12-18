@@ -820,3 +820,7 @@ VI.update({
     "Calibrated {n} windows. Maximum absolute score change {delta:.6g}. Verify on ESP32 before use.":
         "Đã hiệu chuẩn {n} cửa sổ. Chênh lệch điểm tuyệt đối lớn nhất {delta:.6g}. Hãy thử trên ESP32 trước khi dùng.",
 })
+VI.update({
+    "Waveform v1 firmware required. No model sent.": "Cần firmware Waveform v1. Chưa gửi mô hình.",
+    "ESP32 runs the graph. PC prepares audio and checks INT8 scores.": "ESP32 suy luận. PC xử lý âm thanh và đối chiếu điểm INT8.",
+})

@@ -13,13 +13,15 @@ from .store import write_json
 from .metrics import Score, SoundScore, local_results, package_scores, scores
 
 METRICS = ("class_aware_any", "class_aware_at_5s", "class_agnostic_any", "class_agnostic_at_5s")
-UNITS = ("max_step_ms", "hop_ms", "internal_free_bytes", "psram_free_bytes", "elapsed_ms", "mean_window_ms", "real_time_factor", "process_peak_bytes", "process_growth_bytes",
+UNITS = ("output_errors", "max_step_ms", "hop_ms", "internal_free_bytes", "psram_free_bytes", "elapsed_ms", "mean_window_ms", "real_time_factor", "process_peak_bytes", "process_growth_bytes",
          "mel_ms", "invoke_ms", "detector_ms", "tensor_arena_bytes", "usb_replay_ms", "cache_hit")
 
 
 def aggregate(timings):
     """Preserve the worst deadline and least free memory across recordings."""
     def reducer(key):
+        if key == "output_errors":
+            return sum
         if key == "max_step_ms":
             return max
         return min if key.endswith("_free_bytes") else median
