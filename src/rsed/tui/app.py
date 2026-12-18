@@ -159,9 +159,12 @@ class RsedApp(ConversionActions, WorkspaceActions, LibraryActions, SampleActions
             names = ("Start", "Model", "Clips", "Scores", "USB", "Mic")
         gap = " " if width < 110 else "  "
         names = (*names, "Compare", "INT8")
+        if sum(len(self.tr(name)) + len(gap) + 3 for name in names) > min(width, 126) - 4:
+            names = ("RSED", "AI", "WAV", "Test", "USB", "Mic", "A/B", "INT8")
+            gap = " "
         for i, item in enumerate(self.screen_stack[0].query("#nav Button"), 1):
             item.label = f"{i}{gap}{self.tr(names[i - 1])}"
-            item.styles.min_width = len(item.label.plain) + 2
+            item.styles.min_width = len(item.label.plain) + (1 if width < 78 else 2)
 
     def on_resize(self, event) -> None:
         root = self.screen_stack[0]
