@@ -8,13 +8,16 @@ Bộ phát hiện mặc định **Strix 4.0** dùng chung một mô hình với 
 
 [Nghe 6 ví dụ](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu) · [Xem kết quả đánh giá](#kết-quả-của-strix-40) · [Chạy trên ESP32-S3](#esp32-s3) · [Đọc nhật ký nghiên cứu](https://abcdef54.github.io/realtime-sound-event-detection/)
 
-Nhánh `main` có sẵn các mẫu `glass_break`, `dog_bark` và `alarm`. Thư viện của bạn ban đầu trống. Các bản ghi và nhãn dùng trong báo cáo không đi kèm ứng dụng.
+Nhánh `main` có sẵn các mẫu `glass_break`, `dog_bark` và `alarm`. Danh sách bản ghi của bạn ban đầu trống. Các bản ghi và nhãn dùng trong báo cáo không đi kèm ứng dụng.
 
 Các hướng dẫn từng bước, bằng app, bằng lệnh `rsed` và bằng Python:
 
 1. [Test mô hình trên máy tính](docs/huong-dan-test-local.md)
 2. [Cài và dùng mô hình trên ESP32-S3](docs/huong-dan-esp32-s3.md)
-3. [Cấu trúc và các thành phần của mã nguồn](docs/cau-truc-ma-nguon.md)
+3. [Tạo mô hình riêng và dùng trong app, lệnh `rsed` và Python](docs/huong-dan-mo-hinh-rieng.md)
+4. [Cấu trúc và các thành phần của mã nguồn](docs/cau-truc-ma-nguon.md)
+
+Hai trang tra cứu: [định dạng nhãn và thư mục dữ liệu](docs/dinh-dang-nhan.md) và [nơi lưu kết quả](docs/noi-luu-ket-qua.md).
 
 **[Hướng dẫn 8 tab, Doctor, bộ mẫu và ESP32](docs/desktop.vi.md)**
 
@@ -106,7 +109,7 @@ Tiếp tục từ bước `uv sync` theo hệ điều hành. Chạy `git sparse-
 
 ### Mở giao diện terminal (tùy chọn)
 
-![Trang chủ của RSED khi mở thư viện mới](docs/terminal.vi.png)
+![Trang chủ của RSED khi mở dự án mới](docs/terminal.vi.png)
 
 ```bash
 rsed tui --lang vi
@@ -156,7 +159,7 @@ Máy lưu cài đặt tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_H
 | 3 | Bản ghi | `Space` nghe, `/` tìm, `J` quản lý, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web, **F9** xuất báo cáo HTML |
 | 4 | Đánh giá | [**D** để chạy một bộ dữ liệu, **H** xem lịch sử](docs/comparing-detectors.vi.md#đánh-giá-trên-một-thư-mục-âm-thanh), `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
-| 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Ctrl+N` chọn cách báo, `Ctrl+E` nhật ký cảnh báo, `Ctrl+B` mic của ESP32, `Esc` dừng và lưu, `X` hủy bản thu |
+| 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Ctrl+N` chọn cách báo, `Ctrl+E` log cảnh báo, `Ctrl+B` mic của ESP32, `Esc` dừng và lưu, `X` hủy bản thu |
 | 7 | [So sánh](docs/comparing-detectors.vi.md) | `A` chọn mốc, `B` chọn ứng viên, `R` so sánh, `F` lọc thay đổi, `U` duyệt, `H` lịch sử, `X` xuất tệp |
 | 8 | INT8 | F7 ở tab 2 cài mẫu. Đổi sang INT8 và [nạp một lần để chạy độc lập và dùng qua USB](docs/desktop.vi.md#nạp-mô-hình-để-bo-tự-chạy) |
 
@@ -170,9 +173,9 @@ Máy lưu cài đặt tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_H
 
 **Thêm bản ghi** bằng phím `A`. Dán đường dẫn, kéo tệp vào ô đường dẫn nếu terminal hỗ trợ, hoặc nhấn ↓ để duyệt. Dùng Space để đánh dấu từng tệp, Backspace để lên thư mục cha rồi chọn **Thêm** hoặc nhấn `Ctrl+Enter`. **Thêm thư mục** bao gồm cả thư mục con. Tệp trùng tên được thêm hậu tố. Lựa chọn giữ video áp dụng cho cả lần thêm.
 
-**Chạy hàng loạt** với `F6`. Nếu cần, dùng `/` ở tab 3 để lọc bản ghi trước. Trong hàng đợi, `P` chọn PC hoặc PC + ESP32 cho tác vụ mới. Nhấn `K` để thêm bản ghi đã chọn hoặc `A` để thêm tất cả bản ghi đang hiển thị. `R` chạy, tạm dừng hoặc tiếp tục. Nhấn Enter để xem kết quả trong khi máy xử lý các bản ghi khác, `D` để xem nhật ký và `Y` để thử lại dòng bị lỗi.
+**Chạy hàng loạt** với `F6`. Nếu cần, dùng `/` ở tab 3 để lọc bản ghi trước. Trong hàng đợi, `P` chọn PC hoặc PC + ESP32 cho tác vụ mới. Nhấn `K` để thêm bản ghi đã chọn hoặc `A` để thêm tất cả bản ghi đang hiển thị. `R` chạy, tạm dừng hoặc tiếp tục. Nhấn Enter để xem kết quả trong khi máy xử lý các bản ghi khác, `D` để xem log và `Y` để thử lại dòng bị lỗi.
 
-Mỗi thư viện lưu hàng đợi tại `recordings/.queue.json`. Nếu bị gián đoạn, mở lại thư viện, nhấn `F6` rồi `R`. Ứng dụng chạy lại từ đầu bước bị gián đoạn. Khi thử lại qua USB, ứng dụng dùng lại kết quả và đặc trưng đã lưu trên PC nếu còn đủ hai tệp. Bỏ các dòng đã xong vẫn giữ bản ghi và kết quả.
+Mỗi dự án lưu hàng đợi tại `recordings/.queue.json`. Nếu bị gián đoạn, mở lại dự án, nhấn `F6` rồi `R`. Ứng dụng chạy lại từ đầu bước bị gián đoạn. Khi thử lại qua USB, ứng dụng dùng lại kết quả và đặc trưng đã lưu trên PC nếu còn đủ hai tệp. Bỏ các dòng đã xong vẫn giữ bản ghi và kết quả.
 
 #### Nghe và xem chi tiết
 
@@ -259,7 +262,7 @@ Dùng tên thư mục cuối cùng trong đường dẫn mà lệnh `prepare` in
 | Nhãn sự kiện và đánh giá cảnh báo của bạn | `annotations/clip.json` |
 | Kết quả chấm mặc định | `benchmarks/strix_4.0/results.json` |
 
-Các đường dẫn trên tính từ thư mục mà `rsed workspace current` hiển thị. Để sao chép thư viện cũ, chạy `rsed workspace import OLD_RECORDINGS --labels OLD_LABELS`. Thay hai tên thư mục bằng đường dẫn thực tế. Lệnh giữ nguyên dữ liệu gốc và bỏ qua mã bản ghi đã có trong dự án.
+Các đường dẫn trên tính từ thư mục mà `rsed workspace current` hiển thị. Để sao chép dự án cũ, chạy `rsed workspace import OLD_RECORDINGS --labels OLD_LABELS`. Thay hai tên thư mục bằng đường dẫn thực tế. Lệnh giữ nguyên dữ liệu gốc và bỏ qua mã bản ghi đã có trong dự án.
 
 Sau khi gắn nhãn sự kiện và đánh giá cảnh báo trên web, chạy `rsed real-life eval` để tính recall của sự kiện và precision của cảnh báo.
 
@@ -422,6 +425,6 @@ render_windows --conditions cochl_full --splits tune val --kinds stream
 
 ### Nhật ký nghiên cứu
 
-[Xem dòng thời gian và thư viện kết quả đánh giá bằng tiếng Việt](https://abcdef54.github.io/realtime-sound-event-detection/).
+[Xem dòng thời gian và các kết quả đánh giá bằng tiếng Việt](https://abcdef54.github.io/realtime-sound-event-detection/).
 
 [Mã nguồn Python](src/rsed) · [Quy trình tạo mô hình](src/rsed/build/recipe.py) · [Mã C chạy trên thiết bị](rsed_c) · [Kiểm thử](tests) · [Báo cáo đánh giá](https://github.com/abcdef54/realtime-sound-event-detection/tree/research/research/benchmark_results)

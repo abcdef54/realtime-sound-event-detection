@@ -93,7 +93,13 @@ copy src\rsed\resources\samples\*.mp3 am-thanh
 {"events": [{"hazard": "glass_break", "start": 4.5, "end": 7}]}
 ```
 
-Để test âm thanh của bạn, đặt thêm tệp vào thư mục này. Để chấm điểm một tệp, đặt bên cạnh một tệp nhãn JSON cùng tên, giống `glass_break.json` và `glass_break.mp3`.
+Để test âm thanh của bạn, đặt thêm tệp vào thư mục này. Để chấm điểm một tệp, tạo tệp nhãn JSON cùng tên ở bên cạnh, giống `glass_break.json` và `glass_break.mp3`.
+
+- `hazard` là mã của loại âm thanh.
+- `start` và `end` là giây bắt đầu và giây kết thúc của âm thanh đó, tính từ đầu tệp.
+- Với tệp không có âm thanh cần báo, ghi `{"events": []}`.
+
+[Trang định dạng nhãn](dinh-dang-nhan.md) ghi mọi quy tắc, bốn cách tạo tệp nhãn và cách sửa lỗi.
 
 Các nhãn dùng được là `explosion`, `glass_break`, `scream`, `alarm`, `baby_cry`, `siren`, `dog_bark` và `adult_cry`. Tệp không có nhãn vẫn chạy được, nhưng chỉ cho biết số cảnh báo.
 
@@ -165,14 +171,14 @@ Phần giữa hộp ghi điểm của từng cửa sổ 2 giây và ngưỡng. N
 
 1. Dán đường dẫn của tệp hoặc thư mục vào đây. Bạn cũng có thể nhấn **↓** để duyệt.
 2. Nhấn **Space** để chọn một hoặc nhiều tệp.
-3. Nhấn **Ctrl+Enter** hoặc bấm **Thêm** để đưa các tệp đã chọn vào thư viện.
+3. Nhấn **Ctrl+Enter** hoặc bấm **Thêm** để đưa các tệp đã chọn vào tab **Bản ghi**.
 4. **Thêm thư mục** lấy mọi tệp trong thư mục đang mở.
 
 Sau đó chọn bản ghi mới và nhấn **R** để chạy, giống bước 4.
 
 ### Bước 7. Chọn thư mục để chấm điểm
 
-Dùng bước này khi bạn có nhiều tệp. App chạy cả thư mục mà không chép âm thanh vào thư viện. Nhấn **4** rồi nhấn **D**.
+Dùng bước này khi bạn có nhiều tệp. Để có recall, precision và F1, ít nhất một tệp phải có [tệp nhãn JSON](dinh-dang-nhan.md) đi kèm. Nếu không có nhãn, app chỉ cho biết số cảnh báo và tốc độ. App chạy cả thư mục mà không chép âm thanh vào tab **Bản ghi**. Nhấn **4** rồi nhấn **D**.
 
 ![Hộp chọn thư mục dữ liệu âm thanh](images/vi/them-thu-muc.png)
 
@@ -204,9 +210,80 @@ Chọn dòng của thư mục và nhấn **Enter**.
 3. Điểm của lần chạy. Xem [cách đọc điểm](#đọc-điểm-đúng-cách).
 4. Tổng thời lượng, số cảnh báo, tốc độ và số tệp có nhãn.
 
-Chạy lại với mô hình khác để có thêm một dòng điểm. Để so từng cảnh báo của hai mô hình, đọc [hướng dẫn so sánh mô hình](comparing-detectors.vi.md).
+App lưu mỗi lần chạy. Nhấn **H** để xem lại các lần chạy cũ. [Trang nơi lưu kết quả](noi-luu-ket-qua.md) ghi rõ từng tệp được lưu.
 
-### Bước 11. Test trực tiếp bằng mic
+### Bước 11. Chọn hai mô hình để so sánh
+
+Tab **So sánh** cho biết mô hình B bắt thêm hoặc bỏ sót gì so với mô hình A. Bạn chỉ cần các bản ghi ở tab 3. Nếu chưa có bản ghi, app dùng ba mẫu có sẵn. Nhấn **7**.
+
+![Tab So sánh với các nút chọn A, B, môi trường và nút So sánh](images/vi/so-sanh-mo.png)
+
+1. Tab **7 So sánh**.
+2. Nhấn **A** để chọn mô hình làm mốc.
+3. Nhấn **B** để chọn mô hình cần thử.
+4. Nhấn **P** để đổi môi trường.
+5. Nhấn **R** để so sánh.
+
+Khi nhấn **A** hoặc **B**, app mở danh sách mô hình và các kết quả đã lưu.
+
+![Danh sách mô hình để làm mốc so sánh](images/vi/so-sanh-chon.png)
+
+1. Chọn một dòng rồi nhấn **Enter**. Ví dụ này dùng `tyto_3.6` làm A và `strix_4.0` làm B.
+
+Nếu một mô hình chưa chạy trên các bản ghi, app hỏi trước khi chạy.
+
+![Hộp hỏi chạy các bản ghi còn thiếu](images/vi/so-sanh-chay.png)
+
+1. Hai mô hình và số bản ghi.
+2. Bấm **Chạy và so sánh**.
+
+### Bước 12. Đọc kết quả so sánh
+
+![Kết quả so sánh tyto_3.6 với strix_4.0 trên ba mẫu](images/vi/so-sanh-diem.png)
+
+1. Điểm của A, điểm của B và chênh lệch. Chênh lệch là B trừ A. Số dương nghĩa là B cao hơn.
+2. Số bản ghi và số thay đổi.
+3. Mỗi dòng là một thay đổi. **Mới phát hiện** nghĩa là B bắt được còn A bỏ sót. **Mới bỏ sót** là ngược lại. Hai cột cuối ghi giây mà A và B báo.
+4. **F Bộ lọc** chỉ hiện một loại thay đổi.
+5. **X Xuất tệp** lưu kết quả thành CSV và JSON.
+
+Nhấn **I** để xem điểm của từng loại âm thanh.
+
+![Bảng điểm theo loại âm của hai mô hình](images/vi/so-sanh-am.png)
+
+1. Với kính vỡ, A tìm được 0% và B tìm được 100% số sự kiện. Dấu gạch nghĩa là không có dữ liệu để tính.
+
+Ba mẫu này chỉ để làm quen với màn hình. Đừng kết luận về hai mô hình từ ba sự kiện.
+
+### Bước 13. Nghe chỗ hai mô hình khác nhau
+
+Chọn một dòng rồi nhấn **Enter**.
+
+![Dòng thời gian với nhãn gốc, kết quả của A và kết quả của B](images/vi/so-sanh-nghe.png)
+
+1. Dạng sóng, nhãn gốc, kết quả của A và kết quả của B trên cùng một trục thời gian.
+2. Nhấn **Space** để nghe quanh mốc đang chọn.
+3. Nhấn **A** để nghe lúc A báo. Nút này mờ khi A không báo.
+4. Nhấn **B** để nghe lúc B báo.
+
+Nhấn **→** để sang thay đổi tiếp theo. Nhấn **Esc** để đóng.
+
+### Bước 14. So điểm của một thư mục
+
+Dùng bước này khi bạn đã chấm hai mô hình trên cùng một thư mục, theo các bước 7 đến 10. Ở tab 7, nhấn **F5** rồi nhấn **S**.
+
+![Tab So sánh với hai lần chấm của thư mục am-thanh](images/vi/so-sanh-thu-muc.png)
+
+1. **S** đổi giữa bản ghi và điểm đã lưu. Khi nút ghi **Dùng bản ghi**, bạn đang so điểm đã lưu.
+2. Nhấn **A** để chọn lần chấm thứ nhất.
+3. Nhấn **B** để chọn lần chấm thứ hai.
+4. Nhấn **R** để so sánh.
+
+Hai lần chấm phải dùng cùng âm thanh và cùng nhãn. Cách này chỉ so tổng điểm. Để nghe từng thay đổi, thêm tệp vào tab 3 và làm theo bước 11.
+
+[Trang so sánh mô hình](comparing-detectors.vi.md) giải thích các phím còn lại và cách tính điểm.
+
+### Bước 15. Test trực tiếp bằng mic
 
 Cắm mic và nhấn **6**.
 
@@ -218,7 +295,7 @@ Cắm mic và nhấn **6**.
 4. **R Bắt đầu thu** bắt đầu nghe.
 5. **Ctrl+N Báo cho tôi** chọn cách báo.
 
-### Bước 12. Chọn cách báo
+### Bước 16. Chọn cách báo
 
 Nhấn **Ctrl+N**. Bỏ qua bước này nếu bạn giữ cài đặt mặc định.
 
@@ -230,7 +307,7 @@ Nhấn **Ctrl+N**. Bỏ qua bước này nếu bạn giữ cài đặt mặc đ�
 4. **Thử** phát một cảnh báo mẫu.
 5. **Lưu** giữ lại lựa chọn.
 
-### Bước 13. Nghe và xem cảnh báo
+### Bước 17. Nghe và xem cảnh báo
 
 Nhấn **R**, rồi tạo một âm thanh mà mô hình nhận ra. Bạn có thể phát một tệp mẫu gần mic.
 
@@ -241,11 +318,11 @@ Nhấn **R**, rồi tạo một âm thanh mà mô hình nhận ra. Bạn có th�
 3. Các cảnh báo mới nhất.
 4. Nhấn **Esc** để dừng.
 
-### Bước 14. Mở nhật ký cảnh báo
+### Bước 18. Mở log cảnh báo
 
 Nhấn **Ctrl+E**.
 
-![Nhật ký cảnh báo với một dòng kính vỡ](images/vi/nghe-nhat-ky.png)
+![Log cảnh báo với một dòng kính vỡ](images/vi/nghe-nhat-ky.png)
 
 1. Mỗi dòng là một cảnh báo. Dấu ✓ nghĩa là có âm thanh đi kèm.
 2. Nhấn **Enter** để mở bản ghi của cảnh báo đó.
@@ -280,7 +357,11 @@ rsed detect am-thanh/glass_break.mp3
 rsed detect am-thanh/glass_break.mp3 --model tyto_3.6
 ```
 
-Lệnh này không lưu gì. Thêm `--json` để lấy điểm của từng cửa sổ.
+Lệnh này không lưu gì. Thêm `--json` để lấy điểm của từng cửa sổ. Để giữ kết quả, ghi phần in ra vào một tệp.
+
+```bash
+rsed detect am-thanh/glass_break.mp3 --json > ket-qua.json
+```
 
 ### Bước 3. Chấm điểm một thư mục
 
@@ -294,11 +375,11 @@ PC  strix_4.0  3 files, 30 s, 1 with labels
   hospital  5 alerts, 600.0 per hour  ·  found 1/1 events  ·  precision 100%
 ```
 
-`found 1/1 events` nghĩa là mô hình tìm được 1 trên 1 sự kiện có nhãn. Kết quả cũng hiện ở tab 4 của app. Chạy `rsed benchmark list` để xem lại các lần chạy.
+`found 1/1 events` nghĩa là mô hình tìm được 1 trên 1 sự kiện có nhãn. Kết quả cũng hiện ở tab 4 của app. Chạy `rsed benchmark list` để xem lại các lần chạy. RSED lưu mỗi lần chạy thành một tệp trong `benchmarks/datasets/` của [thư mục dự án](noi-luu-ket-qua.md).
 
 ### Bước 4. Lưu bản ghi và xem trên trình duyệt
 
-1. Đưa mẫu kính vỡ và nhãn của mẫu vào thư viện.
+1. Đưa mẫu kính vỡ và nhãn của mẫu vào RSED.
 
 ```text
 rsed real-life prepare --sample glass_break --parts 1
@@ -322,7 +403,7 @@ glass_break: home 1 alerts, hospital 1 alerts
 rsed review real-life
 ```
 
-### Bước 5. Chấm điểm và so sánh trên thư viện
+### Bước 5. Chấm điểm và so sánh trên các bản ghi đã lưu
 
 Mẫu có sẵn đã có nhãn. Với tệp của bạn, gắn nhãn các sự kiện ở bước 4 trước khi chấm điểm.
 
@@ -332,7 +413,14 @@ rsed real-life run glass_break --model tyto_3.6
 rsed real-life compare strix_4.0 tyto_3.6
 ```
 
-Lệnh `compare` in recall, precision và F1 của hai mô hình trên cùng bản ghi.
+Lệnh `compare` lấy mô hình đầu làm A và mô hình sau làm B, giống [tab So sánh](#bước-11-chọn-hai-mô-hình-để-so-sánh). Lệnh in recall, precision và F1 của hai mô hình trên cùng bản ghi. Dòng cuối là thư mục chứa kết quả.
+
+```text
+rsed real-life compare --list-runs
+rsed real-life compare strix_4.0 tyto_3.6 --profile hospital --export
+```
+
+Lệnh đầu liệt kê các kết quả so sánh được. `--export` ghi thêm tệp CSV và JSON.
 
 ### Bước 6. Test trực tiếp bằng mic
 
@@ -456,7 +544,21 @@ live.record(RecordingStore.named(), "strix_4.0", mic, stop, Event(), update, pri
 
 Chương trình nghe 20 giây và in mỗi âm thanh mới. `keep="none"` nghĩa là không lưu âm thanh.
 
-`rsed.sdk` là phần API ổn định. Các phần còn lại, ví dụ `rsed.reallife`, có thể đổi giữa các phiên bản. [Trang SDK](detector-api.md) mô tả đầy đủ các kiểu dữ liệu và cách viết mô hình riêng. Trang này hiện chỉ có tiếng Anh.
+`rsed.sdk` là phần API ổn định. Các phần còn lại, ví dụ `rsed.reallife`, có thể đổi giữa các phiên bản. Để tạo mô hình của bạn, đọc [hướng dẫn tạo mô hình riêng](huong-dan-mo-hinh-rieng.md). [Trang SDK](detector-api.md) bằng tiếng Anh mô tả đầy đủ các kiểu dữ liệu.
+
+## Kết quả được lưu ở đâu
+
+Cả ba cách lưu vào thư mục dự án. Mặc định là `RSED/Default` trong thư mục người dùng. Chạy `rsed workspace current` để xem đường dẫn.
+
+| Thao tác | Nơi lưu trong thư mục dự án |
+|---|---|
+| `rsed detect` | Không lưu |
+| Chạy mô hình trên bản ghi | `predictions/` |
+| Chấm điểm thư mục | `benchmarks/datasets/` |
+| So sánh | `comparisons/` |
+| Nghe bằng mic | `alerts.csv` và `recordings/` |
+
+[Trang nơi lưu kết quả](noi-luu-ket-qua.md) có danh sách đầy đủ, gồm tệp xuất ra, cách xem lại và cách xóa.
 
 ## Đọc điểm đúng cách
 
@@ -482,7 +584,7 @@ Chương trình nghe 20 giây và in mỗi âm thanh mới. `keep="none"` nghĩa
 | Không có mic trong danh sách | Cài FFmpeg và cấp quyền mic cho ứng dụng desktop. Sau đó nhấn **F5** ở tab 6 |
 | Không nghe được âm thanh trong app | Kiểm tra `ffplay` bằng lệnh `ffplay -version` |
 | `No labeled runs to score` | Bản ghi chưa có nhãn. Gắn nhãn bằng `rsed review real-life` |
-| `Unknown annotation class` | Nhãn trong tệp JSON không thuộc mô hình. Dùng đúng tên nhãn ở phần chuẩn bị |
+| `Unknown annotation class` | Nhãn trong tệp JSON không thuộc mô hình. Dùng đúng [mã nhãn](dinh-dang-nhan.md#mã-nhãn) |
 
 ## Phần đã thử và chưa thử
 

@@ -12,7 +12,7 @@ The `main` branch includes three samples. Try `glass_break`, `dog_bark`, or `ala
 
 **[Guide to all eight pages, Doctor, demo packages and ESP32](docs/desktop.md)**
 
-Step-by-step guides with screenshots are available in Vietnamese: [test a detector on your computer](docs/huong-dan-test-local.md), [install and use a detector on the ESP32-S3](docs/huong-dan-esp32-s3.md), and [source code structure](docs/cau-truc-ma-nguon.md).
+Step-by-step guides with screenshots are available in Vietnamese: [test a detector on your computer](docs/huong-dan-test-local.md), [install and use a detector on the ESP32-S3](docs/huong-dan-esp32-s3.md), [create your own detector](docs/huong-dan-mo-hinh-rieng.md), [label format](docs/dinh-dang-nhan.md), [where results are stored](docs/noi-luu-ket-qua.md), and [source code structure](docs/cau-truc-ma-nguon.md).
 
 [Flash a standalone INT8 model and restore your firmware](docs/desktop.md#flash-a-standalone-model)
 

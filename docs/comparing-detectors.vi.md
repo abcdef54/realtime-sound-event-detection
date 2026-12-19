@@ -2,6 +2,8 @@
 
 [English](comparing-detectors.md) · [Cài đặt giao diện](../README.vi.md)
 
+Để làm theo hình từng bước, đọc [bước 11 đến 14 của hướng dẫn test](huong-dan-test-local.md#bước-11-chọn-hai-mô-hình-để-so-sánh).
+
 Mở **7 · So sánh** để thử hai mô hình có sẵn trên các bản ghi của bạn. Nếu dự án trống, RSED đề nghị chạy bộ mẫu. Bạn cũng có thể chọn kết quả đã lưu của các mô hình khác.
 
 1. Nhấn **F5** để tìm kết quả vừa chạy. Muốn tính điểm, hãy gán nhãn sự kiện trong giao diện web.
@@ -20,7 +22,7 @@ Nhấn **I** để xem recall, precision và F1 theo loại âm. Nhấn **O** đ
 
 RSED tìm tệp WAV, FLAC, MP3, Ogg, Opus và AIFF trong cả thư mục con. Với CochlScene, chọn thư mục chứa tệp ZIP cùng các phần của nó. Chọn tập Train, Val hoặc Test. Nhãn bối cảnh chỉ mô tả môi trường nên chưa đủ để xác minh từng cảnh báo.
 
-Để chấm điểm, đặt tệp JSON cạnh mỗi bản ghi đã gán nhãn. Ví dụ, lưu nội dung sau vào `clip.json` cạnh `clip.wav`. Dùng mã loại âm thanh của mô hình và ghi thời gian theo giây.
+Để chấm điểm, đặt tệp JSON cạnh mỗi bản ghi đã gán nhãn. Ví dụ, lưu nội dung sau vào `clip.json` cạnh `clip.wav`. Dùng mã loại âm thanh của mô hình và ghi thời gian theo giây. [Trang định dạng nhãn](dinh-dang-nhan.md) ghi mọi quy tắc.
 
 ```json
 {"events": [{"hazard": "dog_bark", "start": 1.2, "end": 3.5}]}
@@ -85,4 +87,4 @@ rsed real-life compare --list-runs
 rsed real-life compare strix_3.8 strix_4.0 --profile hospital --within-5s --export
 ```
 
-Dùng `--store NAME` để chọn thư viện khác, `--agnostic` để chấp nhận mọi loại âm hoặc `--json` để đọc kết quả bằng chương trình. Đặt tên có khoảng trắng trong dấu ngoặc kép. Mỗi lần so sánh được lưu ở `comparisons/<id>/`. Nhấn **X** hoặc dùng `--export` để tạo thư mục mới chứa `metrics.csv`, `events.csv` và `comparison.json`. Các tệp này chứa mã bản ghi và thông tin duyệt. Âm thanh vẫn nằm trên máy.
+Dùng `--store NAME` để chọn dự án khác, `--agnostic` để chấp nhận mọi loại âm hoặc `--json` để đọc kết quả bằng chương trình. Đặt tên có khoảng trắng trong dấu ngoặc kép. Mỗi lần so sánh được lưu ở `comparisons/<id>/`. Nhấn **X** hoặc dùng `--export` để tạo thư mục mới chứa `metrics.csv`, `events.csv` và `comparison.json`. Các tệp này chứa mã bản ghi và thông tin duyệt. Âm thanh vẫn nằm trên máy.

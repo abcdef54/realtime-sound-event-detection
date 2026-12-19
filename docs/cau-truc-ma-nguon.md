@@ -69,9 +69,9 @@ Các thư mục chia thành bốn nhóm. Chạy `git ls-files src/rsed | cut -d/
 
 | Nơi | Vai trò |
 |---|---|
-| [`recordings`](../src/rsed/recordings) | Thư viện bản ghi, nhãn, kết quả đã lưu, chấm điểm và báo cáo |
-| [`samples`](../src/rsed/samples) | Đưa ba mẫu có sẵn vào thư viện |
-| [`reallife`](../src/rsed/reallife) | Chạy mô hình trên bản ghi, mic máy tính và mic của bo. Phần nghe nhiều giờ và nhật ký cảnh báo cũng ở đây |
+| [`recordings`](../src/rsed/recordings) | Bản ghi, nhãn, kết quả đã lưu, chấm điểm và báo cáo |
+| [`samples`](../src/rsed/samples) | Đưa ba mẫu có sẵn vào danh sách bản ghi |
+| [`reallife`](../src/rsed/reallife) | Chạy mô hình trên bản ghi, mic máy tính và mic của bo. Phần nghe nhiều giờ và log cảnh báo cũng ở đây |
 | [`comparisons`](../src/rsed/comparisons) | So hai mô hình trên cùng bản ghi |
 | [`deployment`](../src/rsed/deployment) | Ghi, sao lưu, khôi phục và xóa flash của bo |
 | [`board.py`](../src/rsed/board.py) | API Python cho ESP32. App và lệnh `rsed board` dùng chung các bước của `deployment` |
@@ -80,7 +80,7 @@ Các thư mục chia thành bốn nhóm. Chạy `git ls-files src/rsed | cut -d/
 
 | Nơi | Vai trò |
 |---|---|
-| [`cli`](../src/rsed/cli) | Các lệnh `rsed`. Mỗi lệnh là một lớp ngắn gọi vào thư viện |
+| [`cli`](../src/rsed/cli) | Các lệnh `rsed`. Mỗi lệnh là một lớp ngắn gọi vào phần mã dùng chung |
 | [`tui`](../src/rsed/tui) | App trong terminal, viết bằng Textual |
 | [`review`](../src/rsed/review) | Trang web chạy trên máy để nghe, gắn nhãn và duyệt cảnh báo |
 
@@ -133,8 +133,10 @@ App không ghi vào thư mục mã nguồn. Thư mục mặc định là `RSED` 
 | `Default/annotations` | Nhãn của bạn |
 | `Default/predictions` | Kết quả của từng mô hình |
 | `Default/benchmarks` | Điểm đã lưu |
-| `Default/alerts.csv` | Nhật ký cảnh báo |
+| `Default/alerts.csv` | Log cảnh báo |
 | `firmware-backups` | Bản sao firmware của các bo |
+
+[Trang nơi lưu kết quả](noi-luu-ket-qua.md) ghi rõ từng thao tác lưu tệp nào.
 
 `Default` là không gian làm việc đầu tiên. Mỗi không gian làm việc khác có thư mục riêng.
 
@@ -142,8 +144,8 @@ App không ghi vào thư mục mã nguồn. Thư mục mặc định là `RSED` 
 
 | Bạn muốn | Bắt đầu từ | Kiểm thử liên quan |
 |---|---|---|
-| Dùng mô hình TFLite hoặc ONNX của bạn | [Trang gói mô hình](detector-packages.md). Không cần sửa mã | `tests/test_packages.py` |
-| Dùng mô hình viết bằng Python | [Trang adapter Python](python-adapters.md) | `tests/test_detector_examples.py` |
+| Dùng mô hình TFLite hoặc ONNX của bạn | [Hướng dẫn tạo mô hình riêng](huong-dan-mo-hinh-rieng.md). Không cần sửa mã | `tests/test_packages.py` |
+| Dùng mô hình viết bằng Python | [Cách C của hướng dẫn tạo mô hình riêng](huong-dan-mo-hinh-rieng.md#c-viết-bộ-phát-hiện-bằng-python) | `tests/test_detector_examples.py` |
 | Đổi ngưỡng, quy tắc hoặc âm thanh | [`build/recipe.py`](../src/rsed/build/recipe.py), rồi tạo mô hình mới | `tests/test_build.py` |
 | Thêm cách tính điểm | [`detector/sources.py`](../src/rsed/detector/sources.py) và `rsed_detector.c` | `tests/test_c_detector.py` |
 | Thêm một lệnh `rsed` | [`cli`](../src/rsed/cli). Đăng ký lớp bằng `@command` | `tests/test_architecture.py` |

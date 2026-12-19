@@ -120,7 +120,7 @@ Nhấn **5**.
 
 ### Bước 6. So bo với máy tính
 
-Nhấn **3**, chọn một bản ghi rồi nhấn **B**. Nếu thư viện còn trống, chọn một mẫu có sẵn.
+Nhấn **3**, chọn một bản ghi rồi nhấn **B**. Nếu chưa có bản ghi, chọn một mẫu có sẵn.
 
 ![Tab Bản ghi với cảnh báo của PC và ESP32 khớp nhau](images/vi/esp32-so-sanh.png)
 
@@ -175,7 +175,7 @@ Cắm lại bo. Nhấn **6**.
 2. **Chạy ở** là **ESP32**. Chọn **PC** nếu bạn muốn máy tính chạy mô hình.
 3. Nhấn **R** để bắt đầu và **Esc** để dừng.
 4. Số cảnh báo mà bo đã nghe được khi không có máy tính.
-5. **Ctrl+E Nhật ký cảnh báo** mở danh sách cảnh báo.
+5. **Ctrl+E Log cảnh báo** mở danh sách cảnh báo.
 
 ### Bước 10. Để bo tự chạy không cần máy tính
 
@@ -183,9 +183,9 @@ Cắm lại bo. Nhấn **6**.
 2. Cắm bo vào củ sạc USB. Bo bắt đầu nghe ngay khi có điện. Chân báo động bật khi có cảnh báo.
 3. Để đọc cảnh báo, nối bo với máy tính mà **không ngắt điện của bo**. Sau đó mở tab 6, nhấn **Ctrl+E** và bấm **Đọc từ ESP32**.
 
-![Nhật ký cảnh báo với nút Đọc từ ESP32](images/vi/esp32-mic-nhat-ky.png)
+![Log cảnh báo với nút Đọc từ ESP32](images/vi/esp32-mic-nhat-ky.png)
 
-1. **Đọc từ ESP32** chuyển cảnh báo từ bo về nhật ký trên máy.
+1. **Đọc từ ESP32** chuyển cảnh báo từ bo về log trên máy.
 
 Bo giữ 256 cảnh báo gần nhất trong RAM và không giữ âm thanh. Khi mất điện, các cảnh báo này mất. Nếu bạn cần giữ chúng, cấp cho bo một nguồn thứ hai trước khi đổi cáp USB. Xem tài liệu của bo để biết bo có cho phép dùng hai nguồn cùng lúc không.
 
@@ -219,7 +219,7 @@ Dùng bước này khi bạn muốn làm lại từ đầu. Ở tab **5**, bấm
 
 ### Cài mô hình INT8 cho bo khác
 
-Dùng phần này khi bạn có mô hình TFLite riêng, hoặc khi bo của bạn không phải N16R8. Mô hình phải nhận dạng sóng âm thanh làm đầu vào. [Trang gói mô hình](detector-packages.md) mô tả cách đóng gói.
+Dùng phần này khi bạn có mô hình TFLite riêng, hoặc khi bo của bạn không phải N16R8. Mô hình phải nhận dạng sóng âm thanh làm đầu vào. [Hướng dẫn tạo mô hình riêng](huong-dan-mo-hinh-rieng.md) mô tả cách huấn luyện và đóng gói.
 
 Bo phải đang chạy được một ứng dụng ESP-IDF, vì RSED giữ bộ khởi động và chỉ thay ứng dụng. Nếu bo N16R8 còn trống, cài một mô hình có sẵn trước.
 

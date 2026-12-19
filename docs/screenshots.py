@@ -472,27 +472,95 @@ async def packages(w: Walk) -> None:
     await press("escape")
 
 
+async def score_folder(w: Walk, folder: Path, model: str) -> None:
+    await w.press("4")
+    if not any(str(folder) in d.folder for d in w.app.datasets):
+        await w.press("d")
+        w.app.screen.query_one("#file-path").value = str(folder)
+        await w.press("enter")
+    else:
+        w.app.query_one("#dataset-folders").move_cursor(row=1)
+        w.app.query_one("#dataset-folders").focus()
+        await w.press("enter")
+    await w.row_option(model)
+    await w.click("#run-dataset")
+
+
+async def compare_guide(w: Walk) -> None:
+    app, press, shot = w.app, w.press, w.shot
+    await press("7")
+    shot("so-sanh-mo", Mark("#nav-7", "down"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-p"), Mark("#pair-r", "down"))
+    await press("a")
+    shot("so-sanh-chon", Mark("tyto_3.6", "left", 60))
+    await w.row_option("tyto_3.6")
+    await press("r")
+    shot("so-sanh-chay", Mark("tyto_3.6", "left", 60, nth=-1), Mark("Chạy và so sánh", "down"))
+    await w.click("#prepare-pair")
+    shot("so-sanh-diem", Mark("#pair-summary"), Mark("#pair-notes"), Mark("#pair-grid", row=0), Mark("#pair-f", "down", shift=.85), Mark("#pair-x", "down"))
+    await press("enter")
+    shot("so-sanh-nghe", Mark("#pair-plot", "left", 60), Mark("#pair-play", "left", 60), Mark("#pair-listen-a", "left", 60), Mark("#pair-listen-b", "right"))
+    await press("escape", "i")
+    shot("so-sanh-am", Mark("glass_break", "left", 60))
+    await press("escape")
+    for model in ("tyto_3.6", "strix_4.0"):
+        await score_folder(w, ROOT / "am-thanh", model)
+    await press("7", "f5")
+    if not app.comparisons.settings.published:
+        await press("s")
+    shot("so-sanh-thu-muc", Mark("#pair-s", "down"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-r", "down"))
+
+
+async def custom_guide(w: Walk) -> None:
+    app, press, shot = w.app, w.press, w.shot
+    await press("2", "f7")
+    app.screen.query_one("#file-path").value = str(ROOT / "beeps.zip")
+    await w.settle()
+    shot("rieng-cai", Mark("#file-path", "left", 60))
+    await press("enter")
+    if len(app.screen_stack) > 1:
+        await press("escape")
+    await w.row("#models", "beeps")
+    await press("enter")
+    shot("rieng-chon", Mark("● beeps"), Mark("#details"))
+    await score_folder(w, ROOT / "beeps" / "test", "beeps")
+    shot("rieng-diem", Mark("#dataset-folders", row=1), Mark("#scores", row=0), Mark("#score-info"))
+    await press("3", "a")
+    app.screen.query_one("#file-path").value = str(ROOT / "beeps" / "test" / "clip_01.wav")
+    await press("enter")
+    app.query_one("#clips").focus()
+    await press("r")
+    shot("rieng-ban-ghi", Mark("#clips", row=0), Mark("#run", "up"), Mark("#events", row=0))
+
+
 async def main() -> None:
     from rsed.tui.app import RsedApp
     install_stand_ins()
+    examples = Path(__file__).resolve().parents[1] / "examples" / "detectors"
+    shutil.copy(examples / "beeps.zip", ROOT)
+    subprocess.run([sys.executable, examples / "make_beeps.py"], cwd=ROOT, check=True)
     (ROOT / "am-thanh").mkdir()
     os.chdir(ROOT / "am-thanh")
     samples()
-    board.present = False
-    app = RsedApp(lang="vi", theme="paper", port="auto")
-    async with app.run_test(size=SIZE) as pilot:
-        w = Walk(app, pilot, sys.argv[1] if len(sys.argv) > 1 else "")
-        await w.settle()
-        try:
-            await local_guide(w)
-            await board_guide(w)
-        except Exception:
-            print("\n".join(rows_of(app)))
-            raise
-        finally:
-            board.go.set()
-            app.mic.stop.set()
-        print(len(w.names), "pictures")
+    count = 0
+    for number, guides in enumerate(((local_guide, board_guide), (compare_guide,), (custom_guide,))):
+        # Each group starts with an empty project.
+        os.environ.update(RSED_HOME=str(ROOT / f"RSED{number or ''}"), RSED_DETECTOR_DIR=str(ROOT / f"packages{number or ''}"))
+        board.present = False
+        app = RsedApp(lang="vi", theme="paper", port="auto")
+        async with app.run_test(size=SIZE) as pilot:
+            w = Walk(app, pilot, sys.argv[1] if len(sys.argv) > 1 else "")
+            await w.settle()
+            try:
+                for guide in guides:
+                    await guide(w)
+            except Exception:
+                print("\n".join(rows_of(app)))
+                raise
+            finally:
+                board.go.set()
+                app.mic.stop.set()
+            count += len(w.names)
+    print(count, "pictures")
 
 
 if __name__ == "__main__":
