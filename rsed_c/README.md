@@ -1,5 +1,7 @@
 # Run Strix 4.0 on ESP32-S3
 
+[Tiếng Việt](../docs/vi/esp32-firmware.md)
+
 Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC sends 32 kHz mono audio as signed 16-bit samples through the native USB Serial/JTAG port. The board evaluates the Quiet and Hospital profiles. It can also listen with [its own I2S or PDM microphone](#microphone-on-the-board).
 
 ## Detector on the board
@@ -7,7 +9,7 @@ Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC send
 | Current setup | Next step |
 |---|---|
 | The board already runs the matching `detect` firmware | [Replay a recording](#replay-a-recording) |
-| The board is new or runs different firmware | [Install from the Desktop app](../docs/desktop.md#install-a-built-in-detector) or with `rsed board install strix_4.0`, or [find the serial port](#choose-a-serial-port) and [build and flash Strix](#build-and-flash-strix-40) |
+| The board is new or runs different firmware | [Install from the Desktop app](../docs/en/desktop.md#install-a-built-in-detector) or with `rsed board install strix_4.0`, or [find the serial port](#choose-a-serial-port) and [build and flash Strix](#build-and-flash-strix-40) |
 | You need reference inputs and outputs for development | [Regenerate the reference build](#regenerate-the-reference-build) |
 | You need to time the neural network alone | [Run the speed benchmark](#speed-benchmark) |
 
@@ -75,7 +77,7 @@ The firmware checks the feature model hash at startup. Replay checks the bundle,
 
 ### Microphone on the board
 
-[Desktop](../docs/desktop.md#use-a-microphone-on-the-esp32) and the command `rsed board mic` set the pins, the gain and the alert output. The [support page](../docs/hardware.md#microphones-on-the-esp32) lists the microphones. [detect.cc](firmware/main/detect.cc) documents the USB requests, and [mic_input.h](firmware/main/mic_input.h) reads the audio.
+[Desktop](../docs/en/desktop.md#use-a-microphone-on-the-esp32) and the command `rsed board mic` set the pins, the gain and the alert output. The [support page](../docs/en/hardware.md#microphones-on-the-esp32) lists the microphones. [detect.cc](firmware/main/detect.cc) documents the USB requests, and [mic_input.h](firmware/main/mic_input.h) reads the audio.
 
 | Property | Behavior |
 |---|---|
@@ -195,7 +197,7 @@ cd rsed_c/firmware
 idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
 ~~~
 
-**Preserve the original firmware first.** Verify the port, board identity, flash size, actual partition table and a complete restorable backup. Keep all backups outside the repository. The tested setup used an unencrypted 16 MiB device with a 15 MiB factory app at 0x10000. Do not use these offsets with a different layout. See the [backup and recovery procedure in Vietnamese](../docs/desktop.vi.md#phụ-lục-cho-lập-trình-viên-dùng-waveform-v1).
+**Preserve the original firmware first.** Verify the port, board identity, flash size, actual partition table and a complete restorable backup. Keep all backups outside the repository. The tested setup used an unencrypted 16 MiB device with a 15 MiB factory app at 0x10000. Do not use these offsets with a different layout. See the [backup and recovery procedure](../docs/en/desktop.md#appendix-for-developers-who-use-waveform-v1).
 
 For that layout only, an app-only write uses the following command. Replace PORT with the real serial port. Close other serial clients and maintain power.
 
@@ -207,7 +209,7 @@ Check **5 → U** for RSED Waveform v1. On **4**, select the INT8 package and **
 
 ## Standalone INT8 firmware
 
-Desktop includes the images built from [standalone](standalone). Follow the [deployment and restore guide](../docs/desktop.md#flash-a-standalone-model) to test a classifier on audio stored in flash. The INFO request reads results. No input, model upload or clock from the host is required at runtime.
+Desktop includes the images built from [standalone](standalone). Follow the [deployment and restore guide](../docs/en/desktop.md#flash-a-standalone-model) to test a classifier on audio stored in flash. The INFO request reads results. No input, model upload or clock from the host is required at runtime.
 
 Command 9 accepts one quantized input window for the model already in flash and returns its scores and invocation time. The local audio loop resumes after each request or input timeout. The desktop verifies the model ID and SHA-256 before sending audio.
 

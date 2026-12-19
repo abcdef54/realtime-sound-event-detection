@@ -1,5 +1,7 @@
 # Compare detectors on a two-second recording
 
+[Tiếng Việt](../../docs/vi/detector-examples.md)
+
 Use the supplied audio to check where alerts appear on the timeline. You can import the reference events alone or run any of the detectors below.
 
 ## Prepare the recording once
@@ -26,7 +28,7 @@ rsed tui --store demo
 
 Press **3**, select **tones**, then press **K** and **Enter**. Check the two markers against the table. Press **W** for the spectrogram. Quit the dashboard before continuing in the same terminal.
 
-For other recordings, see the [result format](../../docs/results.md). From a standalone copy, use the [online guides](https://github.com/abcdef54/realtime-sound-event-detection/tree/main/docs).
+For other recordings, see the [result format](../../docs/en/results.md). From a standalone copy, use the [online guides](https://github.com/abcdef54/realtime-sound-event-detection/tree/main/docs).
 
 ## Run TFLite and Strix
 
@@ -101,4 +103,4 @@ python verify.py --trust-python .tone-env/bin/python
 
 On Windows use `python verify.py --trust-python .\.tone-env\Scripts\python.exe`. The script checks discovery, inference, review data, one-to-one interval scoring, optional runtime errors, CSV and removal. It expects two correct matches and no extra alerts from the tone detector. This is a synthetic integration test. It does not estimate real-world accuracy.
 
-To change the example, update the adapter or signal generator and run [build_fixture.py](build_fixture.py) to refresh checksums and reference files. See the [Python developer guide](../../docs/python-adapters.md) for the adapter contract and debugging steps.
+To change the example, update the adapter or signal generator and run [build_fixture.py](build_fixture.py) to refresh checksums and reference files. See the [Python developer guide](../../docs/en/python-adapters.md) for the adapter contract and debugging steps.

@@ -1,4 +1,4 @@
-"""Pre-adapter reference. See docs/detector-api.md for reproduction and tolerances."""
+"""Pre-adapter reference. See docs/en/detector-testing.md for reproduction and tolerances."""
 from __future__ import annotations
 
 import hashlib
