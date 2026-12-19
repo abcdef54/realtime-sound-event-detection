@@ -15,7 +15,7 @@ import soundfile
 import soxr
 
 from ..demo import FOLDER
-from ..packages import discover, install_package
+from ..packages import discover, install_package, int8_id
 from .embedded import analyze, payload
 from .external import WaveformDetector, fingerprint
 
@@ -60,7 +60,7 @@ def build(doc, audio, target, step):
     binary = calibrator.QuantizeModel(q, q, False, q, np.dtype(np.int32).num, False, False)
     if analyze(doc, binary).state != "INT8":
         raise ValueError("Conversion did not produce full INT8")
-    result = dict(doc, id=doc["id"][:59] + "_int8", name=doc["name"] + " INT8",
+    result = dict(doc, id=int8_id(doc["id"]), name=doc["name"] + " INT8",
                   model="model.tflite", artifacts={"model.tflite": hashlib.sha256(binary).hexdigest()})
     step.write_text("4/5 Compare FP32 and INT8 scores", encoding="utf-8")
     converted = WaveformDetector(result, binary)

@@ -301,6 +301,11 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             event.stop()
             self.action_forget_folder()
             return
+        if self.page == 9 and event.key == "delete" and self.focused is self.query_one("#convert-models"):
+            event.prevent_default()
+            event.stop()
+            self.action_remove_detector()
+            return
         if self.page == 4 and self.screen is self.screen_stack[0] and event.key == "d":
             event.prevent_default()
             event.stop()
@@ -466,6 +471,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             grid.add_row(title, self.board_status(name), spec.backbone, width,
                          ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites), key=name)
         for name, doc in self.packages.items():
+            if self.listed_as(name) != name:
+                continue
             profiles = ", ".join(doc.get("profiles", [])) or "—"
             title = Text(("● " if name == self.model else "  ") + name)
             grid.add_row(title, self.board_status(name), doc["runtime"], "—",
@@ -533,8 +540,10 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
     def package_details(self, name):
         doc = self.packages[name]
         audio = doc["audio"]
+        source = self.original(name)
+        kept = "\n" + self.tr("The FP32 original {name} is kept. Choose it on page 4 to compare scores.", name=source) if source else ""
         return (f"{doc['name']} {doc['version']}   ·   {doc['runtime']}   ·   {audio['sample_rate']} Hz\n"
-                + self.package_status(doc) + "\nESP32 · " + self.board_status(name, detail=True) + "\n" + ", ".join(doc["labels"]))
+                + self.package_status(doc) + kept + "\nESP32 · " + self.board_status(name, detail=True) + "\n" + ", ".join(doc["labels"]))
 
     def package_status(self, doc):
         if reason := external.unavailable(doc):
@@ -543,7 +552,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         return self.tr(status) + " · " + (", ".join(doc.get("profiles", [])) or "—")
 
     def highlighted_model(self):
-        grid = self.query_one("#models", DataTable)
+        grid = self.query_one("#convert-models" if self.page == 9 else "#models", DataTable)
         return grid.ordered_rows[grid.cursor_row].key.value if grid.row_count else None
 
     def action_install_detector(self):
@@ -560,7 +569,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.action_reload()
             grid = self.query_one("#models", DataTable)
             if self.page == 2 and doc["id"] in self.packages:
-                grid.move_cursor(row=grid.get_row_index(doc["id"]), animate=False)
+                grid.move_cursor(row=grid.get_row_index(self.listed_as(doc["id"])), animate=False)
                 grid.focus()
             self.status(self.tr("FP32 · Press Enter to select, then 8 to convert or 4 to test on PC.")
                         if self.checks[doc["id"]].state == "FP32" else self.package_status(doc))
@@ -574,24 +583,30 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.push_screen(DetectorPicker(self.state.prefs.package_folders), install)
 
     def action_remove_detector(self):
-        if self.busy or self.page != 2:
+        if self.busy or self.page not in (2, 9):
             return
         name = self.highlighted_model()
         if name not in self.packages:
             self.notify(self.tr("Select an external detector first."))
             return
+        source = self.original(name)
 
-        def remove(confirmed):
-            if confirmed:
+        def remove(action):
+            if action:
                 try:
-                    remove_package(name)
+                    for key in (name, source) if action == "remove-both" else (name,):
+                        remove_package(key)
                 except (OSError, ValueError) as exc:
                     self.notify(str(exc), severity="error", markup=False)
                 self.action_reload()
 
-        self.push_screen(Choice(self.tr("Remove {name}?", name=name),
-                                self.tr("Recordings and saved results will stay on disk."),
-                                [("remove-package", "Remove")]), remove)
+        lines, actions = [self.tr("Recordings and saved results will stay on disk.")], [("remove-package", "Remove")]
+        if source:
+            lines.insert(0, self.tr("Keep the FP32 original {name} to convert it again, or remove both.", name=source))
+            actions = [("remove-package", "Remove INT8 copy"), ("remove-both", "Remove both")]
+        if name == self.board_model():
+            lines.append(self.tr("The ESP32 keeps running this model, but the app can no longer test it."))
+        self.push_screen(Choice(self.tr("Remove {name}?", name=name), "\n".join(lines), actions), remove)
 
     def fill_clips(self) -> None:
         grid = self.query_one("#clips", DataTable)

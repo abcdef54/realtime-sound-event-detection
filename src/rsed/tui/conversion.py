@@ -4,6 +4,7 @@ from time import monotonic
 from rich.text import Text
 from textual.widgets import Button, DataTable, Static
 
+from ..packages import int8_id
 from .browser import MediaPicker
 from .controls import Details
 from .device import waveform_hint
@@ -11,6 +12,16 @@ from .library import Choice
 
 
 class ConversionActions:
+    def listed_as(self, key):
+        """The row that shows this package. An INT8 copy stands in for its FP32 original unless that one is selected."""
+        copy = self.checks.get(int8_id(key))
+        return int8_id(key) if key != self.model and self.checks[key].state == "FP32" and copy and copy.state == "INT8" else key
+
+    def original(self, key):
+        """The installed FP32 package behind this INT8 copy."""
+        if self.checks[key].state == "INT8":
+            return next((k for k, check in self.checks.items() if check.state == "FP32" and int8_id(k) == key), None)
+
     def model_state(self, key, *, detail=False):
         from ..adapters.waveform_board import installed, compatible
         doc = self.packages[key]
@@ -29,7 +40,8 @@ class ConversionActions:
         grid.clear(columns=True)
         grid.add_columns(self.tr("Detector"), "ESP32", self.tr("Result"))
         for key, check in sorted(self.checks.items(), key=lambda pair: pair[1].state == "INT8"):
-            grid.add_row(Text(key), self.tr(check.state), Text(self.model_state(key, detail=True)), key=key)
+            if self.listed_as(key) == key:
+                grid.add_row(Text(key), self.tr(check.state), Text(self.model_state(key, detail=True)), key=key)
         if self.model in self.checks:
             grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
         grid.display = bool(self.checks)
@@ -43,7 +55,10 @@ class ConversionActions:
         grid = self.query_one("#convert-models", DataTable)
         key = grid.ordered_rows[grid.cursor_row].key.value if grid.row_count else None
         check = self.checks.get(key)
-        self.query_one("#convert-int8", Button).disabled = self.busy or not check or check.state != "FP32"
+        converted = int8_id(key or "") in self.packages
+        self.query_one("#convert-int8", Button).disabled = self.busy or not check or check.state != "FP32" or converted
+        remove = self.query_one("#remove-converted", Button)
+        remove.display, remove.disabled = bool(check), self.busy
         test = self.query_one("#benchmark-int8", Button)
         test.display = bool(check and check.state == "INT8")
         test.disabled = self.busy or key not in self.selectable
@@ -60,10 +75,13 @@ class ConversionActions:
         if check:
             hint = self.tr(check.reason)
             if check.state == "FP32":
-                hint = self.tr("Enter converts a trusted model. Keep the original and compare scores on page 4.")
+                hint = self.tr("Enter converts a trusted model. Keep the original and compare scores on page 4." if not converted else
+                               "This model already has an INT8 copy. Remove the copy to convert again with other audio.")
             elif check.state == "INT8":
                 hint = waveform_hint(self.board_info, self.tr, self.packages[key])
                 hint += "\n" + self.tr("Enter opens page 4 to run a dataset.")
+                if source := self.original(key):
+                    hint += "\n" + self.tr("The FP32 original {name} is kept. Choose it on page 4 to compare scores.", name=source)
             self.query_one("#convert-hint", Static).update(Text(hint))
 
     def action_benchmark_int8(self):
@@ -87,7 +105,7 @@ class ConversionActions:
         if self.checks[key].state == "INT8":
             self.action_benchmark_int8()
             return
-        if self.checks[key].state != "FP32":
+        if self.checks[key].state != "FP32" or int8_id(key) in self.packages:
             self.conversion_hint()
             return
         from ..adapters.quantize import convert
@@ -101,6 +119,9 @@ class ConversionActions:
             if self.page != 9:
                 self.action_page(9)
             self.action_reload()
+            if self.model == doc["id"]:
+                self.use_model(output["id"])  # One row is enough. The original stays available on page 4.
+                self.fill_conversion()
             grid.move_cursor(row=grid.get_row_index(output["id"]), animate=False)
             self.conversion_hint()
             grid.focus()

@@ -154,6 +154,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 yield button("convert_int8", primary=True)
                 yield Button(id="benchmark-int8", flat=True, action="app.benchmark_int8", classes="primary")
                 yield Button(id="deploy-model", flat=True, action="app.deploy_model")
+                yield button("remove_detector", "remove-converted")
             yield note("convert-progress", "progress-line")
             yield note("convert-hint", "info")
     with Horizontal(id="activity"):

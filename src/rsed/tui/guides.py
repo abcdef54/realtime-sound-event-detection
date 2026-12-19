@@ -47,7 +47,7 @@ O xem phạm vi và thời gian. I xem từng âm. F lọc, U duyệt, Enter m�
 
         """8 · Chuyển và nạp INT8
 Cài gói tin cậy bằng F7 ở tab 2. Dòng chưa đạt hiện lý do. Chọn mô hình TFLite FP32 bằng ↑↓ rồi Enter hoặc Ctrl+K. Chọn WAV đại diện. Âm mẫu chỉ để thử thao tác.
-Bản mới có đuôi _int8. F8 ở 2 gỡ bản cũ nếu cần chuyển lại. So sánh điểm trước và sau trên cùng dữ liệu.
+Bản mới có đuôi _int8 và thay dòng FP32 ở đây và ở 2. Bản gốc vẫn chọn được ở 4 để so điểm trên cùng dữ liệu. Delete hoặc F8 gỡ bản INT8 khi cần chuyển lại, hoặc gỡ cả hai.
 Theo dõi bước xử lý và thời gian trên thanh trạng thái. Chọn dòng INT8 và nhấn Enter để chuyển sang tab 4 với đúng mô hình. Nếu hiện Đã nạp, bạn có thể chạy ngay ở các tab 3, 4, 5, 6 và F6. Tab 7 so sánh kết quả.
 Chọn Nạp mô hình, chọn Âm mẫu hoặc WAV ngắn. Kiểm tra cổng và xác nhận. Chọn sao lưu nếu ứng dụng hỏi. Giữ kết nối USB. Nếu đã có mô hình, chọn Đổi âm thanh hoặc Mở tab 4. Bo sẽ lặp âm thanh lưu trên flash sau khi khởi động, không thu mic. Tab 5 khôi phục firmware cũ.""",
     ),
@@ -96,7 +96,7 @@ O shows coverage, I sound scores, F filters and U opens review. Enter inspects, 
 
         """8 · Convert and deploy INT8
 Install a trusted package with F7 on page 2. Read the reason for blocked rows. Select a float32 TFLite model with ↑↓ and press Enter or Ctrl+K. Choose representative WAV audio. The demo tone is for practice.
-Select the separate _int8 copy on 2. F8 removes a previous copy before repeating conversion. Compare accuracy on identical data.
+The separate _int8 copy replaces the FP32 row here and on 2. The original stays available on 4 to compare accuracy on identical data. Delete or F8 removes the copy before you convert again, or removes both.
 The status bar shows the current step and elapsed time. Press Enter on an INT8 row to use it on page 4. After flashing, use 3 for recordings, 4 for datasets, 5 for replay, 6 for PC mic input, F6 for batches and 7 for comparison.
 Select Flash model on the INT8 row for independent operation. Choose demo audio or a short WAV. Verify the port and confirm. Back up the current firmware if the app asks. Keep USB connected. If installed, open page 4 or choose Change audio. The board loops the saved audio at boot with no mic input. Restore the previous firmware on 5.""",
     ),

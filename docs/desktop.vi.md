@@ -59,7 +59,7 @@ Nhấn số để đổi trang. **F1** mở hướng dẫn của trang đang xem
 
 ### 2 · Mô hình
 
-**F7** nhận ZIP hoặc thư mục chứa `manifest.json`. Dán đường dẫn, nhấn Enter hoặc duyệt bằng ↓, Space và Ctrl+Enter. Dùng ↑↓ xem thông tin. Enter chọn mô hình chạy. **I** xem điểm theo âm. **F5** đọc lại danh sách. **F8** gỡ gói đã cài, giữ kết quả cũ. Chỉ chạy gói tin cậy. Xem [định dạng gói](detector-packages.md).
+**F7** nhận ZIP hoặc thư mục chứa `manifest.json`. Dán đường dẫn, nhấn Enter hoặc duyệt bằng ↓, Space và Ctrl+Enter. Dùng ↑↓ xem thông tin. Enter chọn mô hình chạy. **I** xem điểm theo âm. **F5** đọc lại danh sách. **F8** gỡ gói đã cài, giữ kết quả cũ. Mô hình đã chuyển đổi chỉ có một dòng, là bản INT8. Chỉ chạy gói tin cậy. Xem [định dạng gói](detector-packages.md).
 
 | Cột ESP32 | Cách hiểu |
 |---|---|
@@ -110,7 +110,7 @@ PC tính chênh lệch B trừ A. A và B ghi nơi chạy suy luận. Có thể 
 
 ### 8 · Chuyển mô hình
 
-Cài gói bằng **F7** ở tab 2. Mở tab 8, chọn dòng FP32 và nhấn Enter hoặc **Ctrl+K**. Chọn một WAV đại diện cho môi trường thực tế. Bộ hiệu chuẩn dùng tối đa 20 giây, hai triệu khung nguồn và 32 cửa sổ mỗi tệp. Phần chuyển đổi chạy bằng LiteRT trên PC. Theo dõi bước hiện tại và thời gian đã chạy. Mô hình nhỏ có thể hoàn tất cả 5 bước trong chưa đầy một giây. Ứng dụng kiểm tra đầu ra và cài gói `_int8` riêng. Nếu trùng ID, về tab 2 và dùng **F8** gỡ bản cũ sau khi kiểm tra. Đánh giá trên dữ liệu riêng với cùng ngưỡng trước khi sử dụng.
+Cài gói bằng **F7** ở tab 2. Mở tab 8, chọn dòng FP32 và nhấn Enter hoặc **Ctrl+K**. Chọn một WAV đại diện cho môi trường thực tế. Bộ hiệu chuẩn dùng tối đa 20 giây, hai triệu khung nguồn và 32 cửa sổ mỗi tệp. Phần chuyển đổi chạy bằng LiteRT trên PC. Theo dõi bước hiện tại và thời gian đã chạy. Mô hình nhỏ có thể hoàn tất cả 5 bước trong chưa đầy một giây. Ứng dụng kiểm tra đầu ra và cài gói `_int8` riêng. Gói này thay dòng FP32 ở tab 2 và tab 8. Bản FP32 gốc vẫn còn trên máy. Chọn bản này ở tab 4 để so điểm. Dòng FP32 hiện lại khi bạn đang chọn nó. **Delete** hoặc **F8** gỡ bản INT8 hoặc gỡ cả hai. Muốn chuyển lại, hãy gỡ bản INT8 trước. Đánh giá trên dữ liệu riêng với cùng ngưỡng trước khi sử dụng.
 
 Chỉ hỗ trợ gói TFLite waveform mono NT hoặc NTC có một đầu vào và một đầu ra điểm cố định. Kiểm tra danh sách phép toán trong [embedded.py](../src/rsed/adapters/embedded.py). Giới hạn gói mô hình đầu vào 8 MiB, đồ thị INT8 2 MiB và vùng tensor 2 MiB. Với ONNX, Python hoặc đồ thị bị chặn, xuất lại TFLite từ mã huấn luyện với phép toán phù hợp. Đổi đuôi tệp không chuyển được mô hình.
 

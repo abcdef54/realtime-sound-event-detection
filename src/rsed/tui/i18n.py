@@ -1091,6 +1091,18 @@ VI.update({
 })
 
 VI.update({
+    "The FP32 original {name} is kept. Choose it on page 4 to compare scores.":
+        "Vẫn giữ bản FP32 gốc {name}. Chọn bản này ở tab 4 để so điểm.",
+    "This model already has an INT8 copy. Remove the copy to convert again with other audio.":
+        "Mô hình này đã có bản INT8. Gỡ bản đó nếu muốn chuyển lại với âm thanh khác.",
+    "Keep the FP32 original {name} to convert it again, or remove both.":
+        "Giữ bản FP32 gốc {name} để còn chuyển lại, hoặc gỡ cả hai.",
+    "Remove INT8 copy": "Chỉ gỡ bản INT8", "Remove both": "Gỡ cả hai",
+    "The ESP32 keeps running this model, but the app can no longer test it.":
+        "ESP32 vẫn chạy mô hình này, nhưng ứng dụng không thử qua USB được nữa.",
+})
+
+VI.update({
     "Erase board": "Xóa trắng bo", "Erase the whole board?": "Xóa trắng toàn bộ bo?", "Board erased": "Đã xóa trắng bo",
     "Erase the bootloader, app, models and saved settings on {port}. Keep USB connected.":
         "Xóa bộ khởi động, ứng dụng, mô hình và cấu hình trên {port}. Giữ kết nối USB.",

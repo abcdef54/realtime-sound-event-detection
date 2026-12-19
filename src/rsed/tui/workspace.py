@@ -174,7 +174,7 @@ class WorkspaceActions:
         if self.page == 3 and ((action == "listen" and not self.clips) or
                                (self.pending_sample and action in ("listen", "detect"))):
             return ""
-        if action == "remove_detector" and (self.page != 2 or self.highlighted_model() not in self.packages):
+        if action == "remove_detector" and (self.page not in (2, 9) or self.highlighted_model() not in self.packages):
             return self.tr("Select an external detector first.")
         if action == "flash_detector" and self.page != 2:
             return self.tr("Choose a detector on page 2 first.")

@@ -299,7 +299,7 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
             grid = app.query_one("#models")
             await pilot.press("2")
             assert (row("strix_4.0"), row("strix_3.5"), row(doc["id"])) == ("Backup", "Can install", "INT8")
-            assert row("rsed_demo_tone") == "FP32"
+            assert "rsed_demo_tone" not in grid.rows  # The INT8 copy stands in for it.
 
             app.device_result(custom)
             assert row(doc["id"]) == "Running"
@@ -327,10 +327,12 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
             app.device_result(dict(custom, model_ok="0"))
             assert row(doc["id"]) == "Has run · ESP32-S3"
 
-            grid.move_cursor(row=grid.get_row_index("rsed_demo_tone"))
+            app.use_model("rsed_demo_tone")
+            assert row("rsed_demo_tone") == "FP32" and app.highlighted_model() == "rsed_demo_tone"
             await pilot.press("f")
             await pilot.pause()
             assert app.screen is app.screen_stack[0] and not calls
+            app.use_model("strix_4.0")
             app.device_result(dict(custom, chip="esp32c3"))  # The packaged firmware needs an ESP32-S3.
             assert row("strix_3.5") == "PC only"
             grid.move_cursor(row=grid.get_row_index("strix_3.5"))
