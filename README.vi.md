@@ -10,6 +10,12 @@ Bộ phát hiện mặc định **Strix 4.0** dùng chung một mô hình với 
 
 Nhánh `main` có sẵn các mẫu `glass_break`, `dog_bark` và `alarm`. Thư viện của bạn ban đầu trống. Các bản ghi và nhãn dùng trong báo cáo không đi kèm ứng dụng.
 
+Các hướng dẫn từng bước, bằng app, bằng lệnh `rsed` và bằng Python:
+
+1. [Test mô hình trên máy tính](docs/huong-dan-test-local.md)
+2. [Cài và dùng mô hình trên ESP32-S3](docs/huong-dan-esp32-s3.md)
+3. [Cấu trúc và các thành phần của mã nguồn](docs/cau-truc-ma-nguon.md)
+
 **[Hướng dẫn 8 tab, Doctor, bộ mẫu và ESP32](docs/desktop.vi.md)**
 
 [Nạp mô hình INT8 để chạy độc lập và khôi phục firmware](docs/desktop.vi.md#nạp-mô-hình-để-bo-tự-chạy)
@@ -55,6 +61,9 @@ Cả `home` và `hospital` đều báo một lần kính vỡ (`glass_break`) �
 | Nhu cầu | Cách thực hiện |
 |---|---|
 | Kiểm tra một tệp mà không lưu bản ghi | `rsed detect clip.wav` |
+| Nghe trực tiếp từ mic | `rsed listen` |
+| Chấm điểm một thư mục âm thanh | `rsed benchmark run am-thanh` |
+| Cài mô hình lên ESP32-S3 | `rsed board install strix_4.0` |
 | Duyệt bản ghi và nghe lại cảnh báo | [Giao diện terminal](#mở-giao-diện-terminal-tùy-chọn) |
 | Lưu kết quả và xem trên trình duyệt | [Chạy thử trên bản ghi mẫu](#chạy-thử-trên-bản-ghi-mẫu) |
 | So sánh các mô hình trên cùng một bản ghi | [Ví dụ dài hai giây](examples/detectors/README.md) |
@@ -324,7 +333,7 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-Bo mạch nhận âm thanh từ PC qua USB hoặc từ [mic I2S hay PDM gắn trên bo](docs/desktop.vi.md#dùng-mic-gắn-trên-esp32). Nếu đã nạp Strix 4.0, chuyển đến [bước phát lại](rsed_c/README.md#replay-a-recording). Với ESP32-S3 N16R8, bản Desktop [cài Strix 4.0 hoặc mô hình tích hợp khác ngay ở tab 2](docs/desktop.vi.md#cài-mô-hình-tích-hợp) mà không cần ESP-IDF. Để tự tạo gói firmware độc lập, dùng Git và Python 3. Nếu đã tải đầy đủ mã nguồn, chỉ chạy lệnh cuối.
+Bo mạch nhận âm thanh từ PC qua USB hoặc từ [mic I2S hay PDM gắn trên bo](docs/desktop.vi.md#dùng-mic-gắn-trên-esp32). Nếu đã nạp Strix 4.0, chuyển đến [bước phát lại](rsed_c/README.md#replay-a-recording). Với ESP32-S3 N16R8, bản Desktop [cài Strix 4.0 hoặc mô hình tích hợp khác ngay ở tab 2](docs/desktop.vi.md#cài-mô-hình-tích-hợp), hoặc bằng lệnh `rsed board install strix_4.0`, mà không cần ESP-IDF. Để tự tạo gói firmware độc lập, dùng Git và Python 3. Nếu đã tải đầy đủ mã nguồn, chỉ chạy lệnh cuối.
 
 ```bash
 git clone --depth 1 --single-branch --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
@@ -346,14 +355,14 @@ Trong PowerShell, thay `python3` bằng `py -3`. Giải nén `exports/rsed-embed
 
 Xem [hướng dẫn nạp firmware và chọn cổng](rsed_c/README.md#detector-on-the-board) cho Windows, Linux hoặc WSL 2. Gói độc lập đã có Strix 4.0. Chỉ bản dựng phục vụ nghiên cứu mới cần tệp kiểm thử ESC-50.
 
-Để tự động kết nối, mở tab 5 trong TUI. Nếu dùng dòng lệnh, hãy [chạy bản ghi mẫu trên PC](#chạy-thử-trên-bản-ghi-mẫu) trước, sau đó chọn lệnh theo hệ điều hành và thay cổng ví dụ bằng cổng thực tế.
+Để tự động kết nối, mở tab 5 trong TUI. Nếu dùng dòng lệnh, hãy [chạy bản ghi mẫu trên PC](#chạy-thử-trên-bản-ghi-mẫu) trước, sau đó chọn lệnh theo hệ điều hành. Thêm `--port` khi máy có nhiều bo.
 
 ```powershell
-.\.venv\Scripts\rsed.exe real-life board glass_break --port COM8
+.\.venv\Scripts\rsed.exe real-life board glass_break
 ```
 
 ```bash
-.venv/bin/rsed real-life board glass_break --port /dev/ttyACM0
+.venv/bin/rsed real-life board glass_break
 ```
 
 [Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Các thử nghiệm trước trên bo mạch](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/README.md)

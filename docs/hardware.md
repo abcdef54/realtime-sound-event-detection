@@ -1,6 +1,6 @@
 # Supported microphones and boards
 
-This page lists what RSED works with, how each part was tested, and what it does not support. The steps are in [Use a microphone on the ESP32](desktop.md#use-a-microphone-on-the-esp32) and [Listen for hours](desktop.md#listen-for-hours).
+This page lists what RSED works with, how each part was tested, and what it does not support. The steps are in [Use a microphone on the ESP32](desktop.md#use-a-microphone-on-the-esp32) and [Listen for hours](desktop.md#listen-for-hours). The commands `rsed listen` and `rsed board mic` have the same limits.
 
 | Mark | Meaning |
 |---|---|

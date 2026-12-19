@@ -7,7 +7,7 @@ Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC send
 | Current setup | Next step |
 |---|---|
 | The board already runs the matching `detect` firmware | [Replay a recording](#replay-a-recording) |
-| The board is new or runs different firmware | [Install from the Desktop app](../docs/desktop.md#install-a-built-in-detector), or [find the serial port](#choose-a-serial-port) and [build and flash Strix](#build-and-flash-strix-40) |
+| The board is new or runs different firmware | [Install from the Desktop app](../docs/desktop.md#install-a-built-in-detector) or with `rsed board install strix_4.0`, or [find the serial port](#choose-a-serial-port) and [build and flash Strix](#build-and-flash-strix-40) |
 | You need reference inputs and outputs for development | [Regenerate the reference build](#regenerate-the-reference-build) |
 | You need to time the neural network alone | [Run the speed benchmark](#speed-benchmark) |
 
@@ -61,21 +61,21 @@ Install [RSED Desktop](../README.md#quick-start). Return to the repository root.
 3. Press **S** to run the sample on the PC.
 4. In **Recordings**, select the sample and press **B** to compare both devices. Press **D** to show only mismatches.
 
-For CLI replay, [prepare and run the sample on the PC](../README.md#run-a-detector-on-a-recording) first. Pass the actual port explicitly. The CLI uses the PC feature cache for comparison.
+For CLI replay, [prepare and run the sample on the PC](../README.md#run-a-detector-on-a-recording) first. The command finds a single board. Add `--port` if several are connected. The CLI uses the PC feature cache for comparison.
 
 ```powershell
-.\.venv\Scripts\rsed.exe real-life board glass_break --model strix_4.0 --port COM8
+.\.venv\Scripts\rsed.exe real-life board glass_break --model strix_4.0
 ```
 
 ```bash
-.venv/bin/rsed real-life board glass_break --model strix_4.0 --port /dev/ttyACM0
+.venv/bin/rsed real-life board glass_break --model strix_4.0
 ```
 
 The firmware checks the feature model hash at startup. Replay checks the bundle, model hashes, sound classes and profiles. It writes `predictions/<id>/model_strix_4.0_board.json` in the active workspace. Use `all` as the target to replay the whole library and write `results/real_life/.benchmarks/replay_strix_4.0.json`.
 
 ### Microphone on the board
 
-[Desktop](../docs/desktop.md#use-a-microphone-on-the-esp32) sets the pins, the gain and the alert output. The [support page](../docs/hardware.md#microphones-on-the-esp32) lists the microphones. [detect.cc](firmware/main/detect.cc) documents the USB requests, and [mic_input.h](firmware/main/mic_input.h) reads the audio.
+[Desktop](../docs/desktop.md#use-a-microphone-on-the-esp32) and the command `rsed board mic` set the pins, the gain and the alert output. The [support page](../docs/hardware.md#microphones-on-the-esp32) lists the microphones. [detect.cc](firmware/main/detect.cc) documents the USB requests, and [mic_input.h](firmware/main/mic_input.h) reads the audio.
 
 | Property | Behavior |
 |---|---|
@@ -96,7 +96,7 @@ On 19 December 2026 the Strix 4.0 image passed for I2S and PDM on both channels.
 
 - If a port is busy, close the serial monitor (`Ctrl+]` in the ESP-IDF monitor) or other software using it.
 - If Linux denies access, check the device's owner and group with `ls -l` and verify your account's group membership with `id`.
-- If the port changes after reconnecting, use Auto in the TUI or update the CLI port. On WSL, check the current BUSID with `usbipd list`.
+- If the port changes after reconnecting, use Auto in the TUI or omit `--port`. On WSL, check the current BUSID with `usbipd list`.
 - If the board prints `waiting for download`, unplug it and reconnect without holding BOOT.
 
 ## Regenerate the reference build

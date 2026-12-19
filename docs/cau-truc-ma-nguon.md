@@ -1,0 +1,172 @@
+# Cấu trúc và các thành phần của mã nguồn
+
+Trang này giải thích cách RSED biến âm thanh thành cảnh báo, và từng phần của mã nguồn nằm ở đâu. Đọc trang này trước khi bạn sửa mã. Để cài và chạy thử, đọc [hướng dẫn test trên máy tính](huong-dan-test-local.md) hoặc [hướng dẫn ESP32-S3](huong-dan-esp32-s3.md).
+
+## Từ âm thanh đến cảnh báo
+
+Mô hình có sẵn xử lý từng cửa sổ 2 giây, mỗi cửa sổ cách nhau 1 giây. Máy tính và ESP32 đi qua cùng năm bước.
+
+```mermaid
+flowchart LR
+	A["Âm thanh<br/>32 kHz, mono"] --> B["Phổ log-mel<br/>128 dải × 200 khung"]
+	B --> C["Mạng nơ-ron INT8<br/>tạo đặc trưng"]
+	C --> D["Bộ phân loại tuyến tính<br/>một điểm cho mỗi âm"]
+	D --> E["Quy tắc và ngưỡng<br/>theo môi trường"]
+	E --> F["Cảnh báo"]
+```
+
+| Bước | Trên máy tính | Trên ESP32 |
+|---|---|---|
+| Đọc âm thanh | [`rsed/audio.py`](../src/rsed/audio.py) cho tệp, [`reallife/microphone.py`](../src/rsed/reallife/microphone.py) cho mic | USB trong [`detect.cc`](../rsed_c/firmware/main/detect.cc), mic trong [`mic_input.h`](../rsed_c/firmware/main/mic_input.h) |
+| Phổ log-mel | [`rsed_mel.c`](../rsed_c/core/rsed_mel.c), gọi qua [`runtime/mel.py`](../src/rsed/runtime/mel.py) | [`rsed_mel.c`](../rsed_c/core/rsed_mel.c) |
+| Mạng nơ-ron | LiteRT, gọi từ [`runtime/tflm.py`](../src/rsed/runtime/tflm.py) | TensorFlow Lite Micro |
+| Bộ phân loại, quy tắc, ngưỡng | [`rsed/detector`](../src/rsed/detector) bằng Python | [`rsed_detector.c`](../rsed_c/core/rsed_detector.c) bằng C |
+
+Phần tính phổ là **cùng một tệp C** ở cả hai bên. `setup.py` biên dịch tệp đó thành mô-đun Python, nên việc cài đặt cần trình biên dịch C. Phần quyết định được viết hai lần, bằng Python và C. Kiểm thử [`test_c_detector.py`](../tests/test_c_detector.py) so kết quả của hai bản.
+
+### Vì sao tách mạng nơ-ron và bộ phân loại
+
+Mạng nơ-ron là phần nặng và chỉ chạy một lần cho mỗi cửa sổ. Mạng này tạo một dãy số gọi là đặc trưng. Strix 4.0 có 221 đặc trưng. Chạy `rsed detectors` để xem số đặc trưng của từng mô hình. Mỗi bộ phân loại chỉ là một lớp tuyến tính trên dãy đó. Nhờ vậy, bạn có thể huấn luyện lại một âm thanh hoặc đổi ngưỡng mà không cần huấn luyện lại mạng.
+
+### Quy tắc cảnh báo
+
+Một cửa sổ có điểm cao chưa chắc đã tạo cảnh báo. Mỗi âm thanh có một quy tắc k trên n. Ví dụ, kính vỡ dùng quy tắc 2 trên 3, nghĩa là cần 2 trong 3 cửa sổ gần nhất vượt ngưỡng. Ngoài ra, một quy tắc phụ cộng điểm của 3 cửa sổ và báo khi tổng rất cao. Cảnh báo bắt đầu ở cửa sổ đầu tiên thỏa một trong hai quy tắc.
+
+Strix 4.0 còn có bước đổi tên. Khi một cửa sổ báo chó sủa nhưng điểm tiếng người lớn khóc rất cao, cảnh báo được ghi là người lớn khóc. Tiếng hét và tiếng trẻ khóc cũng được xử lý như vậy.
+
+Mỗi môi trường có ngưỡng riêng. `home` dành cho nơi yên tĩnh và `hospital` dành cho nơi đông người.
+
+## Các thư mục ở gốc
+
+| Thư mục | Nội dung |
+|---|---|
+| [`src/rsed`](../src/rsed) | Gói Python: mô hình, app, lệnh và API |
+| [`rsed_c`](../rsed_c) | Mã C và firmware ESP32 |
+| [`tests`](../tests) | Kiểm thử bằng pytest |
+| [`examples/detectors`](../examples/detectors) | Các gói mô hình mẫu và cách tạo chúng |
+| [`docs`](.) | Tài liệu. `docs/screenshots.py` vẽ các hình trong hướng dẫn |
+
+`pyproject.toml` khai báo phụ thuộc và các cấu hình cài đặt như `lite`, `desktop` và `full`. `uv.lock` khóa phiên bản.
+
+Nhánh `research` chứa kết quả thí nghiệm và báo cáo. Nhánh `main` chỉ chứa ứng dụng.
+
+## Gói Python `src/rsed`
+
+Các thư mục chia thành bốn nhóm. Chạy `git ls-files src/rsed | cut -d/ -f3 | sort -u` để liệt kê đầy đủ.
+
+### Chạy mô hình
+
+| Nơi | Vai trò |
+|---|---|
+| [`sdk`](../src/rsed/sdk) | API ổn định: `Audio`, `Detection`, `Prediction` và giao diện `Detector` |
+| [`adapters`](../src/rsed/adapters) | Đưa mọi loại mô hình về giao diện của `sdk`: mô hình có sẵn, ONNX, TFLite và Python. Phần đổi sang INT8 cũng ở đây |
+| [`detector`](../src/rsed/detector) | Mô hình có sẵn: đọc gói, tính điểm, quy tắc và ngưỡng |
+| [`runtime`](../src/rsed/runtime) | Tính phổ, chạy TFLite và giao thức USB với bo |
+| [`packages.py`](../src/rsed/packages.py) | Kiểm tra, cài và gỡ gói mô hình ngoài |
+| [`resources`](../src/rsed/resources) | Các mô hình có sẵn, mẫu âm thanh và ảnh firmware |
+
+### Làm việc với bản ghi và ESP32
+
+| Nơi | Vai trò |
+|---|---|
+| [`recordings`](../src/rsed/recordings) | Thư viện bản ghi, nhãn, kết quả đã lưu, chấm điểm và báo cáo |
+| [`samples`](../src/rsed/samples) | Đưa ba mẫu có sẵn vào thư viện |
+| [`reallife`](../src/rsed/reallife) | Chạy mô hình trên bản ghi, mic máy tính và mic của bo. Phần nghe nhiều giờ và nhật ký cảnh báo cũng ở đây |
+| [`comparisons`](../src/rsed/comparisons) | So hai mô hình trên cùng bản ghi |
+| [`deployment`](../src/rsed/deployment) | Ghi, sao lưu, khôi phục và xóa flash của bo |
+| [`board.py`](../src/rsed/board.py) | API Python cho ESP32. App và lệnh `rsed board` dùng chung các bước của `deployment` |
+
+### Giao diện
+
+| Nơi | Vai trò |
+|---|---|
+| [`cli`](../src/rsed/cli) | Các lệnh `rsed`. Mỗi lệnh là một lớp ngắn gọi vào thư viện |
+| [`tui`](../src/rsed/tui) | App trong terminal, viết bằng Textual |
+| [`review`](../src/rsed/review) | Trang web chạy trên máy để nghe, gắn nhãn và duyệt cảnh báo |
+
+### Tạo mô hình
+
+Người dùng mô hình có sẵn không cần nhóm này. Nhóm này cần cấu hình cài đặt `full`.
+
+| Nơi | Vai trò |
+|---|---|
+| [`datasets`](../src/rsed/datasets) | Tải và đọc CochlScene, SINS, FSD50K và ESC-50 |
+| [`hazards`](../src/rsed/hazards) | Chọn âm thanh mẫu của từng loại và trộn vào âm thanh nền |
+| [`models`](../src/rsed/models) | Mạng EfficientAT bằng PyTorch |
+| [`export`](../src/rsed/export) | Đổi mạng PyTorch sang TFLite INT8 |
+| [`build`](../src/rsed/build) | Công thức của từng mô hình: huấn luyện bộ phân loại, chọn ngưỡng và đóng gói |
+
+## Bên trong một mô hình có sẵn
+
+Mỗi mô hình là một thư mục trong [`resources/detectors`](../src/rsed/resources/detectors). Thư mục [`strix_4.0`](../src/rsed/resources/detectors/strix_4.0) có các tệp sau.
+
+| Tệp | Nội dung |
+|---|---|
+| `features_int8.tflite` | Mạng nơ-ron INT8, khoảng 1 MB |
+| `features.json` | Thông tin về đầu ra của mạng |
+| `head_main.npz`, `head_glass.npz`, `head_baby_cry.npz`, `head_adult_cry.npz` | Trọng số của các bộ phân loại |
+| `spec.json` | Danh sách âm thanh, quy tắc, ngưỡng theo môi trường và mã băm của các tệp trên |
+
+RSED kiểm tra mã băm khi nạp mô hình. Nếu bạn sửa một tệp, mô hình sẽ không chạy. Hãy tạo mô hình mới với tên khác.
+
+Tên mô hình cho biết cỡ mạng: Tyto dùng `mn02`, Strix dùng `mn04` và Bubo dùng `mn05`. Số lớn hơn nghĩa là mạng lớn hơn.
+
+## Mã C và firmware `rsed_c`
+
+| Thư mục | Nội dung |
+|---|---|
+| [`core`](../rsed_c/core) | Phổ log-mel và bộ phát hiện bằng C. Không phụ thuộc ESP-IDF |
+| [`firmware`](../rsed_c/firmware) | Dự án ESP-IDF cho ESP32-S3. `detect.cc` chạy toàn bộ bộ phát hiện. `bench.cc` đo tốc độ. `waveform.cc` chạy mô hình INT8 gửi qua USB |
+| [`standalone`](../rsed_c/standalone) | Dự án ESP-IDF cho mô hình INT8 riêng trên nhiều loại chip |
+| [`host`](../rsed_c/host) | Công cụ chạy trên máy tính: đóng gói dự án, tạo bảng và thử mic |
+| [`tests`](../rsed_c/tests) | So mã C với mã Python |
+
+Máy tính và bo nói chuyện qua USB theo kiểu hỏi và đáp. Bo chỉ gửi dữ liệu khi được hỏi, nên bo vẫn chạy bình thường khi cắm vào củ sạc. Phần đầu của [`detect.cc`](../rsed_c/firmware/main/detect.cc) mô tả từng yêu cầu. [`runtime/board.py`](../src/rsed/runtime/board.py) là phía máy tính.
+
+## Dữ liệu của bạn nằm ở đâu
+
+App không ghi vào thư mục mã nguồn. Thư mục mặc định là `RSED` trong thư mục người dùng. Đặt biến môi trường `RSED_HOME` để đổi nơi lưu.
+
+| Trong `RSED` | Nội dung |
+|---|---|
+| `Default/recordings` | Âm thanh đã nhập |
+| `Default/annotations` | Nhãn của bạn |
+| `Default/predictions` | Kết quả của từng mô hình |
+| `Default/benchmarks` | Điểm đã lưu |
+| `Default/alerts.csv` | Nhật ký cảnh báo |
+| `firmware-backups` | Bản sao firmware của các bo |
+
+`Default` là không gian làm việc đầu tiên. Mỗi không gian làm việc khác có thư mục riêng.
+
+## Muốn sửa gì thì mở tệp nào
+
+| Bạn muốn | Bắt đầu từ | Kiểm thử liên quan |
+|---|---|---|
+| Dùng mô hình TFLite hoặc ONNX của bạn | [Trang gói mô hình](detector-packages.md). Không cần sửa mã | `tests/test_packages.py` |
+| Dùng mô hình viết bằng Python | [Trang adapter Python](python-adapters.md) | `tests/test_detector_examples.py` |
+| Đổi ngưỡng, quy tắc hoặc âm thanh | [`build/recipe.py`](../src/rsed/build/recipe.py), rồi tạo mô hình mới | `tests/test_build.py` |
+| Thêm cách tính điểm | [`detector/sources.py`](../src/rsed/detector/sources.py) và `rsed_detector.c` | `tests/test_c_detector.py` |
+| Thêm một lệnh `rsed` | [`cli`](../src/rsed/cli). Đăng ký lớp bằng `@command` | `tests/test_architecture.py` |
+| Sửa một trang của app | [`tui/views.py`](../src/rsed/tui/views.py) cho bố cục, [`tui/app.py`](../src/rsed/tui/app.py) cho thao tác | `tests/test_tui.py` |
+| Sửa chữ tiếng Việt trong app | [`tui/i18n.py`](../src/rsed/tui/i18n.py) | `tests/test_tui.py` |
+| Sửa giao thức USB hoặc mic của bo | `detect.cc`, `mic_input.h` và `runtime/board.py` cùng lúc | `tests/test_live.py` |
+| Sửa cách ghi firmware | [`deployment`](../src/rsed/deployment) | `tests/test_deployment.py` |
+
+Nếu bạn sửa mã C trong `core` hoặc `firmware`, hãy [tạo lại ảnh firmware có sẵn trong app](../rsed_c/README.md#rebuild-the-images-in-desktop). Nếu không, nút **F** vẫn cài bản cũ.
+
+## API nào dùng được lâu dài
+
+- `rsed.sdk` là giao diện công khai. Hãy dựa vào phần này khi viết chương trình riêng.
+- `rsed.board` và `rsed.adapters.load_builtin` là các lối vào nên dùng cho ESP32 và mô hình có sẵn.
+- Các mô-đun khác phục vụ app và lệnh. Chúng có thể đổi giữa các phiên bản.
+
+## Chạy kiểm thử
+
+Cài cấu hình `full` trên Linux hoặc WSL 2, rồi chạy pytest từ thư mục gốc.
+
+```bash
+uv sync --locked --python 3.12 --extra full
+.venv/bin/python -m pytest
+```
+
+Kiểm thử không cần bo hay mic. [Trang kiểm thử mô hình](detector-testing.md) giải thích những hành vi cần giữ nguyên khi bạn sửa bộ phát hiện.

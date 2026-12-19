@@ -1,5 +1,7 @@
 # Hướng dẫn RSED Desktop
 
+Nếu bạn dùng lần đầu, hãy theo [hướng dẫn test trên máy tính](huong-dan-test-local.md) hoặc [hướng dẫn ESP32-S3](huong-dan-esp32-s3.md). Hai trang đó có hình cho từng bước và có cả lệnh `rsed` tương ứng. Trang này mô tả đầy đủ từng tab.
+
 Dùng **1 → Kiểm tra** để thử ứng dụng. Dùng **2 → F7 → Cài mẫu** để tự chạy từng bước. Muốn thử bo đang có Strix 4.0, chọn **Strix 4.0** ở tab 2 rồi nhấn **S**, **B**, **D**. Chỉ cần thay firmware khi muốn chạy một mô hình khác trên bo.
 
 ## Cài từ mã nguồn

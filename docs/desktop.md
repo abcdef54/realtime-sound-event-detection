@@ -57,6 +57,22 @@ Press **F1** for the current page, **?** to search commands, **G** for language,
 | **8 INT8** | Install a trusted package with F7 on page 2. On page 8 select the TFLite FP32 model and press Enter or Ctrl+K. The status bar shows the current step out of five and elapsed time. Use a representative WAV. Conversion reads up to the first 20 seconds, two million source frames and 32 windows per file. It installs a new `_int8` package, which replaces the FP32 row on pages 2 and 8. The FP32 original stays on this computer. Choose it on page 4 to compare scores on independent recordings. Its row returns while it is the selected model. Then verify the INT8 copy on hardware. Delete or F8 removes the INT8 copy or both. Remove the copy before you convert again. |
 | **F6 Queue** | Filter on 3 first. P sets a target for new tasks. K adds one and A adds all visible clips. R starts, pauses or resumes. Y retries, D shows logs and Enter opens results. Delete removes a task, C clears completed rows and F6 goes back. |
 
+## Use commands instead of the app
+
+These commands take the same steps as the pages. Run each one with `--help` for its options.
+
+| Page | Command |
+|---|---|
+| 2, install a detector on the ESP32 | `rsed board install strix_4.0` |
+| 4, score a folder | `rsed benchmark run FOLDER`, with `--board` for the ESP32 |
+| 5, check, save, return or clear the firmware | `rsed board info`, `backup`, `backups`, `restore` and `erase` |
+| 6, listen | `rsed listen`, with `--mic board` for the ESP32 microphone |
+| 6, set up the ESP32 microphone | `rsed board mic` |
+| 6, read the alerts stored on the ESP32 | `rsed board alerts` |
+| 8, convert to INT8 | `rsed detectors convert ID` |
+
+In Python, the module [`rsed.board`](../src/rsed/board.py) takes the same steps on the ESP32.
+
 ## Listen for hours
 
 1. On page 6 set **Save** to one of these choices.

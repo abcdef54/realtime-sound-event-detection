@@ -1,6 +1,6 @@
 # Mic và bo mạch được hỗ trợ
 
-Trang này ghi rõ RSED dùng được với gì, từng phần đã được thử ra sao, và những gì chưa hỗ trợ. Các bước làm nằm ở [Dùng mic gắn trên ESP32](desktop.vi.md#dùng-mic-gắn-trên-esp32) và [Nghe nhiều giờ](desktop.vi.md#nghe-nhiều-giờ).
+Trang này ghi rõ RSED dùng được với gì, từng phần đã được thử ra sao, và những gì chưa hỗ trợ. Các bước làm nằm ở [Dùng mic gắn trên ESP32](desktop.vi.md#dùng-mic-gắn-trên-esp32) và [Nghe nhiều giờ](desktop.vi.md#nghe-nhiều-giờ). Các lệnh `rsed listen` và `rsed board mic` có cùng giới hạn.
 
 | Ký hiệu | Ý nghĩa |
 |---|---|
