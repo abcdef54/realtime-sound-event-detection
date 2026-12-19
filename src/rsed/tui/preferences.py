@@ -33,6 +33,7 @@ class Preferences:
     alert_chime: bool = True
     alert_desktop: bool = True
     muted: tuple[str, ...] = ()
+    keep: str = "all"
     folders: tuple[str, ...] = ()
     package_folders: tuple[str, ...] = ()
 
@@ -48,7 +49,7 @@ class LocalState:
         if folder is None:
             return
         choices = dict(lang=("en", "vi"), theme=("paper", "graphite"), model=detector_names(),
-                       profile=("home", "hospital"), deadline=("@5s", "@any"))
+                       profile=("home", "hospital"), deadline=("@5s", "@any"), keep=("all", "alerts", "none"))
         data = self._read("settings")
         # Earlier versions wrote the platform fallback even if no port was chosen.
         if "port_mode" not in data and data.get("port") == DEFAULT_PORT:

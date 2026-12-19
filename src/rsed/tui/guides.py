@@ -34,7 +34,8 @@ Thời gian xử lý trên bo không tính USB. Kịp thời gian không bảo �
 
         """6 · Thu âm trực tiếp
 Chọn bộ tích hợp hoặc INT8 ở tab 2. Cài FFmpeg và cấp quyền mic. Nghe từ chọn mic, F5 quét lại. Chạy ở chọn PC hoặc ESP32. ESP32 nhận âm thanh từ mic máy tính qua USB và phải đang chạy đúng mô hình. Nhấn R.
-Ctrl+N chọn loại âm thanh cần báo và cách báo. Theo dõi mức âm và cảnh báo. Mic vẫn hoạt động khi đổi tab. Esc dừng và lưu, X ở tab này hủy. Mở 3 để nghe lại. Doctor chỉ liệt kê đầu vào.""",
+Ctrl+N chọn loại âm thanh cần báo và cách báo. Theo dõi mức âm và cảnh báo. Mic vẫn hoạt động khi đổi tab. Esc dừng và lưu, X ở tab này hủy. Mở 3 để nghe lại.
+Để nghe nhiều giờ, đặt Lưu thành Chỉ quanh cảnh báo. Ctrl+E mở nhật ký cảnh báo. Mic bị ngắt sẽ tự được mở lại. Doctor chỉ liệt kê đầu vào.""",
 
         """F6 · Hàng đợi
 Lọc ở 3 trước khi mở hàng đợi. P chọn PC hoặc PC rồi ESP32 cho tác vụ mới. K thêm bản đã chọn, A thêm tất cả bản đang hiện.
@@ -83,7 +84,8 @@ The measured processing deadline excludes USB. Check accuracy separately. RSED n
 
         """6 · Live detection
 Select a built-in or INT8 detector on 2. Install FFmpeg and allow microphone access. Listen with chooses the microphone and F5 rescans. Run on chooses the PC or the ESP32. The ESP32 receives the PC microphone over USB and must already run the selected model. Press R.
-Ctrl+N selects the sounds that alert you and how. Watch the meter and alerts. Recording continues across pages. Esc stops and saves. X here discards. Listen on 3. Doctor only lists inputs.""",
+Ctrl+N selects the sounds that alert you and how. Watch the meter and alerts. Recording continues across pages. Esc stops and saves. X here discards. Listen on 3.
+To listen for hours, set Save to Only around alerts. Ctrl+E opens the alert log. A lost microphone is opened again. Doctor only lists inputs.""",
 
         """F6 · Queue
 Filter on 3 first. P sets PC or PC then ESP32 for new tasks. K adds the selected clip and A adds all visible clips.

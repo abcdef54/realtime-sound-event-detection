@@ -163,10 +163,10 @@ class WorkspaceActions:
     def unavailable(self, action):
         if reason := self.restriction(action):
             return reason
-        browsing = self.tasks_panel.running and (
+        browsing = (self.tasks_panel.running or self.mic.recording) and (
             action in ("timeline", "listen", "view", "differences", "filter") or
             (action == "review" and self.available))
-        if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue", "alerts"):
+        if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue", "alerts", "alert_log"):
             return self.tr("A task is already running.")
         if action == "score_samples" and not self.can_benchmark_samples:
             return self.tr("Use a new workspace for the sample benchmark." if self.clips else

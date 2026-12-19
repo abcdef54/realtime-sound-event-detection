@@ -12,14 +12,19 @@ from textual import on
 from textual.app import ComposeResult
 from textual.containers import Horizontal, VerticalScroll
 from textual.widgets import Button, Select, Static
+from textual.widgets._select import SelectCurrent
 
 from ..reallife import live, microphone
 from ..reallife.board import board_model
+from ..reallife.monitor import Alert
 from .alerts import deliver
 from .controls import button
 from .player import ffplay
 from .services import PROFILES
 from .views import note, sound
+
+
+KEEP = {"all": "The whole recording", "alerts": "Only around alerts", "none": "No audio, only the alert log"}
 
 
 class LiveMic(VerticalScroll):
@@ -32,12 +37,14 @@ class LiveMic(VerticalScroll):
         self.devices = []
         self.recent = deque(maxlen=6)
         self.count, self.last = 0, ""
+        self.heard, self.saved = 0.0, 0
         self.on_board = False
 
     def compose(self) -> ComposeResult:
         yield note("mic-title", "heading")
         yield note("mic-settings")
-        for key, options in (("device", [("…", -1)]), ("target", [("PC", "pc"), ("ESP32", "board")])):
+        for key, options in (("device", [("…", -1)]), ("target", [("PC", "pc"), ("ESP32", "board")]),
+                             ("keep", [(label, key) for key, label in KEEP.items()])):
             with Horizontal(classes="mic-row"):
                 yield note(f"mic-{key}-label")
                 yield Select(options, allow_blank=False, id="mic-" + key, disabled=key == "device", compact=True)
@@ -47,6 +54,7 @@ class LiveMic(VerticalScroll):
             yield Button(id="mic-discard", action="app.discard_mic", flat=True)
             yield Button(id="mic-rescan", action="app.reload", flat=True)
             yield button("alerts", "mic-alerts")
+            yield button("alert_log", "mic-log")
         yield note("mic-rule")
         yield note("mic-state", "info")
         yield note("mic-level", "")
@@ -54,8 +62,7 @@ class LiveMic(VerticalScroll):
         yield note("mic-history", "muted hint")
 
     def on_unmount(self) -> None:
-        self.discard.set()
-        self.stop.set()
+        self.stop.set()  # A recording is saved, or it stays on disk for the next start.
 
     def message(self, value: str) -> None:
         self.query_one("#mic-state", Static).update(value)
@@ -72,11 +79,40 @@ class LiveMic(VerticalScroll):
             self.activate()
             self.app.watch_board()
 
+    @on(Select.Changed, "#mic-keep")
+    def choose_keep(self, event: Select.Changed):
+        if event.select.value != self.keep and not self.recording:
+            self.app.remember(keep=event.select.value)
+            self.activate()
+
+    @property
+    def keep(self) -> str:
+        return self.app.state.prefs.keep
+
+    @property
+    def monitoring(self) -> bool:
+        """Listen without one long recording."""
+        return self.keep != "all"
+
+    @staticmethod
+    def clock(seconds: float) -> str:
+        minutes, rest = divmod(round(seconds, 1), 60)
+        if minutes < 60:
+            return f"{int(minutes):02d}:{rest:04.1f}"
+        return f"{int(minutes) // 60}:{int(minutes) % 60:02d}:{int(rest):02d}"
+
+    def summary(self) -> str:
+        return self.app.tr("Listened for {time}   ·   {count} alerts   ·   {saved} recordings saved",
+                           time=self.clock(self.heard), count=self.count, saved=self.saved)
+
     def ready_hint(self) -> str:
         """What to do next with the chosen device, or what it still needs."""
         tr = self.app.tr
+        kept = tr({"all": "Choose an input and press R. Audio and alerts stay on this computer.",
+                   "alerts": "Press R to listen. RSED saves the seconds around each alert and writes a log.",
+                   "none": "Press R to listen. RSED saves no audio. It writes every alert to a log."}[self.keep])
         if not self.on_board:
-            return tr("Choose an input and press R. Audio and alerts stay on this computer.")
+            return kept
         info = self.app.board_info
         if not info:
             return (tr.error(self.app.connection_hint) if self.app.connection_hint else
@@ -85,7 +121,7 @@ class LiveMic(VerticalScroll):
             return (tr("The ESP32 runs another model.") + " " +
                     tr("Install this model on page 8." if self.app.package else "Press F on page 2 to install {model}.",
                        model=self.app.model))
-        return tr("Press R to send microphone audio to ESP32 via USB.")
+        return kept if self.monitoring else tr("Press R to send microphone audio to ESP32 via USB.")
 
     def show_hint(self) -> None:
         if self.devices and not self.recording and not self.scanning and not self.app.restriction("record_mic"):
@@ -97,10 +133,17 @@ class LiveMic(VerticalScroll):
             return
         tr = self.app.tr
         custom = bool(self.app.package and not self.app.restriction("record_mic"))
-        for key, label in (("device", "Listen with"), ("target", "Run on")):
+        for key, label in (("device", "Listen with"), ("target", "Run on"), ("keep", "Save")):
             self.query_one(f"#mic-{key}-label", Static).update(tr(label))
+        select = self.query_one("#mic-keep", Select)
+        with self.prevent(Select.Changed):
+            select.set_options([(tr(label), key) for key, label in KEEP.items()])
+            select.value = self.keep
+        select.query_one(SelectCurrent).update(tr(KEEP[self.keep]))  # An unchanged value keeps its old language.
+        self.set_class(self.monitoring, "monitoring")
         self.query_one("#mic-title", Static).update(f"{tr('Live mic')}   /   {self.app.model}")
-        for name, label in (("start", "R  Start recording"), ("stop", "Esc  Stop & save"),
+        for name, label in (("start", "R  Start listening" if self.monitoring else "R  Start recording"),
+                            ("stop", "Esc  Stop" if self.monitoring else "Esc  Stop & save"),
                             ("discard", "X  Discard"), ("rescan", "F5  Refresh inputs")):
             button = self.query_one("#mic-" + name, Button)
             button.label = tr(label)
@@ -173,13 +216,14 @@ class LiveMic(VerticalScroll):
     def begin(self) -> microphone.Microphone | None:
         if self.recording or self.scanning or not self.devices or self.query_one("#mic-start").disabled:
             return None
-        self.query_one("#mic-target").disabled = True
+        self.query_one("#mic-target").disabled = self.query_one("#mic-keep").disabled = True
         self.recording = True
         self.stop.clear()
         self.discard.clear()
         self.recent.clear()
         self.new_sounds = live.NewSounds()
         self.count, self.last = 0, ""
+        self.heard, self.saved = 0.0, 0
         for name in ("level", "window", "history"):
             self.query_one("#mic-" + name, Static).update("")
         self.add_class("capturing")
@@ -200,17 +244,30 @@ class LiveMic(VerticalScroll):
         try:
             args = (self.app.store, self.app.model, device, self.stop, self.discard,
                     lambda *items: ui(self.update_stream, *items), lambda error: ui(self.interrupted, error))
+            options = dict(keep=self.keep, notice=lambda *parts: ui(self.notice, *parts),
+                           published=lambda slug: ui(self.published, slug))
             listen = live.record_waveform if self.app.package else live.record
             if not self.on_board:
-                return listen(*args)
+                return listen(*args, **options)
             from .connection import connected
             with connected(self.app.port) as (_, board):
                 try:
-                    return listen(*args, board=board)
+                    return listen(*args, board=board, **options)
                 except live.WrongFirmware as exc:
                     raise ValueError(f"Check the board firmware. It must match {self.app.model}.") from exc
         finally:
             ui(self.reset_controls)
+
+    def notice(self, *parts: str) -> None:
+        """The session continues. Tell the user what changed."""
+        text = " ".join(map(self.app.tr.error, parts))
+        self.message(text)
+        self.app.notify(text, severity="warning", timeout=10, markup=False)
+        self.app.log_message(text)
+
+    def published(self, slug: str) -> None:
+        self.saved += 1
+        self.app.clip_saved(slug)
 
     def interrupted(self, error: str) -> None:
         self.indicator("● MIC !")
@@ -219,7 +276,7 @@ class LiveMic(VerticalScroll):
 
     def reset_controls(self) -> None:
         self.recording = False
-        self.query_one("#mic-target").disabled = False
+        self.query_one("#mic-target").disabled = self.query_one("#mic-keep").disabled = False
         self.indicator("")
         self.remove_class("capturing")
         self.inputs.disabled = False
@@ -227,16 +284,17 @@ class LiveMic(VerticalScroll):
         if self.display:
             self.query_one("#mic-start").focus()
 
-    def update_stream(self, seconds: float, peak: int, windows: list[live.Window]) -> None:
+    def update_stream(self, seconds: float, peak: int, windows: list[live.Window]) -> list[Alert]:
         if self.stop.is_set():
-            return
+            return []
         tr = self.app.tr
-        minutes, elapsed = divmod(round(seconds, 1), 60)
-        for window in windows:
-            if sounds := self.new_sounds(window, self.app.profile):
-                self.alert(sounds)
-        self.indicator(f"{self.last + '   ' if self.last else ''}● {tr('REC')} {int(minutes):02d}:{elapsed:04.1f}   ")
-        self.message(tr("{count} alerts", count=self.count))
+        self.heard = seconds
+        alerts = [self.alert(window.end, sounds) for window in windows
+                  if (sounds := self.new_sounds(window, self.app.profile))]
+        state = tr("ON" if self.monitoring else "REC")
+        self.indicator(f"{self.last + '   ' if self.last else ''}● {state} {self.clock(seconds)}   ")
+        self.message(tr("{count} alerts", count=self.count) + (
+            "   ·   " + tr("{count} recordings saved", count=self.saved) if self.keep == "alerts" else ""))
         db = 20 * log10(peak / 32768) if peak else float("-inf")
         width = 26
         n = round(width * (1 + max(db, -60) / 60))
@@ -256,6 +314,7 @@ class LiveMic(VerticalScroll):
             self.query_one("#mic-window", Static).update(line)
             history = tr("Recent alerts") + "\n" + "\n".join(self.recent) if self.recent else tr("Listening for alerts…")
             self.query_one("#mic-history", Static).update(history)
+        return alerts
 
     def sounds(self) -> tuple[str, ...]:
         app = self.app
@@ -271,10 +330,11 @@ class LiveMic(VerticalScroll):
         self.query_one("#mic-rule", Static).update(
             text + (("  " if text else "") + tr("Silenced: {sounds}", sounds=", ".join(silent)) if silent else ""))
 
-    def alert(self, sounds: tuple[str, ...]) -> None:
+    def alert(self, end: float, sounds: tuple[str, ...]) -> Alert:
         """One alert for each sound that starts. Only the selected sounds interrupt the user."""
         app, tr, prefs = self.app, self.app.tr, self.app.state.prefs
-        clock = datetime.now().strftime("%H:%M:%S")
+        now = datetime.now()
+        clock = now.strftime("%H:%M:%S")
         self.count += len(sounds)
         self.recent.appendleft(f"{clock}   " + ", ".join(
             tr(sound(key)) + (f" ({tr('silenced')})" if key in prefs.muted else "") for key in sounds))
@@ -286,6 +346,8 @@ class LiveMic(VerticalScroll):
                 app.bell()
             app.run_worker(partial(deliver, loud, f"RSED · {clock}", chime=prefs.alert_chime, desktop=prefs.alert_desktop),
                            thread=True, group="alerts")
+        return Alert(end, now, "" if app.package else app.profile, sounds, tuple(k for k in sounds if k not in prefs.muted),
+                     f"{loud} · {now:%Y-%m-%d %H:%M:%S}")
 
     def saved_source(self, slug: str) -> str:
         """The board result is missing when the board was lost during the recording."""
@@ -304,4 +366,5 @@ class LiveMic(VerticalScroll):
             self.stop.set()
             self.query_one("#mic-stop").disabled = self.query_one("#mic-discard").disabled = True
             self.indicator("")
-            self.message(self.app.tr("Discarding recording…" if discard else "Stopping and saving audio and alerts…"))
+            self.message(self.app.tr("Stopping…" if self.monitoring else
+                                     "Discarding recording…" if discard else "Stopping and saving audio and alerts…"))

@@ -53,12 +53,21 @@ class LiveBoard:
     def __init__(self, det: Detector, board: DetectBoard):
         self.det, self.board = det, board
         self.info = check_board(board, det)
-        board.reset()
         self.hop = int(det.spec.hop_seconds * SR)
+        self.reset()
+
+    def reset(self) -> None:
+        self.board.reset()
         self.buffer = np.empty(0, np.int16)
-        self.samples = 0
+        self.samples = self.dropped = 0
         self.windows = []
         self.busy_s = 0.0
+
+    def forget(self, keep: int) -> None:
+        """Bound the memory of a session without an end. `dropped` windows came before the first one in `windows`."""
+        extra = max(0, len(self.windows) - keep)
+        del self.windows[:extra]
+        self.dropped += extra
 
     def _send(self, pcm):
         start = perf_counter()

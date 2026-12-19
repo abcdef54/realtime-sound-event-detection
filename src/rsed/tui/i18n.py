@@ -1161,3 +1161,39 @@ VI.update({
     "Silenced: {sounds}": "Đã tắt: {sounds}",
     "silenced": "đã tắt",
 })
+
+VI.update({
+    "The whole recording": "Toàn bộ bản thu",
+    "Only around alerts": "Chỉ quanh cảnh báo",
+    "No audio, only the alert log": "Không lưu âm thanh, chỉ ghi nhật ký",
+    "R  Start listening": "R  Bắt đầu nghe",
+    "ON": "NGHE",
+    "Stopping…": "Đang dừng…",
+    "Press R to listen. RSED saves the seconds around each alert and writes a log.":
+        "Nhấn R để nghe. RSED lưu những giây quanh mỗi cảnh báo và ghi nhật ký.",
+    "Press R to listen. RSED saves no audio. It writes every alert to a log.":
+        "Nhấn R để nghe. RSED không lưu âm thanh, chỉ ghi mọi cảnh báo vào nhật ký.",
+    "Listened for {time}   ·   {count} alerts   ·   {saved} recordings saved":
+        "Đã nghe {time}   ·   {count} cảnh báo   ·   {saved} bản ghi đã lưu",
+    "{count} recordings saved": "{count} bản ghi đã lưu",
+    "ESP32 stopped responding. Listening continues on the PC.": "ESP32 ngừng phản hồi. PC tiếp tục nghe.",
+    "Trying again every few seconds.": "Ứng dụng tự thử lại sau mỗi vài giây.",
+    "Listening again.": "Đã nghe lại.",
+    "Could not save the audio of an alert.": "Không lưu được âm thanh của một cảnh báo.",
+    "Alert log": "Nhật ký cảnh báo",
+    "See every alert heard while listening, and open its recording": "Xem mọi cảnh báo đã nghe được và mở bản ghi",
+    "Enter  Open recording": "Enter  Mở bản ghi",
+    "Empty. On page 6 set Save to Only around alerts, or to No audio.":
+        "Chưa có gì. Ở tab 6, đặt mục Lưu thành Chỉ quanh cảnh báo hoặc Không lưu âm thanh.",
+    "This row has no saved recording.": "Dòng này không có bản ghi.",
+    "Listening started": "Bắt đầu nghe",
+    "Listening stopped": "Dừng nghe",
+    "Microphone lost": "Mất mic",
+    "Listening again": "Nghe lại",
+    "Unfinished recording": "Bản ghi chưa lưu xong",
+    "RSED closed before it saved this recording. Cancel to decide later.":
+        "RSED đã đóng trước khi lưu bản ghi này. Chọn Hủy để quyết định sau.",
+    "Save it": "Lưu lại",
+    "Saving the unfinished recording": "Đang lưu bản ghi còn dở",
+    "Saved {name}. Press 3 to open it.": "Đã lưu {name}. Nhấn 3 để mở.",
+})

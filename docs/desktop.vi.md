@@ -98,7 +98,26 @@ Dùng `{"events": []}` khi đã xác minh tệp không có sự kiện. Bỏ t�
 
 ### 6 · Thu âm
 
-Chọn bộ tích hợp hoặc INT8 ở tab 2. **Nghe từ** chọn mic, **F5** quét lại danh sách. **Chạy ở** chọn PC hoặc ESP32. ESP32 nhận âm thanh từ mic máy tính qua USB và phải đang chạy đúng mô hình đã chọn. Nhấn **R** để bắt đầu. Khi bộ tích hợp chạy trên ESP32, PC cũng chạy song song, nên bạn có thể nhấn **V** ở tab 3 để so sánh hai kết quả. Với INT8, ứng dụng chạy lại bản thu trên thiết bị đã chọn khi lưu. Nếu ESP32 mất kết nối, bạn vẫn lưu được âm thanh cùng kết quả PC. Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. **Báo cho tôi** (Ctrl+N) chọn loại âm thanh cần báo, môi trường dùng để báo và cách báo: tiếng báo, thông báo trên máy tính hoặc cả hai. Ứng dụng cũng hiện dòng báo ở mọi tab. Bạn có thể tắt một loại âm ngay khi đang thu. Kết quả đã lưu vẫn có đủ mọi âm thanh. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
+Chọn bộ tích hợp hoặc INT8 ở tab 2. **Nghe từ** chọn mic, **F5** quét lại danh sách. **Chạy ở** chọn PC hoặc ESP32. ESP32 nhận âm thanh từ mic máy tính qua USB và phải đang chạy đúng mô hình đã chọn. Nhấn **R** để bắt đầu. Khi bộ tích hợp chạy trên ESP32, PC cũng chạy song song, nên bạn có thể nhấn **V** ở tab 3 để so sánh hai kết quả. Với INT8, ứng dụng chạy lại bản thu trên thiết bị đã chọn khi lưu. Nếu ESP32 mất kết nối, PC chạy tiếp và bản ghi vẫn có kết quả PC. **Lưu** chọn phần nào được giữ trên ổ đĩa. Xem [Nghe nhiều giờ](#nghe-nhiều-giờ). Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. **Báo cho tôi** (Ctrl+N) chọn loại âm thanh cần báo, môi trường dùng để báo và cách báo: tiếng báo, thông báo trên máy tính hoặc cả hai. Ứng dụng cũng hiện dòng báo ở mọi tab. Bạn có thể tắt một loại âm ngay khi đang thu. Kết quả đã lưu vẫn có đủ mọi âm thanh. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
+
+#### Nghe nhiều giờ
+
+1. Ở tab 6, đặt mục **Lưu** thành một trong ba lựa chọn.
+
+| Lưu | Phần được giữ trên máy này | Khi nào dùng |
+|---|---|---|
+| **Toàn bộ bản thu** | Một bản ghi WAV cùng các cảnh báo. Mỗi giờ tốn khoảng 0,5 GB. | Thử trong vài phút |
+| **Chỉ quanh cảnh báo** | Mỗi cảnh báo có một bản ghi, bắt đầu ít nhất 10 giây trước cảnh báo và kết thúc 5 giây sau khi hết tiếng, dài tối đa 60 giây. RSED ghi thêm nhật ký cảnh báo. | Nghe cả đêm hoặc cả ngày |
+| **Không lưu âm thanh, chỉ ghi nhật ký** | Giờ, loại âm và môi trường của từng cảnh báo | Nơi không được phép ghi âm |
+
+2. Nhấn **Ctrl+N** và tắt những âm thanh bạn đã biết trước, ví dụ tiếng chó nhà. Âm đã tắt vẫn có trong nhật ký nhưng không tạo bản ghi.
+3. Nhấn **R**. Hãy tắt chế độ ngủ của máy tính. RSED không nghe được khi máy ngủ.
+4. Bạn vẫn dùng được tab 1 và tab 3. Bạn có thể nghe bản ghi hoặc mở dòng thời gian trong lúc RSED đang nghe. Mic cũng nghe thấy âm thanh bạn phát.
+5. Nhấn **Esc** để dừng.
+
+**Nhật ký cảnh báo** (Ctrl+E) liệt kê mọi cảnh báo và những lúc bắt đầu nghe, dừng nghe hoặc mất mic. Nhấn **Enter** để mở bản ghi của một cảnh báo. Nhật ký là tệp `alerts.csv` trong thư mục dự án và mở được bằng Excel.
+
+Nếu mic bị ngắt, RSED tự mở lại sau mỗi 5 giây. Nếu RSED hoặc terminal bị đóng giữa chừng, lần mở sau ứng dụng sẽ hỏi bạn có muốn lưu phần âm thanh còn trên ổ đĩa không. Hãy chờ một phút rồi mới mở lại RSED, vì tệp mới hơn có thể thuộc về một cửa sổ khác đang chạy.
 
 ### 7 · So sánh
 

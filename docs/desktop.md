@@ -52,10 +52,29 @@ Press **F1** for the current page, **?** to search commands, **G** for language,
 | **3 Recordings** | A imports media or whole folders. / filters and Z sorts. J manages a recording. Confirm Remove to move it to `recordings/.removed`. Ctrl+U restores the last removal. Sources and labels remain. R runs PC. B also runs the matching built-in or flashed INT8 model on ESP32. V changes views and D shows differences including durations. Space plays, Enter inspects, N opens the timeline, W opens web labeling, K opens saved results, X exports CSV and F9 exports HTML with optional audio. |
 | **4 Benchmark** | Select a dataset with ↑↓ and Enter. Ctrl+T opens the two demo files. D scans a folder recursively and saves its path in this workspace. Delete removes the selected path after confirmation. Files and scores stay intact. Choose the device after checking the count. Esc stops, H opens history, E scores labeled recordings or runs compatible samples in an empty library. P sets profile, C class matching, T deadline and I per-sound details. F12 exports the selected folder result or local device scores. F11 imports aggregates. |
 | **5 ESP32** | Connect native USB. O chooses a port and U reads the firmware, hashes, profiles, inference cores and memory. For detect, run R on 3 before Y here or press B for both. For INT8 select Use board model if needed, then Y to run the recording directly on ESP32. Details opens diagnostics. |
-| **6 Live mic** | Select a built-in or INT8 detector. **Listen with** chooses the microphone and F5 refreshes the list. **Run on** chooses the PC or the ESP32. The ESP32 receives the PC microphone over USB and must already run the selected model. Press R. A built-in detector on the ESP32 also runs on the PC, so press V on 3 to compare both results. An INT8 recording runs again on the chosen device when you save it. If the ESP32 disconnects, you can still save the audio with its PC result. Strix needs two seconds before its first decision. Recording continues across pages. Esc stops and saves. X on 6 discards. **Alerts** (Ctrl+N) selects the sounds that alert you, the profile they follow, and the way they reach you: a sound, a desktop notification or both. A banner also shows on every page. Use it during a recording to silence one sound. Saved results keep every sound. |
+| **6 Live mic** | Select a built-in or INT8 detector. **Listen with** chooses the microphone and F5 refreshes the list. **Run on** chooses the PC or the ESP32. The ESP32 receives the PC microphone over USB and must already run the selected model. Press R. A built-in detector on the ESP32 also runs on the PC, so press V on 3 to compare both results. An INT8 recording runs again on the chosen device when you save it. If the ESP32 disconnects, the PC continues and the recording keeps its PC result. **Save** chooses what stays on disk. See [Listen for hours](#listen-for-hours). Strix needs two seconds before its first decision. Recording continues across pages. Esc stops and saves. X on 6 discards. **Alerts** (Ctrl+N) selects the sounds that alert you, the profile they follow, and the way they reach you: a sound, a desktop notification or both. A banner also shows on every page. Use it during a recording to silence one sound. Saved results keep every sound. |
 | **7 Compare** | The PC computes B minus A. Device labels show where inference ran. A and B choose runs. S switches to aggregates when at least two exist. R compares. Only missing PC predictions can be generated here with confirmation. O shows coverage, I classes, F filters, U pending reviews, Enter details, H history and X exports. |
 | **8 INT8** | Install a trusted package with F7 on page 2. On page 8 select the TFLite FP32 model and press Enter or Ctrl+K. The status bar shows the current step out of five and elapsed time. Use a representative WAV. Conversion reads up to the first 20 seconds, two million source frames and 32 windows per file. It installs a new `_int8` package, which replaces the FP32 row on pages 2 and 8. The FP32 original stays on this computer. Choose it on page 4 to compare scores on independent recordings. Its row returns while it is the selected model. Then verify the INT8 copy on hardware. Delete or F8 removes the INT8 copy or both. Remove the copy before you convert again. |
 | **F6 Queue** | Filter on 3 first. P sets a target for new tasks. K adds one and A adds all visible clips. R starts, pauses or resumes. Y retries, D shows logs and Enter opens results. Delete removes a task, C clears completed rows and F6 goes back. |
+
+## Listen for hours
+
+1. On page 6 set **Save** to one of these choices.
+
+| Save | What stays on this computer | Use it for |
+|---|---|---|
+| **The whole recording** | One WAV recording with its alerts. It takes about 0.5 GB for each hour. | A test of minutes |
+| **Only around alerts** | A recording for each alert, from at least 10 seconds before it to 5 seconds after the sound ends, up to 60 seconds. RSED also writes the alert log. | A night or a day |
+| **No audio, only the alert log** | The time, sound and profile of each alert | A place where nobody may be recorded |
+
+2. Press Ctrl+N and silence the sounds that you expect, such as your own dog. A silenced sound goes to the log. It does not start a recording.
+3. Press R. Turn off sleep mode on the computer. RSED cannot listen while the computer sleeps.
+4. Use pages 1 and 3 as usual. You can play a recording or open its timeline while RSED listens. The microphone also hears what you play.
+5. Press Esc to stop.
+
+**Alert log** (Ctrl+E) lists every alert and the times when listening started, stopped or lost the microphone. Press Enter to open the recording of an alert. The log is the file `alerts.csv` in the workspace folder. Excel opens it.
+
+If the microphone disconnects, RSED tries to open it again every 5 seconds. If RSED or the terminal closes during a recording, the next start offers to save the audio that is still on disk. Wait one minute before you start RSED again, because a newer file can belong to another open window.
 
 ## Read device results
 

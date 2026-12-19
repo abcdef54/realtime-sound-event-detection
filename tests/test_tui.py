@@ -3,6 +3,7 @@ import asyncio
 from pathlib import Path
 from threading import Event
 
+import numpy as np
 import pytest
 
 from rsed.recordings import RecordingStore, write_json
@@ -68,6 +69,14 @@ async def wait_for_jobs(app):
             await asyncio.sleep(0.02)
 
     await asyncio.wait_for(idle(), timeout=30)
+
+
+async def until(pilot, ready):
+    for _ in range(250):
+        if ready():
+            return
+        await pilot.pause(0.02)
+    raise AssertionError("timeout: " + str(pilot.app.query_one("#status").content))
 
 
 def test_navigation_and_missing_device(app, monkeypatch):
@@ -497,7 +506,7 @@ def test_live_mic_explicit_start_save_and_discard(app, monkeypatch):
     monkeypatch.setattr(microphone, "microphones", lambda: devices)
     started = []
 
-    def record(store, model, mic, stop, discard, update, interrupted):
+    def record(store, model, mic, stop, discard, update, interrupted, **options):
         started.append(mic.name)
         update(2.0, 1024, [live.Window(2.0, {"home": ("glass_break",), "hospital": ()}, {"home"})])
         assert stop.wait(timeout=5)
@@ -561,7 +570,7 @@ def test_live_mic_on_esp32(app, monkeypatch):
     def connected(port):
         yield port, "board"
 
-    def record(store, model, mic, stop, discard, update, interrupted, board=None):
+    def record(store, model, mic, stop, discard, update, interrupted, board=None, **options):
         boards.append(board)
         if len(boards) == 1:
             raise live.WrongFirmware("other bundle")
@@ -616,7 +625,7 @@ def test_live_alerts_reach_the_user_on_any_page(app, monkeypatch):
     monkeypatch.setattr("rsed.tui.microphone.deliver", lambda title, body, **ways: sent.append((title, ways)))
     monkeypatch.setattr(app, "notify", lambda *args, **kwargs: shown.append(kwargs.get("title")))
 
-    def record(store, model, mic, stop, discard, update, interrupted):
+    def record(store, model, mic, stop, discard, update, interrupted, **options):
         feed.append(update)
         stop.wait(timeout=20)
 
@@ -638,8 +647,7 @@ def test_live_alerts_reach_the_user_on_any_page(app, monkeypatch):
             await pilot.pause()
             assert app.page == 6 and "Dog bark" in str(app.query_one("#mic-rule").content)
             await pilot.press("r", "3")
-            while not feed:
-                await pilot.pause(0.02)
+            await until(pilot, lambda: feed)
 
             def hear(end, quiet, hospital=()):
                 app.mic.update_stream(end, 1000, [live.Window(end, {"home": quiet, "hospital": hospital}, set())])
@@ -663,6 +671,93 @@ def test_live_alerts_reach_the_user_on_any_page(app, monkeypatch):
             await wait_for_jobs(app)
             assert "silenced" in str(app.query_one("#mic-history").content)
         assert app.state.prefs.muted == ("dog_bark",) and not app.state.prefs.alert_chime
+
+    asyncio.run(exercise())
+
+
+def test_monitoring_session(app, monkeypatch):
+    from textual.widgets import DataTable
+    from rsed.reallife import live, microphone
+    from rsed.reallife.monitor import AlertLog
+
+    monkeypatch.setattr(microphone, "microphones", lambda: [microphone.Microphone("USB", "unused", ())])
+    monkeypatch.setattr("rsed.tui.microphone.deliver", lambda *args, **ways: None)
+    heard, shown = Event(), []
+
+    def record(store, model, mic, stop, discard, update, interrupted, *, keep, notice, published):
+        assert keep == "alerts"
+        log = AlertLog(store.alert_log, model)
+        log.write("started")
+        alert, = update(3725.0, 1000, [live.Window(3725.0, {"home": ("glass_break",)}, set())])
+        log.alert(alert, "PC", "alert_1")
+        assert alert.loud == ("glass_break",) and alert.title.startswith("Glass break · 20")
+        write_json(store.path("alert_1") / "meta.json", {"duration": 20.0, "title": alert.title})
+        write_json(store.model_file("alert_1", model), {"episodes": {"home": [{"t_on": 12, "hazards": ["glass_break"]}]}})
+        published("alert_1")
+        notice("Device unplugged", "Trying again every few seconds.")
+        heard.set()
+        stop.wait(timeout=20)
+
+    monkeypatch.setattr(live, "record", record)
+    write_json(app.store.path("mine") / "meta.json", {"duration": 3.0})
+    write_json(app.store.model_file("mine", app.model), {"episodes": {"home": [{"t_on": 2, "hazards": ["alarm"]}]}})
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("6")
+            await wait_for_jobs(app)
+            app.query_one("#mic-keep").value = "alerts"
+            await pilot.pause()
+            assert "Start listening" in str(app.query_one("#mic-start").label)
+            assert "around each alert" in str(app.query_one("#mic-state").content)
+            await pilot.press("r")
+            await until(pilot, heard.is_set)
+            assert "1:02:05" in str(app.query_one("#mic-indicator").content)
+            assert "Trying again" in str(app.query_one("#mic-state").content)
+            assert not app.query_one("#mic-discard").display
+            # Recordings stay usable during a long session, and a new one does not move the selection.
+            assert app.slug == "mine" and set(app.clips) == {"mine", "alert_1"}
+            monkeypatch.setattr(app, "open_playback", lambda folder: shown.append(folder.name))
+            await pilot.press("3", "space")
+            assert shown == ["mine"] and not app.unavailable("timeline") and app.unavailable("detect")
+            await pilot.press("ctrl+e")
+            await pilot.pause()
+            grid = app.screen.query_one("#alert-log-rows", DataTable)
+            assert [str(c) for c in grid.get_row_at(0)][1:] == ["Glass break", "Quiet", "✓"]
+            assert "Listening started" in str(grid.get_row_at(1)[1])
+            await pilot.press("enter")
+            await pilot.pause()
+            assert (app.page, app.slug) == (3, "alert_1") and app.mic.recording
+            await pilot.press("6", "escape")
+            await wait_for_jobs(app)
+            assert "Listened for 1:02:05" in str(app.query_one("#mic-state").content)
+            assert "1 recordings saved" in str(app.query_one("#mic-state").content)
+        assert app.state.prefs.keep == "alerts"
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("choice", ["recover-draft", "drop-draft", "cancel"])
+def test_offer_an_unfinished_recording(app, monkeypatch, choice):
+    import os
+    from rsed.reallife import drafts
+
+    draft = drafts.Draft.create(app.store, "mic_cut", "Microphone · USB", app.model)
+    draft.audio.write(np.ones(64000, np.int16))
+    draft.close()
+    os.utime(draft.folder / drafts.WAV, (1, 1))
+    monkeypatch.setattr(drafts, "pc_result", lambda staging, target, slug, model: [])
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.pause()
+            assert "Unfinished recording" in str(app.screen.query_one(".heading").content)
+            await pilot.click("#" + choice)
+            await wait_for_jobs(app)
+            await pilot.pause()
+            assert len(app.screen_stack) == 1
+            assert list(app.clips) == (["mic_cut"] if choice == "recover-draft" else [])
+            assert bool(drafts.unfinished(app.store)) == (choice == "cancel")
 
     asyncio.run(exercise())
 

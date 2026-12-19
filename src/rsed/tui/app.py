@@ -35,7 +35,7 @@ from .examples import SampleActions
 from .timeline import Timeline
 from .i18n import Translator, search_text
 from .library import Choice, LibraryActions, removed_clips
-from .alerts import AlertSettings
+from .alerts import AlertHistory, AlertSettings
 from .microphone import LiveMic
 from .player import Playback, Player
 from .preferences import LocalState
@@ -127,6 +127,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.action_page(1)
         self.report_config_error()
         self.set_interval(3, self.watch_board)
+        self.offer_recovery()
 
     def translate(self) -> None:
         translate_workspace(self, self.tr)
@@ -214,7 +215,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.query_one("#keys", Static).update(self.tr("Enter Results   D Log   F6 Back"))
             return
         if self.busy:
-            stop = ("Esc Save   X Discard" if self.mic.recording and self.page == 6 else
+            stop = ("Esc  Stop" if self.mic.recording and self.mic.monitoring else
+                    "Esc Save   X Discard" if self.mic.recording and self.page == 6 else
                     "Esc  Stop & save" if self.mic.recording else "Esc to stop" if self.job_name else "")
             if self.tasks_panel.running:
                 stop = "F6 Queue   Esc Pause"
@@ -245,7 +247,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     def stop_control(self) -> None:
         stop = self.query_one("#stop", Button)
-        label = self.tr("Esc  Stop & save") if self.mic.recording else self.tr("Esc  Stop")
+        label = self.tr("Esc  Stop & save") if self.mic.recording and not self.mic.monitoring else self.tr("Esc  Stop")
         if self.tasks_panel.running:
             label = self.tr("Esc  Pause")
         if self.browsing_detections:
@@ -705,7 +707,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         if self.page == 3 and (not self.clips or self.pending_sample) and not self.busy:
             self.preview_sample()
             return
-        if (self.busy and not self.tasks_panel.running) or not self.slug:
+        if (self.busy and not self.tasks_panel.running and not self.mic.recording) or not self.slug:
             if not self.busy:
                 self.notify(self.tr("Select or import a recording first."))
             return
@@ -948,6 +950,10 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.shortcuts()
 
         def saved(slug):
+            if self.mic.monitoring:
+                self.mic.message(self.mic.summary())
+                self.status(self.mic.summary())
+                return
             if not slug:
                 self.status(self.tr("No recording saved."))
                 return
@@ -982,6 +988,51 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
                 self.mic.show_alert_rule()
 
         self.push_screen(AlertSettings(), save)
+
+    def action_alert_log(self) -> None:
+        def show(slug):
+            if slug:
+                self.filter_text = ""
+                self.slug, self.source, self.diff_only = slug, "pc", False
+                self.fill_clips()
+                self.dashboard()
+                self.action_page(3)
+
+        self.push_screen(AlertHistory(), show)
+
+    def clip_saved(self, slug: str) -> None:
+        """Add a recording during a listening session. Keep the selection of the user."""
+        self.modified[slug] = time()
+        self.clips[slug] = self.store.meta(slug)
+        self.fill_clips()
+        self.dashboard()
+
+    def offer_recovery(self) -> None:
+        """A recording that was cut off by a crash or a closed terminal is still on disk."""
+        from ..reallife import drafts
+        draft = next(iter(drafts.unfinished(self.store)), None)
+        if draft is None:
+            return
+
+        def saved(slug):
+            self.modified[slug] = time()
+            self.clips[slug] = self.store.meta(slug)
+            self.display_run(slug, "pc")
+            self.dashboard()
+            self.status(self.tr("Saved {name}. Press 3 to open it.", name=slug))
+            self.offer_recovery()
+
+        def choose(action):
+            if action == "recover-draft":
+                self.start_job(self.tr("Saving the unfinished recording"), lambda: drafts.recover(draft, self.model), saved)
+            elif action == "drop-draft":
+                draft.drop()
+                self.offer_recovery()
+
+        detail = "\n".join((draft.slug, self.mic.clock(drafts.seconds(draft)),
+                            self.tr("RSED closed before it saved this recording. Cancel to decide later.")))
+        self.push_screen(Choice(self.tr("Unfinished recording"), detail,
+                                [("recover-draft", "Save it"), ("drop-draft", "Delete")], default="recover-draft"), choose)
 
     def action_discard_mic(self) -> None:
         self.mic.finish(discard=True)
@@ -1029,6 +1080,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.filter_text, self.source, self.diff_only = "", "both", False
             self.action_page(1)
             self.action_reload()
+            self.offer_recovery()
 
         def choose(value):
             if value in ("new", "open"):

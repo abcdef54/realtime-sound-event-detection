@@ -13,13 +13,15 @@ from rich.text import Text
 from textual import on
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import Button, Select, SelectionList, Static
+from textual.widgets import Button, DataTable, Select, SelectionList, Static
 from textual.widgets.selection_list import Selection
 
+from ..reallife.monitor import read_log
 from ..recordings import SR
+from .library import open_folder
 from .player import ffplay, play_command
 from .services import PROFILES
-from .views import sound
+from .views import sound, table
 
 # Windows shows a notification only for a registered app. PowerShell is one on every supported version.
 TOAST = r"""
@@ -80,6 +82,62 @@ def deliver(title: str, body: str, *, chime: bool, desktop: bool) -> list[str]:
             except (OSError, subprocess.SubprocessError) as exc:
                 errors.append(str(exc))
     return errors
+
+
+EVENTS = {"started": "Listening started", "stopped": "Listening stopped", "interrupted": "Microphone lost",
+          "resumed": "Listening again"}
+
+
+class AlertHistory(ModalScreen):
+    """The alert log of this workspace, newest first. Sessions show where nobody was listening."""
+    BINDINGS = [("escape", "dismiss", "Close")]
+
+    def compose(self):
+        tr = self.app.tr
+        with Vertical(classes="dialog", id="alert-log-panel"):
+            yield Static(tr("Alert log"), classes="heading")
+            yield table("alert-log-rows")
+            yield Static("", classes="muted", id="alert-log-info")
+            with Horizontal(classes="dialog-actions"):
+                yield Button(tr("Enter  Open recording"), id="alert-open", flat=True, classes="primary")
+                yield Button(tr("Open folder"), id="alert-folder", flat=True)
+                yield Button(tr("Esc  Close"), action="screen.dismiss", flat=True)
+
+    def on_mount(self):
+        tr = self.app.tr
+        self.path = self.app.store.alert_log
+        self.rows = read_log(self.path)
+        grid = self.query_one(DataTable)
+        grid.add_columns(tr("Time"), tr("Sound"), tr("Profile"), tr("Recording"))
+        for row in self.rows:
+            if row["event"] == "alert":
+                name = tr(sound(row["sound"])) + (f" ({tr('silenced')})" if row["silenced"] else "")
+                profile = tr(PROFILES.get(row["profile"], row["profile"]))
+                grid.add_row(row["time"], Text(name), Text(profile), "✓" if row["recording"] in self.app.clips else "—")
+            else:
+                grid.add_row(row["time"], Text(tr(EVENTS.get(row["event"], row["event"])), "italic"), "", "")
+        alerts = sum(row["event"] == "alert" for row in self.rows)
+        self.query_one("#alert-log-info", Static).update(
+            tr("{count} alerts", count=alerts) + "   ·   " + self.path.name if self.rows else
+            tr("Empty. On page 6 set Save to Only around alerts, or to No audio."))
+        self.query_one("#alert-open").disabled = self.query_one("#alert-folder").disabled = not self.rows
+        grid.focus()
+
+    @on(DataTable.RowSelected)
+    @on(Button.Pressed, "#alert-open")
+    def open_recording(self):
+        slug = self.rows[self.query_one(DataTable).cursor_row]["recording"] if self.rows else ""
+        if slug in self.app.clips:
+            self.dismiss(slug)
+        elif self.rows:
+            self.notify(self.app.tr("This row has no saved recording."))
+
+    @on(Button.Pressed, "#alert-folder")
+    def open_log(self):
+        try:
+            open_folder(self.path.parent)
+        except (OSError, subprocess.SubprocessError) as exc:
+            self.notify(self.app.tr.error(str(exc)), severity="error", markup=False)
 
 
 class AlertSettings(ModalScreen):
