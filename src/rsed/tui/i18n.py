@@ -357,7 +357,7 @@ VI = {
     "Queue": "Hàng đợi",
     "Task queue": "Hàng đợi",
     "Run a batch, resume paused work or retry failures": "Chạy hàng loạt, tiếp tục tác vụ đã tạm dừng hoặc thử lại khi gặp lỗi",
-    "Enter Results   D Log   F6 Back": "Enter Kết quả   D Nhật ký   F6 Quay lại",
+    "Enter Results   D Log   F6 Back": "Enter Kết quả   D Log   F6 Quay lại",
     "F6 Queue   Esc Pause": "F6 Hàng đợi   Esc Tạm dừng",
     "Esc  Pause": "Esc  Tạm dừng",
     "Pausing at the next checkpoint…": "Sẽ tạm dừng khi xử lý xong nhóm hiện tại…",
@@ -367,10 +367,10 @@ VI = {
     "Add visible": "Thêm tất cả đang hiện",
     "Start batch": "Chạy hàng loạt",
     "Retry row": "Thử lại dòng này",
-    "Show log": "Xem nhật ký",
+    "Show log": "Xem log",
     "Remove row": "Bỏ dòng này",
     "Clear done": "Bỏ các dòng đã xong",
-    "Hide log": "Ẩn nhật ký",
+    "Hide log": "Ẩn log",
     "Status": "Trạng thái",
     "Elapsed": "Đã chạy",
     "Use PC": "Chỉ dùng PC",
@@ -1165,14 +1165,14 @@ VI.update({
 VI.update({
     "The whole recording": "Toàn bộ bản thu",
     "Only around alerts": "Chỉ quanh cảnh báo",
-    "No audio, only the alert log": "Không lưu âm thanh, chỉ ghi nhật ký",
+    "No audio, only the alert log": "Không lưu âm thanh, chỉ ghi log",
     "R  Start listening": "R  Bắt đầu nghe",
     "ON": "NGHE",
     "Stopping…": "Đang dừng…",
     "Press R to listen. RSED saves the seconds around each alert and writes a log.":
-        "Nhấn R để nghe. RSED lưu những giây quanh mỗi cảnh báo và ghi nhật ký.",
+        "Nhấn R để nghe. RSED lưu những giây quanh mỗi cảnh báo và ghi log.",
     "Press R to listen. RSED saves no audio. It writes every alert to a log.":
-        "Nhấn R để nghe. RSED không lưu âm thanh, chỉ ghi mọi cảnh báo vào nhật ký.",
+        "Nhấn R để nghe. RSED không lưu âm thanh, chỉ ghi mọi cảnh báo vào log.",
     "Listened for {time}   ·   {count} alerts   ·   {saved} recordings saved":
         "Đã nghe {time}   ·   {count} cảnh báo   ·   {saved} bản ghi đã lưu",
     "{count} recordings saved": "{count} bản ghi đã lưu",
@@ -1180,7 +1180,7 @@ VI.update({
     "Trying again every few seconds.": "Ứng dụng tự thử lại sau mỗi vài giây.",
     "Listening again.": "Đã nghe lại.",
     "Could not save the audio of an alert.": "Không lưu được âm thanh của một cảnh báo.",
-    "Alert log": "Nhật ký cảnh báo",
+    "Alert log": "Log cảnh báo",
     "See every alert heard while listening, and open its recording": "Xem mọi cảnh báo đã nghe được và mở bản ghi",
     "Enter  Open recording": "Enter  Mở bản ghi",
     "Empty. On page 6 set Save to Only around alerts, or to No audio.":
