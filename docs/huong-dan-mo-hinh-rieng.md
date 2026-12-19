@@ -390,4 +390,4 @@ Firmware hỗ trợ các phép tính sau: `FULLY_CONNECTED`, `CONV_2D`, `DEPTHWI
 
 ## Phần đã thử và chưa thử
 
-Các lệnh và đoạn mã trong trang này đã chạy trên WSL 2 ngày 19 tháng 12 năm 2026. Phần nghe từ mic dùng mic mô phỏng. Bản `beeps_int8` đã chạy trên PC và chưa được nạp lên bo. Các lệnh dành cho Windows chưa được chạy lại.
+Các lệnh và đoạn mã trong trang này đã chạy trên WSL 2 ngày 19 tháng 12 năm 2026. Phần nghe từ mic dùng mic mô phỏng. Bản `beeps_int8` đã chạy trên PC và chưa được nạp lên bo. Lệnh `uv sync` ở bước 1 của cách A chỉ được kiểm tra bằng `--dry-run`. Các lệnh dành cho Windows chưa được chạy lại.

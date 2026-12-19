@@ -214,7 +214,11 @@ App lưu mỗi lần chạy. Nhấn **H** để xem lại các lần chạy cũ.
 
 ### Bước 11. Chọn hai mô hình để so sánh
 
-Tab **So sánh** cho biết mô hình B bắt thêm hoặc bỏ sót gì so với mô hình A. Bạn chỉ cần các bản ghi ở tab 3. Nếu chưa có bản ghi, app dùng ba mẫu có sẵn. Nhấn **7**.
+Tab **So sánh** cho biết mô hình B bắt thêm hoặc bỏ sót gì so với mô hình A. Bạn chỉ cần các bản ghi ở tab 3. Nếu chưa có bản ghi, app dùng ba mẫu có sẵn.
+
+Các hình từ bước 11 đến bước 13 dùng một dự án mới với ba mẫu đó. Số liệu của bạn sẽ khác nếu tab 3 có các bản ghi khác.
+
+Nhấn **7**.
 
 ![Tab So sánh với các nút chọn A, B, môi trường và nút So sánh](images/vi/so-sanh-mo.png)
 
