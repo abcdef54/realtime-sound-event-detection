@@ -30,6 +30,9 @@ class Preferences:
     microphone: str = ""
     port: str = AUTO
     volume: int = 75
+    alert_chime: bool = True
+    alert_desktop: bool = True
+    muted: tuple[str, ...] = ()
     folders: tuple[str, ...] = ()
     package_folders: tuple[str, ...] = ()
 
@@ -52,8 +55,8 @@ class LocalState:
             data["port"] = AUTO
         for name, default in asdict(self.prefs).items():
             value = data.get(name)
-            if name in ("folders", "package_folders") and isinstance(value, list):
-                paths = tuple(x for x in value[:6] if isinstance(x, str) and x and "\0" not in x)
+            if name in ("folders", "package_folders", "muted") and isinstance(value, list):
+                paths = tuple(x for x in (value if name == "muted" else value[:6]) if isinstance(x, str) and x and "\0" not in x)
                 setattr(self.prefs, name, paths)
             elif (type(value) is type(default) and value in choices.get(name, (value,))
                   and (not isinstance(value, str) or (value.strip() and "\0" not in value))

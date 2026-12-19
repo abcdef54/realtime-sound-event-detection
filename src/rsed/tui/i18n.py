@@ -1144,3 +1144,20 @@ VI.update({
     "The app needs esptool to read and write ESP32 flash. Run this command in a terminal, then try again.":
         "Ứng dụng cần esptool để đọc và ghi flash của ESP32. Chạy lệnh sau trong terminal rồi thử lại.",
 })
+
+VI.update({
+    "Alerts": "Báo cho tôi",
+    "Choose the sounds that alert you during live detection, and how": "Chọn âm thanh cần báo khi nghe trực tiếp và cách báo",
+    "Alert me about": "Báo khi nghe thấy",
+    "Tell me with": "Báo bằng",
+    "A sound": "Tiếng báo",
+    "A desktop notification": "Thông báo trên máy tính",
+    "Results keep every sound.": "Kết quả đã lưu vẫn có đủ mọi âm thanh.",
+    "Try it": "Thử",
+    "This is a test alert.": "Đây là thông báo thử.",
+    "Test alert sent.": "Đã gửi thông báo thử.",
+    "Install ffplay to hear alerts.": "Cài ffplay để nghe tiếng báo.",
+    "Alerts follow {profile}.": "Báo theo môi trường {profile}.",
+    "Silenced: {sounds}": "Đã tắt: {sounds}",
+    "silenced": "đã tắt",
+})

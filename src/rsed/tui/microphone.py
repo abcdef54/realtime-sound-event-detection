@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from collections import deque
+from datetime import datetime
+from functools import partial
 from math import log10
 from threading import Event
 
@@ -13,6 +15,9 @@ from textual.widgets import Button, Select, Static
 
 from ..reallife import live, microphone
 from ..reallife.board import board_model
+from .alerts import deliver
+from .controls import button
+from .player import ffplay
 from .services import PROFILES
 from .views import note, sound
 
@@ -26,7 +31,7 @@ class LiveMic(VerticalScroll):
         self.scanning = False
         self.devices = []
         self.recent = deque(maxlen=6)
-        self.count = 0
+        self.count, self.last = 0, ""
         self.on_board = False
 
     def compose(self) -> ComposeResult:
@@ -41,6 +46,8 @@ class LiveMic(VerticalScroll):
             yield Button(id="mic-stop", action="app.cancel_job", classes="primary", flat=True)
             yield Button(id="mic-discard", action="app.discard_mic", flat=True)
             yield Button(id="mic-rescan", action="app.reload", flat=True)
+            yield button("alerts", "mic-alerts")
+        yield note("mic-rule")
         yield note("mic-state", "info")
         yield note("mic-level", "")
         yield note("mic-window", "")
@@ -101,6 +108,7 @@ class LiveMic(VerticalScroll):
         self.query_one("#mic-rescan").disabled = bool(self.app.restriction("record_mic"))
         if not custom and self.app.model not in self.app.specs:
             self.query_one("#mic-settings", Static).update("")
+            self.query_one("#mic-rule", Static).update("")
             self.message(self.app.restriction("record_mic") or tr("Select a detector on page 2 first."))
             self.inputs.disabled = True
             self.query_one("#mic-start").disabled = True
@@ -119,6 +127,7 @@ class LiveMic(VerticalScroll):
         settings = tr("{profiles}   ·   {window:g} s window   ·   {hop:g} s step",
                       profiles=profiles, window=self.duration, hop=hop)
         self.query_one("#mic-settings", Static).update(settings)
+        self.show_alert_rule()
         if self.scanning:
             return
         if self.devices and not refresh:
@@ -169,7 +178,8 @@ class LiveMic(VerticalScroll):
         self.stop.clear()
         self.discard.clear()
         self.recent.clear()
-        self.count = 0
+        self.new_sounds = live.NewSounds()
+        self.count, self.last = 0, ""
         for name in ("level", "window", "history"):
             self.query_one("#mic-" + name, Static).update("")
         self.add_class("capturing")
@@ -222,8 +232,10 @@ class LiveMic(VerticalScroll):
             return
         tr = self.app.tr
         minutes, elapsed = divmod(round(seconds, 1), 60)
-        self.count += sum(len(w.onsets) for w in windows)
-        self.indicator(f"● {tr('REC')} {int(minutes):02d}:{elapsed:04.1f}   ")
+        for window in windows:
+            if sounds := self.new_sounds(window, self.app.profile):
+                self.alert(sounds)
+        self.indicator(f"{self.last + '   ' if self.last else ''}● {tr('REC')} {int(minutes):02d}:{elapsed:04.1f}   ")
         self.message(tr("{count} alerts", count=self.count))
         db = 20 * log10(peak / 32768) if peak else float("-inf")
         width = 26
@@ -241,11 +253,39 @@ class LiveMic(VerticalScroll):
                 profile = tr(PROFILES.get(site, site))
                 labels = ", ".join(tr(sound(key)) for key in keys)
                 line.append(f"\n{profile:<12}").append(labels or tr("No alert"), "bold" if keys else "")
-                if site in window.onsets:
-                    self.recent.appendleft(f"{window.end:6.1f}s   {profile:<12}{labels}")
             self.query_one("#mic-window", Static).update(line)
             history = tr("Recent alerts") + "\n" + "\n".join(self.recent) if self.recent else tr("Listening for alerts…")
             self.query_one("#mic-history", Static).update(history)
+
+    def sounds(self) -> tuple[str, ...]:
+        app = self.app
+        if app.package:
+            from ..adapters.external import config
+            return tuple(config(app.package).labels)
+        return tuple(h.key for h in app.specs[app.model][0].hazards) if app.model in app.specs else ()
+
+    def show_alert_rule(self) -> None:
+        tr = self.app.tr
+        silent = [tr(sound(key)) for key in self.sounds() if key in self.app.state.prefs.muted]
+        text = "" if self.app.package else tr("Alerts follow {profile}.", profile=tr(PROFILES[self.app.profile]))
+        self.query_one("#mic-rule", Static).update(
+            text + (("  " if text else "") + tr("Silenced: {sounds}", sounds=", ".join(silent)) if silent else ""))
+
+    def alert(self, sounds: tuple[str, ...]) -> None:
+        """One alert for each sound that starts. Only the selected sounds interrupt the user."""
+        app, tr, prefs = self.app, self.app.tr, self.app.state.prefs
+        clock = datetime.now().strftime("%H:%M:%S")
+        self.count += len(sounds)
+        self.recent.appendleft(f"{clock}   " + ", ".join(
+            tr(sound(key)) + (f" ({tr('silenced')})" if key in prefs.muted else "") for key in sounds))
+        loud = ", ".join(tr(sound(key)) for key in sounds if key not in prefs.muted)
+        if loud:
+            self.last = f"{loud} {clock}"
+            app.notify(clock, title=loud, severity="warning", timeout=8, markup=False)
+            if prefs.alert_chime and not ffplay():
+                app.bell()
+            app.run_worker(partial(deliver, loud, f"RSED · {clock}", chime=prefs.alert_chime, desktop=prefs.alert_desktop),
+                           thread=True, group="alerts")
 
     def saved_source(self, slug: str) -> str:
         """The board result is missing when the board was lost during the recording."""

@@ -166,7 +166,7 @@ class WorkspaceActions:
         browsing = self.tasks_panel.running and (
             action in ("timeline", "listen", "view", "differences", "filter") or
             (action == "review" and self.available))
-        if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue"):
+        if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue", "alerts"):
             return self.tr("A task is already running.")
         if action == "score_samples" and not self.can_benchmark_samples:
             return self.tr("Use a new workspace for the sample benchmark." if self.clips else

@@ -124,7 +124,12 @@ LiveMic.capturing #mic-start, LiveMic.capturing #mic-rescan { display: none; }
 #mic-window { height: auto; margin-top: 1; }
 #mic-history { height: auto; }
 Screen.narrow #page-1 .tools { grid-size: 2; }
-Screen.narrow LiveMic .tools { grid-size: 2; height: 1; }
+Screen.narrow LiveMic .tools { grid-size: 3; height: 1; }
+#alert-fields { height: auto; max-height: 50vh; }
+#alert-fields SelectionList { height: auto; margin: 0 0 1 0; background: $background; border: none; padding: 0; }
+/* An unselected box is empty. Textual only dims its mark. */
+#alert-fields .selection-list--button, #alert-fields .selection-list--button-highlighted { color: $panel; background: $panel; }
+#alert-fields .selection-list--button-selected, #alert-fields .selection-list--button-selected-highlighted { color: $primary; background: $panel; }
 
 /* Global dialogs and returning-user shortcuts */
 Screen.compact #settings { display: none; }

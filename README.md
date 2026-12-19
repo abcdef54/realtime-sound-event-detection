@@ -145,7 +145,7 @@ Preferences stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (u
 | 3 | Recordings | `Space` listen, `/` find, `J` manage, `R` run on PC, `B` run on both devices, `W` open web review, **F9** save an HTML report |
 | 4 | Benchmark | [**D** to run a dataset, **H** for saved runs](docs/comparing-detectors.md#benchmark-an-audio-folder), `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
-| 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
+| 6 | Live mic | `F5` refresh inputs, `R` record, `Ctrl+N` choose alerts, `Esc` stop and save, `X` discard |
 | 7 | [Compare](docs/comparing-detectors.md) | `A` baseline, `B` candidate, `R` compare, `F` filter changes, `U` review, `H` history, `X` export |
 | 8 | INT8 | F7 on page 2 installs the demo. Convert to INT8 and [flash once for offline and USB use](docs/desktop.md#flash-a-standalone-model) |
 

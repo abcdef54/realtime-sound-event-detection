@@ -606,6 +606,93 @@ def test_live_mic_on_esp32(app, monkeypatch):
     asyncio.run(exercise())
 
 
+def test_live_alerts_reach_the_user_on_any_page(app, monkeypatch):
+    from textual.widgets import SelectionList
+    from rsed.reallife import live, microphone
+    from rsed.tui import alerts
+
+    monkeypatch.setattr(microphone, "microphones", lambda: [microphone.Microphone("USB", "unused", ())])
+    sent, shown, feed = [], [], []
+    monkeypatch.setattr("rsed.tui.microphone.deliver", lambda title, body, **ways: sent.append((title, ways)))
+    monkeypatch.setattr(app, "notify", lambda *args, **kwargs: shown.append(kwargs.get("title")))
+
+    def record(store, model, mic, stop, discard, update, interrupted):
+        feed.append(update)
+        stop.wait(timeout=20)
+
+    monkeypatch.setattr(live, "record", record)
+
+    async def exercise():
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.press("6")
+            await wait_for_jobs(app)
+            await pilot.press("ctrl+n")
+            await pilot.pause()
+            for size in ((64, 24), (100, 30)):
+                await pilot.resize_terminal(*size)
+                await pilot.pause()
+                assert app.screen.query_one("#alert-save").region.bottom < size[1]
+            app.screen.query_one("#alert-sounds", SelectionList).deselect("dog_bark")
+            app.screen.query_one("#alert-ways", SelectionList).deselect("chime")
+            assert await pilot.click("#alert-save")
+            await pilot.pause()
+            assert app.page == 6 and "Dog bark" in str(app.query_one("#mic-rule").content)
+            await pilot.press("r", "3")
+            while not feed:
+                await pilot.pause(0.02)
+
+            def hear(end, quiet, hospital=()):
+                app.mic.update_stream(end, 1000, [live.Window(end, {"home": quiet, "hospital": hospital}, set())])
+
+            hear(2.0, (), ("glass_break",))  # The other profile does not alert.
+            hear(3.0, ("dog_bark",))
+            assert not sent and not shown and app.mic.count == 1
+            hear(4.0, ("dog_bark", "glass_break"))  # No onset: the dog already started this episode.
+            hear(5.0, ("glass_break",))
+            hear(14.0, ("glass_break",))
+            await pilot.pause()
+            assert shown == ["Glass break"]
+            assert sent == [("Glass break", dict(chime=False, desktop=True))]
+            assert "Glass break" in str(app.query_one("#mic-indicator").content) and app.page == 3
+            hear(24.0, ("glass_break",))
+            assert shown == ["Glass break"] * 2 and app.mic.count == 3
+            await pilot.press("6", "ctrl+n")  # Also while the microphone is on.
+            await pilot.pause()
+            assert isinstance(app.screen, alerts.AlertSettings)
+            await pilot.press("escape", "escape")
+            await wait_for_jobs(app)
+            assert "silenced" in str(app.query_one("#mic-history").content)
+        assert app.state.prefs.muted == ("dog_bark",) and not app.state.prefs.alert_chime
+
+    asyncio.run(exercise())
+
+
+def test_alert_delivery_is_best_effort(monkeypatch):
+    import base64
+    import subprocess
+    from rsed.tui import alerts
+
+    calls = []
+    monkeypatch.setattr(alerts.shutil, "which", lambda name: name)
+    monkeypatch.setattr(alerts, "ffplay", lambda: None)
+    monkeypatch.setattr(alerts.subprocess, "run", lambda command, **options: calls.append(command))
+    monkeypatch.setenv("WSL_DISTRO_NAME", "Ubuntu")
+    assert alerts.deliver("<Kính> & vỡ", "$(x)", chime=True, desktop=True) == ["Install ffplay to hear alerts."]
+    script = base64.b64decode(calls[0][-1]).decode("utf-16-le")
+    xml = base64.b64decode(script.split("FromBase64String('")[1].split("'")[0]).decode()
+    assert "<text>&lt;Kính&gt; &amp; vỡ</text><text>$(x)</text>" in xml and "$(x)" not in script
+    monkeypatch.delenv("WSL_DISTRO_NAME")
+    monkeypatch.setattr(alerts.sys, "platform", "linux")
+    alerts.desktop_message("-title", "body")
+    assert calls[1] == ["notify-send", "--app-name=RSED", "--", "-title", "body"]
+
+    def fail(command, **options):
+        raise subprocess.TimeoutExpired(command, 15)
+
+    monkeypatch.setattr(alerts.subprocess, "run", fail)
+    assert len(alerts.deliver("a", "b", chime=False, desktop=True)) == 1
+
+
 def test_live_mic_missing_ffmpeg(app, monkeypatch):
     from rsed.reallife import microphone
 

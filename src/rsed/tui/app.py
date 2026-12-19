@@ -35,6 +35,7 @@ from .examples import SampleActions
 from .timeline import Timeline
 from .i18n import Translator, search_text
 from .library import Choice, LibraryActions, removed_clips
+from .alerts import AlertSettings
 from .microphone import LiveMic
 from .player import Playback, Player
 from .preferences import LocalState
@@ -965,6 +966,22 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.status(self.tr("Microphone off. Press R to start again.") if self.page == 6 else message)
 
         self.start_job(self.tr("Live mic"), lambda: self.mic.capture(device), saved, can_stop=True)
+
+    def action_alerts(self) -> None:
+        """Open during a recording too, to silence one sound without stopping."""
+        if not self.mic.sounds():
+            self.notify(self.tr("Select a detector on page 2 first."))
+            return
+
+        def save(values):
+            if values:
+                self.profile = values.pop("profile", self.profile)
+                self.remember(profile=self.profile, **values)
+                self.fill_scores()
+                self.dashboard()
+                self.mic.show_alert_rule()
+
+        self.push_screen(AlertSettings(), save)
 
     def action_discard_mic(self) -> None:
         self.mic.finish(discard=True)

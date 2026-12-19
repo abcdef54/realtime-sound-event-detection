@@ -51,6 +51,7 @@ COMMANDS = {
     "comparison": Command("7", "Compare", "Compare two saved runs and review changes"),
     "import_audio": Command("a", "Add file", "Import audio or extract sound from a video"),
     "microphone": Command("m", "Live mic", "Record a microphone and detect sounds live on PC"),
+    "alerts": Command("ctrl+n", "Alerts", "Choose the sounds that alert you during live detection, and how"),
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
     "listen": Command("space", "Listen", "Play the recording or listen around the selected alert"),
     "timeline": Command("n", "Timeline", "Explore events, profiles, scores and trigger rules"),

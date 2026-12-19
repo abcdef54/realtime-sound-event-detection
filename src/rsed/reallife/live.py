@@ -29,6 +29,21 @@ class Window:
     onsets: set[str]
 
 
+class NewSounds:
+    """Sounds that start, for one profile. An onset only marks the first sound of an episode, so a window that breaks
+    while a dog barks has none. A pause under `REPEAT` seconds continues the same sound."""
+    REPEAT = 10.0
+
+    def __init__(self):
+        self.heard = {}
+
+    def __call__(self, window: Window, profile: str) -> tuple[str, ...]:
+        sounds = window.fired.get(profile, next(iter(window.fired.values()), ()))
+        new = tuple(s for s in sounds if window.end - self.heard.get(s, -self.REPEAT) >= self.REPEAT)
+        self.heard.update(dict.fromkeys(sounds, window.end))
+        return new
+
+
 def updates(result: Prediction) -> list[Window]:
     """Collate per-profile SDK windows into simultaneous microphone display rows."""
     rows = {}

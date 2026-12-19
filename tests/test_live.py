@@ -10,6 +10,7 @@ import pytest
 from rsed.audio import load_audio, to_int16
 from rsed.detector import DEFAULT_BUNDLE, Detector, bundle_path
 from rsed.reallife import live, microphone, run
+from rsed.reallife.run import detect
 from rsed.recordings import SR, RecordingStore
 from rsed.tui.services import SAMPLE
 
@@ -217,3 +218,15 @@ def test_macos_lists_every_input(monkeypatch):
     inputs = microphone.microphones()
     assert [m.name for m in inputs] == ["System microphone", "MacBook Pro Microphone", "USB Mic [mono]"]
     assert inputs[-1].args[-1] == ":1"
+
+
+@pytest.mark.parametrize("level", [0.05, 0.6])
+def test_alert_sound_does_not_trigger_the_default_detector(level):
+    pytest.importorskip("ai_edge_litert")
+    pytest.importorskip("textual")
+    from rsed.tui.alerts import chime
+    knock = chime().astype(np.float64) * level
+    pcm = np.random.default_rng(0).normal(0, 60, 12 * SR)
+    for start in np.arange(1.3, 11, 2.4):
+        pcm[int(start * SR):][:len(knock)] += knock
+    assert not any(detect(DEFAULT_BUNDLE, pcm.astype(np.int16))["episodes"].values())
