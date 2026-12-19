@@ -159,6 +159,16 @@ Bản Desktop có sẵn firmware của mọi mô hình tích hợp cho **ESP32-S
 
 Nếu không kết nối được, giữ nút **BOOT** khi cắm lại USB rồi thử lại. Nếu ứng dụng báo thiếu esptool, chạy lệnh hiện trên màn hình. Cấu hình `desktop` đã có sẵn esptool.
 
+### Xóa trắng bo
+
+Nút **Xóa trắng bo** ở tab 5 xóa toàn bộ flash, gồm cả bộ khởi động và cấu hình đã lưu. Dùng nút này khi muốn làm lại từ đầu. Xóa một bản sao lưu chỉ thay đổi máy tính.
+
+1. Ở tab 5, chọn **Xóa trắng bo**. Ứng dụng tìm bản sao của flash hiện tại.
+2. Nếu chưa có bản sao nào khớp, chọn **Có, sao lưu** hoặc **Không sao lưu**.
+3. Xác nhận **Xóa trắng bo**. Ứng dụng xóa flash rồi kiểm tra mọi byte đều trống.
+
+ESP32-S3 N16R8 trống nhận được [mô hình tích hợp](#cài-mô-hình-tích-hợp) từ tab 2. Nạp mô hình INT8 tùy chỉnh sau bước đó, vì mô hình này cần bộ khởi động. Ứng dụng không có bộ khởi động cho các bo khác. Hãy sao lưu trước khi xóa các bo đó.
+
 ### Chuẩn bị
 
 - Dùng bản Desktop có esptool. Các ảnh ứng dụng đã đi kèm gói. Bạn không cần cài ESP-IDF để dùng các nút này.

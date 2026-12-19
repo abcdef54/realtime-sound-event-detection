@@ -1447,7 +1447,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.query_one("#port", Static).update(
             self.tr("Port    {port}\nClip    {clip}", port=self.port_label, clip=self.slug or self.tr("Choose on page 3")))
         info = self.board_info
-        self.query_one("#board-details").display = bool(info)
+        self.query_one("#board-actions").display = bool(info)
         key = self.board_model()
         self.query_one("#use-board").display = bool(key and key != self.model)
         if info:

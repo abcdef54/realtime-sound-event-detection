@@ -24,10 +24,13 @@ def detector_manifest():
     return json.loads((DETECTOR / "manifest.json").read_text(encoding="utf-8"))
 
 
+def detector_board(board):
+    return board["chip"] == "esp32s3" and board["octal"] and board["size"] == 1 << 24
+
+
 def detector_parts(board, name):
     """The packaged bootloader, partition table and detector app, for the one board they were built for."""
-    require(board["chip"] == "esp32s3" and board["octal"] and board["size"] == 1 << 24,
-            "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.")
+    require(detector_board(board), "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.")
     manifest = detector_manifest()
     boot, table = ((DETECTOR / file).read_bytes() for file in ("bootloader.bin", "partitions.bin"))
     # The app is stored without its feature model, which the PC detector already ships.

@@ -62,9 +62,17 @@ class FirmwareActions:
         self.start_job(self.tr(label), work, done, on_error=failed,
                        activity={2: "#model-progress", 5: "#flash-progress"}.get(self.page, "#convert-progress"))
 
-    def ask_write(self, title, text, label, state, write, done, recovery=None, outside=None):
+    def ask_write(self, title, text, label, state, write, done, recovery=None, outside=None, confirm=False):
         """One question before a write. It offers a backup only when the board is not blank and has none."""
         saved = state["blank"] or state["folder"]
+
+        def answered(action):
+            if action and confirm and not saved:
+                # An answer about the backup is not yet consent to lose everything on the board.
+                note = "\n" + self.tr("No backup will be saved.") if action == "backup-no" else ""
+                self.push_screen(Choice(title, text + note, [("write-now", label)]), lambda sure: begin(sure and action))
+            else:
+                begin(action)
 
         def begin(action):
             if not action:
@@ -90,7 +98,7 @@ class FirmwareActions:
             choice = Choice(question, text + "\n" + self.tr(
                 "This computer has no copy of the current firmware. Without a backup you cannot restore it."),
                 [("backup-yes", "Yes, back up"), ("backup-no", "No backup")], default="backup-yes")
-        self.push_screen(choice, begin)
+        self.push_screen(choice, answered)
 
     def action_backup_firmware(self):
         if self.busy or not self.can_flash():
@@ -112,6 +120,30 @@ class FirmwareActions:
         self.push_screen(Choice(self.tr("Back up firmware"), self.port_label + "\n" + self.tr(
             "This restarts the board and reads the entire flash. Keep the private backup safe.") +
             "\n" + str(flash.backups()), [("backup-now", "Back up firmware")]), begin)
+
+    def action_erase_board(self):
+        if self.busy or not self.can_flash():
+            return
+        port = self.port
+
+        def erased(_):
+            self.device_result({})
+            self.push_screen(Details(self.tr("Board erased"), Text(self.tr(
+                "The board stays blank until you flash it. Page 2 installs a built-in detector on an ESP32-S3 N16R8. "
+                "Backups and restore returns a saved firmware."))))
+
+        def checked(state):
+            from ..deployment.image import detector_board
+            if state["blank"]:
+                self.push_screen(Details(self.tr("Blank board"), Text(self.tr("The flash is already empty."))))
+                return
+            text = self.tr("Erase the bootloader, app, models and saved settings on {port}. Keep USB connected.", port=state["port"])
+            if not detector_board(state["board"]):
+                text += "\n" + self.tr("This app has no bootloader for this board. Only a backup can bring it back.")
+            self.ask_write(self.tr("Erase the whole board?"), text, "Erase board", state,
+                           lambda watch, source: jobs.run("erase", state["port"], watch, **source), erased, confirm=True)
+
+        self.flash_job("Check ESP32", lambda watch: flash_state(port, watch), checked)
 
     def action_restore_firmware(self):
         if self.busy:

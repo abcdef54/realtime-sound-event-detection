@@ -1090,6 +1090,19 @@ VI.update({
     "ESP32 inference failed or output size changed": "ESP32 suy luận lỗi hoặc trả về sai kích thước kết quả.",
 })
 
+VI.update({
+    "Erase board": "Xóa trắng bo", "Erase the whole board?": "Xóa trắng toàn bộ bo?", "Board erased": "Đã xóa trắng bo",
+    "Erase the bootloader, app, models and saved settings on {port}. Keep USB connected.":
+        "Xóa bộ khởi động, ứng dụng, mô hình và cấu hình trên {port}. Giữ kết nối USB.",
+    "This app has no bootloader for this board. Only a backup can bring it back.":
+        "Ứng dụng không có bộ khởi động cho bo này. Chỉ bản sao lưu mới giúp bo chạy lại.",
+    "The board stays blank until you flash it. Page 2 installs a built-in detector on an ESP32-S3 N16R8. Backups and restore returns a saved firmware.":
+        "Bo sẽ trống cho đến khi bạn nạp lại. Tab 2 cài được mô hình tích hợp lên ESP32-S3 N16R8. Bản sao và khôi phục đưa firmware đã lưu trở lại.",
+    "The flash is already empty.": "Flash đã trống sẵn.", "No backup will be saved.": "Sẽ không lưu bản sao nào.",
+    "Erase entire flash": "Xóa toàn bộ flash",
+    "The flash is not empty after the erase. Try again.": "Flash chưa trống sau khi xóa. Hãy thử lại.",
+})
+
 # Installing the packaged detector.
 VI.update({
     "Blank board": "Bo trống",

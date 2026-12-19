@@ -94,6 +94,16 @@ Desktop includes firmware for every built-in detector on the **ESP32-S3 N16R8** 
 
 If the connection fails, hold **BOOT** while you reconnect USB, then try again. If the app says that esptool is missing, run the command it shows. The `desktop` extra already includes esptool.
 
+### Erase the board
+
+**Erase board** on page 5 clears the entire flash, including the bootloader and saved settings. Use it to start again from a blank board. Deleting a backup only changes this computer.
+
+1. On page 5 select **Erase board**. The app looks for a backup of the current flash.
+2. If no backup matches, choose **Yes, back up** or **No backup**.
+3. Confirm **Erase board**. The app erases the flash and checks that every byte is empty.
+
+A blank ESP32-S3 N16R8 accepts [a built-in detector](#install-a-built-in-detector) from page 2. Flash a custom INT8 model after that, because it needs a bootloader. This app has no bootloader for other boards. Keep a backup before you erase one.
+
 ## Flash a standalone model
 
 Use **Flash model** on page 8 to run a trusted INT8 waveform classifier on a repeating audio clip. The board reads both the graph and PCM from flash at boot. It normalizes and quantizes each window, runs inference and checks class thresholds. It needs power only after deployment. When connected, the same model accepts USB audio for pages 3–6 and F6, then resumes the clip. Page 7 compares the saved results. No microphone is connected directly to the board. For older offline-only firmware, choose **Update ESP32** once to keep the model and audio. If already installed, press Enter on the INT8 row for page 4 or use **Change audio**.

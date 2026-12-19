@@ -202,6 +202,16 @@ def deploy(esp, board, folder, block, progress, unsaved=None):
     return dict(offset=offset, size=len(image), sha256=digest(image))
 
 
+def erase(esp, board, folder, progress, unsaved=None):
+    """Clear the whole flash, including the bootloader and saved settings."""
+    import esptool
+    current_flash(esp, board, folder, progress, unsaved)
+    progress("Erase entire flash")
+    esptool.erase_flash(esp)
+    progress("Verify entire flash")
+    require(matches(esp, 0, blank(board["size"])), "The flash is not empty after the erase. Try again.")
+
+
 def install(esp, board, folder, name, progress, unsaved=None):
     """Write the packaged detector."""
     import esptool

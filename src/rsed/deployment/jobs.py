@@ -85,6 +85,9 @@ def execute(action, port, root, folder=None):
         folder = Path(folder) if folder else None
         if action in ("restore", "restore-all"):
             return flash.restore(esp, board, folder, progress, everything=action == "restore-all")
+        if action == "erase":
+            flash.erase(esp, board, folder, progress, unsaved)
+            return {}
         if action == "install":
             flash.install(esp, board, folder, name, progress, unsaved)
         else:

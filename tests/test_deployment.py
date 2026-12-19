@@ -441,6 +441,98 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
             assert actual[end:] == before[end:]
 
 
+def test_erase_needs_a_backup_or_an_explicit_choice(tmp_path, monkeypatch):
+    esptool = pytest.importorskip("esptool")
+    board = dict(chip="esp32s3", mac="aa", size=2**20, revision=2, octal=True)
+    actual, erased = bytearray(factory()), []
+
+    def clear(esp):
+        erased.append(1)
+        actual[:] = flash.blank(len(actual))
+
+    monkeypatch.setattr(flash, "matches", lambda _, i, buf: actual[i:i+len(buf)] == buf)
+    monkeypatch.setattr(esptool, "erase_flash", clear)
+    folder = keep(tmp_path/"copy", factory())
+    (folder/"board.json").write_text(json.dumps(dict(board, sha256=flash.digest(factory()))))
+    actual[70000] = 0
+    for source, unsaved in ((folder, None), (None, None), (None, dict(board, mac="bb"))):
+        with pytest.raises(ValueError):
+            flash.erase(None, board, source, print, unsaved)
+    assert not erased
+    flash.erase(None, board, None, print, board)
+    assert erased and actual == flash.blank(len(actual))
+    actual[:] = factory()
+    flash.erase(None, board, folder, print)
+    assert len(erased) == 2
+    monkeypatch.setattr(esptool, "erase_flash", lambda esp: None)
+    actual[:] = factory()
+    with pytest.raises(ValueError, match="not empty"):
+        flash.erase(None, board, folder, print)
+
+
+def test_erase_board_asks_twice_without_a_backup(tmp_path, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    from rsed.deployment import jobs
+    from rsed.tui import connection, firmware
+    from rsed.tui.app import RsedApp
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
+    s3 = dict(chip="esp32s3", octal=True, size=1 << 24, mac="aa")
+    calls, ready = [], dict(folder="", port="manual", blank=False, boot=False, board=s3)
+
+    def run(action, port, watch, **kwargs):
+        calls.append((action, *kwargs.values()))
+        return dict(ready, folder="fresh") if action == "backup" else dict(ready)
+
+    monkeypatch.setattr(jobs, "run", run)
+    strix = dict(detector="Strix 4.0", serial_port="manual", hazards=[], sites=[])
+    monkeypatch.setattr(firmware, "identity", lambda port: strix)
+
+    async def exercise():
+        app = RsedApp(store="check", port="manual", lang="en")
+        async with app.run_test(size=(80, 24)) as pilot:
+            async def click(key):
+                assert await pilot.click("#" + key)
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            await pilot.press("5")
+            for answer, source in (("backup-yes", [("backup",), ("erase", "fresh")]), ("backup-no", [("erase", s3)])):
+                calls.clear()
+                app.device_result(strix)
+                await pilot.pause()
+                await click("erase-board")
+                assert "Strix 4.0" in app.screen.title_text and "Erase the bootloader" in app.screen.detail
+                await click(answer)
+                assert "Erase the whole board?" in app.screen.title_text and app.focused.id == "cancel"
+                assert ("No backup will be saved" in app.screen.detail) == (answer == "backup-no")
+                assert calls == [("check",)]
+                await pilot.press("escape")
+                assert calls == [("check",)] and app.board_info
+                await click("erase-board")
+                await click(answer)
+                await click("write-now")
+                assert calls[2:] == source and "Board erased" in app.screen.title_text and not app.board_info
+                await pilot.press("escape")
+                await pilot.pause()
+
+            calls.clear()
+            ready.update(folder="copy", board=dict(s3, chip="esp32c3"))
+            await click("erase-board")
+            assert "already has a backup" in app.screen.detail and "no bootloader for this board" in app.screen.detail
+            await click("write-now")
+            assert calls == [("check",), ("erase", "copy")]
+            await pilot.press("escape")
+            await pilot.pause()
+            ready.update(folder="", blank=True)
+            await click("erase-board")
+            assert "already empty" in app.screen.body.plain and calls[-1] == ("check",)
+
+    asyncio.run(exercise())
+
+
 def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
     import asyncio
     pytest.importorskip("textual")

@@ -136,6 +136,8 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             with Horizontal(classes="dialog-actions", id="firmware-actions"):
                 yield Button(id="backup-firmware", flat=True, action="app.backup_firmware")
                 yield Button(id="restore-firmware", flat=True, action="app.restore_firmware")
+                yield Button(id="erase-board", flat=True, action="app.erase_board")
+            with Horizontal(classes="dialog-actions", id="board-actions"):
                 yield Button(id="board-details", flat=True, action="app.board_details")
                 yield Button(id="use-board", flat=True, action="app.use_board")
             yield note("flash-progress", "progress-line")
@@ -172,6 +174,7 @@ def translate_workspace(app, tr) -> None:
     app.query_one("#use-board", Button).label = tr("Use board model")
     app.query_one("#backup-firmware", Button).label = tr("Back up firmware")
     app.query_one("#restore-firmware", Button).label = tr("Backups and restore")
+    app.query_one("#erase-board", Button).label = tr("Erase board")
     guide = app.query_one("#page-guide", Button)
     guide.label = "F1"
     guide.tooltip = tr("Page help")
