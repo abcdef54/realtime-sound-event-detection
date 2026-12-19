@@ -22,7 +22,7 @@ Space nghe, Enter chọn cảnh báo. N mở dòng thời gian, W mở phổ và
 Chọn bộ dữ liệu bằng ↑↓ rồi nhấn Enter. Ctrl+T mở bộ mẫu hai giây. Để thử âm 440 Hz, chọn rsed_demo_tone hoặc bản INT8 rồi chọn PC.
 D thêm thư mục, quét cả thư mục con và lưu đường dẫn vào dự án. Chọn dòng và nhấn Delete để gỡ đường dẫn. Tệp và điểm vẫn còn.
 Kiểm tra ESP32 đọc firmware. Chọn đúng bản INT8 đã nạp rồi bấm Chạy trên ESP32. Nếu bo đang dùng bản cũ, cập nhật một lần ở tab 8. Với Strix 4.0, chọn strix_4.0. Esc dừng. H mở lịch sử.
-E chấm các bản ghi đã có nhãn. Khi thư viện trống, E chạy mẫu trên PC nếu phù hợp. P đổi môi trường, C đổi cách ghép lớp, T đổi hạn báo. I xem từng âm. F11 nhập, F12 xuất điểm.
+E chấm các bản ghi đã có nhãn. Khi chưa có bản ghi, E chạy mẫu trên PC nếu phù hợp. P đổi môi trường, C đổi cách ghép lớp, T đổi hạn báo. I xem từng âm. F11 nhập, F12 xuất điểm.
 Recall là tỷ lệ sự kiện tìm thấy. Precision là tỷ lệ cảnh báo đúng. F1 cân bằng hai tỷ lệ. Thiếu nhãn thì chỉ đọc tốc độ và số cảnh báo. Thời gian ESP32 cần nằm trong bước xử lý.""",
 
         """5 · ESP32 và firmware
@@ -36,11 +36,11 @@ Thời gian xử lý trên bo không tính USB. Kịp thời gian không bảo �
 Chọn bộ tích hợp hoặc INT8 ở tab 2. Cài FFmpeg và cấp quyền mic. Nghe từ chọn mic, F5 quét lại. Chạy ở chọn PC hoặc ESP32. ESP32 phải đang chạy đúng mô hình. Nhấn R.
 Để dùng mic gắn trên bo, chọn Mic của ESP32 rồi nhấn Ctrl+B để chọn chân. Bo tự nghe khi có điện. Ctrl+E đọc các cảnh báo đó. docs/hardware.vi.md ghi rõ mic và bo nào dùng được.
 Ctrl+N chọn loại âm thanh cần báo và cách báo. Theo dõi mức âm và cảnh báo. Mic vẫn hoạt động khi đổi tab. Esc dừng và lưu, X ở tab này hủy. Mở 3 để nghe lại.
-Để nghe nhiều giờ, đặt Lưu thành Chỉ quanh cảnh báo. Ctrl+E mở nhật ký cảnh báo. Mic bị ngắt sẽ tự được mở lại. Doctor chỉ liệt kê đầu vào.""",
+Để nghe nhiều giờ, đặt Lưu thành Chỉ quanh cảnh báo. Ctrl+E mở log cảnh báo. Mic bị ngắt sẽ tự được mở lại. Doctor chỉ liệt kê đầu vào.""",
 
         """F6 · Hàng đợi
 Lọc ở 3 trước khi mở hàng đợi. P chọn PC hoặc PC rồi ESP32 cho tác vụ mới. K thêm bản đã chọn, A thêm tất cả bản đang hiện.
-R chạy, tạm dừng hoặc tiếp tục. D xem nhật ký, Y thử lại, Enter xem kết quả. Delete gỡ một tác vụ, C dọn tác vụ xong. F6 quay về.""",
+R chạy, tạm dừng hoặc tiếp tục. D xem log, Y thử lại, Enter xem kết quả. Delete gỡ một tác vụ, C dọn tác vụ xong. F6 quay về.""",
 
         """7 · So sánh hai kết quả
 Phép so sánh chạy trên PC. Nhãn A và B chỉ nơi suy luận. Chọn A làm mốc, B để đối chiếu. S đổi giữa bản ghi và điểm đã lưu khi có hai bộ điểm.

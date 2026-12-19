@@ -1,6 +1,7 @@
 """The microphone on the ESP32. This computer reads its audio and the decisions that the board made from it."""
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import replace
 from datetime import datetime, timedelta
 from threading import Event
@@ -21,6 +22,8 @@ NO_MIC = "Choose the ESP32 microphone and its pins first."
 NO_SUPPORT = "This ESP32 firmware cannot use a microphone. On page 2 select a built-in detector and press F."
 BAD_PINS = "The ESP32 cannot start its microphone. Check its pins."
 POLL_S = 0.1
+# Common wiring. The PDM pins are those of the microphone on a Seeed XIAO ESP32S3 Sense.
+WIRING = {"i2s": dict(clk=4, ws=5, din=6, gain_db=20), "pdm": dict(clk=42, ws=-1, din=41, gain_db=10)}
 
 
 class BoardMicrophone:
@@ -162,3 +165,24 @@ def forget_alerts(board: DetectBoard) -> None:
     """This computer heard them too."""
     _, first, events = board.events()
     board.events(keep=first + len(events))
+
+
+def keep_alerts(port: str, path) -> int:
+    """Every flash operation restarts the board. That clears the alerts it heard on its own, so save them first."""
+    from ..tui.connection import connected
+    with suppress(OSError, RuntimeError, ValueError, IndexError), connected(port, timeout=3) as (_, board):
+        return collect_alerts(board, path)
+    return 0
+
+
+def level(board: DetectBoard, settings, seconds: float = 3.0) -> int:
+    """The highest sample that the board hears with these settings."""
+    board.apply(settings)
+    reply = board.live(restart=True)
+    block, peak, end = reply.block, 0, monotonic() + seconds
+    while monotonic() < end:
+        reply = board.live(0, block, audio=True)
+        block = reply.block + len(reply.pcm) // BLOCK
+        peak = max(peak, int(np.abs(reply.pcm.astype(np.int32)).max(initial=0)))
+        sleep(0.1)
+    return peak

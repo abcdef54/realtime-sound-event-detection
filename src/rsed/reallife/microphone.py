@@ -98,6 +98,8 @@ def blocks(mic: Microphone, stop: Event) -> Iterator[np.ndarray]:
                         raise InputStopped("No audio received. Check your microphone and input permissions.")
                     continue
                 if not data:
+                    if stop.wait(0.2):  # Ctrl+C in a terminal also reaches FFmpeg.
+                        return
                     errors.seek(0)
                     detail = errors.read(500).decode(errors="replace").strip().splitlines()
                     raise InputStopped("Microphone stopped. " + (detail[0] if detail else "Check the input device."))

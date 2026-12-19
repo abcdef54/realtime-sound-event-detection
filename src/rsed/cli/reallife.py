@@ -19,12 +19,12 @@ from pathlib import Path
 
 from .base import Command, command, group, positive_int
 from ..detector import DEFAULT_BUNDLE, bundle_names
-from ..runtime.board import DEFAULT_PORT
+from .board import board_errors, port_arg
 from ..samples import SAMPLES
 
 group("real-life", "Prepare recordings, detect events and evaluate alerts",
       "real-life prepare clip.wav", "real-life run clip", "review real-life",
-      "real-life eval --out results/evaluation", f"real-life board clip --port {DEFAULT_PORT}")
+      "real-life eval --out results/evaluation", "real-life board clip")
 STORE = "real_life"
 
 
@@ -269,25 +269,44 @@ class RealLifeSplit(Command):
 class RealLifeBoard(Command):
     path = ("real-life", "board")
     help = "Replay recordings on an ESP32-S3 and compare with the PC"
-    description = ("Flash the detect firmware with the same detector and connect it over USB.\n"
+    description = ("Install the same detector with 'rsed board install' and connect the board over USB.\n"
                    "Run 'rsed real-life run' first to cache PC features for comparison.")
-    examples = ("real-life run clip", f"real-life board clip --port {DEFAULT_PORT}",
+    examples = ("real-life run clip", "real-life board clip --port COM8",
                 "real-life board all --summary results/replay.json")
 
     def add_arguments(self, p):
         p.add_argument("target", metavar="TARGET", help="Recording ID from 'prepare' or 'all'")
-        _model_args(p)
-        p.add_argument("--port", default=DEFAULT_PORT, help="USB serial port (default: %(default)s)")
+        _model_args(p, external=True)
+        port_arg(p)
         p.add_argument("--summary", type=Path, default=None,
                        metavar="FILE", help="Replay JSON for target 'all' (default: "
                        "<workspace>/benchmarks/replay_<model>.json)")
 
     def run(self, args):
-        from ..reallife.board import check_board, replay_summary, run_board
-        from ..runtime.board import DetectBoard
+        from ..board import connect
+        with board_errors(), connect(args.port) as board:
+            (self.replay if args.model in bundle_names() else self.waveform)(args, board)
+
+    def waveform(self, args, board):
+        from contextlib import closing
+        from ..adapters.external import output_path
+        from ..adapters.waveform_board import BoardWaveform
+        from ..reallife.run import run_external
+        store = _store(args)
+        with closing(BoardWaveform(args.model, board)) as adapter:
+            for slug in store.slugs() if args.target == "all" else [args.target]:
+                doc = run_external(store, slug, adapter, out=output_path(store, slug, adapter.doc, "board"))
+                perf = doc["performance"]
+                print(f"{slug}: {len(doc['events'])} events, slowest window {perf['max_step_ms']:.1f} ms, "
+                      f"INT8 differences {perf['output_errors']}", flush=True)
+
+    def replay(self, args, board):
+        from ..reallife.board import WrongFirmware, check_board, replay_summary, run_board
         store, det = _store(args), _detector(args.model)
-        board = DetectBoard(args.port)
-        info = check_board(board, det)
+        try:
+            info = check_board(board, det)
+        except WrongFirmware as exc:
+            raise ValueError(f"The ESP32 runs another model. Run 'rsed board install {args.model}'.") from exc
         print(f"board: {info['detector']} with {info['model']}, arena {info.get('arena')}", flush=True)
         slugs = store.slugs() if args.target == "all" else [args.target]
         docs = {}

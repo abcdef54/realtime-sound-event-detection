@@ -76,6 +76,17 @@ rsed tui --store demo --model tone_pair
 
 Press **3**, **K**, then **B** inside Saved runs. Use the arrow keys to move between events and **P** to cycle through runs at a shared marker. If you imported the reference, its two markers should coincide with the Python results. Strix reports hazard classes and the waveform model reports peaks. Their different label sets rule out a direct accuracy comparison on these annotations.
 
+## Train a small detector
+
+`make_beeps.py` writes a labeled practice folder. [`train_waveform.py`](train_waveform.py) trains a small TFLite model on a labeled folder and writes a detector package. It needs the `desktop` and `export` extras on Linux or WSL.
+
+```text
+python make_beeps.py
+python train_waveform.py beeps/train --id beeps --out my_beeps.zip
+```
+
+`beeps.zip` is the result of these two commands.
+
 ## Clean up
 
 Use `rsed detectors tone_pair --revoke` to withdraw permission. `rsed detectors remove tone_pair` and `rsed detectors remove peaks_tflite` remove the installed copies and keep all saved runs.

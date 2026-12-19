@@ -1,5 +1,4 @@
 """Explicit confirmations for flash operations, independent of the recording library."""
-from contextlib import suppress
 from importlib import invalidate_caches
 from importlib.util import find_spec
 from pathlib import Path
@@ -8,6 +7,7 @@ import sys
 from rich.text import Text
 
 from ..deployment import archive, flash, jobs
+from ..reallife.board_mic import keep_alerts
 from .controls import Details
 from .library import Choice
 
@@ -30,15 +30,6 @@ def flash_state(port, watch, info=None, **wanted):
         info = {}  # esptool can still reach a board that does not answer.
     state = jobs.run("check", port, watch, **wanted)
     return dict(state, name=info.get("model_id") or info.get("detector") or "")
-
-
-def keep_alerts(port, path):
-    """Every flash operation restarts the board. That clears the alerts it heard on its own, so save them first."""
-    from ..reallife.board_mic import collect_alerts
-    from .connection import connected
-    with suppress(OSError, RuntimeError, ValueError, IndexError), connected(port, timeout=3) as (_, board):
-        return collect_alerts(board, path)
-    return 0
 
 
 class FirmwareActions:

@@ -12,6 +12,8 @@ The `main` branch includes three samples. Try `glass_break`, `dog_bark`, or `ala
 
 **[Guide to all eight pages, Doctor, demo packages and ESP32](docs/desktop.md)**
 
+Step-by-step guides with screenshots are available in Vietnamese: [test a detector on your computer](docs/huong-dan-test-local.md), [install and use a detector on the ESP32-S3](docs/huong-dan-esp32-s3.md), [create your own detector](docs/huong-dan-mo-hinh-rieng.md), [label format](docs/dinh-dang-nhan.md), [where results are stored](docs/noi-luu-ket-qua.md), and [source code structure](docs/cau-truc-ma-nguon.md).
+
 [Flash a standalone INT8 model and restore your firmware](docs/desktop.md#flash-a-standalone-model)
 
 ## Quick start
@@ -316,7 +318,7 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-The board receives audio from a PC over USB or from [an I2S or PDM microphone](docs/desktop.md#use-a-microphone-on-the-esp32). If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). On an ESP32-S3 N16R8, the Desktop app [installs Strix 4.0 or another built-in detector from page 2](docs/desktop.md#install-a-built-in-detector) without ESP-IDF. To build the firmware yourself, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
+The board receives audio from a PC over USB or from [an I2S or PDM microphone](docs/desktop.md#use-a-microphone-on-the-esp32). If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). On an ESP32-S3 N16R8, the Desktop app [installs Strix 4.0 or another built-in detector from page 2](docs/desktop.md#install-a-built-in-detector) without ESP-IDF. The command `rsed board install strix_4.0` does the same. To build the firmware yourself, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
 
 ```bash
 git clone --depth 1 --single-branch --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
@@ -338,14 +340,14 @@ The application takes **1.35 MiB** of 16 MiB flash and leaves **6.87 MiB** of 8 
 
 Follow the [firmware and serial port guide](rsed_c/README.md#detector-on-the-board) for Windows, Linux or WSL 2. The standalone build includes Strix 4.0. Only the research build needs the ESC-50 test clip.
 
-For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run the sample on the PC](#run-a-detector-on-a-recording), then choose the command for your host and replace the example port.
+For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run the sample on the PC](#run-a-detector-on-a-recording), then choose the command for your host. Add `--port` if several boards are connected.
 
 ```powershell
-.\.venv\Scripts\rsed.exe real-life board glass_break --port COM8
+.\.venv\Scripts\rsed.exe real-life board glass_break
 ```
 
 ```bash
-.venv/bin/rsed real-life board glass_break --port /dev/ttyACM0
+.venv/bin/rsed real-life board glass_break
 ```
 
 [Strix 4.0 board measurements and raw data](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/README.md)

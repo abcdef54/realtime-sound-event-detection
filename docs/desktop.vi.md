@@ -1,5 +1,7 @@
 # Hướng dẫn RSED Desktop
 
+Nếu bạn dùng lần đầu, hãy theo [hướng dẫn test trên máy tính](huong-dan-test-local.md) hoặc [hướng dẫn ESP32-S3](huong-dan-esp32-s3.md). Hai trang đó có hình cho từng bước và có cả lệnh `rsed` tương ứng. Trang này mô tả đầy đủ từng tab.
+
 Dùng **1 → Kiểm tra** để thử ứng dụng. Dùng **2 → F7 → Cài mẫu** để tự chạy từng bước. Muốn thử bo đang có Strix 4.0, chọn **Strix 4.0** ở tab 2 rồi nhấn **S**, **B**, **D**. Chỉ cần thay firmware khi muốn chạy một mô hình khác trên bo.
 
 ## Cài từ mã nguồn
@@ -55,7 +57,7 @@ Nhấn số để đổi trang. **F1** mở hướng dẫn của trang đang xem
 
 ### 1 · Trang chủ
 
-**F10** tạo hoặc chọn dự án. Dữ liệu từng dự án gồm bản ghi, nhãn, kết quả, báo cáo và bộ nhớ đệm riêng. **F2** đổi mặc định, **F3** xem phụ thuộc và cổng, **F4** xem nhật ký tác vụ thông thường. **S** chạy mẫu kính vỡ, **Shift+S** chọn mẫu khác. **Ctrl+R** kiểm tra và **Ctrl+G** đặt lại mẫu.
+**F10** tạo hoặc chọn dự án. Dữ liệu từng dự án gồm bản ghi, nhãn, kết quả, báo cáo và bộ nhớ đệm riêng. **F2** đổi mặc định, **F3** xem phụ thuộc và cổng, **F4** xem log tác vụ thông thường. **S** chạy mẫu kính vỡ, **Shift+S** chọn mẫu khác. **Ctrl+R** kiểm tra và **Ctrl+G** đặt lại mẫu.
 
 ### 2 · Mô hình
 
@@ -76,21 +78,21 @@ Nhấn số để đổi trang. **F1** mở hướng dẫn của trang đang xem
 
 ### 4 · Đánh giá
 
-Bảng **Bộ dữ liệu** luôn có **Bộ mẫu** gồm tone.wav và quiet.wav. Dùng **↑↓** rồi **Enter** hoặc **Chạy bộ đã chọn**. Ctrl+T mở thẳng bộ mẫu. Phím **E** bên dưới dành cho bản ghi và các đoạn mẫu của thư viện.
+Bảng **Bộ dữ liệu** luôn có **Bộ mẫu** gồm tone.wav và quiet.wav. Dùng **↑↓** rồi **Enter** hoặc **Chạy bộ đã chọn**. Ctrl+T mở thẳng bộ mẫu. Phím **E** bên dưới dành cho bản ghi và các đoạn mẫu có sẵn.
 
 1. Nhấn **D** hoặc **Ctrl+D** và chọn thư mục. RSED quét cả thư mục con. Sau khi quét thành công, ứng dụng lưu đường dẫn trong dự án. Bạn có thể nhấn **Esc** ở bước chọn mô hình và chạy sau.
 2. Chọn mô hình, kiểm tra số tệp rồi chọn **Chạy trên PC**. Muốn dùng bo, chọn **Kiểm tra ESP32** nếu chưa đọc firmware. Chọn **Chạy trên ESP32** khi firmware phù hợp.
 3. Để gỡ thư mục khỏi bảng, chọn dòng rồi nhấn **Delete** hoặc **Gỡ đường dẫn** và xác nhận. Tệp gốc và lịch sử điểm vẫn còn. Dùng **D** để thêm lại.
 
-RSED không sao chép cả thư mục vào thư viện. Mở ứng dụng không quét lại các thư mục đã lưu. Với USB lớn, hãy tạo thư mục nhỏ riêng và kiểm tra số tệp trước khi chạy. **Esc** dừng mà không lưu điểm dở dang. **H** mở lịch sử, chạy lại cùng thư mục hoặc so sánh. **F12** xuất điểm của dòng thư mục đang chọn. Với bản ghi, chọn thiết bị để xuất điểm mô hình đang dùng. **F11** nhập điểm tổng hợp.
+RSED không sao chép cả thư mục vào tab **Bản ghi**. Mở ứng dụng không quét lại các thư mục đã lưu. Với USB lớn, hãy tạo thư mục nhỏ riêng và kiểm tra số tệp trước khi chạy. **Esc** dừng mà không lưu điểm dở dang. **H** mở lịch sử, chạy lại cùng thư mục hoặc so sánh. **F12** xuất điểm của dòng thư mục đang chọn. Với bản ghi, chọn thiết bị để xuất điểm mô hình đang dùng. **F11** nhập điểm tổng hợp.
 
-Đặt `clip.json` cạnh `clip.wav` để chấm điểm. Thời gian tính bằng giây. Nhãn phải thuộc danh sách lớp của mô hình.
+Đặt `clip.json` cạnh `clip.wav` để chấm điểm. Thời gian tính bằng giây. Nhãn phải thuộc danh sách lớp của mô hình. [Trang định dạng nhãn](dinh-dang-nhan.md) ghi mọi quy tắc.
 
 ```json
 {"events": [{"hazard": "alarm", "start": 0.1, "end": 0.9}]}
 ```
 
-Dùng `{"events": []}` khi đã xác minh tệp không có sự kiện. Bỏ tệp JSON nếu chưa gán nhãn. Không suy ra độ chính xác từ số cảnh báo mỗi giờ. **E** chấm bản ghi có nhãn hoặc chạy mẫu tương thích khi thư viện trống. **P** đổi môi trường, **C** đổi yêu cầu khớp loại âm, **T** đổi giới hạn thời gian, **I** xem từng loại. Gói ngoài dùng giao nhau của hai khoảng cùng lớp.
+Dùng `{"events": []}` khi đã xác minh tệp không có sự kiện. Bỏ tệp JSON nếu chưa gán nhãn. Không suy ra độ chính xác từ số cảnh báo mỗi giờ. **E** chấm bản ghi có nhãn hoặc chạy mẫu tương thích khi chưa có bản ghi. **P** đổi môi trường, **C** đổi yêu cầu khớp loại âm, **T** đổi giới hạn thời gian, **I** xem từng loại. Gói ngoài dùng giao nhau của hai khoảng cùng lớp.
 
 ### 5 · ESP32
 
@@ -107,15 +109,15 @@ Chọn bộ tích hợp hoặc INT8 ở tab 2. **Nghe từ** chọn mic, **F5** 
 | Lưu | Phần được giữ trên máy này | Khi nào dùng |
 |---|---|---|
 | **Toàn bộ bản thu** | Một bản ghi WAV cùng các cảnh báo. Mỗi giờ tốn khoảng 0,5 GB. | Thử trong vài phút |
-| **Chỉ quanh cảnh báo** | Mỗi cảnh báo có một bản ghi, bắt đầu ít nhất 10 giây trước cảnh báo và kết thúc 5 giây sau khi hết tiếng, dài tối đa 60 giây. RSED ghi thêm nhật ký cảnh báo. | Nghe cả đêm hoặc cả ngày |
-| **Không lưu âm thanh, chỉ ghi nhật ký** | Giờ, loại âm và môi trường của từng cảnh báo | Nơi không được phép ghi âm |
+| **Chỉ quanh cảnh báo** | Mỗi cảnh báo có một bản ghi, bắt đầu ít nhất 10 giây trước cảnh báo và kết thúc 5 giây sau khi hết tiếng, dài tối đa 60 giây. RSED ghi thêm log cảnh báo. | Nghe cả đêm hoặc cả ngày |
+| **Không lưu âm thanh, chỉ ghi log** | Giờ, loại âm và môi trường của từng cảnh báo | Nơi không được phép ghi âm |
 
-2. Nhấn **Ctrl+N** và tắt những âm thanh bạn đã biết trước, ví dụ tiếng chó nhà. Âm đã tắt vẫn có trong nhật ký nhưng không tạo bản ghi.
+2. Nhấn **Ctrl+N** và tắt những âm thanh bạn đã biết trước, ví dụ tiếng chó nhà. Âm đã tắt vẫn có trong log nhưng không tạo bản ghi.
 3. Nhấn **R**. Hãy tắt chế độ ngủ của máy tính. RSED không nghe được khi máy ngủ.
 4. Bạn vẫn dùng được tab 1 và tab 3. Bạn có thể nghe bản ghi hoặc mở dòng thời gian trong lúc RSED đang nghe. Mic cũng nghe thấy âm thanh bạn phát.
 5. Nhấn **Esc** để dừng.
 
-**Nhật ký cảnh báo** (Ctrl+E) liệt kê mọi cảnh báo và những lúc bắt đầu nghe, dừng nghe hoặc mất mic. Nhấn **Enter** để mở bản ghi của một cảnh báo. Nhật ký là tệp `alerts.csv` trong thư mục dự án và mở được bằng Excel.
+**Log cảnh báo** (Ctrl+E) liệt kê mọi cảnh báo và những lúc bắt đầu nghe, dừng nghe hoặc mất mic. Nhấn **Enter** để mở bản ghi của một cảnh báo. Log là tệp `alerts.csv` trong thư mục dự án và mở được bằng Excel.
 
 Nếu mic bị ngắt, RSED tự mở lại sau mỗi 5 giây. Nếu RSED hoặc terminal bị đóng giữa chừng, lần mở sau ứng dụng sẽ hỏi bạn có muốn lưu phần âm thanh còn trên ổ đĩa không. Hãy chờ một phút rồi mới mở lại RSED, vì tệp mới hơn có thể thuộc về một cửa sổ khác đang chạy.
 
@@ -141,7 +143,7 @@ Bo có thể nghe bằng mic I2S hoặc PDM gắn trực tiếp, có hoặc khô
 6. Bấm **Lưu**. Bo giữ cài đặt này cả khi mất điện.
 7. Đặt **Chạy ở** thành **ESP32** để dùng quyết định của bo, hoặc **PC** để chỉ dùng mic của bo. Nhấn **R**.
 
-**Khi không có máy tính.** Sau bước 6, bo nghe bất cứ khi nào có điện. Bo dùng môi trường và các âm đã tắt của lần nghe gần nhất ở tab 6. Bo giữ 256 cảnh báo gần nhất cho đến khi mất điện hoặc khởi động lại. Để đọc, hãy kết nối bo mà không ngắt điện rồi bấm **Đọc từ ESP32** trong nhật ký cảnh báo (Ctrl+E). Nếu bo vẫn cắm USB trong lúc RSED đóng thì bo chưa hề mất điện.
+**Khi không có máy tính.** Sau bước 6, bo nghe bất cứ khi nào có điện. Bo dùng môi trường và các âm đã tắt của lần nghe gần nhất ở tab 6. Bo giữ 256 cảnh báo gần nhất cho đến khi mất điện hoặc khởi động lại. Để đọc, hãy kết nối bo mà không ngắt điện rồi bấm **Đọc từ ESP32** trong log cảnh báo (Ctrl+E). Nếu bo vẫn cắm USB trong lúc RSED đóng thì bo chưa hề mất điện.
 
 **Bản sao lưu.** Cài đặt đã lưu nằm trong flash. Sau khi bạn đổi cài đặt, lần nhấn **F** tiếp theo sẽ hỏi sao lưu mới. Nếu bạn khôi phục bản sao cũ hơn, ứng dụng hỏi trước khi trả lại toàn bộ flash, và cài đặt cũng trở về như cũ.
 
@@ -168,7 +170,7 @@ Chỉ hỗ trợ gói TFLite waveform mono NT hoặc NTC có một đầu vào v
 
 ### F6 · Hàng đợi
 
-Lọc danh sách ở 3. **P** chọn đích cho tác vụ mới, **K** thêm dòng đang chọn, **A** thêm mọi dòng hiện ra. **R** chạy, tạm dừng hoặc tiếp tục. **D** xem nhật ký. **Y** thử lại dòng lỗi, **Enter** mở kết quả. **Delete** gỡ tác vụ, **C** dọn dòng đã xong. **F6** quay lại. Chọn **PC + ESP32** để chạy cùng một bản ghi trên PC rồi trên mô hình INT8 đã nạp. Nếu một bước lỗi, mở nhật ký bằng **D**.
+Lọc danh sách ở 3. **P** chọn đích cho tác vụ mới, **K** thêm dòng đang chọn, **A** thêm mọi dòng hiện ra. **R** chạy, tạm dừng hoặc tiếp tục. **D** xem log. **Y** thử lại dòng lỗi, **Enter** mở kết quả. **Delete** gỡ tác vụ, **C** dọn dòng đã xong. **F6** quay lại. Chọn **PC + ESP32** để chạy cùng một bản ghi trên PC rồi trên mô hình INT8 đã nạp. Nếu một bước lỗi, mở log bằng **D**.
 
 ## Nạp mô hình để bo tự chạy
 
@@ -306,4 +308,4 @@ esptool --chip esp32s3 -p PORT write-flash 0x10000 app-original.bin
 esptool --chip esp32s3 -p PORT verify-flash 0 original.bin
 ```
 
-6. Mở **5 → U** để kiểm tra lại tên và mã băm gốc. Nếu đối chiếu thất bại, giữ bản sao và kiểm tra cổng, định danh bo, phân vùng và nhật ký trước khi thao tác tiếp.
+6. Mở **5 → U** để kiểm tra lại tên và mã băm gốc. Nếu đối chiếu thất bại, giữ bản sao và kiểm tra cổng, định danh bo, phân vùng và log trước khi thao tác tiếp.

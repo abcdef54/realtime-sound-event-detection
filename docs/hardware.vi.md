@@ -1,6 +1,6 @@
 # Mic và bo mạch được hỗ trợ
 
-Trang này ghi rõ RSED dùng được với gì, từng phần đã được thử ra sao, và những gì chưa hỗ trợ. Các bước làm nằm ở [Dùng mic gắn trên ESP32](desktop.vi.md#dùng-mic-gắn-trên-esp32) và [Nghe nhiều giờ](desktop.vi.md#nghe-nhiều-giờ).
+Trang này ghi rõ RSED dùng được với gì, từng phần đã được thử ra sao, và những gì chưa hỗ trợ. Các bước làm nằm ở [Dùng mic gắn trên ESP32](desktop.vi.md#dùng-mic-gắn-trên-esp32) và [Nghe nhiều giờ](desktop.vi.md#nghe-nhiều-giờ). Các lệnh `rsed listen` và `rsed board mic` có cùng giới hạn.
 
 | Ký hiệu | Ý nghĩa |
 |---|---|
@@ -77,7 +77,7 @@ Dùng GPIO 1 đến 18, 21, 38 đến 42, 47 hoặc 48. Các chân khác của b
 |---|---|
 | Tiếng báo và thông báo trên Windows qua WSL 2 | Windows đã nhận thông báo và chạy trình phát âm thanh ở mức câm. Bấm **Thử** trong **Báo cho tôi** (Ctrl+N) để tự nghe và nhìn |
 | Tiếng báo và thông báo trên Windows, Linux và macOS | Mô phỏng |
-| Dòng báo trong ứng dụng và nhật ký cảnh báo | Đã thử |
+| Dòng báo trong ứng dụng và log cảnh báo | Đã thử |
 | GPIO của ESP32, mức cao hoặc thấp khi có cảnh báo | Đã thử mức điện ở chân. Chưa nối đèn hay còi |
 | Còi thụ động, hoặc LED RGB như đèn ở GPIO 48 của nhiều bo | Chưa hỗ trợ. Cả hai cần tín hiệu chứ không phải một mức điện |
 | Wi-Fi, Bluetooth, email và tin nhắn điện thoại | Chưa hỗ trợ |
@@ -92,7 +92,7 @@ Một GPIO có thể bật LED qua điện trở. Hãy dùng transistor hoặc m
 | Bo báo theo quy tắc nào? | Môi trường và các âm đã tắt của lần nghe gần nhất bằng mic của ESP32 |
 | Bo giữ lại những gì? | 256 cảnh báo gần nhất. Bo không giữ âm thanh |
 | Khi nào cảnh báo bị mất? | Khi mất điện hoặc khi bo khởi động lại. Rút cáp từ củ sạc để cắm sang máy tính cũng là mất điện. Nút RST và các công cụ nối tiếp khác khởi động lại bo |
-| Ứng dụng có khởi động lại bo không? | Chỉ khi cài, sao lưu, khôi phục hoặc xóa firmware. Ứng dụng lưu các cảnh báo vào nhật ký cảnh báo trước |
+| Ứng dụng có khởi động lại bo không? | Chỉ khi cài, sao lưu, khôi phục hoặc xóa firmware. Ứng dụng lưu các cảnh báo vào log cảnh báo trước |
 | Bo biết giờ bằng cách nào? | Bo đếm số giây kể từ lúc báo. Máy tính đổi thành ngày giờ khi đọc |
 | Khi nào bo tạm nghỉ? | Khi nhận âm thanh từ máy tính. Bo nghe lại sau yêu cầu cuối cùng 10 giây |
 

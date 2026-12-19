@@ -44,15 +44,19 @@ def test_installed(name):
 @command
 class Detectors(Command):
     path = ("detectors",)
-    help = "List, inspect, validate, install or remove detector packages"
+    help = "List, inspect, install, convert or remove detector packages"
     description = ("Run built-in, ONNX, TFLite or explicitly trusted Python detectors on CPU.\n"
-                   "Validate checks the manifest and SHA-256 hashes without running the model.")
-    examples = ("detectors", f"detectors {DEFAULT_BUNDLE}", "detectors --json",
+                   "Validate checks the manifest and SHA-256 hashes without running the model.\n"
+                   "Convert makes an INT8 copy of a float32 TFLite package for the ESP32.\n"
+                   "'install demo' adds a small model that detects a 440 Hz tone.")
+    examples = ("detectors", f"detectors {DEFAULT_BUNDLE}", "detectors --json", "detectors install demo",
+                "detectors convert rsed_demo_tone --audio clip.wav",
                 "detectors strix_4.0 --test", "detectors validate birds.zip", "detectors install birds.zip", "detectors remove birds")
 
     def add_arguments(self, p):
-        p.add_argument("detector", nargs="?", metavar="ID|ACTION", help="Detector ID, validate, install or remove")
-        p.add_argument("target", nargs="?", metavar="PACKAGE", help="ZIP or folder for validate/install, ID for remove")
+        p.add_argument("detector", nargs="?", metavar="ID|ACTION", help="Detector ID, validate, install, convert or remove")
+        p.add_argument("target", nargs="?", metavar="PACKAGE", help="ZIP or folder for validate/install, ID for convert/remove")
+        p.add_argument("--audio", type=Path, metavar="WAV", help="Typical recording for convert (default: the demo tone)")
         p.add_argument("--json", action="store_true", help="Print a JSON array or a single object for ID")
         mode = p.add_mutually_exclusive_group()
         mode.add_argument("--test", action="store_true", help="Execute SDK checks and measure file inference for ID")
@@ -91,12 +95,22 @@ class Detectors(Command):
                 if action == "remove":
                     remove_package(args.target)
                     doc = {"id": args.target}
+                elif action == "convert":
+                    from ..adapters.quantize import convert
+                    if args.target not in (packages := discover()[0]):
+                        raise ValueError(f"unknown package {args.target!r}")
+                    doc, stats = convert(packages[args.target], args.audio)
+                    print(f"Largest score difference {stats['max_error']:.4f} over {stats['windows']} windows", file=sys.stderr)
                 else:
-                    operation = validate_package if action == "validate" else install_package
-                    doc = operation(Path(args.target).expanduser())
-            except (ValueError, OSError) as exc:
+                    from ..demo import PACKAGE, mark_demo
+                    source = Path(args.target).expanduser()
+                    demo = args.target == "demo" and not source.exists()
+                    doc = (validate_package if action == "validate" else install_package)(PACKAGE if demo else source)
+                    if demo and action == "install":
+                        mark_demo(doc)
+            except (ValueError, OSError, RuntimeError) as exc:
                 raise SystemExit(f"Cannot {action} detector: {exc}") from exc
-            status = {"remove": "Removed", "validate": "Valid", "install": "Installed"}[action]
+            status = {"remove": "Removed", "validate": "Valid", "install": "Installed", "convert": "Converted"}[action]
             print(json.dumps(doc, indent=2) if args.json else f"{status}  {doc['id']}")
             return
         if args.target:

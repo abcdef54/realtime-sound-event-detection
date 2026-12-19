@@ -22,9 +22,10 @@ def test_native_paths_do_not_use_wsl(monkeypatch):
 
 
 def test_usb_ports():
-    for argv in (["tui"], ["real-life", "board", "clip"]):
+    default = "COM3" if sys.platform == "win32" else "/dev/ttyACM0"
+    for argv, port in ((["tui"], default), (["real-life", "board", "clip"], "auto"), (["board", "info"], "auto")):
         parser = build_parser(argv=argv)
-        assert parser.parse_args(argv).port == ("COM3" if sys.platform == "win32" else "/dev/ttyACM0")
+        assert parser.parse_args(argv).port == port
         assert parser.parse_args([*argv, "--port", "COM12"]).port == "COM12"
 
 

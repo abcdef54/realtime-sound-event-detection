@@ -44,7 +44,9 @@ rsed detect --sample glass_break --model peaks_tflite --json
 
 The JSON contains peak scores for the sample. To save predictions, [prepare a recording](../README.md#run-a-detector-on-a-recording) and run `rsed real-life run glass_break --model peaks_tflite`. Open **Recordings → K** to inspect them. Each package revision has its own file under `predictions/`. Repeating a run with the same revision replaces that file.
 
-For the entire prepared library, use `rsed real-life run all --model peaks_tflite`.
+For the entire prepared library, use `rsed real-life run all --model peaks_tflite`. To score a folder of audio, use `rsed benchmark run FOLDER --model peaks_tflite`.
+
+To run a float32 TFLite package on an ESP32, make an INT8 copy with `rsed detectors convert ID --audio clip.wav`. Then run `rsed board install ID_int8`.
 
 For the ONNX example, add `--extra onnx` to the [Desktop installation command](../README.md#quick-start) and substitute `peaks_onnx` for `peaks_tflite` above. With pip, install `onnxruntime` in the RSED environment. The TFLite adapter uses `ai-edge-litert` from the `lite` extra. RSED loads the model on demand.
 
