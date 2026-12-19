@@ -1,0 +1,241 @@
+"""`rsed board`, `rsed listen` and the Python API, without a board or a microphone."""
+import sys
+import time
+from contextlib import contextmanager
+from dataclasses import replace
+
+import numpy as np
+import pytest
+
+from rsed import board
+from rsed.cli import main
+from rsed.deployment import flash, jobs
+from rsed.reallife import board_mic, microphone
+from rsed.reallife.monitor import read_log
+from rsed.recordings import RecordingStore
+from rsed.runtime.board import BoardEvent, MicSettings
+from rsed.samples import SAMPLES
+from rsed.tui import connection
+
+S3 = dict(chip="esp32s3", mac="aa:bb:cc:dd:ee:ff", size=1 << 24, octal=True, revision=2)
+
+
+class Board:
+    def __init__(self):
+        self.now = self.kept = MicSettings("i2s", False, 4, 5, 6, 20)
+        self.alerts = 2
+        self.applied = []
+
+    def info(self):
+        return dict(detector="Strix 4.0", mic=self.now.source, events=str(self.alerts), sites=["home", "hospital"],
+                    hazards=["explosion", "glass_break"], serial_port="/dev/test")
+
+    def settings(self):
+        return self.now
+
+    def apply(self, settings, *, save=False):
+        self.now = settings
+        self.applied.append((settings, save))
+
+    def events(self, keep=0):
+        found = [BoardEvent(5, 0, 0b10, 0b10)] * self.alerts
+        if keep:
+            self.alerts = 0
+        return 10, 0, found
+
+
+@pytest.fixture
+def device(tmp_path, monkeypatch):
+    pytest.importorskip("serial")
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    fake = Board()
+
+    @contextmanager
+    def connected(port, **options):
+        yield port, fake
+
+    monkeypatch.setattr(connection, "connected", connected)
+    monkeypatch.setattr(connection, "probe", lambda port: fake.info())
+    return fake
+
+
+@pytest.fixture
+def flashed(device, monkeypatch):
+    """Records the firmware jobs. `state` is what the check finds."""
+    pytest.importorskip("esptool")
+    calls, state = [], dict(board=S3, port="/dev/test", blank=False, folder="", boot=False)
+
+    def run(action, port, watch, **options):
+        calls.append((action, device.alerts, {k: v for k, v in options.items() if k != "block"}))
+        return {"check": dict(state), "backup": dict(state, folder="/saved")}.get(action, dict(info=device.info()))
+
+    monkeypatch.setattr(jobs, "run", run)
+    return calls, state
+
+
+def test_install_saves_the_alerts_and_the_firmware_first(flashed):
+    calls, state = flashed
+    steps = []
+    assert board.install("strix_4.0", progress=steps.append)["detector"] == "Strix 4.0"
+    assert calls == [("check", 0, dict(model="strix_4.0")), ("backup", 0, {}),
+                     ("install", 0, dict(model="strix_4.0", folder="/saved"))]
+    assert steps == ["Saved 2 alerts of the ESP32 to the alert log"] and len(read_log(RecordingStore.named().alert_log)) == 2
+    calls.clear()
+    board.install("strix_4.0", backup=False)
+    assert [c[0] for c in calls] == ["check", "install"] and calls[-1][2]["unsaved"] == S3
+    calls.clear()
+    state.update(folder="/old")
+    board.install("strix_4.0")
+    assert [c[0] for c in calls] == ["check", "install"] and calls[-1][2]["folder"] == "/old"
+
+
+def test_nothing_is_written_without_consent(flashed, monkeypatch, capsys):
+    calls, state = flashed
+    for action in (lambda: board.install("strix_4.0", confirm=lambda state: False),
+                   lambda: board.erase(confirm=lambda state: False)):
+        with pytest.raises(board.Cancelled):
+            action()
+    with pytest.raises(SystemExit, match="Add --yes"):
+        main(["board", "install", "strix_4.0"])  # Tests have no terminal.
+    assert {c[0] for c in calls} == {"check"}
+    assert "will be saved first" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="Unknown detector"):
+        main(["board", "install", "missing"])
+    main(["board", "install", "strix_4.0", "--yes", "--no-backup"])
+    out = capsys.readouterr().out
+    assert "will be lost" in out and "strix_4.0 runs on the ESP32." in out and "unsaved" in calls[-1][2]
+
+
+def test_restore_finds_a_copy_by_name(flashed, tmp_path, monkeypatch):
+    calls, _ = flashed
+    folder = tmp_path / "copy"
+    folder.mkdir()
+    with pytest.raises(ValueError, match="No firmware backup"):
+        board.restore(folder)
+    (folder / "board.json").write_text("{}")
+    board.restore(folder)
+    assert calls[-1][0] == "restore" and calls[-1][2] == dict(folder=folder)
+    main(["board", "restore", str(folder), "--all", "--yes"])
+    assert calls[-1][0] == "restore-all"
+    with pytest.raises(SystemExit, match="No backup starts with"):
+        main(["board", "restore", "2026"])
+
+    def changed(action, port, watch, **options):
+        if action == "restore":
+            raise RuntimeError(flash.OUTSIDE)
+        return dict(board=S3, port=port, blank=False, folder="/old")
+
+    monkeypatch.setattr(jobs, "run", changed)
+    with pytest.raises(SystemExit, match="Add --all"):
+        main(["board", "restore", str(folder), "--yes"])
+
+
+def test_firmware_calls_refuse_an_open_connection(monkeypatch):
+    pytest.importorskip("esptool")
+    with connection._USB_LOCK, pytest.raises(RuntimeError, match="Leave the"):
+        board.backup()
+
+
+def test_microphone_settings(device, capsys, monkeypatch):
+    main(["board", "mic"])
+    assert "I2S, clock 4, word select 5, data 6, left channel, gain 20 dB" in capsys.readouterr().out and not device.applied
+    main(["board", "mic", "--type", "pdm", "--channel", "right"])
+    assert device.applied == [(MicSettings("pdm", True, 42, -1, 41, 10), True)]
+    main(["board", "mic", "--alert-pin", "7", "--alert-level", "low"])
+    assert device.applied[-1] == (replace(device.applied[0][0], alert_pin=7, alert_low=True), True)
+    count = len(device.applied)
+    for wrong in (["--clk", "0"], ["--clk", "41"], ["--gain", "900"]):
+        with pytest.raises(SystemExit):
+            main(["board", "mic", *wrong])
+    assert len(device.applied) == count
+    monkeypatch.setattr(board_mic, "level", lambda board, settings: 0)
+    main(["board", "mic", "--test"])
+    assert "No signal" in capsys.readouterr().out
+
+
+def test_alerts_and_info(device, capsys):
+    main(["board", "alerts"])
+    assert capsys.readouterr().out.count("glass_break") == 2
+    main(["board", "alerts"])
+    assert "0 new alerts" in capsys.readouterr().out
+    main(["board", "info"])
+    assert "Strix 4.0" in capsys.readouterr().out
+
+
+def test_errors_name_commands_instead_of_keys(monkeypatch, device, capsys):
+    def nobody(port):
+        raise connection.ConnectionIssue(connection.NO_BOARD)
+
+    monkeypatch.setattr(connection, "probe", nobody)
+    with pytest.raises(SystemExit, match="--port"):
+        main(["board", "info"])
+
+
+def test_listen_prints_alerts_and_saves(tmp_path, monkeypatch, capsys):
+    pytest.importorskip("ai_edge_litert")
+    from rsed.audio import load_audio, to_int16
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    pcm = to_int16(load_audio(SAMPLES["glass_break"], 32000))
+
+    def blocks(mic, stop):
+        for i in range(0, len(pcm), 3200):
+            yield pcm[i:i + 3200]
+
+    inputs = [microphone.Microphone("Desk", "unused", ()), microphone.Microphone("Headset", "unused", ())]
+    monkeypatch.setattr(microphone, "microphones", lambda: inputs)
+    monkeypatch.setattr(microphone, "blocks", blocks)
+    main(["listen", "--list"])
+    assert capsys.readouterr().out.splitlines() == ["1  Desk", "2  Headset", "board  Microphone on the ESP32"]
+    main(["listen", "--mic", "head", "--save", "all"])
+    out = capsys.readouterr().out
+    assert "Headset" in out and "glass_break  (6 s)" in out
+    store = RecordingStore.named()
+    assert len(store.slugs()) == 1 and np.array_equal(store.pcm(store.slugs()[0]), pcm)
+    main(["listen", "--mute", "glass_break"])
+    assert "glass_break  (" not in capsys.readouterr().out
+    assert [(row["sound"], row["silenced"]) for row in read_log(store.alert_log) if row["event"] == "alert"][0] == ("glass_break", "yes")
+    for wrong in (["--mute", "cat"], ["--profile", "office"], ["--mic", "e"], ["--mic", "none"]):
+        with pytest.raises(SystemExit):
+            main(["listen", *wrong])
+
+
+def test_score_a_folder_and_convert_the_demo(tmp_path, monkeypatch, capsys):
+    pytest.importorskip("ai_edge_litert")
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "packages"))
+    main(["detectors", "install", "demo"])
+    main(["detectors", "convert", "rsed_demo_tone"])
+    assert "Converted  rsed_demo_tone_int8" in capsys.readouterr().out
+    main(["benchmark", "run", "--model", "rsed_demo_tone_int8", "--out", str(tmp_path / "run.json")])
+    out = capsys.readouterr().out
+    assert "2 files" in out and "found 1/1 events" in out and (tmp_path / "run.json").is_file()
+    main(["benchmark", "list"])
+    assert "rsed_demo_tone_int8" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="unknown package"):
+        main(["detectors", "convert", "missing"])
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs POSIX signals")
+def test_ctrl_c_saves_the_recording(tmp_path):
+    """The signal reaches RSED and its FFmpeg at the same time."""
+    import os
+    import signal
+    import subprocess
+    pytest.importorskip("ai_edge_litert")
+    mic = tmp_path / "ffmpeg"
+    mic.write_text(f"#!{sys.executable}\nimport sys, time\nwhile True:\n    sys.stdout.buffer.write(bytes(6400))\n"
+                   "    sys.stdout.buffer.flush()\n    time.sleep(0.01)\n")
+    mic.chmod(0o755)
+    env = dict(os.environ, RSED_HOME=str(tmp_path / "home"), RSED_FFMPEG=str(mic))
+    code = "import sys; from rsed.cli import main; main(['listen', '--save', 'all'])"
+    with subprocess.Popen([sys.executable, "-u", "-c", code], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, start_new_session=True) as process:
+        recordings = tmp_path / "home/Default/recordings"
+        for _ in range(300):
+            if any(f.stat().st_size > 200_000 for f in recordings.rglob("*.wav")):
+                break
+            time.sleep(0.1)
+        os.killpg(process.pid, signal.SIGINT)
+        out = process.communicate(timeout=60)[0]
+    assert process.returncode == 0 and "saved mic_" in out, out
+    assert list(recordings.glob("mic_*/pcm.npy"))

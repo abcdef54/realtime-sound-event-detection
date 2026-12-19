@@ -101,7 +101,7 @@ def pc_result(staging: RecordingStore, target: RecordingStore, slug: str, model:
     from ..detector import bundle_names
     from .run import run, run_external
     if model in bundle_names():
-        run(staging, slug, model)
+        run(staging, slug, model, progress=lambda done, count: None)
         return [(staging.features_file(slug, model), target.features_file(slug, model)),
                 (staging.model_file(slug, model), target.model_file(slug, model))]
     with closing(load_external(model)) as adapter:

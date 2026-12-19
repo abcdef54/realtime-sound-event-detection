@@ -21,7 +21,7 @@ MAX_BYTES = 512 * 1024**2
 MAX_MANIFEST = 256 * 1024
 MAX_ENTRIES = 256
 MANIFEST = "manifest.json"
-ACTIONS = ("validate", "install", "remove")
+ACTIONS = ("validate", "install", "remove", "convert")
 ID = re.compile(r"[a-z0-9][a-z0-9_.-]{0,63}")
 PART = re.compile(r"[a-zA-Z0-9_-][a-zA-Z0-9._-]*")
 

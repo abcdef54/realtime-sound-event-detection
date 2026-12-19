@@ -4,18 +4,16 @@ from __future__ import annotations
 from dataclasses import replace
 from math import log10
 from struct import error as struct_error
-from time import monotonic, sleep
+from time import sleep
 
-import numpy as np
 from textual import on
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Select, Static
 
+from ..reallife.board_mic import WIRING, level
 from ..runtime.board import MicSettings
 
-# Common wiring. The PDM pins are those of the microphone on a Seeed XIAO ESP32S3 Sense.
-WIRING = {"i2s": dict(clk=4, ws=5, din=6, gain_db=20), "pdm": dict(clk=42, ws=-1, din=41, gain_db=10)}
 SOURCES = {"none": "No microphone", "i2s": "I2S, such as INMP441 or ICS-43434", "pdm": "PDM, such as SPM1423"}
 PIN_LABELS = {"clk": "Clock GPIO", "ws": "Word select GPIO", "din": "Data GPIO", "alert_pin": "Alert GPIO"}
 
@@ -187,16 +185,3 @@ class BoardMicSettings(ModalScreen):
             self.changed = False  # A second Escape closes the dialog when the board is gone.
         else:
             self.dismiss(None)
-
-
-def level(board, settings, seconds=3.0) -> int:
-    """The highest sample that the board hears with these settings."""
-    board.apply(settings)
-    reply = board.live(restart=True)
-    block, peak, end = reply.block, 0, monotonic() + seconds
-    while monotonic() < end:
-        reply = board.live(0, block, audio=True)
-        block = reply.block + len(reply.pcm) // 320
-        peak = max(peak, int(np.abs(reply.pcm.astype(np.int32)).max(initial=0)))
-        sleep(0.1)
-    return peak
