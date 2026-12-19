@@ -175,7 +175,7 @@ The inspector shows the first firing window for each sound, its recent scores an
 
 #### Microphone and video input
 
-**Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts on this PC after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones.
+**Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones.
 
 **Video import** needs FFmpeg and FFprobe (`sudo apt install ffmpeg` on Ubuntu, or the Windows tools on the WSL PATH). Press `A` and paste a path to an MP4, MOV, MKV or WebM file. Choose `Y` for a synced preview or `N` for audio only. Both extract the first audio track for detection and keep your original file untouched.
 

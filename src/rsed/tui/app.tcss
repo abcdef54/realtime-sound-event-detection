@@ -113,7 +113,9 @@ Screen.narrow .tools Button { width: 100% !important; padding: 0; }
 Screen.narrow #page-3 .tools { grid-columns: 1.1fr 1fr 1fr; }
 Screen.narrow #page-5 .tools { grid-size: 2; }
 
-#mic-device { margin-top: 1; background: $surface; color: $foreground; }
+.mic-row { height: 1; }
+.mic-row > Static { width: 14; }
+.mic-row Select { width: 1fr; background: $surface; color: $foreground; }
 #mic-indicator { width: auto; color: $primary; text-style: bold; }
 #mic-level, #mic-window, #mic-history, #mic-stop, #mic-discard { display: none; }
 LiveMic.capturing #mic-level, LiveMic.capturing #mic-window, LiveMic.capturing #mic-history,

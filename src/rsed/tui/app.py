@@ -361,7 +361,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.sync_controls()
         if page == 5:
             self.show_device()
-        if page in (2, 3, 4, 5, 9):
+        if page in (2, 3, 4, 5, 6, 9):
             self.call_after_refresh(self.watch_board)
 
     @property
@@ -953,11 +953,14 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.modified[slug] = time()
             self.clips[slug] = self.store.meta(slug)
             self.filter_text = ""
-            self.display_run(slug, "board" if self.mic.on_board else "pc")
+            source = self.mic.saved_source(slug)
+            self.display_run(slug, source)
             self.comparisons.clear_project()
             self.dashboard()
             message = self.tr("Saved {slug}   ·   {count} alerts   ·   3  Recordings   ·   W  Web UI",
                               slug=slug, count=len(self.alerts))
+            if self.mic.on_board and source == "pc":
+                message += "\n" + self.tr("The ESP32 stopped early. This recording has the PC result only.")
             self.mic.message(message)
             self.status(self.tr("Microphone off. Press R to start again.") if self.page == 6 else message)
 
@@ -1380,7 +1383,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     def watch_board(self):
         """Check presence without reopening a connected device or attaching outside page 5."""
-        if self.page not in (2, 5) and (self.page not in (3, 4, 9) or not self.packages):
+        if self.page not in (2, 5) and not (self.page == 6 and self.mic.on_board) and (
+                self.page not in (3, 4, 9) or not self.packages):
             return
         if (self.port != AUTO or self.busy or self.checking_usb
                 or self.screen is not self.screen_stack[0] or monotonic() < self.retry_usb_after):
@@ -1546,6 +1550,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             if row < grid.row_count:
                 grid.move_cursor(row=row, animate=False)
         self.conversion_hint()
+        self.mic.show_hint()
         self.sync_controls()
 
     def device_result(self, info) -> None:

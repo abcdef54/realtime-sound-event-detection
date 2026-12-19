@@ -6,11 +6,13 @@ from math import log10
 from threading import Event
 
 from rich.text import Text
+from textual import on
 from textual.app import ComposeResult
 from textual.containers import Horizontal, VerticalScroll
 from textual.widgets import Button, Select, Static
 
 from ..reallife import live, microphone
+from ..reallife.board import board_model
 from .services import PROFILES
 from .views import note, sound
 
@@ -30,8 +32,10 @@ class LiveMic(VerticalScroll):
     def compose(self) -> ComposeResult:
         yield note("mic-title", "heading")
         yield note("mic-settings")
-        yield Button("ESP32", id="mic-target", flat=True)
-        yield Select([("…", -1)], allow_blank=False, id="mic-device", disabled=True, compact=True)
+        for key, options in (("device", [("…", -1)]), ("target", [("PC", "pc"), ("ESP32", "board")])):
+            with Horizontal(classes="mic-row"):
+                yield note(f"mic-{key}-label")
+                yield Select(options, allow_blank=False, id="mic-" + key, disabled=key == "device", compact=True)
         with Horizontal(classes="tools"):
             yield Button(id="mic-start", action="app.record_mic", disabled=True, classes="primary", flat=True)
             yield Button(id="mic-stop", action="app.cancel_job", classes="primary", flat=True)
@@ -49,10 +53,36 @@ class LiveMic(VerticalScroll):
     def message(self, value: str) -> None:
         self.query_one("#mic-state", Static).update(value)
 
-    def on_button_pressed(self, event: Button.Pressed):
-        if event.button.id == "mic-target" and not self.recording and not self.app.busy:
-            self.on_board = not self.on_board
+    @property
+    def inputs(self) -> Select:
+        return self.query_one("#mic-device", Select)
+
+    @on(Select.Changed, "#mic-target")
+    def choose_target(self, event: Select.Changed):
+        on_board = event.value == "board"
+        if on_board != self.on_board and not self.recording:
+            self.on_board = on_board
             self.activate()
+            self.app.watch_board()
+
+    def ready_hint(self) -> str:
+        """What to do next with the chosen device, or what it still needs."""
+        tr = self.app.tr
+        if not self.on_board:
+            return tr("Choose an input and press R. Audio and alerts stay on this computer.")
+        info = self.app.board_info
+        if not info:
+            return (tr.error(self.app.connection_hint) if self.app.connection_hint else
+                    tr("Connect the ESP32 by USB. Page 5 shows its state."))
+        if self.app.board_model() != self.app.model:
+            return (tr("The ESP32 runs another model.") + " " +
+                    tr("Install this model on page 8." if self.app.package else "Press F on page 2 to install {model}.",
+                       model=self.app.model))
+        return tr("Press R to send microphone audio to ESP32 via USB.")
+
+    def show_hint(self) -> None:
+        if self.devices and not self.recording and not self.scanning and not self.app.restriction("record_mic"):
+            self.message(self.ready_hint())
 
     def activate(self, *, refresh=False) -> None:
         if self.recording:
@@ -60,12 +90,9 @@ class LiveMic(VerticalScroll):
             return
         tr = self.app.tr
         custom = bool(self.app.package and not self.app.restriction("record_mic"))
-        target = self.query_one("#mic-target", Button)
-        target.display = custom
-        self.on_board = self.on_board and custom
-        target.label = tr("Use PC" if self.on_board else "Run on ESP32")
-        device = "ESP32" if self.on_board else "PC"
-        self.query_one("#mic-title", Static).update(f"{tr('Live mic')}   /   {self.app.model}   ·   {device}")
+        for key, label in (("device", "Listen with"), ("target", "Run on")):
+            self.query_one(f"#mic-{key}-label", Static).update(tr(label))
+        self.query_one("#mic-title", Static).update(f"{tr('Live mic')}   /   {self.app.model}")
         for name, label in (("start", "R  Start recording"), ("stop", "Esc  Stop & save"),
                             ("discard", "X  Discard"), ("rescan", "F5  Refresh inputs")):
             button = self.query_one("#mic-" + name, Button)
@@ -75,7 +102,7 @@ class LiveMic(VerticalScroll):
         if not custom and self.app.model not in self.app.specs:
             self.query_one("#mic-settings", Static).update("")
             self.message(self.app.restriction("record_mic") or tr("Select a detector on page 2 first."))
-            self.query_one(Select).disabled = True
+            self.inputs.disabled = True
             self.query_one("#mic-start").disabled = True
             return
         if custom:
@@ -84,7 +111,7 @@ class LiveMic(VerticalScroll):
             rate = spec.audio.sample_rate
             self.duration = spec.windowing.window_frames / rate
             hop = spec.windowing.hop_frames / rate
-            profiles = tr("PC microphone")
+            profiles = " + ".join(tr(PROFILES.get(p, p)) for p in spec.profiles)
         else:
             spec = self.app.specs[self.app.model][0]
             profiles = " + ".join(tr(PROFILES.get(s, s)) for s in spec.sites)
@@ -99,7 +126,7 @@ class LiveMic(VerticalScroll):
             return
         self.scanning = True
         self.query_one("#mic-start").disabled = True
-        self.query_one(Select).disabled = True
+        self.inputs.disabled = True
         self.message(tr("Looking for input devices. Your microphone is off."))
         self.run_worker(self.find_devices, thread=True)
 
@@ -116,7 +143,7 @@ class LiveMic(VerticalScroll):
         if not self.is_mounted or self.app.restriction("record_mic"):
             return
         tr = self.app.tr
-        select = self.query_one(Select)
+        select = self.inputs
         previous = self.devices[select.value] if self.devices else None
         self.devices = devices
         if not devices:
@@ -132,8 +159,7 @@ class LiveMic(VerticalScroll):
         select.disabled = self.query_one("#mic-start").disabled = False
         if self.display:
             self.query_one("#mic-start").focus()
-        self.message(tr("Press R to send microphone audio to ESP32 via USB." if self.on_board else
-                        "Choose an input and press R. Audio and alerts stay on this computer."))
+        self.message(self.ready_hint())
 
     def begin(self) -> microphone.Microphone | None:
         if self.recording or self.scanning or not self.devices or self.query_one("#mic-start").disabled:
@@ -147,12 +173,12 @@ class LiveMic(VerticalScroll):
         for name in ("level", "window", "history"):
             self.query_one("#mic-" + name, Static).update("")
         self.add_class("capturing")
-        self.query_one(Select).disabled = True
+        self.inputs.disabled = True
         self.query_one("#mic-stop").disabled = self.query_one("#mic-discard").disabled = False
         self.query_one("#mic-stop").focus()
         self.message(self.app.tr("Loading detector and opening microphone…"))
         self.indicator("● MIC")
-        device = self.devices[self.query_one(Select).value]
+        device = self.devices[self.inputs.value]
         self.app.remember(microphone=device.name)
         return device
 
@@ -164,27 +190,29 @@ class LiveMic(VerticalScroll):
         try:
             args = (self.app.store, self.app.model, device, self.stop, self.discard,
                     lambda *items: ui(self.update_stream, *items), lambda error: ui(self.interrupted, error))
-            if self.app.package:
-                from .connection import connected
-                if self.on_board:
-                    with connected(self.app.port) as (_, board):
-                        return live.record_waveform(*args, board=board)
-                return live.record_waveform(*args)
-            return live.record(*args)
+            listen = live.record_waveform if self.app.package else live.record
+            if not self.on_board:
+                return listen(*args)
+            from .connection import connected
+            with connected(self.app.port) as (_, board):
+                try:
+                    return listen(*args, board=board)
+                except live.WrongFirmware as exc:
+                    raise ValueError(f"Check the board firmware. It must match {self.app.model}.") from exc
         finally:
             ui(self.reset_controls)
 
     def interrupted(self, error: str) -> None:
         self.indicator("● MIC !")
         self.message(self.app.tr.error(error) + "\n" + self.app.tr("Save the recorded part or discard it."))
-        self.app.notify(self.app.tr("Microphone disconnected. Open tab 6 to save or discard."), severity="warning")
+        self.app.notify(self.app.tr("Listening stopped. Open tab 6 to save or discard."), severity="warning")
 
     def reset_controls(self) -> None:
         self.recording = False
         self.query_one("#mic-target").disabled = False
         self.indicator("")
         self.remove_class("capturing")
-        self.query_one(Select).disabled = False
+        self.inputs.disabled = False
         self.message(self.app.tr("Microphone off. Press R to start again."))
         if self.display:
             self.query_one("#mic-start").focus()
@@ -218,6 +246,16 @@ class LiveMic(VerticalScroll):
             self.query_one("#mic-window", Static).update(line)
             history = tr("Recent alerts") + "\n" + "\n".join(self.recent) if self.recent else tr("Listening for alerts…")
             self.query_one("#mic-history", Static).update(history)
+
+    def saved_source(self, slug: str) -> str:
+        """The board result is missing when the board was lost during the recording."""
+        app = self.app
+        if app.package:
+            from ..adapters.external import output_path
+            path = output_path(app.store, slug, app.package, "board")
+        else:
+            path = app.store.model_file(slug, board_model(app.model))
+        return "board" if path.is_file() else "pc"
 
     def finish(self, *, discard=False) -> None:
         if self.recording and not self.stop.is_set():

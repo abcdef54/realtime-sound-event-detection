@@ -133,3 +133,87 @@ def test_live_custom_int8(tmp_path, monkeypatch):
     assert windows and windows[0].onsets == {"home"}
     assert json.loads(output_path(store, slug, doc).read_text())["events"][0]["label"] == "alarm"
     assert not output_path(store, slug, doc, "board").exists()
+
+
+class FirmwareBoard:
+    """The detect firmware's audio rules, decided by the Python detector."""
+
+    def __init__(self, det, pcm, drop_after=None):
+        from rsed.adapters.features import int8_stream
+        from rsed.audio import tile_starts
+        from rsed.runtime.board import BoardWindow
+        self.det, self.drop_after, self.chunks = det, drop_after, []
+        padded = np.pad(pcm, (0, max(0, 2 * SR - len(pcm))))
+        main, extra = int8_stream(det, padded, tile_starts(len(padded), 2 * SR, SR))
+        sites = [det.run(det.features(main, extra), site) for site in det.spec.sites]
+        self.replies = iter(BoardWindow(1, 1, 1, np.array([d.onset[i] for d in sites]), np.stack([d.fired[i] for d in sites]),
+                                        np.stack([d.primary[i] for d in sites]), np.stack([d.scores[i] for d in sites]),
+                                        np.concatenate((main[i], extra[i]))) for i in range(len(main)))
+
+    def info(self):
+        from rsed.detector.spec import SPEC_FILE, sha256
+        model = self.det.spec.files_sha256[self.det.spec.feature_model]
+        return dict(bundle_sha256=sha256(self.det.bundle / SPEC_FILE), feature_model_sha256=model, model_sha256=model,
+                    model_ok="1", hazards=self.det.keys, sites=list(self.det.spec.sites))
+
+    def reset(self):
+        self.chunks.clear()
+
+    def audio(self, pcm):
+        if len(self.chunks) == self.drop_after:
+            raise TimeoutError("no reply")
+        self.chunks.append(len(pcm))
+        return next(self.replies) if sum(self.chunks) >= 2 * SR else None
+
+
+@pytest.mark.parametrize("length", [SR // 2, 10 * SR, 12 * SR + 137])
+def test_live_builtin_on_board(tmp_path, monkeypatch, length):
+    pytest.importorskip("ai_edge_litert")
+    store = RecordingStore("demo", tmp_path / "audio", tmp_path / "labels")
+    det = Detector.load(bundle_path(DEFAULT_BUNDLE))
+    pcm = np.resize(to_int16(load_audio(SAMPLE)), length)
+    board, windows = FirmwareBoard(det, pcm), []
+    monkeypatch.setattr(microphone, "blocks", lambda mic, stop: (pcm[i:i + 3200] for i in range(0, length, 3200)))
+    slug = live.record(store, DEFAULT_BUNDLE, MIC, Event(), Event(), lambda _, __, rows: windows.extend(rows), pytest.fail,
+                       board=board)
+    # The firmware decides after every request, so only whole hops may arrive before the end of the clip.
+    padded = max(length, 2 * SR)
+    assert board.chunks == [SR] * (padded // SR) + ([padded % SR] if padded % SR else [])
+    assert [w.end for w in windows] == list(range(2, length // SR + 1))
+    pc = json.loads(store.model_file(slug, DEFAULT_BUNDLE).read_text())
+    doc = json.loads(store.model_file(slug, DEFAULT_BUNDLE + "_board").read_text())
+    assert doc["episodes"] == pc["episodes"] and doc["board"]["comparison"]["features_windows_differ"] == 0
+    if length >= 10 * SR:
+        assert [w.end for w in windows if "home" in w.onsets] == [6.0]
+
+
+def test_losing_the_board_keeps_the_pc_result(tmp_path, monkeypatch):
+    pytest.importorskip("ai_edge_litert")
+    store = RecordingStore("demo", tmp_path / "audio", tmp_path / "labels")
+    det = Detector.load(bundle_path(DEFAULT_BUNDLE))
+    pcm = to_int16(load_audio(SAMPLE))
+    stop, reasons = Event(), []
+    monkeypatch.setattr(microphone, "blocks", lambda mic, stop: (pcm[i:i + SR] for i in range(0, len(pcm), SR)))
+
+    def interrupted(reason):
+        reasons.append(reason)
+        stop.set()
+
+    slug = live.record(store, DEFAULT_BUNDLE, MIC, stop, Event(), lambda *args: None, interrupted,
+                       board=FirmwareBoard(det, pcm, drop_after=4))
+    assert reasons == ["ESP32 stopped responding. Check the USB cable."]
+    assert store.meta(slug)["duration"] == 5 and store.model_file(slug, DEFAULT_BUNDLE).is_file()
+    assert not store.model_file(slug, DEFAULT_BUNDLE + "_board").exists()
+
+
+def test_macos_lists_every_input(monkeypatch):
+    monkeypatch.setenv("RSED_FFMPEG", "ffmpeg")
+    monkeypatch.setattr(microphone.sys, "platform", "darwin")
+    monkeypatch.setattr(microphone, "FFmpeg", lambda exe: type("Tool", (), {"exe": "ffmpeg"}))
+    stderr = (b"[AVFoundation indev @ 0x7f] AVFoundation video devices:\n[AVFoundation indev @ 0x7f] [0] FaceTime Camera\n"
+              b"[AVFoundation indev @ 0x7f] AVFoundation audio devices:\n[AVFoundation indev @ 0x7f] [0] MacBook Pro Microphone\n"
+              b"[AVFoundation indev @ 0x7f] [1] USB Mic [mono]\n: Input/output error\n")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(a, 1, stderr=stderr))
+    inputs = microphone.microphones()
+    assert [m.name for m in inputs] == ["System microphone", "MacBook Pro Microphone", "USB Mic [mono]"]
+    assert inputs[-1].args[-1] == ":1"

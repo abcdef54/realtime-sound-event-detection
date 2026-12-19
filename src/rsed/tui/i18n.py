@@ -760,7 +760,7 @@ VI = {
         "Chọn mic rồi nhấn R. Âm thanh và cảnh báo chỉ lưu trên máy này.",
     "Loading detector and opening microphone…": "Đang tải mô hình và mở mic…",
     "Save the recorded part or discard it.": "Chọn lưu hoặc hủy phần đã thu.",
-    "Microphone disconnected. Open tab 6 to save or discard.": "Mic đã ngắt. Mở tab 6 để lưu hoặc hủy.",
+    "Listening stopped. Open tab 6 to save or discard.": "Đã ngừng thu. Mở tab 6 để lưu hoặc hủy.",
     "Microphone off. Press R to start again.": "Đã tắt mic. Nhấn R để thu tiếp.",
     "REC": "THU",
     "Input": "Âm lượng",
@@ -1005,7 +1005,14 @@ VI.update({
 
 VI["Select the model running on ESP32 on page 2."] = "Ở tab 2, chọn mô hình đang chạy trên ESP32."
 VI.update({
-    "PC microphone": "Mic máy tính",
+    "Listen with": "Nghe từ",
+    "Run on": "Chạy ở",
+    "Connect the ESP32 by USB. Page 5 shows its state.": "Hãy cắm ESP32 qua USB. Tab 5 hiện trạng thái của bo.",
+    "The ESP32 runs another model.": "ESP32 đang chạy mô hình khác.",
+    "Press F on page 2 to install {model}.": "Nhấn F ở tab 2 để cài {model}.",
+    "Install this model on page 8.": "Nạp mô hình này ở tab 8.",
+    "ESP32 stopped responding. Check the USB cable.": "ESP32 ngừng phản hồi. Kiểm tra cáp USB.",
+    "The ESP32 stopped early. This recording has the PC result only.": "ESP32 dừng giữa chừng. Bản ghi này chỉ có kết quả PC.",
     "Press R to send microphone audio to ESP32 via USB.": "Nhấn R để gửi âm thanh từ mic máy tính sang ESP32 qua USB.",
 })
 

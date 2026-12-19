@@ -32,8 +32,8 @@ Sao lưu firmware đọc toàn bộ flash. Giữ kín thư mục bản sao. Bả
 Với bản chạy độc lập, U đọc hai lần trên cùng kết nối. Số cửa sổ tăng cho biết bo đang tự chạy âm thanh từ flash.
 Thời gian xử lý trên bo không tính USB. Kịp thời gian không bảo đảm đúng nhãn. Ứng dụng không tự nạp firmware.""",
 
-        """6 · Thu âm trực tiếp trên PC
-Chọn bộ tích hợp hoặc INT8 ở tab 2. Với INT8, bấm Chạy trên ESP32 nếu muốn gửi âm thanh từ mic máy tính đến bo qua USB. Cài FFmpeg và cấp quyền mic. F5 quét lại, Tab đến danh sách, chọn đầu vào rồi nhấn R.
+        """6 · Thu âm trực tiếp
+Chọn bộ tích hợp hoặc INT8 ở tab 2. Cài FFmpeg và cấp quyền mic. Nghe từ chọn mic, F5 quét lại. Chạy ở chọn PC hoặc ESP32. ESP32 nhận âm thanh từ mic máy tính qua USB và phải đang chạy đúng mô hình. Nhấn R.
 Theo dõi mức âm và cảnh báo. Mic vẫn hoạt động khi đổi tab. Esc dừng và lưu, X ở tab này hủy. Mở 3 để nghe lại. Doctor chỉ liệt kê đầu vào.""",
 
         """F6 · Hàng đợi
@@ -81,8 +81,8 @@ Back up firmware reads all flash. Keep snapshots private. Backups and restore li
 For standalone firmware, U reads the window counter twice. An increasing count confirms local inference.
 The measured processing deadline excludes USB. Check accuracy separately. RSED never flashes automatically.""",
 
-        """6 · Live PC recording
-Select a built-in or INT8 detector on 2. For INT8 choose Run on ESP32 to send PC microphone audio over USB. Install FFmpeg and allow microphone access. F5 rescans. Tab to the input list, choose an input and press R.
+        """6 · Live detection
+Select a built-in or INT8 detector on 2. Install FFmpeg and allow microphone access. Listen with chooses the microphone and F5 rescans. Run on chooses the PC or the ESP32. The ESP32 receives the PC microphone over USB and must already run the selected model. Press R.
 Watch the meter and alerts. Recording continues across pages. Esc stops and saves. X here discards. Listen on 3. Doctor only lists inputs.""",
 
         """F6 · Queue

@@ -516,7 +516,7 @@ def test_live_mic_explicit_start_save_and_discard(app, monkeypatch):
             await wait_for_jobs(app)
             assert app.page == 6 and len(app.screen_stack) == 1
             assert not started
-            app.screen.query_one(Select).value = 1
+            app.mic.inputs.value = 1
             await pilot.press("r")
             await pilot.pause()
             assert started == ["USB"]
@@ -534,8 +534,8 @@ def test_live_mic_explicit_start_save_and_discard(app, monkeypatch):
             assert (app.page, app.slug, app.source) == (6, "mic_test", "pc")
             assert app.query_one("#events").row_count == 1
             await pilot.press("3", "6")
-            assert app.screen.query_one(Select).value == 1
-            app.screen.query_one(Select).value = 0
+            assert app.mic.inputs.value == 1
+            app.mic.inputs.value = 0
             await wait_for_jobs(app)
             await pilot.press("r", "x")
             await wait_for_jobs(app)
@@ -544,6 +544,64 @@ def test_live_mic_explicit_start_save_and_discard(app, monkeypatch):
             await pilot.press("1", "m", "escape")
             assert app.page == 6 and not app.busy
             assert len(started) == 2
+
+    asyncio.run(exercise())
+
+
+def test_live_mic_on_esp32(app, monkeypatch):
+    from contextlib import contextmanager
+    from rsed.reallife import live, microphone
+    from rsed.reallife.board import board_model
+    from rsed.tui import connection
+
+    monkeypatch.setattr(microphone, "microphones", lambda: [microphone.Microphone("USB", "unused", ())])
+    boards, lost = [], []
+
+    @contextmanager
+    def connected(port):
+        yield port, "board"
+
+    def record(store, model, mic, stop, discard, update, interrupted, board=None):
+        boards.append(board)
+        if len(boards) == 1:
+            raise live.WrongFirmware("other bundle")
+        slug = f"mic_{len(boards)}"
+        write_json(store.path(slug) / "meta.json", {"duration": 2.0})
+        for name in (model, *(() if lost else (board_model(model),))):
+            write_json(store.model_file(slug, name), {"episodes": {"home": [{"t_on": 2.0, "hazards": ["glass_break"]}]}})
+        return slug
+
+    monkeypatch.setattr(connection, "connected", connected)
+    monkeypatch.setattr(live, "record", record)
+    app.port = "/dev/test"
+
+    async def exercise():
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.press("6")
+            await wait_for_jobs(app)
+            state = app.query_one("#mic-state")
+            app.query_one("#mic-target").value = "board"
+            await pilot.pause()
+            assert "Connect the ESP32" in str(state.content)
+            spec = app.specs[app.model][0]
+            for detector, hint in (("other", "Press F on page 2 to install strix_4.0"), (spec.name, "Press R to send")):
+                app.device_result({"detector": detector})
+                await pilot.pause()
+                assert hint in str(state.content)
+            await pilot.press("r")
+            await wait_for_jobs(app)
+            assert "It must match strix_4.0" in str(app.query_one("#status").content)
+            await pilot.press("r")
+            await wait_for_jobs(app)
+            assert (app.slug, app.source, boards) == ("mic_2", "board", ["board"] * 2)
+            lost.append(True)
+            await pilot.press("r")
+            await wait_for_jobs(app)
+            await pilot.pause()
+            assert app.source == "pc" and "PC result only" in str(state.content)
+            app.query_one("#mic-target").value = "pc"
+            await pilot.pause()
+            assert "stay on this computer" in str(state.content)
 
     asyncio.run(exercise())
 

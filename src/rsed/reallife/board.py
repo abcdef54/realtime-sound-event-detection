@@ -11,6 +11,7 @@ with a comparison against the PC at each stage:
 from __future__ import annotations
 
 from contextlib import closing
+from time import perf_counter
 
 import numpy as np
 
@@ -21,6 +22,10 @@ from ..runtime.board import DetectBoard
 from ..recordings.results import version_native
 from ..recordings import SR, RecordingStore, model_document, write_json
 from .run import features as pc_features
+
+
+class WrongFirmware(RuntimeError):
+    """The board runs another detector, or another revision of this one."""
 
 
 def board_model(model: str) -> str:
@@ -34,28 +39,76 @@ def check_board(board: DetectBoard, det: Detector) -> dict:
     want = {"bundle_sha256": sha256(det.bundle / SPEC_FILE), "feature_model_sha256": det.spec.files_sha256[det.spec.feature_model]}
     bad = {k: (info.get(k), v) for k, v in want.items() if info.get(k) != v}
     if bad or info.get("model_ok") != "1" or info.get("model_sha256") != want["feature_model_sha256"]:
-        raise RuntimeError(f"the board does not run {det.spec.name} with its feature model: {bad or info}")
+        raise WrongFirmware(f"the board does not run {det.spec.name} with its feature model: {bad or info}")
     if info["hazards"] != det.keys or info["sites"] != list(det.spec.sites):
-        raise RuntimeError(f"hazards / sites differ: {info['hazards']} {info['sites']}")
+        raise WrongFirmware(f"hazards / sites differ: {info['hazards']} {info['sites']}")
     return info
+
+
+class LiveBoard:
+    """Send a microphone in the same whole hops as a file replay, so that both give the same decisions.
+
+    The firmware decides after every request. A shorter chunk ends its clip."""
+
+    def __init__(self, det: Detector, board: DetectBoard):
+        self.det, self.board = det, board
+        self.info = check_board(board, det)
+        board.reset()
+        self.hop = int(det.spec.hop_seconds * SR)
+        self.buffer = np.empty(0, np.int16)
+        self.samples = 0
+        self.windows = []
+        self.busy_s = 0.0
+
+    def _send(self, pcm):
+        start = perf_counter()
+        window = self.board.audio(pcm)
+        self.busy_s += perf_counter() - start
+        if window is not None:
+            self.windows.append(window)
+        return [] if window is None else [window]
+
+    def push(self, pcm) -> list:
+        self.samples += len(pcm)
+        self.buffer = np.concatenate((self.buffer, pcm))
+        new = []
+        while len(self.buffer) >= self.hop:
+            new += self._send(self.buffer[:self.hop])
+            self.buffer = self.buffer[self.hop:]
+        return new
+
+    def finish(self) -> None:
+        """Send the tail like a file replay, which pads a clip shorter than one window."""
+        missing = int(self.det.spec.window_seconds * SR) - self.samples
+        self.buffer = np.pad(self.buffer, (0, max(0, missing)))
+        for start in range(0, len(self.buffer), self.hop):
+            self._send(self.buffer[start:start + self.hop])
+
+    def save(self, store: RecordingStore, slug: str, model: str) -> dict:
+        doc, feats, by_site = board_document(self.windows, self.samples, self.det, slug, self.info, self.busy_s * 1000)
+        return save_board(store, slug, self.det, model, doc, feats, by_site)
 
 
 def stream_document(pcm, det, board, slug, info, progress=None):
     """Run verified firmware without creating a recording or a PC feature cache."""
-    duration = len(pcm) / SR
-    if not len(pcm):
+    samples = len(pcm)
+    if not samples:
         raise ValueError(f"{slug}: empty audio file")
     # Only file replay knows this is the end of the audio. Complete the first
     # window like the PC frontend, leaving later partial hops to the firmware.
     win = int(det.spec.window_seconds * SR)
     if len(pcm) < win:
         pcm = np.pad(pcm, (0, win - len(pcm)))
-    from time import perf_counter
     start = perf_counter()
     got = board.stream(pcm, int(det.spec.hop_seconds * SR), progress=progress)
-    replay_ms = (perf_counter() - start) * 1000
-    hop = int(det.spec.hop_seconds * SR)
-    starts = [i / SR for i in tile_starts(len(pcm), win, hop)]
+    return board_document(got, samples, det, slug, info, (perf_counter() - start) * 1000)
+
+
+def board_document(got, samples, det, slug, info, replay_ms):
+    """The result document of every window that the board decided for one recording."""
+    duration = samples / SR
+    win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
+    starts = [i / SR for i in tile_starts(samples, win, hop)]
     if len(got) != len(starts):
         raise RuntimeError(f"{slug}: {len(got)} board windows, {len(starts)} expected")
     sites = list(det.spec.sites)
@@ -81,7 +134,11 @@ def stream_document(pcm, det, board, slug, info, progress=None):
 
 
 def run_board(store: RecordingStore, slug: str, det: Detector, model: str, board: DetectBoard, *, progress=None, info=None) -> dict:
-    doc, feats, by_site = stream_document(store.pcm(slug), det, board, slug, info, progress)
+    return save_board(store, slug, det, model, *stream_document(store.pcm(slug), det, board, slug, info, progress))
+
+
+def save_board(store, slug, det, model, doc, feats, by_site) -> dict:
+    """Compare the board with the cached PC features of the recording, then write its result."""
     n_main = det.layout.n_main
     sites = list(det.spec.sites)
     # comparisons

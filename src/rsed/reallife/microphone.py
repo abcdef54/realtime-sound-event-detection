@@ -42,7 +42,13 @@ def microphones() -> list[Microphone]:
         return [Microphone(name, exe, ("-f", "dshow", "-audio_buffer_size", "100", "-i", f"audio={name}"))
                 for name in names]
     if sys.platform == "darwin":
-        return [Microphone("System microphone", exe, ("-f", "avfoundation", "-i", ":default"))]
+        inputs = [Microphone("System microphone", exe, ("-f", "avfoundation", "-i", ":default"))]
+        # AVFoundation also prints its list to stderr, cameras first.
+        result = subprocess.run([exe, "-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""],
+                                capture_output=True, timeout=20)
+        audio = result.stderr.decode(errors="replace").partition("AVFoundation audio devices:")[2]
+        return inputs + [Microphone(name.strip(), exe, ("-f", "avfoundation", "-i", f":{index}"))
+                         for index, name in re.findall(r"\] \[(\d+)\] (.+)", audio)]
 
     inputs = [Microphone("Default microphone · PulseAudio / PipeWire", exe, ("-f", "pulse", "-i", "default"))]
     if pactl := shutil.which("pactl"):

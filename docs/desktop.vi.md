@@ -98,7 +98,7 @@ Dùng `{"events": []}` khi đã xác minh tệp không có sự kiện. Bỏ t�
 
 ### 6 · Thu âm
 
-Chọn bộ tích hợp hoặc INT8 ở tab 2. Với INT8, mặc định PC xử lý. Bấm **Chạy trên ESP32** nếu muốn gửi âm thanh từ mic máy tính cho bo qua USB. Khi lưu, ứng dụng xử lý lại bản thu trên thiết bị đã chọn để tính cả đoạn cuối. **F5** quét mic. Chọn đầu vào và nhấn **R**. Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
+Chọn bộ tích hợp hoặc INT8 ở tab 2. **Nghe từ** chọn mic, **F5** quét lại danh sách. **Chạy ở** chọn PC hoặc ESP32. ESP32 nhận âm thanh từ mic máy tính qua USB và phải đang chạy đúng mô hình đã chọn. Nhấn **R** để bắt đầu. Khi bộ tích hợp chạy trên ESP32, PC cũng chạy song song, nên bạn có thể nhấn **V** ở tab 3 để so sánh hai kết quả. Với INT8, ứng dụng chạy lại bản thu trên thiết bị đã chọn khi lưu. Nếu ESP32 mất kết nối, bạn vẫn lưu được âm thanh cùng kết quả PC. Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
 
 ### 7 · So sánh
 
