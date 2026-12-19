@@ -160,5 +160,8 @@ def _choices(model, native):
         return tuple(spec.sites), tuple(spec.keys)
     from ..adapters.external import config
     from ..packages import discover
-    info = config(discover()[0][model])
+    doc = discover()[0][model]
+    if doc["runtime"] == "python":
+        raise SystemExit(f"{model} runs in Python and cannot listen live. Use 'rsed detect FILE --model {model}'.")
+    info = config(doc)
     return tuple(info.profiles), tuple(info.labels)

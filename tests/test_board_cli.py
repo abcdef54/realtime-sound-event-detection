@@ -239,3 +239,11 @@ def test_ctrl_c_saves_the_recording(tmp_path):
         out = process.communicate(timeout=60)[0]
     assert process.returncode == 0 and "saved mic_" in out, out
     assert list(recordings.glob("mic_*/pcm.npy"))
+
+
+def test_listen_explains_why_a_python_detector_cannot_run_live(monkeypatch):
+    from rsed import packages
+    from rsed.cli.listen import _choices
+    monkeypatch.setattr(packages, "discover", lambda: ({"mine": {"runtime": "python"}}, []))
+    with pytest.raises(SystemExit, match="mine runs in Python and cannot listen live"):
+        _choices("mine", False)
