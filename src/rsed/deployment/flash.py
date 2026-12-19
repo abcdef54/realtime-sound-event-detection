@@ -8,9 +8,13 @@ import json
 import os
 from pathlib import Path
 import re
+from shutil import rmtree
 from tempfile import mkdtemp
 
 from ..workspace import home
+
+BLOCK = 0x10000
+OUTSIDE = "Flash outside the app has changed. No write."
 
 
 def backups():
@@ -48,7 +52,12 @@ def connection(port):
     from esptool.util import flash_size_bytes
 
     require(port and "://" not in port and port != "auto", "Choose a local serial port")
-    esp = esptool.connect_esp(port=port, connect_attempts=4)
+    try:
+        esp = esptool.connect_esp(port=port, connect_attempts=4)
+    except (esptool.FatalError, OSError) as exc:
+        detail = next(iter(str(exc).splitlines()), type(exc).__name__)
+        raise RuntimeError("Cannot reach the ESP32 bootloader. Close other serial apps. If it still fails, hold BOOT "
+                           "while you reconnect USB, then try again. " + detail) from exc
     try:
         chip = esp.CHIP_NAME.lower().replace("-", "")
         require(re.fullmatch("esp32[a-z0-9]*", chip), "Unsupported chip")
@@ -77,80 +86,139 @@ def matches(esp, offset, data):
     return esp.flash_md5sum(offset, len(data)).lower() == hashlib.md5(data, usedforsecurity=False).hexdigest()
 
 
+def blank(size):
+    return b"\xff" * size
+
+
+class Live:
+    """Read only the bytes that are asked for, when no backup holds the flash of this board."""
+    def __init__(self, esp, size):
+        self.esp, self.size = esp, size
+
+    def __len__(self):
+        return self.size
+
+    def __getitem__(self, key):
+        if not isinstance(key, slice):
+            return self[key:key+1][0]
+        start, stop, _ = key.indices(self.size)
+        return self.esp.read_flash(start, stop - start) if stop > start else b""
+
+
+def current_flash(esp, board, folder, progress, unsaved=None):
+    """The flash that a write must fit. Without a backup, only a blank board or an explicit choice may continue."""
+    from .layout import same_board
+    if unsaved:
+        require(unsaved == board, "Another board is connected. Nothing was written.")
+        return Live(esp, board["size"])
+    if folder:
+        meta, original = load_backup(folder)
+        same_board(meta, board)
+    else:
+        original = blank(board["size"])
+    progress("Check current flash against backup")
+    require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
+    return original
+
+
+def saved_copy(board, current):
+    """Find a verified backup with the MD5 that the board reports for its whole flash."""
+    from .layout import same_board
+    for path in sorted(backups().glob("*/board.json"), reverse=True):
+        try:
+            meta, data = load_backup(path.parent)
+            same_board(meta, board)
+        except (KeyError, TypeError, ValueError, OSError):
+            continue
+        if hashlib.md5(data, usedforsecurity=False).hexdigest() == current:
+            return path.parent
+    return None
+
+
 def snapshot(esp, board, progress):
     import esptool
-    base = backups()
-    base.mkdir(mode=0o700, parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    folder = Path(mkdtemp(prefix=stamp + "-" + board["mac"].replace(":", "") + "-", dir=base))
     progress("Read complete flash")
     data = esptool.read_flash(esp, 0, board["size"], no_progress=True)
     require(len(data) == board["size"], "Incomplete flash read")
-    save(folder / "flash.bin", data)
     progress("Verify backup against board")
     require(matches(esp, 0, data), "Flash verification failed")
     meta = dict(board, sha256=digest(data), created=stamp)
-    require(digest((folder / "flash.bin").read_bytes()) == meta["sha256"], "Backup checksum mismatch")
-    save(folder / "board.json", json.dumps(meta, indent=2).encode())
+    base = backups()
+    base.mkdir(mode=0o700, parents=True, exist_ok=True)
+    folder = Path(mkdtemp(prefix=stamp + "-" + board["mac"].replace(":", "") + "-", dir=base))
+    try:
+        save(folder / "flash.bin", data)
+        require(digest((folder / "flash.bin").read_bytes()) == meta["sha256"], "Backup checksum mismatch")
+        save(folder / "board.json", json.dumps(meta, indent=2).encode())
+    except BaseException:
+        rmtree(folder, ignore_errors=True)  # A full disk must not leave an unusable copy behind.
+        raise
     return folder
 
 
-def restore(esp, board, folder, progress):
-    """Restore only changed app sectors and check flash against the full snapshot."""
+def restore(esp, board, folder, progress, everything=False):
+    """Restore changed blocks and check flash against the full snapshot. Leave the app slot only when asked."""
     import esptool
-    from .layout import app_slot, same_board, SECTOR
+    from .layout import app_slot, same_board
 
     meta, original = load_backup(folder)
     same_board(meta, board)
-    offset, size = app_slot(original)
-    progress("Check unchanged bootloader and data")
-    require(matches(esp, 0, original[:offset]) and
-            (offset+size == len(original) or matches(esp, offset+size, original[offset+size:])),
-            "Flash outside the app has changed. No write.")
-    # Find the last changed sector without downloading the whole device again.
-    lo, hi = 0, size // SECTOR
-    receipt = folder / "deployment.json"
-    if receipt.exists():
-        written = json.loads(receipt.read_text(encoding="utf-8"))
-        end = offset + written["size"]
-        require(written["offset"] == offset and offset < end <= offset+size and end % SECTOR == 0,
-                "Invalid deployment record")
-        require(end == offset+size or matches(esp, end, original[end:offset+size]),
-                "Unexpected changes outside the deployment")
-        lo = hi = written["size"] // SECTOR
-    elif matches(esp, offset, original[offset:offset+size]):
-        hi = 0
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        start = offset + mid * SECTOR
-        if matches(esp, start, original[start:offset + size]):
-            hi = mid
-        else:
-            lo = mid
-    if hi:
-        progress("Restore original app")
-        esptool.write_flash(esp, [(offset, original[offset:offset+hi*SECTOR])], no_progress=True)
+    try:
+        offset, size = app_slot(original)
+    except ValueError:
+        offset = size = 0  # Another layout. Every write needs the explicit choice.
+    if not everything:
+        progress("Check unchanged bootloader and data")
+        require(size and matches(esp, 0, original[:offset]) and
+                (offset+size == len(original) or matches(esp, offset+size, original[offset+size:])), OUTSIDE)
+    # Any number of models may have been flashed since this backup. Compare every block on the board.
+    first, end = (0, len(original)) if everything else (offset, offset+size)
+    changed = []
+    for start in range(first, end, BLOCK):
+        block = original[start:min(start+BLOCK, end)]
+        if not matches(esp, start, block):
+            changed.append((start, block))
+    if changed:
+        progress("Restore entire flash" if everything else "Restore original app")
+        esptool.write_flash(esp, changed, no_progress=True)
     progress("Verify entire flash")
     require(matches(esp, 0, original), "Restored flash verification failed")
-    return dict(restored=hi*SECTOR, sha256=meta["sha256"])
+    return dict(restored=sum(len(block) for _, block in changed), sha256=meta["sha256"])
 
 
-def deploy(esp, board, folder, block, progress):
-    """A full verified snapshot of this exact device state is a write prerequisite."""
+def deploy(esp, board, folder, block, progress, unsaved=None):
+    """Write the standalone app, the model and its audio into the current app slot."""
     import esptool
     from .image import assemble, OFFSET
-    from .layout import same_board
-    meta, original = load_backup(folder)
-    same_board(meta, board)
-    offset, image = assemble(board, original, block)
+    offset, image = assemble(board, current_flash(esp, board, folder, progress, unsaved), block)
     # Upgrade older firmware without erasing the matching model or its audio.
-    if original[offset+OFFSET:offset+OFFSET+len(block)] == block:
+    if matches(esp, offset+OFFSET, block):
         image = image[:OFFSET]
-    progress("Check current flash against backup")
-    require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
-    save(folder / "deployment.json", json.dumps(dict(offset=offset, size=len(image), sha256=digest(image))).encode())
     progress("Write standalone app")
     esptool.write_flash(esp, [(offset, image)], no_progress=True)
     progress("Verify written sectors")
     require(matches(esp, offset, image), "Flash verification failed")
     return dict(offset=offset, size=len(image), sha256=digest(image))
+
+
+def erase(esp, board, folder, progress, unsaved=None):
+    """Clear the whole flash, including the bootloader and saved settings."""
+    import esptool
+    current_flash(esp, board, folder, progress, unsaved)
+    progress("Erase entire flash")
+    esptool.erase_flash(esp)
+    progress("Verify entire flash")
+    require(matches(esp, 0, blank(board["size"])), "The flash is not empty after the erase. Try again.")
+
+
+def install(esp, board, folder, name, progress, unsaved=None):
+    """Write the packaged detector."""
+    import esptool
+    from .image import detector_chunks
+    chunks = detector_chunks(board, current_flash(esp, board, folder, progress, unsaved), name)
+    for offset, body in chunks:
+        progress("Write detector firmware" if offset else "Write bootloader and partition table")
+        esptool.write_flash(esp, [(offset, body)], no_progress=True)
+    progress("Verify written sectors")
+    require(all(matches(esp, offset, body) for offset, body in chunks), "Flash verification failed")

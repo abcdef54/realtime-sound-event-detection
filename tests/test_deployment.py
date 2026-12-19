@@ -58,7 +58,637 @@ def test_restore_restricts_writes(tmp_path, monkeypatch):
     actual[10] = 255
     assert not writes
     flash.restore(None, board, tmp_path, print)
-    assert actual == source and writes == [(65536, 8192)]
+    assert actual == source and writes == [(65536, 65536)]
+
+
+@pytest.mark.parametrize("sizes", [(3, 2), (2, 3), (2, 5, 3)])
+def test_restore_after_several_models(tmp_path, monkeypatch, sizes):
+    """Every backup stays usable after later models of any size."""
+    esptool = pytest.importorskip("esptool")
+    from rsed.deployment import image
+    original = bytearray(factory())
+    original[65536:65536 + 0xc0000] = b"S" * 0xc0000
+    actual = bytearray(original)
+    board = dict(chip="esp32", mac="aa", size=len(actual), revision=0, octal=False)
+
+    def write(esp, chunks, **kwargs):
+        for offset, body in chunks:
+            assert 65536 <= offset and offset + len(body) <= 65536 + 0xe0000
+            actual[offset:offset+len(body)] = body
+
+    monkeypatch.setattr(flash, "matches", lambda _, i, buf: actual[i:i+len(buf)] == buf)
+    monkeypatch.setattr(esptool, "write_flash", write)
+    saved = []
+    for n, size in enumerate(sizes):
+        folder = tmp_path / str(n)
+        folder.mkdir()
+        data = bytes(actual)
+        (folder/"flash.bin").write_bytes(data)
+        (folder/"board.json").write_text(json.dumps(dict(board, sha256=flash.digest(data))))
+        saved.append((folder, data))
+        body = bytes([65 + n]) * size * 65536
+        monkeypatch.setattr(image, "assemble", lambda *args, body=body: (65536, body))
+        flash.deploy(None, board, folder, b"model", print)
+    for folder, data in saved:
+        flash.restore(None, board, folder, print)
+        assert actual == data
+
+
+def standalone(name="demo_int8", digest=b"\x11" * 32):
+    from rsed.deployment.image import HEADER, OFFSET
+    data = bytearray(factory())
+    data[65536:65536 + 2] = b"\xe9\x00"
+    data[65536 + OFFSET:65536 + OFFSET + HEADER.size] = HEADER.pack(
+        b"RSEDPCM1", 4, 4, 16000, 4, 4, 1, 0, 0, 1, name.encode(), digest)
+    return bytes(data)
+
+
+def firmware_app(text, project=b"blink"):
+    """A minimal ESP-IDF image with one segment."""
+    body = struct.pack("<I4x8x32s32s", 0xABCD5432, b"1.2", project) + text
+    data = bytearray(factory())
+    app = b"\xe9\x01" + bytes(22) + struct.pack("<II", 0, len(body)) + body
+    data[65536:65536 + len(app)] = app
+    return data
+
+
+def keep(folder, data, created="20261218T141229Z", mac="aa"):
+    folder.mkdir(parents=True)
+    (folder/"flash.bin").write_bytes(data)
+    (folder/"board.json").write_text(json.dumps(dict(
+        chip="esp32s3", mac=mac, revision=2, octal=True, size=len(data), sha256=flash.digest(data), created=created)))
+    return folder
+
+
+def test_name_the_model_in_each_backup(tmp_path, monkeypatch):
+    from rsed.deployment.archive import builtin_hashes, contents, saved
+    key = next(k for k, name in builtin_hashes().items() if name == "strix_4.0")
+    assert contents(standalone()) == ("demo_int8", "11" * 32)
+    assert contents(firmware_app(key.encode())) == ("strix_4.0", key)
+    assert contents(firmware_app(b"")) == ("blink 1.2", "")
+    # Bytes left behind the current app belong to an older firmware.
+    leftover = firmware_app(b"")
+    leftover[65536 + 4096:65536 + 4096 + 64] = key.encode()
+    assert contents(leftover) == ("blink 1.2", "")
+    assert contents(b"\xff" * 2**20) == ("", "")
+
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    keep(flash.backups() / "a", standalone("old"), "20261218T141229Z")
+    keep(flash.backups() / "b", standalone("new"), "20261219T141229Z")
+    (keep(flash.backups() / "c", standalone("cut")) / "flash.bin").write_bytes(b"short")
+    (flash.backups() / "d").mkdir()
+    assert [item.name for item in saved()] == ["new", "old"]
+    assert saved()[1].created.timestamp() == 1797603149
+
+
+def test_identical_flash_is_backed_up_once(tmp_path, monkeypatch):
+    esptool = pytest.importorskip("esptool")
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    data = factory()
+    board = dict(chip="esp32s3", mac="aa", size=len(data), revision=2, octal=True)
+    chip = type("Esp", (), dict(flash_md5sum=lambda self, i, n: hashlib.md5(data[i:i+n]).hexdigest()))()
+    reads = []
+    monkeypatch.setattr(esptool, "read_flash", lambda *args, **kwargs: reads.append(1) or data)
+    from rsed.deployment.jobs import back_up
+    result = back_up(chip, board, "COM8", print)
+    first = flash.backups() / result["folder"]
+    assert not result["reused"] and not result["blank"]
+    again = back_up(chip, board, "COM8", print)
+    assert again["reused"] and again["folder"] == result["folder"] and len(reads) == 1
+    current = chip.flash_md5sum(0, len(data))
+    assert flash.saved_copy(dict(board, mac="bb"), current) is None
+    (first/"flash.bin").write_bytes(bytes(len(data)))
+    assert flash.saved_copy(board, current) is None
+    data = bytes(b"\xff") * len(data)
+    assert back_up(chip, board, "COM8", print)["blank"] and len(reads) == 1
+
+    # A failed save must not leave a folder that looks like a backup.
+    def full(path, body):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(flash, "save", full)
+    with pytest.raises(OSError, match="No space"):
+        flash.snapshot(chip, board, print)
+    assert [p.name for p in flash.backups().iterdir()] == [first.name]
+
+
+def test_rename_and_remove_stay_inside_the_backup_folder(tmp_path, monkeypatch):
+    from dataclasses import replace
+    from rsed.deployment import archive
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    folder = keep(flash.backups()/"a", standalone())
+    archive.rename(archive.saved()[0], "  Before   demo ")
+    item = archive.saved()[0]
+    assert item.label == "Before demo" and flash.load_backup(folder)[0]["label"] == "Before demo"
+    with pytest.raises(ValueError, match="60 characters"):
+        archive.rename(item, "x" * 61)
+    outside = keep(tmp_path/"elsewhere", standalone())
+    for bad in (outside, flash.backups(), flash.backups()/"missing"):
+        with pytest.raises(ValueError, match="not in the backup folder"):
+            archive.remove(replace(item, folder=bad))
+    (flash.backups()/"link").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError, match="not in the backup folder"):
+        archive.remove(replace(item, folder=flash.backups()/"link"))
+    archive.remove(item)
+    assert not folder.exists() and (outside/"flash.bin").is_file()
+
+
+def test_backup_manager(tmp_path, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    from rsed.deployment import jobs
+    from rsed.tui import backups as panel, connection
+    from rsed.tui.app import RsedApp
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
+    base = flash.backups()
+    keep(base/"1", standalone("mine"), "20261218T141229Z")
+    keep(base/"2", standalone("mine"), "20261218T151229Z")
+    keep(base/"3", standalone("other"), "20261219T141229Z", mac="bb")
+    older_build = bytearray(standalone("mine"))
+    older_build[70000] ^= 1
+    keep(base/"0", older_build, "20261217T141229Z")
+    opened = []
+    monkeypatch.setattr(panel, "open_folder", opened.append)
+    monkeypatch.setattr(jobs, "run", lambda *args, **kwargs: pytest.fail("the manager must not touch the board"))
+
+    async def exercise():
+        app = RsedApp(store="check", port="manual", lang="vi")
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("5")
+            assert await pilot.click("#restore-firmware")
+            await pilot.pause()
+            manager = app.screen
+            assert [item.folder.name for item in manager.items] == ["2", "1", "0", "3"]
+            for button in manager.query("Button"):
+                assert button.region.bottom <= 24 and button.region.right <= 80
+            await pilot.press("o", "r")
+            app.screen.query_one("Input").value = "Trước khi thử"
+            await pilot.press("enter")
+            await pilot.pause()
+            assert opened == [base/"2"] and manager.items[0].label == "Trước khi thử"
+            await pilot.press("i")
+            assert "aa" in app.screen.body.plain and str(base/"2") in app.screen.body.plain
+            await pilot.press("escape", "delete")
+            assert "giống hệt" in app.screen.detail
+            await pilot.press("escape")
+            assert (base/"2").is_dir()
+            await pilot.press("delete")
+            assert await pilot.click("#delete-backup")
+            await pilot.pause()
+            assert not (base/"2").exists() and [item.folder.name for item in manager.items] == ["1", "0", "3"]
+            await pilot.press("delete")
+            assert "phiên bản firmware khác" in app.screen.detail
+            await pilot.press("escape", "down", "down", "delete")
+            assert "duy nhất" in app.screen.detail
+            await pilot.press("escape", "enter")
+            assert app.screen is manager  # This copy belongs to another board.
+            monkeypatch.setattr(jobs, "run", lambda action, port, watch, **kwargs: dict(
+                folder="", blank=False, port="manual", board={}))
+            await pilot.press("up", "enter")
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            assert app.screen.query("#backup-yes") and "mine" in app.screen.detail
+
+    asyncio.run(exercise())
+
+
+def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from rsed.adapters.quantize import convert
+    from rsed.demo import PACKAGE
+    from rsed.deployment import jobs
+    from rsed.deployment.archive import builtin_hashes
+    from rsed.packages import install_package
+    from rsed.tui import connection, firmware
+    from rsed.tui.app import RsedApp
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path/"models"))
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
+    doc, _ = convert(install_package(PACKAGE))
+    bundle = next(key for key, name in builtin_hashes().items() if name == "strix_4.0")
+    strix = dict(detector="Strix 4.0", bundle_sha256=bundle, model_ok="1", serial_port="manual",
+                 hazards=[], sites=[], mic="none")
+    custom = dict(detector="Standalone INT8", standalone="1", model_id=doc["id"], model_ok="1", usb_invoke="1",
+                  chip="esp32s3", model_sha256=doc["artifacts"][doc["model"]], serial_port="manual")
+    old = keep(flash.backups()/"1", firmware_app(bundle.encode()), "20261218T141229Z")
+    new = keep(flash.backups()/"2", firmware_app(bundle.encode()), "20261218T151229Z")
+    keep(flash.backups()/"3", firmware_app(bundle.encode()), "20261219T141229Z", mac="bb")
+    calls = []
+
+    def run(action, port, watch, **kw):
+        calls.append((action, kw.get("folder")))
+        return dict(folder="saved" if action == "backup" else "", blank=False, port=port, board={})
+
+    monkeypatch.setattr(jobs, "run", run)
+    monkeypatch.setattr(firmware, "identity", lambda port: strix if ("restore", new) in calls else custom)
+
+    async def exercise():
+        app = RsedApp(store="check", port="manual", lang="en")
+        async with app.run_test(size=(80, 24)) as pilot:
+            def row(name):
+                return str(app.query_one("#models").get_row(name)[1])
+
+            async def settle():
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            grid = app.query_one("#models")
+            await pilot.press("2")
+            assert (row("strix_4.0"), row("strix_3.5"), row(doc["id"])) == ("Backup", "Can install", "INT8")
+            assert "rsed_demo_tone" not in grid.rows  # The INT8 copy stands in for it.
+
+            app.device_result(custom)
+            assert row(doc["id"]) == "Running"
+            grid.move_cursor(row=grid.get_row_index("strix_4.0"))
+            await pilot.press("f")
+            await settle()
+            assert doc["id"] in app.screen.title_text and "strix_4.0" in app.screen.detail
+            assert app.focused.id == "backup-yes" and calls == [("check", None)]
+            await pilot.press("enter")
+            await settle()
+            assert calls == [("check", None), ("backup", None), ("restore", new)] and old.exists()
+            await pilot.press("escape")
+            await pilot.pause()
+            assert row("strix_4.0") == "Running" and row(doc["id"]) == "Has run · ESP32-S3"
+
+            calls.clear()
+            grid.move_cursor(row=grid.get_row_index("strix_4.0"))
+            await pilot.press("f")
+            await pilot.pause()
+            assert app.screen is app.screen_stack[0] and not calls
+
+            # The same name from another bundle is not the packaged detector.
+            app.device_result(dict(strix, bundle_sha256="0" * 64))
+            assert app.board_model() is None and row("strix_4.0") == "Has run · ESP32-S3"
+            app.device_result(dict(custom, model_ok="0"))
+            assert row(doc["id"]) == "Has run · ESP32-S3"
+
+            app.use_model("rsed_demo_tone")
+            assert row("rsed_demo_tone") == "FP32" and app.highlighted_model() == "rsed_demo_tone"
+            await pilot.press("f")
+            await pilot.pause()
+            assert app.screen is app.screen_stack[0] and not calls
+            app.use_model("strix_4.0")
+            app.device_result(dict(custom, chip="esp32c3"))  # The packaged firmware needs an ESP32-S3.
+            assert row("strix_3.5") == "PC only"
+            grid.move_cursor(row=grid.get_row_index("strix_3.5"))
+            await pilot.press("f")
+            await pilot.pause()
+            assert app.screen is app.screen_stack[0] and not calls
+
+            # Without esptool the app says how to get it before it asks anything.
+            app.device_result(custom)
+            monkeypatch.setattr(firmware, "find_spec", lambda name: None)
+            for name in ("strix_3.5", "strix_4.0"):  # One would install, the other would restore a backup.
+                grid.move_cursor(row=grid.get_row_index(name))
+                await pilot.press("f")
+                await pilot.pause()
+                assert "esptool" in app.screen.title_text and "uv pip install --python" in app.screen.body.plain
+                await pilot.press("escape")
+                await pilot.pause()
+            assert not calls
+            monkeypatch.undo()
+            monkeypatch.setattr(firmware, "identity", lambda port: custom)
+            monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path/"models"))
+            grid.move_cursor(row=grid.get_row_index(doc["id"]))
+            await pilot.press("f")
+            await settle()
+            assert app.screen.query("#change-audio") and not calls  # Already installed on this board.
+
+    asyncio.run(exercise())
+
+
+def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
+    """Start from nothing, from another layout and from RSED, then bring the old flash back."""
+    esptool = pytest.importorskip("esptool")
+    from rsed.deployment.archive import builtin_hashes, contents
+    from rsed.deployment.image import detector_chunks, detector_manifest, detector_parts
+    from rsed.deployment.layout import app_slot
+    board = dict(chip="esp32s3", mac="aa", size=1 << 24, revision=2, octal=True)
+    apps = detector_manifest()["apps"]
+    assert {entry["bundle_sha256"]: name for name, entry in apps.items()} == builtin_hashes()
+    for name, entry in apps.items():
+        data = bytearray(firmware_app(b""))
+        data[65536:] = detector_parts(board, name)[2]
+        data[0x8000:0x8020] = struct.pack("<HBBII16sI", 0x50AA, 0, 0, 0x10000, len(data) // 4096 * 4096 - 0x10000, b"factory", 0)
+        data[0x8030:0x8040] = hashlib.md5(data[0x8000:0x8020]).digest()
+        assert contents(bytes(data)) == (name, entry["bundle_sha256"])
+    boot, table, app = detector_parts(board, "strix_4.0")
+    for wrong in (dict(chip="esp32c3"), dict(octal=False), dict(size=1 << 23)):
+        with pytest.raises(ValueError, match="N16R8"):
+            detector_parts(dict(board, **wrong), "strix_4.0")
+
+    actual, writes = bytearray(), []
+
+    def write(esp, chunks, **kwargs):
+        for offset, body in chunks:
+            assert not offset % 4096 and not len(body) % 4096
+            writes.append((offset, len(body)))
+            actual[offset:offset+len(body)] = body
+
+    monkeypatch.setattr(flash, "matches", lambda _, i, buf: actual[i:i+len(buf)] == buf)
+    monkeypatch.setattr(esptool, "write_flash", write)
+
+    blank = flash.blank(board["size"])
+    foreign = bytearray(blank)
+    foreign[:4], foreign[0x8000:0x8020], foreign[0x200000:0x200100] = b"\xe9old", bytes(32), bytes(256)
+    ours = bytearray(blank)
+    ours[:len(boot)], ours[0x8000:0x8000+len(table)], ours[0x9000:0x9010] = boot, table, b"settings saved  "
+    ours[0x10000:0x110000] = b"\xe9" + bytes(0xfffff)
+
+    for name, before, boot_area in (("blank", blank, True), ("foreign", bytes(foreign), True), ("ours", bytes(ours), False)):
+        actual[:], writes[:] = before, []
+        folder = None if name == "blank" else keep(tmp_path/name, before)
+        assert (len(detector_chunks(board, before, "strix_4.0")) > 1) == boot_area
+        flash.install(None, board, folder, "strix_4.0", print)
+        assert contents(bytes(actual)) == ("strix_4.0", apps["strix_4.0"]["bundle_sha256"]) and app_slot(actual)
+        assert actual[0x10000:0x10000+len(app)] == app
+        assert (writes[-1][0] == 0) == boot_area
+        if not boot_area:
+            assert actual[:0x10000] == before[:0x10000]
+        if not folder:
+            continue
+        if boot_area:
+            count = len(writes)
+            with pytest.raises(ValueError, match="outside"):
+                flash.restore(None, board, folder, print)
+            assert len(writes) == count
+        flash.restore(None, board, folder, print, everything=boot_area)
+        assert actual == before
+
+    # The user can decline a backup. The write must still keep what the same board holds.
+    reads = []
+
+    def read(self, offset, size):
+        reads.append(size)
+        return bytes(actual[offset:offset+size])
+
+    chip = type("Esp", (), dict(read_flash=read))()
+    for before in (bytes(foreign), bytes(ours)):
+        actual[:], writes[:] = before, []
+        with pytest.raises(ValueError, match="Another board"):
+            flash.install(chip, board, None, "strix_4.0", print, dict(board, mac="bb"))
+        with pytest.raises(ValueError, match="changed since backup"):
+            flash.install(chip, board, None, "strix_4.0", print)
+        assert not writes
+        flash.install(chip, board, None, "strix_4.0", print, board)
+        assert contents(bytes(actual))[0] == "strix_4.0" and sum(reads) < 65536
+        if before[0x8000:0x8000+len(table)] == table:
+            assert actual[:0x10000] == before[:0x10000]
+            end = 0x10000 + len(app)
+            assert actual[end:] == before[end:]
+
+
+def test_erase_needs_a_backup_or_an_explicit_choice(tmp_path, monkeypatch):
+    esptool = pytest.importorskip("esptool")
+    board = dict(chip="esp32s3", mac="aa", size=2**20, revision=2, octal=True)
+    actual, erased = bytearray(factory()), []
+
+    def clear(esp):
+        erased.append(1)
+        actual[:] = flash.blank(len(actual))
+
+    monkeypatch.setattr(flash, "matches", lambda _, i, buf: actual[i:i+len(buf)] == buf)
+    monkeypatch.setattr(esptool, "erase_flash", clear)
+    folder = keep(tmp_path/"copy", factory())
+    (folder/"board.json").write_text(json.dumps(dict(board, sha256=flash.digest(factory()))))
+    actual[70000] = 0
+    for source, unsaved in ((folder, None), (None, None), (None, dict(board, mac="bb"))):
+        with pytest.raises(ValueError):
+            flash.erase(None, board, source, print, unsaved)
+    assert not erased
+    flash.erase(None, board, None, print, board)
+    assert erased and actual == flash.blank(len(actual))
+    actual[:] = factory()
+    flash.erase(None, board, folder, print)
+    assert len(erased) == 2
+    monkeypatch.setattr(esptool, "erase_flash", lambda esp: None)
+    actual[:] = factory()
+    with pytest.raises(ValueError, match="not empty"):
+        flash.erase(None, board, folder, print)
+
+
+def test_erase_board_asks_twice_without_a_backup(tmp_path, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    from rsed.deployment import jobs
+    from rsed.tui import connection, firmware
+    from rsed.tui.app import RsedApp
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
+    s3 = dict(chip="esp32s3", octal=True, size=1 << 24, mac="aa")
+    calls, ready = [], dict(folder="", port="manual", blank=False, boot=False, board=s3)
+
+    def run(action, port, watch, **kwargs):
+        calls.append((action, *kwargs.values()))
+        return dict(ready, folder="fresh") if action == "backup" else dict(ready)
+
+    monkeypatch.setattr(jobs, "run", run)
+    strix = dict(detector="Strix 4.0", serial_port="manual", hazards=[], sites=[])
+    monkeypatch.setattr(firmware, "identity", lambda port: strix)
+
+    async def exercise():
+        app = RsedApp(store="check", port="manual", lang="en")
+        async with app.run_test(size=(80, 24)) as pilot:
+            async def click(key):
+                assert await pilot.click("#" + key)
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            await pilot.press("5")
+            for answer, source in (("backup-yes", [("backup",), ("erase", "fresh")]), ("backup-no", [("erase", s3)])):
+                calls.clear()
+                app.device_result(strix)
+                await pilot.pause()
+                await click("erase-board")
+                assert "Strix 4.0" in app.screen.title_text and "Erase the bootloader" in app.screen.detail
+                await click(answer)
+                assert "Erase the whole board?" in app.screen.title_text and app.focused.id == "cancel"
+                assert ("No backup will be saved" in app.screen.detail) == (answer == "backup-no")
+                assert calls == [("check",)]
+                await pilot.press("escape")
+                assert calls == [("check",)] and app.board_info
+                await click("erase-board")
+                await click(answer)
+                await click("write-now")
+                assert calls[2:] == source and "Board erased" in app.screen.title_text and not app.board_info
+                await pilot.press("escape")
+                await pilot.pause()
+
+            calls.clear()
+            ready.update(folder="copy", board=dict(s3, chip="esp32c3"))
+            await click("erase-board")
+            assert "already has a backup" in app.screen.detail and "no bootloader for this board" in app.screen.detail
+            await click("write-now")
+            assert calls == [("check",), ("erase", "copy")]
+            await pilot.press("escape")
+            await pilot.pause()
+            ready.update(folder="", blank=True)
+            await click("erase-board")
+            assert "already empty" in app.screen.body.plain and calls[-1] == ("check",)
+
+    asyncio.run(exercise())
+
+
+def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
+    import asyncio
+    pytest.importorskip("textual")
+    from rsed.deployment import archive, jobs
+    from rsed.deployment.image import detector_manifest
+    from rsed.tui import connection, firmware
+    from rsed.tui.app import RsedApp
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
+    strix = dict(detector="Strix 4.0", bundle_sha256=detector_manifest()["apps"]["strix_4.0"]["bundle_sha256"], model_ok="1",
+                 serial_port="manual", hazards=[], sites=[], mic="none")
+    calls, ready = [], dict(folder="", port="manual", blank=True, boot=True, board=dict(mac="aa"))
+
+    def run(action, port, watch, folder=None, block=None, model=None, unsaved=None):
+        calls.append((action, folder or unsaved))
+        if action == "check":
+            return dict(ready)
+        assert model == ("strix_4.0" if action == "install" else None)
+        if action == "backup":
+            return dict(ready, folder="fresh", reused=False)
+        if action == "install":
+            return dict(info=strix)
+        if action == "restore":
+            raise RuntimeError(flash.OUTSIDE)
+
+    monkeypatch.setattr(jobs, "run", run)
+    monkeypatch.setattr(firmware, "identity", lambda port: {})
+
+    async def exercise():
+        app = RsedApp(store="check", port="manual", lang="en")
+        async with app.run_test(size=(80, 24)) as pilot:
+            async def click(key):
+                assert await pilot.click("#" + key)
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            async def choose():
+                await pilot.press("2")
+                grid.move_cursor(row=grid.get_row_index("strix_4.0"))
+                await pilot.press("f")
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            grid = app.query_one("#models")
+            await pilot.press("2")
+            assert str(grid.get_row("strix_4.0")[1]) == str(grid.get_row("strix_3.5")[1]) == "Can install"
+            app.device_result(dict(standalone="1", model_id="x", chip="esp32c3"))
+            assert str(grid.get_row("strix_4.0")[1]) == "PC only"
+            app.device_result({})
+
+            # A blank or saved board needs one confirmation. Any other board also needs a decision about the backup.
+            board = ready["board"]
+            for saved, blank, boot, answer, words, expected in (
+                    ("", True, True, "write-now", "blank", [("install", None)]),
+                    ("copy", False, True, "write-now", "clears settings", [("install", "copy")]),
+                    ("", False, False, "backup-yes", "Replace the current app", [("backup", None), ("install", "fresh")]),
+                    ("", False, False, "backup-no", "Without a backup", [("install", board)])):
+                ready.update(blank=blank, boot=boot, folder=saved)
+                await choose()
+                assert words in app.screen.detail and calls == [("check", None)]
+                assert bool(app.screen.query("#backup-yes")) == answer.startswith("backup")
+                assert ("already has a backup" in app.screen.detail) == bool(saved)
+                await pilot.press("escape")
+                assert calls == [("check", None)]
+                await choose()
+                await click(answer)
+                assert calls[2:] == expected and "strix_4.0 is running" in app.screen.body.plain
+                await pilot.press("escape", "2")
+                assert str(grid.get_row("strix_4.0")[1]) == "Running"
+                calls.clear()
+                app.device_result({})
+
+            # A build without the microphone can be updated. A backup of that old build must not win over the new one.
+            old = {key: value for key, value in strix.items() if key != "mic"}
+            copy = archive.Backup(flash.backups(), dict(chip="esp32s3", octal=True, size=1 << 24), "strix_4.0", "")
+            ready.update(blank=False, boot=False, folder="copy")
+            with monkeypatch.context() as patch:
+                patch.setattr(app, "board_backup", lambda name: copy)
+                app.device_result(old)
+                assert str(grid.get_row("strix_4.0")[1]) == "Running · F updates"
+                await choose()
+                await click("write-now")
+                assert calls == [("check", None), ("install", "copy")]
+                await pilot.press("escape")
+                assert str(grid.get_row("strix_4.0")[1]) == "Running"
+                await choose()
+                assert len(calls) == 2 and app.screen is app.screen_stack[0]
+            calls.clear()
+            ready.update(folder="")
+
+            async def restore(answer):
+                calls.clear()
+                await pilot.press("5")
+                await click("restore-firmware")
+                await pilot.press("enter")
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+                await click(answer)
+
+            folder = keep(flash.backups()/"zz", standalone("mine"), "20261220T141229Z")
+            await restore("backup-no")
+            assert calls == [("check", None), ("restore", folder)] and "Nothing was written" in app.screen.detail
+            await pilot.press("escape")
+            assert len(calls) == 2
+            await restore("backup-yes")
+            await click("restore-all")
+            assert calls == [("check", None), ("backup", None), ("restore", folder), ("restore-all", folder)]
+            assert "Restored" in app.screen.title_text
+            await pilot.press("escape")
+            ready.update(blank=True, folder="")  # Nothing to keep, so write the whole backup at once.
+            await restore("write-now")
+            assert calls == [("check", None), ("restore-all", folder)] and "Restored" in app.screen.title_text
+
+    asyncio.run(exercise())
+
+
+def test_every_firmware_message_has_a_vietnamese_text():
+    import ast
+    from pathlib import Path
+    pytest.importorskip("textual")
+    import rsed
+    from rsed.tui.i18n import Translator
+    tr, missing = Translator("vi"), []
+    root = Path(rsed.__file__).parent
+    for path in (*(root/"deployment").glob("*.py"), root/"adapters/waveform_board.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(node, ast.Call):
+                continue
+            name = getattr(node.func, "id", getattr(node.func, "attr", ""))
+            args = node.args[1:2] if name == "require" else node.args[:1] if name in ("ValueError", "RuntimeError", "progress") else []
+            for text in [branch for arg in args for branch in ((arg.body, arg.orelse) if isinstance(arg, ast.IfExp) else (arg,))]:
+                while isinstance(text, ast.BinOp):  # A fixed sentence followed by device details.
+                    text = text.left
+                if isinstance(text, ast.Constant) and tr.error(text.value) == text.value:
+                    missing.append(f"{path.name}:{node.lineno} {text.value}")
+    assert [line for line in missing if "Unknown operation" not in line] == []
+
+
+def test_connection_failure_is_one_actionable_line(monkeypatch):
+    esptool = pytest.importorskip("esptool")
+    pytest.importorskip("textual")
+    from rsed.tui.i18n import Translator
+
+    def fail(**kwargs):
+        raise esptool.FatalError("Failed to connect to ESP32-S3: No serial data received.\nFor troubleshooting steps visit: https://x")
+    monkeypatch.setattr(esptool, "connect_esp", fail)
+    with pytest.raises(RuntimeError) as error:
+        with flash.connection("/dev/ttyACM0"):
+            pass
+    text = Translator("vi").error(str(error.value))
+    assert "giữ nút BOOT" in text and text.endswith("No serial data received.") and "\n" not in text
 
 
 def test_packaged_images():
@@ -141,9 +771,9 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
 
     def run(action, port, watch, **kwargs):
         calls.append(action)
-        if action == "backup":
-            return dict(folder=str(folder), board=meta, port="manual")
-        assert kwargs["folder"] == folder
+        if action in ("backup", "check"):
+            return dict(folder=str(folder), board=meta, port="manual", blank=False)
+        assert str(kwargs["folder"]) == str(folder)
         if action == "restore":
             return meta
         assert kwargs["block"].startswith(b"RSEDPCM1")
@@ -178,11 +808,11 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
             await click("deploy-model")
             await click("flash-demo")
             await pilot.press("escape")
-            assert calls == ["backup", "backup"]
+            assert calls == ["backup", "check"]
             await click("deploy-model")
             await click("flash-demo")
             app.model = "strix_4.0"
-            await click("deploy-now")
+            await click("write-now")
             assert app.model == doc["id"] and app.board_model() == doc["id"]
             assert app.page == 5 and "thành công" in app.screen.title_text
             assert doc["id"] in app.screen.body.plain
@@ -199,9 +829,12 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
             await pilot.press("escape")
             await click("restore-firmware")
             await pilot.press("enter")
-            await click("restore-now")
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            await click("write-now")
             assert "SHA-256" not in app.screen.body.plain
-            assert calls == ["backup", "backup", "backup", "deploy", "restore"]
+            assert calls == ["backup", "check", "check", "deploy", "check", "restore"]
 
     asyncio.run(exercise())
 

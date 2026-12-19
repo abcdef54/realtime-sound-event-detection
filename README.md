@@ -145,7 +145,7 @@ Preferences stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (u
 | 3 | Recordings | `Space` listen, `/` find, `J` manage, `R` run on PC, `B` run on both devices, `W` open web review, **F9** save an HTML report |
 | 4 | Benchmark | [**D** to run a dataset, **H** for saved runs](docs/comparing-detectors.md#benchmark-an-audio-folder), `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
-| 6 | Live mic | `F5` refresh inputs, `R` record, `Esc` stop and save, `X` discard |
+| 6 | Live mic | `F5` refresh inputs, `R` record, `Ctrl+N` choose alerts, `Ctrl+E` alert log, `Ctrl+B` ESP32 microphone, `Esc` stop and save, `X` discard |
 | 7 | [Compare](docs/comparing-detectors.md) | `A` baseline, `B` candidate, `R` compare, `F` filter changes, `U` review, `H` history, `X` export |
 | 8 | INT8 | F7 on page 2 installs the demo. Convert to INT8 and [flash once for offline and USB use](docs/desktop.md#flash-a-standalone-model) |
 
@@ -175,7 +175,7 @@ The inspector shows the first firing window for each sound, its recent scores an
 
 #### Microphone and video input
 
-**Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts on this PC after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones.
+**Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones. To listen overnight, save [only the audio around alerts](docs/desktop.md#listen-for-hours). The ESP32 can also listen with [its own microphone](docs/desktop.md#use-a-microphone-on-the-esp32), with or without the computer. See [which microphones and boards work](docs/hardware.md).
 
 **Video import** needs FFmpeg and FFprobe (`sudo apt install ffmpeg` on Ubuntu, or the Windows tools on the WSL PATH). Press `A` and paste a path to an MP4, MOV, MKV or WebM file. Choose `Y` for a synced preview or `N` for audio only. Both extract the first audio track for detection and keep your original file untouched.
 
@@ -316,7 +316,7 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-The board receives audio from a PC over USB. If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). Otherwise, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
+The board receives audio from a PC over USB or from [an I2S or PDM microphone](docs/desktop.md#use-a-microphone-on-the-esp32). If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). On an ESP32-S3 N16R8, the Desktop app [installs Strix 4.0 or another built-in detector from page 2](docs/desktop.md#install-a-built-in-detector) without ESP-IDF. To build the firmware yourself, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
 
 ```bash
 git clone --depth 1 --single-branch --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git

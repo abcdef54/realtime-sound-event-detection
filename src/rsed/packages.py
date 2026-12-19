@@ -225,6 +225,11 @@ def remove_package(name: str) -> None:
     (package_dir() / ("." + name + ".demo.json")).unlink(missing_ok=True)
 
 
+def int8_id(name: str) -> str:
+    """The ID that conversion gives to the INT8 copy of this package."""
+    return name[:59] + "_int8"
+
+
 def detector_names():
     return bundle_names() + list(discover()[0])
 

@@ -163,10 +163,10 @@ class WorkspaceActions:
     def unavailable(self, action):
         if reason := self.restriction(action):
             return reason
-        browsing = self.tasks_panel.running and (
+        browsing = (self.tasks_panel.running or self.mic.recording) and (
             action in ("timeline", "listen", "view", "differences", "filter") or
             (action == "review" and self.available))
-        if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue"):
+        if self.busy and not browsing and action not in ("cancel_job", "quit", "microphone", "queue", "alerts", "alert_log"):
             return self.tr("A task is already running.")
         if action == "score_samples" and not self.can_benchmark_samples:
             return self.tr("Use a new workspace for the sample benchmark." if self.clips else
@@ -174,8 +174,10 @@ class WorkspaceActions:
         if self.page == 3 and ((action == "listen" and not self.clips) or
                                (self.pending_sample and action in ("listen", "detect"))):
             return ""
-        if action == "remove_detector" and (self.page != 2 or self.highlighted_model() not in self.packages):
+        if action == "remove_detector" and (self.page not in (2, 9) or self.highlighted_model() not in self.packages):
             return self.tr("Select an external detector first.")
+        if action == "flash_detector" and self.page != 2:
+            return self.tr("Choose a detector on page 2 first.")
         if action == "sort" and self.page not in (3, 4):
             return self.tr("Open Recordings or Benchmark to sort.")
         if action == "timeline" and not self.groups:

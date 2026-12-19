@@ -147,7 +147,7 @@ Máy lưu cài đặt tại `%APPDATA%\rsed` trên Windows hoặc `$XDG_CONFIG_H
 | 3 | Bản ghi | `Space` nghe, `/` tìm, `J` quản lý, `R` chạy trên PC, `B` chạy trên cả hai thiết bị, `W` mở giao diện web, **F9** xuất báo cáo HTML |
 | 4 | Đánh giá | [**D** để chạy một bộ dữ liệu, **H** xem lịch sử](docs/comparing-detectors.vi.md#đánh-giá-trên-một-thư-mục-âm-thanh), `P` đổi môi trường, `C` đổi cách đối chiếu loại âm thanh, `T` đổi giới hạn thời gian, Enter xem điểm từng loại, `E` chấm kết quả đã lưu theo nhãn của bạn |
 | 5 | ESP32-S3 | `O` đổi cổng kết nối, `U` kiểm tra firmware và bộ nhớ, `Y` chạy lại trên bo mạch bản ghi đã xử lý trên PC |
-| 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Esc` dừng và lưu, `X` hủy bản thu |
+| 6 | Thu âm | `F5` tìm lại mic, `R` bắt đầu thu, `Ctrl+N` chọn cách báo, `Ctrl+E` nhật ký cảnh báo, `Ctrl+B` mic của ESP32, `Esc` dừng và lưu, `X` hủy bản thu |
 | 7 | [So sánh](docs/comparing-detectors.vi.md) | `A` chọn mốc, `B` chọn ứng viên, `R` so sánh, `F` lọc thay đổi, `U` duyệt, `H` lịch sử, `X` xuất tệp |
 | 8 | INT8 | F7 ở tab 2 cài mẫu. Đổi sang INT8 và [nạp một lần để chạy độc lập và dùng qua USB](docs/desktop.vi.md#nạp-mô-hình-để-bo-tự-chạy) |
 
@@ -177,7 +177,7 @@ Phần chi tiết hiển thị cửa sổ đầu tiên phát hiện từng âm t
 
 #### Micrô và video
 
-**Thu âm trực tiếp** cần có FFmpeg trong `PATH`. Nhấn `6` hoặc `M`, chọn mic rồi nhấn `R` để bắt đầu. Strix 4.0 chạy trên PC, hiển thị kết quả Yên tĩnh và Bệnh viện khi thu đủ 2 giây, sau đó cập nhật mỗi giây. Mic vẫn thu khi bạn chuyển tab. Sau khi lưu, nhấn `3` để xem bản ghi và cảnh báo hoặc `W` để xem phổ âm thanh. Nếu dùng WSL, thêm `ffmpeg.exe` vào `PATH` để chọn mic của Windows.
+**Thu âm trực tiếp** cần có FFmpeg trong `PATH`. Nhấn `6` hoặc `M`, chọn mic rồi nhấn `R` để bắt đầu. Strix 4.0 hiển thị kết quả Yên tĩnh và Bệnh viện khi thu đủ 2 giây, sau đó cập nhật mỗi giây. Mic vẫn thu khi bạn chuyển tab. Sau khi lưu, nhấn `3` để xem bản ghi và cảnh báo hoặc `W` để xem phổ âm thanh. Nếu dùng WSL, thêm `ffmpeg.exe` vào `PATH` để chọn mic của Windows. Để nghe qua đêm, hãy [chỉ lưu âm thanh quanh cảnh báo](docs/desktop.vi.md#nghe-nhiều-giờ). ESP32 cũng nghe được bằng [mic gắn trên bo](docs/desktop.vi.md#dùng-mic-gắn-trên-esp32), có hoặc không có máy tính. Xem [mic và bo mạch được hỗ trợ](docs/hardware.vi.md).
 
 **Thêm tệp video** cần FFmpeg và FFprobe. Trên Ubuntu, chạy `sudo apt install ffmpeg`. Nếu dùng bản Windows, hãy thêm thư mục chứa hai chương trình vào `PATH` của WSL. Nhấn `A` rồi dán đường dẫn đến tệp MP4, MOV, MKV hoặc WebM. Chọn `Y` để giữ video phát đồng bộ hoặc `N` để chỉ lấy âm thanh. Cả hai lựa chọn đều dùng đường âm thanh đầu tiên để chạy mô hình và giữ nguyên tệp gốc.
 
@@ -324,7 +324,7 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-Bo mạch nhận âm thanh từ PC qua USB. Nếu đã nạp Strix 4.0, chuyển đến [bước phát lại](rsed_c/README.md#replay-a-recording). Để tạo gói firmware độc lập, dùng Git và Python 3. Nếu đã tải đầy đủ mã nguồn, chỉ chạy lệnh cuối.
+Bo mạch nhận âm thanh từ PC qua USB hoặc từ [mic I2S hay PDM gắn trên bo](docs/desktop.vi.md#dùng-mic-gắn-trên-esp32). Nếu đã nạp Strix 4.0, chuyển đến [bước phát lại](rsed_c/README.md#replay-a-recording). Với ESP32-S3 N16R8, bản Desktop [cài Strix 4.0 hoặc mô hình tích hợp khác ngay ở tab 2](docs/desktop.vi.md#cài-mô-hình-tích-hợp) mà không cần ESP-IDF. Để tự tạo gói firmware độc lập, dùng Git và Python 3. Nếu đã tải đầy đủ mã nguồn, chỉ chạy lệnh cuối.
 
 ```bash
 git clone --depth 1 --single-branch --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git

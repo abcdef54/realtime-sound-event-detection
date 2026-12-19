@@ -46,6 +46,9 @@ ERROR_PREFIXES = {
     "Cannot read media streams from ": "Không đọc được dữ liệu từ ",
     "Could not extract media. ": "Không thể tách âm thanh. ",
     "Microphone stopped. ": "Mic đã dừng. ",
+    "Cannot reach the ESP32 bootloader. Close other serial apps. If it still fails, hold BOOT while you reconnect USB, then try again. ":
+        "Không kết nối được với bộ khởi động của ESP32. Đóng ứng dụng khác đang dùng cổng. Nếu vẫn lỗi, giữ nút BOOT khi cắm lại USB rồi thử lại. ",
+    "Standalone startup failed · ": "Firmware vừa nạp không khởi động được · ",
     "Check the board firmware. It must match ": "Kiểm tra firmware trên bo mạch. Cần dùng đúng bản ",
 }
 
@@ -331,7 +334,8 @@ VI = {
     "Multiple ESP32 boards found. Press O to select a port.": "Tìm thấy nhiều bo mạch ESP32. Nhấn O để chọn cổng.",
     "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O.": "WSL cần usbipd-win để kết nối USB. Cài công cụ này trên Windows hoặc nhấn O để chọn cổng.",
     "Cannot read USB devices. Check usbipd list in PowerShell.": "Không đọc được danh sách USB. Chạy usbipd list trong PowerShell để kiểm tra.",
-    "No RSED reply. Check the detect firmware and close other serial monitors.": "Không nhận được phản hồi từ RSED. Kiểm tra firmware detect và đóng các ứng dụng khác đang dùng cổng này.",
+    "No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 N16R8, choose strix_4.0 on page 2 and press F.":
+        "Không nhận được phản hồi từ RSED. Đóng ứng dụng khác đang dùng cổng này. Để cài RSED lên ESP32-S3 N16R8, chọn strix_4.0 ở tab 2 rồi nhấn F.",
     "WSL could not attach the ESP32. Close Windows serial apps and press U.": "WSL không kết nối được với ESP32. Đóng ứng dụng đang dùng cổng trên Windows rồi nhấn U.",
     "Multiple ESP32 boards on Windows. Attach the intended board to WSL with usbipd.": "Windows nhận nhiều bo mạch ESP32. Dùng usbipd để kết nối bo mạch cần dùng với WSL.",
     "ESP32 already attached but no serial port is visible. Check usbipd list.": "ESP32 đã được kết nối nhưng chưa thấy cổng nối tiếp. Kiểm tra bằng usbipd list.",
@@ -756,7 +760,7 @@ VI = {
         "Chọn mic rồi nhấn R. Âm thanh và cảnh báo chỉ lưu trên máy này.",
     "Loading detector and opening microphone…": "Đang tải mô hình và mở mic…",
     "Save the recorded part or discard it.": "Chọn lưu hoặc hủy phần đã thu.",
-    "Microphone disconnected. Open tab 6 to save or discard.": "Mic đã ngắt. Mở tab 6 để lưu hoặc hủy.",
+    "Listening stopped. Open tab 6 to save or discard.": "Đã ngừng thu. Mở tab 6 để lưu hoặc hủy.",
     "Microphone off. Press R to start again.": "Đã tắt mic. Nhấn R để thu tiếp.",
     "REC": "THU",
     "Input": "Âm lượng",
@@ -924,15 +928,15 @@ VI.update({
 })
 VI.update({
     "Restore firmware": "Khôi phục firmware", "Restore original app": "Ghi lại ứng dụng cũ",
-    "Choose the backup for this board": "Chọn bản sao của bo này", "No firmware backup found.": "Chưa có bản sao firmware.",
-    "Replace the current app with this backup? Keep power and USB connected.":
-        "Thay ứng dụng đang chạy bằng bản sao này? Giữ nguồn và cáp USB trong suốt quá trình ghi.",
+    "Unknown firmware": "Firmware không rõ", "No firmware backup found.": "Chưa có bản sao firmware.",
+    "Restore {name} from {time} to {port}. Keep power and USB connected.":
+        "Đưa {name} lúc {time} trở lại {port}. Giữ nguồn và cáp USB trong suốt quá trình ghi.",
     "Restored and verified": "Đã khôi phục và xác minh",
     "All flash bytes match the backup. Press U to read RSED firmware.":
         "Toàn bộ flash khớp với bản sao. Nhấn U để đọc firmware RSED.",
     "Check unchanged bootloader and data": "Đối chiếu bộ khởi động và dữ liệu",
     "Verify entire flash": "Đối chiếu toàn bộ flash",
-    "Recovery · Page 5 → Restore firmware": "Khôi phục · Tab 5 → Khôi phục firmware",
+    "Recovery · Page 5 → Backups and restore": "Khôi phục · Tab 5 → Bản sao và khôi phục",
     "Backup belongs to a different board": "Bản sao thuộc bo khác. Chưa ghi.",
     "Flash outside the app has changed. No write.": "Dữ liệu ngoài ứng dụng đã thay đổi. Chưa ghi.",
 })
@@ -990,9 +994,9 @@ VI.update({
 VI.update({
     "Model flashed to ESP32": "Nạp mô hình lên ESP32 thành công",
     "{name} is running. Open page 4 to test it.": "ESP32 đang chạy {name}. Mở tab 4 để thử.",
-    "Backup verified. Replace the current app on {port}? Keep USB connected.": "Đã sao lưu. Thay chương trình hiện tại trên {port}? Giữ kết nối USB khi nạp.",
+    "Replace the current app on {port} with {name}. Keep USB connected.": "{name} sẽ thay chương trình hiện tại trên {port}. Giữ kết nối USB khi nạp.",
     "Already installed. Nothing written.": "Đã có mô hình này trên ESP32. Không nạp lại.",
-    "Choose audio for offline use. The board restarts for backup before you confirm.": "Chọn âm thanh để bo tự chạy. Bo sẽ khởi động lại để sao lưu trước khi bạn xác nhận nạp.",
+    "Choose audio for offline use. The board restarts for a check before you confirm.": "Chọn âm thanh để bo tự chạy. Bo sẽ khởi động lại để kiểm tra trước khi bạn xác nhận nạp.",
     "Update once to test via USB. Keep the saved model and audio.": "Cập nhật một lần để thử qua USB. Giữ nguyên mô hình và âm thanh.",
     "Change audio": "Đổi âm thanh",
     "Open page 4": "Mở tab 4",
@@ -1001,7 +1005,14 @@ VI.update({
 
 VI["Select the model running on ESP32 on page 2."] = "Ở tab 2, chọn mô hình đang chạy trên ESP32."
 VI.update({
-    "PC microphone": "Mic máy tính",
+    "Listen with": "Nghe từ",
+    "Run on": "Chạy ở",
+    "Connect the ESP32 by USB. Page 5 shows its state.": "Hãy cắm ESP32 qua USB. Tab 5 hiện trạng thái của bo.",
+    "The ESP32 runs another model.": "ESP32 đang chạy mô hình khác.",
+    "Press F on page 2 to install {model}.": "Nhấn F ở tab 2 để cài {model}.",
+    "Install this model on page 8.": "Nạp mô hình này ở tab 8.",
+    "ESP32 stopped responding. Check the USB cable.": "ESP32 ngừng phản hồi. Kiểm tra cáp USB.",
+    "The ESP32 stopped early. This recording has the PC result only.": "ESP32 dừng giữa chừng. Bản ghi này chỉ có kết quả PC.",
     "Press R to send microphone audio to ESP32 via USB.": "Nhấn R để gửi âm thanh từ mic máy tính sang ESP32 qua USB.",
 })
 
@@ -1013,4 +1024,232 @@ VI.update({
     "Install the matching package on page 2 with F7.": "Nhấn F7 ở tab 2 để cài đúng phiên bản mô hình.",
     "Select Use board model to run tests.": "Bấm Chọn mô hình trên bo để dùng mô hình này trong ứng dụng.",
     "Page 3 for recordings · Page 4 for datasets · Page 6 for a PC mic": "Tab 3 chạy bản ghi · Tab 4 chạy bộ dữ liệu · Tab 6 dùng mic máy tính",
+})
+
+VI.update({
+    "Backups and restore": "Bản sao và khôi phục",
+    "Firmware backups": "Bản sao lưu firmware",
+    "Saved at": "Thời gian sao lưu", "Size": "Dung lượng", "Board": "Bo",
+    "This board": "Bo này", "Backup": "Bản sao", "Delete": "Xóa",
+    "{n} backups · {size:.0f} MB": "{n} bản sao · {size:.0f} MB",
+    "None belong to the connected board.": "Chưa có bản sao của bo đang kết nối.",
+    "Rename backup": "Đổi tên bản sao",
+    "Leave blank to show only the model name.": "Để trống nếu chỉ muốn hiện tên mô hình.",
+    "Delete {name}?": "Xóa {name}?",
+    "An identical backup remains.": "Vẫn còn một bản sao giống hệt.",
+    "Another backup of this model remains, from a different firmware build.": "Vẫn còn bản sao khác của mô hình này, từ một phiên bản firmware khác.",
+    "This is the only backup of this firmware. You cannot restore it after you delete it.":
+        "Đây là bản sao duy nhất của firmware này. Sau khi xóa, bạn không thể khôi phục lại.",
+    "The ESP32 does not change.": "ESP32 không thay đổi.",
+    "Compare with saved backups": "So sánh với các bản sao đã có",
+    "Already backed up. No new copy.": "Đã có bản sao giống hệt. Không tạo thêm.",
+    "This backup is not in the backup folder.": "Bản sao này không nằm trong thư mục sao lưu.",
+    "Use a name of up to 60 characters.": "Dùng tên dài tối đa 60 ký tự.",
+})
+
+VI.update({
+    "Run from ESP32 flash": "Đưa lên ESP32",
+    "Put the highlighted detector on the ESP32 and offer a backup": "Đưa mô hình đang chọn lên ESP32, hỏi sao lưu nếu chưa có",
+    "Choose a detector on page 2 first.": "Hãy chọn mô hình ở tab 2 trước.",
+    "Back up {name} on the ESP32 first?": "Sao lưu {name} trên ESP32 trước?",
+    "Back up the current firmware on the ESP32 first?": "Sao lưu firmware hiện tại trên ESP32 trước?",
+    "This computer has no copy of the current firmware. Without a backup you cannot restore it.":
+        "Máy tính chưa có bản sao của firmware đang chạy. Nếu không sao lưu, bạn không khôi phục lại được.",
+    "The current firmware already has a backup.": "Firmware đang chạy đã có bản sao.",
+    "Yes, back up": "Có, sao lưu", "No backup": "Không sao lưu",
+    "Another board is connected. Nothing was written.": "Bo đang kết nối là bo khác. Chưa ghi gì.",
+    "Has run": "Đã chạy", "Backup of this board": "Có bản sao của bo này",
+    "Needs an ESP-IDF build": "Cần build ESP-IDF",
+    "{name} is already running on the ESP32.": "ESP32 đang chạy {name} rồi.",
+    "Convert this model to INT8 on page 8 first.": "Hãy chuyển mô hình này sang INT8 ở tab 8 trước.",
+    "No backup of {name} for this board. See the ESP-IDF build steps in rsed_c/README.md.":
+        "Bo này chưa có bản sao {name}. Xem cách build bằng ESP-IDF trong rsed_c/README.md.",
+})
+
+# Firmware images, partitions and the flash transport.
+VI.update({
+    "Invalid firmware image": "Ảnh firmware không hợp lệ.",
+    "Unsupported chip revision": "Firmware này không hỗ trợ phiên bản chip của bo.",
+    "Audio shorter than one complete window": "Âm thanh ngắn hơn một cửa sổ của mô hình. Chọn tệp dài hơn.",
+    "Invalid audio samples": "Tệp âm thanh chứa mẫu không hợp lệ.",
+    "Unsupported model metadata": "Thông tin mô hình chưa được hỗ trợ trên ESP32.",
+    "Normalization is too small for float32": "Hệ số chuẩn hóa của mô hình quá nhỏ.",
+    "Expected a matching ESP-IDF bootloader and application":
+        "Bo cần có sẵn bộ khởi động và ứng dụng ESP-IDF phù hợp. Với ESP32-S3 N16R8, hãy cài strix_4.0 ở tab 2 trước.",
+    "Model checksum mismatch": "Mô hình trên ESP32 không khớp với tệp trên máy tính.",
+    "Standalone firmware did not start": "Firmware vừa nạp chưa khởi động. Kiểm tra bo ở tab 5.",
+    "No bootable application slot": "Không tìm thấy phân vùng ứng dụng có thể khởi động.",
+    "Missing partition checksum": "Bảng phân vùng thiếu mã kiểm tra.",
+    "Partition checksum mismatch": "Bảng phân vùng bị hỏng. Mã kiểm tra không khớp.",
+    "Unexpected partition entries": "Bảng phân vùng có mục không xác định.",
+    "Invalid app partition": "Phân vùng ứng dụng không hợp lệ.",
+    "Invalid OTA partition": "Phân vùng OTA không hợp lệ.",
+    "Invalid flash size": "Dung lượng của bản sao không hợp lệ.",
+    "Choose a local serial port": "Hãy chọn cổng nối tiếp trên máy này.",
+    "Incomplete flash read": "Chưa đọc hết flash. Kiểm tra cáp USB rồi thử lại.",
+    "Flash verification failed": "Dữ liệu trên flash không khớp sau khi kiểm tra. Hãy thử lại.",
+    "Restored flash verification failed": "Đã ghi bản sao nhưng flash chưa khớp. Giữ nguồn và thử khôi phục lại.",
+    "Unsupported chip": "Chưa hỗ trợ chip này.",
+    "Invalid board identity": "Không đọc được mã định danh của bo.",
+    "Unknown flash size": "Không xác định được dung lượng flash.",
+    "TFLite Micro rejected the graph or ran out of arena memory": "TFLite Micro không chạy được mô hình hoặc thiếu bộ nhớ.",
+    "ESP32 rejected the tensor size": "ESP32 từ chối kích thước dữ liệu đầu vào.",
+    "ESP32 inference failed or output size changed": "ESP32 suy luận lỗi hoặc trả về sai kích thước kết quả.",
+})
+
+VI.update({
+    "The FP32 original {name} is kept. Choose it on page 4 to compare scores.":
+        "Vẫn giữ bản FP32 gốc {name}. Chọn bản này ở tab 4 để so điểm.",
+    "This model already has an INT8 copy. Remove the copy to convert again with other audio.":
+        "Mô hình này đã có bản INT8. Gỡ bản đó nếu muốn chuyển lại với âm thanh khác.",
+    "Keep the FP32 original {name} to convert it again, or remove both.":
+        "Giữ bản FP32 gốc {name} để còn chuyển lại, hoặc gỡ cả hai.",
+    "Remove INT8 copy": "Chỉ gỡ bản INT8", "Remove both": "Gỡ cả hai",
+    "The ESP32 keeps running this model, but the app can no longer test it.":
+        "ESP32 vẫn chạy mô hình này, nhưng ứng dụng không thử qua USB được nữa.",
+})
+
+VI.update({
+    "Erase board": "Xóa trắng bo", "Erase the whole board?": "Xóa trắng toàn bộ bo?", "Board erased": "Đã xóa trắng bo",
+    "Erase the bootloader, app, models and saved settings on {port}. Keep USB connected.":
+        "Xóa bộ khởi động, ứng dụng, mô hình và cấu hình trên {port}. Giữ kết nối USB.",
+    "This app has no bootloader for this board. Only a backup can bring it back.":
+        "Ứng dụng không có bộ khởi động cho bo này. Chỉ bản sao lưu mới giúp bo chạy lại.",
+    "The board stays blank until you flash it. Page 2 installs a built-in detector on an ESP32-S3 N16R8. Backups and restore returns a saved firmware.":
+        "Bo sẽ trống cho đến khi bạn nạp lại. Tab 2 cài được mô hình tích hợp lên ESP32-S3 N16R8. Bản sao và khôi phục đưa firmware đã lưu trở lại.",
+    "The flash is already empty.": "Flash đã trống sẵn.", "No backup will be saved.": "Sẽ không lưu bản sao nào.",
+    "Erase entire flash": "Xóa toàn bộ flash",
+    "The flash is not empty after the erase. Try again.": "Flash chưa trống sau khi xóa. Hãy thử lại.",
+})
+
+# Installing the packaged detector.
+VI.update({
+    "Blank board": "Bo trống",
+    "The flash is empty, so there is nothing to back up.": "Flash đang trống nên không có gì để sao lưu.",
+    "Can install": "Có thể cài", "Can install on ESP32-S3 N16R8": "Có thể cài lên ESP32-S3 N16R8",
+    "The board is blank. Write {name} with a bootloader and partition table to {port}. Keep USB connected.":
+        "Bo đang trống. Ghi {name} cùng bộ khởi động và bảng phân vùng vào {port}. Giữ kết nối USB.",
+    "Replace the bootloader, partition table and app on {port} with {name}. This also clears settings saved by the previous firmware. Keep USB connected.":
+        "{name} sẽ thay bộ khởi động, bảng phân vùng và ứng dụng trên {port}. Cấu hình do firmware cũ lưu cũng bị xóa. Giữ kết nối USB.",
+    "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.": "Firmware này cần ESP32-S3 N16R8 có flash 16 MB và PSRAM octal.",
+    "Write detector firmware": "Ghi firmware", "Write bootloader and partition table": "Ghi bộ khởi động và bảng phân vùng",
+    "Confirm the detector starts": "Kiểm tra mô hình đã chạy",
+    "Restore entire flash": "Khôi phục toàn bộ flash",
+    "The bootloader, partition table or saved settings also changed since this backup. Nothing was written. Return the whole flash to {time}?":
+        "Bộ khởi động, bảng phân vùng hoặc cấu hình cũng đã thay đổi sau bản sao này. Chưa ghi gì. Đưa toàn bộ flash về lúc {time}?",
+})
+
+VI.update({
+    "esptool is missing": "Thiếu esptool", "ESP32 firmware": "Nạp ESP32",
+    "The app needs esptool to read and write ESP32 flash. Run this command in a terminal, then try again.":
+        "Ứng dụng cần esptool để đọc và ghi flash của ESP32. Chạy lệnh sau trong terminal rồi thử lại.",
+})
+
+VI.update({
+    "Alerts": "Báo cho tôi",
+    "Choose the sounds that alert you during live detection, and how": "Chọn âm thanh cần báo khi nghe trực tiếp và cách báo",
+    "Alert me about": "Báo khi nghe thấy",
+    "Tell me with": "Báo bằng",
+    "A sound": "Tiếng báo",
+    "A desktop notification": "Thông báo trên máy tính",
+    "Results keep every sound.": "Kết quả đã lưu vẫn có đủ mọi âm thanh.",
+    "Try it": "Thử",
+    "This is a test alert.": "Đây là thông báo thử.",
+    "Test alert sent.": "Đã gửi thông báo thử.",
+    "Install ffplay to hear alerts.": "Cài ffplay để nghe tiếng báo.",
+    "Alerts follow {profile}.": "Báo theo môi trường {profile}.",
+    "Silenced: {sounds}": "Đã tắt: {sounds}",
+    "silenced": "đã tắt",
+})
+
+VI.update({
+    "The whole recording": "Toàn bộ bản thu",
+    "Only around alerts": "Chỉ quanh cảnh báo",
+    "No audio, only the alert log": "Không lưu âm thanh, chỉ ghi nhật ký",
+    "R  Start listening": "R  Bắt đầu nghe",
+    "ON": "NGHE",
+    "Stopping…": "Đang dừng…",
+    "Press R to listen. RSED saves the seconds around each alert and writes a log.":
+        "Nhấn R để nghe. RSED lưu những giây quanh mỗi cảnh báo và ghi nhật ký.",
+    "Press R to listen. RSED saves no audio. It writes every alert to a log.":
+        "Nhấn R để nghe. RSED không lưu âm thanh, chỉ ghi mọi cảnh báo vào nhật ký.",
+    "Listened for {time}   ·   {count} alerts   ·   {saved} recordings saved":
+        "Đã nghe {time}   ·   {count} cảnh báo   ·   {saved} bản ghi đã lưu",
+    "{count} recordings saved": "{count} bản ghi đã lưu",
+    "ESP32 stopped responding. Listening continues on the PC.": "ESP32 ngừng phản hồi. PC tiếp tục nghe.",
+    "Trying again every few seconds.": "Ứng dụng tự thử lại sau mỗi vài giây.",
+    "Listening again.": "Đã nghe lại.",
+    "Could not save the audio of an alert.": "Không lưu được âm thanh của một cảnh báo.",
+    "Alert log": "Nhật ký cảnh báo",
+    "See every alert heard while listening, and open its recording": "Xem mọi cảnh báo đã nghe được và mở bản ghi",
+    "Enter  Open recording": "Enter  Mở bản ghi",
+    "Empty. On page 6 set Save to Only around alerts, or to No audio.":
+        "Chưa có gì. Ở tab 6, đặt mục Lưu thành Chỉ quanh cảnh báo hoặc Không lưu âm thanh.",
+    "This row has no saved recording.": "Dòng này không có bản ghi.",
+    "Listening started": "Bắt đầu nghe",
+    "Listening stopped": "Dừng nghe",
+    "Microphone lost": "Mất mic",
+    "Listening again": "Nghe lại",
+    "Unfinished recording": "Bản ghi chưa lưu xong",
+    "RSED closed before it saved this recording. Cancel to decide later.":
+        "RSED đã đóng trước khi lưu bản ghi này. Chọn Hủy để quyết định sau.",
+    "Save it": "Lưu lại",
+    "Saving the unfinished recording": "Đang lưu bản ghi còn dở",
+    "Saved {name}. Press 3 to open it.": "Đã lưu {name}. Nhấn 3 để mở.",
+})
+
+VI.update({
+    "ESP32 microphone": "Mic của ESP32",
+    "Choose the microphone, the alert output and their pins on the ESP32":
+        "Chọn mic, ngõ ra báo động và chân cắm của chúng trên ESP32",
+    "This ESP32 firmware cannot use a microphone. On page 2 select a built-in detector and press F.":
+        "Firmware này của ESP32 chưa dùng được mic. Ở tab 2, chọn một mô hình tích hợp rồi nhấn F.",
+    "The ESP32 cannot start its microphone. Check its pins.": "ESP32 không khởi động được mic. Hãy kiểm tra các chân.",
+    "Choose the ESP32 microphone and its pins first.": "Hãy chọn mic và chân cắm của ESP32 trước.",
+    "Press Ctrl+B to choose the ESP32 microphone and its pins.": "Nhấn Ctrl+B để chọn mic và chân cắm của ESP32.",
+    "A custom model on the ESP32 cannot use the ESP32 microphone. Choose another input, or run on the PC.":
+        "Mô hình riêng chạy trên ESP32 chưa dùng được mic của ESP32. Hãy chọn mic khác, hoặc chạy ở PC.",
+    "Connect a microphone and press F5, or connect an ESP32.": "Hãy cắm mic rồi nhấn F5, hoặc kết nối ESP32.",
+    "Alerts that the ESP32 heard without the PC: {count}. Ctrl+E reads them.":
+        "Số cảnh báo ESP32 đã tự nghe được: {count}. Nhấn Ctrl+E để đọc.",
+    "The ESP32 keeps these settings without power.": "ESP32 giữ các cài đặt này cả khi mất điện.",
+    "ESP32 stopped responding.": "ESP32 ngừng phản hồi.",
+    "The ESP32 refused these settings.": "ESP32 không nhận các cài đặt này.",
+    "The ESP32 could not save its settings.": "ESP32 không lưu được cài đặt.",
+    "Read from ESP32": "Đọc từ ESP32",
+    "{count} new alerts from the ESP32.": "Có {count} cảnh báo mới từ ESP32.",
+    "Not set up": "Chưa cài đặt",
+    "Cannot start. Check the pins.": "Không khởi động được. Hãy kiểm tra các chân.",
+    "Alerts not read yet": "Cảnh báo chưa đọc",
+    "Lost audio": "Âm thanh bị mất",
+    "F updates": "F để cập nhật",
+    "No microphone": "Không có mic",
+    "Microphone type": "Loại mic",
+    "I2S, such as INMP441 or ICS-43434": "I2S, ví dụ INMP441 hoặc ICS-43434",
+    "PDM, such as SPM1423": "PDM, ví dụ SPM1423",
+    "Clock GPIO": "GPIO xung nhịp",
+    "Word select GPIO": "GPIO chọn kênh (WS)",
+    "Data GPIO": "GPIO dữ liệu",
+    "Alert GPIO": "GPIO báo động",
+    "Channel": "Kênh",
+    "Left (L/R pin to GND)": "Trái (chân L/R nối GND)",
+    "Right (L/R pin to 3V3)": "Phải (chân L/R nối 3V3)",
+    "Gain": "Độ khuếch đại",
+    "Alert level": "Mức khi báo",
+    "High (3.3 V)": "Cao (3,3 V)",
+    "Low (0 V)": "Thấp (0 V)",
+    "Alert length": "Thời gian báo",
+    "Test microphone": "Thử mic",
+    "Test alert": "Thử báo động",
+    "Connect the microphone with the power off. Use 3V3, never 5V.": "Hãy nối mic khi đã ngắt điện. Dùng chân 3V3, không dùng 5V.",
+    "Use GPIO 1-18, 21, 38-42, 47 or 48.": "Hãy dùng GPIO 1-18, 21, 38-42, 47 hoặc 48.",
+    "Use a different GPIO for each signal.": "Mỗi tín hiệu cần một GPIO riêng.",
+    "Listening for 3 seconds. Clap or speak near the microphone.": "Đang nghe 3 giây. Hãy vỗ tay hoặc nói gần mic.",
+    "No signal. Check the wiring, the GPIO numbers and the channel.": "Không có tín hiệu. Hãy kiểm tra dây nối, số GPIO và kênh.",
+    "Highest level {db:.0f} dBFS.": "Mức cao nhất {db:.0f} dBFS.",
+    "Too loud. Lower the gain.": "Quá to. Hãy giảm độ khuếch đại.",
+    "Too quiet. Raise the gain or check the wiring.": "Quá nhỏ. Hãy tăng độ khuếch đại hoặc kiểm tra dây nối.",
+    "The microphone works.": "Mic hoạt động tốt.",
+    "GPIO {pin} is active for 2 seconds.": "GPIO {pin} bật trong 2 giây.",
+    "Alert test finished.": "Đã thử báo động xong.",
 })

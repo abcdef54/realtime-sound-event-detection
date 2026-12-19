@@ -48,14 +48,66 @@ Press **F1** for the current page, **?** to search commands, **G** for language,
 | Page | Workflow |
 |---|---|
 | **1 Home** | F10 creates or switches projects. F2 sets preferences, F3 lists dependencies, F4 opens history. S saves a PC glass-break run. Shift+S picks another sample. Ctrl+R runs Doctor and Ctrl+G resets demos. |
-| **2 Detectors** | F7 installs a trusted ZIP or folder containing manifest.json. ↑↓ previews, Enter selects, I shows per-class scores, F5 refreshes and F8 uninstalls a copy. The ESP32 column describes format eligibility. Check blocked models on 8. |
+| **2 Detectors** | F7 installs a trusted ZIP or folder containing manifest.json. ↑↓ previews, Enter selects, I shows per-class scores, F5 refreshes and F8 uninstalls a copy. A converted model has one row, for its INT8 copy. The ESP32 column describes format eligibility. Check blocked models on 8. |
 | **3 Recordings** | A imports media or whole folders. / filters and Z sorts. J manages a recording. Confirm Remove to move it to `recordings/.removed`. Ctrl+U restores the last removal. Sources and labels remain. R runs PC. B also runs the matching built-in or flashed INT8 model on ESP32. V changes views and D shows differences including durations. Space plays, Enter inspects, N opens the timeline, W opens web labeling, K opens saved results, X exports CSV and F9 exports HTML with optional audio. |
 | **4 Benchmark** | Select a dataset with ↑↓ and Enter. Ctrl+T opens the two demo files. D scans a folder recursively and saves its path in this workspace. Delete removes the selected path after confirmation. Files and scores stay intact. Choose the device after checking the count. Esc stops, H opens history, E scores labeled recordings or runs compatible samples in an empty library. P sets profile, C class matching, T deadline and I per-sound details. F12 exports the selected folder result or local device scores. F11 imports aggregates. |
 | **5 ESP32** | Connect native USB. O chooses a port and U reads the firmware, hashes, profiles, inference cores and memory. For detect, run R on 3 before Y here or press B for both. For INT8 select Use board model if needed, then Y to run the recording directly on ESP32. Details opens diagnostics. |
-| **6 Live mic** | Select a built-in or INT8 detector. For INT8 choose Run on ESP32 to send PC microphone audio over USB. Saving processes the complete recording again on that device. F5 refreshes inputs. Choose an input and press R. Strix needs two seconds before its first decision. Recording continues across pages. Esc stops and saves. X on 6 discards. |
+| **6 Live mic** | Select a built-in or INT8 detector. **Listen with** chooses the microphone and F5 refreshes the list. The list also has [the ESP32 microphone](#use-a-microphone-on-the-esp32). **Run on** chooses the PC or the ESP32. The ESP32 must already run the selected model. It receives a PC microphone over USB. Press R. See [which microphones and boards work](hardware.md). A built-in detector on the ESP32 also runs on the PC, so press V on 3 to compare both results. An INT8 recording runs again on the chosen device when you save it. If the ESP32 disconnects, the PC continues and the recording keeps its PC result. **Save** chooses what stays on disk. See [Listen for hours](#listen-for-hours). Strix needs two seconds before its first decision. Recording continues across pages. Esc stops and saves. X on 6 discards. **Alerts** (Ctrl+N) selects the sounds that alert you, the profile they follow, and the way they reach you: a sound, a desktop notification or both. A banner also shows on every page. Use it during a recording to silence one sound. Saved results keep every sound. |
 | **7 Compare** | The PC computes B minus A. Device labels show where inference ran. A and B choose runs. S switches to aggregates when at least two exist. R compares. Only missing PC predictions can be generated here with confirmation. O shows coverage, I classes, F filters, U pending reviews, Enter details, H history and X exports. |
-| **8 INT8** | Install a trusted package with F7 on page 2. On page 8 select the TFLite FP32 model and press Enter or Ctrl+K. The status bar shows the current step out of five and elapsed time. Use a representative WAV. Conversion reads up to the first 20 seconds, two million source frames and 32 windows per file. It installs a new `_int8` package. Compare it on independent recordings and verify on hardware. F8 on 2 removes an older copy. |
+| **8 INT8** | Install a trusted package with F7 on page 2. On page 8 select the TFLite FP32 model and press Enter or Ctrl+K. The status bar shows the current step out of five and elapsed time. Use a representative WAV. Conversion reads up to the first 20 seconds, two million source frames and 32 windows per file. It installs a new `_int8` package, which replaces the FP32 row on pages 2 and 8. The FP32 original stays on this computer. Choose it on page 4 to compare scores on independent recordings. Its row returns while it is the selected model. Then verify the INT8 copy on hardware. Delete or F8 removes the INT8 copy or both. Remove the copy before you convert again. |
 | **F6 Queue** | Filter on 3 first. P sets a target for new tasks. K adds one and A adds all visible clips. R starts, pauses or resumes. Y retries, D shows logs and Enter opens results. Delete removes a task, C clears completed rows and F6 goes back. |
+
+## Listen for hours
+
+1. On page 6 set **Save** to one of these choices.
+
+| Save | What stays on this computer | Use it for |
+|---|---|---|
+| **The whole recording** | One WAV recording with its alerts. It takes about 0.5 GB for each hour. | A test of minutes |
+| **Only around alerts** | A recording for each alert, from at least 10 seconds before it to 5 seconds after the sound ends, up to 60 seconds. RSED also writes the alert log. | A night or a day |
+| **No audio, only the alert log** | The time, sound and profile of each alert | A place where nobody may be recorded |
+
+2. Press Ctrl+N and silence the sounds that you expect, such as your own dog. A silenced sound goes to the log. It does not start a recording.
+3. Press R. Turn off sleep mode on the computer. RSED cannot listen while the computer sleeps.
+4. Use pages 1 and 3 as usual. You can play a recording or open its timeline while RSED listens. The microphone also hears what you play.
+5. Press Esc to stop.
+
+**Alert log** (Ctrl+E) lists every alert and the times when listening started, stopped or lost the microphone. Press Enter to open the recording of an alert. The log is the file `alerts.csv` in the workspace folder. Excel opens it.
+
+If the microphone disconnects, RSED tries to open it again every 5 seconds. If RSED or the terminal closes during a recording, the next start offers to save the audio that is still on disk. Wait one minute before you start RSED again, because a newer file can belong to another open window.
+
+## Use a microphone on the ESP32
+
+The board can listen with its own I2S or PDM microphone, with or without the computer. It needs an ESP32-S3 N16R8 and a built-in detector. Check your parts on [the support page](hardware.md#microphones-on-the-esp32) first.
+
+1. On page 2 select a built-in detector and press **F**. If the ESP32 column shows **F updates**, the board runs firmware from before this feature. Press **F** to update it.
+2. Disconnect the power. Wire the microphone. These are the pins that the app suggests. You can choose others.
+
+| I2S microphone | ESP32-S3 | PDM microphone | ESP32-S3 |
+|---|---|---|---|
+| VDD | 3V3 | VDD | 3V3 |
+| GND | GND | GND | GND |
+| SCK or BCLK | GPIO 4 | CLK | GPIO 42 |
+| WS or LRCL | GPIO 5 | DAT | GPIO 41 |
+| SD or DOUT | GPIO 6 | SEL, if present | GND |
+| L/R | GND | | |
+
+3. Connect the native USB port. On page 6 set **Listen with** to **ESP32 microphone** and press **Ctrl+B**.
+4. Choose the type and enter the GPIO numbers. Select **Test microphone** and clap. Change the gain until a loud clap reaches about -10 dBFS.
+5. Optional. Enter an **Alert GPIO** for an LED, an active buzzer module or a relay module. Select **Test alert** to switch it on for 2 seconds.
+6. Select **Save**. The board keeps these settings without power.
+7. Set **Run on** to **ESP32** to use the decisions of the board, or to **PC** to use only its microphone. Press **R**.
+
+**Without the computer.** After step 6 the board listens whenever it has power. It uses the profile and the silenced sounds of the last session on page 6. It keeps the last 256 alerts until the power goes off or the board restarts. To read them, connect the board without a power cut and select **Read from ESP32** in the alert log (Ctrl+E). If the board stayed on USB while RSED was closed, its power was never cut.
+
+**Backups.** Saved settings are part of the flash. After you change them, the next **F** asks for a new backup. If you restore an older backup, the app asks before it returns the whole flash, and the settings go back too.
+
+| Problem | Check |
+|---|---|
+| **No signal** | The GPIO numbers, 3V3 and GND. Set **Channel** to the side that the L/R pin selects |
+| **The ESP32 cannot start its microphone** | Another GPIO. The first choice can be in use on your board |
+| **Too quiet** or **Too loud** | The gain, and the distance to the sound |
+| **Lost audio** in the details on page 5 | Report it. The detectors are fast enough to read every second |
 
 ## Read device results
 
@@ -67,19 +119,56 @@ Choose a small folder before testing a large drive. Pair `clip.wav` with `clip.j
 
 **INT8** means static checks passed. The Waveform v1 app runs one trusted TFLite graph from PSRAM with a 2 MiB model limit and a 2 MiB arena. It accepts fixed-shape mono NT or NTC inputs and a single output of class scores. See the [supported operators](../src/rsed/adapters/embedded.py). Unsupported formats such as ONNX need a separate export from the training framework. The PC prepares audio, checks raw outputs and groups alerts. Strix uses a separate firmware image. See [build and recovery instructions](../rsed_c/README.md#waveform-v1).
 
+## Switch the model on the ESP32
+
+Page 2 shows what the board can do with each detector. Highlight a detector and press **F** to put it on the board.
+
+| ESP32 column | Meaning | **F** does |
+|---|---|---|
+| Running | The connected board runs this exact model. | Nothing, or offers new audio for a custom model. **F updates** means that the app has newer firmware for it |
+| Has run | This exact model has loaded on the chip shown. | Installs a built-in detector or flashes the INT8 model |
+| Backup | A backup of the connected board contains this model. | Installs the firmware that comes with the app. If the app has none for this board, restores the newest backup |
+| INT8 | The custom model is ready to flash. | Starts the steps in the next section |
+| FP32 | The custom model needs an INT8 copy. | Points to page 8 |
+| Can install | Desktop includes firmware for this detector on the ESP32-S3 N16R8. | Starts [the installation](#install-a-built-in-detector) |
+| PC only | No firmware is available for the connected chip, and no backup of this board contains this detector. | Points to the [ESP-IDF build steps](../rsed_c/README.md#regenerate-the-reference-build) |
+
+Before every write the app compares the current flash with the backups on this computer. If no backup matches, it asks whether to save one. **Yes, back up** reads the full flash, which takes about 90 seconds on a 16 MB board, and then writes the model. **No backup** writes at once, and you cannot restore the old firmware afterwards. A changed model counts as a new model, so an old **Has run** mark does not carry over.
+
+### Install a built-in detector
+
+Desktop includes firmware for every built-in detector on the **ESP32-S3 N16R8** (16 MB flash, 8 MB octal PSRAM). It works on a new or blank board too. You do not need ESP-IDF. The app refuses every other board before it writes.
+
+1. Connect the native USB port. Close other serial monitors. If page 5 finds no RSED reply, continue with the next step.
+2. On page 2 highlight a detector such as **strix_4.0** and press **F**. The board restarts. The app checks the chip, flash size and PSRAM, then looks for a backup of the current flash.
+3. Read what the app will replace. If the board can already start ESP-IDF apps and has room, only the app changes. Otherwise the app also writes the bootloader and partition table, and clears settings saved by the previous firmware.
+4. If the app asks about a backup, choose **Yes, back up** or **No backup**. Otherwise select **Flash model**. Wait for **Model flashed to ESP32**. The app reads the detector's bundle hash from the board before it reports success.
+
+If the connection fails, hold **BOOT** while you reconnect USB, then try again. If the app says that esptool is missing, run the command it shows. The `desktop` extra already includes esptool.
+
+### Erase the board
+
+**Erase board** on page 5 clears the entire flash, including the bootloader and saved settings. Use it to start again from a blank board. Deleting a backup only changes this computer.
+
+1. On page 5 select **Erase board**. The app looks for a backup of the current flash.
+2. If no backup matches, choose **Yes, back up** or **No backup**.
+3. Confirm **Erase board**. The app erases the flash and checks that every byte is empty.
+
+A blank ESP32-S3 N16R8 accepts [a built-in detector](#install-a-built-in-detector) from page 2. Flash a custom INT8 model after that, because it needs a bootloader. This app has no bootloader for other boards. Keep a backup before you erase one.
+
 ## Flash a standalone model
 
-Use **Flash model** on page 8 to run a trusted INT8 waveform classifier on a repeating audio clip. The board reads both the graph and PCM from flash at boot. It normalizes and quantizes each window, runs inference and checks class thresholds. It needs power only after deployment. When connected, the same model accepts USB audio for pages 3–6 and F6, then resumes the clip. Page 7 compares the saved results. No microphone is connected directly to the board. For older offline-only firmware, choose **Update ESP32** once to keep the model and audio. If already installed, press Enter on the INT8 row for page 4 or use **Change audio**.
+Use **Flash model** on page 8 to run a trusted INT8 waveform classifier on a repeating audio clip. The board reads both the graph and PCM from flash at boot. It normalizes and quantizes each window, runs inference and checks class thresholds. It needs power only after deployment. When connected, the same model accepts USB audio for pages 3–6 and F6, then resumes the clip. Page 7 compares the saved results. This firmware cannot use a microphone on the board. For older offline-only firmware, choose **Update ESP32** once to keep the model and audio. If already installed, press Enter on the INT8 row for page 4 or use **Change audio**.
 
 1. Install Desktop, which includes esptool and the app images. Close other serial clients. On page 5 press **O** to pick a port for a USB-to-UART adapter or multiple boards. On WSL attach the device to Linux first.
-2. On page 5 select **Back up firmware** for a separate snapshot. The board restarts. Keep the entire backup directory private. It can contain sensitive data. The default is ~/RSED/firmware-backups, or firmware-backups under RSED_HOME.
+2. On page 5 select **Back up firmware** for a separate snapshot. The board restarts. Keep the entire backup directory private. It can contain sensitive data. The default is ~/RSED/firmware-backups, or firmware-backups under RSED_HOME. If an identical copy exists, RSED reuses it instead of saving another 16 MB.
 3. Install a package on page 2 with **F7**. On page 8 convert FP32 if needed. Select the INT8 row and press **Flash model**. Choose **Demo audio** for one second of 440 Hz followed by one second of silence. Or select a short WAV that you can store on the board.
-4. Wait for an automatic full backup. Check the model and port. Press **Esc** to cancel before writing. Flashing replaces the running app. Keep power and USB connected throughout the write to avoid interrupting boot.
-5. Confirm **Flash model**. RSED verifies the written sectors and the model hash. It reads two counters on one connection. Wait for **Model flashed to ESP32** before disconnecting. Power the board independently to replay the clip. Reconnect and press **U** on page 5 to read the counters. Some boards restart when a serial port opens.
-6. To return to the prior firmware, select **Restore firmware** on page 5. Pick the matching MAC and UTC timestamp, starting with the latest deployment. Check the port, date and MAC before confirming. RSED writes only the application region, then verifies the entire flash. Press **U** for RSED firmware. Other firmware may have its own status tool. If boot fails, follow the board vendor's download-mode procedure and restore over the correct serial port.
+4. Check the model and port. Press **Esc** to cancel before writing. Flashing replaces the running app. Keep power and USB connected throughout the write to avoid interrupting boot.
+5. Confirm **Flash model**. If the current firmware has no backup, choose **Yes, back up** or **No backup** instead. RSED verifies the written sectors and the model hash. It reads two counters on one connection. Wait for **Model flashed to ESP32** before disconnecting. Power the board independently to replay the clip. Reconnect and press **U** on page 5 to read the counters.
+6. To return to the prior firmware, select **Backups and restore** on page 5. Pick a backup by model name and local time, then press **Enter**. Backups of the connected board come first and are marked **This board**. With a USB adapter, check the MAC instead. The same list renames, inspects and deletes copies. Deleting a copy does not change the ESP32. Check the port, model and date before confirming. Any backup of the board works, even after you flashed several other models. RSED writes only the application region, then verifies the entire flash. If the bootloader, partition table or saved settings changed since the backup, RSED stops and asks before it restores everything. Press **U** for RSED firmware. Other firmware may have its own status tool. If boot fails, follow the board vendor's download-mode procedure and restore over the correct serial port.
 
 **Windows** counts inference windows. **Above threshold** counts windows where at least one class reached its threshold. One event can span multiple windows. Neither value measures model accuracy.
 
 Hardware testing covered an ESP32-S3 N16R8 with 16 MiB flash, 8 MiB octal PSRAM, a 15 MiB factory partition and native USB Serial/JTAG. Additional builds cover ESP32, S2, generic S3, C2, C3, C5, C6, C61, H2 and P4. Those builds need testing on their respective boards. Generic builds use internal RAM. The octal S3 build reserves up to 2 MiB for tensors. Audio is limited to four million source frames and 2,097,152 resampled samples. The model and PCM must fit in the app slot.
 
-Deployment requires a compatible ESP-IDF bootloader and existing app, a checksummed partition table at 0x8000 and a factory slot or first OTA slot with empty OTA metadata. The tool refuses blank boards, protected devices, active OTA histories or ambiguous layouts. Restore stops if flash outside the application has changed. Keep the snapshot for recovery.
+Deployment requires a compatible ESP-IDF bootloader and existing app, a checksummed partition table at 0x8000 and a factory slot or first OTA slot with empty OTA metadata. The tool refuses protected devices, active OTA histories or ambiguous layouts. A blank ESP32-S3 N16R8 needs [a built-in detector](#install-a-built-in-detector) first. Restore stops if flash outside the application has changed, then asks before it returns the whole flash to the backup. Keep the snapshot for recovery.

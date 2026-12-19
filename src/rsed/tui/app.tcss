@@ -113,16 +113,27 @@ Screen.narrow .tools Button { width: 100% !important; padding: 0; }
 Screen.narrow #page-3 .tools { grid-columns: 1.1fr 1fr 1fr; }
 Screen.narrow #page-5 .tools { grid-size: 2; }
 
-#mic-device { margin-top: 1; background: $surface; color: $foreground; }
+.mic-row { height: 1; }
+.mic-row > Static { width: 14; }
+.mic-row Select { width: 1fr; background: $surface; color: $foreground; }
 #mic-indicator { width: auto; color: $primary; text-style: bold; }
 #mic-level, #mic-window, #mic-history, #mic-stop, #mic-discard { display: none; }
 LiveMic.capturing #mic-level, LiveMic.capturing #mic-window, LiveMic.capturing #mic-history,
 LiveMic.capturing #mic-stop, LiveMic.capturing #mic-discard { display: block; }
-LiveMic.capturing #mic-start, LiveMic.capturing #mic-rescan { display: none; }
+LiveMic.capturing #mic-start, LiveMic.capturing #mic-rescan, LiveMic.monitoring #mic-discard { display: none; }
+#mic-board, LiveMic.board-input #mic-rescan, LiveMic.capturing #mic-board { display: none; }
+LiveMic.board-input #mic-board { display: block; }
+LiveMic.capturing.board-input #mic-board { display: none; }
 #mic-window { height: auto; margin-top: 1; }
 #mic-history { height: auto; }
 Screen.narrow #page-1 .tools { grid-size: 2; }
-Screen.narrow LiveMic .tools { grid-size: 2; height: 1; }
+Screen.narrow LiveMic .tools { grid-size: 2; height: 2; }
+#alert-fields, #board-mic-fields { height: auto; max-height: 50vh; }
+#board-mic-note { height: auto; margin-top: 1; }
+#alert-fields SelectionList { height: auto; margin: 0 0 1 0; background: $background; border: none; padding: 0; }
+/* An unselected box is empty. Textual only dims its mark. */
+#alert-fields .selection-list--button, #alert-fields .selection-list--button-highlighted { color: $panel; background: $panel; }
+#alert-fields .selection-list--button-selected, #alert-fields .selection-list--button-selected-highlighted { color: $primary; background: $panel; }
 
 /* Global dialogs and returning-user shortcuts */
 Screen.compact #settings { display: none; }
@@ -131,7 +142,10 @@ Button:disabled { color: $quiet; text-style: dim; background: $surface; }
 .dialog-actions Button { margin-right: 1; padding: 0; }
 #settings-panel, #messages { height: 24; }
 .setting { height: 1; }
-.setting Static { width: 18; }
+.setting > Static { width: 18; }
+#board-mic-fields .setting > Static { width: 22; }
+.setting Input, .setting Input:focus { width: 1fr; height: 1; margin: 0; border: none; }
+.setting Input:focus { background: $panel; }
 .setting Select { width: 1fr; max-width: 100%; }
 #pref-port { margin: 0 0 1 0; }
 #home-hint { margin-top: 1; }
@@ -165,6 +179,9 @@ Timeline.compact .dialog-actions { margin-top: 0; }
 #event-summary { margin: 1 0; border-left: thick $primary; padding-left: 1; text-style: bold; }
 #inspector { height: auto; }
 #saved-panel { height: 22; }
+#backup-panel, #alert-log-panel { height: 22; }
+#backups { margin-top: 0; }
+#backup-info, #alert-log-info { height: auto; margin-top: 1; color: $quiet; }
 Screen.small #library-actions { height: 2; layout: grid; grid-size: 3; grid-rows: 1; }
 Screen.small #library-actions.with-trash { height: 3; }
 

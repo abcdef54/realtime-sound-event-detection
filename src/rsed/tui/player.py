@@ -39,6 +39,12 @@ def _feed(pipe, samples):
         pass  # The reader closes the pipe on pause, seek or early exit.
 
 
+def play_command(exe, volume, speed=1.0):
+    return [exe, "-hide_banner", "-loglevel", "error", "-nodisp", "-nostats", "-autoexit",
+            "-volume", str(volume), "-f", "s16le", "-ar", str(SR), "-ch_layout", "mono",
+            "-af", f"atempo={speed}", "-i", "pipe:0"]
+
+
 class Playback:
     """A bounded, restartable PCM stream. No temporary audio files or shell commands."""
     def __init__(self, path: Path, volume: int):
@@ -69,9 +75,7 @@ class Playback:
         self.pause()
         self.end = min(end, self.duration)
         self.offset = max(0.0, min(start, self.end - 1 / SR))
-        cmd = [self.exe, "-hide_banner", "-loglevel", "error", "-nodisp", "-nostats", "-autoexit",
-               "-volume", str(self.volume), "-f", "s16le", "-ar", str(SR), "-ch_layout", "mono",
-               "-af", f"atempo={self.speed}", "-i", "pipe:0"]
+        cmd = play_command(self.exe, self.volume, self.speed)
         self.errors = TemporaryFile()
         try:
             self.process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=self.errors)

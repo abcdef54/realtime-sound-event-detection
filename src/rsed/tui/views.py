@@ -63,9 +63,12 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             yield note("model-title", "heading")
             yield table("models")
             with Horizontal(classes="dialog-actions"):
+                yield button("flash_detector")
                 yield button("breakdown", "model-scores")
+            with Horizontal(classes="dialog-actions"):
                 yield button("install_detector")
                 yield button("remove_detector")
+            yield note("model-progress", "progress-line")
             yield note("details", "info")
         with VerticalScroll(id="page-3", classes="page"):
             with Horizontal(id="recording-header"):
@@ -133,6 +136,8 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             with Horizontal(classes="dialog-actions", id="firmware-actions"):
                 yield Button(id="backup-firmware", flat=True, action="app.backup_firmware")
                 yield Button(id="restore-firmware", flat=True, action="app.restore_firmware")
+                yield Button(id="erase-board", flat=True, action="app.erase_board")
+            with Horizontal(classes="dialog-actions", id="board-actions"):
                 yield Button(id="board-details", flat=True, action="app.board_details")
                 yield Button(id="use-board", flat=True, action="app.use_board")
             yield note("flash-progress", "progress-line")
@@ -149,6 +154,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
                 yield button("convert_int8", primary=True)
                 yield Button(id="benchmark-int8", flat=True, action="app.benchmark_int8", classes="primary")
                 yield Button(id="deploy-model", flat=True, action="app.deploy_model")
+                yield button("remove_detector", "remove-converted")
             yield note("convert-progress", "progress-line")
             yield note("convert-hint", "info")
     with Horizontal(id="activity"):
@@ -168,7 +174,8 @@ def translate_workspace(app, tr) -> None:
     app.query_one("#board-details", Button).label = tr("Details")
     app.query_one("#use-board", Button).label = tr("Use board model")
     app.query_one("#backup-firmware", Button).label = tr("Back up firmware")
-    app.query_one("#restore-firmware", Button).label = tr("Restore firmware")
+    app.query_one("#restore-firmware", Button).label = tr("Backups and restore")
+    app.query_one("#erase-board", Button).label = tr("Erase board")
     guide = app.query_one("#page-guide", Button)
     guide.label = "F1"
     guide.tooltip = tr("Page help")

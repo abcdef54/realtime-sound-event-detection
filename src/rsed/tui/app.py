@@ -35,6 +35,7 @@ from .examples import SampleActions
 from .timeline import Timeline
 from .i18n import Translator, search_text
 from .library import Choice, LibraryActions, removed_clips
+from .alerts import AlertHistory, AlertSettings
 from .microphone import LiveMic
 from .player import Playback, Player
 from .preferences import LocalState
@@ -101,6 +102,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.cancel = Event()
         self.job_name = ""
         self.board_info = {}
+        self.facts = None  # What page 2 shows about the board, reread on every refresh.
         self.missing_port = False
         self.connection_hint = ""
         self.checking_usb = False
@@ -125,6 +127,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.action_page(1)
         self.report_config_error()
         self.set_interval(3, self.watch_board)
+        self.offer_recovery()
 
     def translate(self) -> None:
         translate_workspace(self, self.tr)
@@ -133,7 +136,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.fill_folders()
         self.navigation(self.size.width)
         for name, columns in {
-            "models": ("Detector", "Backbone", "Features", "Profiles", "ESP32"),
+            "models": ("Detector", "ESP32", "Backbone", "Features", "Profiles"),
             "clips": ("Recording", "Length", "PC", "ESP32", "Video"),
         }.items():
             grid = self.query_one("#" + name, DataTable)
@@ -212,7 +215,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.query_one("#keys", Static).update(self.tr("Enter Results   D Log   F6 Back"))
             return
         if self.busy:
-            stop = ("Esc Save   X Discard" if self.mic.recording and self.page == 6 else
+            stop = ("Esc  Stop" if self.mic.recording and self.mic.monitoring else
+                    "Esc Save   X Discard" if self.mic.recording and self.page == 6 else
                     "Esc  Stop & save" if self.mic.recording else "Esc to stop" if self.job_name else "")
             if self.tasks_panel.running:
                 stop = "F6 Queue   Esc Pause"
@@ -243,7 +247,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     def stop_control(self) -> None:
         stop = self.query_one("#stop", Button)
-        label = self.tr("Esc  Stop & save") if self.mic.recording else self.tr("Esc  Stop")
+        label = self.tr("Esc  Stop & save") if self.mic.recording and not self.mic.monitoring else self.tr("Esc  Stop")
         if self.tasks_panel.running:
             label = self.tr("Esc  Pause")
         if self.browsing_detections:
@@ -300,6 +304,11 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             event.stop()
             self.action_forget_folder()
             return
+        if self.page == 9 and event.key == "delete" and self.focused is self.query_one("#convert-models"):
+            event.prevent_default()
+            event.stop()
+            self.action_remove_detector()
+            return
         if self.page == 4 and self.screen is self.screen_stack[0] and event.key == "d":
             event.prevent_default()
             event.stop()
@@ -355,7 +364,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.sync_controls()
         if page == 5:
             self.show_device()
-        if page in (2, 3, 4, 5, 9):
+        if page in (2, 3, 4, 5, 6, 9):
             self.call_after_refresh(self.watch_board)
 
     @property
@@ -452,6 +461,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.query_one("#recall", Static).update(chart)
 
     def fill_models(self) -> None:
+        self.facts = None
         grid = self.query_one("#models", DataTable)
         running = self.board_info.get("model_id") or self.board_info.get("detector")
         title = self.tr("Detectors · Enter to select")
@@ -461,13 +471,15 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         grid.clear()
         for name, (spec, width) in self.specs.items():
             title = Text(("● " if self.model == name else "  ") + name, "bold" if self.model == name else "")
-            grid.add_row(title, spec.backbone, width, ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites),
-                         self.tr("On ESP32") if self.board_info.get("detector") == spec.name else "detect", key=name)
+            grid.add_row(title, self.board_status(name), spec.backbone, width,
+                         ", ".join(self.tr(svc.PROFILES.get(s, s)) for s in spec.sites), key=name)
         for name, doc in self.packages.items():
+            if self.listed_as(name) != name:
+                continue
             profiles = ", ".join(doc.get("profiles", [])) or "—"
             title = Text(("● " if name == self.model else "  ") + name)
-            grid.add_row(title, doc["runtime"], "—", self.tr("Inspection only") if external.unavailable(doc)
-                         else Text(profiles), self.model_state(name), key=name)
+            grid.add_row(title, self.board_status(name), doc["runtime"], "—",
+                         self.tr("Inspection only") if external.unavailable(doc) else Text(profiles), key=name)
         self.query_one("#remove-detector", Button).disabled = self.model not in self.packages
         if self.model in self.selectable:
             grid.move_cursor(row=grid.get_row_index(self.model), animate=False)
@@ -498,7 +510,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.query_one("#details", Static).update(
                 self.tr("{name}   ·   {window:g} s window / {hop:g} s hop\nSounds   {sounds}\nHeads    {heads}",
                         name=spec.name, window=spec.window_seconds, hop=spec.hop_seconds,
-                        sounds=", ".join(self.tr(sound(k)) for k in spec.keys), heads=", ".join(spec.heads)))
+                        sounds=", ".join(self.tr(sound(k)) for k in spec.keys), heads=", ".join(spec.heads)) +
+                "\nESP32    " + self.board_status(name, detail=True))
 
     @on(DataTable.RowSelected, "#models")
     def select_model(self, event: DataTable.RowSelected) -> None:
@@ -530,8 +543,10 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
     def package_details(self, name):
         doc = self.packages[name]
         audio = doc["audio"]
+        source = self.original(name)
+        kept = "\n" + self.tr("The FP32 original {name} is kept. Choose it on page 4 to compare scores.", name=source) if source else ""
         return (f"{doc['name']} {doc['version']}   ·   {doc['runtime']}   ·   {audio['sample_rate']} Hz\n"
-                + self.package_status(doc) + "\nESP32 · " + self.model_state(name, detail=True) + "\n" + ", ".join(doc["labels"]))
+                + self.package_status(doc) + kept + "\nESP32 · " + self.board_status(name, detail=True) + "\n" + ", ".join(doc["labels"]))
 
     def package_status(self, doc):
         if reason := external.unavailable(doc):
@@ -540,7 +555,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         return self.tr(status) + " · " + (", ".join(doc.get("profiles", [])) or "—")
 
     def highlighted_model(self):
-        grid = self.query_one("#models", DataTable)
+        grid = self.query_one("#convert-models" if self.page == 9 else "#models", DataTable)
         return grid.ordered_rows[grid.cursor_row].key.value if grid.row_count else None
 
     def action_install_detector(self):
@@ -557,7 +572,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.action_reload()
             grid = self.query_one("#models", DataTable)
             if self.page == 2 and doc["id"] in self.packages:
-                grid.move_cursor(row=grid.get_row_index(doc["id"]), animate=False)
+                grid.move_cursor(row=grid.get_row_index(self.listed_as(doc["id"])), animate=False)
                 grid.focus()
             self.status(self.tr("FP32 · Press Enter to select, then 8 to convert or 4 to test on PC.")
                         if self.checks[doc["id"]].state == "FP32" else self.package_status(doc))
@@ -571,24 +586,30 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.push_screen(DetectorPicker(self.state.prefs.package_folders), install)
 
     def action_remove_detector(self):
-        if self.busy or self.page != 2:
+        if self.busy or self.page not in (2, 9):
             return
         name = self.highlighted_model()
         if name not in self.packages:
             self.notify(self.tr("Select an external detector first."))
             return
+        source = self.original(name)
 
-        def remove(confirmed):
-            if confirmed:
+        def remove(action):
+            if action:
                 try:
-                    remove_package(name)
+                    for key in (name, source) if action == "remove-both" else (name,):
+                        remove_package(key)
                 except (OSError, ValueError) as exc:
                     self.notify(str(exc), severity="error", markup=False)
                 self.action_reload()
 
-        self.push_screen(Choice(self.tr("Remove {name}?", name=name),
-                                self.tr("Recordings and saved results will stay on disk."),
-                                [("remove-package", "Remove")]), remove)
+        lines, actions = [self.tr("Recordings and saved results will stay on disk.")], [("remove-package", "Remove")]
+        if source:
+            lines.insert(0, self.tr("Keep the FP32 original {name} to convert it again, or remove both.", name=source))
+            actions = [("remove-package", "Remove INT8 copy"), ("remove-both", "Remove both")]
+        if name == self.board_model():
+            lines.append(self.tr("The ESP32 keeps running this model, but the app can no longer test it."))
+        self.push_screen(Choice(self.tr("Remove {name}?", name=name), "\n".join(lines), actions), remove)
 
     def fill_clips(self) -> None:
         grid = self.query_one("#clips", DataTable)
@@ -686,7 +707,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         if self.page == 3 and (not self.clips or self.pending_sample) and not self.busy:
             self.preview_sample()
             return
-        if (self.busy and not self.tasks_panel.running) or not self.slug:
+        if (self.busy and not self.tasks_panel.running and not self.mic.recording) or not self.slug:
             if not self.busy:
                 self.notify(self.tr("Select or import a recording first."))
             return
@@ -929,21 +950,113 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.shortcuts()
 
         def saved(slug):
+            if self.mic.monitoring:
+                self.mic.message(self.mic.summary())
+                self.status(self.mic.summary())
+                return
             if not slug:
                 self.status(self.tr("No recording saved."))
                 return
             self.modified[slug] = time()
             self.clips[slug] = self.store.meta(slug)
             self.filter_text = ""
-            self.display_run(slug, "board" if self.mic.on_board else "pc")
+            source = self.mic.saved_source(slug)
+            self.display_run(slug, source)
             self.comparisons.clear_project()
             self.dashboard()
             message = self.tr("Saved {slug}   ·   {count} alerts   ·   3  Recordings   ·   W  Web UI",
                               slug=slug, count=len(self.alerts))
+            if self.mic.on_board and source == "pc":
+                message += "\n" + self.tr("The ESP32 stopped early. This recording has the PC result only.")
             self.mic.message(message)
             self.status(self.tr("Microphone off. Press R to start again.") if self.page == 6 else message)
 
         self.start_job(self.tr("Live mic"), lambda: self.mic.capture(device), saved, can_stop=True)
+
+    def action_alerts(self) -> None:
+        """Open during a recording too, to silence one sound without stopping."""
+        if not self.mic.sounds():
+            self.notify(self.tr("Select a detector on page 2 first."))
+            return
+
+        def save(values):
+            if values:
+                self.profile = values.pop("profile", self.profile)
+                self.remember(profile=self.profile, **values)
+                self.fill_scores()
+                self.dashboard()
+                self.mic.show_alert_rule()
+
+        self.push_screen(AlertSettings(), save)
+
+    def action_board_mic(self) -> None:
+        from ..reallife.board_mic import NO_SUPPORT
+        from .board_mic import BoardMicSettings
+        from .connection import connected
+        if self.busy:
+            self.notify(self.tr("A task is already running."))
+            return
+        port = self.port
+
+        def read():
+            with connected(port) as (_, board):
+                if "mic" not in board.info():
+                    raise ValueError(NO_SUPPORT)
+                return board.settings()
+
+        def closed(settings):
+            if settings:
+                self.status(self.tr("The ESP32 keeps these settings without power."))
+            self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: svc.probe(port),
+                           self.device_result, on_error=self.handle_probe_error)
+
+        self.start_job(self.tr("ESP32 microphone"), read,
+                       lambda settings: self.push_screen(BoardMicSettings(port, settings), closed))
+
+    def action_alert_log(self) -> None:
+        def show(slug):
+            if slug:
+                self.filter_text = ""
+                self.slug, self.source, self.diff_only = slug, "pc", False
+                self.fill_clips()
+                self.dashboard()
+                self.action_page(3)
+
+        self.push_screen(AlertHistory(), show)
+
+    def clip_saved(self, slug: str) -> None:
+        """Add a recording during a listening session. Keep the selection of the user."""
+        self.modified[slug] = time()
+        self.clips[slug] = self.store.meta(slug)
+        self.fill_clips()
+        self.dashboard()
+
+    def offer_recovery(self) -> None:
+        """A recording that was cut off by a crash or a closed terminal is still on disk."""
+        from ..reallife import drafts
+        draft = next(iter(drafts.unfinished(self.store)), None)
+        if draft is None:
+            return
+
+        def saved(slug):
+            self.modified[slug] = time()
+            self.clips[slug] = self.store.meta(slug)
+            self.display_run(slug, "pc")
+            self.dashboard()
+            self.status(self.tr("Saved {name}. Press 3 to open it.", name=slug))
+            self.offer_recovery()
+
+        def choose(action):
+            if action == "recover-draft":
+                self.start_job(self.tr("Saving the unfinished recording"), lambda: drafts.recover(draft, self.model), saved)
+            elif action == "drop-draft":
+                draft.drop()
+                self.offer_recovery()
+
+        detail = "\n".join((draft.slug, self.mic.clock(drafts.seconds(draft)),
+                            self.tr("RSED closed before it saved this recording. Cancel to decide later.")))
+        self.push_screen(Choice(self.tr("Unfinished recording"), detail,
+                                [("recover-draft", "Save it"), ("drop-draft", "Delete")], default="recover-draft"), choose)
 
     def action_discard_mic(self) -> None:
         self.mic.finish(discard=True)
@@ -991,6 +1104,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.filter_text, self.source, self.diff_only = "", "both", False
             self.action_page(1)
             self.action_reload()
+            self.offer_recovery()
 
         def choose(value):
             if value in ("new", "open"):
@@ -1362,7 +1476,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     def watch_board(self):
         """Check presence without reopening a connected device or attaching outside page 5."""
-        if self.page != 5 and (self.page not in (2, 3, 4, 9) or not self.packages):
+        if self.page not in (2, 5) and not (self.page == 6 and self.mic.uses_board) and (
+                self.page not in (3, 4, 9) or not self.packages):
             return
         if (self.port != AUTO or self.busy or self.checking_usb
                 or self.screen is not self.screen_stack[0] or monotonic() < self.retry_usb_after):
@@ -1393,6 +1508,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             elif info:
                 self.board_info = info
                 self.connection_hint = ""
+                self.remember_board(info)
             else:
                 return
             self.refresh_device()
@@ -1443,7 +1559,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.query_one("#port", Static).update(
             self.tr("Port    {port}\nClip    {clip}", port=self.port_label, clip=self.slug or self.tr("Choose on page 3")))
         info = self.board_info
-        self.query_one("#board-details").display = bool(info)
+        self.query_one("#board-actions").display = bool(info)
         key = self.board_model()
         self.query_one("#use-board").display = bool(key and key != self.model)
         if info:
@@ -1527,10 +1643,12 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             if row < grid.row_count:
                 grid.move_cursor(row=row, animate=False)
         self.conversion_hint()
+        self.mic.show_hint()
         self.sync_controls()
 
     def device_result(self, info) -> None:
         self.board_info = info
+        self.remember_board(info)
         self.connection_hint = ""
         self.missing_port = False
         self.refresh_device()

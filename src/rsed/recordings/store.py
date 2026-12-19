@@ -52,6 +52,10 @@ class RecordingStore:
         return self.project.path / "benchmarks" if self.project else self.root / ".benchmarks"
 
     @property
+    def alert_log(self) -> Path:
+        return self.project.path / "alerts.csv" if self.project else self.root / ".alerts.csv"
+
+    @property
     def comparisons(self) -> Path:
         return self.project.path / "comparisons" if self.project else self.root / ".comparisons"
 
@@ -118,19 +122,29 @@ class RecordingStore:
         slug = slug or slug_of(src)
         out = self.path(slug)
         out.mkdir(parents=True, exist_ok=True)
-        pcm = to_int16(load_audio(src, SR))
-        if not pcm.size:
-            raise ValueError("empty audio file")
+        info = sf.info(src)
+        if (info.samplerate, info.channels, info.subtype) == (SR, 1, "PCM_16") and info.frames:
+            # A microphone recording can last for hours. Its samples are copied without loading them all.
+            pcm = np.lib.format.open_memmap(out / "pcm.npy", "w+", np.int16, (info.frames,))
+            with sf.SoundFile(src) as f:
+                for a in range(0, len(pcm), 60 * SR):
+                    f.read(dtype="int16", out=pcm[a:a + 60 * SR])
+            pcm.flush()
+        else:
+            pcm = to_int16(load_audio(src, SR))
+            if not pcm.size:
+                raise ValueError("empty audio file")
+            np.save(out / "pcm.npy", pcm)
         parts = min(parts, len(pcm))
-        np.save(out / "pcm.npy", pcm)
         dur = len(pcm) / SR
         edges = np.linspace(0.0, dur, parts + 1)
-        listen = pcm.astype(np.float32) / 32768.0
-        gain = 0.89 / max(float(np.abs(listen).max()), 1e-6)
+        edges = [int(round(edge * SR)) for edge in edges]
+        peak = max(int(np.abs(pcm[a:b].astype(np.int32)).max(initial=0)) for a, b in zip(edges, edges[1:]))
+        gain = 0.89 / max(peak / 32768.0, 1e-6)
         meta_parts = []
         for i in range(parts):
-            a, b = int(round(edges[i] * SR)), int(round(edges[i + 1] * SR))
-            seg = listen[a:b]
+            a, b = edges[i], edges[i + 1]
+            seg = pcm[a:b].astype(np.float32) / 32768.0
             sf.write(out / f"part_{i + 1:02d}.mp3", seg * gain, SR, format="MP3")
             mel = log_mel(pcm[a:b])
             spectrogram_png(out / f"part_{i + 1:02d}.png", mel)

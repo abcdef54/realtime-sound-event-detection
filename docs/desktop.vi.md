@@ -59,7 +59,7 @@ Nhấn số để đổi trang. **F1** mở hướng dẫn của trang đang xem
 
 ### 2 · Mô hình
 
-**F7** nhận ZIP hoặc thư mục chứa `manifest.json`. Dán đường dẫn, nhấn Enter hoặc duyệt bằng ↓, Space và Ctrl+Enter. Dùng ↑↓ xem thông tin. Enter chọn mô hình chạy. **I** xem điểm theo âm. **F5** đọc lại danh sách. **F8** gỡ gói đã cài, giữ kết quả cũ. Chỉ chạy gói tin cậy. Xem [định dạng gói](detector-packages.md).
+**F7** nhận ZIP hoặc thư mục chứa `manifest.json`. Dán đường dẫn, nhấn Enter hoặc duyệt bằng ↓, Space và Ctrl+Enter. Dùng ↑↓ xem thông tin. Enter chọn mô hình chạy. **I** xem điểm theo âm. **F5** đọc lại danh sách. **F8** gỡ gói đã cài, giữ kết quả cũ. Mô hình đã chuyển đổi chỉ có một dòng, là bản INT8. Chỉ chạy gói tin cậy. Xem [định dạng gói](detector-packages.md).
 
 | Cột ESP32 | Cách hiểu |
 |---|---|
@@ -98,7 +98,59 @@ Dùng `{"events": []}` khi đã xác minh tệp không có sự kiện. Bỏ t�
 
 ### 6 · Thu âm
 
-Chọn bộ tích hợp hoặc INT8 ở tab 2. Với INT8, mặc định PC xử lý. Bấm **Chạy trên ESP32** nếu muốn gửi âm thanh từ mic máy tính cho bo qua USB. Khi lưu, ứng dụng xử lý lại bản thu trên thiết bị đã chọn để tính cả đoạn cuối. **F5** quét mic. Chọn đầu vào và nhấn **R**. Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
+Chọn bộ tích hợp hoặc INT8 ở tab 2. **Nghe từ** chọn mic, **F5** quét lại danh sách. Danh sách có cả [mic của ESP32](#dùng-mic-gắn-trên-esp32). **Chạy ở** chọn PC hoặc ESP32. ESP32 phải đang chạy đúng mô hình đã chọn. Nếu dùng mic máy tính, bo nhận âm thanh qua USB. Xem [mic và bo mạch được hỗ trợ](hardware.vi.md). Nhấn **R** để bắt đầu. Khi bộ tích hợp chạy trên ESP32, PC cũng chạy song song, nên bạn có thể nhấn **V** ở tab 3 để so sánh hai kết quả. Với INT8, ứng dụng chạy lại bản thu trên thiết bị đã chọn khi lưu. Nếu ESP32 mất kết nối, PC chạy tiếp và bản ghi vẫn có kết quả PC. **Lưu** chọn phần nào được giữ trên ổ đĩa. Xem [Nghe nhiều giờ](#nghe-nhiều-giờ). Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. **Báo cho tôi** (Ctrl+N) chọn loại âm thanh cần báo, môi trường dùng để báo và cách báo: tiếng báo, thông báo trên máy tính hoặc cả hai. Ứng dụng cũng hiện dòng báo ở mọi tab. Bạn có thể tắt một loại âm ngay khi đang thu. Kết quả đã lưu vẫn có đủ mọi âm thanh. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
+
+#### Nghe nhiều giờ
+
+1. Ở tab 6, đặt mục **Lưu** thành một trong ba lựa chọn.
+
+| Lưu | Phần được giữ trên máy này | Khi nào dùng |
+|---|---|---|
+| **Toàn bộ bản thu** | Một bản ghi WAV cùng các cảnh báo. Mỗi giờ tốn khoảng 0,5 GB. | Thử trong vài phút |
+| **Chỉ quanh cảnh báo** | Mỗi cảnh báo có một bản ghi, bắt đầu ít nhất 10 giây trước cảnh báo và kết thúc 5 giây sau khi hết tiếng, dài tối đa 60 giây. RSED ghi thêm nhật ký cảnh báo. | Nghe cả đêm hoặc cả ngày |
+| **Không lưu âm thanh, chỉ ghi nhật ký** | Giờ, loại âm và môi trường của từng cảnh báo | Nơi không được phép ghi âm |
+
+2. Nhấn **Ctrl+N** và tắt những âm thanh bạn đã biết trước, ví dụ tiếng chó nhà. Âm đã tắt vẫn có trong nhật ký nhưng không tạo bản ghi.
+3. Nhấn **R**. Hãy tắt chế độ ngủ của máy tính. RSED không nghe được khi máy ngủ.
+4. Bạn vẫn dùng được tab 1 và tab 3. Bạn có thể nghe bản ghi hoặc mở dòng thời gian trong lúc RSED đang nghe. Mic cũng nghe thấy âm thanh bạn phát.
+5. Nhấn **Esc** để dừng.
+
+**Nhật ký cảnh báo** (Ctrl+E) liệt kê mọi cảnh báo và những lúc bắt đầu nghe, dừng nghe hoặc mất mic. Nhấn **Enter** để mở bản ghi của một cảnh báo. Nhật ký là tệp `alerts.csv` trong thư mục dự án và mở được bằng Excel.
+
+Nếu mic bị ngắt, RSED tự mở lại sau mỗi 5 giây. Nếu RSED hoặc terminal bị đóng giữa chừng, lần mở sau ứng dụng sẽ hỏi bạn có muốn lưu phần âm thanh còn trên ổ đĩa không. Hãy chờ một phút rồi mới mở lại RSED, vì tệp mới hơn có thể thuộc về một cửa sổ khác đang chạy.
+
+#### Dùng mic gắn trên ESP32
+
+Bo có thể nghe bằng mic I2S hoặc PDM gắn trực tiếp, có hoặc không có máy tính. Bạn cần ESP32-S3 N16R8 và một mô hình tích hợp. Hãy kiểm tra linh kiện ở [trang hỗ trợ](hardware.vi.md#mic-gắn-trên-esp32) trước.
+
+1. Ở tab 2, chọn một mô hình tích hợp rồi nhấn **F**. Nếu cột ESP32 ghi **F để cập nhật**, bo đang chạy firmware cũ hơn tính năng này. Nhấn **F** để cập nhật.
+2. Ngắt điện rồi nối mic. Đây là các chân ứng dụng gợi ý. Bạn có thể chọn chân khác.
+
+| Mic I2S | ESP32-S3 | Mic PDM | ESP32-S3 |
+|---|---|---|---|
+| VDD | 3V3 | VDD | 3V3 |
+| GND | GND | GND | GND |
+| SCK hoặc BCLK | GPIO 4 | CLK | GPIO 42 |
+| WS hoặc LRCL | GPIO 5 | DAT | GPIO 41 |
+| SD hoặc DOUT | GPIO 6 | SEL, nếu có | GND |
+| L/R | GND | | |
+
+3. Cắm vào cổng USB tích hợp. Ở tab 6, đặt **Nghe từ** thành **Mic của ESP32** rồi nhấn **Ctrl+B**.
+4. Chọn loại mic và nhập số GPIO. Bấm **Thử mic** rồi vỗ tay. Chỉnh độ khuếch đại đến khi tiếng vỗ tay to đạt khoảng -10 dBFS.
+5. Không bắt buộc. Nhập **GPIO báo động** nếu bạn nối LED, mô-đun còi chủ động hoặc mô-đun rơ-le. Bấm **Thử báo động** để bật trong 2 giây.
+6. Bấm **Lưu**. Bo giữ cài đặt này cả khi mất điện.
+7. Đặt **Chạy ở** thành **ESP32** để dùng quyết định của bo, hoặc **PC** để chỉ dùng mic của bo. Nhấn **R**.
+
+**Khi không có máy tính.** Sau bước 6, bo nghe bất cứ khi nào có điện. Bo dùng môi trường và các âm đã tắt của lần nghe gần nhất ở tab 6. Bo giữ 256 cảnh báo gần nhất cho đến khi mất điện hoặc khởi động lại. Để đọc, hãy kết nối bo mà không ngắt điện rồi bấm **Đọc từ ESP32** trong nhật ký cảnh báo (Ctrl+E). Nếu bo vẫn cắm USB trong lúc RSED đóng thì bo chưa hề mất điện.
+
+**Bản sao lưu.** Cài đặt đã lưu nằm trong flash. Sau khi bạn đổi cài đặt, lần nhấn **F** tiếp theo sẽ hỏi sao lưu mới. Nếu bạn khôi phục bản sao cũ hơn, ứng dụng hỏi trước khi trả lại toàn bộ flash, và cài đặt cũng trở về như cũ.
+
+| Vấn đề | Cần kiểm tra |
+|---|---|
+| **Không có tín hiệu** | Số GPIO, dây 3V3 và GND. Đặt **Kênh** đúng bên mà chân L/R chọn |
+| **ESP32 không khởi động được mic** | Thử GPIO khác. Chân đầu tiên có thể đang được dùng trên bo của bạn |
+| **Quá nhỏ** hoặc **Quá to** | Độ khuếch đại và khoảng cách tới nguồn âm |
+| **Âm thanh bị mất** trong phần chi tiết ở tab 5 | Hãy báo lỗi. Các mô hình đủ nhanh để đọc hết mọi giây |
 
 ### 7 · So sánh
 
@@ -110,7 +162,7 @@ PC tính chênh lệch B trừ A. A và B ghi nơi chạy suy luận. Có thể 
 
 ### 8 · Chuyển mô hình
 
-Cài gói bằng **F7** ở tab 2. Mở tab 8, chọn dòng FP32 và nhấn Enter hoặc **Ctrl+K**. Chọn một WAV đại diện cho môi trường thực tế. Bộ hiệu chuẩn dùng tối đa 20 giây, hai triệu khung nguồn và 32 cửa sổ mỗi tệp. Phần chuyển đổi chạy bằng LiteRT trên PC. Theo dõi bước hiện tại và thời gian đã chạy. Mô hình nhỏ có thể hoàn tất cả 5 bước trong chưa đầy một giây. Ứng dụng kiểm tra đầu ra và cài gói `_int8` riêng. Nếu trùng ID, về tab 2 và dùng **F8** gỡ bản cũ sau khi kiểm tra. Đánh giá trên dữ liệu riêng với cùng ngưỡng trước khi sử dụng.
+Cài gói bằng **F7** ở tab 2. Mở tab 8, chọn dòng FP32 và nhấn Enter hoặc **Ctrl+K**. Chọn một WAV đại diện cho môi trường thực tế. Bộ hiệu chuẩn dùng tối đa 20 giây, hai triệu khung nguồn và 32 cửa sổ mỗi tệp. Phần chuyển đổi chạy bằng LiteRT trên PC. Theo dõi bước hiện tại và thời gian đã chạy. Mô hình nhỏ có thể hoàn tất cả 5 bước trong chưa đầy một giây. Ứng dụng kiểm tra đầu ra và cài gói `_int8` riêng. Gói này thay dòng FP32 ở tab 2 và tab 8. Bản FP32 gốc vẫn còn trên máy. Chọn bản này ở tab 4 để so điểm. Dòng FP32 hiện lại khi bạn đang chọn nó. **Delete** hoặc **F8** gỡ bản INT8 hoặc gỡ cả hai. Muốn chuyển lại, hãy gỡ bản INT8 trước. Đánh giá trên dữ liệu riêng với cùng ngưỡng trước khi sử dụng.
 
 Chỉ hỗ trợ gói TFLite waveform mono NT hoặc NTC có một đầu vào và một đầu ra điểm cố định. Kiểm tra danh sách phép toán trong [embedded.py](../src/rsed/adapters/embedded.py). Giới hạn gói mô hình đầu vào 8 MiB, đồ thị INT8 2 MiB và vùng tensor 2 MiB. Với ONNX, Python hoặc đồ thị bị chặn, xuất lại TFLite từ mã huấn luyện với phép toán phù hợp. Đổi đuôi tệp không chuyển được mô hình.
 
@@ -128,39 +180,76 @@ Nếu tab 8 đã hiện **Đã nạp · Tùy chọn**, hãy nhấn **Enter** đ�
 |---|---|
 | Chạy mô hình trên âm thanh lưu trong flash, không cần PC sau khi nạp | Tab 8 → **Nạp mô hình** |
 | Chạy bộ dữ liệu từ PC qua USB trên mô hình INT8 tùy chỉnh | Tab 4 → **Bộ mẫu** → chọn đúng INT8 → **Chạy trên ESP32** |
-| Dùng lại Strix 4.0 sau khi nạp | Tab 5 → **Khôi phục firmware** |
+| Dùng lại Strix 4.0 sau khi nạp | Tab 5 → **Bản sao và khôi phục** |
 
 Chế độ độc lập chạy lặp lại âm mẫu hoặc một tệp âm thanh bạn chọn. Bo tự chuẩn hóa âm thanh, lượng tử hóa đầu vào, suy luận và so điểm với ngưỡng từng lớp. Phiên bản này chưa thu âm môi trường từ mic. Khi thử qua USB, PC chuẩn bị dữ liệu, kiểm tra điểm INT8 và lưu kết quả. ESP32 chạy mô hình. Muốn dùng mic máy tính, mở tab 6.
+
+### Đổi mô hình trên ESP32
+
+Tab 2 cho biết bo có thể làm gì với từng mô hình. Chọn một mô hình rồi nhấn **F** để đưa lên bo.
+
+| Cột ESP32 | Ý nghĩa | Khi nhấn **F** |
+|---|---|---|
+| Đang chạy | Bo đang kết nối chạy đúng mô hình này. | Không ghi lại. Mô hình tùy chỉnh có thể đổi âm thanh. **F để cập nhật** nghĩa là ứng dụng có firmware mới hơn |
+| Đã chạy | Đúng mô hình này đã từng chạy trên chip được ghi bên cạnh. | Cài mô hình tích hợp hoặc nạp bản INT8 |
+| Bản sao | Có bản sao lưu của bo đang kết nối chứa mô hình này. | Cài firmware có sẵn trong ứng dụng. Nếu ứng dụng không có firmware cho bo này thì khôi phục bản sao mới nhất |
+| INT8 | Mô hình tùy chỉnh đã sẵn sàng để nạp. | Bắt đầu các bước nạp bên dưới |
+| FP32 | Mô hình tùy chỉnh cần bản INT8. | Nhắc mở tab 8 |
+| Có thể cài | Bản Desktop có sẵn firmware của mô hình này cho ESP32-S3 N16R8. | Bắt đầu [cài mô hình](#cài-mô-hình-tích-hợp) |
+| Chỉ PC | Chưa có firmware cho chip đang kết nối và chưa có bản sao nào của bo này chứa mô hình. | Chỉ tới [cách build bằng ESP-IDF](../rsed_c/README.md#regenerate-the-reference-build) |
+
+Trước mỗi lần ghi, ứng dụng so flash hiện tại với các bản sao trên máy. Nếu chưa có bản nào khớp, ứng dụng hỏi bạn có muốn sao lưu không. **Có, sao lưu** đọc toàn bộ flash, mất khoảng 90 giây với bo 16 MB, rồi mới ghi mô hình. **Không sao lưu** ghi ngay và bạn không khôi phục lại được firmware cũ. Mô hình đã thay đổi được tính là mô hình mới, nên dấu **Đã chạy** cũ không còn áp dụng.
+
+### Cài mô hình tích hợp
+
+Bản Desktop có sẵn firmware của mọi mô hình tích hợp cho **ESP32-S3 N16R8** (flash 16 MB, PSRAM octal 8 MB). Bo mới hoặc bo trống cũng dùng được. Bạn không cần ESP-IDF. Ứng dụng từ chối mọi bo khác trước khi ghi.
+
+1. Cắm vào cổng USB tích hợp của bo. Đóng các ứng dụng khác đang giữ cổng. Nếu tab 5 không nhận được phản hồi từ RSED, hãy làm tiếp bước sau.
+2. Ở tab 2, chọn một mô hình, ví dụ **strix_4.0**, rồi nhấn **F**. Bo khởi động lại. Ứng dụng kiểm tra chip, dung lượng flash và PSRAM rồi tìm bản sao của flash hiện tại.
+3. Đọc kỹ phần sẽ bị thay thế. Nếu bo đã chạy được ứng dụng ESP-IDF và còn đủ chỗ, chỉ phần ứng dụng thay đổi. Nếu không, ứng dụng ghi cả bộ khởi động và bảng phân vùng, đồng thời xóa cấu hình do firmware cũ lưu.
+4. Nếu ứng dụng hỏi về sao lưu, chọn **Có, sao lưu** hoặc **Không sao lưu**. Nếu không, chọn **Nạp mô hình**. Chờ hộp **Nạp mô hình lên ESP32 thành công**. Ứng dụng đọc mã băm của mô hình từ bo trước khi báo thành công.
+
+Nếu không kết nối được, giữ nút **BOOT** khi cắm lại USB rồi thử lại. Nếu ứng dụng báo thiếu esptool, chạy lệnh hiện trên màn hình. Cấu hình `desktop` đã có sẵn esptool.
+
+### Xóa trắng bo
+
+Nút **Xóa trắng bo** ở tab 5 xóa toàn bộ flash, gồm cả bộ khởi động và cấu hình đã lưu. Dùng nút này khi muốn làm lại từ đầu. Xóa một bản sao lưu chỉ thay đổi máy tính.
+
+1. Ở tab 5, chọn **Xóa trắng bo**. Ứng dụng tìm bản sao của flash hiện tại.
+2. Nếu chưa có bản sao nào khớp, chọn **Có, sao lưu** hoặc **Không sao lưu**.
+3. Xác nhận **Xóa trắng bo**. Ứng dụng xóa flash rồi kiểm tra mọi byte đều trống.
+
+ESP32-S3 N16R8 trống nhận được [mô hình tích hợp](#cài-mô-hình-tích-hợp) từ tab 2. Nạp mô hình INT8 tùy chỉnh sau bước đó, vì mô hình này cần bộ khởi động. Ứng dụng không có bộ khởi động cho các bo khác. Hãy sao lưu trước khi xóa các bo đó.
 
 ### Chuẩn bị
 
 - Dùng bản Desktop có esptool. Các ảnh ứng dụng đã đi kèm gói. Bạn không cần cài ESP-IDF để dùng các nút này.
 - Đóng các ứng dụng giữ cổng. Ở tab 5, nhấn **O** để chọn đúng cổng nếu có nhiều bo hoặc dùng bộ chuyển USB sang UART. Windows thường hiển thị COM, Linux dùng /dev/ttyACM hoặc /dev/ttyUSB và macOS dùng /dev/cu. Với WSL, gắn thiết bị USB vào Linux trước.
 - Chỉ dùng gói mô hình bạn tin cậy. Khi ghi flash, giữ nguồn ổn định và giữ cáp USB kết nối. Ứng dụng đang chạy sẽ bị thay thế. Mất nguồn khi ghi có thể khiến bo không khởi động được.
-- **Sao lưu firmware** ở tab 5 khởi động lại bo, đọc toàn bộ flash và đối chiếu với thiết bị. Bản sao có thể chứa dữ liệu riêng tư. Giữ cả thư mục ngoài Git. Vị trí mặc định là ~/RSED/firmware-backups hoặc thư mục firmware-backups trong RSED_HOME. Dấu ~ chỉ thư mục người dùng.
+- **Sao lưu firmware** ở tab 5 khởi động lại bo, đọc toàn bộ flash và đối chiếu với thiết bị. Bản sao có thể chứa dữ liệu riêng tư. Giữ cả thư mục ngoài Git. Vị trí mặc định là ~/RSED/firmware-backups hoặc thư mục firmware-backups trong RSED_HOME. Dấu ~ chỉ thư mục người dùng. Nếu đã có bản sao giống hệt, RSED dùng lại bản đó và không lưu thêm 16 MB.
 
 ### Nạp và kiểm tra
 
 1. Tại tab 2, nhấn **F7** và chọn **Cài mẫu · FP32** hoặc gói riêng. Đã có bản INT8 thì sang bước 3.
 2. Tại tab 8, chọn dòng FP32 và nhấn **Enter**. Chọn **Âm mẫu** để thử. Đóng hộp kết quả.
 3. Chọn dòng INT8 rồi bấm **Nạp mô hình**. Chọn **Âm mẫu** để dùng một giây âm 440 Hz và một giây yên lặng. Hoặc chọn **Chọn WAV** để lưu âm thanh riêng trên bo.
-4. Chờ ứng dụng tự tạo và xác minh một bản sao mới. Kiểm tra tên mô hình và cổng. Nhấn **Esc** để dừng trước khi ghi nếu có sai khác.
-5. Xác nhận **Nạp mô hình**. RSED đối chiếu lại thiết bị, ghi riêng vùng ứng dụng và xác minh các sector vừa ghi. Chờ hộp **Nạp mô hình lên ESP32 thành công**. RSED tự chọn mô hình cho các tab khác.
+4. Kiểm tra tên mô hình và cổng. Nhấn **Esc** để dừng trước khi ghi nếu có sai khác.
+5. Xác nhận **Nạp mô hình**. Nếu firmware hiện tại chưa có bản sao, chọn **Có, sao lưu** hoặc **Không sao lưu** thay cho bước này. RSED đối chiếu lại thiết bị, ghi riêng vùng ứng dụng và xác minh các sector vừa ghi. Chờ hộp **Nạp mô hình lên ESP32 thành công**. RSED tự chọn mô hình cho các tab khác.
 6. Khi đã hoàn tất, bạn có thể cấp nguồn riêng cho bo. Sau mỗi lần khởi động, bo đọc lại mô hình và âm thanh từ flash. Khi cần xem kết quả, kết nối lại và bấm **U** ở tab 5.
 
-Trong **5 → Chi tiết**, **Cửa sổ đã xử lý** hiển thị hai lần đọc trên cùng phiên kết nối. Số thứ hai phải lớn hơn số đầu. **Đạt ngưỡng** đếm cửa sổ có ít nhất một lớp đạt ngưỡng. Một sự kiện dài có thể đóng góp nhiều cửa sổ. Mở cổng có thể khởi động lại một số bo. So sánh hai số trong cùng dòng.
+Trong **5 → Chi tiết**, **Cửa sổ đã xử lý** hiển thị hai lần đọc trên cùng phiên kết nối. Số thứ hai phải lớn hơn số đầu. **Đạt ngưỡng** đếm cửa sổ có ít nhất một lớp đạt ngưỡng. Một sự kiện dài có thể đóng góp nhiều cửa sổ. So sánh hai số trong cùng dòng.
 
 ### Khôi phục
 
-1. Tại tab 5, chọn **Khôi phục firmware**. Chọn bản sao theo thời điểm UTC và MAC. Ưu tiên bản ngay trước lần nạp gần nhất.
-2. Kiểm tra cổng, thời điểm và MAC rồi xác nhận. Ứng dụng kiểm tra đúng bo và dữ liệu ngoài vùng ứng dụng. Sau khi ghi, ứng dụng đối chiếu toàn bộ flash với bản sao.
-3. Nếu bản cũ là RSED, nhấn **U** để kiểm tra tên và mã băm. Với firmware khác, dùng công cụ của firmware đó. Nếu bo không khởi động, vào chế độ tải theo hướng dẫn nhà sản xuất rồi thử khôi phục trên cổng đúng. Không xóa toàn bộ flash.
+1. Tại tab 5, chọn **Bản sao và khôi phục**. Chọn bản sao theo tên mô hình và giờ máy tính rồi nhấn **Enter**. Bản sao của bo đang kết nối nằm đầu danh sách và có ghi **Bo này**. Nếu dùng bộ chuyển USB, hãy đối chiếu MAC. Tại đây bạn cũng có thể đổi tên, xem chi tiết hoặc xóa bản sao. Xóa bản sao không làm thay đổi ESP32. Có thể khôi phục bất kỳ bản sao nào của bo, kể cả sau khi đã nạp nhiều mô hình khác.
+2. Kiểm tra cổng, tên mô hình và thời điểm rồi xác nhận. Ứng dụng kiểm tra đúng bo và dữ liệu ngoài vùng ứng dụng. Sau khi ghi, ứng dụng đối chiếu toàn bộ flash với bản sao.
+3. Nếu bản cũ là RSED, nhấn **U** để kiểm tra tên và mã băm. Với firmware khác, dùng công cụ của firmware đó. Nếu bo không khởi động, vào chế độ tải theo hướng dẫn nhà sản xuất rồi thử khôi phục trên cổng đúng. Không tự xóa toàn bộ flash bằng công cụ khác.
 
 ### Phạm vi hỗ trợ
 
 Đã thử thật trên ESP32-S3 N16R8, flash 16 MiB, PSRAM 8 MiB, USB Serial/JTAG, ứng dụng factory 15 MiB. Các ảnh cho ESP32, S2, S3 thông thường, C2, C3, C5, C6, C61, H2 và P4 đã biên dịch. Cần kiểm tra phần cứng từng bo trước khi triển khai thực tế.
 
-RSED chọn ảnh theo chip, kiểm tra phiên bản và phân vùng. Cần bộ khởi động và ứng dụng ESP-IDF phù hợp, bảng phân vùng có mã kiểm tại 0x8000 và phân vùng factory hoặc OTA đầu tiên khi thông tin OTA còn trống. Ứng dụng từ chối bo trống, phân vùng không xác định, OTA có lịch sử, Secure Boot hoặc flash mã hóa. Chức năng khôi phục chỉ ghi vùng ứng dụng. Nếu vùng khác đã đổi, ứng dụng dừng.
+RSED chọn ảnh theo chip, kiểm tra phiên bản và phân vùng. Cần bộ khởi động và ứng dụng ESP-IDF phù hợp, bảng phân vùng có mã kiểm tại 0x8000 và phân vùng factory hoặc OTA đầu tiên khi thông tin OTA còn trống. Ứng dụng từ chối phân vùng không xác định, OTA có lịch sử, Secure Boot hoặc flash mã hóa. Bo ESP32-S3 N16R8 còn trống cần [cài một mô hình tích hợp](#cài-mô-hình-tích-hợp) trước. Chức năng khôi phục chỉ ghi vùng ứng dụng. Nếu vùng khác đã đổi, ứng dụng dừng và hỏi trước khi khôi phục toàn bộ flash.
 
 Mô hình cần vừa trong RAM và phân vùng cùng với âm thanh. Ảnh S3 octal dùng tối đa 2 MiB cho tensor. Các ảnh dùng RAM trong có thể chỉ chạy được mô hình nhỏ. Nếu không đủ RAM, bản sao vẫn còn để khôi phục. Chọn WAV ngắn, tối đa 4 triệu khung đầu vào và 2.097.152 mẫu sau đổi tần số. Hãy kiểm tra giới hạn phân vùng thực tế của bo.
 

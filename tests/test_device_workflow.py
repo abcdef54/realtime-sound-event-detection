@@ -74,9 +74,8 @@ def test_demo_controls(tmp_path, monkeypatch):
             await pilot.press("escape")
             assert app.query_one("#convert-int8").disabled
             assert app.query_one("#benchmark-int8").display
-            await pilot.press("up")
-            assert not app.query_one("#convert-int8").disabled
-            await pilot.press("down", "enter")
+            assert app.query_one("#convert-models").row_count == 1
+            await pilot.press("enter")
             assert app.page == 4 and app.query_one("#dataset-folders").has_focus
             assert app.model == "rsed_demo_tone_int8"
             for _ in range(2):
@@ -200,6 +199,78 @@ def test_conversion_progress_and_recovery(tmp_path, monkeypatch):
             await pilot.pause()
             assert not line.display and not app.query_one("#convert-int8").disabled
             assert "Calibration failed" in str(app.query_one("#status").content)
+
+    asyncio.run(exercise())
+
+
+def test_converted_model_has_one_row(tmp_path, monkeypatch):
+    pytest.importorskip("textual")
+    pytest.importorskip("ai_edge_litert")
+    from rsed.adapters.quantize import convert
+    from rsed.demo import PACKAGE
+    from rsed.packages import discover, install_package
+    from rsed.tui.app import RsedApp
+    monkeypatch.setenv("RSED_DETECTOR_DIR", str(tmp_path / "pkgs"))
+    monkeypatch.setenv("RSED_HOME", str(tmp_path / "home"))
+    source = install_package(PACKAGE)
+    doc, _ = convert(source)
+    fp32, int8 = source["id"], doc["id"]
+
+    async def exercise():
+        app = RsedApp(store="rows", lang="en", port="manual")
+        async with app.run_test(size=(80, 24)) as pilot:
+            def rows(table):
+                return [row.key.value for row in app.query_one(table).ordered_rows if row.key.value in (fp32, int8)]
+
+            async def remove(key, choice):
+                await pilot.press(key)
+                await pilot.pause()
+                assert await pilot.click("#" + choice)
+                await pilot.pause()
+
+            await pilot.press("8")
+            assert rows("#models") == rows("#convert-models") == [int8]
+            assert fp32 in app.selectable and fp32 in str(app.query_one("#convert-hint").content)
+            for item in app.query("#page-9 Button"):
+                assert not item.display or item.region.right <= 80
+
+            # Page 4 can select the original. Its row then returns, but a second conversion would collide.
+            app.use_model(fp32)
+            app.fill_conversion()
+            assert sorted(rows("#models")) == sorted(rows("#convert-models")) == [fp32, int8]
+            assert app.highlighted_model() == fp32 and app.query_one("#convert-int8").disabled
+            await pilot.press("enter")
+            assert app.screen is app.screen_stack[0] and "already has an INT8 copy" in str(app.query_one("#convert-hint").content)
+            app.use_model(int8)
+            app.fill_conversion()
+
+            app.device_result(dict(detector="Standalone INT8", standalone="1", model_id=int8, model_ok="1", usb_invoke="1",
+                                   model_sha256=doc["artifacts"][doc["model"]], serial_port="manual"))
+            await pilot.press("delete")
+            assert fp32 in app.screen.detail and "can no longer test it" in app.screen.detail
+            await pilot.press("escape")
+            assert set(discover()[0]) == {fp32, int8}
+            await remove("delete", "remove-package")
+            assert set(discover()[0]) == {fp32} and rows("#convert-models") == [fp32]
+            assert not app.query_one("#convert-int8").disabled
+
+            convert(source)
+            app.action_reload()
+            await pilot.press("2")
+            app.query_one("#models").move_cursor(row=app.query_one("#models").get_row_index(int8))
+            await remove("f8", "remove-both")
+            assert not discover()[0] and app.query_one("#models").row_count == len(app.specs)
+
+            # Reinstalling only the original must land on a row that exists.
+            convert(install_package(PACKAGE))
+            from rsed.packages import remove_package
+            remove_package(fp32)
+            app.action_reload()
+            await pilot.press("f7")
+            assert await pilot.click("#install-demo")
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            assert fp32 in app.packages and app.highlighted_model() == int8
 
     asyncio.run(exercise())
 

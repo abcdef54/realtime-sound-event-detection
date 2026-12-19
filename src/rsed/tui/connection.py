@@ -22,7 +22,8 @@ NO_BOARD = "Waiting for an ESP32. For a USB adapter, press O to select its port.
 MULTIPLE = "Multiple ESP32 boards found. Press O to select a port."
 NO_USBIPD = "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O."
 CHECK_USBIPD = "Cannot read USB devices. Check usbipd list in PowerShell."
-WRONG_FIRMWARE = "No RSED reply. Check the detect firmware and close other serial monitors."
+WRONG_FIRMWARE = ("No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 N16R8, "
+                  "choose strix_4.0 on page 2 and press F.")
 
 
 class ConnectionIssue(RuntimeError):
@@ -34,6 +35,17 @@ def candidates() -> list[str]:
     # a firmware request to those unless the user explicitly selects the port.
     from serial.tools.list_ports import comports
     return sorted({p.device for p in comports() if (p.vid, p.pid) == USB_ID})
+
+
+def board_mac(port: str) -> str | None:
+    """Read the chip's MAC from its native USB descriptor, without opening the port or restarting the board."""
+    try:
+        from serial.tools.list_ports import comports
+    except ImportError:
+        return None
+    found = [p for p in comports() if (p.vid, p.pid) == USB_ID and port in (AUTO, p.device)]
+    mac = (found[0].serial_number or "").lower() if len(found) == 1 else ""
+    return mac if re.fullmatch(r"[0-9a-f]{2}(:[0-9a-f]{2}){5}", mac) else None
 
 
 def _usbipd(*args):

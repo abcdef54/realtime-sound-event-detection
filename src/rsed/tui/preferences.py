@@ -30,6 +30,10 @@ class Preferences:
     microphone: str = ""
     port: str = AUTO
     volume: int = 75
+    alert_chime: bool = True
+    alert_desktop: bool = True
+    muted: tuple[str, ...] = ()
+    keep: str = "all"
     folders: tuple[str, ...] = ()
     package_folders: tuple[str, ...] = ()
 
@@ -45,15 +49,15 @@ class LocalState:
         if folder is None:
             return
         choices = dict(lang=("en", "vi"), theme=("paper", "graphite"), model=detector_names(),
-                       profile=("home", "hospital"), deadline=("@5s", "@any"))
+                       profile=("home", "hospital"), deadline=("@5s", "@any"), keep=("all", "alerts", "none"))
         data = self._read("settings")
         # Earlier versions wrote the platform fallback even if no port was chosen.
         if "port_mode" not in data and data.get("port") == DEFAULT_PORT:
             data["port"] = AUTO
         for name, default in asdict(self.prefs).items():
             value = data.get(name)
-            if name in ("folders", "package_folders") and isinstance(value, list):
-                paths = tuple(x for x in value[:6] if isinstance(x, str) and x and "\0" not in x)
+            if name in ("folders", "package_folders", "muted") and isinstance(value, list):
+                paths = tuple(x for x in (value if name == "muted" else value[:6]) if isinstance(x, str) and x and "\0" not in x)
                 setattr(self.prefs, name, paths)
             elif (type(value) is type(default) and value in choices.get(name, (value,))
                   and (not isinstance(value, str) or (value.strip() and "\0" not in value))

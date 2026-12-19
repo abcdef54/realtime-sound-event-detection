@@ -1,5 +1,6 @@
 """Keep esptool output separate from Textual and hold one serial session per check."""
 from contextlib import closing
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -8,6 +9,7 @@ from tempfile import TemporaryDirectory
 import time
 
 from . import flash
+from .image import assemble, detector_chunks, detector_manifest
 
 
 def observe(port, expected=None):
@@ -33,6 +35,31 @@ def check_progress(board, first, expected=None):
     return dict(second, previous_windows=first["windows"])
 
 
+def started(port, bundle):
+    from ..runtime.board import DetectBoard
+    with closing(DetectBoard(port, timeout=6)) as board:
+        info = board.info()
+    flash.require(info.get("bundle_sha256") == bundle and info.get("model_ok") == "1", "Firmware verification failed")
+    return dict(info, serial_port=port)
+
+
+def check(esp, board, port, progress):
+    """Tell whether the flash is blank or already has a backup. Neither needs a full read."""
+    progress("Compare with saved backups")
+    current = esp.flash_md5sum(0, board["size"]).lower()
+    blank = current == hashlib.md5(flash.blank(board["size"]), usedforsecurity=False).hexdigest()
+    folder = None if blank else flash.saved_copy(board, current)
+    return dict(board=board, port=port, blank=blank, folder=str(folder or ""))
+
+
+def back_up(esp, board, port, progress):
+    result = check(esp, board, port, progress)
+    if result["blank"]:
+        return result
+    return dict(result, reused=bool(result["folder"]),
+                folder=result["folder"] or str(flash.snapshot(esp, board, progress)))
+
+
 def execute(action, port, root, folder=None):
     step = 0
 
@@ -43,15 +70,33 @@ def execute(action, port, root, folder=None):
 
     progress("Identify chip and read protection settings")
     with flash.connection(port) as (esp, board):
+        name = (root / "model").read_text(encoding="utf-8") if (root / "model").exists() else None
+        block = (root / "block").read_bytes() if (root / "block").exists() else None
+        unsaved = json.loads((root / "unsaved").read_text(encoding="utf-8")) if (root / "unsaved").exists() else None
         if action == "backup":
-            folder = flash.snapshot(esp, board, progress)
-            return dict(folder=str(folder), board=board, port=port)
-        folder = Path(folder)
-        if action == "restore":
-            return flash.restore(esp, board, folder, progress)
-        flash.require(action == "deploy", "Unknown operation")
-        block = (root / "block").read_bytes()
-        result = flash.deploy(esp, board, folder, block, progress)
+            return back_up(esp, board, port, progress)
+        if action == "check":
+            # Refuse an unsuitable board before any question or long read.
+            live = flash.Live(esp, board["size"])
+            boot = bool(name) and len(detector_chunks(board, live, name)) > 1
+            if block:
+                assemble(board, live, block)
+            return dict(check(esp, board, port, progress), boot=boot)
+        folder = Path(folder) if folder else None
+        if action in ("restore", "restore-all"):
+            return flash.restore(esp, board, folder, progress, everything=action == "restore-all")
+        if action == "erase":
+            flash.erase(esp, board, folder, progress, unsaved)
+            return {}
+        if action == "install":
+            flash.install(esp, board, folder, name, progress, unsaved)
+        else:
+            flash.require(action == "deploy", "Unknown operation")
+            result = flash.deploy(esp, board, folder, block, progress, unsaved)
+    if action == "install":
+        progress("Confirm the detector starts")
+        time.sleep(1.5)
+        return dict(info=started(port, detector_manifest()["apps"][name]["bundle_sha256"]))
     progress("Confirm independent inference")
     time.sleep(1.5)
     from .image import HEADER
@@ -61,7 +106,7 @@ def execute(action, port, root, folder=None):
     return result
 
 
-def run(action, port, watch, *, folder=None, block=None):
+def run(action, port, watch, *, folder=None, block=None, model=None, unsaved=None):
     from ..tui.connection import _USB_LOCK, resolve_port
 
     with _USB_LOCK, TemporaryDirectory(prefix="rsed-flash-") as tmp:
@@ -69,6 +114,10 @@ def run(action, port, watch, *, folder=None, block=None):
         port = resolve_port(port)
         if block is not None:
             flash.save(root / "block", block)
+        if model:
+            flash.save(root / "model", model.encode())
+        if unsaved:
+            flash.save(root / "unsaved", json.dumps(unsaved).encode())
         watch(root / "step")
         try:
             proc = subprocess.run([sys.executable, "-m", __name__, action, port, tmp, str(folder or "")],
@@ -88,4 +137,4 @@ if __name__ == "__main__":
         reply = execute(job, serial_port, directory, source)
         flash.save(directory / "result", json.dumps(reply).encode())
     except Exception as exc:
-        raise SystemExit(str(exc) or type(exc).__name__)
+        raise SystemExit(" ".join(str(exc).split()) or type(exc).__name__)

@@ -58,6 +58,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 rsed = ["resources/standalone/*.bin", "resources/standalone/*.json", "resources/standalone/*.txt",
+        "resources/esp32s3/*.bin", "resources/esp32s3/*.xz", "resources/esp32s3/*.json", "resources/esp32s3/*.txt",
         "resources/demo/*.wav", "resources/demo/*.json", "resources/demo/*.zip",
         "sdk/py.typed", "tui/*.tcss", "resources/samples/*.mp3", "resources/annotations/*.json",
         "metadata/audioset_class_labels_indices.csv",
