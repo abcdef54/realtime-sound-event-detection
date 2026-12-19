@@ -4,7 +4,7 @@
 
 I2S1 plays a glass-break clip on the data pin and I2S0 records it. Disconnect any microphone first. For each input the
 test compares the recorded audio with the clip, and the decisions that the board made while it listened with a USB
-replay of the same recording. Settings are only changed until the next restart.
+replay of the same recording. At the end it restores the settings and deletes the alerts that it caused.
 """
 import argparse
 import sys
@@ -17,6 +17,7 @@ import soxr
 
 import rsed
 from rsed.audio import load_audio, to_int16
+from rsed.reallife.board_mic import forget_alerts
 from rsed.runtime.board import BLOCK, DEFAULT_PORT, DetectBoard, MicSettings
 
 SR = 32000
@@ -84,6 +85,8 @@ def main():
     with closing(DetectBoard(args.port)) as board:
         if "mic" not in board.info():
             raise SystemExit("This firmware cannot use a microphone.")
+        if board.info()["events"] != "0":
+            raise SystemExit("The board holds alerts. Read them in the alert log of the app first (Ctrl+E).")
         before = board.settings()
         try:
             for source in ("i2s", "pdm"):
@@ -107,7 +110,9 @@ def main():
             print("lost hops", info["mic_dropped"], "· lost buffers", info["mic_overflows"])
             failed |= info["mic_dropped"] != "0" or info["mic_overflows"] != "0"
         finally:
+            board.test_signal(np.empty((0, 2), np.int32))  # It would go on until a restart.
             board.apply(before)
+            forget_alerts(board)
     sys.exit(failed)
 
 

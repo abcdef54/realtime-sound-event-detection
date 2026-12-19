@@ -141,7 +141,7 @@ Bo có thể nghe bằng mic I2S hoặc PDM gắn trực tiếp, có hoặc khô
 6. Bấm **Lưu**. Bo giữ cài đặt này cả khi mất điện.
 7. Đặt **Chạy ở** thành **ESP32** để dùng quyết định của bo, hoặc **PC** để chỉ dùng mic của bo. Nhấn **R**.
 
-**Khi không có máy tính.** Sau bước 6, bo nghe bất cứ khi nào có điện. Bo dùng môi trường và các âm đã tắt của lần nghe gần nhất ở tab 6. Bo giữ 256 cảnh báo gần nhất cho đến khi mất điện. Để đọc, hãy kết nối bo mà không ngắt điện rồi bấm **Đọc từ ESP32** trong nhật ký cảnh báo (Ctrl+E). Nếu bo vẫn cắm USB trong lúc RSED đóng thì bo chưa hề mất điện.
+**Khi không có máy tính.** Sau bước 6, bo nghe bất cứ khi nào có điện. Bo dùng môi trường và các âm đã tắt của lần nghe gần nhất ở tab 6. Bo giữ 256 cảnh báo gần nhất cho đến khi mất điện hoặc khởi động lại. Để đọc, hãy kết nối bo mà không ngắt điện rồi bấm **Đọc từ ESP32** trong nhật ký cảnh báo (Ctrl+E). Nếu bo vẫn cắm USB trong lúc RSED đóng thì bo chưa hề mất điện.
 
 **Bản sao lưu.** Cài đặt đã lưu nằm trong flash. Sau khi bạn đổi cài đặt, lần nhấn **F** tiếp theo sẽ hỏi sao lưu mới. Nếu bạn khôi phục bản sao cũ hơn, ứng dụng hỏi trước khi trả lại toàn bộ flash, và cài đặt cũng trở về như cũ.
 

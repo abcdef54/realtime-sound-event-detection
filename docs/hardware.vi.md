@@ -91,7 +91,8 @@ Một GPIO có thể bật LED qua điện trở. Hãy dùng transistor hoặc m
 | Khi nào bo nghe? | Bất cứ khi nào có điện, sau khi bạn lưu cài đặt mic một lần |
 | Bo báo theo quy tắc nào? | Môi trường và các âm đã tắt của lần nghe gần nhất bằng mic của ESP32 |
 | Bo giữ lại những gì? | 256 cảnh báo gần nhất. Bo không giữ âm thanh |
-| Khi nào cảnh báo bị mất? | Khi mất điện. Rút cáp từ củ sạc để cắm sang máy tính cũng là mất điện |
+| Khi nào cảnh báo bị mất? | Khi mất điện hoặc khi bo khởi động lại. Rút cáp từ củ sạc để cắm sang máy tính cũng là mất điện. Nút RST và các công cụ nối tiếp khác khởi động lại bo |
+| Ứng dụng có khởi động lại bo không? | Chỉ khi cài, sao lưu, khôi phục hoặc xóa firmware. Ứng dụng lưu các cảnh báo vào nhật ký cảnh báo trước |
 | Bo biết giờ bằng cách nào? | Bo đếm số giây kể từ lúc báo. Máy tính đổi thành ngày giờ khi đọc |
 | Khi nào bo tạm nghỉ? | Khi nhận âm thanh từ máy tính. Bo nghe lại sau yêu cầu cuối cùng 10 giây |
 

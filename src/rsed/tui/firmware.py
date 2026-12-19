@@ -1,4 +1,5 @@
 """Explicit confirmations for flash operations, independent of the recording library."""
+from contextlib import suppress
 from importlib import invalidate_caches
 from importlib.util import find_spec
 from pathlib import Path
@@ -31,6 +32,15 @@ def flash_state(port, watch, info=None, **wanted):
     return dict(state, name=info.get("model_id") or info.get("detector") or "")
 
 
+def keep_alerts(port, path):
+    """Every flash operation restarts the board. That clears the alerts it heard on its own, so save them first."""
+    from ..reallife.board_mic import collect_alerts
+    from .connection import connected
+    with suppress(OSError, RuntimeError, ValueError, IndexError), connected(port, timeout=3) as (_, board):
+        return collect_alerts(board, path)
+    return 0
+
+
 class FirmwareActions:
     def can_flash(self):
         """Explain a missing esptool before any question, not after the last one."""
@@ -56,10 +66,19 @@ class FirmwareActions:
             self.push_screen(Details(self.tr(label), Text(body)))
             return True
 
+        port, log = self.port, self.store.alert_log
+        # A write always follows a check, which has saved the alerts.
+        listens = recovery is None and (not self.board_info or self.board_info.get("mic", "none") != "none")
+
+        def job(watch):
+            if listens and (count := keep_alerts(port, log)):
+                self.call_from_thread(self.notify, self.tr("{count} new alerts from the ESP32.", count=count))
+            return work(watch)
+
         if recovery is not None:
             self.last_replay = None
             self.device_result({})
-        self.start_job(self.tr(label), work, done, on_error=failed,
+        self.start_job(self.tr(label), job, done, on_error=failed,
                        activity={2: "#model-progress", 5: "#flash-progress"}.get(self.page, "#convert-progress"))
 
     def ask_write(self, title, text, label, state, write, done, recovery=None, outside=None, confirm=False):

@@ -1102,6 +1102,26 @@ def test_choose_the_microphone_of_the_board(app, wired_board, size):
     asyncio.run(exercise())
 
 
+def test_a_restart_keeps_the_alerts_of_the_board(app, wired_board):
+    from dataclasses import replace
+    from rsed.reallife.monitor import read_log
+    board, order = wired_board, []
+    board.now = replace(board.now, source="i2s", clk=4, ws=5, din=6)
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            app.device_result(board.info())
+            app.flash_job("Check ESP32", lambda watch: order.append(board.alerts), lambda _: None)
+            await wait_for_jobs(app)
+            board.alerts = 2
+            app.flash_job("Flash model", lambda watch: order.append(board.alerts), lambda _: None, dict(folder=None))
+            await wait_for_jobs(app)
+            await pilot.pause()
+
+    asyncio.run(exercise())
+    assert order == [0, 2] and len(read_log(app.store.alert_log)) == 2
+
+
 def test_listen_with_the_microphone_of_the_board(app, wired_board, monkeypatch):
     from dataclasses import replace
     from textual.widgets import Select

@@ -90,7 +90,7 @@ The firmware checks the feature model hash at startup. Replay checks the bundle,
 python rsed_c/host/check_board_mic.py --port /dev/ttyACM0
 ```
 
-On 19 December 2026 the Strix 4.0 image matched the source within one 16-bit step over I2S, and all 24 windows equaled a USB replay of the same audio.
+On 19 December 2026 the Strix 4.0 image passed for I2S and PDM on both channels. The coherence with the source was 1.0000, all 23 windows equaled a USB replay of the same audio, and no audio was lost.
 
 ## Troubleshooting
 

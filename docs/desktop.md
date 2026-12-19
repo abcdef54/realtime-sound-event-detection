@@ -98,7 +98,7 @@ The board can listen with its own I2S or PDM microphone, with or without the com
 6. Select **Save**. The board keeps these settings without power.
 7. Set **Run on** to **ESP32** to use the decisions of the board, or to **PC** to use only its microphone. Press **R**.
 
-**Without the computer.** After step 6 the board listens whenever it has power. It uses the profile and the silenced sounds of the last session on page 6. It keeps the last 256 alerts until the power goes off. To read them, connect the board without a power cut and select **Read from ESP32** in the alert log (Ctrl+E). If the board stayed on USB while RSED was closed, its power was never cut.
+**Without the computer.** After step 6 the board listens whenever it has power. It uses the profile and the silenced sounds of the last session on page 6. It keeps the last 256 alerts until the power goes off or the board restarts. To read them, connect the board without a power cut and select **Read from ESP32** in the alert log (Ctrl+E). If the board stayed on USB while RSED was closed, its power was never cut.
 
 **Backups.** Saved settings are part of the flash. After you change them, the next **F** asks for a new backup. If you restore an older backup, the app asks before it returns the whole flash, and the settings go back too.
 
