@@ -242,9 +242,13 @@ def test_backup_manager(tmp_path, monkeypatch):
             assert "duy nhất" in app.screen.detail
             await pilot.press("escape", "enter")
             assert app.screen is manager  # This copy belongs to another board.
+            monkeypatch.setattr(jobs, "run", lambda action, port, watch, **kwargs: dict(
+                folder="", blank=False, port="manual", board={}))
             await pilot.press("up", "enter")
             await pilot.pause()
-            assert app.screen.query("#restore-now")
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            assert app.screen.query("#backup-yes") and "mine" in app.screen.detail
 
     asyncio.run(exercise())
 
@@ -273,8 +277,13 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
     new = keep(flash.backups()/"2", firmware_app(bundle.encode()), "20261218T151229Z")
     keep(flash.backups()/"3", firmware_app(bundle.encode()), "20261219T141229Z", mac="bb")
     calls = []
-    monkeypatch.setattr(jobs, "run", lambda action, port, watch, **kw: calls.append((action, kw.get("folder"))))
-    monkeypatch.setattr(firmware, "identity", lambda port: strix if calls else custom)
+
+    def run(action, port, watch, **kw):
+        calls.append((action, kw.get("folder")))
+        return dict(folder="saved" if action == "backup" else "", blank=False, port=port, board={})
+
+    monkeypatch.setattr(jobs, "run", run)
+    monkeypatch.setattr(firmware, "identity", lambda port: strix if ("restore", new) in calls else custom)
 
     async def exercise():
         app = RsedApp(store="check", port="manual", lang="en")
@@ -296,11 +305,12 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
             assert row(doc["id"]) == "Running"
             grid.move_cursor(row=grid.get_row_index("strix_4.0"))
             await pilot.press("f")
-            await pilot.pause()
-            assert "Strix" in app.screen.detail or "strix_4.0" in app.screen.detail
-            assert await pilot.click("#backup-restore-now")
             await settle()
-            assert calls == [("backup", None), ("restore", new)] and old.exists()
+            assert doc["id"] in app.screen.title_text and "strix_4.0" in app.screen.detail
+            assert app.focused.id == "backup-yes" and calls == [("check", None)]
+            await pilot.press("enter")
+            await settle()
+            assert calls == [("check", None), ("backup", None), ("restore", new)] and old.exists()
             await pilot.press("escape")
             await pilot.pause()
             assert row("strix_4.0") == "Running" and row(doc["id"]) == "Has run · ESP32-S3"
@@ -408,10 +418,27 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
         flash.restore(None, board, folder, print, everything=boot_area)
         assert actual == before
 
-    actual[:] = blank
-    actual[0x300000] = 0
-    with pytest.raises(ValueError, match="changed since backup"):
-        flash.install(None, board, None, "strix_4.0", print)
+    # The user can decline a backup. The write must still keep what the same board holds.
+    reads = []
+
+    def read(self, offset, size):
+        reads.append(size)
+        return bytes(actual[offset:offset+size])
+
+    chip = type("Esp", (), dict(read_flash=read))()
+    for before in (bytes(foreign), bytes(ours)):
+        actual[:], writes[:] = before, []
+        with pytest.raises(ValueError, match="Another board"):
+            flash.install(chip, board, None, "strix_4.0", print, dict(board, mac="bb"))
+        with pytest.raises(ValueError, match="changed since backup"):
+            flash.install(chip, board, None, "strix_4.0", print)
+        assert not writes
+        flash.install(chip, board, None, "strix_4.0", print, board)
+        assert contents(bytes(actual))[0] == "strix_4.0" and sum(reads) < 65536
+        if before[0x8000:0x8000+len(table)] == table:
+            assert actual[:0x10000] == before[:0x10000]
+            end = 0x10000 + len(app)
+            assert actual[end:] == before[end:]
 
 
 def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
@@ -425,13 +452,15 @@ def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
     monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
     strix = dict(detector="Strix 4.0", bundle_sha256=detector_manifest()["apps"]["strix_4.0"]["bundle_sha256"], model_ok="1",
                  serial_port="manual", hazards=[], sites=[])
-    calls, ready = [], dict(folder="", port="manual", blank=True, boot=True)
+    calls, ready = [], dict(folder="", port="manual", blank=True, boot=True, board=dict(mac="aa"))
 
-    def run(action, port, watch, folder=None, block=None, model=None):
-        calls.append((action, folder))
-        assert model == ("strix_4.0" if action in ("prepare", "install") else None)
-        if action == "prepare":
+    def run(action, port, watch, folder=None, block=None, model=None, unsaved=None):
+        calls.append((action, folder or unsaved))
+        if action == "check":
             return dict(ready)
+        assert model == ("strix_4.0" if action == "install" else None)
+        if action == "backup":
+            return dict(ready, folder="fresh", reused=False)
         if action == "install":
             return dict(info=strix)
         if action == "restore":
@@ -454,6 +483,8 @@ def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
                 grid.move_cursor(row=grid.get_row_index("strix_4.0"))
                 await pilot.press("f")
                 await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
 
             grid = app.query_one("#models")
             await pilot.press("2")
@@ -462,39 +493,51 @@ def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
             assert str(grid.get_row("strix_4.0")[1]) == "PC only"
             app.device_result({})
 
-            await choose()
-            await pilot.press("escape")
-            assert calls == []
-            for blank, boot, words in ((True, True, "blank"), (False, True, "clears settings"), (False, False, "Replace the current app")):
-                folder = None if blank else keep(flash.backups()/words[:2], standalone("other"))
-                ready.update(blank=blank, boot=boot, folder=str(folder or ""))
+            # A blank or saved board needs one confirmation. Any other board also needs a decision about the backup.
+            board = ready["board"]
+            for saved, blank, boot, answer, words, expected in (
+                    ("", True, True, "write-now", "blank", [("install", None)]),
+                    ("copy", False, True, "write-now", "clears settings", [("install", "copy")]),
+                    ("", False, False, "backup-yes", "Replace the current app", [("backup", None), ("install", "fresh")]),
+                    ("", False, False, "backup-no", "Without a backup", [("install", board)])):
+                ready.update(blank=blank, boot=boot, folder=saved)
                 await choose()
-                await click("prepare-install")
-                assert words in app.screen.detail and calls == [("prepare", None)]
+                assert words in app.screen.detail and calls == [("check", None)]
+                assert bool(app.screen.query("#backup-yes")) == answer.startswith("backup")
+                assert ("already has a backup" in app.screen.detail) == bool(saved)
                 await pilot.press("escape")
-                assert calls == [("prepare", None)]
+                assert calls == [("check", None)]
                 await choose()
-                await click("prepare-install")
-                await click("install-now")
-                assert calls[-1] == ("install", folder) and "strix_4.0 is running" in app.screen.body.plain
+                await click(answer)
+                assert calls[2:] == expected and "strix_4.0 is running" in app.screen.body.plain
                 await pilot.press("escape", "2")
                 assert str(grid.get_row("strix_4.0")[1]) == "Running"
                 calls.clear()
                 app.device_result({})
 
+            async def restore(answer):
+                calls.clear()
+                await pilot.press("5")
+                await click("restore-firmware")
+                await pilot.press("enter")
+                await pilot.pause()
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+                await click(answer)
+
             folder = keep(flash.backups()/"zz", standalone("mine"), "20261220T141229Z")
-            await pilot.press("5")
-            await click("restore-firmware")
-            await pilot.press("enter")
-            await click("restore-now")
-            assert calls == [("restore", folder)] and "Nothing was written" in app.screen.detail
+            await restore("backup-no")
+            assert calls == [("check", None), ("restore", folder)] and "Nothing was written" in app.screen.detail
             await pilot.press("escape")
-            assert len(calls) == 1
-            await click("restore-firmware")
-            await pilot.press("enter")
-            await click("restore-now")
+            assert len(calls) == 2
+            await restore("backup-yes")
             await click("restore-all")
-            assert calls[-1] == ("restore-all", folder) and "Restored" in app.screen.title_text
+            assert calls == [("check", None), ("backup", None), ("restore", folder), ("restore-all", folder)]
+            assert "Restored" in app.screen.title_text
+            await pilot.press("escape")
+            ready.update(blank=True, folder="")  # Nothing to keep, so write the whole backup at once.
+            await restore("write-now")
+            assert calls == [("check", None), ("restore-all", folder)] and "Restored" in app.screen.title_text
 
     asyncio.run(exercise())
 
@@ -616,9 +659,9 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
 
     def run(action, port, watch, **kwargs):
         calls.append(action)
-        if action == "backup":
-            return dict(folder=str(folder), board=meta, port="manual")
-        assert kwargs["folder"] == folder
+        if action in ("backup", "check"):
+            return dict(folder=str(folder), board=meta, port="manual", blank=False)
+        assert str(kwargs["folder"]) == str(folder)
         if action == "restore":
             return meta
         assert kwargs["block"].startswith(b"RSEDPCM1")
@@ -653,11 +696,11 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
             await click("deploy-model")
             await click("flash-demo")
             await pilot.press("escape")
-            assert calls == ["backup", "backup"]
+            assert calls == ["backup", "check"]
             await click("deploy-model")
             await click("flash-demo")
             app.model = "strix_4.0"
-            await click("deploy-now")
+            await click("write-now")
             assert app.model == doc["id"] and app.board_model() == doc["id"]
             assert app.page == 5 and "thành công" in app.screen.title_text
             assert doc["id"] in app.screen.body.plain
@@ -674,9 +717,12 @@ def test_desktop_flash_flow(tmp_path, monkeypatch):
             await pilot.press("escape")
             await click("restore-firmware")
             await pilot.press("enter")
-            await click("restore-now")
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            await click("write-now")
             assert "SHA-256" not in app.screen.body.plain
-            assert calls == ["backup", "backup", "backup", "deploy", "restore"]
+            assert calls == ["backup", "check", "check", "deploy", "check", "restore"]
 
     asyncio.run(exercise())
 

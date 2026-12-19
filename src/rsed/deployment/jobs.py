@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 import time
 
 from . import flash
-from .image import detector_chunks, detector_manifest, detector_parts
+from .image import assemble, detector_chunks, detector_manifest
 
 
 def observe(port, expected=None):
@@ -43,19 +43,21 @@ def started(port, bundle):
     return dict(info, serial_port=port)
 
 
-def back_up(esp, board, port, progress, install=None):
-    """Save the flash unless it is blank or already saved. Report what an install would replace."""
+def check(esp, board, port, progress):
+    """Tell whether the flash is blank or already has a backup. Neither needs a full read."""
     progress("Compare with saved backups")
-    current, original = esp.flash_md5sum(0, board["size"]).lower(), flash.blank(board["size"])
-    result = dict(board=board, port=port, folder="", blank=current == hashlib.md5(original, usedforsecurity=False).hexdigest())
-    if not result["blank"]:
-        reused = flash.saved_copy(board, current)
-        folder = reused or flash.snapshot(esp, board, progress)
-        result.update(folder=str(folder), reused=bool(reused))
-        original = flash.load_backup(folder)[1]
-    if install:
-        result["boot"] = len(detector_chunks(board, original, install)) > 1
-    return result
+    current = esp.flash_md5sum(0, board["size"]).lower()
+    blank = current == hashlib.md5(flash.blank(board["size"]), usedforsecurity=False).hexdigest()
+    folder = None if blank else flash.saved_copy(board, current)
+    return dict(board=board, port=port, blank=blank, folder=str(folder or ""))
+
+
+def back_up(esp, board, port, progress):
+    result = check(esp, board, port, progress)
+    if result["blank"]:
+        return result
+    return dict(result, reused=bool(result["folder"]),
+                folder=result["folder"] or str(flash.snapshot(esp, board, progress)))
 
 
 def execute(action, port, root, folder=None):
@@ -68,20 +70,26 @@ def execute(action, port, root, folder=None):
 
     progress("Identify chip and read protection settings")
     with flash.connection(port) as (esp, board):
-        name = (root / "model").read_text(encoding="utf-8") if action in ("prepare", "install") else None
-        if action in ("backup", "prepare"):
-            if name:
-                detector_parts(board, name)  # Refuse another board before the long read.
-            return back_up(esp, board, port, progress, install=name)
+        name = (root / "model").read_text(encoding="utf-8") if (root / "model").exists() else None
+        block = (root / "block").read_bytes() if (root / "block").exists() else None
+        unsaved = json.loads((root / "unsaved").read_text(encoding="utf-8")) if (root / "unsaved").exists() else None
+        if action == "backup":
+            return back_up(esp, board, port, progress)
+        if action == "check":
+            # Refuse an unsuitable board before any question or long read.
+            live = flash.Live(esp, board["size"])
+            boot = bool(name) and len(detector_chunks(board, live, name)) > 1
+            if block:
+                assemble(board, live, block)
+            return dict(check(esp, board, port, progress), boot=boot)
         folder = Path(folder) if folder else None
         if action in ("restore", "restore-all"):
             return flash.restore(esp, board, folder, progress, everything=action == "restore-all")
         if action == "install":
-            flash.install(esp, board, folder, name, progress)
+            flash.install(esp, board, folder, name, progress, unsaved)
         else:
             flash.require(action == "deploy", "Unknown operation")
-            block = (root / "block").read_bytes()
-            result = flash.deploy(esp, board, folder, block, progress)
+            result = flash.deploy(esp, board, folder, block, progress, unsaved)
     if action == "install":
         progress("Confirm the detector starts")
         time.sleep(1.5)
@@ -95,7 +103,7 @@ def execute(action, port, root, folder=None):
     return result
 
 
-def run(action, port, watch, *, folder=None, block=None, model=None):
+def run(action, port, watch, *, folder=None, block=None, model=None, unsaved=None):
     from ..tui.connection import _USB_LOCK, resolve_port
 
     with _USB_LOCK, TemporaryDirectory(prefix="rsed-flash-") as tmp:
@@ -105,6 +113,8 @@ def run(action, port, watch, *, folder=None, block=None, model=None):
             flash.save(root / "block", block)
         if model:
             flash.save(root / "model", model.encode())
+        if unsaved:
+            flash.save(root / "unsaved", json.dumps(unsaved).encode())
         watch(root / "step")
         try:
             proc = subprocess.run([sys.executable, "-m", __name__, action, port, tmp, str(folder or "")],

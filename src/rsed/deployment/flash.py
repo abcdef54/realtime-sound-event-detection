@@ -90,6 +90,37 @@ def blank(size):
     return b"\xff" * size
 
 
+class Live:
+    """Read only the bytes that are asked for, when no backup holds the flash of this board."""
+    def __init__(self, esp, size):
+        self.esp, self.size = esp, size
+
+    def __len__(self):
+        return self.size
+
+    def __getitem__(self, key):
+        if not isinstance(key, slice):
+            return self[key:key+1][0]
+        start, stop, _ = key.indices(self.size)
+        return self.esp.read_flash(start, stop - start) if stop > start else b""
+
+
+def current_flash(esp, board, folder, progress, unsaved=None):
+    """The flash that a write must fit. Without a backup, only a blank board or an explicit choice may continue."""
+    from .layout import same_board
+    if unsaved:
+        require(unsaved == board, "Another board is connected. Nothing was written.")
+        return Live(esp, board["size"])
+    if folder:
+        meta, original = load_backup(folder)
+        same_board(meta, board)
+    else:
+        original = blank(board["size"])
+    progress("Check current flash against backup")
+    require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
+    return original
+
+
 def saved_copy(board, current):
     """Find a verified backup with the MD5 that the board reports for its whole flash."""
     from .layout import same_board
@@ -156,19 +187,14 @@ def restore(esp, board, folder, progress, everything=False):
     return dict(restored=sum(len(block) for _, block in changed), sha256=meta["sha256"])
 
 
-def deploy(esp, board, folder, block, progress):
-    """A full verified snapshot of this exact device state is a write prerequisite."""
+def deploy(esp, board, folder, block, progress, unsaved=None):
+    """Write the standalone app, the model and its audio into the current app slot."""
     import esptool
     from .image import assemble, OFFSET
-    from .layout import same_board
-    meta, original = load_backup(folder)
-    same_board(meta, board)
-    offset, image = assemble(board, original, block)
+    offset, image = assemble(board, current_flash(esp, board, folder, progress, unsaved), block)
     # Upgrade older firmware without erasing the matching model or its audio.
-    if original[offset+OFFSET:offset+OFFSET+len(block)] == block:
+    if matches(esp, offset+OFFSET, block):
         image = image[:OFFSET]
-    progress("Check current flash against backup")
-    require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
     progress("Write standalone app")
     esptool.write_flash(esp, [(offset, image)], no_progress=True)
     progress("Verify written sectors")
@@ -176,19 +202,11 @@ def deploy(esp, board, folder, block, progress):
     return dict(offset=offset, size=len(image), sha256=digest(image))
 
 
-def install(esp, board, folder, name, progress):
-    """Write the packaged detector after checking that the backup still describes the board."""
+def install(esp, board, folder, name, progress, unsaved=None):
+    """Write the packaged detector."""
     import esptool
     from .image import detector_chunks
-    from .layout import same_board
-    if folder:
-        meta, original = load_backup(folder)
-        same_board(meta, board)
-    else:
-        original = blank(board["size"])
-    chunks = detector_chunks(board, original, name)
-    progress("Check current flash against backup")
-    require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
+    chunks = detector_chunks(board, current_flash(esp, board, folder, progress, unsaved), name)
     for offset, body in chunks:
         progress("Write detector firmware" if offset else "Write bootloader and partition table")
         esptool.write_flash(esp, [(offset, body)], no_progress=True)

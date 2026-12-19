@@ -72,7 +72,7 @@ COMMANDS = {
     "evaluate": Command("e", "Score local", "Score saved PC and ESP32 runs with your labels"),
     "install_detector": Command("f7", "Install package", "Install a detector from a ZIP or folder"),
     "remove_detector": Command("f8", "Remove", "Remove the selected external detector and keep saved results"),
-    "flash_detector": Command("f", "Run from ESP32 flash", "Put the highlighted detector on the ESP32 after a backup"),
+    "flash_detector": Command("f", "Run from ESP32 flash", "Put the highlighted detector on the ESP32 and offer a backup"),
     "breakdown": Command("i", "By sound", "See recall, precision and F1 for each sound"),
     "probe": Command("u", "Check board", "Check the firmware and available memory over USB"),
     "port": Command("o", "Edit port", "Choose a detected port or enter one manually"),

@@ -146,16 +146,16 @@ Tab 2 cho biết bo có thể làm gì với từng mô hình. Chọn một mô 
 | Có thể cài | Bản Desktop có sẵn firmware của mô hình này cho ESP32-S3 N16R8. | Bắt đầu [cài mô hình](#cài-mô-hình-tích-hợp) |
 | Chỉ PC | Chưa có firmware cho chip đang kết nối và chưa có bản sao nào của bo này chứa mô hình. | Chỉ tới [cách build bằng ESP-IDF](../rsed_c/README.md#regenerate-the-reference-build) |
 
-**Sao lưu rồi khôi phục** lưu firmware hiện tại trước khi ghi. **Chỉ khôi phục** ghi luôn mà không lưu. Mô hình đã thay đổi được tính là mô hình mới, nên dấu **Đã chạy** cũ không còn áp dụng.
+Trước mỗi lần ghi, ứng dụng so flash hiện tại với các bản sao trên máy. Nếu chưa có bản nào khớp, ứng dụng hỏi bạn có muốn sao lưu không. **Có, sao lưu** đọc toàn bộ flash, mất khoảng 90 giây với bo 16 MB, rồi mới ghi mô hình. **Không sao lưu** ghi ngay và bạn không khôi phục lại được firmware cũ. Mô hình đã thay đổi được tính là mô hình mới, nên dấu **Đã chạy** cũ không còn áp dụng.
 
 ### Cài mô hình tích hợp
 
 Bản Desktop có sẵn firmware của mọi mô hình tích hợp cho **ESP32-S3 N16R8** (flash 16 MB, PSRAM octal 8 MB). Bo mới hoặc bo trống cũng dùng được. Bạn không cần ESP-IDF. Ứng dụng từ chối mọi bo khác trước khi ghi.
 
 1. Cắm vào cổng USB tích hợp của bo. Đóng các ứng dụng khác đang giữ cổng. Nếu tab 5 không nhận được phản hồi từ RSED, hãy làm tiếp bước sau.
-2. Ở tab 2, chọn một mô hình, ví dụ **strix_4.0**, rồi nhấn **F**. Chọn **Sao lưu firmware**. Bo khởi động lại. Ứng dụng kiểm tra chip, dung lượng flash và PSRAM rồi lưu flash hiện tại. Flash trống thì không cần sao lưu.
+2. Ở tab 2, chọn một mô hình, ví dụ **strix_4.0**, rồi nhấn **F**. Bo khởi động lại. Ứng dụng kiểm tra chip, dung lượng flash và PSRAM rồi tìm bản sao của flash hiện tại.
 3. Đọc kỹ phần sẽ bị thay thế. Nếu bo đã chạy được ứng dụng ESP-IDF và còn đủ chỗ, chỉ phần ứng dụng thay đổi. Nếu không, ứng dụng ghi cả bộ khởi động và bảng phân vùng, đồng thời xóa cấu hình do firmware cũ lưu.
-4. Chọn **Nạp mô hình**. Chờ hộp **Nạp mô hình lên ESP32 thành công**. Ứng dụng đọc mã băm của mô hình từ bo trước khi báo thành công.
+4. Nếu ứng dụng hỏi về sao lưu, chọn **Có, sao lưu** hoặc **Không sao lưu**. Nếu không, chọn **Nạp mô hình**. Chờ hộp **Nạp mô hình lên ESP32 thành công**. Ứng dụng đọc mã băm của mô hình từ bo trước khi báo thành công.
 
 Nếu không kết nối được, giữ nút **BOOT** khi cắm lại USB rồi thử lại. Nếu ứng dụng báo thiếu esptool, chạy lệnh hiện trên màn hình. Cấu hình `desktop` đã có sẵn esptool.
 
@@ -171,8 +171,8 @@ Nếu không kết nối được, giữ nút **BOOT** khi cắm lại USB rồi
 1. Tại tab 2, nhấn **F7** và chọn **Cài mẫu · FP32** hoặc gói riêng. Đã có bản INT8 thì sang bước 3.
 2. Tại tab 8, chọn dòng FP32 và nhấn **Enter**. Chọn **Âm mẫu** để thử. Đóng hộp kết quả.
 3. Chọn dòng INT8 rồi bấm **Nạp mô hình**. Chọn **Âm mẫu** để dùng một giây âm 440 Hz và một giây yên lặng. Hoặc chọn **Chọn WAV** để lưu âm thanh riêng trên bo.
-4. Chờ ứng dụng tự tạo và xác minh bản sao lưu. Kiểm tra tên mô hình và cổng. Nhấn **Esc** để dừng trước khi ghi nếu có sai khác.
-5. Xác nhận **Nạp mô hình**. RSED đối chiếu lại thiết bị, ghi riêng vùng ứng dụng và xác minh các sector vừa ghi. Chờ hộp **Nạp mô hình lên ESP32 thành công**. RSED tự chọn mô hình cho các tab khác.
+4. Kiểm tra tên mô hình và cổng. Nhấn **Esc** để dừng trước khi ghi nếu có sai khác.
+5. Xác nhận **Nạp mô hình**. Nếu firmware hiện tại chưa có bản sao, chọn **Có, sao lưu** hoặc **Không sao lưu** thay cho bước này. RSED đối chiếu lại thiết bị, ghi riêng vùng ứng dụng và xác minh các sector vừa ghi. Chờ hộp **Nạp mô hình lên ESP32 thành công**. RSED tự chọn mô hình cho các tab khác.
 6. Khi đã hoàn tất, bạn có thể cấp nguồn riêng cho bo. Sau mỗi lần khởi động, bo đọc lại mô hình và âm thanh từ flash. Khi cần xem kết quả, kết nối lại và bấm **U** ở tab 5.
 
 Trong **5 → Chi tiết**, **Cửa sổ đã xử lý** hiển thị hai lần đọc trên cùng phiên kết nối. Số thứ hai phải lớn hơn số đầu. **Đạt ngưỡng** đếm cửa sổ có ít nhất một lớp đạt ngưỡng. Một sự kiện dài có thể đóng góp nhiều cửa sổ. Mở cổng có thể khởi động lại một số bo. So sánh hai số trong cùng dòng.

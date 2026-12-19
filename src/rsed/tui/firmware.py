@@ -21,6 +21,16 @@ def identity(port):
             return {"serial_port": device}
 
 
+def flash_state(port, watch, info=None, **wanted):
+    """What the board runs, and whether this computer already holds a backup of it."""
+    try:
+        info = info or identity(port)
+    except (OSError, RuntimeError, ValueError):
+        info = {}  # esptool can still reach a board that does not answer.
+    state = jobs.run("check", port, watch, **wanted)
+    return dict(state, name=info.get("model_id") or info.get("detector") or "")
+
+
 class FirmwareActions:
     def can_flash(self):
         """Explain a missing esptool before any question, not after the last one."""
@@ -33,23 +43,54 @@ class FirmwareActions:
             "\n\n" + command)))
         return False
 
-    def flash_job(self, label, work, done, folder=None, outside=None):
+    def flash_job(self, label, work, done, recovery=None, outside=None):
+        """A job with a recovery record writes to the board. Its folder can arrive while the job runs."""
         def failed(error):
             if outside and str(error) == flash.OUTSIDE:
                 outside()
                 return True
             body = self.tr.error(str(error))
-            if folder:
-                body += "\n\n" + self.tr("Recovery · Page 5 → Backups and restore") + "\n" + str(folder)
+            if recovery and recovery["folder"]:
+                body += "\n\n" + self.tr("Recovery · Page 5 → Backups and restore") + "\n" + str(recovery["folder"])
             self.status(self.tr("Failed"))
             self.push_screen(Details(self.tr(label), Text(body)))
             return True
 
-        if folder:
+        if recovery is not None:
             self.last_replay = None
             self.device_result({})
         self.start_job(self.tr(label), work, done, on_error=failed,
                        activity={2: "#model-progress", 5: "#flash-progress"}.get(self.page, "#convert-progress"))
+
+    def ask_write(self, title, text, label, state, write, done, recovery=None, outside=None):
+        """One question before a write. It offers a backup only when the board is not blank and has none."""
+        saved = state["blank"] or state["folder"]
+
+        def begin(action):
+            if not action:
+                return
+            record = recovery or dict(folder=state["folder"])
+
+            def work(watch):
+                folder = state["folder"]
+                if action == "backup-yes":
+                    folder = jobs.run("backup", state["port"], watch)["folder"]
+                    if not recovery:
+                        record["folder"] = folder
+                return write(watch, dict(folder=folder) if folder or state["blank"] else dict(unsaved=state["board"]))
+
+            self.flash_job(label, work, done, record, outside)
+
+        if saved:
+            note = [self.tr("The current firmware already has a backup.")] if state["folder"] else []
+            choice = Choice(title, "\n".join([*note, text]), [("write-now", label)])
+        else:
+            question = (self.tr("Back up {name} on the ESP32 first?", name=state["name"]) if state.get("name") else
+                        self.tr("Back up the current firmware on the ESP32 first?"))
+            choice = Choice(question, text + "\n" + self.tr(
+                "This computer has no copy of the current firmware. Without a backup you cannot restore it."),
+                [("backup-yes", "Yes, back up"), ("backup-no", "No backup")], default="backup-yes")
+        self.push_screen(choice, begin)
 
     def action_backup_firmware(self):
         if self.busy or not self.can_flash():
@@ -89,37 +130,37 @@ class FirmwareActions:
         from .backups import created, title
         if not self.can_flash():
             return
-        port, folder = self.port, item.folder
+        port, recovery = self.port, dict(folder=item.folder)
 
         def restored(result):
             self.select_board_model(result)
             self.push_screen(Details(self.tr("Restored and verified"), Text(
                 result.get("model_id") or result.get("detector") or self.tr("Press U to check the board."))))
 
-        def begin(action):
-            if not action:
-                return
-
-            def restore(watch):
-                if action == "backup-restore-now":
-                    jobs.run("backup", port, watch)
-                jobs.run("restore-all" if action == "restore-all" else "restore", port, watch, folder=folder)
-                try:
-                    return identity(port)
-                except (OSError, RuntimeError, ValueError):
-                    return {}
-
-            self.flash_job("Restore firmware", restore, restored, folder, outside)
+        def restore(watch, everything):
+            jobs.run("restore-all" if everything else "restore", port, watch, folder=item.folder)
+            try:
+                return identity(port)
+            except (OSError, RuntimeError, ValueError):
+                return {}
 
         def outside():
+            def begin(action):
+                if action:
+                    self.flash_job("Restore firmware", lambda watch: restore(watch, True), restored, recovery)
+
             self.push_screen(Choice(self.tr("Restore entire flash"), self.tr(
                 "The bootloader, partition table or saved settings also changed since this backup. Nothing was written. "
                 "Return the whole flash to {time}?", time=created(item, self.tr)), [("restore-all", "Restore entire flash")]), begin)
 
-        text = (self.port_label + "\n" + title(item, self.tr) + "  ·  " + created(item, self.tr) + "\n" +
-                self.tr("Replace the current app with this backup? Keep power and USB connected."))
-        self.push_screen(Choice(self.tr("Restore firmware"), text,
-                                [("backup-restore-now", "Back up, then restore"), ("restore-now", "Restore only")]), begin)
+        def checked(state):
+            text = self.tr("Restore {name} from {time} to {port}. Keep power and USB connected.",
+                           name=title(item, self.tr), time=created(item, self.tr), port=state["port"])
+            # A blank board has no bootloader or settings to keep.
+            self.ask_write(self.tr("Restore firmware"), text, "Restore firmware", state,
+                           lambda watch, _: restore(watch, state["blank"]), restored, recovery, outside)
+
+        self.flash_job("Check ESP32", lambda watch: flash_state(port, watch), checked)
 
     def remember_board(self, info):
         from ..deployment import history
@@ -232,29 +273,16 @@ class FirmwareActions:
             self.push_screen(Details(self.tr("Model flashed to ESP32"), Text(
                 self.tr("{name} is running. Open page 4 to test it.", name=name))))
 
-        def prepared(snapshot):
-            folder = Path(snapshot["folder"]) if snapshot["folder"] else None
-            text = ("This board is blank. Write the bootloader, partition table and app to {port}? Keep USB connected."
-                    if snapshot["blank"] else
-                    "Backup verified. Replace the bootloader, partition table and app on {port}? This also clears settings "
-                    "saved by the previous firmware. Keep USB connected." if snapshot["boot"] else
-                    "Backup verified. Replace the current app on {port}? Keep USB connected.")
+        def checked(state):
+            text = ("The board is blank. Write {name} with a bootloader and partition table to {port}. Keep USB connected."
+                    if state["blank"] else
+                    "Replace the bootloader, partition table and app on {port} with {name}. This also clears settings "
+                    "saved by the previous firmware. Keep USB connected." if state["boot"] else
+                    "Replace the current app on {port} with {name}. Keep USB connected.")
+            self.ask_write(name, self.tr(text, name=name, port=state["port"]), "Flash model", state,
+                           lambda watch, source: jobs.run("install", state["port"], watch, model=name, **source), finished)
 
-            def begin(action):
-                if action:
-                    self.flash_job("Flash model", lambda watch: jobs.run(
-                        "install", snapshot["port"], watch, folder=folder, model=name),
-                                   finished, folder)
-
-            self.push_screen(Choice(name, self.tr(text, port=snapshot["port"]), [("install-now", "Flash model")]), begin)
-
-        def begin(action):
-            if action:
-                self.flash_job("Back up firmware", lambda watch: jobs.run("prepare", port, watch, model=name), prepared)
-
-        self.push_screen(Choice(name, self.tr(
-            "For ESP32-S3 N16R8. The board restarts for a backup. You confirm before anything is written."),
-            [("prepare-install", "Back up firmware")]), begin)
+        self.flash_job("Check ESP32", lambda watch: flash_state(port, watch, model=name), checked)
 
     def action_deploy_model(self):
         from textual.widgets import DataTable
@@ -284,17 +312,11 @@ class FirmwareActions:
             if result is None:
                 self.notify(self.tr("Already installed. Nothing written."))
                 return
-            snapshot, block, source = result
-            folder = Path(snapshot["folder"])
-            detail = self.tr("Backup verified. Replace the current app on {port}? Keep USB connected.",
-                             port=snapshot["port"])
-
-            def begin(action):
-                if action == "deploy-now":
-                    self.flash_job("Flash model", lambda watch: jobs.run(
-                        "deploy", snapshot["port"], watch, folder=folder, block=block), finished, folder)
-
-            self.push_screen(Choice(key + " · " + source, detail, [("deploy-now", "Flash model")]), begin)
+            state, block, source = result
+            self.ask_write(key + " · " + source, self.tr(
+                "Replace the current app on {port} with {name}. Keep USB connected.", port=state["port"], name=key),
+                "Flash model", state,
+                lambda watch, saved: jobs.run("deploy", state["port"], watch, block=block, **saved), finished)
 
         def prepare(paths):
             if paths is None:
@@ -310,13 +332,9 @@ class FirmwareActions:
                 current = identity(port)
                 if installed(doc, current) and compatible(doc, current) and current.get("block_sha256") == flash.digest(block):
                     return None
-                snapshot = jobs.run("backup", port, watch)
-                flash.require(not snapshot.get("blank"), "Expected a matching ESP-IDF bootloader and application")
-                board, original = flash.load_backup(Path(snapshot["folder"]))
-                assemble(board, original, block)
-                return snapshot, block, source
+                return flash_state(port, watch, current, block=block), block, source
 
-            self.flash_job("Back up firmware", work, confirmed)
+            self.flash_job("Check ESP32", work, confirmed)
 
         def choose(action):
             if action == "flash-demo":
@@ -333,7 +351,7 @@ class FirmwareActions:
             if not self.can_flash():
                 return
             self.push_screen(Choice(key, self.tr(
-                "Choose audio for offline use. The board restarts for backup before you confirm."),
+                "Choose audio for offline use. The board restarts for a check before you confirm."),
                 [("flash-demo", "Demo audio"), ("flash-file", "Choose WAV")]), choose)
 
         def checked(info):

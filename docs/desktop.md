@@ -81,16 +81,16 @@ Page 2 shows what the board can do with each detector. Highlight a detector and 
 | Can install | Desktop includes firmware for this detector on the ESP32-S3 N16R8. | Starts [the installation](#install-a-built-in-detector) |
 | PC only | No firmware is available for the connected chip, and no backup of this board contains this detector. | Points to the [ESP-IDF build steps](../rsed_c/README.md#regenerate-the-reference-build) |
 
-**Back up, then restore** saves the current firmware first. **Restore only** replaces it without a copy. A changed model counts as a new model, so an old **Has run** mark does not carry over.
+Before every write the app compares the current flash with the backups on this computer. If no backup matches, it asks whether to save one. **Yes, back up** reads the full flash, which takes about 90 seconds on a 16 MB board, and then writes the model. **No backup** writes at once, and you cannot restore the old firmware afterwards. A changed model counts as a new model, so an old **Has run** mark does not carry over.
 
 ### Install a built-in detector
 
 Desktop includes firmware for every built-in detector on the **ESP32-S3 N16R8** (16 MB flash, 8 MB octal PSRAM). It works on a new or blank board too. You do not need ESP-IDF. The app refuses every other board before it writes.
 
 1. Connect the native USB port. Close other serial monitors. If page 5 finds no RSED reply, continue with the next step.
-2. On page 2 highlight a detector such as **strix_4.0** and press **F**. Select **Back up firmware**. The board restarts. The app checks the chip, flash size and PSRAM, then saves the current flash. A blank flash needs no backup.
+2. On page 2 highlight a detector such as **strix_4.0** and press **F**. The board restarts. The app checks the chip, flash size and PSRAM, then looks for a backup of the current flash.
 3. Read what the app will replace. If the board can already start ESP-IDF apps and has room, only the app changes. Otherwise the app also writes the bootloader and partition table, and clears settings saved by the previous firmware.
-4. Select **Flash model**. Wait for **Model flashed to ESP32**. The app reads the detector's bundle hash from the board before it reports success.
+4. If the app asks about a backup, choose **Yes, back up** or **No backup**. Otherwise select **Flash model**. Wait for **Model flashed to ESP32**. The app reads the detector's bundle hash from the board before it reports success.
 
 If the connection fails, hold **BOOT** while you reconnect USB, then try again. If the app says that esptool is missing, run the command it shows. The `desktop` extra already includes esptool.
 
@@ -101,8 +101,8 @@ Use **Flash model** on page 8 to run a trusted INT8 waveform classifier on a rep
 1. Install Desktop, which includes esptool and the app images. Close other serial clients. On page 5 press **O** to pick a port for a USB-to-UART adapter or multiple boards. On WSL attach the device to Linux first.
 2. On page 5 select **Back up firmware** for a separate snapshot. The board restarts. Keep the entire backup directory private. It can contain sensitive data. The default is ~/RSED/firmware-backups, or firmware-backups under RSED_HOME. If an identical copy exists, RSED reuses it instead of saving another 16 MB.
 3. Install a package on page 2 with **F7**. On page 8 convert FP32 if needed. Select the INT8 row and press **Flash model**. Choose **Demo audio** for one second of 440 Hz followed by one second of silence. Or select a short WAV that you can store on the board.
-4. Wait for an automatic full backup. Check the model and port. Press **Esc** to cancel before writing. Flashing replaces the running app. Keep power and USB connected throughout the write to avoid interrupting boot.
-5. Confirm **Flash model**. RSED verifies the written sectors and the model hash. It reads two counters on one connection. Wait for **Model flashed to ESP32** before disconnecting. Power the board independently to replay the clip. Reconnect and press **U** on page 5 to read the counters. Some boards restart when a serial port opens.
+4. Check the model and port. Press **Esc** to cancel before writing. Flashing replaces the running app. Keep power and USB connected throughout the write to avoid interrupting boot.
+5. Confirm **Flash model**. If the current firmware has no backup, choose **Yes, back up** or **No backup** instead. RSED verifies the written sectors and the model hash. It reads two counters on one connection. Wait for **Model flashed to ESP32** before disconnecting. Power the board independently to replay the clip. Reconnect and press **U** on page 5 to read the counters. Some boards restart when a serial port opens.
 6. To return to the prior firmware, select **Backups and restore** on page 5. Pick a backup by model name and local time, then press **Enter**. Backups of the connected board come first and are marked **This board**. With a USB adapter, check the MAC instead. The same list renames, inspects and deletes copies. Deleting a copy does not change the ESP32. Check the port, model and date before confirming. Any backup of the board works, even after you flashed several other models. RSED writes only the application region, then verifies the entire flash. If the bootloader, partition table or saved settings changed since the backup, RSED stops and asks before it restores everything. Press **U** for RSED firmware. Other firmware may have its own status tool. If boot fails, follow the board vendor's download-mode procedure and restore over the correct serial port.
 
 **Windows** counts inference windows. **Above threshold** counts windows where at least one class reached its threshold. One event can span multiple windows. Neither value measures model accuracy.

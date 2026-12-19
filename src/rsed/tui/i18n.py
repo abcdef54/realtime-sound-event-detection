@@ -929,8 +929,8 @@ VI.update({
 VI.update({
     "Restore firmware": "Khôi phục firmware", "Restore original app": "Ghi lại ứng dụng cũ",
     "Unknown firmware": "Firmware không rõ", "No firmware backup found.": "Chưa có bản sao firmware.",
-    "Replace the current app with this backup? Keep power and USB connected.":
-        "Thay ứng dụng đang chạy bằng bản sao này? Giữ nguồn và cáp USB trong suốt quá trình ghi.",
+    "Restore {name} from {time} to {port}. Keep power and USB connected.":
+        "Đưa {name} lúc {time} trở lại {port}. Giữ nguồn và cáp USB trong suốt quá trình ghi.",
     "Restored and verified": "Đã khôi phục và xác minh",
     "All flash bytes match the backup. Press U to read RSED firmware.":
         "Toàn bộ flash khớp với bản sao. Nhấn U để đọc firmware RSED.",
@@ -994,9 +994,9 @@ VI.update({
 VI.update({
     "Model flashed to ESP32": "Nạp mô hình lên ESP32 thành công",
     "{name} is running. Open page 4 to test it.": "ESP32 đang chạy {name}. Mở tab 4 để thử.",
-    "Backup verified. Replace the current app on {port}? Keep USB connected.": "Đã sao lưu. Thay chương trình hiện tại trên {port}? Giữ kết nối USB khi nạp.",
+    "Replace the current app on {port} with {name}. Keep USB connected.": "{name} sẽ thay chương trình hiện tại trên {port}. Giữ kết nối USB khi nạp.",
     "Already installed. Nothing written.": "Đã có mô hình này trên ESP32. Không nạp lại.",
-    "Choose audio for offline use. The board restarts for backup before you confirm.": "Chọn âm thanh để bo tự chạy. Bo sẽ khởi động lại để sao lưu trước khi bạn xác nhận nạp.",
+    "Choose audio for offline use. The board restarts for a check before you confirm.": "Chọn âm thanh để bo tự chạy. Bo sẽ khởi động lại để kiểm tra trước khi bạn xác nhận nạp.",
     "Update once to test via USB. Keep the saved model and audio.": "Cập nhật một lần để thử qua USB. Giữ nguyên mô hình và âm thanh.",
     "Change audio": "Đổi âm thanh",
     "Open page 4": "Mở tab 4",
@@ -1042,9 +1042,15 @@ VI.update({
 
 VI.update({
     "Run from ESP32 flash": "Đưa lên ESP32",
-    "Put the highlighted detector on the ESP32 after a backup": "Đưa mô hình đang chọn lên ESP32, có sao lưu trước",
+    "Put the highlighted detector on the ESP32 and offer a backup": "Đưa mô hình đang chọn lên ESP32, hỏi sao lưu nếu chưa có",
     "Choose a detector on page 2 first.": "Hãy chọn mô hình ở tab 2 trước.",
-    "Back up, then restore": "Sao lưu rồi khôi phục", "Restore only": "Chỉ khôi phục",
+    "Back up {name} on the ESP32 first?": "Sao lưu {name} trên ESP32 trước?",
+    "Back up the current firmware on the ESP32 first?": "Sao lưu firmware hiện tại trên ESP32 trước?",
+    "This computer has no copy of the current firmware. Without a backup you cannot restore it.":
+        "Máy tính chưa có bản sao của firmware đang chạy. Nếu không sao lưu, bạn không khôi phục lại được.",
+    "The current firmware already has a backup.": "Firmware đang chạy đã có bản sao.",
+    "Yes, back up": "Có, sao lưu", "No backup": "Không sao lưu",
+    "Another board is connected. Nothing was written.": "Bo đang kết nối là bo khác. Chưa ghi gì.",
     "Has run": "Đã chạy", "Backup of this board": "Có bản sao của bo này",
     "Needs an ESP-IDF build": "Cần build ESP-IDF",
     "{name} is already running on the ESP32.": "ESP32 đang chạy {name} rồi.",
@@ -1089,12 +1095,10 @@ VI.update({
     "Blank board": "Bo trống",
     "The flash is empty, so there is nothing to back up.": "Flash đang trống nên không có gì để sao lưu.",
     "Can install": "Có thể cài", "Can install on ESP32-S3 N16R8": "Có thể cài lên ESP32-S3 N16R8",
-    "For ESP32-S3 N16R8. The board restarts for a backup. You confirm before anything is written.":
-        "Dành cho ESP32-S3 N16R8. Bo sẽ khởi động lại để sao lưu. Ứng dụng hỏi lại trước khi ghi.",
-    "This board is blank. Write the bootloader, partition table and app to {port}? Keep USB connected.":
-        "Bo đang trống. Ghi bộ khởi động, bảng phân vùng và ứng dụng vào {port}? Giữ kết nối USB.",
-    "Backup verified. Replace the bootloader, partition table and app on {port}? This also clears settings saved by the previous firmware. Keep USB connected.":
-        "Đã sao lưu. Thay bộ khởi động, bảng phân vùng và ứng dụng trên {port}? Cấu hình do firmware cũ lưu cũng bị xóa. Giữ kết nối USB.",
+    "The board is blank. Write {name} with a bootloader and partition table to {port}. Keep USB connected.":
+        "Bo đang trống. Ghi {name} cùng bộ khởi động và bảng phân vùng vào {port}. Giữ kết nối USB.",
+    "Replace the bootloader, partition table and app on {port} with {name}. This also clears settings saved by the previous firmware. Keep USB connected.":
+        "{name} sẽ thay bộ khởi động, bảng phân vùng và ứng dụng trên {port}. Cấu hình do firmware cũ lưu cũng bị xóa. Giữ kết nối USB.",
     "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.": "Firmware này cần ESP32-S3 N16R8 có flash 16 MB và PSRAM octal.",
     "Write detector firmware": "Ghi firmware", "Write bootloader and partition table": "Ghi bộ khởi động và bảng phân vùng",
     "Confirm the detector starts": "Kiểm tra mô hình đã chạy",

@@ -56,9 +56,9 @@ def open_folder(folder):
 class Choice(ModalScreen):
     BINDINGS = [("escape", "dismiss", "Cancel")]
 
-    def __init__(self, title, detail, actions):
+    def __init__(self, title, detail, actions, default="cancel"):
         super().__init__()
-        self.title_text, self.detail, self.actions = title, detail, actions
+        self.title_text, self.detail, self.actions, self.default = title, detail, actions, default
 
     def compose(self):
         tr = self.app.tr
@@ -71,7 +71,7 @@ class Choice(ModalScreen):
                 yield Button(tr("Cancel"), flat=True, id="cancel")
 
     def on_mount(self):
-        self.query_one("#cancel").focus()
+        self.query_one("#" + self.default).focus()
 
     @on(Button.Pressed)
     def choose(self, event):
