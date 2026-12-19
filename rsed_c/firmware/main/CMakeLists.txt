@@ -38,6 +38,7 @@ endif()
 idf_component_register(SRCS ${RSED_SRCS}
                        INCLUDE_DIRS "." "${RSED_CORE}"
                        REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag mbedtls
+                                esp_driver_gpio esp_driver_i2s esp_partition nvs_flash
                                 espressif__esp-tflite-micro espressif__esp-nn espressif__esp-dsp
                        EMBED_FILES ${RSED_MODEL_FILES})
 if(RSED_APP STREQUAL "bench" AND RSED_BENCH_FRAME_MN06)

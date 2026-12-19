@@ -10,7 +10,7 @@ Ctrl+G xóa kết quả của bộ mẫu ở tab 4 và các so sánh chỉ dùng
         """2 · Chọn bộ phát hiện
 ↑↓ xem thông tin. Enter chọn mô hình cho những lần chạy tiếp theo. I xem điểm theo âm thanh.
 F7 cài ZIP hoặc thư mục chứa manifest.json. Nút Cài mẫu đưa mô hình FP32 vào danh sách này. Chỉ dùng gói tin cậy. F5 tải lại, F8 gỡ bản đã cài.
-Cột ESP32 cho biết mô hình đang chạy, đã chạy hoặc có bản sao của bo này. F đưa mô hình đang chọn lên bo: khôi phục bản sao, nạp bản INT8 hoặc cài mô hình tích hợp lên ESP32-S3 N16R8. Ứng dụng chỉ hỏi sao lưu khi firmware đang chạy chưa có bản sao. FP32 cần đổi ở tab 8 trước.
+Cột ESP32 cho biết mô hình đang chạy, đã chạy hoặc có bản sao của bo này. F đưa mô hình đang chọn lên bo: cài mô hình tích hợp lên ESP32-S3 N16R8, nạp bản INT8 hoặc khôi phục bản sao. Ứng dụng chỉ hỏi sao lưu khi firmware đang chạy chưa có bản sao. FP32 cần đổi ở tab 8 trước.
 Chọn 3 để chạy bản ghi hoặc 4 để đo thư mục.""",
 
         """3 · Quản lý và kiểm tra bản ghi
@@ -33,7 +33,8 @@ Với bản chạy độc lập, U đọc hai lần trên cùng kết nối. S�
 Thời gian xử lý trên bo không tính USB. Kịp thời gian không bảo đảm đúng nhãn. Ứng dụng không tự nạp firmware.""",
 
         """6 · Thu âm trực tiếp
-Chọn bộ tích hợp hoặc INT8 ở tab 2. Cài FFmpeg và cấp quyền mic. Nghe từ chọn mic, F5 quét lại. Chạy ở chọn PC hoặc ESP32. ESP32 nhận âm thanh từ mic máy tính qua USB và phải đang chạy đúng mô hình. Nhấn R.
+Chọn bộ tích hợp hoặc INT8 ở tab 2. Cài FFmpeg và cấp quyền mic. Nghe từ chọn mic, F5 quét lại. Chạy ở chọn PC hoặc ESP32. ESP32 phải đang chạy đúng mô hình. Nhấn R.
+Để dùng mic gắn trên bo, chọn Mic của ESP32 rồi nhấn Ctrl+B để chọn chân. Bo tự nghe khi có điện. Ctrl+E đọc các cảnh báo đó. docs/hardware.vi.md ghi rõ mic và bo nào dùng được.
 Ctrl+N chọn loại âm thanh cần báo và cách báo. Theo dõi mức âm và cảnh báo. Mic vẫn hoạt động khi đổi tab. Esc dừng và lưu, X ở tab này hủy. Mở 3 để nghe lại.
 Để nghe nhiều giờ, đặt Lưu thành Chỉ quanh cảnh báo. Ctrl+E mở nhật ký cảnh báo. Mic bị ngắt sẽ tự được mở lại. Doctor chỉ liệt kê đầu vào.""",
 
@@ -61,7 +62,7 @@ Ctrl+G resets demo dataset results and demo-only comparisons. Optionally remove 
 
         """2 · Select a detector
 Use ↑↓ to inspect, Enter to select and I for scores by sound. F7 installs a trusted ZIP, a folder containing manifest.json or the FP32 demo. F5 refreshes. F8 removes the installed copy.
-The ESP32 column shows whether a model is running, has run or has a backup of this board. F puts the highlighted model on the board from a backup or the INT8 copy. It also installs built-in detectors on an ESP32-S3 N16R8. The app asks about a backup only when the current firmware has none. Convert FP32 on 8 first.""",
+The ESP32 column shows whether a model is running, has run or has a backup of this board. F puts the highlighted model on the board. It installs built-in detectors on an ESP32-S3 N16R8, flashes the INT8 copy or restores a backup. The app asks about a backup only when the current firmware has none. Convert FP32 on 8 first.""",
 
         """3 · Recordings and alerts
 A imports files or folders. / filters. Z sorts. J opens management. Confirm Remove to unlist. Ctrl+U restores the latest removal. Originals stay in place.
@@ -83,7 +84,8 @@ For standalone firmware, U reads the window counter twice. An increasing count c
 The measured processing deadline excludes USB. Check accuracy separately. RSED never flashes automatically.""",
 
         """6 · Live detection
-Select a built-in or INT8 detector on 2. Install FFmpeg and allow microphone access. Listen with chooses the microphone and F5 rescans. Run on chooses the PC or the ESP32. The ESP32 receives the PC microphone over USB and must already run the selected model. Press R.
+Select a built-in or INT8 detector on 2. Install FFmpeg and allow microphone access. Listen with chooses the microphone and F5 rescans. Run on chooses the PC or the ESP32. The ESP32 must already run the selected model. Press R.
+For a microphone on the board, select ESP32 microphone and press Ctrl+B to choose its pins. The board then listens whenever it has power. Ctrl+E reads those alerts. docs/hardware.md lists the microphones and boards that work.
 Ctrl+N selects the sounds that alert you and how. Watch the meter and alerts. Recording continues across pages. Esc stops and saves. X here discards. Listen on 3.
 To listen for hours, set Save to Only around alerts. Ctrl+E opens the alert log. A lost microphone is opened again. Doctor only lists inputs.""",
 

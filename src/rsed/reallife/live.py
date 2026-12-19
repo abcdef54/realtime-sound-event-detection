@@ -17,6 +17,7 @@ from ..recordings import SR, RecordingStore
 from ..runtime.board import DetectBoard
 from . import microphone
 from .board import LiveBoard, WrongFirmware as WrongFirmware, board_document, board_model, save_board
+from .board_mic import BoardMicrophone, LiveBoardMic
 from .drafts import Draft, Transfers, pc_result
 from .monitor import AlertLog, Clips
 from .run import run, run_external
@@ -62,12 +63,13 @@ def updates(result: Prediction) -> list[Window]:
 class BuiltinLive:
     """A built-in detector. The PC always listens too, so that a board result can be compared with it."""
 
-    def __init__(self, stream, model: str, board: DetectBoard | None = None):
+    def __init__(self, stream, model: str, board: DetectBoard | BoardMicrophone | None = None):
         self.stream, self.model = stream, model
         spec = stream.adapter.detector.spec
         self.window, self.hop = spec.window_seconds, spec.hop_seconds
         self.history = (stream.history - 1) * self.hop + self.window
-        self.remote = LiveBoard(stream.adapter.detector, board) if board is not None else None
+        self.remote = (None if board is None else
+                       (LiveBoardMic if isinstance(board, BoardMicrophone) else LiveBoard)(stream.adapter.detector, board))
         self.before = 0  # samples heard before the last reset
         self.lock = Lock()  # The interpreters are shared with clips that are being saved.
         self.notice = lambda message: None
@@ -75,6 +77,12 @@ class BuiltinLive:
     @property
     def elapsed(self) -> float:
         return (self.before + self.stream.samples) / SR
+
+    @property
+    def decided(self) -> float:
+        """The end of the audio that has its decision. The board needs a moment with its own microphone."""
+        done = self.remote.decided if isinstance(self.remote, LiveBoardMic) else self.stream.samples
+        return (self.before + done) / SR
 
     @property
     def device(self) -> str:
@@ -97,7 +105,7 @@ class BuiltinLive:
 
     def push(self, pcm) -> list[Window]:
         with self.lock:
-            rows = updates(self.stream.push(Audio(pcm, SR)))
+            rows = updates(self.stream.push(Audio(pcm, SR))) if len(pcm) else []
         remote = self.remote
         new = self._board(remote.push, pcm) if remote is not None else None
         if new is not None:
@@ -159,6 +167,8 @@ class WaveformLive:
     @property
     def elapsed(self) -> float:
         return (self.before + self.samples) / SR
+
+    decided = elapsed
 
     @property
     def device(self) -> str:
@@ -226,8 +236,8 @@ class WaveformLive:
         return pc_result(staging, store, slug, self.model)
 
 
-def record(store: RecordingStore, model: str, mic: microphone.Microphone, stop: Event, discard: Event,
-           update: Callable, interrupted: Callable[[str], None], *, board: DetectBoard | None = None,
+def record(store: RecordingStore, model: str, mic: microphone.Microphone | BoardMicrophone, stop: Event, discard: Event,
+           update: Callable, interrupted: Callable[[str], None], *, board: DetectBoard | BoardMicrophone | None = None,
            keep: str = "all", **callbacks) -> str | None:
     """Open the mic only after model loading. Publish audio and results together on stop."""
     with closing(load_builtin(model)) as adapter, closing(adapter.open_stream(retain_features=keep == "all")) as stream:
@@ -260,10 +270,10 @@ def _listen(store, mic, stop, discard, update, interrupted, live, keep, *, notic
 
 def _blocks(mic, stop, live, update, write):
     """Run every block of one microphone connection."""
-    with closing(microphone.blocks(mic, stop)) as stream:
+    with closing(mic.blocks(stop) if isinstance(mic, BoardMicrophone) else microphone.blocks(mic, stop)) as stream:
         for pcm in stream:
             rows = live.push(pcm)
-            alerts = update(live.elapsed, int(np.abs(pcm.astype(np.int32)).max()), rows) or ()
+            alerts = update(live.elapsed, int(np.abs(pcm.astype(np.int32)).max(initial=0)), rows) or ()
             write(pcm, rows, alerts)
 
 

@@ -33,6 +33,12 @@ def board_details(info, tr):
                       tr("Windows {n} · Above threshold {hits}", n=windows, hits=info.get("hits", "?")),
                       tr("Longest step {ms:.2f} ms · Hop {hop:.2f} ms",
                          ms=int(info.get("peak_us", 0))/1000, hop=int(info.get("hop_us", 0))/1000)])
+    if "mic" in info:
+        state = {"none": "Not set up", "error": "Cannot start. Check the pins."}.get(info["mic"], info["mic"].upper())
+        lines.append(f"{tr('ESP32 microphone'):<24}{tr(state)}")
+        lines.append(f"{tr('Alerts not read yet'):<24}{info.get('events', '0')}")
+        if info.get("mic_dropped", "0") != "0" or info.get("mic_overflows", "0") != "0":
+            lines.append(f"{tr('Lost audio'):<24}{info.get('mic_dropped')} s · {info.get('mic_overflows')}")
     for label, used, total in (("Tensor arena used", "arena", "arena_reserved"),
                                ("Internal heap free", "internal_free", "internal_total"),
                                ("PSRAM free", "psram_free", "psram_total")):

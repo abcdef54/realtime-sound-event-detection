@@ -121,11 +121,15 @@ Screen.narrow #page-5 .tools { grid-size: 2; }
 LiveMic.capturing #mic-level, LiveMic.capturing #mic-window, LiveMic.capturing #mic-history,
 LiveMic.capturing #mic-stop, LiveMic.capturing #mic-discard { display: block; }
 LiveMic.capturing #mic-start, LiveMic.capturing #mic-rescan, LiveMic.monitoring #mic-discard { display: none; }
+#mic-board, LiveMic.board-input #mic-rescan, LiveMic.capturing #mic-board { display: none; }
+LiveMic.board-input #mic-board { display: block; }
+LiveMic.capturing.board-input #mic-board { display: none; }
 #mic-window { height: auto; margin-top: 1; }
 #mic-history { height: auto; }
 Screen.narrow #page-1 .tools { grid-size: 2; }
 Screen.narrow LiveMic .tools { grid-size: 2; height: 2; }
-#alert-fields { height: auto; max-height: 50vh; }
+#alert-fields, #board-mic-fields { height: auto; max-height: 50vh; }
+#board-mic-note { height: auto; margin-top: 1; }
 #alert-fields SelectionList { height: auto; margin: 0 0 1 0; background: $background; border: none; padding: 0; }
 /* An unselected box is empty. Textual only dims its mark. */
 #alert-fields .selection-list--button, #alert-fields .selection-list--button-highlighted { color: $panel; background: $panel; }
@@ -138,7 +142,10 @@ Button:disabled { color: $quiet; text-style: dim; background: $surface; }
 .dialog-actions Button { margin-right: 1; padding: 0; }
 #settings-panel, #messages { height: 24; }
 .setting { height: 1; }
-.setting Static { width: 18; }
+.setting > Static { width: 18; }
+#board-mic-fields .setting > Static { width: 22; }
+.setting Input, .setting Input:focus { width: 1fr; height: 1; margin: 0; border: none; }
+.setting Input:focus { background: $panel; }
 .setting Select { width: 1fr; max-width: 100%; }
 #pref-port { margin: 0 0 1 0; }
 #home-hint { margin-top: 1; }

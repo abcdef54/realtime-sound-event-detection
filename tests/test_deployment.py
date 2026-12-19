@@ -270,7 +270,7 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
     doc, _ = convert(install_package(PACKAGE))
     bundle = next(key for key, name in builtin_hashes().items() if name == "strix_4.0")
     strix = dict(detector="Strix 4.0", bundle_sha256=bundle, model_ok="1", serial_port="manual",
-                 hazards=[], sites=[])
+                 hazards=[], sites=[], mic="none")
     custom = dict(detector="Standalone INT8", standalone="1", model_id=doc["id"], model_ok="1", usb_invoke="1",
                   chip="esp32s3", model_sha256=doc["artifacts"][doc["model"]], serial_port="manual")
     old = keep(flash.backups()/"1", firmware_app(bundle.encode()), "20261218T141229Z")
@@ -538,14 +538,14 @@ def test_erase_board_asks_twice_without_a_backup(tmp_path, monkeypatch):
 def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
     import asyncio
     pytest.importorskip("textual")
-    from rsed.deployment import jobs
+    from rsed.deployment import archive, jobs
     from rsed.deployment.image import detector_manifest
     from rsed.tui import connection, firmware
     from rsed.tui.app import RsedApp
     monkeypatch.setenv("RSED_HOME", str(tmp_path))
     monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
     strix = dict(detector="Strix 4.0", bundle_sha256=detector_manifest()["apps"]["strix_4.0"]["bundle_sha256"], model_ok="1",
-                 serial_port="manual", hazards=[], sites=[])
+                 serial_port="manual", hazards=[], sites=[], mic="none")
     calls, ready = [], dict(folder="", port="manual", blank=True, boot=True, board=dict(mac="aa"))
 
     def run(action, port, watch, folder=None, block=None, model=None, unsaved=None):
@@ -608,6 +608,24 @@ def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
                 assert str(grid.get_row("strix_4.0")[1]) == "Running"
                 calls.clear()
                 app.device_result({})
+
+            # A build without the microphone can be updated. A backup of that old build must not win over the new one.
+            old = {key: value for key, value in strix.items() if key != "mic"}
+            copy = archive.Backup(flash.backups(), dict(chip="esp32s3", octal=True, size=1 << 24), "strix_4.0", "")
+            ready.update(blank=False, boot=False, folder="copy")
+            with monkeypatch.context() as patch:
+                patch.setattr(app, "board_backup", lambda name: copy)
+                app.device_result(old)
+                assert str(grid.get_row("strix_4.0")[1]) == "Running · F updates"
+                await choose()
+                await click("write-now")
+                assert calls == [("check", None), ("install", "copy")]
+                await pilot.press("escape")
+                assert str(grid.get_row("strix_4.0")[1]) == "Running"
+                await choose()
+                assert len(calls) == 2 and app.screen is app.screen_stack[0]
+            calls.clear()
+            ready.update(folder="")
 
             async def restore(answer):
                 calls.clear()

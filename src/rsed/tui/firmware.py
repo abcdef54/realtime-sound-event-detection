@@ -224,6 +224,10 @@ class FirmwareActions:
         from ..deployment.image import detector_manifest
         return name in detector_manifest()["apps"] and self.board_info.get("chip", "esp32s3") == "esp32s3"
 
+    def outdated(self):
+        """The running detector is a built-in one, from a build without the microphone."""
+        return bool(self.board_info) and "mic" not in self.board_info and self.installable(self.board_model())
+
     def board_status(self, name, *, detail=False):
         """What the ESP32 can do with this model now. The table shows the first fact, the details show all."""
         from .device import chip_name
@@ -239,7 +243,7 @@ class FirmwareActions:
             if self.installable(name):
                 current = tr("Can install on ESP32-S3 N16R8" if detail else "Can install")
         chips = self.board_facts()[0].get(self.model_hash(name), {})
-        facts = [tr("Running")] if running else []
+        facts = [tr("Running") + (" · " + tr("F updates") if self.outdated() else "")] if running else []
         if chips:
             facts.append(tr("Has run") + " · " + ", ".join(map(chip_name, chips)))
         if self.board_backup(name):
@@ -249,6 +253,7 @@ class FirmwareActions:
         return "  ·  ".join(dict.fromkeys(facts)) if detail else facts[0]
 
     def action_flash_detector(self):
+        from ..deployment.image import detector_board
         if self.busy or self.page != 2:
             return
         name = self.highlighted_model()
@@ -258,10 +263,10 @@ class FirmwareActions:
             else:
                 self.notify(self.model_state(name, detail=True) if self.checks[name].state != "FP32" else
                             self.tr("Convert this model to INT8 on page 8 first."), severity="warning")
-        elif name and name == self.board_model():
+        elif name and name == self.board_model() and not self.outdated():
             self.notify(self.tr("{name} is already running on the ESP32.", name=name))
-        elif item := self.board_backup(name):
-            self.restore_backup(item)
+        elif (item := self.board_backup(name)) and not (self.installable(name) and detector_board(item.meta)):
+            self.restore_backup(item)  # Otherwise the packaged build is the same detector with newer firmware.
         elif self.installable(name):
             self.install_detector(name)
         else:

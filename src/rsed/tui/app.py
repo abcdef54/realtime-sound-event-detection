@@ -989,6 +989,30 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
         self.push_screen(AlertSettings(), save)
 
+    def action_board_mic(self) -> None:
+        from ..reallife.board_mic import NO_SUPPORT
+        from .board_mic import BoardMicSettings
+        from .connection import connected
+        if self.busy:
+            self.notify(self.tr("A task is already running."))
+            return
+        port = self.port
+
+        def read():
+            with connected(port) as (_, board):
+                if "mic" not in board.info():
+                    raise ValueError(NO_SUPPORT)
+                return board.settings()
+
+        def closed(settings):
+            if settings:
+                self.status(self.tr("The ESP32 keeps these settings without power."))
+            self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: svc.probe(port),
+                           self.device_result, on_error=self.handle_probe_error)
+
+        self.start_job(self.tr("ESP32 microphone"), read,
+                       lambda settings: self.push_screen(BoardMicSettings(port, settings), closed))
+
     def action_alert_log(self) -> None:
         def show(slug):
             if slug:
@@ -1452,7 +1476,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     def watch_board(self):
         """Check presence without reopening a connected device or attaching outside page 5."""
-        if self.page not in (2, 5) and not (self.page == 6 and self.mic.on_board) and (
+        if self.page not in (2, 5) and not (self.page == 6 and self.mic.uses_board) and (
                 self.page not in (3, 4, 9) or not self.packages):
             return
         if (self.port != AUTO or self.busy or self.checking_usb

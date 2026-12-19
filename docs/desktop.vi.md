@@ -98,7 +98,7 @@ Dùng `{"events": []}` khi đã xác minh tệp không có sự kiện. Bỏ t�
 
 ### 6 · Thu âm
 
-Chọn bộ tích hợp hoặc INT8 ở tab 2. **Nghe từ** chọn mic, **F5** quét lại danh sách. **Chạy ở** chọn PC hoặc ESP32. ESP32 nhận âm thanh từ mic máy tính qua USB và phải đang chạy đúng mô hình đã chọn. Nhấn **R** để bắt đầu. Khi bộ tích hợp chạy trên ESP32, PC cũng chạy song song, nên bạn có thể nhấn **V** ở tab 3 để so sánh hai kết quả. Với INT8, ứng dụng chạy lại bản thu trên thiết bị đã chọn khi lưu. Nếu ESP32 mất kết nối, PC chạy tiếp và bản ghi vẫn có kết quả PC. **Lưu** chọn phần nào được giữ trên ổ đĩa. Xem [Nghe nhiều giờ](#nghe-nhiều-giờ). Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. **Báo cho tôi** (Ctrl+N) chọn loại âm thanh cần báo, môi trường dùng để báo và cách báo: tiếng báo, thông báo trên máy tính hoặc cả hai. Ứng dụng cũng hiện dòng báo ở mọi tab. Bạn có thể tắt một loại âm ngay khi đang thu. Kết quả đã lưu vẫn có đủ mọi âm thanh. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
+Chọn bộ tích hợp hoặc INT8 ở tab 2. **Nghe từ** chọn mic, **F5** quét lại danh sách. Danh sách có cả [mic của ESP32](#dùng-mic-gắn-trên-esp32). **Chạy ở** chọn PC hoặc ESP32. ESP32 phải đang chạy đúng mô hình đã chọn. Nếu dùng mic máy tính, bo nhận âm thanh qua USB. Xem [mic và bo mạch được hỗ trợ](hardware.vi.md). Nhấn **R** để bắt đầu. Khi bộ tích hợp chạy trên ESP32, PC cũng chạy song song, nên bạn có thể nhấn **V** ở tab 3 để so sánh hai kết quả. Với INT8, ứng dụng chạy lại bản thu trên thiết bị đã chọn khi lưu. Nếu ESP32 mất kết nối, PC chạy tiếp và bản ghi vẫn có kết quả PC. **Lưu** chọn phần nào được giữ trên ổ đĩa. Xem [Nghe nhiều giờ](#nghe-nhiều-giờ). Với Strix, cửa sổ đầu tiên cần hai giây âm thanh, sau đó thêm một giây cho mỗi lần cập nhật. Mic vẫn chạy khi đổi tab. **Esc** dừng và lưu. **X** ngay ở trang 6 dừng và hủy. **Báo cho tôi** (Ctrl+N) chọn loại âm thanh cần báo, môi trường dùng để báo và cách báo: tiếng báo, thông báo trên máy tính hoặc cả hai. Ứng dụng cũng hiện dòng báo ở mọi tab. Bạn có thể tắt một loại âm ngay khi đang thu. Kết quả đã lưu vẫn có đủ mọi âm thanh. Kiểm tra bản đã lưu ở 3. Nếu không thấy mic, kiểm tra quyền và đường dẫn FFmpeg.
 
 #### Nghe nhiều giờ
 
@@ -118,6 +118,39 @@ Chọn bộ tích hợp hoặc INT8 ở tab 2. **Nghe từ** chọn mic, **F5** 
 **Nhật ký cảnh báo** (Ctrl+E) liệt kê mọi cảnh báo và những lúc bắt đầu nghe, dừng nghe hoặc mất mic. Nhấn **Enter** để mở bản ghi của một cảnh báo. Nhật ký là tệp `alerts.csv` trong thư mục dự án và mở được bằng Excel.
 
 Nếu mic bị ngắt, RSED tự mở lại sau mỗi 5 giây. Nếu RSED hoặc terminal bị đóng giữa chừng, lần mở sau ứng dụng sẽ hỏi bạn có muốn lưu phần âm thanh còn trên ổ đĩa không. Hãy chờ một phút rồi mới mở lại RSED, vì tệp mới hơn có thể thuộc về một cửa sổ khác đang chạy.
+
+#### Dùng mic gắn trên ESP32
+
+Bo có thể nghe bằng mic I2S hoặc PDM gắn trực tiếp, có hoặc không có máy tính. Bạn cần ESP32-S3 N16R8 và một mô hình tích hợp. Hãy kiểm tra linh kiện ở [trang hỗ trợ](hardware.vi.md#mic-gắn-trên-esp32) trước.
+
+1. Ở tab 2, chọn một mô hình tích hợp rồi nhấn **F**. Nếu cột ESP32 ghi **F để cập nhật**, bo đang chạy firmware cũ hơn tính năng này. Nhấn **F** để cập nhật.
+2. Ngắt điện rồi nối mic. Đây là các chân ứng dụng gợi ý. Bạn có thể chọn chân khác.
+
+| Mic I2S | ESP32-S3 | Mic PDM | ESP32-S3 |
+|---|---|---|---|
+| VDD | 3V3 | VDD | 3V3 |
+| GND | GND | GND | GND |
+| SCK hoặc BCLK | GPIO 4 | CLK | GPIO 42 |
+| WS hoặc LRCL | GPIO 5 | DAT | GPIO 41 |
+| SD hoặc DOUT | GPIO 6 | SEL, nếu có | GND |
+| L/R | GND | | |
+
+3. Cắm vào cổng USB tích hợp. Ở tab 6, đặt **Nghe từ** thành **Mic của ESP32** rồi nhấn **Ctrl+B**.
+4. Chọn loại mic và nhập số GPIO. Bấm **Thử mic** rồi vỗ tay. Chỉnh độ khuếch đại đến khi tiếng vỗ tay to đạt khoảng -10 dBFS.
+5. Không bắt buộc. Nhập **GPIO báo động** nếu bạn nối LED, mô-đun còi chủ động hoặc mô-đun rơ-le. Bấm **Thử báo động** để bật trong 2 giây.
+6. Bấm **Lưu**. Bo giữ cài đặt này cả khi mất điện.
+7. Đặt **Chạy ở** thành **ESP32** để dùng quyết định của bo, hoặc **PC** để chỉ dùng mic của bo. Nhấn **R**.
+
+**Khi không có máy tính.** Sau bước 6, bo nghe bất cứ khi nào có điện. Bo dùng môi trường và các âm đã tắt của lần nghe gần nhất ở tab 6. Bo giữ 256 cảnh báo gần nhất cho đến khi mất điện. Để đọc, hãy kết nối bo mà không ngắt điện rồi bấm **Đọc từ ESP32** trong nhật ký cảnh báo (Ctrl+E). Nếu bo vẫn cắm USB trong lúc RSED đóng thì bo chưa hề mất điện.
+
+**Bản sao lưu.** Cài đặt đã lưu nằm trong flash. Sau khi bạn đổi cài đặt, lần nhấn **F** tiếp theo sẽ hỏi sao lưu mới. Nếu bạn khôi phục bản sao cũ hơn, ứng dụng hỏi trước khi trả lại toàn bộ flash, và cài đặt cũng trở về như cũ.
+
+| Vấn đề | Cần kiểm tra |
+|---|---|
+| **Không có tín hiệu** | Số GPIO, dây 3V3 và GND. Đặt **Kênh** đúng bên mà chân L/R chọn |
+| **ESP32 không khởi động được mic** | Thử GPIO khác. Chân đầu tiên có thể đang được dùng trên bo của bạn |
+| **Quá nhỏ** hoặc **Quá to** | Độ khuếch đại và khoảng cách tới nguồn âm |
+| **Âm thanh bị mất** trong phần chi tiết ở tab 5 | Hãy báo lỗi. Các mô hình đủ nhanh để đọc hết mọi giây |
 
 ### 7 · So sánh
 
@@ -157,9 +190,9 @@ Tab 2 cho biết bo có thể làm gì với từng mô hình. Chọn một mô 
 
 | Cột ESP32 | Ý nghĩa | Khi nhấn **F** |
 |---|---|---|
-| Đang chạy | Bo đang kết nối chạy đúng mô hình này. | Không ghi lại. Mô hình tùy chỉnh có thể đổi âm thanh |
-| Đã chạy | Đúng mô hình này đã từng chạy trên chip được ghi bên cạnh. | Khôi phục bản sao hoặc nạp bản INT8 |
-| Bản sao | Có bản sao lưu của bo đang kết nối chứa mô hình này. | Khôi phục bản sao mới nhất |
+| Đang chạy | Bo đang kết nối chạy đúng mô hình này. | Không ghi lại. Mô hình tùy chỉnh có thể đổi âm thanh. **F để cập nhật** nghĩa là ứng dụng có firmware mới hơn |
+| Đã chạy | Đúng mô hình này đã từng chạy trên chip được ghi bên cạnh. | Cài mô hình tích hợp hoặc nạp bản INT8 |
+| Bản sao | Có bản sao lưu của bo đang kết nối chứa mô hình này. | Cài firmware có sẵn trong ứng dụng. Nếu ứng dụng không có firmware cho bo này thì khôi phục bản sao mới nhất |
 | INT8 | Mô hình tùy chỉnh đã sẵn sàng để nạp. | Bắt đầu các bước nạp bên dưới |
 | FP32 | Mô hình tùy chỉnh cần bản INT8. | Nhắc mở tab 8 |
 | Có thể cài | Bản Desktop có sẵn firmware của mô hình này cho ESP32-S3 N16R8. | Bắt đầu [cài mô hình](#cài-mô-hình-tích-hợp) |
@@ -204,7 +237,7 @@ ESP32-S3 N16R8 trống nhận được [mô hình tích hợp](#cài-mô-hình-t
 5. Xác nhận **Nạp mô hình**. Nếu firmware hiện tại chưa có bản sao, chọn **Có, sao lưu** hoặc **Không sao lưu** thay cho bước này. RSED đối chiếu lại thiết bị, ghi riêng vùng ứng dụng và xác minh các sector vừa ghi. Chờ hộp **Nạp mô hình lên ESP32 thành công**. RSED tự chọn mô hình cho các tab khác.
 6. Khi đã hoàn tất, bạn có thể cấp nguồn riêng cho bo. Sau mỗi lần khởi động, bo đọc lại mô hình và âm thanh từ flash. Khi cần xem kết quả, kết nối lại và bấm **U** ở tab 5.
 
-Trong **5 → Chi tiết**, **Cửa sổ đã xử lý** hiển thị hai lần đọc trên cùng phiên kết nối. Số thứ hai phải lớn hơn số đầu. **Đạt ngưỡng** đếm cửa sổ có ít nhất một lớp đạt ngưỡng. Một sự kiện dài có thể đóng góp nhiều cửa sổ. Mở cổng có thể khởi động lại một số bo. So sánh hai số trong cùng dòng.
+Trong **5 → Chi tiết**, **Cửa sổ đã xử lý** hiển thị hai lần đọc trên cùng phiên kết nối. Số thứ hai phải lớn hơn số đầu. **Đạt ngưỡng** đếm cửa sổ có ít nhất một lớp đạt ngưỡng. Một sự kiện dài có thể đóng góp nhiều cửa sổ. So sánh hai số trong cùng dòng.
 
 ### Khôi phục
 

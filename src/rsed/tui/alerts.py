@@ -100,15 +100,24 @@ class AlertHistory(ModalScreen):
             yield Static("", classes="muted", id="alert-log-info")
             with Horizontal(classes="dialog-actions"):
                 yield Button(tr("Enter  Open recording"), id="alert-open", flat=True, classes="primary")
+                yield Button(tr("Read from ESP32"), id="alert-board", flat=True)
                 yield Button(tr("Open folder"), id="alert-folder", flat=True)
                 yield Button(tr("Esc  Close"), action="screen.dismiss", flat=True)
 
     def on_mount(self):
         tr = self.app.tr
+        self.query_one(DataTable).add_columns(tr("Time"), tr("Sound"), tr("Profile"), tr("Recording"))
+        board = self.query_one("#alert-board")
+        board.display = self.app.board_info.get("mic", "none") != "none"
+        board.disabled = self.app.busy
+        self.load()
+
+    def load(self):
+        tr = self.app.tr
         self.path = self.app.store.alert_log
         self.rows = read_log(self.path)
         grid = self.query_one(DataTable)
-        grid.add_columns(tr("Time"), tr("Sound"), tr("Profile"), tr("Recording"))
+        grid.clear()
         for row in self.rows:
             if row["event"] == "alert":
                 name = tr(sound(row["sound"])) + (f" ({tr('silenced')})" if row["silenced"] else "")
@@ -131,6 +140,34 @@ class AlertHistory(ModalScreen):
             self.dismiss(slug)
         elif self.rows:
             self.notify(self.app.tr("This row has no saved recording."))
+
+    @on(Button.Pressed, "#alert-board")
+    def read_board(self, event):
+        from ..reallife.board_mic import collect_alerts
+        from .connection import connected
+        tr, port, path = self.app.tr, self.app.port, self.path
+
+        def done(count, error):
+            if not self.is_mounted:
+                return
+            event.button.disabled = False
+            if not error:
+                self.app.board_info = dict(self.app.board_info, events="0")
+                self.app.mic.show_hint()
+            self.load()
+            self.notify(tr.error(error) if error else tr("{count} new alerts from the ESP32.", count=count), markup=False)
+
+        def run():
+            count, error = 0, ""
+            try:
+                with connected(port) as (_, board):
+                    count = collect_alerts(board, path)
+            except (OSError, RuntimeError, ValueError) as exc:
+                error = str(exc)
+            self.app.call_from_thread(done, count, error)
+
+        event.button.disabled = True
+        self.run_worker(run, thread=True, exit_on_error=False)
 
     @on(Button.Pressed, "#alert-folder")
     def open_log(self):

@@ -801,7 +801,11 @@ def test_live_mic_missing_ffmpeg(app, monkeypatch):
             await pilot.press("m")
             await wait_for_jobs(app)
             assert "ffmpeg not found" in str(app.screen.query_one("#mic-state").content)
-            assert app.screen.query_one("#mic-start").disabled
+            # The microphone on an ESP32 does not need FFmpeg.
+            assert app.mic.board_input and not app.screen.query_one("#mic-start").disabled
+            app.device_result({"detector": "Strix 4.0", "mic": "i2s"})
+            await pilot.pause()
+            assert "press R" in str(app.screen.query_one("#mic-state").content)
             await pilot.press("escape")
             assert len(app.screen_stack) == 1 and not app.clips
 
@@ -973,3 +977,174 @@ def test_same_alert_time_with_different_end_is_a_mismatch():
     rows = compare_alerts(run(10.), run(9.))
     assert rows[0].verdict == "Span"
     assert len(group_events(rows, "both", True)) == 1
+
+
+class SettingsBoard:
+    """The requests that the settings dialog and the alert log send."""
+    def __init__(self):
+        from rsed.runtime.board import MicSettings
+        self.kept, self.now, self.peak, self.applied = MicSettings(), MicSettings(), 900, []
+        self.alerts = 2
+
+    def info(self):
+        return dict(detector="Strix 4.0", mic=self.now.source, events=str(self.alerts), sites=["home", "hospital"],
+                    hazards=["explosion", "glass_break"])
+
+    def settings(self):
+        return self.now
+
+    def apply(self, settings, *, save=False):
+        self.now = settings
+        self.applied.append((settings, save))
+        if save:
+            self.kept = settings
+
+    def live(self, window=0, block=0, **options):
+        from rsed.runtime.board import LiveReply
+        return LiveReply(1, 1, 0, [], block, np.full(320, self.peak, np.int16))
+
+    def events(self, keep=0):
+        from rsed.runtime.board import BoardEvent
+        found = [BoardEvent(5, 0, 0b10, 0b10)] * self.alerts
+        if keep:
+            self.alerts = 0
+        return 10, 0, found
+
+
+@pytest.fixture
+def wired_board(app, monkeypatch):
+    from contextlib import contextmanager
+    from rsed.reallife import microphone
+    from rsed.tui import board_mic, connection
+    board = SettingsBoard()
+
+    @contextmanager
+    def connected(port, **options):
+        yield port, board
+
+    level = board_mic.level
+    monkeypatch.setattr(connection, "connected", connected)
+    monkeypatch.setattr(microphone, "microphones", lambda: [microphone.Microphone("USB", "unused", ())])
+    monkeypatch.setattr(board_mic, "level", lambda board, settings: level(board, settings, 0.01))
+    monkeypatch.setattr(board_mic, "sleep", lambda seconds: None)
+    monkeypatch.setattr("rsed.tui.services.probe", lambda port, **options: board.info())
+    app.port = "/dev/test"
+    return board
+
+
+@pytest.mark.parametrize("size", [(64, 24), (110, 30)])
+def test_choose_the_microphone_of_the_board(app, wired_board, size):
+    from textual.widgets import Input, Select
+    board = wired_board
+
+    async def exercise():
+        async with app.run_test(size=size) as pilot:
+            async def settle():
+                await pilot.pause()
+                await wait_for_jobs(app)
+                await pilot.pause()
+
+            def note():
+                return str(app.screen.query_one("#board-mic-note").content)
+
+            await pilot.press("6")
+            await settle()
+            state = app.query_one("#mic-state")
+            app.query_one("#mic-device", Select).value = 1
+            for info, hint in (({}, "Connect the ESP32"), ({"detector": "Strix 4.0"}, "press F"),
+                               ({"detector": "Strix 4.0", "mic": "error"}, "Check its pins"),
+                               ({"detector": "Strix 4.0", "mic": "none"}, "Ctrl+B")):
+                app.device_result(info)
+                await pilot.pause()
+                assert hint in str(state.content)
+            assert app.query_one("#mic-board").display and not app.query_one("#mic-rescan").display
+            await pilot.press("ctrl+b")
+            await settle()
+            screen = app.screen
+            save, test = screen.query_one("#board-mic-save"), screen.query_one("#board-mic-test")
+            assert test.disabled and not screen.query_one("#row-clk").display
+            assert save.region.bottom <= size[1] - 1  # Reachable on the smallest terminal
+            screen.query_one("#source", Select).value = "i2s"
+            await pilot.pause()
+            pins = [screen.query_one("#" + pin, Input) for pin in ("clk", "ws", "din")]
+            assert [pin.value for pin in pins] == ["4", "5", "6"] and all(pin.content_size.height == 1 for pin in pins)
+            screen.query_one("#din", Input).value = "35"  # PSRAM
+            await pilot.pause()
+            save.press()
+            await settle()
+            assert "Use GPIO" in note() and not board.applied
+            screen.query_one("#din", Input).value = "7"
+            screen.query_one("#alert_pin", Input).value = "48"
+            await pilot.pause()
+            for peak, text in ((900, "microphone works"), (0, "No signal"), (32767, "Lower the gain"), (20, "Raise the gain")):
+                board.peak = peak
+                test.press()
+                await settle()
+                assert text in note()
+            assert not any(saved for _, saved in board.applied)
+            screen.query_one("#board-alert-test").press()
+            await settle()
+            assert [s.alert_low for s, _ in board.applied[-2:]] == [True, False]
+            # Leaving without saving gives the board its old settings back.
+            await pilot.press("escape")
+            await settle()
+            assert board.now == board.kept and board.now.source == "none" and len(app.screen_stack) == 1
+            await pilot.press("ctrl+b")
+            await settle()
+            app.screen.query_one("#source", Select).value = "pdm"
+            await pilot.pause()
+            assert not app.screen.query_one("#row-ws").display
+            app.screen.query_one("#board-mic-save").press()
+            await settle()
+            assert (board.kept.source, board.kept.clk, board.kept.ws, board.kept.din) == ("pdm", 42, -1, 41)
+            assert len(app.screen_stack) == 1 and "heard without the PC: 2" in str(state.content)
+
+    asyncio.run(exercise())
+
+
+def test_listen_with_the_microphone_of_the_board(app, wired_board, monkeypatch):
+    from dataclasses import replace
+    from textual.widgets import Select
+    from rsed.reallife import live
+    from rsed.reallife.board_mic import BoardMicrophone
+    from rsed.reallife.monitor import read_log
+    board, runs = wired_board, []
+    board.now = board.kept = replace(board.now, source="i2s", clk=4, ws=5, din=6)
+
+    def record(store, model, mic, stop, discard, update, interrupted, *, board=None, **options):
+        runs.append((type(mic), board is mic))
+        assert mic.board.now.muted == 0b10 and mic.board.kept == mic.board.now
+
+    monkeypatch.setattr(live, "record", record)
+    app.remember(muted=("glass_break",))
+
+    async def exercise():
+        async with app.run_test(size=(110, 30)) as pilot:
+            await pilot.press("6")
+            await wait_for_jobs(app)
+            app.device_result(board.info())
+            app.query_one("#mic-device", Select).value = 1
+            await pilot.pause()
+            await pilot.press("ctrl+e")
+            await pilot.pause()
+            app.screen.query_one("#alert-board").press()
+            await pilot.pause()
+            await wait_for_jobs(app)
+            await pilot.pause()
+            assert app.screen.query_one("#alert-log-rows").row_count == 2 and not board.alerts
+            await pilot.press("escape")
+            await pilot.pause()
+            assert "without the PC" not in str(app.query_one("#mic-state").content)
+            for target in ("pc", "board"):
+                app.query_one("#mic-target", Select).value = target
+                board.alerts = 1
+                await pilot.pause()
+                await pilot.press("r")
+                await wait_for_jobs(app)
+                await pilot.pause()
+            assert runs == [(BoardMicrophone, False), (BoardMicrophone, True)] and not board.alerts
+            assert len(read_log(app.store.alert_log)) == 4
+            assert sum(saved for _, saved in board.applied) == 1  # Only a changed rule reaches the flash.
+        assert app.state.prefs.microphone == "ESP32 microphone"
+
+    asyncio.run(exercise())

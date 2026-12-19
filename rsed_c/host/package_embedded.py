@@ -11,6 +11,7 @@ FILES = (
     "core/rsed_mel_tables.h", "core/models/strix_4_0.h",
     "firmware/CMakeLists.txt", "firmware/dependencies.lock", "firmware/partitions.csv",
     "firmware/sdkconfig.defaults", "firmware/main/CMakeLists.txt", "firmware/main/detect.cc", "firmware/main/usb_frames.h",
+    "firmware/main/mic_input.h",
     "firmware/main/esp32s3_conv.c", "firmware/main/conv_check.h", "firmware/main/idf_component.yml",
 )
 TABLE = b"""extern const uint8_t _binary_features_int8_tflite_start[] asm("_binary_features_int8_tflite_start");
@@ -29,8 +30,9 @@ managed components. The detector and int8 model are already included.
     idf.py -D IDF_TARGET=esp32s3 -D RSED_APP=detect build
 
 The detector accepts 32 kHz mono int16 PCM over the native USB serial port
-using the RSED board protocol. No microphone driver is included.
-Use the RSED desktop app on the host to send recordings over USB.
+using the RSED board protocol. It can also read an I2S or PDM microphone.
+Use the RSED desktop app on the host to send recordings over USB and to
+choose the microphone pins.
 """
 
 

@@ -15,6 +15,10 @@ import numpy as np
 
 DEFAULT_PORT = "COM3" if sys.platform == "win32" else "/dev/ttyACM0"
 CMD_INFO, CMD_RESET, CMD_AUDIO, CMD_MEL, CMD_MODEL = 1, 4, 5, 6, 7
+CMD_CONFIG, CMD_LIVE, CMD_EVENTS, CMD_TEST = 10, 11, 12, 13  # Only firmware with a `mic` line in INFO answers these.
+BLOCK = 320  # samples in one block of the board's microphone
+# The other pins of an ESP32-S3 with octal PSRAM serve flash, PSRAM, USB, UART0 or the boot mode.
+PINS = (*range(1, 19), 21, *range(38, 43), 47, 48)
 
 
 @dataclass
@@ -29,23 +33,88 @@ class BoardWindow:
     features: np.ndarray  # (D,) int8: main outputs then extra outputs
 
 
+@dataclass(frozen=True)
+class MicSettings:
+    """The microphone and the alert pin of the board, as the firmware stores them (MicConfig in mic_input.h)."""
+    source: str = "none"  # none, i2s or pdm
+    right: bool = False
+    clk: int = -1
+    ws: int = -1
+    din: int = -1
+    gain_db: int = 0
+    site: int = 0
+    alert_pin: int = -1
+    alert_low: bool = False
+    hold_s: int = 5
+    muted: int = 0
+
+    LAYOUT = struct.Struct("<BBbbbBBbBBH4x")
+    SOURCES = ("none", "i2s", "pdm")
+
+    def pack(self) -> bytes:
+        return self.LAYOUT.pack(self.SOURCES.index(self.source), self.right, self.clk, self.ws, self.din, self.gain_db,
+                                self.site, self.alert_pin, self.alert_low, self.hold_s, self.muted)
+
+    @classmethod
+    def unpack(cls, data: bytes) -> MicSettings:
+        source, right, clk, ws, din, gain, site, pin, low, hold, muted = cls.LAYOUT.unpack(data)
+        return cls(cls.SOURCES[source], bool(right), clk, ws, din, gain, site, pin, bool(low), hold, muted)
+
+    def problem(self) -> str:
+        """Why the board would refuse these pins."""
+        used = [] if self.source == "none" else [self.clk, self.din] + ([self.ws] if self.source == "i2s" else [])
+        used += [self.alert_pin] if self.alert_pin != -1 else []
+        if any(pin not in PINS for pin in used):
+            return "Use GPIO 1-18, 21, 38-42, 47 or 48."
+        return "Use a different GPIO for each signal." if len(set(used)) < len(used) else ""
+
+
+@dataclass
+class LiveReply:
+    state: int   # 0 no microphone, 1 listening, 2 refused by the driver
+    stream: int  # changes when the board starts a new stream
+    window: int  # number of the first window
+    windows: list[BoardWindow]
+    block: int   # number of the first block of `pcm`
+    pcm: np.ndarray
+
+
+@dataclass(frozen=True)
+class BoardEvent:
+    seconds: int  # since power-on
+    site: int
+    sounds: int   # one bit for each sound that started
+    loud: int     # the sounds that were not silenced
+
+
 class DetectBoard:
     def __init__(self, port: str = DEFAULT_PORT, timeout: float = 10.0):
         import serial
         self.s = serial.Serial()
         self.s.port, self.s.baudrate, self.s.timeout = port, 115200, timeout
         self.s.write_timeout = timeout
-        self.s.dtr = self.s.rts = False  # do not reset the board on open
+        self._open()
+
+    def _open(self) -> None:
+        # The system raises both lines. RTS without DTR restarts the chip, so RTS must fall first.
+        self.s.dtr, self.s.rts = True, False
         self.s.open()
+        self.s.dtr = False
         time.sleep(1.0)
         self.s.reset_input_buffer()
+
+    def reopen(self, port: str) -> None:
+        """Connect again after the cable or the power came back. The port can have another name."""
+        self.s.close()
+        self.s.port = port
+        self._open()
 
     def close(self) -> None:
         self.s.close()
 
-    def _request(self, cmd: int, n: int = 0, payload: bytes = b"") -> None:
+    def _request(self, cmd: int, n: int = 0, payload: bytes = b"", flags: int = 0) -> None:
         try:
-            self.s.write(b"RSRQ" + struct.pack("<III", cmd, n, 0) + payload)
+            self.s.write(b"RSRQ" + struct.pack("<III", cmd, n, flags) + payload)
         except OSError as exc:
             from serial import SerialTimeoutException
             if not isinstance(exc, SerialTimeoutException):
@@ -94,8 +163,9 @@ class DetectBoard:
         """Sends one chunk (at most 1 s of int16 audio); returns the window it completed, if any."""
         self._request(CMD_AUDIO, len(pcm), np.asarray(pcm, "<i2").tobytes())
         self._expect(b"RSDT")
-        if not self._u32():
-            return None
+        return self._window() if self._u32() else None
+
+    def _window(self) -> BoardWindow:
         mel_us, invoke_us, detector_us, n_sites = (self._u32() for _ in range(4))
         onset, fired, primary, score = [], [], [], []
         for _ in range(n_sites):
@@ -121,6 +191,51 @@ class DetectBoard:
         self._request(CMD_MODEL, len(x), x.tobytes())
         self._expect(b"RSMO")
         return np.frombuffer(self._read(self._u32()), np.int8).copy()
+
+    def settings(self) -> MicSettings:
+        self._request(CMD_CONFIG)
+        return self._settings()[1]
+
+    def apply(self, settings: MicSettings, *, save: bool = False) -> None:
+        """Use these settings now. `save` also keeps them without power."""
+        self._request(CMD_CONFIG, 16, settings.pack(), int(save))
+        status, _ = self._settings()
+        if status:
+            raise ValueError({1: "The ESP32 refused these settings.", 3: "The ESP32 could not save its settings."}.get(
+                status, "The ESP32 cannot start its microphone. Check its pins."))
+
+    def _settings(self):
+        self._expect(b"RSCF")
+        status = self._u32()
+        return status, MicSettings.unpack(self._read(16))
+
+    def live(self, window: int = 0, block: int = 0, *, restart: bool = False, audio: bool = False) -> LiveReply:
+        """The windows and the audio of the board's microphone that follow `window` and `block`."""
+        self._request(CMD_LIVE, 8, struct.pack("<II", window, block), restart | audio << 1)
+        self._expect(b"RSLV")
+        state, stream, _, first, count = (self._u32() for _ in range(5))
+        windows = []
+        for _ in range(count):
+            self._u32()  # length
+            windows.append(self._window())
+        start = self._u32()
+        pcm = np.frombuffer(self._read(self._u32() * BLOCK * 2), "<i2")
+        return LiveReply(state, stream, first, windows, start, pcm)
+
+    def events(self, keep: int = 0) -> tuple[int, int, list[BoardEvent]]:
+        """Uptime in seconds, number of the first event, and the alerts since power-on. Forgets those before `keep`."""
+        self._request(CMD_EVENTS, flags=keep)
+        self._expect(b"RSEV")
+        uptime, first, count = (self._u32() for _ in range(3))
+        rows = struct.iter_unpack("<IHH", self._read(8 * count))
+        return uptime, first, [BoardEvent(t, sounds >> 12, sounds & 0xFFF, loud) for t, sounds, loud in rows]
+
+    def test_signal(self, frames: np.ndarray) -> bool:
+        """Loop 32-bit stereo frames on the data pin in place of a microphone. An empty array stops it."""
+        data = np.ascontiguousarray(frames, "<i4").tobytes()
+        self._request(CMD_TEST, len(data), data)
+        self._expect(b"RSTS")
+        return bool(self._u32())
 
     def stream(self, pcm: np.ndarray, hop: int = 32000, *, progress=None) -> list[BoardWindow]:
         """A whole recording as one stream: reset, then 1 s chunks (the last one may be shorter)."""

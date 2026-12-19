@@ -108,7 +108,7 @@ class Clips:
         self.draft = Draft.create(self.store, alert.time.strftime("alert_%Y%m%d_%H%M%S_%f"), alert.title, self.live.model)
 
     def _write(self) -> None:
-        new = (self.end - self.written) // self.hop * self.hop
+        new = max(0, min(self.end, round(self.live.decided * SR)) - self.written) // self.hop * self.hop
         at = len(self.tail) - (self.end - self.written)
         if new:
             self.draft.audio.write(self.tail[at:at + new])

@@ -1,6 +1,6 @@
 # Run Strix 4.0 on ESP32-S3
 
-Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC sends 32 kHz mono audio as signed 16-bit samples through the native USB Serial/JTAG port. The board evaluates the Quiet and Hospital profiles. The firmware has no microphone driver.
+Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC sends 32 kHz mono audio as signed 16-bit samples through the native USB Serial/JTAG port. The board evaluates the Quiet and Hospital profiles. It can also listen with [its own I2S or PDM microphone](#microphone-on-the-board).
 
 ## Detector on the board
 
@@ -72,6 +72,25 @@ For CLI replay, [prepare and run the sample on the PC](../README.md#run-a-detect
 ```
 
 The firmware checks the feature model hash at startup. Replay checks the bundle, model hashes, sound classes and profiles. It writes `predictions/<id>/model_strix_4.0_board.json` in the active workspace. Use `all` as the target to replay the whole library and write `results/real_life/.benchmarks/replay_strix_4.0.json`.
+
+### Microphone on the board
+
+[Desktop](../docs/desktop.md#use-a-microphone-on-the-esp32) sets the pins, the gain and the alert output. The [support page](../docs/hardware.md#microphones-on-the-esp32) lists the microphones. [detect.cc](firmware/main/detect.cc) documents the USB requests, and [mic_input.h](firmware/main/mic_input.h) reads the audio.
+
+| Property | Behavior |
+|---|---|
+| New board | No microphone. The firmware writes nothing to flash until you save a setting |
+| Saved settings | Stored in the `nvs` partition. They survive the installation of another detector |
+| Audio from the PC | Pauses the microphone. It starts again after 10 seconds without a request |
+| USB | The board only answers requests. A missing PC never blocks it |
+
+`check_board_mic.py` tests both inputs without a microphone. I2S1 plays a known signal on the data pin and I2S0 records it. **Disconnect the microphone first**, because two outputs on one pin can damage it. The board must run a built-in detector.
+
+```bash
+python rsed_c/host/check_board_mic.py --port /dev/ttyACM0
+```
+
+On 19 December 2026 the Strix 4.0 image matched the source within one 16-bit step over I2S, and all 24 windows equaled a USB replay of the same audio.
 
 ## Troubleshooting
 
@@ -152,7 +171,7 @@ Run from the repository root on Linux or WSL with GCC and the Full profile.
 |---|---|
 | [core](core) | Portable C code for the audio spectrum and alert rules. `rsed build c-header` generates model headers. |
 | [firmware](firmware) | ESP-IDF project. The `detect` app exposes the audio features through `MEL` and `MODEL`. The `bench` app times staged models. |
-| [host](host) | `stage_models.py` prepares models and reference data. `collect_bench.py` reads serial results. `gen_mel_tables.py` generates the spectrum tables. |
+| [host](host) | `stage_models.py` prepares models and reference data. `collect_bench.py` reads serial results. `gen_mel_tables.py` generates the spectrum tables. `check_board_mic.py` tests the microphone inputs of a board. |
 | [tests](tests) | `check_mel.py` and `check_detector.py` compare the C implementation with Python. |
 
 ## Board measurements from 29 November 2026
@@ -176,7 +195,7 @@ cd rsed_c/firmware
 idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
 ~~~
 
-**Preserve the original firmware first.** Verify the port, board identity, flash size, actual partition table and a complete restorable backup. Keep all backups outside the repository. The tested setup used an unencrypted 16 MiB device with a 15 MiB factory app at 0x10000. Do not use these offsets with a different layout. See the [backup and recovery procedure in Vietnamese](../docs/desktop.vi.md#thử-waveform-v1-trên-phần-cứng).
+**Preserve the original firmware first.** Verify the port, board identity, flash size, actual partition table and a complete restorable backup. Keep all backups outside the repository. The tested setup used an unencrypted 16 MiB device with a 15 MiB factory app at 0x10000. Do not use these offsets with a different layout. See the [backup and recovery procedure in Vietnamese](../docs/desktop.vi.md#phụ-lục-cho-lập-trình-viên-dùng-waveform-v1).
 
 For that layout only, an app-only write uses the following command. Replace PORT with the real serial port. Close other serial clients and maintain power.
 

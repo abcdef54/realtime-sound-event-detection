@@ -135,6 +135,23 @@ def test_live_custom_int8(tmp_path, monkeypatch):
     assert json.loads(output_path(store, slug, doc).read_text())["events"][0]["label"] == "alarm"
     assert not output_path(store, slug, doc, "board").exists()
 
+    # The microphone of an ESP32 is one more input for a custom model on the PC.
+    from rsed.reallife import board_mic
+    monkeypatch.setattr(board_mic, "POLL_S", 0)
+    stop, windows = Event(), []
+
+    def update(seconds, peak, rows):
+        windows.extend(rows)
+        if seconds == len(pcm) / SR:
+            stop.set()
+
+    board = MicBoard(Detector.load(bundle_path(DEFAULT_BUNDLE)), np.resize(pcm, len(pcm) // 320 * 320))
+    pcm = board.pcm
+    mic = board_mic.BoardMicrophone(board, lambda: "port")
+    slug = live.record_waveform(store, doc["id"], mic, stop, Event(), update, pytest.fail)
+    np.testing.assert_array_equal(store.pcm(slug), pcm)
+    assert windows[0].onsets == {"home"} and output_path(store, slug, doc).is_file()
+
 
 class FirmwareBoard:
     """The detect firmware's audio rules, decided by the Python detector."""
@@ -377,3 +394,165 @@ def test_a_failed_save_keeps_the_audio(tmp_path, monkeypatch):
     with pytest.raises(OSError, match="No space"):
         live.record(store, DEFAULT_BUNDLE, MIC, Event(), Event(), lambda *args: None, pytest.fail)
     assert len(list(store.root.glob("*/*/microphone.wav"))) == 1
+
+
+class MicBoard(FirmwareBoard):
+    """The firmware with its own microphone, which hears `pcm`. Its decisions come `late` polls after their audio."""
+
+    def __init__(self, det, pcm, late=3, unplug_at=None):
+        super().__init__(det, pcm)
+        self.pcm, self.late, self.unplug_at = pcm, late, unplug_at
+        self.known = list(self.replies)
+        self.stream = self.heard = self.polls = self.opened = 0
+        self.kept = []
+
+    def info(self):
+        return dict(super().info(), detector=self.det.spec.name, mic="i2s")
+
+    def reopen(self, port):
+        self.opened += 1
+
+    def live(self, window=0, block=0, *, restart=False, audio=False):
+        from rsed.runtime.board import LiveReply
+        if restart:
+            self.stream, self.heard, self.ends = self.stream + 1, 0, []
+            return LiveReply(1, self.stream, 0, [], 7, np.empty(0, np.int16))
+        self.polls += 1
+        if self.polls == self.unplug_at:
+            raise TimeoutError("no reply")
+        at = (block - 7) * 320
+        self.heard = min(len(self.pcm), at + 320 * (1 + self.polls % 37))
+        self.ends.append(self.heard)
+        done = self.ends[-1 - self.late] if len(self.ends) > self.late else 0
+        ready = self.known[window:max(0, done // SR - 1)][:4]
+        return LiveReply(1, self.stream, window, ready, block, self.pcm[at:self.heard])
+
+    def events(self, keep=0):
+        from rsed.runtime.board import BoardEvent
+        self.kept.append(keep)
+        return 500, 4, [BoardEvent(440, 1, 0b1010, 0b0010)]
+
+
+@pytest.mark.parametrize("stop_s, whole", [(0.5, 2), (7.3, 8)])
+def test_record_with_the_microphone_of_the_board(tmp_path, monkeypatch, stop_s, whole):
+    from rsed.reallife import board_mic
+    pytest.importorskip("ai_edge_litert")
+    monkeypatch.setattr(board_mic, "POLL_S", 0)
+    store = RecordingStore("demo", tmp_path / "audio", tmp_path / "labels")
+    det = Detector.load(bundle_path(DEFAULT_BUNDLE))
+    pcm = np.tile(to_int16(load_audio(SAMPLE)), 2)
+    for on_board in (True, False):
+        stop, windows = Event(), []
+
+        def update(seconds, peak, rows):
+            windows.extend(rows)
+            if seconds >= stop_s:
+                stop.set()
+
+        mic = board_mic.BoardMicrophone(MicBoard(det, pcm), lambda: "port")
+        slug = live.record(store, DEFAULT_BUNDLE, mic, stop, Event(), update, pytest.fail, board=mic if on_board else None)
+        audio = store.pcm(slug)
+        np.testing.assert_array_equal(audio, pcm[:len(audio)])
+        assert store.model_file(slug, DEFAULT_BUNDLE).is_file()
+        if not on_board:
+            assert stop_s <= len(audio) / SR < stop_s + 0.4
+            continue
+        # The board only decides on whole hops, so the recording ends on one.
+        assert len(audio) == whole * SR and [w.end for w in windows] == list(range(2, whole + 1))
+        doc = json.loads(store.model_file(slug, DEFAULT_BUNDLE + "_board").read_text())
+        assert doc["board"]["comparison"]["features_windows_differ"] == 0
+        assert doc["episodes"] == json.loads(store.model_file(slug, DEFAULT_BUNDLE).read_text())["episodes"]
+
+
+def test_monitoring_with_the_microphone_of_the_board(tmp_path, monkeypatch):
+    from rsed.reallife import board_mic
+    from rsed.reallife.monitor import read_log
+    pytest.importorskip("ai_edge_litert")
+    monkeypatch.setattr(board_mic, "POLL_S", 0)
+    monkeypatch.setattr(live, "RETRY_S", 0)
+    store = RecordingStore("demo", tmp_path / "audio", tmp_path / "labels")
+    det = Detector.load(bundle_path(DEFAULT_BUNDLE))
+    pcm, stop = quiet_then_glass(20), Event()
+    board = MicBoard(det, pcm, unplug_at=8)
+    update, alerts = monitoring()
+    published, notices = [], []
+
+    def seen(seconds, peak, rows):
+        if board.opened and board.heard == len(pcm):
+            stop.set()
+        return update(seconds, peak, rows)
+
+    mic = board_mic.BoardMicrophone(board, lambda: "port")
+    live.record(store, DEFAULT_BUNDLE, mic, stop, Event(), seen, pytest.fail, board=mic, keep="alerts",
+                notice=lambda *parts: notices.append(parts[0]), published=published.append)
+    assert board.opened == 1 and notices == ["ESP32 stopped responding.", "Listening again."]
+    assert len(alerts) == len(published) == 1
+    doc = json.loads(store.model_file(published[0], DEFAULT_BUNDLE + "_board").read_text())
+    clip = store.pcm(published[0])
+    heard = next(i for i in range(0, len(pcm), SR) if np.array_equal(pcm[i:i + len(clip)], clip))
+    before = board.polls and round(alerts[0].end - doc["episodes"]["home"][0]["t_on"] - heard / SR, 3)
+    assert 0 < before < 5  # The audio before the cable was pulled
+    assert doc["board"]["comparison"]["features_windows_differ"] == 0
+    assert [r["event"] for r in read_log(store.alert_log)][::-1] == ["started", "interrupted", "resumed", "alert", "stopped"]
+
+
+def test_collect_alerts_that_the_board_heard_alone(tmp_path):
+    from datetime import datetime, timedelta
+    from rsed.reallife.board_mic import collect_alerts
+    from rsed.reallife.monitor import read_log
+    det = Detector.load(bundle_path(DEFAULT_BUNDLE))
+    board = MicBoard(det, np.zeros(2 * SR, np.int16))
+    assert collect_alerts(board, tmp_path / "alerts.csv") == 1 and board.kept == [0, 5]
+    rows = read_log(tmp_path / "alerts.csv")[::-1]
+    assert [(r["sound"], r["silenced"], r["profile"], r["device"]) for r in rows] == [
+        (det.keys[1], "", "hospital", "ESP32"), (det.keys[3], "yes", "hospital", "ESP32")]
+    heard = datetime.strptime(rows[0]["time"], "%Y-%m-%d %H:%M:%S")
+    assert abs(datetime.now() - heard - timedelta(seconds=60)) < timedelta(seconds=3)
+
+
+def test_board_settings_use_the_layout_of_the_firmware():
+    from dataclasses import replace
+    from rsed.runtime.board import MicSettings
+    wired = MicSettings("i2s", True, 4, 5, 6, 20, 1, 48, True, 9, 0b101)
+    assert wired.pack().hex() == "0101040506140130010905000000" + "0000"
+    assert MicSettings.unpack(wired.pack()) == wired and not wired.problem()
+    assert MicSettings().pack()[2:5] == b"\xff\xff\xff" and not MicSettings().problem()
+    for pins, text in ((dict(clk=35), "1-18"), (dict(din=-1), "1-18"), (dict(ws=4), "different"), (dict(alert_pin=6), "different"),
+                       (dict(alert_pin=0), "1-18")):
+        assert text in replace(wired, **pins).problem()
+    assert not replace(wired, source="pdm", ws=-1).problem()
+
+
+def test_opening_the_port_does_not_restart_the_board(monkeypatch):
+    serial = pytest.importorskip("serial")
+    from rsed.runtime.board import DetectBoard
+    lines = []
+
+    class Port:
+        dtr = rts = property(lambda self: None)
+        in_waiting = 0
+
+        def __init__(self):
+            self.state = dict(dtr=False, rts=False)
+
+        def __setattr__(self, name, value):
+            if name in ("dtr", "rts"):
+                self.state[name] = value
+                if lines:
+                    lines.append(tuple(self.state.values()))
+            else:
+                object.__setattr__(self, name, value)
+
+        def open(self):
+            wanted = dict(self.state)
+            self.state.update(dtr=True, rts=True)  # Linux raises both. pyserial then sets DTR before RTS.
+            lines.append((True, True))
+            self.dtr, self.rts = wanted["dtr"], wanted["rts"]
+
+        def reset_input_buffer(self):
+            pass
+
+    monkeypatch.setattr(serial, "Serial", Port)
+    monkeypatch.setattr("rsed.runtime.board.time.sleep", lambda seconds: None)
+    DetectBoard("port")
+    assert (False, True) not in lines and lines[-1] == (False, False)
