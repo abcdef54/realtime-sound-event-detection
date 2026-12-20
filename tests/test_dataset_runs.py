@@ -151,6 +151,13 @@ def test_tui_run_reopen_and_compare_dataset(folder):
             assert app.comparisons.report["shared_count"] == 1
             assert app.comparisons.report["rates"]
             assert not app.clips
+            scope = str(app.query_one("#pair-scope").content)
+            assert folder.name in scope and "1 tệp" in scope and "A " not in scope
+            await pilot.press("n")
+            assert len(app.screen.options) == 1 and "2 lần chạy" in app.screen.options[0][1]
+            before = app.comparisons.settings
+            await pilot.press("enter")
+            assert {before.left, before.right} == {app.comparisons.settings.left, app.comparisons.settings.right}
             await pilot.press("s", "a")
             assert set(app.specs) <= {k for k, _ in app.screen.options}
             await pilot.press("escape", "s")

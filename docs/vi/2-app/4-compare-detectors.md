@@ -17,6 +17,7 @@ Nhấn **7**.
 3. Nhấn **B** để chọn mô hình cần thử.
 4. Nhấn **P** để đổi môi trường.
 5. Nhấn **R** để so sánh.
+6. Dòng này cho biết dự án, số bản ghi ở tab 3 và bao nhiêu bản ghi đã có kết quả của cả A và B.
 
 Khi nhấn **A** hoặc **B**, app mở danh sách mô hình và các kết quả đã lưu.
 
@@ -30,6 +31,18 @@ Nếu một mô hình chưa chạy trên các bản ghi, app hỏi trước khi 
 
 1. Hai mô hình và số bản ghi.
 2. Bấm **Chạy và so sánh**.
+
+### Chọn bản ghi
+
+App so sánh trên mọi bản ghi mà cả hai mô hình đều có. Nếu chỉ muốn dùng một số bản ghi, nhấn **N**.
+
+![Danh sách bản ghi với ba bản ghi đã chọn](../../images/vi/compare-recordings.png)
+
+1. Nhấn **Space** để chọn hoặc bỏ chọn một bản ghi. Dấu **A** và **B** cho biết mô hình nào đã có kết quả của bản ghi đó.
+2. Nhấn **A** để chọn mọi bản ghi, hoặc bỏ chọn tất cả.
+3. Nhấn **Enter** để xong. Nếu còn thiếu kết quả, app đề nghị chạy khi bạn nhấn **R**.
+
+Sau đó nút **N** ghi số bản ghi bạn đã chọn.
 
 ## Bước 2. Đọc kết quả so sánh
 
@@ -68,12 +81,13 @@ Dùng bước này khi bạn đã chấm hai mô hình trên cùng một thư m�
 
 ![Tab So sánh với hai lần chấm của thư mục am-thanh](../../images/vi/compare-folders.png)
 
-1. **S** đổi giữa bản ghi và điểm đã lưu. Khi nút ghi **Dùng bản ghi**, bạn đang so điểm đã lưu.
-2. Nhấn **A** để chọn lần chấm thứ nhất.
-3. Nhấn **B** để chọn lần chấm thứ hai.
-4. Nhấn **R** để so sánh.
+1. **S** ghi nguồn dữ liệu. Phím này đổi giữa **Bản ghi ở tab 3** và **Điểm bộ dữ liệu**.
+2. **N** ghi tên bộ dữ liệu và số tệp. Nhấn phím này để chọn một thư mục khác mà bạn đã chấm điểm.
+3. Nhấn **A** để chọn lần chấm thứ nhất.
+4. Nhấn **B** để chọn lần chấm thứ hai.
+5. Nhấn **R** để so sánh.
 
-Hai lần chấm phải dùng cùng âm thanh và cùng nhãn. Cách này chỉ so tổng điểm. Để nghe từng thay đổi, thêm tệp vào tab 3 và làm lại từ bước 1.
+Hai lần chấm phải dùng cùng âm thanh và cùng nhãn. Nếu A và B thuộc hai bộ dữ liệu khác nhau, dòng phía trên kết quả ghi tên cả hai, và app không hiện chênh lệch. Cách này chỉ so tổng điểm. Để nghe từng thay đổi, thêm tệp vào tab 3 và làm lại từ bước 1.
 
 Các phần sau giải thích các lựa chọn khác và cách tính điểm. [Danh sách phím](../6-reference/1-app-pages-and-keys.md#7-so-sánh) có mọi phím.
 

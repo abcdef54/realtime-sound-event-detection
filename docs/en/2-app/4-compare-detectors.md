@@ -17,6 +17,7 @@ Press **7**.
 3. Press **B** to choose the candidate.
 4. Press **P** to change the profile.
 5. Press **R** to compare.
+6. This line shows the workspace, the number of recordings on page 3 and how many of them have a result from both A and B.
 
 When you press **A** or **B**, the app opens a list of detectors and saved results.
 
@@ -30,6 +31,18 @@ If a detector has not run on the recordings, the app asks before it runs them.
 
 1. The two detectors and the number of recordings.
 2. Select **Run and compare**.
+
+### Choose the recordings
+
+The comparison uses every recording that both detectors have. To use only some of them, press **N**.
+
+![List of recordings with three marked](../../images/en/compare-recordings.png)
+
+1. Press **Space** to select or clear a recording. The marks **A** and **B** show which detector already has a result for it.
+2. Press **A** to select every recording, or none.
+3. Press **Enter** to finish. If a result is missing, the app offers to run it when you press **R**.
+
+The button **N** then shows how many recordings you selected.
 
 ## Step 2. Read the comparison
 
@@ -68,12 +81,13 @@ Use this step after you scored two detectors on the same folder, as in [Score a 
 
 ![Compare page with two runs on the sounds folder](../../images/en/compare-folders.png)
 
-1. **S** switches between recordings and saved scores. When the button says **Use recordings**, you are comparing saved scores.
-2. Press **A** to choose the first run.
-3. Press **B** to choose the second run.
-4. Press **R** to compare.
+1. **S** shows the source. It switches between **Recordings on page 3** and **Dataset scores**.
+2. **N** shows the dataset and its number of files. Press it to choose another folder that you scored.
+3. Press **A** to choose the first run.
+4. Press **B** to choose the second run.
+5. Press **R** to compare.
 
-Both runs must use the same audio and the same labels. This way only compares totals. To listen to each change, add the files to page 3 and start again at step 1.
+Both runs must use the same audio and the same labels. If A and B come from different datasets, the line above the result names both, and the app shows no change. This way only compares totals. To listen to each change, add the files to page 3 and start again at step 1.
 
 The next sections explain the other choices and the scoring rules. The [key list](../6-reference/1-app-pages-and-keys.md#7-compare) has every key.
 

@@ -26,6 +26,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
     with Horizontal(id="top"):
         yield Static("▁▃▆█▅▂▅▇▃▁  RSED", id="logo")
         yield note("active")
+        yield Button(id="workspace", flat=True, action="app.workspace")
         yield button("language")
         yield button("theme_switch")
         yield button("settings")

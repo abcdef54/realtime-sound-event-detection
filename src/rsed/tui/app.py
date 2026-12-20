@@ -275,6 +275,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         """Name the next action in both the toolbar and the command menu."""
         if action == "evaluate" and not self.clips and self.can_benchmark_samples:
             return self.tr("Run & score samples")
+        if action == "project":
+            return f"{self.tr('Workspace')}: {self.store.name[:30]}"
         if action == "queue" and self.page == 7:
             return self.tr("Back")
         if action == "theme_switch":
@@ -429,7 +431,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
     def dashboard(self, screen_width: int | None = None) -> None:
         screen_width = screen_width or self.size.width
         self.recent_activity()
-        active = f"{self.model}   /   {self.store.name}" if screen_width >= 106 else self.model
+        active = self.model
+        self.show_workspace(screen_width)
         self.query_one("#active", Static).update(Text(active if screen_width >= 90 else ""))
         summary = Text()
         if self.model in self.specs:
@@ -1071,6 +1074,20 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.dashboard()
         self.action_page(3)
         self.status(self.tr("Ready. Press R to run on PC or B to run on PC and ESP32."))
+
+    def show_workspace(self, width):
+        """Name the open workspace on the button that changes it."""
+        name = self.store.name
+        short = name if len(name) <= 22 else name[:21] + "…"
+        item = self.query_one("#workspace", Button)
+        item.label = "▾ " + short
+        item.display = width >= 106
+        item.tooltip = f"F10   {self.tr('Create or switch workspaces')}\n{self.store.project.path}"
+        item.refresh(layout=True)
+        translate_buttons(self, "#project")
+
+    def action_workspace(self):
+        self.action_project()
 
     def action_project(self):
         from ..workspace import Project, recent

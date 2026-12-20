@@ -6,7 +6,17 @@ Use this page when you have more than one project or many recordings.
 
 ## Keep projects in separate workspaces
 
-A workspace is a folder with its own recordings, labels, results, reports and settings file `project.json`. Press **F10** to create or switch workspaces. The first one is `~/RSED/Default`.
+A workspace is a folder with its own recordings, labels, results, reports and settings file `project.json`. The first one is `~/RSED/Default`.
+
+Press **F10** to create or switch workspaces. You can also select the name of the workspace at the top of the window.
+
+![List of workspaces](../../images/en/workspace.png)
+
+1. The open workspace. Select it to open this list.
+2. Create a workspace, or open a folder that already is one.
+3. The workspaces that you used before. Press **Enter** to switch.
+
+On a narrow window, use **F10** or the button on page 1.
 
 You can do the same with commands. Use the name of a workspace or an absolute path.
 
@@ -21,11 +31,19 @@ To keep an experiment apart without a switch, open the app with `rsed tui --stor
 
 ## Run many recordings in the queue
 
-1. On page 3, press **/** to filter the list if you do not want every recording.
+1. On page 2, select the detector.
 2. Press **F6** to open the queue.
 3. Press **P** to choose **PC** or **PC + ESP32** for the new tasks.
-4. Press **K** to add the selected recording, or **A** to add every recording in the filtered list.
+4. Press **N** to choose recordings from a list.
 5. Press **R** to start. Press it again to pause or continue.
+
+![List of recordings for the queue](../../images/en/queue-recordings.png)
+
+1. Press **Space** to select a recording.
+2. Press **/** to find recordings by name. **A** then selects every recording that the list shows.
+3. Press **Enter** to add them to the queue.
+
+Two keys are faster in common cases. **K** adds the recording that is selected on page 3. **A** adds every recording in the list of page 3, after its filter.
 
 You can open a finished result with **Enter** while other tasks run. If a task fails, press **D** to read its log and **Y** to try it again.
 

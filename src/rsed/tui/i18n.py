@@ -80,8 +80,6 @@ VI = {
     "ms/file": "ms/tệp",
     "No event labels. Accuracy is unavailable.": "Chưa có nhãn sự kiện để chấm điểm.",
     "H reopens dataset runs. Rates per hour count alerts, including unverified ones.": "H mở lịch sử. Số cảnh báo mỗi giờ bao gồm cả cảnh báo chưa xác minh.",
-    "Use recordings": "Dùng bản ghi",
-    "Benchmarks": "Bộ dữ liệu",
     "Saved benchmarks · Choose two runs on the same dataset.": "Kết quả đã lưu · Chọn hai lần chạy trên cùng một bộ dữ liệu.",
     "Run two detectors on the bundled samples. Choose A and B, then press R.": "Chọn hai mô hình bằng A và B, sau đó nhấn R để chạy trên bộ mẫu.",
     "Choose A and B. R can run missing PC predictions on the same recordings.": "Chọn mô hình A và B. Nhấn R để chạy các bản ghi còn thiếu trên PC.",
@@ -386,7 +384,7 @@ VI = {
     "Queued {count}   ·   Already listed {skipped}": "Đã thêm {count}   ·   Đã có {skipped}",
     "Recording or detector unavailable.": "Không tìm thấy bản ghi hoặc mô hình.",
     "No attempts yet.": "Chưa chạy lần nào.",
-    "Choose a target, then add the selected recording or all visible recordings from tab 3.": "Chọn thiết bị rồi thêm bản ghi đã chọn hoặc tất cả bản ghi đang hiện ở tab 3.",
+    "Choose a target, then add recordings. N opens a list where you can select several.": "Chọn thiết bị rồi thêm bản ghi. Nhấn N để mở danh sách và chọn nhiều bản ghi.",
     "Cannot read queue": "Không đọc được hàng đợi",
     "Done {done}   ·   Failed {failed}   ·   Waiting {pending}": "Đã xong {done}   ·   Lỗi {failed}   ·   Chờ {pending}",
     "Remaining": "Còn lại",
@@ -1252,4 +1250,32 @@ VI.update({
     "The microphone works.": "Mic hoạt động tốt.",
     "GPIO {pin} is active for 2 seconds.": "GPIO {pin} bật trong 2 giây.",
     "Alert test finished.": "Đã thử báo động xong.",
+})
+
+# Choosing recordings, the source of a comparison and the workspace button.
+VI.update({
+    "Choose recordings": "Chọn nhiều bản ghi",
+    "Add to queue": "Thêm vào hàng đợi",
+    "/  Find by name": "/  Tìm theo tên",
+    "Space selects   ·   A all or none   ·   / finds   ·   Enter finishes":
+        "Space để chọn   ·   A chọn hoặc bỏ tất cả   ·   / để tìm   ·   Enter để xong",
+    "Select all": "Chọn tất cả",
+    "Select none": "Bỏ chọn tất cả",
+    "Press Space to select a recording.": "Nhấn Space để chọn bản ghi.",
+    "Choose what to compare": "Chọn dữ liệu để so sánh",
+    "Choose recordings to compare": "Chọn bản ghi để so sánh",
+    "Choose a dataset": "Chọn bộ dữ liệu",
+    "Use these": "Dùng các bản ghi này",
+    "Dataset": "Bộ dữ liệu",
+    "Dataset scores": "Điểm bộ dữ liệu",
+    "Recordings on page 3": "Bản ghi ở tab 3",
+    "all": "tất cả",
+    "{count} selected": "đã chọn {count}",
+    "{count} files": "{count} tệp",
+    "{count} runs": "{count} lần chạy",
+    "Saved scores from page 4": "Điểm đã lưu từ tab 4",
+    "{count} recordings on page 3": "{count} bản ghi ở tab 3",
+    "{count} with results from A and B": "{count} bản ghi có kết quả của cả A và B",
+    "No dataset scores to compare. Score the same folder with two detectors on page 4.":
+        "Chưa có điểm bộ dữ liệu để so sánh. Hãy chấm cùng một thư mục bằng hai mô hình ở tab 4.",
 })

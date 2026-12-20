@@ -153,7 +153,8 @@ When a built-in detector runs on the ESP32, the PC runs the same audio too. Pres
 |---|---|
 | **A**, **B** | Choose the first and the second run |
 | **R** | Compare |
-| **S** | Switch to the total scores of saved runs |
+| **S** | Switch between the recordings on page 3 and the saved scores of datasets |
+| **N** | Choose the recordings or the dataset to compare |
 | **P**, **C**, **T** | Change the profile, the matching of sounds and the time limit |
 | **O** | Show which recordings count |
 | **I** | Show the scores of each sound |
@@ -182,6 +183,7 @@ The conversion reads at most the first 20 seconds, two million source frames and
 | Key | Action |
 |---|---|
 | **P** | Choose PC or PC + ESP32 for new tasks |
+| **N** | Choose several recordings from a list |
 | **K**, **A** | Add the selected recording or every visible recording |
 | **R** | Start, pause or continue |
 | **Enter** | Open the result |

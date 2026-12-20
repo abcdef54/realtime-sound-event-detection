@@ -24,6 +24,7 @@ class Settings:
     aware: bool = True
     deadline: int | None = None
     published: bool = False
+    recordings: tuple[str, ...] | None = None  # None: every recording that both runs share
 
     @property
     def metric(self):
@@ -214,6 +215,8 @@ def compare(store, settings, *, files=None, progress=None):
     if files is None:
         files, _ = inventory(store)
     left, right = (files.get(name, {}) for name in (settings.left, settings.right))
+    if settings.recordings is not None:
+        left, right = ({k: v for k, v in side.items() if k in settings.recordings} for side in (left, right))
     shared = sorted(left.keys() & right.keys())
     if not shared:
         raise ValueError("No shared recordings. Run both detectors on the same audio first.")

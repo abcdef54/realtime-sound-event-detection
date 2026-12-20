@@ -18,11 +18,13 @@ from .device import verdict
 from .published import archives, published_pair
 from .services import PROFILES, detect
 from .library import Choice
+from .recording_picker import RecordingPicker
 from ..samples import SAMPLES, prepare_sample
 from .views import note, table
+from .workspace import duration
 
 TOOLS = {
-    "a": "Baseline", "b": "Candidate", "s": "Source", "p": "Profile", "c": "Class", "t": "Time",
+    "a": "Baseline", "b": "Candidate", "s": "Source", "n": "Choose what to compare", "p": "Profile", "c": "Class", "t": "Time",
     "r": "Compare", "i": "By sound", "o": "Coverage", "f": "Filter", "u": "Review queue",
     "h": "History", "x": "Export", "space": "Listen",
 }
@@ -123,11 +125,12 @@ class ComparePanel(VerticalScroll):
         self.indices_shown = []
 
     def compose(self):
-        for row in ("ab", "spctr", "iofuhx"):
+        for row in ("ab", "sn", "pctr", "iofuhx"):
             with Horizontal(classes="pair-tools", id="pair-tools-" + row):
                 for key in row:
                     yield Button(id="pair-" + key, action=f"app.compare_tool('{key}')",
                                  flat=True, classes="primary" if key == "r" else "")
+        yield note("pair-scope")
         yield note("pair-summary", "")
         yield note("pair-notes")
         yield table("pair-grid")
@@ -179,6 +182,8 @@ class ComparePanel(VerticalScroll):
 
     def defaults(self, published):
         names = sorted(self.archived if published else self.files)
+        if published:
+            names = next((runs for runs in self.datasets().values() if len(runs) > 1), names)
         b = self.app.model if self.app.model in names else (names[-1] if names else "")
         if not published and not b and self.app.model in self.app.specs:
             b = self.app.model
@@ -186,6 +191,41 @@ class ComparePanel(VerticalScroll):
         self.settings = Settings(a, b, self.app.profile, self.app.aware,
                                  None if self.app.deadline == "@any" else 5, published)
         self.reset_report()
+
+    def datasets(self):
+        """Saved scores grouped by their audio and labels."""
+        groups = {}
+        for name in sorted(self.archived, key=lambda k: self.archived[k].get("device", "")):
+            groups.setdefault(self.archived[name].get("cohort") or name, []).append(name)
+        return groups
+
+    def dataset_label(self, name):
+        data = self.archived.get(name, {})
+        item = next((d for d in self.app.datasets if d.title == name), None)
+        title = item.name if item else f"{self.app.tr('Imported scores')} {data.get('cohort', '')[:8]}".strip()
+        try:
+            rows = next(iter(data["scores"].values()))
+            return f"{title} ({self.app.tr('{count} files', count=rows[0]['recordings'])})"
+        except (KeyError, IndexError, StopIteration, TypeError):
+            return title
+
+    def shared_clips(self):
+        s = self.settings
+        both = self.files.get(s.left, {}).keys() & self.files.get(s.right, {}).keys()
+        return both if s.recordings is None else both.intersection(s.recordings)
+
+    def scope(self):
+        """Say which recordings or which dataset the two runs use."""
+        tr, s = self.app.tr, self.settings
+        if s.published:
+            names = [self.dataset_label(k) if k else "—" for k in (s.left, s.right)]
+            same = names[0] == names[1] and self.archived.get(s.left, {}).get("cohort") == self.archived.get(
+                s.right, {}).get("cohort")
+            text = names[0] if same else f"A {names[0]}   ·   B {names[1]}"
+            return tr("Saved scores from page 4") + "   ·   " + text
+        parts = [tr("Workspace") + " " + self.app.store.name, tr("{count} recordings on page 3", count=len(self.app.clips)),
+                 tr("{count} with results from A and B", count=len(self.shared_clips()))]
+        return "   ·   ".join(parts)
 
     def profile_choices(self):
         def available(name):
@@ -238,12 +278,15 @@ class ComparePanel(VerticalScroll):
         tr, s, report = self.app.tr, self.settings, self.report
         if s is None:
             return
-        if len(self.archived) >= 2:
-            labels_source = tr("Use recordings" if s.published else "Benchmarks")
+        if s.published:
+            subset = tr("Dataset") + ": " + (self.dataset_label(s.left) if s.left else "—")
+        elif s.recordings is None:
+            subset = tr("Recordings") + ": " + tr("all")
         else:
-            labels_source = ""
+            subset = tr("Recordings") + ": " + tr("{count} selected", count=len(s.recordings))
         labels = dict(a=self.caption(s.left) or tr("Baseline"), b=self.caption(s.right) or tr("Candidate"),
-                      s=labels_source,
+                      s=tr("Source") + ": " + tr("Dataset scores" if s.published else "Recordings on page 3"),
+                      n=subset,
                       c=tr("Class-aware" if s.aware else "Class-agnostic"),
                       p=tr(PROFILES.get(s.profile, s.profile or "—")),
                       t="@5s" if s.deadline else "@any")
@@ -261,8 +304,7 @@ class ComparePanel(VerticalScroll):
             shortcut = key.title() if key in ("space", "enter") else key.upper()
             button.label = Text(f"{shortcut} {value}", no_wrap=True, overflow="ellipsis")
             button.tooltip = tr(name)
-            button.display = (key != "s" or len(self.archived) >= 2) and (
-                key not in ("c", "t") or not self.overlap_only()) and (
+            button.display = (key not in ("c", "t") or not self.overlap_only()) and (
                 key not in ("i", "o", "x", "f", "u") or bool(report))
             button.disabled = (not button.display or (not report and key in ("i", "o", "x"))
                                or (key in ("f", "u") and not (report and report["rows"]))
@@ -276,6 +318,7 @@ class ComparePanel(VerticalScroll):
         summary_box = self.query_one("#pair-summary", Static)
         notes = self.query_one("#pair-notes", Static)
         self.grid.display = self.query_one("#pair-enter").parent.display = False
+        self.query_one("#pair-scope", Static).update(self.scope())
         if not report:
             summary_box.update(tr("Choose A and B. Press R to see what B gained or missed."))
             if s.left and s.left == s.right:
@@ -385,8 +428,12 @@ class ComparePanel(VerticalScroll):
             field = "left" if key == "a" else "right"
             self.choose(TOOLS[key], options, lambda k: update(**{field: k}), getattr(s, field))
         elif key == "s":
-            if len(self.archived) >= 2:
+            if s.published or len(self.archived) >= 2:
                 self.defaults(not s.published)
+            else:
+                self.notify(tr("No dataset scores to compare. Score the same folder with two detectors on page 4."))
+        elif key == "n":
+            self.choose_dataset() if s.published else self.choose_recordings()
         elif key == "p":
             sites = self.profile_choices()
             self.choose("Profile", [(i, tr(PROFILES.get(k, k or "—"))) for i, k in enumerate(sites)],
@@ -426,18 +473,70 @@ class ComparePanel(VerticalScroll):
         elif key in ("enter", "space") and self.indices_shown:
             self.inspect(key == "space")
 
+    def choose_dataset(self):
+        groups = [(runs, f"{self.dataset_label(runs[0])}   ·   " + self.app.tr("{count} runs", count=len(runs)))
+                  for runs in self.datasets().values() if len(runs) > 1]
+
+        def ready(runs):
+            s = self.settings
+            left = s.left if s.left in runs else next(k for k in runs if k != s.right)
+            right = s.right if s.right in runs and s.right != left else next(k for k in runs if k != left)
+            self.settings = replace(s, left=left, right=right)
+            self.reset_report()
+
+        if groups:
+            self.choose("Choose a dataset", groups, ready,
+                        next((runs for runs, _ in groups if self.settings.left in runs), None))
+        else:
+            self.notify(self.app.tr("No dataset scores to compare. Score the same folder with two detectors on page 4."))
+
+    def available(self):
+        """Recordings that have a run of both sides, or can get it on this computer."""
+        s, clips = self.settings, self.app.clips
+        sides = [self.files.get(name, {}) for name in (s.left, s.right) if name not in self.app.specs]
+        return [slug for slug in clips if all(slug in side for side in sides)]
+
+    def choose_recordings(self):
+        app, tr, s = self.app, self.app.tr, self.settings
+        slugs = self.available()
+        if not slugs:
+            self.notify(tr("No shared recordings. Run both detectors on the same audio first."))
+            return
+
+        def state(slug):
+            return "   ".join(f"{side} {'✓' if slug in self.files.get(name, {}) else '—'}"
+                              for side, name in (("A", s.left), ("B", s.right)))
+
+        rows = {slug: (app.clips[slug].get("title") or slug,
+                       f"{duration(app.clips[slug]['duration'])}   {state(slug)}") for slug in slugs}
+
+        def ready(chosen):
+            if chosen:
+                self.settings = replace(s, recordings=None if len(chosen) == len(slugs) else tuple(chosen))
+                self.reset_report()
+
+        app.push_screen(RecordingPicker(tr("Choose recordings to compare"), "Use these", rows,
+                                        slugs if s.recordings is None else s.recordings), ready)
+
     def needs_predictions(self):
         s = self.settings
-        return not s.published and not (self.files.get(s.left, {}).keys() & self.files.get(s.right, {}).keys())
+        if s.published:
+            return False
+        if s.recordings is None or not s.left or not s.right:
+            return not self.shared_clips()
+        return bool(self.missing())
+
+    def missing(self):
+        """Chosen recordings that still need a run and can get it on this computer."""
+        s = self.settings
+        return [slug for slug in self.available() if slug in s.recordings
+                and any(slug not in self.files.get(name, {}) for name in (s.left, s.right))]
 
     def offer_predictions(self):
         app, s = self.app, self.settings
         models = (s.left, s.right)
         # A saved device or external revision can only be paired on its existing recordings.
-        targets = set(app.clips)
-        for name in models:
-            if name not in app.specs:
-                targets.intersection_update(self.files.get(name, {}))
+        targets = set(self.available() if s.recordings is None else self.missing())
         samples = not app.clips and all(name in app.specs for name in models)
         if not targets and not samples:
             self.notify(app.tr("No shared recordings. Run both detectors on the same audio first."))
@@ -519,7 +618,10 @@ class ComparePanel(VerticalScroll):
         try:
             self.report, self.progress = history.load(folder)
             self.folder = folder
-            self.settings = Settings(**self.report["settings"])
+            saved = self.report["settings"]
+            if saved.get("recordings") is not None:
+                saved = dict(saved, recordings=tuple(saved["recordings"]))
+            self.settings = Settings(**saved)
             self.show_filter("All events")
         except (OSError, ValueError, KeyError, TypeError) as exc:
             self.notify(str(exc), severity="error", markup=False)

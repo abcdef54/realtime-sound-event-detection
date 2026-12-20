@@ -6,7 +6,17 @@ Dùng trang này khi bạn có nhiều dự án hoặc nhiều bản ghi.
 
 ## Tách riêng từng dự án
 
-Dự án là một thư mục có bản ghi, nhãn, kết quả, báo cáo và tệp cài đặt `project.json` riêng. Nhấn **F10** để tạo hoặc đổi dự án. Dự án đầu tiên là `~/RSED/Default`.
+Dự án là một thư mục có bản ghi, nhãn, kết quả, báo cáo và tệp cài đặt `project.json` riêng. Dự án đầu tiên là `~/RSED/Default`.
+
+Nhấn **F10** để tạo hoặc đổi dự án. Bạn cũng có thể bấm vào tên dự án ở trên cùng cửa sổ.
+
+![Danh sách dự án](../../images/vi/workspace.png)
+
+1. Dự án đang mở. Bấm vào đây để mở danh sách này.
+2. Tạo dự án mới, hoặc mở một thư mục đã là dự án.
+3. Các dự án bạn từng dùng. Nhấn **Enter** để đổi.
+
+Khi cửa sổ hẹp, dùng **F10** hoặc nút ở tab 1.
 
 Bạn làm được việc đó bằng lệnh. Dùng tên dự án hoặc đường dẫn tuyệt đối.
 
@@ -21,11 +31,19 @@ rsed workspace current
 
 ## Chạy nhiều bản ghi trong hàng đợi
 
-1. Ở tab 3, nhấn **/** để lọc danh sách nếu bạn không muốn chạy mọi bản ghi.
+1. Ở tab 2, chọn mô hình.
 2. Nhấn **F6** để mở hàng đợi.
 3. Nhấn **P** để chọn **PC** hoặc **PC + ESP32** cho các tác vụ mới.
-4. Nhấn **K** để thêm bản ghi đang chọn, hoặc **A** để thêm mọi bản ghi trong danh sách đã lọc.
+4. Nhấn **N** để chọn bản ghi từ danh sách.
 5. Nhấn **R** để chạy. Nhấn lại để tạm dừng hoặc chạy tiếp.
+
+![Danh sách bản ghi cho hàng đợi](../../images/vi/queue-recordings.png)
+
+1. Nhấn **Space** để chọn một bản ghi.
+2. Nhấn **/** để tìm bản ghi theo tên. Sau đó **A** chọn mọi bản ghi đang hiện trong danh sách.
+3. Nhấn **Enter** để thêm vào hàng đợi.
+
+Có hai phím nhanh hơn cho việc thường làm. **K** thêm bản ghi đang chọn ở tab 3. **A** thêm mọi bản ghi trong danh sách của tab 3, sau khi lọc.
 
 Bạn mở được kết quả đã xong bằng **Enter** trong lúc các tác vụ khác chạy. Nếu một tác vụ lỗi, nhấn **D** để đọc log và **Y** để thử lại.
 

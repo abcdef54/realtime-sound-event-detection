@@ -163,6 +163,9 @@ Screen.small #clips { margin-top: 0; }
 #file-path { margin: 0; }
 #folder-name { height: 1; color: $primary; text-style: bold; margin-top: 1; }
 #files { margin: 0 0 1 0; }
+#recording-picker { height: 28; width: 90; }
+#picker-find { margin: 0; }
+#picker-list { height: 1fr; }
 
 /* Event timeline and saved rule evidence */
 #timeline-panel { width: 110; height: 36; }
@@ -197,12 +200,16 @@ Screen.small #library-actions.with-trash { height: 3; }
 Screen.small .queue-actions Button, Screen.small #open-queue { padding: 0; }
 Screen.small #queue-title, Screen.small #task-info { margin: 0; }
 Screen.small #task-log { height: 4; }
-Screen.small .queue-actions { layout: grid; grid-size: 2; grid-rows: 1; height: 2; margin-top: 0; }
+Screen.small .queue-actions { layout: grid; grid-size: 2; grid-rows: 1; height: 1; margin-top: 0; }
+Screen.small #queue-actions-add { grid-size: 3; }
+Screen.small #queue-actions-rows { height: 2; }
+Screen.compact #queue-actions-add { grid-size: 2; height: 2; }
 Screen.small .queue-actions Button { width: 1fr; }
 
 /* Saved comparison workspace */
 .pair-tools { height: 1; margin-top: 1; }
 .pair-tools Button { width: 1fr; margin-right: 1; padding: 0; }
+#pair-scope { height: auto; margin-top: 1; }
 #pair-summary { height: auto; margin-top: 1; }
 #pair-notes { height: auto; margin: 1 0; }
 #pair-grid { height: 1fr; min-height: 4; }
@@ -212,7 +219,7 @@ Screen.small .queue-actions Button { width: 1fr; }
 #pair-legend { height: auto; }
 #pair-transport { color: $secondary; }
 Screen.small .pair-tools { margin-top: 0; }
-Screen.small #pair-summary { margin-top: 0; }
+Screen.small #pair-summary, Screen.small #pair-scope { margin-top: 0; }
 Screen.narrow #pair-inspector { padding: 0 1; }
 Screen.small #pair-inspector { padding: 0 1; }
 Screen.small #pair-inspector .dialog-actions { margin-top: 0; }

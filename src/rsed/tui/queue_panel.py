@@ -11,7 +11,9 @@ from textual.containers import Horizontal, VerticalScroll
 from textual.widgets import Button, DataTable, Static
 
 from .batch import Progress, Queue, Runner
+from .recording_picker import RecordingPicker
 from .views import note
+from .workspace import duration
 
 
 def clock(seconds):
@@ -36,6 +38,7 @@ ACTIONS = {
     "target": ("p", "Target"),
     "one": ("k", "Add selected"),
     "visible": ("a", "Add visible"),
+    "choose": ("n", "Choose recordings"),
     "start": ("r", "Start batch"),
     "retry": ("y", "Retry row"),
     "details": ("d", "Show log"),
@@ -70,8 +73,9 @@ class QueuePanel(VerticalScroll):
     def compose(self):
         yield note("queue-title", "heading")
         yield note("queue-scope")
-        for actions in (("target", "one", "visible", "start"), ("retry", "details", "remove", "clear")):
-            with Horizontal(classes="queue-actions"):
+        for group, actions in (("run", ("target", "start")), ("add", ("one", "visible", "choose")),
+                               ("rows", ("retry", "details", "remove", "clear"))):
+            with Horizontal(classes="queue-actions", id="queue-actions-" + group):
                 for name in actions:
                     yield Button(id="queue-" + name, flat=True, classes="primary" if name == "start" else "")
         yield note("batch-status", "")
@@ -185,6 +189,8 @@ class QueuePanel(VerticalScroll):
             return any(t.state == "Done" for t in self.queue.tasks)
         if name in ("visible", "one"):
             return bool(self.app.slug)
+        if name == "choose":
+            return bool(self.app.clips)
         return True
 
     @on(Button.Pressed)
@@ -201,9 +207,10 @@ class QueuePanel(VerticalScroll):
             if name == "target":
                 self.board = not self.board
             elif name in ("visible", "one"):
-                slugs = self.visible_slugs if name == "visible" else [self.app.slug]
-                count = self.queue.add(slugs, self.app.model, self.board)
-                self.app.status(tr("Queued {count}   ·   Already listed {skipped}", count=count, skipped=len(slugs)-count))
+                self.add(self.visible_slugs if name == "visible" else [self.app.slug])
+            elif name == "choose":
+                self.choose()
+                return
             elif name == "details":
                 self.expanded = not self.expanded
                 self.details()
@@ -225,6 +232,28 @@ class QueuePanel(VerticalScroll):
             self.queue.reload()
             self.app.notify(tr.error(str(exc)), severity="error", markup=False)
         self.rebuild()
+
+    def add(self, slugs):
+        count = self.queue.add(slugs, self.app.model, self.board)
+        self.app.status(self.app.tr("Queued {count}   ·   Already listed {skipped}",
+                                    count=count, skipped=len(slugs)-count))
+
+    def choose(self):
+        app, tr = self.app, self.app.tr
+
+        def ready(slugs):
+            if slugs:
+                try:
+                    self.add(slugs)
+                except OSError as exc:
+                    self.queue.reload()
+                    app.notify(tr.error(str(exc)), severity="error", markup=False)
+                self.rebuild()
+            self.grid.focus()
+
+        rows = {slug: (clip.get("title") or slug, duration(clip["duration"])) for slug, clip in app.clips.items()}
+        title = f"{tr('Choose recordings')}   /   {app.model}   ·   {'PC + ESP32' if self.board else 'PC'}"
+        app.push_screen(RecordingPicker(title, "Add to queue", rows), ready)
 
     @on(DataTable.RowHighlighted, "#tasks")
     def highlight(self):
@@ -261,7 +290,7 @@ class QueuePanel(VerticalScroll):
             lines = "\n".join(self.log_line(line) for line in reversed(task.log)) or tr("No attempts yet.")
             self.query_one("#task-lines", Static).update(lines)
         else:
-            text = tr("Choose a target, then add the selected recording or all visible recordings from tab 3.")
+            text = tr("Choose a target, then add recordings. N opens a list where you can select several.")
         if self.queue.problem:
             text = tr("Cannot read queue") + "   ·   " + tr.error(self.queue.problem)
         self.query_one("#task-info", Static).update(text)
