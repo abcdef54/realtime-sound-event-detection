@@ -1,0 +1,274 @@
+{
+  "home": {
+    "background": {
+      "sins_test": {
+        "hours": 13.58,
+        "alerts": 8,
+        "per_hour": 0.59
+      },
+      "sins_extra": {
+        "hours": 7.99,
+        "alerts": 6,
+        "per_hour": 0.75
+      },
+      "cochlscene_val_screened": {
+        "hours": 6.47,
+        "alerts": 54,
+        "per_hour": 8.35
+      },
+      "cochlscene_test": {
+        "hours": 6.61,
+        "alerts": 109,
+        "per_hour": 16.49
+      },
+      "calibration_home": {
+        "hours": 23.97,
+        "alerts": 29,
+        "per_hour": 1.21
+      },
+      "calibration_hospital": {
+        "hours": 23.85,
+        "alerts": 245,
+        "per_hour": 10.27
+      },
+      "sins_test_unfiltered": {
+        "hours": 13.58,
+        "alerts": 13,
+        "per_hour": 0.96
+      },
+      "sins_extra_unfiltered": {
+        "hours": 7.99,
+        "alerts": 7,
+        "per_hour": 0.88
+      }
+    },
+    "mixtures": {
+      "sins_test": {
+        "events": 2275,
+        "by_level": {
+          "loud": {
+            "events": 886,
+            "class_aware_at_5s": 728,
+            "class_aware_any": 741,
+            "class_agnostic_at_5s": 739,
+            "class_agnostic_any": 757
+          },
+          "medium": {
+            "events": 1017,
+            "class_aware_at_5s": 466,
+            "class_aware_any": 488,
+            "class_agnostic_at_5s": 493,
+            "class_agnostic_any": 517
+          },
+          "0 dB": {
+            "events": 372,
+            "class_aware_at_5s": 42,
+            "class_aware_any": 47,
+            "class_agnostic_at_5s": 46,
+            "class_agnostic_any": 52
+          }
+        },
+        "class_aware_at_5s": 1236,
+        "class_aware_any": 1276,
+        "class_agnostic_at_5s": 1278,
+        "class_agnostic_any": 1326
+      },
+      "cochlscene_val": {
+        "events": 2275,
+        "by_level": {
+          "loud": {
+            "events": 886,
+            "class_aware_at_5s": 810,
+            "class_aware_any": 820,
+            "class_agnostic_at_5s": 823,
+            "class_agnostic_any": 832
+          },
+          "medium": {
+            "events": 1017,
+            "class_aware_at_5s": 701,
+            "class_aware_any": 722,
+            "class_agnostic_at_5s": 737,
+            "class_agnostic_any": 759
+          },
+          "0 dB": {
+            "events": 372,
+            "class_aware_at_5s": 137,
+            "class_aware_any": 149,
+            "class_agnostic_at_5s": 145,
+            "class_agnostic_any": 160
+          }
+        },
+        "class_aware_at_5s": 1648,
+        "class_aware_any": 1691,
+        "class_agnostic_at_5s": 1705,
+        "class_agnostic_any": 1751
+      },
+      "cochlscene_test": {
+        "events": 2185,
+        "by_level": {
+          "loud": {
+            "events": 850,
+            "class_aware_at_5s": 775,
+            "class_aware_any": 783,
+            "class_agnostic_at_5s": 786,
+            "class_agnostic_any": 791
+          },
+          "medium": {
+            "events": 981,
+            "class_aware_at_5s": 687,
+            "class_aware_any": 707,
+            "class_agnostic_at_5s": 728,
+            "class_agnostic_any": 745
+          },
+          "0 dB": {
+            "events": 354,
+            "class_aware_at_5s": 145,
+            "class_aware_any": 153,
+            "class_agnostic_at_5s": 148,
+            "class_agnostic_any": 158
+          }
+        },
+        "class_aware_at_5s": 1607,
+        "class_aware_any": 1643,
+        "class_agnostic_at_5s": 1662,
+        "class_agnostic_any": 1694
+      }
+    }
+  },
+  "hospital": {
+    "background": {
+      "sins_test": {
+        "hours": 13.58,
+        "alerts": 3,
+        "per_hour": 0.22
+      },
+      "sins_extra": {
+        "hours": 7.99,
+        "alerts": 2,
+        "per_hour": 0.25
+      },
+      "cochlscene_val_screened": {
+        "hours": 6.47,
+        "alerts": 4,
+        "per_hour": 0.62
+      },
+      "cochlscene_test": {
+        "hours": 6.61,
+        "alerts": 13,
+        "per_hour": 1.97
+      },
+      "calibration_home": {
+        "hours": 23.97,
+        "alerts": 13,
+        "per_hour": 0.54
+      },
+      "calibration_hospital": {
+        "hours": 23.85,
+        "alerts": 21,
+        "per_hour": 0.88
+      },
+      "sins_test_unfiltered": {
+        "hours": 13.58,
+        "alerts": 3,
+        "per_hour": 0.22
+      },
+      "sins_extra_unfiltered": {
+        "hours": 7.99,
+        "alerts": 3,
+        "per_hour": 0.38
+      }
+    },
+    "mixtures": {
+      "sins_test": {
+        "events": 2275,
+        "by_level": {
+          "loud": {
+            "events": 886,
+            "class_aware_at_5s": 603,
+            "class_aware_any": 617,
+            "class_agnostic_at_5s": 615,
+            "class_agnostic_any": 631
+          },
+          "medium": {
+            "events": 1017,
+            "class_aware_at_5s": 384,
+            "class_aware_any": 407,
+            "class_agnostic_at_5s": 403,
+            "class_agnostic_any": 429
+          },
+          "0 dB": {
+            "events": 372,
+            "class_aware_at_5s": 31,
+            "class_aware_any": 36,
+            "class_agnostic_at_5s": 35,
+            "class_agnostic_any": 41
+          }
+        },
+        "class_aware_at_5s": 1018,
+        "class_aware_any": 1060,
+        "class_agnostic_at_5s": 1053,
+        "class_agnostic_any": 1101
+      },
+      "cochlscene_val": {
+        "events": 2275,
+        "by_level": {
+          "loud": {
+            "events": 886,
+            "class_aware_at_5s": 726,
+            "class_aware_any": 737,
+            "class_agnostic_at_5s": 739,
+            "class_agnostic_any": 748
+          },
+          "medium": {
+            "events": 1017,
+            "class_aware_at_5s": 563,
+            "class_aware_any": 585,
+            "class_agnostic_at_5s": 583,
+            "class_agnostic_any": 606
+          },
+          "0 dB": {
+            "events": 372,
+            "class_aware_at_5s": 90,
+            "class_aware_any": 98,
+            "class_agnostic_at_5s": 94,
+            "class_agnostic_any": 101
+          }
+        },
+        "class_aware_at_5s": 1379,
+        "class_aware_any": 1420,
+        "class_agnostic_at_5s": 1416,
+        "class_agnostic_any": 1455
+      },
+      "cochlscene_test": {
+        "events": 2185,
+        "by_level": {
+          "loud": {
+            "events": 850,
+            "class_aware_at_5s": 702,
+            "class_aware_any": 715,
+            "class_agnostic_at_5s": 714,
+            "class_agnostic_any": 724
+          },
+          "medium": {
+            "events": 981,
+            "class_aware_at_5s": 559,
+            "class_aware_any": 586,
+            "class_agnostic_at_5s": 579,
+            "class_agnostic_any": 604
+          },
+          "0 dB": {
+            "events": 354,
+            "class_aware_at_5s": 98,
+            "class_aware_any": 105,
+            "class_agnostic_at_5s": 99,
+            "class_agnostic_any": 105
+          }
+        },
+        "class_aware_at_5s": 1359,
+        "class_aware_any": 1406,
+        "class_agnostic_at_5s": 1392,
+        "class_agnostic_any": 1433
+      }
+    }
+  }
+}
