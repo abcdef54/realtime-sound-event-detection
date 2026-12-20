@@ -120,12 +120,12 @@ The CochlScene audio stands for a busy hospital. None of it was recorded in a ho
 
 The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firmware receives audio over USB and evaluates both profiles on the board. The following measurements cover 247 streaming windows from 31 clips and exclude USB transfer time.
 
-| Inference cores | Median per 1 s of audio | 95th percentile | Free internal heap after replay |
+| Inference cores | Median per 1 s of audio | 95th percentile | Lowest free internal heap |
 |---|---:|---:|---:|
-| 1 (default) | 344.4 ms | 344.5 ms | 104.9 KiB |
-| 2 | 319.2 ms | 319.8 ms | 75.3 KiB |
+| 1 (default) | 344.4 ms | 344.5 ms | 62.0 KiB |
+| 2 | 320.6 ms | 320.8 ms | 33.4 KiB |
 
-The application takes **1.35 MiB** of 16 MiB flash and leaves **6.87 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks. [How RSED became fast enough for the ESP32](../8-how-it-works/4-speed.md) shows each optimization before and after.
+The application takes **1.41 MiB** of 16 MiB flash and leaves **6.84 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks. [How RSED became fast enough for the ESP32](../8-how-it-works/4-speed.md) shows each optimization before and after.
 
 [Strix 4.0 board measurements and raw data](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/README.md)
 

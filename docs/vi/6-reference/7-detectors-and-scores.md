@@ -120,12 +120,12 @@ Nhóm đã nghe các đoạn đáng ngờ của CochlScene Val và bỏ các đo
 
 **ESP32-S3 N16R8** chạy Strix 4.0 theo thời gian thực ở 240 MHz. Firmware `detect` nhận âm thanh qua USB và đánh giá cả hai cấu hình ngay trên bo mạch. Các số đo dưới đây dựa trên 247 cửa sổ từ 31 đoạn âm thanh truyền liên tục, không tính thời gian truyền qua USB.
 
-| Số lõi chạy mô hình | Thời gian trung vị cho 1 giây âm thanh | Phân vị thứ 95 | Bộ nhớ heap nội còn trống sau khi chạy |
+| Số lõi chạy mô hình | Thời gian trung vị cho 1 giây âm thanh | Phân vị thứ 95 | Bộ nhớ heap nội trống ít nhất |
 |---|---:|---:|---:|
-| 1 (mặc định) | 344,4 ms | 344,5 ms | 104,9 KiB |
-| 2 | 319,2 ms | 319,8 ms | 75,3 KiB |
+| 1 (mặc định) | 344,4 ms | 344,5 ms | 62,0 KiB |
+| 2 | 320,6 ms | 320,8 ms | 33,4 KiB |
 
-Ứng dụng chiếm **1,35 MiB** trong tổng số 16 MiB flash. Bộ nhớ PSRAM còn trống **6,87 MiB** trên tổng số 8 MiB. Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác. Trang [Vì sao RSED đủ nhanh cho ESP32](../8-how-it-works/4-speed.md) có từng tối ưu trước và sau.
+Ứng dụng chiếm **1,41 MiB** trong tổng số 16 MiB flash. Bộ nhớ PSRAM còn trống **6,84 MiB** trên tổng số 8 MiB. Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác. Trang [Vì sao RSED đủ nhanh cho ESP32](../8-how-it-works/4-speed.md) có từng tối ưu trước và sau.
 
 [Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Các thử nghiệm trước trên bo mạch](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/README.md)
 
