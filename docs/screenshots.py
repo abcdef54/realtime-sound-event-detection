@@ -187,7 +187,8 @@ def find(app, mark: Mark) -> tuple[int, int, int, int]:
     """x, y, width and height in cells."""
     from textual.widgets import Button, Input, Select
     if mark.target.startswith("#"):
-        widget = app.screen.query_one(mark.target)
+        # A dialog leaves the page below it visible.
+        widget = next(found for screen in reversed(app.screen_stack) for found in screen.query(mark.target))
         region = widget.region
         x, y, width, height = region
         if mark.row is not None:
@@ -498,9 +499,10 @@ async def score_folder(w: Walk, folder: Path, model: str) -> None:
 
 
 async def compare_guide(w: Walk) -> None:
+    from rsed.workspace import Project
     app, press, shot = w.app, w.press, w.shot
     await press("7")
-    shot("compare-open", Mark("#nav-7", "down"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-p"), Mark("#pair-r", "down"))
+    shot("compare-open", Mark("#nav-7", "down"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-p"), Mark("#pair-r", "down"), Mark("#pair-scope"))
     await press("a")
     shot("compare-choose", Mark("tyto_3.6", "left", 60))
     await w.row_option("tyto_3.6")
@@ -508,6 +510,18 @@ async def compare_guide(w: Walk) -> None:
     shot("compare-run", Mark("tyto_3.6", "left", 60, nth=-1), Mark(app.tr("Run and compare"), "down"))
     await w.click("#prepare-pair")
     shot("compare-result", Mark("#pair-summary"), Mark("#pair-notes"), Mark("#pair-grid", row=0), Mark("#pair-f", "down", shift=.85), Mark("#pair-x", "down"))
+    await press("n")
+    shot("compare-recordings", Mark("#picker-list", "left", 60), Mark("#picker-all", "down"), Mark("#picker-done", "left", 60))
+    await press("escape", "f6", "n", "space", "down", "space")
+    shot("queue-recordings", Mark("#picker-list", "left", 60), Mark("#picker-find", "left", 60), Mark("#picker-done", "left", 60))
+    await press("escape")
+    other = {"en": "Test room", "vi": "Phòng thử"}[LANG]
+    Project.open(other, create=True).activate()
+    app.store.project.activate()
+    await press("1", "f10")
+    shot("workspace", Mark("#workspace", "down"), Mark(app.tr("Create workspace"), "left", 60), Mark(other, "right"))
+    await press("escape", "7")
+    app.comparisons.grid.focus()
     await press("enter")
     shot("compare-listen", Mark("#pair-plot", "left", 60), Mark("#pair-play", "left", 60), Mark("#pair-listen-a", "left", 60), Mark("#pair-listen-b", "right"))
     await press("escape", "i")
@@ -518,7 +532,7 @@ async def compare_guide(w: Walk) -> None:
     await press("7", "f5")
     if not app.comparisons.settings.published:
         await press("s")
-    shot("compare-folders", Mark("#pair-s", "down"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-r", "down"))
+    shot("compare-folders", Mark("#pair-s"), Mark("#pair-n", "right"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-r", "down"))
 
 
 async def custom_guide(w: Walk) -> None:

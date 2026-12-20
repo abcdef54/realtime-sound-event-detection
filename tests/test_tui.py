@@ -91,7 +91,7 @@ def test_navigation_and_missing_device(app, monkeypatch):
             assert "No scores" in str(app.query_one("#recall").content)
             await pilot.press("7")
             await wait_for_jobs(app)
-            assert not app.query_one("#pair-s").display
+            assert "Recordings on page 3" in app.query_one("#pair-s").label.plain
             await pilot.press("s")
             assert "Run two detectors" in str(app.query_one("#pair-notes").content)
             names = list(app.specs)

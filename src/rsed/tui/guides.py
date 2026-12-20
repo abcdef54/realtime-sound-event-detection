@@ -39,11 +39,11 @@ Ctrl+N chọn loại âm thanh cần báo và cách báo. Theo dõi mức âm v�
 Để nghe nhiều giờ, đặt Lưu thành Chỉ quanh cảnh báo. Ctrl+E mở log cảnh báo. Mic bị ngắt sẽ tự được mở lại. Doctor chỉ liệt kê đầu vào.""",
 
         """F6 · Hàng đợi
-Lọc ở 3 trước khi mở hàng đợi. P chọn PC hoặc PC rồi ESP32 cho tác vụ mới. K thêm bản đã chọn, A thêm tất cả bản đang hiện.
+P chọn PC hoặc PC rồi ESP32 cho tác vụ mới. N mở danh sách để chọn nhiều bản ghi. K thêm bản đang chọn ở 3, A thêm mọi bản trong danh sách đã lọc ở 3.
 R chạy, tạm dừng hoặc tiếp tục. D xem log, Y thử lại, Enter xem kết quả. Delete gỡ một tác vụ, C dọn tác vụ xong. F6 quay về.""",
 
         """7 · So sánh hai kết quả
-Phép so sánh chạy trên PC. Nhãn A và B chỉ nơi suy luận. Chọn A làm mốc, B để đối chiếu. S đổi giữa bản ghi và điểm đã lưu khi có hai bộ điểm.
+Phép so sánh chạy trên PC. Nhãn A và B chỉ nơi suy luận. Chọn A làm mốc, B để đối chiếu. S ghi nguồn và đổi giữa bản ghi ở 3 với điểm bộ dữ liệu từ 4. N chọn bản ghi hoặc bộ dữ liệu.
 Muốn so PC với bo, chạy B ở 3 hoặc đo cùng thư mục hai lần ở 4. Chọn cùng cấu hình P, lớp C và hạn T. R so sánh. Nếu thiếu kết quả, chỉ PC có thể chạy bổ sung khi bạn xác nhận.
 O xem phạm vi và thời gian. I xem từng âm. F lọc, U duyệt, Enter mở chi tiết, H xem lịch sử, X xuất. Điểm tổng hợp không kèm âm thanh.""",
 
@@ -90,11 +90,11 @@ Ctrl+N selects the sounds that alert you and how. Watch the meter and alerts. Re
 To listen for hours, set Save to Only around alerts. Ctrl+E opens the alert log. A lost microphone is opened again. Doctor only lists inputs.""",
 
         """F6 · Queue
-Filter on 3 first. P sets PC or PC then ESP32 for new tasks. K adds the selected clip and A adds all visible clips.
+P sets PC or PC then ESP32 for new tasks. N opens a list where you select several recordings. K adds the recording selected on 3 and A adds every recording in its filtered list.
 R starts, pauses or resumes. D shows logs, Y retries and Enter opens results. Delete removes one task and C clears completed tasks. F6 returns.""",
 
         """7 · Compare
-Comparison runs on the PC. A and B identify where inference ran. Select A as baseline and B as candidate. S switches to aggregates when at least two exist.
+Comparison runs on the PC. A and B identify where inference ran. Select A as baseline and B as candidate. S shows the source and switches between recordings on 3 and dataset scores from 4. N chooses the recordings or the dataset.
 Run B on 3 or benchmark the same folder on each device on 4. Align profile P, class C and deadline T. R compares. Missing predictions can only be generated on PC after confirmation.
 O shows coverage, I sound scores, F filters and U opens review. Enter inspects, H reopens history and X exports. Aggregates contain no audio.""",
 

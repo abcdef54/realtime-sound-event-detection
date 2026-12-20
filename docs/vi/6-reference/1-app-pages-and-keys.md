@@ -153,7 +153,8 @@ Khi mô hình có sẵn chạy trên ESP32, PC cũng chạy cùng âm thanh đó
 |---|---|
 | **A**, **B** | Chọn lần chạy thứ nhất và thứ hai |
 | **R** | So sánh |
-| **S** | Chuyển sang điểm tổng của các lần chạy đã lưu |
+| **S** | Đổi giữa bản ghi ở tab 3 và điểm đã lưu của bộ dữ liệu |
+| **N** | Chọn bản ghi hoặc bộ dữ liệu để so sánh |
 | **P**, **C**, **T** | Đổi môi trường, cách khớp loại âm và giới hạn thời gian |
 | **O** | Xem những bản ghi được tính |
 | **I** | Xem điểm của từng loại âm |
@@ -182,6 +183,7 @@ Phần chuyển đổi đọc tối đa 20 giây đầu, hai triệu khung ngu�
 | Phím | Thao tác |
 |---|---|
 | **P** | Chọn PC hoặc PC + ESP32 cho tác vụ mới |
+| **N** | Chọn nhiều bản ghi từ danh sách |
 | **K**, **A** | Thêm bản ghi đang chọn hoặc mọi bản ghi đang hiện |
 | **R** | Chạy, tạm dừng hoặc tiếp tục |
 | **Enter** | Mở kết quả |
