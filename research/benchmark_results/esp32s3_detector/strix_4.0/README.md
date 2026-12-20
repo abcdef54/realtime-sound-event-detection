@@ -89,3 +89,5 @@ For the accuracy test, use the one-core build and the same prepared recordings, 
 [Replay by recording](../replay_strix_4.0.json) · [Board results by class](../../real_life_review/strix_4.0_board/results.json) · [Per-window timing](timings.csv)
 
 The CSV uses one-based recording and window numbers in the order of `recording_slugs` in the evaluation. The replay JSON reports the median of recording medians for each stage. The CSV preserves individual measurements for pooled timing statistics.
+
+[Each speed optimization, 20 December](speed/README.md)
