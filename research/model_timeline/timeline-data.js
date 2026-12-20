@@ -216,7 +216,7 @@ export const stages = [
   {
     id: "strix-36", short: "Strix 3.6 · Kính vỡ", title: "Strix 3.6 phân biệt kính vỡ với tiếng bát đĩa",
     milestone: ["2026-12-10", "Strix 3.6", "Ở cả hai bộ ngưỡng, Strix 3.6 phát hiện thêm 7 lần kính vỡ trong 5 giây đầu so với 3.5."],
-    description: "Nhóm chọn sáu tín hiệu từ AudioSet, gồm tiếng kính, đồ vật vỡ, bát đĩa và dao kéo. Trong 44 lần kính vỡ, số lần phát hiện đúng trong 5 giây tăng từ 7 lên 14 ở ngưỡng Bệnh viện và từ 16 lên 23 ở ngưỡng Yên tĩnh. Bảng bên dưới tính cả tám loại âm thanh.",
+    description: "Người phát triển chọn sáu tín hiệu từ AudioSet, gồm tiếng kính, đồ vật vỡ, bát đĩa và dao kéo. Trong 44 lần kính vỡ, số lần phát hiện đúng trong 5 giây tăng từ 7 lên 14 ở ngưỡng Bệnh viện và từ 16 lên 23 ở ngưỡng Yên tĩnh. Bảng bên dưới tính cả tám loại âm thanh.",
     ...strixReplay("3.5", "3.6"),
     file: "strix_3.6/README.md", label: "Thử nghiệm và kết quả Strix 3.6",
     extraSource: "../benchmark_results/labelled_hazards/strix_full_audioset/selected_early.md", extraLabel: "Cách chọn sáu tín hiệu",
@@ -224,7 +224,7 @@ export const stages = [
   {
     id: "strix-37", short: "Strix 3.7 Quiet", title: "Strix 3.7 Quiet nhận biết tiếng nói và tiếng cười",
     milestone: ["2026-12-11", "3.7 Quiet", "Bản dành cho nơi yên tĩnh thêm hai tín hiệu để phân biệt tiếng khóc người lớn với lời nói và tiếng cười."],
-    description: "Nhóm chỉ thay bộ phân loại tiếng khóc người lớn và hiệu chỉnh ngưỡng trên âm nền yên tĩnh. So với 3.6, số sự kiện phát hiện đúng trong 5 giây tăng thêm 8. Phiên bản này chỉ có cấu hình Yên tĩnh.",
+    description: "Người phát triển chỉ thay bộ phân loại tiếng khóc người lớn và hiệu chỉnh ngưỡng trên âm nền yên tĩnh. So với 3.6, số sự kiện phát hiện đúng trong 5 giây tăng thêm 8. Phiên bản này chỉ có cấu hình Yên tĩnh.",
     ...strixReplay("3.6", "3.7"),
     file: "strix_3.7_quiet/README.md", label: "Kết quả Strix 3.7 Quiet",
     extraSource: "../benchmark_results/labelled_hazards/strix_adult_cry_logits/quiet.md", extraLabel: "Thử nghiệm nhận diện tiếng khóc",
@@ -232,7 +232,7 @@ export const stages = [
   {
     id: "strix-38", short: "Strix 3.8 · Hai bộ ngưỡng", title: "Strix 3.8 dùng chung một mô hình cho hai môi trường",
     milestone: ["2026-12-14", "Strix 3.8", "Bốn bộ phân loại dùng chung cho cả hai môi trường. Mỗi nơi có ngưỡng cảnh báo riêng."],
-    description: "Nhóm rà lại thời điểm kính vỡ trong 232 tệp và bổ sung 109 đoạn âm thanh bình thường để mô hình học khi nào nên bỏ qua. Trong 5 giây đầu, 3.8 bắt thêm 12 sự kiện so với 3.6 ở ngưỡng Bệnh viện và 4 so với 3.7 Quiet ở ngưỡng Yên tĩnh. Trên 21,57 giờ nền yên tĩnh, số đợt cảnh báo cũng tăng từ 7 lên 12.",
+    description: "Người phát triển rà lại thời điểm kính vỡ trong 232 tệp và bổ sung 109 đoạn âm thanh bình thường để mô hình học khi nào nên bỏ qua. Trong 5 giây đầu, 3.8 bắt thêm 12 sự kiện so với 3.6 ở ngưỡng Bệnh viện và 4 so với 3.7 Quiet ở ngưỡng Yên tĩnh. Trên 21,57 giờ nền yên tĩnh, số đợt cảnh báo cũng tăng từ 7 lên 12.",
     ...strixReplay("3.6", "3.7", "3.8"),
     file: "strix_3.8/README.md", label: "So sánh các phương án huấn luyện",
     extraSource: "../benchmark_results/labelled_hazards/glass_retrain/README.md", extraLabel: "Rà soát nhãn kính vỡ",

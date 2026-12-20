@@ -6,7 +6,7 @@
 
 Giữ nguyên bộ trích đặc trưng, cả bốn head N_all, mức dịch điểm và cấu hình Quiet. Với Hospital, hạ ngưỡng cảnh báo sớm tiếng hét từ 6,226732 xuống 5,6, giữ nguyên cách tính điểm từ lịch sử tám cửa sổ. Thêm cảnh báo sớm tiếng trẻ khóc khi logit đã hiệu chỉnh vượt 5,6 trên một cửa sổ. Luật xác nhận qua nhiều cửa sổ, tích lũy bằng chứng và đổi nhãn vẫn hoạt động như trước. Các ngưỡng này áp dụng cho logit, không phải xác suất.
 
-Trước khi so sánh, nhóm thử thay đổi điểm từng lớp và các nhánh quyết định riêng lẻ trên chính dữ liệu này. Bảng tóm tắt các phương án liên quan đến tiếng hét và trẻ khóc. Tăng điểm tiếng hét thêm 0,25 cho recall cao nhất, nhưng vượt mức 15 đợt hiệu chuẩn của bản gốc. Chỉ thay ngưỡng cảnh báo sớm cho phép giữ mức này.
+Trước khi so sánh, người phát triển thử thay đổi điểm từng lớp và các nhánh quyết định riêng lẻ trên chính dữ liệu này. Bảng tóm tắt các phương án liên quan đến tiếng hét và trẻ khóc. Tăng điểm tiếng hét thêm 0,25 cho recall cao nhất, nhưng vượt mức 15 đợt hiệu chuẩn của bản gốc. Chỉ thay ngưỡng cảnh báo sớm cho phép giữ mức này.
 
 | Phương án Hospital | Đúng trong 5 giây /355 | Recall | Khớp đúng lớp /355 | Phối nền /2.275 | Hiệu chuẩn /23,85 giờ |
 |---|---:|---:|---:|---:|---:|

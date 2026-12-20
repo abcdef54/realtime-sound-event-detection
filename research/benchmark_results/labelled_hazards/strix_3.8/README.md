@@ -33,7 +33,7 @@ Mỗi dòng dùng 355 sự kiện. “đpt” là điểm phần trăm. Ở Hosp
 
 [Strix 3.6](../strix_3.6/README.md) là bản trước có cả Quiet và Hospital. Bản này bổ sung sáu điểm AudioSet cho kính vỡ, gồm cả các âm dễ gây nhầm như bát đĩa và dao nĩa. Luật cảnh báo sớm hoạt động cùng luật xác nhận qua nhiều cửa sổ và luật tích lũy bằng chứng.
 
-[Strix 3.7 Quiet](../strix_3.7_quiet/README.md) tập trung vào tiếng người lớn khóc trong môi trường yên tĩnh. Nhóm thử huấn luyện lại với 29 điểm AudioSet, thêm hai điểm tiếng nói và tiếng cười, rồi thêm hai điểm nữa là tiếng nấc và tiếng hét. Bản phát hành chọn phương án thêm hai điểm, có 223 đặc trưng và chỉ có Quiet.
+[Strix 3.7 Quiet](../strix_3.7_quiet/README.md) tập trung vào tiếng người lớn khóc trong môi trường yên tĩnh. Người phát triển thử huấn luyện lại với 29 điểm AudioSet, thêm hai điểm tiếng nói và tiếng cười, rồi thêm hai điểm nữa là tiếng nấc và tiếng hét. Bản phát hành chọn phương án thêm hai điểm, có 223 đặc trưng và chỉ có Quiet.
 
 ### Kiến trúc đã chọn
 
@@ -57,7 +57,7 @@ Quiet dùng 23,97 giờ SINS Tune, khớp 12 đợt cảnh báo hiệu chuẩn c
 
 ### Kính vỡ là điểm xuất phát
 
-Nhóm đối chiếu 232 tệp FSD50K với thời gian kính thực sự vỡ. Trong 2.145 cửa sổ từng mang nhãn dương, nhóm giữ 1.669, chuyển 425 thành âm tính và loại 51 cửa sổ chưa rõ. Các khoảng từ cùng một bản ghi gốc nằm cùng phía huấn luyện hoặc đối chứng.
+Người phát triển đối chiếu 232 tệp FSD50K với thời gian kính thực sự vỡ. Trong 2.145 cửa sổ từng mang nhãn dương, người phát triển giữ 1.669, chuyển 425 thành âm tính và loại 51 cửa sổ chưa rõ. Các khoảng từ cùng một bản ghi gốc nằm cùng phía huấn luyện hoặc đối chứng.
 
 | Thử nghiệm | Thay đổi so với bước trước |
 |---|---|
@@ -68,13 +68,13 @@ Nhóm đối chiếu 232 tệp FSD50K với thời gian kính thực sự vỡ. 
 | H và N | Tách hai nhóm âm tính, lần lượt thêm vào C để đo riêng tác dụng |
 | N_all | Dùng head kính N và bổ sung 1.502 cửa sổ bình thường từ 109 đoạn cho các head còn lại |
 
-Nhóm thử lại A và B trên nền 4 cảnh gần với Hospital và toàn bộ 13 cảnh CochlScene, tách người thu giữa train và hiệu chuẩn. Ở mức hai cảnh báo hiệu chuẩn cho kính, B trên 4 cảnh đạt 13, 13 và 19 lần trúng trên 44 sự kiện qua ba lần khởi tạo. B trên 13 cảnh đạt 14, 15 và 14. Phương án 13 cảnh ổn định hơn nên nhóm giữ B để thử kết hợp.
+Người phát triển thử lại A và B trên nền 4 cảnh gần với Hospital và toàn bộ 13 cảnh CochlScene, tách người thu giữa train và hiệu chuẩn. Ở mức hai cảnh báo hiệu chuẩn cho kính, B trên 4 cảnh đạt 13, 13 và 19 lần trúng trên 44 sự kiện qua ba lần khởi tạo. B trên 13 cảnh đạt 14, 15 và 14. Phương án 13 cảnh ổn định hơn nên người phát triển giữ B để thử kết hợp.
 
 ### Học âm thanh bình thường bằng cách nào?
 
-Nhóm thử hai cách. Với **N_all**, các head nhận thêm âm bình thường làm ví dụ âm tính. Với **N1**, một head riêng ước lượng khả năng âm thanh bình thường rồi hạ điểm của bảy lớp học được. Tiếng nổ giữ nguyên.
+Người phát triển thử hai cách. Với **N_all**, các head nhận thêm âm bình thường làm ví dụ âm tính. Với **N1**, một head riêng ước lượng khả năng âm thanh bình thường rồi hạ điểm của bảy lớp học được. Tiếng nổ giữ nguyên.
 
-Nhóm thử riêng các đoạn có nhãn, nền SINS, nền CochlScene, kết hợp các nguồn, im lặng kỹ thuật số và nhiễu trắng hoặc hồng rất nhỏ. Các mức âm lượng gồm bản gốc, −6 dB và +6 dB. Mỗi mẫu gốc giữ nguyên tổng trọng số qua ba phiên bản.
+Người phát triển thử riêng các đoạn có nhãn, nền SINS, nền CochlScene, kết hợp các nguồn, im lặng kỹ thuật số và nhiễu trắng hoặc hồng rất nhỏ. Các mức âm lượng gồm bản gốc, −6 dB và +6 dB. Mỗi mẫu gốc giữ nguyên tổng trọng số qua ba phiên bản.
 
 N1 dành 5% trọng số mẫu bình thường cho nền cực nhỏ, 85% cho nền môi trường và 10% cho nhãn thủ công. Khi dùng B trên 13 cảnh ở Hospital, tăng giảm âm lượng giúp N1 tăng từ 241 lên 242/355 nhưng thêm một lượt nhầm kính. Kết quả này dẫn đến phép thử N1 cùng N_all.
 
@@ -86,7 +86,7 @@ Khi chạy trực tiếp cấu hình Hospital B + N1 trên bản phối SINS, s�
 
 ### Vì sao phải tách lại dữ liệu nền?
 
-Trong 150.000 cửa sổ nền gốc của head chung, 21.283 cửa sổ xuất hiện lại ở lần hiệu chuẩn Hospital được chọn. Khi tách người thu, quy mô train của head chung có thêm âm bình thường giảm từ 219.921 xuống 111.297 cửa sổ. Nhóm thử bổ sung 108.624 cửa sổ thực khác cho head chung và head trẻ khóc. Với head người lớn khóc, bốn cảnh đã hết mẫu phù hợp nên nhóm thử thêm 118.170 cửa sổ từ chín cảnh còn lại.
+Trong 150.000 cửa sổ nền gốc của head chung, 21.283 cửa sổ xuất hiện lại ở lần hiệu chuẩn Hospital được chọn. Khi tách người thu, quy mô train của head chung có thêm âm bình thường giảm từ 219.921 xuống 111.297 cửa sổ. Người phát triển thử bổ sung 108.624 cửa sổ thực khác cho head chung và head trẻ khóc. Với head người lớn khóc, bốn cảnh đã hết mẫu phù hợp nên người phát triển thử thêm 118.170 cửa sổ từ chín cảnh còn lại.
 
 | Phiên bản huấn luyện tách người thu | B + N1 | B + âm tính bình thường + N1 |
 |---|---:|---:|
@@ -94,7 +94,7 @@ Trong 150.000 cửa sổ nền gốc của head chung, 21.283 cửa sổ xuất 
 | Khôi phục head chung và trẻ khóc | **240/355** | **236/355** |
 | Khôi phục thêm head người lớn khóc | 236/355 | 228/355 |
 
-Nhóm cũng giữ các head gốc của N_all rồi thay riêng head kính bằng B. Hospital đạt 246/355, giảm một sự kiện so với N_all nhưng giảm số lượt nhầm kính từ 13 xuống 8 trên 110 lượt. Thêm N1 đạt 245/355 và 9 lần nhầm kính. Khi hiệu chỉnh Quiet, hai bản này đạt 281 và 275/355, thấp hơn 287 của N_all.
+Người phát triển cũng giữ các head gốc của N_all rồi thay riêng head kính bằng B. Hospital đạt 246/355, giảm một sự kiện so với N_all nhưng giảm số lượt nhầm kính từ 13 xuống 8 trên 110 lượt. Thêm N1 đạt 245/355 và 9 lần nhầm kính. Khi hiệu chỉnh Quiet, hai bản này đạt 281 và 275/355, thấp hơn 287 của N_all.
 
 | Ứng viên | Quiet /355 | Hospital /355 | Nhầm kính ở Hospital /110 |
 |---|---:|---:|---:|
@@ -125,7 +125,7 @@ G dẫn đầu trên bản phối nhưng mất 8 lần phát hiện trên 175 l�
 
 ## Kết quả từng loại âm thanh trên bản ghi thực tế
 
-Nhóm chạy cả hai cấu hình trên cùng 98 bản ghi dài tổng cộng 99,8 phút. Mỗi dòng dưới đây đếm số sự kiện phát hiện trong 5 giây. Cột Quiet lấy 3.7 Quiet làm mốc. Cột Hospital lấy 3.6 làm mốc.
+Người phát triển chạy cả hai cấu hình trên cùng 98 bản ghi dài tổng cộng 99,8 phút. Mỗi dòng dưới đây đếm số sự kiện phát hiện trong 5 giây. Cột Quiet lấy 3.7 Quiet làm mốc. Cột Hospital lấy 3.6 làm mốc.
 
 | Âm thanh | Số nhãn | Quiet cũ → mới | Thay đổi | Hospital cũ → mới | Thay đổi |
 |---|---:|---:|---:|---:|---:|
@@ -143,7 +143,7 @@ Nhóm chạy cả hai cấu hình trên cùng 98 bản ghi dài tổng cộng 99
 
 Ở Quiet, 3.8 bắt được 15 sự kiện mà 3.7 bỏ lỡ và bỏ lỡ 11 sự kiện mà 3.7 bắt được. Ở Hospital, 3.8 bắt thêm 14 và mất 2 so với 3.6. Riêng trẻ khóc chiếm một nửa mức tăng ròng ở Hospital.
 
-Khoảng tin cậy 95% cho thay đổi recall là **−2,11 đến +4,86 điểm phần trăm ở Quiet** và **+1,06 đến +6,55 ở Hospital**. Nhóm lấy mẫu lại 10.000 lần theo 54 nguồn video có sự kiện. Chưa đủ bằng chứng để kết luận 3.8 sẽ có recall cao hơn 3.7 Quiet trên mọi tập mới.
+Khoảng tin cậy 95% cho thay đổi recall là **−2,11 đến +4,86 điểm phần trăm ở Quiet** và **+1,06 đến +6,55 ở Hospital**. Người phát triển lấy mẫu lại 10.000 lần theo 54 nguồn video có sự kiện. Chưa đủ bằng chứng để kết luận 3.8 sẽ có recall cao hơn 3.7 Quiet trên mọi tập mới.
 
 ### Cách chấm và số nhãn
 
@@ -153,7 +153,7 @@ Các báo cáo phát hành trước có 353 nhãn. Hai nhãn bổ sung tại má
 
 ## Ảnh hưởng của âm lượng và cảnh báo nền
 
-Mỗi môi trường có 2.275 bản phối từ 460 clip nguồn, gồm cả 90 lượt người lớn khóc. Nhóm giữ nguyên sự kiện, thời điểm và độ lớn tương đối, rồi thay nền. Quiet dùng SINS giới hạn băng thông. Hospital dùng 2.275 đoạn CochlScene Val riêng biệt ở bốn cảnh với đầy đủ băng thông. Mỗi phép thử yêu cầu phát hiện đúng lớp trong 5 giây.
+Mỗi môi trường có 2.275 bản phối từ 460 clip nguồn, gồm cả 90 lượt người lớn khóc. Người phát triển giữ nguyên sự kiện, thời điểm và độ lớn tương đối, rồi thay nền. Quiet dùng SINS giới hạn băng thông. Hospital dùng 2.275 đoạn CochlScene Val riêng biệt ở bốn cảnh với đầy đủ băng thông. Mỗi phép thử yêu cầu phát hiện đúng lớp trong 5 giây.
 
 | Mức so với nền | Số lượt | 3.7 Quiet | 3.8 Quiet | 3.6 Hospital | 3.8 Hospital |
 |---|---:|---:|---:|---:|---:|
@@ -199,7 +199,7 @@ Quiet có 7 → 12 cảnh báo trên 21,57 giờ. Hospital có 6 → 4 trên 6,4
 
 Qua năm lần chọn nền Train gần 24 giờ, Strix 3.8 đạt **247–248/355** trên bản ghi thực tế và **1.369–1.380/2.275** trên bản phối. Số cảnh báo nền sau sàng lọc dao động từ 4 đến 5. Cả năm lần lấy mẫu đều có nền trùng với train và trùng một phần với nhau.
 
-Nhóm kiểm tra thêm trên 70 người thu khác thuộc CochlScene Val, chia thành 5 nhóm, mỗi nhóm 14 người. Mỗi lượt dùng 4 nhóm để hiệu chỉnh mức dịch của bảy lớp và chấm trên nhóm còn lại. Mỗi đoạn nền chỉ góp kết quả một lần. Nhóm giữ nguyên các quy tắc gốc và thiết lập tiếng nổ.
+Người phát triển kiểm tra thêm trên 70 người thu khác thuộc CochlScene Val, chia thành 5 nhóm, mỗi nhóm 14 người. Mỗi lượt dùng 4 nhóm để hiệu chỉnh mức dịch của bảy lớp và chấm trên nhóm còn lại. Mỗi đoạn nền chỉ góp kết quả một lần. Người phát triển giữ nguyên các quy tắc gốc và thiết lập tiếng nổ.
 
 | Kiểm tra chéo | Đúng trên 2.275 bản phối | Cảnh báo nền |
 |---|---:|---:|
