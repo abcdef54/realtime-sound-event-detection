@@ -80,15 +80,15 @@ Bảng này là kết quả lúc phát hành. Với mã C tính phổ mà RSED d
 
 ### Đoạn sự kiện trộn vào âm nền thật
 
-Phép thử này cho biết kết quả khi sự kiện nhỏ tiếng hoặc nơi nghe ồn. Các đoạn sự kiện được trộn vào âm nền ở nhiều mức, lớn hơn âm nền từ 0 đến 30 dB. Ở các cột class-aware, sự kiện phải được báo đúng tên của nó.
+Phép thử này trộn các đoạn sự kiện vào âm nền ở nhiều mức âm lượng. Bảng đầu là kết quả với âm thanh lớn, tức lớn hơn âm nền 20 hoặc 30 dB. Ở các cột class-aware, sự kiện phải được báo đúng tên của nó.
 
 | Âm nền | Nơi | Môi trường | Class-aware @5s | Class-agnostic @5s | Class-aware @any | Class-agnostic @any |
 |---|---|---|---:|---:|---:|---:|
-| SINS Test | Nhà yên tĩnh | Yên tĩnh | 1.198/2.275 (52,66%) | 1.243/2.275 (54,64%) | 1.242/2.275 (54,59%) | 1.295/2.275 (56,92%) |
-| CochlScene Val | Nơi đông người | Bệnh viện | 1.376/2.275 (60,48%) | 1.414/2.275 (62,15%) | 1.419/2.275 (62,37%) | 1.453/2.275 (63,87%) |
-| CochlScene Test | Nơi đông người | Bệnh viện | 1.354/2.185 (61,97%) | 1.384/2.185 (63,34%) | 1.400/2.185 (64,07%) | 1.429/2.185 (65,40%) |
+| SINS Test | Nhà yên tĩnh | Yên tĩnh | 714/886 (80,59%) | 726/886 (81,94%) | 726/886 (81,94%) | 741/886 (83,63%) |
+| CochlScene Val | Nơi đông người | Bệnh viện | 727/886 (82,05%) | 741/886 (83,63%) | 739/886 (83,41%) | 750/886 (84,65%) |
+| CochlScene Test | Nơi đông người | Bệnh viện | 706/850 (83,06%) | 718/850 (84,47%) | 716/850 (84,24%) | 726/850 (85,41%) |
 
-Mức âm lượng của sự kiện quan trọng hơn nơi nghe. Recall class-aware @5s:
+Recall cao khi âm thanh lớn và giảm khi âm thanh nhỏ hơn. Recall class-aware @5s ở từng mức:
 
 | Mức so với âm nền | Yên tĩnh trên SINS | Bệnh viện trên CochlScene Val |
 |---|---:|---:|
@@ -100,15 +100,15 @@ Mức âm lượng của sự kiện quan trọng hơn nơi nghe. Recall class-a
 
 ### Cảnh báo trên âm nền
 
-Các bản ghi này không có sự kiện được gắn nhãn, nên mọi cảnh báo đều tính là sai.
+Ngưỡng đến từ [khoảng 24 giờ tune](../8-how-it-works/2-profiles-and-tuning.md#cách-tune). Cảnh báo được đếm trên âm nền khác, ghi ở cột đầu. Âm nền này không có sự kiện được gắn nhãn, nên mọi cảnh báo đều tính là false positive.
 
-| Âm nền | Môi trường | Độ dài | Cảnh báo | Cảnh báo mỗi giờ |
+| Âm nền | Môi trường | Độ dài | False positive | False positive mỗi giờ |
 |---|---|---:|---:|---:|
 | SINS Test và các ngày sau, nhà yên tĩnh | Yên tĩnh | 21,57 giờ | 12 | 0,56 |
 | CochlScene Val, nơi đông người | Bệnh viện | 6,47 giờ | 4 | 0,62 |
 | CochlScene Test, nơi đông người | Bệnh viện | 6,61 giờ | 10 | 1,51 |
 
-Nhóm đã nghe các đoạn đáng ngờ của CochlScene Val và bỏ các đoạn có sự kiện thật hoặc chưa rõ. Hai dòng còn lại có thể chứa sự kiện thật. Trang [Hai môi trường và cách tune](../8-how-it-works/2-profiles-and-tuning.md) có cùng phép thử khi chọn sai môi trường.
+Người phát triển đã nghe các đoạn đáng ngờ của CochlScene Val và bỏ các đoạn có sự kiện thật hoặc chưa rõ. Hai dòng còn lại có thể chứa sự kiện thật. Trang [Hai môi trường và cách tune](../8-how-it-works/2-profiles-and-tuning.md) có cùng phép thử khi chọn sai môi trường.
 
 Âm thanh CochlScene thay cho một bệnh viện đông người. Âm thanh này không được thu trong bệnh viện, nên hãy thử RSED tại nơi của bạn trước.
 
@@ -118,7 +118,7 @@ Nhóm đã nghe các đoạn đáng ngờ của CochlScene Val và bỏ các đo
 
 ## Tốc độ trên ESP32-S3
 
-**ESP32-S3 N16R8** chạy Strix 4.0 theo thời gian thực ở 240 MHz. Firmware `detect` nhận âm thanh qua USB và đánh giá cả hai cấu hình ngay trên bo mạch. Các số đo dưới đây dựa trên 247 cửa sổ từ 31 đoạn âm thanh truyền liên tục, không tính thời gian truyền qua USB.
+**ESP32-S3 N16R8** chạy Strix 4.0 kịp thời gian thực ở 240 MHz, với cửa sổ 2 giây và bước trượt 1 giây. Mô hình của bạn có thể khác, nên hãy [đo lại trên bo](../8-how-it-works/4-speed.md#mô-hình-của-bạn-cần-đo-lại). Firmware `detect` nhận âm thanh qua USB và đánh giá cả hai cấu hình ngay trên bo mạch. Các số đo dưới đây dựa trên 247 cửa sổ từ 31 đoạn âm thanh truyền liên tục, không tính thời gian truyền qua USB.
 
 | Số lõi chạy mô hình | Thời gian trung vị cho 1 giây âm thanh | Phân vị thứ 95 | Bộ nhớ heap nội trống ít nhất |
 |---|---:|---:|---:|
@@ -127,7 +127,7 @@ Nhóm đã nghe các đoạn đáng ngờ của CochlScene Val và bỏ các đo
 
 Ứng dụng chiếm **1,41 MiB** trong tổng số 16 MiB flash. Bộ nhớ PSRAM còn trống **6,84 MiB** trên tổng số 8 MiB. Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác. Trang [Vì sao RSED đủ nhanh cho ESP32](../8-how-it-works/4-speed.md) có từng tối ưu trước và sau.
 
-[Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Các thử nghiệm trước trên bo mạch](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/README.md)
+[Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 
 ---
 

@@ -26,7 +26,7 @@ Không có bộ dữ liệu công khai nào chứa 24 giờ âm thanh bệnh vi�
 3. Làm tương tự với luật tích lũy. Đặt cảnh báo sớm và mức dịch điểm của từng âm.
 4. Lưu các số vào [`spec.json`](../../../src/rsed/resources/detectors/strix_4.0/spec.json). Trọng số của mạng và của các head không đổi.
 
-Sau khi tune, Strix 4.0 có 12 cảnh báo trên 23,97 giờ SINS và 15 cảnh báo trên 23,85 giờ CochlScene.
+Sau khi tune, Strix 4.0 có 12 cảnh báo trên 23,97 giờ SINS và 15 cảnh báo trên 23,85 giờ CochlScene. Tương ứng là 0,50 và 0,63 cảnh báo mỗi giờ. Mọi cảnh báo trong thời gian này đều tính là false positive.
 
 Cần đủ một ngày vì một ngôi nhà có âm thanh khác nhau vào buổi sáng, buổi trưa và ban đêm. Một phép thử trước đây tune một mô hình MN04 INT8 có cửa sổ 5 giây trên những giờ đầu của SINS, bắt đầu từ ban đêm. Sau đó phép thử đếm cảnh báo sai ở những ngày sau.
 
@@ -41,22 +41,24 @@ Cần đủ một ngày vì một ngôi nhà có âm thanh khác nhau vào buổ
 
 ## Nếu chọn sai môi trường
 
-Phép thử này chạy cả hai môi trường của Strix 4.0 trên cả hai kiểu âm nền. Âm thanh ở đây khác với âm thanh dùng để tune. Recall đếm các sự kiện được báo đúng tên trong 5 giây, khi các đoạn sự kiện được trộn vào âm nền đó ở nhiều mức âm lượng.
+Phép thử này chạy cả hai môi trường của Strix 4.0 trên cả hai kiểu âm nền. Ngưỡng của mỗi môi trường đến từ khoảng 24 giờ tune ở trên. Cảnh báo được đếm trên âm nền khác, ghi ở cột đầu. Âm nền này không có sự kiện được gắn nhãn, nên **mọi cảnh báo trong thời gian đó đều tính là false positive**.
 
-| Âm nền | Môi trường đã chọn | Cảnh báo trên âm nền | Cảnh báo mỗi giờ | Recall trên bản trộn |
+| Âm nền dùng để đo | Môi trường đã chọn | False positive | False positive mỗi giờ | Recall với âm thanh lớn |
 |---|---|---:|---:|---:|
-| Nhà yên tĩnh, SINS, 21,57 giờ | **Yên tĩnh** | 12 | **0,56** | **52,7%** |
-| | Bệnh viện | 2 | 0,09 | 43,8% |
-| Nơi đông người, CochlScene Val, 6,47 giờ | Yên tĩnh | 51 | 7,89 | 72,5% |
-| | **Bệnh viện** | 4 | **0,62** | **60,5%** |
-| Nơi đông người, CochlScene Test, 6,61 giờ | Yên tĩnh | 110 | 16,65 | 73,5% |
-| | **Bệnh viện** | 10 | **1,51** | **62,0%** |
+| Nhà yên tĩnh, SINS, 21,57 giờ | **Yên tĩnh** | 12 | **0,56** | **80,6%** |
+| | Bệnh viện | 2 | 0,09 | 66,4% |
+| Nơi đông người, CochlScene Val, 6,47 giờ | Yên tĩnh | 51 | 7,89 | 91,5% |
+| | **Bệnh viện** | 4 | **0,62** | **82,1%** |
+| Nơi đông người, CochlScene Test, 6,61 giờ | Yên tĩnh | 110 | 16,65 | 91,9% |
+| | **Bệnh viện** | 10 | **1,51** | **83,1%** |
+
+Recall đếm các sự kiện được báo đúng tên trong 5 giây, khi sự kiện lớn hơn âm nền 20 hoặc 30 dB. Âm thanh nhỏ hơn có recall thấp hơn. Trang [Mô hình và điểm số](../6-reference/7-detectors-and-scores.md#đoạn-sự-kiện-trộn-vào-âm-nền-thật) có recall ở từng mức và kết quả trên 98 bản ghi thực tế.
 
 - Ở nơi đông người, Yên tĩnh báo nhiều gấp 11 đến 13 lần so với Bệnh viện.
-- Trong nhà yên tĩnh, Bệnh viện bỏ sót nhiều sự kiện hơn.
-- Ít cảnh báo hơn cũng có cái giá. Ở nơi đông người, Bệnh viện tìm được ít sự kiện hơn khoảng 12 điểm phần trăm.
+- Trong nhà yên tĩnh, Bệnh viện tìm được ít âm thanh lớn hơn khoảng 14 điểm phần trăm.
+- Ít cảnh báo hơn cũng có cái giá. Ở nơi đông người, recall của Bệnh viện thấp hơn Yên tĩnh khoảng 9 điểm phần trăm.
 
-Một số bản ghi nền có thể chứa sự kiện thật mà chưa ai gắn nhãn, nên không phải cảnh báo nào cũng chắc chắn là sai. Với CochlScene Val, nhóm đã nghe các đoạn đáng ngờ, và phép thử bỏ các đoạn có sự kiện thật hoặc chưa rõ. CochlScene Test chưa được nghe kiểm tra hết. Hãy so hai môi trường trên cùng một âm nền. Đừng so recall của SINS với CochlScene, vì âm thanh SINS chỉ có đến 8 kHz.
+Một số bản ghi nền có thể chứa sự kiện thật mà chưa ai gắn nhãn, nên số false positive thật có thể thấp hơn. Với CochlScene Val, người phát triển đã nghe các đoạn đáng ngờ, và phép thử bỏ các đoạn có sự kiện thật hoặc chưa rõ. CochlScene Test chưa được nghe kiểm tra hết. Hãy so hai môi trường trên cùng một âm nền. Đừng so recall của SINS với CochlScene, vì âm thanh SINS chỉ có đến 8 kHz.
 
 [Cách đo và dữ liệu của phép thử này](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_4.0/profiles/README.md)
 

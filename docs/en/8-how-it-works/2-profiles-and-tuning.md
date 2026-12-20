@@ -26,7 +26,7 @@ There is no public set of 24 hours of hospital audio. The Hospital profile uses 
 3. Do the same for the accumulation rule. Set the early alerts and the shift of each sound.
 4. Store the numbers in [`spec.json`](../../../src/rsed/resources/detectors/strix_4.0/spec.json). The weights of the network and the heads do not change.
 
-After the tuning, Strix 4.0 gives 12 alerts on the 23.97 hours of SINS and 15 alerts on the 23.85 hours of CochlScene.
+After the tuning, Strix 4.0 gives 12 alerts on the 23.97 hours of SINS and 15 alerts on the 23.85 hours of CochlScene. This is 0.50 and 0.63 alerts per hour. Every alert in this time counts as a false positive.
 
 A full day matters because a home sounds different in the morning, at noon and at night. An earlier test tuned an INT8 MN04 detector with 5-second windows on the first hours of SINS, which start at night. Then it counted the false alerts on later days.
 
@@ -41,22 +41,24 @@ A full day matters because a home sounds different in the morning, at noon and a
 
 ## What happens with the wrong profile
 
-This test runs both profiles of Strix 4.0 on both kinds of background. The audio is different from the audio used for the tuning. Recall counts the events that get the correct name within 5 seconds, when event clips are mixed into that background at several levels.
+This test runs both profiles of Strix 4.0 on both kinds of background. The thresholds of each profile come from the 24 hours of tuning above. The alerts are counted on other background audio, which the first column names. That audio has no labeled events, so **every alert in that time counts as a false positive**.
 
-| Background | Profile | Alerts on background | Alerts per hour | Recall on mixtures |
+| Background for the test | Profile | False positives | False positives per hour | Recall on loud events |
 |---|---|---:|---:|---:|
-| Quiet home, SINS, 21.57 hours | **Quiet** | 12 | **0.56** | **52.7%** |
-| | Hospital | 2 | 0.09 | 43.8% |
-| Crowded places, CochlScene Val, 6.47 hours | Quiet | 51 | 7.89 | 72.5% |
-| | **Hospital** | 4 | **0.62** | **60.5%** |
-| Crowded places, CochlScene Test, 6.61 hours | Quiet | 110 | 16.65 | 73.5% |
-| | **Hospital** | 10 | **1.51** | **62.0%** |
+| Quiet home, SINS, 21.57 hours | **Quiet** | 12 | **0.56** | **80.6%** |
+| | Hospital | 2 | 0.09 | 66.4% |
+| Crowded places, CochlScene Val, 6.47 hours | Quiet | 51 | 7.89 | 91.5% |
+| | **Hospital** | 4 | **0.62** | **82.1%** |
+| Crowded places, CochlScene Test, 6.61 hours | Quiet | 110 | 16.65 | 91.9% |
+| | **Hospital** | 10 | **1.51** | **83.1%** |
+
+Recall counts the events that get the correct name within 5 seconds, when the event is 20 or 30 dB above the background. Quieter events have a lower recall. [Detectors and scores](../6-reference/7-detectors-and-scores.md#event-clips-mixed-into-real-backgrounds) has the recall at each level and the results on 98 real recordings.
 
 - In a crowded place, the Quiet profile gives 11 to 13 times as many alerts as the Hospital profile.
-- In a quiet home, the Hospital profile misses more events.
-- The lower number of alerts has a price. In the crowded places the Hospital profile finds about 12 percentage points fewer events.
+- In a quiet home, the Hospital profile finds about 14 percentage points fewer loud events.
+- The lower number of alerts has a price. In the crowded places, the recall of the Hospital profile is about 9 percentage points lower than that of the Quiet profile.
 
-Some background recordings can contain a real event that nobody labeled, so not every alert is certainly false. People listened to the suspicious clips of CochlScene Val, and the test leaves out the clips with a real or unclear event. Nobody has checked all of CochlScene Test. Compare the two profiles in the same background. Do not compare the recall of SINS with that of CochlScene, because the SINS audio stops at 8 kHz.
+Some background recordings can contain a real event that nobody labeled, so the true number of false positives can be lower. The developer listened to the suspicious clips of CochlScene Val, and the test leaves out the clips with a real or unclear event. Nobody has checked all of CochlScene Test. Compare the two profiles in the same background. Do not compare the recall of SINS with that of CochlScene, because the SINS audio stops at 8 kHz.
 
 [Method and data of this test](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_4.0/profiles/README.md)
 

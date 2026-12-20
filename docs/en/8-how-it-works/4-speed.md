@@ -2,7 +2,11 @@
 
 [Documentation](../README.md) › Part 8. How RSED works › Page 4 of 5 · [Tiếng Việt](../../vi/8-how-it-works/4-speed.md)
 
-The ESP32-S3 must finish one window before the next one arrives, so it has 1,000 ms. Strix 4.0 needs **344 ms** on one core. This page shows which changes made that possible and how much time each one saves.
+Strix 4.0 runs in real time on the ESP32-S3 with its current configuration: a window of 2 seconds and a hop of 1 second. A new window arrives every second, so the board has 1,000 ms to finish each one. The whole detector, from the spectrum to the alert rules, takes **344 ms** on one core.
+
+This result is only for Strix 4.0. Your own model can have another network, window length or hop, so it is not certain to run in real time. [Measure that model](#measure-your-own-model) again.
+
+This page shows which changes made that possible and how much time each one saves.
 
 All measurements come from an ESP32-S3 N16R8 at 240 MHz.
 
@@ -73,12 +77,13 @@ The release uses one core. The second core saves only 7% of the time, needs up t
 
 The working memory is larger than the free internal RAM, so Strix 4.0 needs PSRAM. RSED supports only boards with octal PSRAM. [Supported boards](../6-reference/8-hardware.md) has the list.
 
-## What was tried and not used
+## Measure your own model
 
-- **Working memory in internal RAM.** A copy of some buffers into internal RAM saved at most 0.5 ms for MN04.
-- **Larger networks.** MN05 took 390.7 ms for the network alone. The dynamic network dymn04 took 1,272 ms, which is over the limit.
+The board keeps up when the time for one window is shorter than the hop. A hop of 1 second gives the board 1,000 ms. A hop of 0.5 seconds gives only 500 ms. A larger network or a longer window usually needs more time.
 
-## Measure your own board
+After you [flash your model](../5-custom-detectors/6-run-on-esp32.md), open **Details** on page **5** and look for [**Within hop**](../4-esp32/2-install-a-detector.md#step-6-compare-the-board-with-the-computer). Measure again each time you change the model, the window length, the hop or the type of board.
+
+## Measure each optimization on your board
 
 [Build the firmware](../7-development/6-firmware.md) and follow its section about the `bench` application. The options `RSED_S3_STEM`, `RSED_MEL_FFT`, `RSED_DETECT_DUAL_CORE` and `RSED_S3_POINTWISE_SPLIT` turn these optimizations on and off. `CONFIG_NN_ANSI_C=y` in `sdkconfig` replaces ESP-NN with plain C.
 

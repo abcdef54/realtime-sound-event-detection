@@ -176,16 +176,6 @@ Run from the repository root on Linux or WSL with GCC and the Full profile.
 | [host](../../../rsed_c/host) | `stage_models.py` prepares models and reference data. `collect_bench.py` reads serial results. `gen_mel_tables.py` generates the spectrum tables. `check_board_mic.py` tests the microphone inputs of a board. |
 | [tests](../../../rsed_c/tests) | `check_mel.py` and `check_detector.py` compare the C implementation with Python. |
 
-## Board measurements from 29 November 2026
-
-These figures describe the initial board check. For memory use during detection, see the [Strix 4.0 measurements](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md).
-
-| Component | Reading |
-|---|---|
-| Chip | ESP32-S3 rev v0.2, 2 cores, 239 MHz measured |
-| Flash / PSRAM | 16 MB / 8 MB (8064 KB largest free block) |
-| Internal heap | 380 KB free of 430 KB, largest block 288 KB |
-
 ## Standalone INT8 firmware
 
 Desktop includes the images built from [standalone](../../../rsed_c/standalone). Follow the [deployment and restore guide](../5-custom-detectors/6-run-on-esp32.md#use-the-app) to test a classifier on audio stored in flash. The INFO request reads results. No input, model upload or clock from the host is required at runtime.
