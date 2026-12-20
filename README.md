@@ -1,6 +1,6 @@
 <div align="center">
 
-# RSED
+# <img src="docs/images/icon.svg" alt="" height="28"> RSED
 
 **Real-time sound event detection for PC and ESP32-S3**
 

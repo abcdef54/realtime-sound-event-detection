@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 7" width="90" height="70">
+	<title>RSED</title>
+	<g shape-rendering="crispEdges">
+		<path fill="#e8622c" d="M0 0h2v1h-2zM7 0h2v1h-2zM0 1h9v1h-9zM0 2h1v1h-1zM2 2h5v1h-5zM8 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM1 5h2v1h-2zM6 5h2v1h-2zM2 6h5v1h-5z"/>
+		<path fill="#ffe9db" d="M1 2h1v1h-1zM7 2h1v1h-1zM1 3h3v1h-3zM5 3h3v1h-3zM1 4h7v1h-7zM3 5h3v1h-3z"/>
+	</g>
+	<g fill="#3a1a0c"><circle cx="2.5" cy="4" r=".7"/><circle cx="6.5" cy="4" r=".7"/></g>
+</svg>
