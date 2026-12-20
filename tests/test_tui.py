@@ -435,6 +435,7 @@ def test_video_prompt_and_import(app, monkeypatch, choice):
 
 
 def test_review_opens_selected_store_and_board_then_closes(app, monkeypatch):
+    from http.client import HTTPConnection
     from urllib.parse import parse_qs, urlsplit
     from urllib.request import urlopen
 
@@ -454,6 +455,11 @@ def test_review_opens_selected_store_and_board_then_closes(app, monkeypatch):
             assert parse_qs(url.query) == {"source": [app.model + "_board"], "profile": ["hospital"]}
             with urlopen(f"http://{url.netloc}/api/recordings", timeout=3) as response:
                 assert b'"slug": "clip"' in response.read()
+            for host, status in ((f"localhost:{url.port}", 200), ("evil.example", 403), (f"127.0.0.1.evil.example:{url.port}", 403)):
+                connection = HTTPConnection("127.0.0.1", url.port, timeout=3)
+                connection.request("GET", "/api/recordings", headers={"Host": host})
+                assert connection.getresponse().status == status, host
+                connection.close()
             await pilot.press("w")
             await wait_for_jobs(app)
             assert opened[1] == opened[0]
@@ -498,7 +504,6 @@ def test_media_conversion_failure_never_commits_partial_output(tmp_path, monkeyp
 
 
 def test_live_mic_explicit_start_save_and_discard(app, monkeypatch):
-    from textual.widgets import Select
 
     from rsed.reallife import live, microphone
 

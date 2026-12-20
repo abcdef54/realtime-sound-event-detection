@@ -18,6 +18,7 @@ from urllib.parse import unquote
 from ..recordings import SLUG, RecordingStore, write_json
 
 APPS = Path(__file__).resolve().parent
+HOST = re.compile(r"(127\.0\.0\.1|localhost)(:\d+)?", re.IGNORECASE)
 CHUNK = 4 << 20  # an open range ("bytes=N-") is answered with at most this many bytes; the browser asks for more
 mimetypes.add_type("audio/mpeg", ".mp3")
 mimetypes.add_type("text/javascript", ".js")
@@ -146,6 +147,16 @@ def make_handler(app: Path, data: Path, api) -> type[BaseHTTPRequestHandler]:
                 self.send(r.code, r.body)
             except Exception:
                 self.send(500, b'{"error": "internal error"}')
+
+        def parse_request(self) -> bool:
+            # Another website can point its own name at 127.0.0.1 and read the recordings through the browser.
+            if not super().parse_request():
+                return False
+            if HOST.fullmatch(self.headers.get("Host", "")):
+                return True
+            self.close_connection = True
+            self.send(403, b'{"error": "unknown host"}')
+            return False
 
         def do_GET(self) -> None:
             p = unquote(self.path.split("?")[0])
