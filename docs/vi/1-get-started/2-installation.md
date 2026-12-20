@@ -94,6 +94,8 @@ RSED tải từ 50 đến 90 MB từ [FFmpeg-Builds](https://github.com/BtbN/FFm
 
 Nếu FFmpeg đã có trong PATH, app tự tìm thấy và không hiện nút. Bạn cũng có thể tự cài bằng `sudo apt install ffmpeg` trên Ubuntu hoặc `brew install ffmpeg` trên macOS. App không có bản tải cho macOS.
 
+Trên WSL 2, app cài chương trình cho Linux, nên không dùng được mic của Windows. Để dùng mic đó, thêm thư mục chứa `ffmpeg.exe` của Windows vào PATH.
+
 ## Mở lại RSED lần sau
 
 Mở terminal mới trong thư mục `realtime-sound-event-detection` và kích hoạt môi trường.

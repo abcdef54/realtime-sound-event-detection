@@ -94,6 +94,8 @@ RSED downloads between 50 and 90 MB from [FFmpeg-Builds](https://github.com/BtbN
 
 If FFmpeg is already on your PATH, the app finds it and shows no button. You can also install it yourself with `sudo apt install ffmpeg` on Ubuntu or `brew install ffmpeg` on macOS. The app has no download for macOS.
 
+On WSL 2, the app installs the Linux programs, which cannot use the microphones of Windows. For those, put the folder of the Windows program `ffmpeg.exe` on your PATH.
+
 ## Open RSED again later
 
 Open a new terminal in the folder `realtime-sound-event-detection` and activate the environment.
