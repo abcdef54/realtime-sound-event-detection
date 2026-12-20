@@ -26,6 +26,19 @@ Each cell counts detected events. Class-aware needs the exact class. Class-agnos
 | CochlScene Test | 2,185 | Quiet | 1,605 (73.46%) | 1,657 (75.84%) | 1,640 (75.06%) | 1,690 (77.35%) |
 | | | Hospital | 1,354 (61.97%) | 1,384 (63.34%) | 1,400 (64.07%) | 1,429 (65.40%) |
 
+### Loud events only
+
+These events are 20 or 30 dB above the background. The table above pools them with the events at 0 to 12 dB, which are harder to hear.
+
+| Mixtures | Events | Profile | Class-aware @5s | Class-agnostic @5s | Class-aware @any | Class-agnostic @any |
+|---|---:|---|---:|---:|---:|---:|
+| SINS Test | 886 | Quiet | 714 (80.59%) | 726 (81.94%) | 726 (81.94%) | 741 (83.63%) |
+| | | Hospital | 588 (66.37%) | 606 (68.40%) | 604 (68.17%) | 624 (70.43%) |
+| CochlScene Val | 886 | Quiet | 811 (91.53%) | 823 (92.89%) | 820 (92.55%) | 832 (93.91%) |
+| | | Hospital | 727 (82.05%) | 741 (83.63%) | 739 (83.41%) | 750 (84.65%) |
+| CochlScene Test | 850 | Quiet | 781 (91.88%) | 791 (93.06%) | 787 (92.59%) | 797 (93.76%) |
+| | | Hospital | 706 (83.06%) | 718 (84.47%) | 716 (84.24%) | 726 (85.41%) |
+
 CochlScene Test has no adult crying mixtures. SINS audio stops at 8 kHz, so compare the two profiles within one background and not the backgrounds with each other.
 
 The counts 4, 1,198 and 1,376 match the [release checks](../verification.json) of Strix 4.0. [`results.json`](results.json) also has the recall at each level and the two calibration backgrounds, which are not tests.
