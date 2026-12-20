@@ -1,0 +1,124 @@
+# Control the board with commands
+
+[Documentation](../README.md) › Part 4. ESP32-S3 › Page 5 of 6 · [Tiếng Việt](../../vi/4-esp32/5-board-commands.md)
+
+The commands find the port. With several boards, add `--port COM8` or `--port /dev/ttyACM0`. A command asks before it writes. In a script, add `--yes` to skip the question.
+
+## Step 1. Install a detector
+
+```text
+rsed board install strix_4.0
+```
+
+For a blank board and `--yes`, the command prints this.
+
+```text
+ESP32-S3  16 MB flash  /dev/ttyACM0
+The flash is blank.
+  · Identify chip and read protection settings
+  · Check current flash against backup
+  · Write detector firmware
+  · Write bootloader and partition table
+  · Verify written sectors
+  · Confirm the detector starts
+strix_4.0 runs on the ESP32.
+```
+
+If the board has a program that this computer has no backup of, the command backs it up and then writes. Add `--no-backup` to skip the backup.
+
+## Step 2. See what the board runs
+
+```text
+rsed board info
+```
+
+```text
+Runs        Strix 4.0
+Port        /dev/ttyACM0
+Profiles    home, hospital
+Sounds      explosion, glass_break, scream, alarm, baby_cry, siren, dog_bark, adult_cry
+Microphone  not set up
+New alerts  0
+```
+
+## Step 3. Compare the board with the computer
+
+Run the sample on the computer and then replay it on the board.
+
+```text
+rsed real-life prepare --sample glass_break --parts 1
+rsed real-life run glass_break
+rsed real-life board glass_break
+```
+
+This line means that every alert starts at the same time on the board and on the computer. Look at the number of `onsets` for each profile.
+
+```text
+1/1 glass_break: 9 windows, features differ in 4, home: vs PC 0 decisions / 0 onsets, hospital: vs PC 1 decisions / 0 onsets
+```
+
+To score a whole folder on the board, [prepare the folder `sounds`](../1-get-started/3-first-detection.md#step-6-prepare-a-test-folder) and use this command.
+
+```text
+rsed benchmark run sounds --board
+```
+
+```text
+ESP32  strix_4.0  3 files, 30 s, 1 with labels
+  home      4 alerts, 480.0 per hour  ·  found 1/1 events  ·  precision 100%
+  hospital  4 alerts, 480.0 per hour  ·  found 1/1 events  ·  precision 100%
+```
+
+On the computer, the `hospital` profile has 5 alerts for the same folder. The spectrum and the network on the board have small rounding differences, so a score very close to the threshold can give another result.
+
+## Step 4. Set up the microphone and the alert pin
+
+Connect the wires as in [Add a microphone to the board](3-board-microphone.md#step-1-connect-a-microphone-to-the-board).
+
+```text
+rsed board mic --type i2s --clk 4 --ws 5 --din 6 --gain 20 --test
+rsed board mic --alert-pin 7 --hold 5 --test-alert
+rsed board mic
+```
+
+The first command saves the pins of the microphone and listens for 3 seconds. The second one saves the alert pin and switches it on for 2 seconds. The last one prints the saved settings.
+
+```text
+Microphone  I2S, clock 4, word select 5, data 6, left channel, gain 20 dB
+Alert pin   GPIO 7, high for 5 s
+```
+
+For a PDM microphone, use `--type pdm --clk 42 --din 41`. If the L/R pin is connected to 3V3, add `--channel right`.
+
+## Step 5. Listen with the microphone of the board
+
+```text
+rsed listen --mic board --on board
+```
+
+Press **Ctrl+C** to stop. Use `--on pc` instead of `--on board` if the computer should run the detector. Add `--save alerts` to keep the audio around each alert.
+
+After that you can connect the board to a charger and let it listen alone. To read the alerts that it heard, connect it to the computer without cutting its power and run this command.
+
+```text
+rsed board alerts
+```
+
+## Step 6. Back up, restore and erase
+
+```text
+rsed board backup
+rsed board backups
+rsed board restore 20261219T140708Z
+rsed board erase
+```
+
+`rsed board backups` prints the name of each backup. Use the first part of the name in the `restore` command. If you changed the microphone settings after the backup, `restore` stops and tells you to add `--all`. This option also returns the old settings.
+
+Backups are in `RSED/firmware-backups` in your home folder. A backup can contain a Wi-Fi password from the old firmware, so do not put it in Git.
+
+To install your own INT8 detector with commands, read [Run your detector on an ESP32](../5-custom-detectors/6-run-on-esp32.md).
+
+---
+
+**Previous:** [Back up, restore or erase the board](4-backup-restore-erase.md) · **Next:** [Control the board from Python](6-board-python.md)

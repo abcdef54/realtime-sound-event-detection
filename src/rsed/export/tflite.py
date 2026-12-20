@@ -1,6 +1,6 @@
 """PyTorch EfficientAT MobileNetV3 -> TensorFlow graph -> TFLite (float32 / full-int8) for TFLite Micro.
 
-Requires TensorFlow (run in the separate export environment, see README). The TF graph is built
+Requires TensorFlow (run in the separate export environment, see docs/en/1-get-started/2-installation.md). The TF graph is built
 directly from the PyTorch weights instead of going through ONNX converters, so the layout is
 NHWC end-to-end with no transposes:
 

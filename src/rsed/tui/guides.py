@@ -34,7 +34,7 @@ Thời gian xử lý trên bo không tính USB. Kịp thời gian không bảo �
 
         """6 · Thu âm trực tiếp
 Chọn bộ tích hợp hoặc INT8 ở tab 2. Cài FFmpeg và cấp quyền mic. Nghe từ chọn mic, F5 quét lại. Chạy ở chọn PC hoặc ESP32. ESP32 phải đang chạy đúng mô hình. Nhấn R.
-Để dùng mic gắn trên bo, chọn Mic của ESP32 rồi nhấn Ctrl+B để chọn chân. Bo tự nghe khi có điện. Ctrl+E đọc các cảnh báo đó. docs/vi/hardware.md ghi rõ mic và bo nào dùng được.
+Để dùng mic gắn trên bo, chọn Mic của ESP32 rồi nhấn Ctrl+B để chọn chân. Bo tự nghe khi có điện. Ctrl+E đọc các cảnh báo đó. docs/vi/6-reference/8-hardware.md ghi rõ mic và bo nào dùng được.
 Ctrl+N chọn loại âm thanh cần báo và cách báo. Theo dõi mức âm và cảnh báo. Mic vẫn hoạt động khi đổi tab. Esc dừng và lưu, X ở tab này hủy. Mở 3 để nghe lại.
 Để nghe nhiều giờ, đặt Lưu thành Chỉ quanh cảnh báo. Ctrl+E mở log cảnh báo. Mic bị ngắt sẽ tự được mở lại. Doctor chỉ liệt kê đầu vào.""",
 
@@ -85,7 +85,7 @@ The measured processing deadline excludes USB. Check accuracy separately. RSED n
 
         """6 · Live detection
 Select a built-in or INT8 detector on 2. Install FFmpeg and allow microphone access. Listen with chooses the microphone and F5 rescans. Run on chooses the PC or the ESP32. The ESP32 must already run the selected model. Press R.
-For a microphone on the board, select ESP32 microphone and press Ctrl+B to choose its pins. The board then listens whenever it has power. Ctrl+E reads those alerts. docs/en/hardware.md lists the microphones and boards that work.
+For a microphone on the board, select ESP32 microphone and press Ctrl+B to choose its pins. The board then listens whenever it has power. Ctrl+E reads those alerts. docs/en/6-reference/8-hardware.md lists the microphones and boards that work.
 Ctrl+N selects the sounds that alert you and how. Watch the meter and alerts. Recording continues across pages. Esc stops and saves. X here discards. Listen on 3.
 To listen for hours, set Save to Only around alerts. Ctrl+E opens the alert log. A lost microphone is opened again. Doctor only lists inputs.""",
 

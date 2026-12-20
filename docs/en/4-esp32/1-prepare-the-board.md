@@ -1,0 +1,59 @@
+# Prepare the ESP32-S3
+
+[Documentation](../README.md) › Part 4. ESP32-S3 › Page 1 of 6 · [Tiếng Việt](../../vi/4-esp32/1-prepare-the-board.md)
+
+Read this page before you connect a board for the first time. [Install RSED on the computer](../1-get-started/2-installation.md) first.
+
+## Check your board
+
+Boards differ. Read the text on the ESP32 module or the shop page to find the chip, the flash and the PSRAM.
+
+| Your board | Built-in detectors, such as `strix_4.0` | Custom INT8 detectors |
+|---|---|---|
+| ESP32-S3 **N16R8** (16 MB flash, 8 MB octal PSRAM) | Yes, also when the board is blank | Yes |
+| ESP32-S3 with other flash or PSRAM | No | Possible. See [install an INT8 detector](../5-custom-detectors/6-run-on-esp32.md#use-the-app) |
+| ESP32, S2, C2, C3, C5, C6, C61, H2, P4 | No | Possible. See [install an INT8 detector](../5-custom-detectors/6-run-on-esp32.md#use-the-app) |
+
+RSED reads the chip, the flash and the PSRAM before it writes. If the board does not fit, RSED stops and changes nothing.
+
+The [page about microphones and boards](../6-reference/8-hardware.md) says which parts were tested on real hardware.
+
+## Connect the board and find the port
+
+1. Use a USB cable that carries data. Connect it to the **native USB port** of the chip, often marked `USB`. On a board with two ports, the port marked `UART` or `COM` does not work for the built-in detectors.
+2. Close programs that use the port, such as Arduino IDE, a serial monitor or another RSED window.
+3. Find the port name if you have more than one board. With one board, RSED finds the port.
+
+| System | How to find the port | Example |
+|---|---|---|
+| Windows | **Device Manager → Ports** | `COM8` |
+| Linux | `ls /dev/ttyACM*` | `/dev/ttyACM0` |
+| macOS | `ls /dev/cu.usbmodem*` | `/dev/cu.usbmodem101` |
+| WSL 2 | [Forward USB from Windows to WSL](../7-development/6-firmware.md#forward-usb-to-wsl-2), then do the same as on Linux | `/dev/ttyACM0` |
+
+If Linux denies access to the port, find the group that owns it with `ls -l /dev/ttyACM0` and your own groups with `id`. Add your account to that group and log in again. On Ubuntu the group is usually `dialout`, so run `sudo usermod -aG dialout "$USER"`.
+
+## Connection in the app
+
+Open page **5**. The app finds one board on its native USB port and connects again after you unplug it. Press **O** to choose a fixed port if you have several boards or a USB adapter. Choose **Automatic connection** to return.
+
+On WSL 2, the app can attach the board for you. It needs usbipd-win on Windows and one board that you shared once, as [Forward USB to WSL 2](../7-development/6-firmware.md#forward-usb-to-wsl-2) describes. Windows cannot use the port while WSL has it.
+
+## Know this before you write
+
+- A detector replaces the program on the board.
+- RSED offers to back up the whole flash first. This takes about 90 seconds for a 16 MB board.
+- Keep the USB cable and the power connected until RSED says that it finished.
+
+## Choose how to work with the board
+
+| Way | Use it when | Read |
+|---|---|---|
+| App | You install for the first time and want to see each step | [Install a detector on the board](2-install-a-detector.md) |
+| `rsed` commands | You install on many boards or write a script | [Control the board with commands](5-board-commands.md) |
+| Python | You want to control the board from your own program | [Control the board from Python](6-board-python.md) |
+| ESP-IDF | You want to change the firmware | [Build the ESP32-S3 firmware](../7-development/6-firmware.md) |
+
+---
+
+**Previous:** [Use RSED from Python](../3-commands-and-python/2-python.md) · **Next:** [Install a detector on the board](2-install-a-detector.md)
