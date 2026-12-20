@@ -1,0 +1,41 @@
+# Changelog
+
+## Unreleased
+
+Changes since version 0.22.0.
+
+### Added
+
+- Install every built-in detector on an ESP32-S3 N16R8 from the app, back up and restore the firmware, and erase the board.
+- Listen with a microphone on the ESP32-S3, with or without a computer, and read the alerts later.
+- Run built-in and INT8 detectors on the ESP32-S3 with the microphone of the computer.
+- Listen for hours and keep only the audio around each alert.
+- Control the board and live listening with `rsed board`, `rsed listen` and the Python API.
+- Convert a TFLite detector to INT8, test it and install it on ESP32 boards.
+- Score a folder of audio on the computer and on the ESP32-S3, and compare both.
+- Choose the recordings to compare and to queue.
+- Install FFmpeg from the settings. RSED needs it for microphones of the computer, sound playback, video, M4A and AAC files.
+- Add a video to a recording later by giving it the same name.
+- Try the app with a small demo package and check the installation with Doctor.
+- Read the documentation as one handbook in English and Vietnamese.
+- Use the code under the MIT License.
+
+### Changed
+
+- RSED supports Python 3.10 to 3.14. LiteRT has no build for Python 3.15.
+- The results of Strix 4.0 in the documentation use the 16-bit audio of the app.
+- CochlScene is read from `data/cochlscene` unless you set `RSED_COCHLSCENE`. Feature extraction starts at most one worker for each CPU.
+
+### Fixed
+
+- `rsed real-life split` no longer stops with an error.
+- Commands say what to do when a recording, an audio file, a dataset or FFmpeg is missing.
+- The review server refuses requests that use another host name.
+
+### Removed
+
+- The `dymn20` teacher, two board experiments and other code that only the development used.
+
+## 0.22.0 (18 December 2026)
+
+- Score folders of audio and compare the built-in detectors.

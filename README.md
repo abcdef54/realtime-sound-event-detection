@@ -65,3 +65,7 @@ The table shows how many of the 355 labeled events in 98 recordings the detector
 The Hospital profile has not been tested in a real hospital. The page [Detectors and scores](docs/en/6-reference/7-detectors-and-scores.md) has the method, the other detectors and the speed on the ESP32-S3.
 
 RSED misses some sounds and gives some false alarms. Do not use it as the only fire alarm, medical alarm or burglar alarm.
+
+## License
+
+The code of RSED uses the [MIT License](LICENSE). The [third-party notices](THIRD_PARTY_NOTICES.md) list the parts from other projects and the sources of the sample sounds. The [changelog](CHANGELOG.md) lists the changes of each version.
