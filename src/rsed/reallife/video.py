@@ -6,14 +6,13 @@ else a video with the same name in the folder of the original audio. `rsed real-
 of that folder. The alignment is checked, not assumed: the video's audio track is cross-correlated with the recording
 (8 kHz) and accepted at a normalised correlation >= MIN_CORR; the measured offset is used to cut the video.
 
-ffmpeg: $RSED_FFMPEG, else ffmpeg on PATH (a Windows build under WSL gets Windows paths).
+ffmpeg: $RSED_FFMPEG, else rsed.ffmpeg.find (a Windows build under WSL gets Windows paths).
 """
 from __future__ import annotations
 
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -23,6 +22,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from .. import ffmpeg
 from ..recordings import SR, RecordingStore, write_json
 
 VIDEOS = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi"}
@@ -41,11 +41,9 @@ class MediaTracks:
 
 class FFmpeg:
     def __init__(self, exe: str | None = None):
-        self.exe = exe or os.environ.get("RSED_FFMPEG") or shutil.which("ffmpeg")
-        if not self.exe and os.environ.get("WSL_DISTRO_NAME"):
-            self.exe = shutil.which("ffmpeg.exe")
+        self.exe = exe or os.environ.get("RSED_FFMPEG") or ffmpeg.find("ffmpeg")
         if not self.exe:
-            raise FileNotFoundError("ffmpeg not found: put it on PATH or set RSED_FFMPEG")
+            raise FileNotFoundError(ffmpeg.MISSING)
         self.probe_exe = re.sub(r"ffmpeg(\.exe)?$", lambda m: "ffprobe" + (m[1] or ""), self.exe, flags=re.IGNORECASE)
 
     def host(self, p: Path) -> str:

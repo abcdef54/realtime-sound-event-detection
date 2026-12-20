@@ -24,7 +24,7 @@ Sau đó chọn bản ghi mới và nhấn **R** để chạy mô hình.
 
 ## Thêm một video
 
-RSED lấy được âm thanh từ tệp MP4, MOV, MKV hoặc WebM. Việc này cần FFmpeg và FFprobe, đã có trong phần [cài đặt](../1-get-started/2-installation.md).
+RSED lấy được âm thanh từ tệp MP4, MOV, MKV hoặc WebM. Việc này cần FFmpeg. Bạn có thể [cài bằng phím **F2**](../1-get-started/2-installation.md#thêm-ffmpeg-để-dùng-mic-và-nghe-âm-thanh).
 
 1. Nhấn **A** và dán đường dẫn của video.
 2. Nhấn **Y** để giữ video xem trước phát cùng âm thanh, hoặc **N** để chỉ giữ âm thanh. Lựa chọn này áp dụng cho mọi tệp bạn thêm trong cùng lần đó.
@@ -51,7 +51,7 @@ Nếu video có tên khác hoặc nằm ở thư mục khác, dùng [`rsed real-
 2. Nhấn **Enter** để mở danh sách cảnh báo. Chọn một cảnh báo rồi nhấn **Space** để nghe ba giây trước và sau cảnh báo.
 3. Nhấn **Esc** để quay lại đúng bản ghi đó.
 
-RSED phát âm thanh bằng `ffplay`, một phần của FFmpeg. Nếu không nghe thấy gì, nhấn **F3** để kiểm tra RSED có tìm thấy chương trình này không. [Danh sách phím](../6-reference/1-app-pages-and-keys.md#3-bản-ghi) ghi cách tạm dừng, phát lặp lại hoặc đổi tốc độ.
+RSED phát âm thanh bằng `ffplay`, một phần của FFmpeg. Nếu không nghe thấy gì, nhấn **F3** để kiểm tra RSED có tìm thấy chương trình này không. Phím **F2** cài FFmpeg. [Danh sách phím](../6-reference/1-app-pages-and-keys.md#3-bản-ghi) ghi cách tạm dừng, phát lặp lại hoặc đổi tốc độ.
 
 ## Xem vì sao mô hình báo
 

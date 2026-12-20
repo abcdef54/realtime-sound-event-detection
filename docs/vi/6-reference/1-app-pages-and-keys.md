@@ -13,7 +13,7 @@ Nhấn số từ **1** đến **8** để mở một tab.
 | Di chuyển giữa các mục | `Tab`, `Shift+Tab` |
 | Tìm lệnh hoặc xem trợ giúp theo tab | `?` hoặc `Ctrl+P` để tìm lệnh, `F1` để xem trợ giúp |
 | Đổi ngôn ngữ hoặc giao diện sáng tối | `G` đổi ngôn ngữ, `L` đổi giao diện |
-| Mở cài đặt hoặc kiểm tra công cụ và cổng kết nối | `F2` mở cài đặt, `F3` kiểm tra |
+| Mở cài đặt, cài FFmpeg hoặc kiểm tra công cụ và cổng kết nối | `F2` mở cài đặt và tính năng thêm, `F3` kiểm tra |
 | Xem hoặc xóa 50 thông báo tác vụ gần nhất | `F4` |
 | Sao chép dòng đang chọn hoặc trạng thái nếu terminal hỗ trợ | `Ctrl+Y` |
 | Sắp xếp bảng đánh giá | Bấm tiêu đề cột hoặc nhấn `Z` để chuyển giữa Recall, Precision và F1 |

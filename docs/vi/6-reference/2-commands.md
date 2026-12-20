@@ -76,7 +76,7 @@ Hầu hết các lệnh này cần cấu hình `research`, `export` hoặc `full
 | `RSED_HOME` | Thư mục chứa mọi dự án và các bản sao firmware |
 | `RSED_WORKSPACE` | Dự án dùng trong phiên này |
 | `RSED_DETECTOR_DIR` | Thư mục chứa các mô hình riêng đã cài |
-| `RSED_FFMPEG` | Chương trình FFmpeg dùng cho mic và video |
+| `RSED_FFMPEG` | Chương trình FFmpeg dùng cho mic và video. Khi không đặt, RSED dùng bản cài bằng **F2**, rồi đến PATH |
 | `RSED_FFPLAY` | Chương trình `ffplay` dùng để phát âm thanh |
 | `RSED_CHECKPOINT_DIR` | Thư mục chứa các mạng đã tải |
 | `RSED_COCHLSCENE` | Thư mục bộ dữ liệu CochlScene cho `rsed build` và `rsed hazards` |

@@ -76,7 +76,7 @@ Most of these commands need the profile `research`, `export` or `full` of the [i
 | `RSED_HOME` | The folder that contains all workspaces and the firmware backups |
 | `RSED_WORKSPACE` | The workspace for this session |
 | `RSED_DETECTOR_DIR` | The folder of installed custom detectors |
-| `RSED_FFMPEG` | The FFmpeg program for microphones and videos |
+| `RSED_FFMPEG` | The FFmpeg program for microphones and videos. Without it, RSED uses the copy that **F2** installed, then PATH |
 | `RSED_FFPLAY` | The `ffplay` program that plays audio |
 | `RSED_CHECKPOINT_DIR` | The folder of downloaded networks |
 | `RSED_COCHLSCENE` | The folder of the CochlScene dataset for `rsed build` and `rsed hazards` |

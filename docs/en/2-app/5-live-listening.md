@@ -4,7 +4,7 @@
 
 Page **6 Live mic** listens with a microphone and alerts you when it hears a sound. This page uses the microphone of the computer. To use a microphone on the board, finish this page and then read [Add a microphone to the board](../4-esp32/3-board-microphone.md).
 
-You need FFmpeg, which the [installation](../1-get-started/2-installation.md) includes. On WSL 2, put the folder of the Windows program `ffmpeg.exe` on your PATH to use the microphones of Windows.
+You need FFmpeg. If page 6 does not find it, [install it with **F2**](../1-get-started/2-installation.md#add-ffmpeg-for-the-microphone-and-sound-playback). On WSL 2, put the folder of the Windows program `ffmpeg.exe` on your PATH to use the microphones of Windows.
 
 ## Step 1. Test live with a microphone
 

@@ -336,6 +336,16 @@ async def local_guide(w: Walk) -> None:
     shot("home", Mark("#nav", "down", shift=.93), Mark("#sample", "down", shift=.8), Mark("#doctor"), Mark(app.tr("1–8 Pages")))
     await press("ctrl+r")
     shot("doctor", Mark("✓", "left", 60), Mark("Esc"))
+    await press("escape")
+    from rsed import ffmpeg
+    complete, build = ffmpeg.complete, ffmpeg.build
+    ffmpeg.complete, ffmpeg.build = lambda: False, lambda: ffmpeg.BUILDS["win32", "x64"]
+    await press("f2")
+    app.screen.query_one("#ffmpeg-install").focus()
+    await w.settle()
+    shot("extra-features", Mark(start(w, "FFmpeg: microphone of the computer, sound playback, video, M4A and AAC"), "left", 60),
+         Mark("#ffmpeg-state", "left", 60), Mark("#ffmpeg-install", "down"))
+    ffmpeg.complete, ffmpeg.build = complete, build
     await press("escape", "2")
     await w.row("#models", "strix_4.0")
     await press("enter")

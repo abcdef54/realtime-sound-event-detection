@@ -33,7 +33,7 @@ class Listen(Command):
     path = ("listen",)
     help = "Detect sounds live from a microphone"
     description = ("Print each alert at once. Press Ctrl+C to stop.\n"
-                   "A microphone of this computer needs FFmpeg. '--mic board' uses the microphone on the ESP32.\n"
+                   "A microphone of this computer needs FFmpeg. F2 in 'rsed tui' installs it. '--mic board' uses the microphone on the ESP32.\n"
                    "By default RSED saves no audio. It writes the alerts to the alert log of the workspace.")
     examples = ("listen --list", "listen", "listen --mic 2 --save alerts", "listen --mic board --on board",
                 "listen --seconds 60 --save all")

@@ -13,7 +13,7 @@ Press a number from **1** to **8** to open a page.
 | Move focus | `Tab`, `Shift+Tab` |
 | Find a command or open page help | `?` or `Ctrl+P` for commands, `F1` for help |
 | Change language or theme | `G` for language, `L` for theme |
-| Open settings or check tools and ports | `F2` for settings, `F3` for diagnostics |
+| Open settings, install FFmpeg or check tools and ports | `F2` for settings and extra features, `F3` for diagnostics |
 | Review or clear the last 50 task messages | `F4` |
 | Copy the focused row or status where supported | `Ctrl+Y` |
 | Sort benchmark results | Click a column or press `Z` to cycle through recall, precision, and F1 |

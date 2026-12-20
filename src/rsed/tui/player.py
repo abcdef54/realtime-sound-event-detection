@@ -15,6 +15,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Static
 
+from .. import ffmpeg
 from ..recordings import SR
 
 
@@ -22,7 +23,7 @@ def ffplay():
     override = os.getenv("RSED_FFPLAY")
     if override:
         return shutil.which(override)
-    return shutil.which("ffplay") or shutil.which("ffplay.exe")
+    return ffmpeg.find("ffplay")
 
 
 def stamp(seconds):
@@ -50,7 +51,7 @@ class Playback:
     def __init__(self, path: Path, volume: int):
         self.exe = ffplay()
         if not self.exe:
-            raise FileNotFoundError("Install ffplay for playback or set RSED_FFPLAY.")
+            raise FileNotFoundError("Install FFmpeg with F2 to play audio, or set RSED_FFPLAY.")
         if path.suffix == ".mp3":
             from ..audio import load_audio, to_int16
             self.samples = to_int16(load_audio(path, SR))

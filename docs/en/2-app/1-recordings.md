@@ -24,7 +24,7 @@ Then select the new recording and press **R** to run the detector.
 
 ## Add a video
 
-RSED can take the audio from an MP4, MOV, MKV or WebM file. It needs FFmpeg and FFprobe, which the [installation](../1-get-started/2-installation.md) includes.
+RSED can take the audio from an MP4, MOV, MKV or WebM file. It needs FFmpeg, which you can [install with **F2**](../1-get-started/2-installation.md#add-ffmpeg-for-the-microphone-and-sound-playback).
 
 1. Press **A** and paste the path of the video.
 2. Press **Y** to keep a preview that plays with the audio, or **N** to keep only the audio. The choice applies to every file that you add at the same time.
@@ -51,7 +51,7 @@ If the video has another name or is in another folder, use [`rsed real-life vide
 2. Press **Enter** to open the list of alerts. Select an alert and press **Space** to hear three seconds before and after it.
 3. Press **Esc** to return to the same recording.
 
-RSED plays audio with `ffplay`, which is part of FFmpeg. If you hear nothing, press **F3** to check that RSED finds it. The [key list](../6-reference/1-app-pages-and-keys.md#3-recordings) shows how to pause, repeat or change the speed.
+RSED plays audio with `ffplay`, which is part of FFmpeg. If you hear nothing, press **F3** to check that RSED finds it. **F2** installs it. The [key list](../6-reference/1-app-pages-and-keys.md#3-recordings) shows how to pause, repeat or change the speed.
 
 ## See why the detector alerted
 

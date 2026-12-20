@@ -65,6 +65,7 @@ Các thư mục chia thành bốn nhóm. Chạy `git ls-files src/rsed | cut -d/
 | [`detector`](../../../src/rsed/detector) | Mô hình có sẵn: đọc gói, tính điểm, quy tắc và ngưỡng |
 | [`runtime`](../../../src/rsed/runtime) | Tính phổ, chạy TFLite và giao thức USB với bo |
 | [`packages.py`](../../../src/rsed/packages.py) | Kiểm tra, cài và gỡ gói mô hình ngoài |
+| [`ffmpeg.py`](../../../src/rsed/ffmpeg.py) | Tìm FFmpeg, hoặc cài và gỡ bản nằm trong `~/RSED/tools` |
 | [`resources`](../../../src/rsed/resources) | Các mô hình có sẵn, mẫu âm thanh và ảnh firmware |
 
 ### Làm việc với bản ghi và ESP32

@@ -65,6 +65,7 @@ The folders form four groups. Run `git ls-files src/rsed | cut -d/ -f3 | sort -u
 | [`detector`](../../../src/rsed/detector) | Built-in detectors: reads the bundle, calculates scores, applies rules and thresholds |
 | [`runtime`](../../../src/rsed/runtime) | Calculates the spectrum, runs TFLite and speaks the USB protocol of the board |
 | [`packages.py`](../../../src/rsed/packages.py) | Checks, installs and removes external detector packages |
+| [`ffmpeg.py`](../../../src/rsed/ffmpeg.py) | Finds FFmpeg, or installs and removes the copy in `~/RSED/tools` |
 | [`resources`](../../../src/rsed/resources) | The built-in detectors, audio samples and firmware images |
 
 ### Work with recordings and the ESP32
