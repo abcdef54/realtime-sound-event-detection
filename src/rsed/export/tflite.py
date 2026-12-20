@@ -228,6 +228,3 @@ class TFLiteRunner:
                                  tf.lite.experimental.OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES)
         it.allocate_tensors()
         return sorted({op["op_name"] for op in it._get_ops_details()})
-
-    def float_tensors(self) -> int:
-        return sum(1 for t in self.interp.get_tensor_details() if t["dtype"] == np.float32)

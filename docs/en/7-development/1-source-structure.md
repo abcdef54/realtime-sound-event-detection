@@ -46,7 +46,7 @@ Each profile has its own thresholds. `home` is for a quiet place and `hospital` 
 | [`rsed_c`](../../../rsed_c) | C code and ESP32 firmware |
 | [`tests`](../../../tests) | Tests for pytest |
 | [`examples/detectors`](../../../examples/detectors) | Example detector packages and the scripts that create them |
-| [`docs`](../..) | Documentation in `en` and `vi`, with the same file names. `docs/screenshots.py` draws the pictures of the guides |
+| [`docs`](../..) | Documentation in `en` and `vi`, with the same file names |
 
 `pyproject.toml` lists the dependencies and the install profiles, such as `lite`, `desktop` and `full`. `uv.lock` fixes the versions.
 

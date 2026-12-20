@@ -1,7 +1,6 @@
 """RSED terminal workspace. Settings are local to this device."""
 from __future__ import annotations
 
-from dataclasses import replace
 from uuid import uuid4
 
 import errno
@@ -885,7 +884,6 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             return
         alert = self.selected_alert()
         if self.package:
-            grid = self.query_one("#events", DataTable)
             source = "board" if "board" in self.available and (
                 self.source == "board" or "pc" not in self.available or (alert and not alert.pc)) else "pc"
             index = getattr(alert, source + "_index") if alert else None
@@ -1309,8 +1307,8 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         for model, runs in self.local.items():
             if model not in self.specs:
                 continue
-            for source, (report, verdict) in runs.items():
-                self.scores.extend(benchmark.scores(model, source, report, verdict, self.metric))
+            for source, (report, judged) in runs.items():
+                self.scores.extend(benchmark.scores(model, source, report, judged, self.metric))
         self.rows = sorted((s for s in self.scores if s.profile == self.profile
                             or isinstance(s, benchmark.ImportedScore) and s.profile not in svc.PROFILES),
                            key=lambda s: (s.model != self.model, not s.source.startswith("Local"),

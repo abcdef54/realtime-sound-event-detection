@@ -474,7 +474,6 @@ VI = {
     "You can restore it with Ctrl+U. The original and labels stay in place.": "Nhấn Ctrl+U để khôi phục. Tệp gốc và nhãn vẫn được giữ nguyên.",
     "Remove": "Gỡ",
     "Rename": "Đổi tên",
-    "Open folder": "Mở thư mục",
     "Restored {slug}": "Đã khôi phục {slug}",
     "Removed {slug}   ·   Ctrl+U to restore": "Đã gỡ {slug}   ·   Ctrl+U để khôi phục",
     "Space plays a recording. Enter selects its alerts. Press Space on an alert to hear three seconds either side of it, or W to see it on the spectrogram. J manages the recording. Ctrl+U restores it.": "Space phát bản ghi. Enter chuyển đến các cảnh báo. Nhấn Space trên một cảnh báo để nghe ba giây trước và sau thời điểm đó, hoặc W để xem phổ âm. J quản lý bản ghi. Ctrl+U khôi phục bản ghi đã gỡ.",

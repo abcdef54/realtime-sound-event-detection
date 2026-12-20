@@ -135,7 +135,7 @@ Replace `desktop` with one profile below. Add `--branch <tag>` to the clone comm
 | `export` | CPU model export with TensorFlow |
 | `full` | Desktop, research, export and tests on CPU |
 
-Lite and Desktop use C for audio processing and LiteRT for inference, with no PyTorch, TensorFlow or CUDA downloads. For pip, run `python -m pip install '.[desktop]'` in a Python 3.12 environment.
+Lite and Desktop use C for audio processing and LiteRT for inference, with no PyTorch, TensorFlow or CUDA downloads. For pip, run `python -m pip install '.[desktop]'` in a Python 3.12 environment. RSED supports Python 3.10 to 3.14.
 
 ## Download a smaller copy
 

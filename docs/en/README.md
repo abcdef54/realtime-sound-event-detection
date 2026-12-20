@@ -116,6 +116,7 @@ Understand the design, the trade-offs and the numbers behind it.
 
 - [Listen to six examples](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu).
 - [Read the research journal](https://abcdef54.github.io/realtime-sound-event-detection/) with the history of the detectors, in Vietnamese.
+- Read the [changelog](../../CHANGELOG.md), the [MIT License](../../LICENSE) and the [third-party notices](../../THIRD_PARTY_NOTICES.md).
 - [Report a problem or ask a question](https://github.com/abcdef54/realtime-sound-event-detection/issues).
 
 ---

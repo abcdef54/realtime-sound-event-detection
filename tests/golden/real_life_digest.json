@@ -1,6 +1,6 @@
 {
   "Strix 3.5": {
-    "C_gia_nh_ny_phi_tr_gi_t_cho_ti_c_tn_c_ca_mnh_Xem_Qu_Cu_trn_Galaxy_Play": {
+    "recording_1": {
       "home": {
         "fired": "a8f9ef18d0942fd8c7c0822c80b933fd451dbaa5d4122d9b594064b929d122da",
         "onset": "69134cd186b85b4141c46290ab979397e06c22a502acb9081c2b10df885fbf18",
@@ -13,7 +13,7 @@
       },
       "windows": 83
     },
-    "KzePEncUq1s": {
+    "recording_2": {
       "home": {
         "fired": "286f1239a72f34b82894a325b0af6e19b54fb6e1a2bd8945281afccadc0ee5f1",
         "onset": "39c99e9ef517d1747af8f96281e6d8495b5e817d58796917dd68b53c03a28e7d",
@@ -28,7 +28,7 @@
     }
   },
   "Tyto 3.5": {
-    "C_gia_nh_ny_phi_tr_gi_t_cho_ti_c_tn_c_ca_mnh_Xem_Qu_Cu_trn_Galaxy_Play": {
+    "recording_1": {
       "home": {
         "fired": "788611ac9720a535af81f86ae7d8201c3b8d967a4a88fd22aa21f6656a610ec6",
         "onset": "ef96af0fa9394df00c8b6044d22564a6f86f64462159d5ed26636d969b5aea0a",
@@ -41,7 +41,7 @@
       },
       "windows": 83
     },
-    "KzePEncUq1s": {
+    "recording_2": {
       "home": {
         "fired": "fbdc609553c3c56908f6e8eb1425b6a8c82c246a517be6a29659fe191248a753",
         "onset": "13c6a7b85fcb0443c1d31dafe22561aac714fbaa99d3b9a56474d8dda0c9aee0",
@@ -56,7 +56,7 @@
     }
   },
   "Bubo 3.5": {
-    "C_gia_nh_ny_phi_tr_gi_t_cho_ti_c_tn_c_ca_mnh_Xem_Qu_Cu_trn_Galaxy_Play": {
+    "recording_1": {
       "home": {
         "fired": "4ec37282856740ec776e4d80c3d07c65173b8e7ab39a1ebfe71c9f8fb109be50",
         "onset": "6f3a07bc8562bd4abe1cd55ccb61016f8e602dd447bd3876a7508a0699ea081a",
@@ -69,7 +69,7 @@
       },
       "windows": 83
     },
-    "KzePEncUq1s": {
+    "recording_2": {
       "home": {
         "fired": "797e2f1d0d769484fb3369309c848165c3c7c37e9be574aeafa9b86a17c6055e",
         "onset": "b6a5d934aeff3e9bee2045a24865f033806fbeba5553c1157b87641f5c234580",

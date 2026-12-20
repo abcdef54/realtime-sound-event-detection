@@ -1,7 +1,6 @@
 """Portable runs use the recording clock and can coexist with old Strix files."""
 import asyncio
 import csv
-import json
 
 import numpy as np
 import pytest
