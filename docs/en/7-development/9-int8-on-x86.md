@@ -47,4 +47,4 @@ The features and decision files of the three runs are byte-identical.
 
 ---
 
-**Previous:** [Detector examples](8-detector-examples.md) · [Contents](../README.md)
+**Previous:** [Detector examples](8-detector-examples.md) · **Next:** [From sound to alert](../8-how-it-works/1-architecture.md)

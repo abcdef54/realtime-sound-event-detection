@@ -88,6 +88,8 @@ A GPIO can drive an LED through a resistor. Use a transistor or a module for an 
 
 ## ESP32 without a computer
 
+[How the board works alone](../8-how-it-works/5-board-alone.md) explains the complete path from flashing to unplugging.
+
 | Question | Answer |
 |---|---|
 | When does it listen? | Whenever it has power, after you save its microphone once |

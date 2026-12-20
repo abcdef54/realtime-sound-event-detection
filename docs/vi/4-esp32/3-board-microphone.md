@@ -66,6 +66,8 @@ Cắm lại bo. Nhấn **6**.
 
 Bo giữ 256 cảnh báo gần nhất trong RAM và không giữ âm thanh. Khi mất điện, các cảnh báo này mất. Nếu bạn cần giữ chúng, cấp cho bo một nguồn thứ hai trước khi đổi cáp USB. Xem tài liệu của bo để biết bo có cho phép dùng hai nguồn cùng lúc không.
 
+Trang [Bo hoạt động một mình như thế nào](../8-how-it-works/5-board-alone.md) giải thích bo làm gì sau khi bạn rút cáp.
+
 ## Chỉnh độ khuếch đại và thử đèn
 
 Trong hộp ở bước 2, bấm **Thử mic** rồi vỗ tay. Chỉnh độ khuếch đại đến khi tiếng vỗ tay to đạt khoảng -10 dBFS. Bấm **Thử báo động** để bật GPIO báo động trong 2 giây.

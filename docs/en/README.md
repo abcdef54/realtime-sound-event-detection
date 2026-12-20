@@ -20,6 +20,7 @@ This documentation goes from the first installation to your own firmware. Read i
 | Use your own model | Part 1, then [Part 5](5-custom-detectors/1-choose-a-way.md) |
 | Find an error message | [Troubleshooting](6-reference/9-troubleshooting.md) |
 | Change the source code | [Source code structure](7-development/1-source-structure.md) |
+| Understand how RSED decides | [Part 8](8-how-it-works/1-architecture.md) |
 
 ## Contents
 
@@ -98,6 +99,16 @@ Change the code, the detectors or the firmware.
 7. [Test firmware Waveform v1](7-development/7-waveform-firmware.md): Run an INT8 model from PSRAM while a PC is connected
 8. [Detector examples](7-development/8-detector-examples.md): Compare several detectors on a two-second recording
 9. [Faster INT8 models on x86](7-development/9-int8-on-x86.md): Build the optional library for CPUs with AVX-VNNI
+
+### Part 8. How RSED works
+
+Understand the design, the trade-offs and the numbers behind it.
+
+1. [From sound to alert](8-how-it-works/1-architecture.md): The features, the linear heads and the three alert rules
+2. [The two profiles and their tuning](8-how-it-works/2-profiles-and-tuning.md): Why there are two sets of thresholds, with numbers before and after
+3. [Computer and ESP32: what differs](8-how-it-works/3-pc-and-esp32.md): Where the small differences come from and how much they matter
+4. [How RSED became fast enough for the ESP32](8-how-it-works/4-speed.md): Each optimization with its time before and after
+5. [How the board works alone](8-how-it-works/5-board-alone.md): From flashing to unplugging, and what the board does after that
 
 ## More
 

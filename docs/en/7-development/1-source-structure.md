@@ -32,7 +32,7 @@ The neural network is the heavy part and runs once per window. It creates a list
 
 ### Alert rules
 
-One window with a high score does not always create an alert. Each sound has a k-of-n rule. For example, breaking glass uses 2 of 3, which means that 2 of the last 3 windows must be above the threshold. A second rule adds the scores of 3 windows and alerts when the sum is very high. The alert starts at the first window that meets one of the two rules.
+One window with a high score does not always create an alert. Each sound has a k-of-n rule. For example, breaking glass uses 2 of 3, which means that 2 of the last 3 windows must be above the threshold. A second rule adds the scores of 3 windows and alerts when the sum is very high. A third rule, the early alert, needs only one very clear window. The alert starts at the first window that meets one of the three rules. [From sound to alert](../8-how-it-works/1-architecture.md#step-5-decide-with-three-rules) has the k and n of each sound and an example of each rule.
 
 Strix 4.0 also has a renaming step. When a window alerts for dog barking but the score for an adult crying is very high, the alert says adult crying. Screams and baby crying work the same way.
 

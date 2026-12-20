@@ -43,7 +43,7 @@ Cả ba cách dùng chung các mô hình và các tệp đã lưu.
 
 RSED chuyển âm thanh về một kênh (mono) ở 32 kHz. Mỗi giây, hệ thống phân tích một cửa sổ âm thanh dài 2 giây. Mạng nền (backbone) [EfficientAT](https://github.com/fschmid56/EfficientAT) 8 bit trích xuất đặc trưng. [Bộ phát hiện](../../../src/rsed/detector) tính điểm cho từng loại âm thanh, kiểm tra các cửa sổ gần nhất rồi gộp những lần phát hiện liên tiếp thành một cảnh báo.
 
-Quy tắc ra quyết định dùng một trong hai môi trường. Cả hai dùng chung mạng nơ-ron và có ngưỡng báo khác nhau.
+Quy tắc ra quyết định dùng một trong hai môi trường. Cả hai dùng chung mạng nơ-ron và có ngưỡng báo khác nhau. Trang [Hai môi trường và cách tune](../8-how-it-works/2-profiles-and-tuning.md) giải thích lý do, kèm số liệu.
 
 | Môi trường | Mã | Dùng ở |
 |---|---|---|
