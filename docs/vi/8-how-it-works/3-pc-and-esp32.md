@@ -1,6 +1,6 @@
 # Máy tính và ESP32 khác nhau thế nào
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 3 trên 5 · [English](../../en/8-how-it-works/3-pc-and-esp32.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 3 trên 6 · [English](../../en/8-how-it-works/3-pc-and-esp32.md)
 
 ESP32-S3 chạy cùng mô hình với máy tính, dùng cùng tệp INT8, cùng các head, luật và ngưỡng. Kết quả rất gần nhau nhưng không phải lúc nào cũng giống hệt. Trang này cho biết khác biệt nhỏ đó từ đâu ra và ảnh hưởng đến mức nào.
 

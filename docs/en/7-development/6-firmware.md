@@ -1,6 +1,6 @@
 # Build the ESP32-S3 firmware
 
-[Documentation](../README.md) › Part 7. Development › Page 6 of 9 · [Tiếng Việt](../../vi/7-development/6-firmware.md)
+[Documentation](../README.md) › Part 7. Development › Page 6 of 10 · [Tiếng Việt](../../vi/7-development/6-firmware.md)
 
 Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC sends 32 kHz mono audio as signed 16-bit samples through the native USB Serial/JTAG port. The board evaluates the Quiet and Hospital profiles. It can also listen with [its own I2S or PDM microphone](#microphone-on-the-board).
 

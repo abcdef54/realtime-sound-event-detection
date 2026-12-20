@@ -1,6 +1,6 @@
 # How RSED became fast enough for the ESP32
 
-[Documentation](../README.md) › Part 8. How RSED works › Page 4 of 5 · [Tiếng Việt](../../vi/8-how-it-works/4-speed.md)
+[Documentation](../README.md) › Part 8. How RSED works › Page 4 of 6 · [Tiếng Việt](../../vi/8-how-it-works/4-speed.md)
 
 Strix 4.0 runs in real time on the ESP32-S3 with its current configuration: a window of 2 seconds and a hop of 1 second. A new window arrives every second, so the board has 1,000 ms to finish each one. The whole detector, from the spectrum to the alert rules, takes **344 ms** on one core.
 

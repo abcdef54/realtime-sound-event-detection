@@ -1,6 +1,6 @@
 # Hai môi trường và cách tune
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 2 trên 5 · [English](../../en/8-how-it-works/2-profiles-and-tuning.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 2 trên 6 · [English](../../en/8-how-it-works/2-profiles-and-tuning.md)
 
 Mỗi mô hình có sẵn có hai môi trường, Yên tĩnh (`home`) và Bệnh viện (`hospital`). Cả hai dùng chung mạng nơ-ron và các head đã huấn luyện. Mỗi môi trường có ngưỡng riêng, được tune trên khoảng 24 giờ âm thanh nền.
 
@@ -38,6 +38,21 @@ Cần đủ một ngày vì một ngôi nhà có âm thanh khác nhau vào buổ
 | 24 giờ đầu | **0,66** |
 
 [Báo cáo của phép thử này](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/site_calibration.md)
+
+### Tìm trong mã nguồn
+
+| Số trong `spec.json` | Mã tìm ra số đó |
+|---|---|
+| Ngưỡng của luật k trên n và luật tích lũy | [`calibration.py`](../../../src/rsed/detector/calibration.py) |
+| Mức gốc của tiếng nổ và pháo hoa | `CalibratedOr` trong [`sources.py`](../../../src/rsed/detector/sources.py) |
+| Mức điểm để đổi tên âm dễ nhầm | [`relabel.py`](../../../src/rsed/build/relabel.py) |
+| Ngưỡng của kính vỡ | [`selected_early.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_full_audioset/selected_early.py) |
+| Mức dịch điểm của từng âm | `shifts` trong [`separate.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/glass_retrain/separate.py) |
+| Cảnh báo sớm | [`final_validation.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_score_history/final_validation.py), [`hospital_early.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.8/hospital_early.py) |
+
+Ba dòng đầu nằm trong RSED, và `rsed build freeze` chạy chúng cho [công thức Strix 3.5](../7-development/5-rebuild-a-detector.md). Strix 4.0 giữ nguyên các số đó. Ba dòng cuối được thêm sau này bằng các script trên nhánh `research`. Các script này cần những tệp trung gian không có trong kho mã nguồn.
+
+Để chạy phần tìm ngưỡng trên âm thanh của bạn, đọc [Tìm ngưỡng cho nơi của bạn](../7-development/10-tune-thresholds.md).
 
 ## Nếu chọn sai môi trường
 
@@ -79,7 +94,7 @@ Lớn tiếng nghĩa là lớn hơn âm nền từ 20 đến 30 dB. Sự kiện 
 - Dùng **Bệnh viện** ở nơi có người nói chuyện, ăn uống hoặc qua lại gần như cả ngày.
 - Nếu chưa chắc, chạy mỗi môi trường một ngày với [nghe trực tiếp](../2-app/5-live-listening.md) rồi so hai log cảnh báo.
 
-RSED chưa tự tune theo phòng của bạn. Cả app và bo đều không tự đổi ngưỡng. Nếu một âm hay bị báo nhầm trong phòng của bạn, bạn có thể [tắt báo cho âm đó](../2-app/5-live-listening.md).
+RSED không tự tune theo phòng của bạn. Cả app và bo đều không tự đổi ngưỡng. Bạn có thể [tìm ngưỡng cho nơi của mình](../7-development/10-tune-thresholds.md) bằng một script Python. Nếu một âm hay bị báo nhầm trong phòng của bạn, bạn có thể [tắt báo cho âm đó](../2-app/5-live-listening.md).
 
 ---
 

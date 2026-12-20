@@ -1,6 +1,6 @@
 # Python adapters
 
-[Documentation](../README.md) › Part 7. Development › Page 3 of 9 · [Tiếng Việt](../../vi/7-development/3-python-adapters.md)
+[Documentation](../README.md) › Part 7. Development › Page 3 of 10 · [Tiếng Việt](../../vi/7-development/3-python-adapters.md)
 
 A Python adapter lets the RSED command line and dashboard run your own preprocessing and event detection code. This example builds a package that reports the first loud sample in a recording.
 

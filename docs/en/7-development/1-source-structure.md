@@ -1,6 +1,6 @@
 # Source code structure
 
-[Documentation](../README.md) › Part 7. Development › Page 1 of 9 · [Tiếng Việt](../../vi/7-development/1-source-structure.md)
+[Documentation](../README.md) › Part 7. Development › Page 1 of 10 · [Tiếng Việt](../../vi/7-development/1-source-structure.md)
 
 This page explains how RSED turns audio into alerts and where each part of the code is. Read it before you change the code. To install and try RSED, read the [first tutorial](../1-get-started/3-first-detection.md) or the [ESP32-S3 guide](../4-esp32/1-prepare-the-board.md).
 

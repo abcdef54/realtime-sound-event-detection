@@ -1,6 +1,6 @@
 # The two profiles and their tuning
 
-[Documentation](../README.md) › Part 8. How RSED works › Page 2 of 5 · [Tiếng Việt](../../vi/8-how-it-works/2-profiles-and-tuning.md)
+[Documentation](../README.md) › Part 8. How RSED works › Page 2 of 6 · [Tiếng Việt](../../vi/8-how-it-works/2-profiles-and-tuning.md)
 
 A built-in detector has two profiles, Quiet (`home`) and Hospital (`hospital`). Both use the same neural network and the same trained heads. Each profile has its own thresholds, which were tuned on about 24 hours of background audio.
 
@@ -38,6 +38,21 @@ A full day matters because a home sounds different in the morning, at noon and a
 | First 24 hours | **0.66** |
 
 [Report of this test](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/site_calibration.md)
+
+### Find it in the code
+
+| Number in `spec.json` | Code that finds it |
+|---|---|
+| Thresholds of the k-of-n rule and the accumulation rule | [`calibration.py`](../../../src/rsed/detector/calibration.py) |
+| Base levels of explosion and fireworks | `CalibratedOr` in [`sources.py`](../../../src/rsed/detector/sources.py) |
+| Score that renames a similar sound | [`relabel.py`](../../../src/rsed/build/relabel.py) |
+| Thresholds of breaking glass | [`selected_early.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_full_audioset/selected_early.py) |
+| Shift of each sound | `shifts` in [`separate.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/glass_retrain/separate.py) |
+| Early alerts | [`final_validation.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_score_history/final_validation.py), [`hospital_early.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.8/hospital_early.py) |
+
+The first three are in RSED, and `rsed build freeze` runs them for the [Strix 3.5 recipe](../7-development/5-rebuild-a-detector.md). Strix 4.0 keeps those numbers. The last three were added later by scripts on the `research` branch. These scripts need intermediate files that the repository does not contain.
+
+To run the threshold search on your own audio, read [Find the thresholds for your own place](../7-development/10-tune-thresholds.md).
 
 ## What happens with the wrong profile
 
@@ -79,7 +94,7 @@ Loud means 20 to 30 dB above the background. Quieter events lose more: in the cr
 - Use **Hospital** where people talk, eat or walk by most of the day.
 - If you are not sure, run each one for a day with [live listening](../2-app/5-live-listening.md) and compare the alert logs.
 
-RSED does not tune itself to your room yet. Neither the app nor the board changes the thresholds. If one sound gives false alerts in your room, you can [silence that sound](../2-app/5-live-listening.md).
+RSED does not tune itself to your room. Neither the app nor the board changes the thresholds. You can [find thresholds for your own place](../7-development/10-tune-thresholds.md) with a Python script. If one sound gives false alerts in your room, you can [silence that sound](../2-app/5-live-listening.md).
 
 ---
 

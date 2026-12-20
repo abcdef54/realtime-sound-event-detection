@@ -1,6 +1,6 @@
 # Faster INT8 models on x86
 
-[Documentation](../README.md) › Part 7. Development › Page 9 of 9 · [Tiếng Việt](../../vi/7-development/9-int8-on-x86.md)
+[Documentation](../README.md) › Part 7. Development › Page 9 of 10 · [Tiếng Việt](../../vi/7-development/9-int8-on-x86.md)
 
 The host delegate accelerates pointwise convolution with AVX-VNNI dot products and depthwise convolution with AVX2. Both accumulate in 32 bits and apply the per-channel multiplier, the two reference rounding steps and the fused activation clamp. LiteRT runs the other layers with its reference kernels. Each extraction worker owns its interpreter and packed weights.
 
@@ -47,4 +47,4 @@ The features and decision files of the three runs are byte-identical.
 
 ---
 
-**Previous:** [Detector examples](8-detector-examples.md) · **Next:** [From sound to alert](../8-how-it-works/1-architecture.md)
+**Previous:** [Detector examples](8-detector-examples.md) · **Next:** [Find the thresholds for your own place](10-tune-thresholds.md)

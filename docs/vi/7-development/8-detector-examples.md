@@ -1,6 +1,6 @@
 # Ví dụ về bộ phát hiện
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 8 trên 9 · [English](../../en/7-development/8-detector-examples.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 8 trên 10 · [English](../../en/7-development/8-detector-examples.md)
 
 Dùng âm thanh có sẵn để xem cảnh báo nằm ở đâu trên dòng thời gian. Bạn có thể chỉ nhập các sự kiện tham chiếu, hoặc chạy một trong các bộ phát hiện bên dưới.
 

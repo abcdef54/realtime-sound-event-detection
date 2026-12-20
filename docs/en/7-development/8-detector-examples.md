@@ -1,6 +1,6 @@
 # Detector examples
 
-[Documentation](../README.md) › Part 7. Development › Page 8 of 9 · [Tiếng Việt](../../vi/7-development/8-detector-examples.md)
+[Documentation](../README.md) › Part 7. Development › Page 8 of 10 · [Tiếng Việt](../../vi/7-development/8-detector-examples.md)
 
 Use the supplied audio to check where alerts appear on the timeline. You can import the reference events alone or run any of the detectors below.
 

@@ -1,6 +1,6 @@
 # Vì sao RSED đủ nhanh cho ESP32
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 4 trên 5 · [English](../../en/8-how-it-works/4-speed.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 4 trên 6 · [English](../../en/8-how-it-works/4-speed.md)
 
 Strix 4.0 chạy kịp thời gian thực trên ESP32-S3 với cấu hình hiện tại: cửa sổ dài 2 giây và bước trượt (hop) 1 giây. Mỗi giây có một cửa sổ mới, nên bo có 1.000 ms để xử lý xong. Toàn bộ mô hình, từ tính phổ đến luật cảnh báo, mất **344 ms** trên một lõi.
 

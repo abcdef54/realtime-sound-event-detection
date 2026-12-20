@@ -1,6 +1,6 @@
 # Test changes to a detector
 
-[Documentation](../README.md) › Part 7. Development › Page 4 of 9 · [Tiếng Việt](../../vi/7-development/4-tests.md)
+[Documentation](../README.md) › Part 7. Development › Page 4 of 10 · [Tiếng Việt](../../vi/7-development/4-tests.md)
 
 Run these checks after you change a detector, the SDK or the app.
 

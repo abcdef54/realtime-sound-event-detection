@@ -1,6 +1,6 @@
 # Chạy INT8 nhanh hơn trên x86
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 9 trên 9 · [English](../../en/7-development/9-int8-on-x86.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 9 trên 10 · [English](../../en/7-development/9-int8-on-x86.md)
 
 Delegate trên máy tính tăng tốc tích chập 1×1 bằng phép nhân vô hướng AVX-VNNI và tích chập theo chiều sâu bằng AVX2. Cả hai cộng dồn bằng số 32 bit, rồi áp dụng hệ số của từng kênh, hai bước làm tròn tham chiếu và giới hạn của hàm kích hoạt đi kèm. LiteRT chạy các lớp còn lại bằng nhân tham chiếu. Mỗi tiến trình trích đặc trưng có trình thông dịch và trọng số đã đóng gói riêng.
 
@@ -47,4 +47,4 @@ Tệp đặc trưng và tệp quyết định của ba lần chạy giống nhau
 
 ---
 
-**Trang trước:** [Ví dụ về bộ phát hiện](8-detector-examples.md) · **Trang tiếp theo:** [Từ âm thanh đến cảnh báo](../8-how-it-works/1-architecture.md)
+**Trang trước:** [Ví dụ về bộ phát hiện](8-detector-examples.md) · **Trang tiếp theo:** [Tìm ngưỡng cho nơi của bạn](10-tune-thresholds.md)

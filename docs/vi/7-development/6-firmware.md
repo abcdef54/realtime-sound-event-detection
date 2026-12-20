@@ -1,6 +1,6 @@
 # Build firmware ESP32-S3
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 6 trên 9 · [English](../../en/7-development/6-firmware.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 6 trên 10 · [English](../../en/7-development/6-firmware.md)
 
 Dùng ESP32-S3 N16R8 có 16 MiB flash và 8 MiB PSRAM octal. PC gửi âm thanh mono 32 kHz dạng số nguyên 16 bit có dấu qua cổng USB Serial/JTAG của chip. Bo tính cả hai môi trường Yên tĩnh và Bệnh viện. Bo cũng nghe được bằng [mic I2S hoặc PDM gắn trên bo](#mic-gắn-trên-bo).
 

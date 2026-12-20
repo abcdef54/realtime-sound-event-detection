@@ -1,6 +1,6 @@
 # Adapter Python
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 3 trên 9 · [English](../../en/7-development/3-python-adapters.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 3 trên 10 · [English](../../en/7-development/3-python-adapters.md)
 
 Adapter Python cho phép lệnh `rsed` và app chạy mã tiền xử lý và phát hiện sự kiện của bạn. Ví dụ này tạo một gói báo mẫu âm thanh lớn đầu tiên trong bản ghi.
 

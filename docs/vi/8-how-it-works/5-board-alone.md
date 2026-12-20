@@ -1,6 +1,6 @@
 # Bo hoạt động một mình như thế nào
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 5 trên 5 · [English](../../en/8-how-it-works/5-board-alone.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 5 trên 6 · [English](../../en/8-how-it-works/5-board-alone.md)
 
 Khi có mô hình có sẵn và một mic, ESP32-S3 không cần máy tính, Wi-Fi hay internet. Trang này chỉ toàn bộ đường đi từ lúc nạp đến lúc rút cáp, và những gì bo làm sau đó.
 
@@ -78,4 +78,4 @@ RSED có lúc bỏ sót và có lúc báo nhầm. Đừng dùng RSED làm thiế
 
 ---
 
-**Trang trước:** [Vì sao RSED đủ nhanh cho ESP32](4-speed.md) · **Trang tiếp theo:** [Mục lục](../README.md)
+**Trang trước:** [Vì sao RSED đủ nhanh cho ESP32](4-speed.md) · **Trang tiếp theo:** [Mô hình được ghi lên ESP32 như thế nào](6-flashing.md)

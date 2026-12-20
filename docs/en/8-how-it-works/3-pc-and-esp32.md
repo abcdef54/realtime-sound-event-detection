@@ -1,6 +1,6 @@
 # Computer and ESP32: what differs
 
-[Documentation](../README.md) › Part 8. How RSED works › Page 3 of 5 · [Tiếng Việt](../../vi/8-how-it-works/3-pc-and-esp32.md)
+[Documentation](../README.md) › Part 8. How RSED works › Page 3 of 6 · [Tiếng Việt](../../vi/8-how-it-works/3-pc-and-esp32.md)
 
 The ESP32-S3 runs the same detector as the computer, with the same INT8 model file, heads, rules and thresholds. The results are very close but not always identical. This page shows where the small differences come from and how much they matter.
 

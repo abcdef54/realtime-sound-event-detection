@@ -96,6 +96,8 @@ Tốc độ không nói lên độ chính xác. Hãy so cả các cảnh báo.
 - Nếu bo đã chạy được ứng dụng ESP-IDF và còn đủ chỗ, RSED chỉ thay phần ứng dụng.
 - Nếu không, RSED ghi cả bộ khởi động và bảng phân vùng, đồng thời xóa cài đặt của firmware cũ.
 
+Trang [Mô hình được ghi lên ESP32 như thế nào](../8-how-it-works/6-flashing.md) giải thích công cụ, các địa chỉ và cách kiểm tra.
+
 Nếu không kết nối được, giữ nút **BOOT** khi cắm lại USB rồi thử lại.
 
 ## Đổi mô hình trên bo

@@ -1,6 +1,6 @@
 # Firmware thử Waveform v1
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 7 trên 9 · [English](../../en/7-development/7-waveform-firmware.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 7 trên 10 · [English](../../en/7-development/7-waveform-firmware.md)
 
 Hầu hết mọi người không cần trang này. Để chạy mô hình INT8 của bạn trên bo, đọc [Chạy mô hình riêng trên ESP32](../5-custom-detectors/6-run-on-esp32.md).
 

@@ -1,6 +1,6 @@
 # Tạo lại một mô hình có sẵn
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 5 trên 9 · [English](../../en/7-development/5-rebuild-a-detector.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 5 trên 10 · [English](../../en/7-development/5-rebuild-a-detector.md)
 
 Dùng Linux hoặc WSL 2 với cấu hình `full`.
 
@@ -42,7 +42,7 @@ render_windows --conditions cochl_full --splits tune val --kinds stream
 .venv/bin/rsed build freeze --recipe strix_3.5
 ```
 
-[Quy trình đánh giá theo môi trường](../../../src/rsed/build/sites.py) dùng SINS cho phòng yên tĩnh và CochlScene cho không gian đông người. Hệ thống đo recall trên các đoạn âm thanh đã phối trộn và đo số cảnh báo sai trên các bản ghi âm nền.
+[Quy trình đánh giá theo môi trường](../../../src/rsed/build/sites.py) dùng SINS cho phòng yên tĩnh và CochlScene cho không gian đông người. `rsed build freeze` dùng hai bộ này để [tìm ngưỡng](../8-how-it-works/2-profiles-and-tuning.md#tìm-trong-mã-nguồn). Hệ thống đo recall trên các đoạn âm thanh đã phối trộn và đo số cảnh báo sai trên các bản ghi âm nền.
 
 ---
 

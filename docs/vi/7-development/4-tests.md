@@ -1,6 +1,6 @@
 # Kiểm thử thay đổi của mô hình
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 4 trên 9 · [English](../../en/7-development/4-tests.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 4 trên 10 · [English](../../en/7-development/4-tests.md)
 
 Chạy các bước kiểm tra này sau khi bạn sửa một mô hình, SDK hoặc app.
 
