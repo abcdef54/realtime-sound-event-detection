@@ -7,7 +7,7 @@ share the front end, the input quantisation and the output split; only `_invoke`
                           on every window compared; feature extraction uses it and re-checks a share of its windows
                           under TFLM. RSED_INT8_DELEGATE enables the optional host convolution kernels.
 
-Both run in the export environment (Python 3.12, `tflite-micro` and `ai-edge-litert`: see the README). One window of
+Both run in the export environment (Python 3.12, `tflite-micro` and `ai-edge-litert`: the `export` extra). One window of
 audio -> the PC log-mel front end -> int8 input (FeatureLayout.quantise_input) -> the model's int8 outputs, split into
 the detector's main features (blocks + direct logits) and extra outputs.
 """

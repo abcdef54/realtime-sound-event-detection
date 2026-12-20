@@ -1,106 +1,19 @@
-# Compare detectors on a two-second recording
+# Detector examples
 
-[Tiếng Việt](../../docs/vi/detector-examples.md)
+This folder contains small detector packages, the scripts that build them and a two-second recording to test them.
 
-Use the supplied audio to check where alerts appear on the timeline. You can import the reference events alone or run any of the detectors below.
+| File | Content |
+|---|---|
+| `peaks_tflite.zip`, `peaks_onnx.zip` | Packages that measure the strongest samples in a window |
+| `tone_pair` | A detector written in Python |
+| `beeps.zip` | A small trained detector for two beeps |
+| `make_beeps.py`, `train_waveform.py` | Create the practice audio and train `beeps.zip` |
+| `fixtures` | The recording, its labels and the expected results |
+| `build_examples.py`, `build_fixture.py` | Build the packages and the recording again |
+| `build_demo.py` | Build the demo detector that the app installs |
+| `verify.py` | Check that the packages give the expected results |
 
-## Prepare the recording once
+- [English: Detector examples](https://github.com/abcdef54/realtime-sound-event-detection/blob/main/docs/en/7-development/8-detector-examples.md)
+- [Tiếng Việt: Ví dụ về bộ phát hiện](https://github.com/abcdef54/realtime-sound-event-detection/blob/main/docs/vi/7-development/8-detector-examples.md)
 
-Install [RSED Desktop](../../README.md#quick-start). Run all commands from `examples/detectors` or a standalone copy of that directory. Use the same working directory throughout so the commands share `results/demo`. If `rsed` is outside your PATH, use the absolute path to the executable in the Desktop environment.
-
-```text
-rsed real-life prepare fixtures/tones.wav --store demo --parts 1
-```
-
-The [recording](fixtures/tones.wav) contains two consecutive tones. The rest of the recording is silent. The generator provides [event labels](fixtures/labels.json) and [reference predictions](fixtures/expected.json). The alert marker falls at the end of each measurement.
-
-| Tone | Interval | Alert |
-|---|---|---|
-| 500 Hz | 0.25–0.50 s | 0.50 s |
-| 1,000 Hz | 0.50–0.75 s | 0.75 s |
-
-## Review events without installing a detector
-
-```text
-rsed real-life import-results tones fixtures/expected.json --store demo
-rsed tui --store demo
-```
-
-Press **3**, select **tones**, then press **K** and **Enter**. Check the two markers against the table. Press **W** for the spectrogram. Quit the dashboard before continuing in the same terminal.
-
-For other recordings, see the [result format](../../docs/en/results.md). From a standalone copy, use the [online guides](https://github.com/abcdef54/realtime-sound-event-detection/tree/main/docs).
-
-## Run TFLite and Strix
-
-The TFLite example measures peaks in the waveform. Strix identifies sound categories. Both commands use the recording prepared above.
-
-```text
-rsed detectors install peaks_tflite.zip
-rsed detectors peaks_tflite --test
-rsed real-life run tones --model peaks_tflite --store demo
-rsed real-life run tones --model strix_4.0 --store demo
-```
-
-The 16 kHz TFLite model detects positive and negative peaks. Expect both classes on this recording. [How the models were built](build_examples.py) also covers the ONNX equivalent. Install the optional ONNX runtime before using `peaks_onnx.zip`.
-
-## Run a custom Python detector
-
-Read [the code](tone_pair/adapter.py) and [manifest](tone_pair/manifest.json) before authorizing execution. The adapter measures two Fourier amplitudes at 8 kHz in 250 ms windows. Its only dependency is NumPy. A dedicated interpreter isolates library versions. **Trusted code runs with your account's permissions.**
-
-```text
-rsed detectors validate tone_pair
-rsed detectors install tone_pair
-```
-
-On Linux or WSL use the following commands.
-
-```sh
-python3 -m venv .tone-env
-.tone-env/bin/python -m pip install "numpy>=1.24"
-rsed detectors tone_pair --trust-python .tone-env/bin/python
-```
-
-On Windows use PowerShell.
-
-```powershell
-py -3.12 -m venv .tone-env
-.\.tone-env\Scripts\python.exe -m pip install "numpy>=1.24"
-rsed detectors tone_pair --trust-python .\.tone-env\Scripts\python.exe
-```
-
-Now run these commands on either platform.
-
-```text
-rsed detectors tone_pair --test --json
-rsed real-life run tones --model tone_pair --store demo
-rsed tui --store demo --model tone_pair
-```
-
-Press **3**, **K**, then **B** inside Saved runs. Use the arrow keys to move between events and **P** to cycle through runs at a shared marker. If you imported the reference, its two markers should coincide with the Python results. Strix reports hazard classes and the waveform model reports peaks. Their different label sets rule out a direct accuracy comparison on these annotations.
-
-## Train a small detector
-
-`make_beeps.py` writes a labeled practice folder. [`train_waveform.py`](train_waveform.py) trains a small TFLite model on a labeled folder and writes a detector package. It needs the `desktop` and `export` extras on Linux or WSL.
-
-```text
-python make_beeps.py
-python train_waveform.py beeps/train --id beeps --out my_beeps.zip
-```
-
-`beeps.zip` is the result of these two commands.
-
-## Clean up
-
-Use `rsed detectors tone_pair --revoke` to withdraw permission. `rsed detectors remove tone_pair` and `rsed detectors remove peaks_tflite` remove the installed copies and keep all saved runs.
-
-## Repeat the compatibility checks
-
-Keep the Python environment from the previous example. Run [verify.py](verify.py) with the Python interpreter from the **desktop** environment. Supply the separate interpreter created above with `--trust-python`. This authorizes the included Python code for this test in a temporary detector store.
-
-```sh
-python verify.py --trust-python .tone-env/bin/python
-```
-
-On Windows use `python verify.py --trust-python .\.tone-env\Scripts\python.exe`. The script checks discovery, inference, review data, one-to-one interval scoring, optional runtime errors, CSV and removal. It expects two correct matches and no extra alerts from the tone detector. This is a synthetic integration test. It does not estimate real-world accuracy.
-
-To change the example, update the adapter or signal generator and run [build_fixture.py](build_fixture.py) to refresh checksums and reference files. See the [Python developer guide](../../docs/en/python-adapters.md) for the adapter contract and debugging steps.
+To create your own detector, start with [Choose how to create a detector](https://github.com/abcdef54/realtime-sound-event-detection/blob/main/docs/en/5-custom-detectors/1-choose-a-way.md).

@@ -10,7 +10,7 @@
     rsed real-life eval --model strix_4.0 --source board          # evaluate the board's decisions
 
 Feature extraction uses LiteRT. Research installs also check a sample of windows against TFLite Micro.
-RSED_INT8_DELEGATE=build/host-int8/librsed_int8.so makes it faster with the same bytes (rsed_c/host/int8/README.md).
+RSED_INT8_DELEGATE=build/host-int8/librsed_int8.so makes it faster with the same bytes (docs/en/7-development/9-int8-on-x86.md).
 """
 from __future__ import annotations
 
