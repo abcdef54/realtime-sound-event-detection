@@ -51,7 +51,7 @@ def _run(command, **options):
 def play_chime() -> None:
     exe = ffplay()
     if not exe:
-        raise FileNotFoundError("Install ffplay to hear alerts.")
+        raise FileNotFoundError("Install FFmpeg with F2 to hear alerts.")
     _run(play_command(exe, 100), input=chime().tobytes())
 
 

@@ -10,8 +10,7 @@ Mô hình đã nằm sẵn trong kho mã nguồn. Bạn không cần GPU.
 
 1. Cài [Git](https://git-scm.com/downloads) và [uv](https://docs.astral.sh/uv/getting-started/installation/).
 2. Cài [MSYS2](https://www.msys2.org/). Mở cửa sổ **MSYS2 UCRT64** và chạy `pacman -S mingw-w64-ucrt-x86_64-gcc`.
-3. Để nghe lại âm thanh và dùng mic, cài [FFmpeg](https://ffmpeg.org/download.html). Thêm thư mục chứa `ffmpeg.exe`, `ffprobe.exe` và `ffplay.exe` vào PATH.
-4. Mở PowerShell và chạy các lệnh sau.
+3. Mở PowerShell và chạy các lệnh sau.
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
@@ -26,7 +25,7 @@ Tùy chọn `--no-editable` cho phép đường dẫn thư mục có dấu tiế
 ## Linux và WSL 2
 
 1. Cài [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Trên Ubuntu, chạy `sudo apt install git build-essential ffmpeg`.
+2. Trên Ubuntu, chạy `sudo apt install git build-essential`.
 3. Chạy các lệnh sau.
 
 ```bash
@@ -41,7 +40,7 @@ source .venv/bin/activate
 RSED chưa được thử trên máy Mac. App cần gói LiteRT cho bộ xử lý của bạn. Nếu `uv` không tìm thấy gói này, hãy dùng Windows hoặc Linux.
 
 1. Chạy `xcode-select --install` để cài trình biên dịch C.
-2. Nếu đã có Homebrew, chạy `brew install uv ffmpeg`.
+2. Nếu đã có Homebrew, chạy `brew install uv`.
 3. Chạy các lệnh trong phần [Linux và WSL 2](#linux-và-wsl-2).
 4. Mở **Privacy & Security → Microphone** và cho phép terminal dùng mic.
 
@@ -67,6 +66,33 @@ hospital  1 alert(s)
 ```
 
 `home` là môi trường yên tĩnh. `hospital` là nơi đông người. Hai môi trường dùng chung mô hình và khác nhau ở ngưỡng cảnh báo. RTF là thời gian xử lý chia cho độ dài âm thanh. RTF dưới 1 nghĩa là máy xử lý nhanh hơn thời gian thực.
+
+## Thêm FFmpeg để dùng mic và nghe âm thanh
+
+FFmpeg là phần không bắt buộc. RSED vẫn chạy khi không có FFmpeg, trừ các tính năng ở cột thứ hai.
+
+| Không cần FFmpeg | Chỉ có khi cài FFmpeg |
+|---|---|
+| Phát hiện âm thanh trong tệp WAV, FLAC, MP3 và OGG | Nghe bằng mic của máy tính |
+| Chấm điểm thư mục và so sánh mô hình | Nghe âm thanh trong app và nghe tiếng báo |
+| Duyệt và gán nhãn trên trang web, có âm thanh | Thêm tệp video, M4A và AAC |
+| Đưa mô hình lên ESP32 và dùng mic của bo | Hiện video cạnh bản ghi trên trang web |
+
+Trên Windows và Linux, app cài giúp bạn.
+
+1. Mở app bằng `rsed tui` và nhấn **F2**.
+2. Xuống phần **Tính năng thêm** ở cuối danh sách.
+3. Bấm **Cài FFmpeg**, rồi bấm **Cài đặt**.
+
+![Hộp Cài đặt với nút Cài FFmpeg](../../images/vi/extra-features.png)
+
+1. FFmpeg thêm những gì.
+2. Máy này đã có FFmpeg chưa.
+3. Nút để cài. Sau khi cài, chỗ này có nút **Gỡ FFmpeg**.
+
+RSED tải từ 50 đến 90 MB từ [FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), kiểm tra mã SHA-256 và đặt các chương trình vào `~/RSED/tools/ffmpeg`. Các bản này theo giấy phép GPL. Môi trường Python không thay đổi.
+
+Nếu FFmpeg đã có trong PATH, app tự tìm thấy và không hiện nút. Bạn cũng có thể tự cài bằng `sudo apt install ffmpeg` trên Ubuntu hoặc `brew install ffmpeg` trên macOS. App không có bản tải cho macOS.
 
 ## Mở lại RSED lần sau
 

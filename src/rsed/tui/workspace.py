@@ -40,6 +40,17 @@ class WorkspaceActions:
         if not self.busy:
             self.push_screen(Settings(), self.apply_settings)
 
+    def change_ffmpeg(self, adding):
+        from .. import ffmpeg
+
+        def done(_):
+            self.mic.devices = []  # Page 6 looks for microphones again.
+            self.action_page(self.page)
+            self.status(self.tr("FFmpeg is ready." if adding else "FFmpeg was uninstalled."))
+
+        self.start_job(self.tr("Installing FFmpeg" if adding else "Uninstalling FFmpeg"),
+                       (lambda: ffmpeg.install(self.progress)) if adding else ffmpeg.remove, done, can_stop=adding)
+
     def apply_settings(self, values):
         if not values:
             return

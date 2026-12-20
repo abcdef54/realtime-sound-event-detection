@@ -18,7 +18,7 @@ RSED detects and timestamps sounds on a PC or an ESP32-S3. It recognizes explosi
 The detectors are in the repository, and you do not need a GPU. Windows needs other commands, which are on the [installation page](docs/en/1-get-started/2-installation.md). On Ubuntu or WSL 2, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands.
 
 ```bash
-sudo apt install git build-essential ffmpeg
+sudo apt install git build-essential
 git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop

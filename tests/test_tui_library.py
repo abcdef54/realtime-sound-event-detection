@@ -191,7 +191,7 @@ def test_missing_player_reports_recovery_and_keeps_library_usable(app, monkeypat
     async def exercise():
         async with app.run_test() as pilot:
             await pilot.press("3", "space")
-            assert not app.busy and "ffplay" in app.state.messages[-1]
+            assert not app.busy and "FFmpeg" in app.state.messages[-1]
             await pilot.press("enter", "down")
             assert app.selected_alert().time == 14
             await pilot.resize_terminal(96, 28)

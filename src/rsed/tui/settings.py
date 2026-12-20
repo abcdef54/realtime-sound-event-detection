@@ -11,7 +11,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Select, Static
 
-from .. import __version__
+from .. import __version__, ffmpeg
 from .connection import AUTO
 from .player import ffplay
 from .preferences import Preferences
@@ -40,8 +40,8 @@ def diagnostics(app):
         ("ONNX Runtime", find_spec("onnxruntime"), "Install ONNX Runtime with the onnx extra."),
         ("LiteRT", find_spec("ai_edge_litert"), "Install the desktop extra."),
         ("C compiler", any(shutil.which(c) for c in ("gcc", "cc", "clang")), "Add GCC to PATH."),
-        ("Playback", ffplay(), "Install ffplay for playback or set RSED_FFPLAY."),
-        ("Video", video, "Install FFmpeg and FFprobe."),
+        ("Playback", ffplay(), "Press F2 to install FFmpeg."),
+        ("Video", video, "Press F2 to install FFmpeg."),
         ("USB", find_spec("serial"), "Install pyserial."),
         ("ESP32 firmware", find_spec("esptool"), "Install the desktop extra."),
     ]
@@ -78,11 +78,50 @@ class Settings(ModalScreen):
                 yield Input(value=app.port, id="pref-port", placeholder=tr("auto or a serial port"))
                 yield Static(tr("Last input") + "   " + (app.state.prefs.microphone or "—"), markup=False)
                 yield Static(tr("Choose a microphone on page 6. Changes are saved on this computer."), classes="muted")
+                yield from self.extras()
             with Horizontal(classes="dialog-actions"):
                 yield Button(tr("Save"), id="apply", flat=True, classes="primary")
                 yield Button(tr("Restore defaults"), id="defaults", flat=True)
                 yield Button(tr("Cancel"), action="screen.dismiss", flat=True)
         self.reset = False
+
+    def extras(self):
+        """Features that need a program outside the Python environment."""
+        tr = self.app.tr
+        mine, ready, offered = ffmpeg.installed(), ffmpeg.complete(), ffmpeg.build()
+        state = ("Installed by RSED" if mine else "Already on this computer" if ready else
+                 "Not installed" if offered else "Not installed. Run 'brew install ffmpeg'.")
+        with Vertical(id="extras"):
+            yield Static(tr("Extra features"), classes="heading")
+            yield Static(tr("FFmpeg: microphone of the computer, sound playback, video, M4A and AAC"))
+            with Horizontal(classes="setting"):
+                yield Static(("✓  " if ready else "○  ") + tr(state), id="ffmpeg-state")
+                if mine:
+                    yield Button(tr("Uninstall FFmpeg"), id="ffmpeg-remove", flat=True)
+                elif offered and not ready:
+                    yield Button(tr("Install FFmpeg"), id="ffmpeg-install", flat=True, classes="primary")
+
+    @on(Button.Pressed, "#ffmpeg-install, #ffmpeg-remove")
+    def extra(self, event):
+        """Ask above the settings, so Cancel returns to them."""
+        from .library import Choice
+        app, tr, choice = self.app, self.app.tr, ffmpeg.build()
+        adding = event.button.id == "ffmpeg-install"
+        if adding:
+            text = tr("RSED downloads FFmpeg {version} ({size} MB) from github.com/BtbN/FFmpeg-Builds and checks its SHA-256. "
+                      "FFmpeg is free software under the GPL. The Python environment does not change.",
+                      version=ffmpeg.VERSION, size=round(choice.size / 1e6))
+        else:
+            text = tr("This removes only the copy that RSED installed. Recordings and results stay.")
+
+        def answered(yes):
+            if yes:
+                self.dismiss()
+                app.change_ffmpeg(adding)
+
+        app.push_screen(Choice(tr("Install FFmpeg") + "?" if adding else tr("Uninstall FFmpeg") + "?",
+                               f"{text}\n{ffmpeg.folder()}",
+                               [("confirm-extra", "Install" if adding else "Uninstall")], default="confirm-extra"), answered)
 
     @on(Select.Changed, "#pref-model")
     def show_metric_options(self, event):

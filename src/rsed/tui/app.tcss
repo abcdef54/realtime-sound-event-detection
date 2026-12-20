@@ -140,13 +140,16 @@ Screen.compact #settings { display: none; }
 Button:disabled { color: $quiet; text-style: dim; background: $surface; }
 .dialog-actions { height: 1; margin-top: 1; }
 .dialog-actions Button { margin-right: 1; padding: 0; }
-#settings-panel, #messages { height: 24; }
+#messages { height: 24; }
+#settings-panel { height: 26; }
 .setting { height: 1; }
 .setting > Static { width: 18; }
 #board-mic-fields .setting > Static { width: 22; }
 .setting Input, .setting Input:focus { width: 1fr; height: 1; margin: 0; border: none; }
 .setting Input:focus { background: $panel; }
 .setting Select { width: 1fr; max-width: 100%; }
+#extras { height: auto; margin-top: 1; }
+#extras .setting > Static { width: 1fr; }
 #pref-port { margin: 0 0 1 0; }
 #home-hint { margin-top: 1; }
 .recent { width: 100%; text-align: left; content-align: left middle; background: $background; }

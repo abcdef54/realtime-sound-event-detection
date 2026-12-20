@@ -8,8 +8,8 @@
 |---|---|
 | The command `rsed` is not found | Activate the environment again, or use `.venv/bin/rsed` on Linux and `.\.venv\Scripts\rsed.exe` on Windows |
 | `_mel` fails to compile during installation | Install the C compiler from the install section. On Windows, set `$env:Path` again and rerun `uv sync` |
-| The list has no microphone | Install FFmpeg and allow microphone access for desktop apps. Then press **F5** on page 6 |
-| The app plays no sound | Check `ffplay` with the command `ffplay -version` |
+| The list has no microphone | Press **F2** to install FFmpeg and allow microphone access for desktop apps. Then press **F5** on page 6 |
+| The app plays no sound | Press **F3** to see whether RSED finds `ffplay`. Press **F2** to install FFmpeg |
 | `No labeled runs to score` | The recording has no labels. Add them with `rsed review real-life` |
 | `Unknown annotation class` | The detector does not have a label from the JSON file. Use the correct [label IDs](3-label-files.md#label-ids) |
 

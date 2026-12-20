@@ -10,8 +10,7 @@ The detectors are part of the repository. You do not need a GPU.
 
 1. Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 2. Install [MSYS2](https://www.msys2.org/). Open **MSYS2 UCRT64** and run `pacman -S mingw-w64-ucrt-x86_64-gcc`.
-3. To play audio and use a microphone, install [FFmpeg](https://ffmpeg.org/download.html). Add the folder with `ffmpeg.exe`, `ffprobe.exe` and `ffplay.exe` to PATH.
-4. Open PowerShell and run these commands.
+3. Open PowerShell and run these commands.
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
@@ -26,7 +25,7 @@ The option `--no-editable` lets the folder name contain Vietnamese letters. If P
 ## Linux and WSL 2
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. On Ubuntu, run `sudo apt install git build-essential ffmpeg`.
+2. On Ubuntu, run `sudo apt install git build-essential`.
 3. Run these commands.
 
 ```bash
@@ -41,7 +40,7 @@ source .venv/bin/activate
 RSED was not tested on a Mac. The app needs a LiteRT package for your processor. If `uv` finds none, use Windows or Linux.
 
 1. Run `xcode-select --install` to install the C compiler.
-2. If you have Homebrew, run `brew install uv ffmpeg`.
+2. If you have Homebrew, run `brew install uv`.
 3. Run the commands of the section [Linux and WSL 2](#linux-and-wsl-2).
 4. Open **Privacy & Security → Microphone** and allow the terminal to use the microphone.
 
@@ -67,6 +66,33 @@ hospital  1 alert(s)
 ```
 
 `home` is for a quiet place. `hospital` is for a crowded place. Both profiles use the same network and have different alert thresholds. RTF is the processing time divided by the length of the audio. An RTF below 1 means that the computer is faster than real time.
+
+## Add FFmpeg for the microphone and sound playback
+
+FFmpeg is optional. RSED works without it, except for the features in the second column.
+
+| Without FFmpeg | Only with FFmpeg |
+|---|---|
+| Detect sounds in WAV, FLAC, MP3 and OGG files | Listen with a microphone of the computer |
+| Score folders and compare detectors | Play sound in the app and hear the alert sound |
+| Review and label on the web page, with sound | Add video, M4A and AAC files |
+| Install detectors on the ESP32 and use its microphone | Show a video next to a recording on the web page |
+
+On Windows and Linux, the app installs it.
+
+1. Open the app with `rsed tui` and press **F2**.
+2. Go to **Extra features** at the end of the list.
+3. Select **Install FFmpeg**, then **Install**.
+
+![Settings with the button Install FFmpeg](../../images/en/extra-features.png)
+
+1. What FFmpeg adds.
+2. Whether this computer has it.
+3. The button that installs it. After the installation, the same place has the button **Uninstall FFmpeg**.
+
+RSED downloads between 50 and 90 MB from [FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), checks the SHA-256 and puts the programs in `~/RSED/tools/ffmpeg`. These builds use the GPL licence. The Python environment does not change.
+
+If FFmpeg is already on your PATH, the app finds it and shows no button. You can also install it yourself with `sudo apt install ffmpeg` on Ubuntu or `brew install ffmpeg` on macOS. The app has no download for macOS.
 
 ## Open RSED again later
 

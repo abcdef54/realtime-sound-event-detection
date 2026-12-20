@@ -8,8 +8,8 @@
 |---|---|
 | Không tìm thấy lệnh `rsed` | Kích hoạt môi trường lại, hoặc gọi `.venv/bin/rsed` trên Linux và `.\.venv\Scripts\rsed.exe` trên Windows |
 | Lỗi biên dịch `_mel` khi cài | Cài trình biên dịch C ở phần cài đặt. Trên Windows, đặt lại `$env:Path` rồi chạy lại `uv sync` |
-| Không có mic trong danh sách | Cài FFmpeg và cấp quyền mic cho ứng dụng desktop. Sau đó nhấn **F5** ở tab 6 |
-| Không nghe được âm thanh trong app | Kiểm tra `ffplay` bằng lệnh `ffplay -version` |
+| Không có mic trong danh sách | Nhấn **F2** để cài FFmpeg và cấp quyền mic cho ứng dụng desktop. Sau đó nhấn **F5** ở tab 6 |
+| Không nghe được âm thanh trong app | Nhấn **F3** để xem RSED có tìm thấy `ffplay` không. Nhấn **F2** để cài FFmpeg |
 | `No labeled runs to score` | Bản ghi chưa có nhãn. Gắn nhãn bằng `rsed review real-life` |
 | `Unknown annotation class` | Nhãn trong tệp JSON không thuộc mô hình. Dùng đúng [mã nhãn](3-label-files.md#mã-nhãn) |
 

@@ -772,7 +772,7 @@ def test_alert_delivery_is_best_effort(monkeypatch):
     monkeypatch.setattr(alerts, "ffplay", lambda: None)
     monkeypatch.setattr(alerts.subprocess, "run", lambda command, **options: calls.append(command))
     monkeypatch.setenv("WSL_DISTRO_NAME", "Ubuntu")
-    assert alerts.deliver("<Kính> & vỡ", "$(x)", chime=True, desktop=True) == ["Install ffplay to hear alerts."]
+    assert alerts.deliver("<Kính> & vỡ", "$(x)", chime=True, desktop=True) == ["Install FFmpeg with F2 to hear alerts."]
     script = base64.b64decode(calls[0][-1]).decode("utf-16-le")
     xml = base64.b64decode(script.split("FromBase64String('")[1].split("'")[0]).decode()
     assert "<text>&lt;Kính&gt; &amp; vỡ</text><text>$(x)</text>" in xml and "$(x)" not in script

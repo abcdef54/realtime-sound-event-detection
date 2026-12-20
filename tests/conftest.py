@@ -1,4 +1,6 @@
 """Small, synthetic archives for benchmark and comparison tests."""
+from importlib.util import find_spec
+
 import pytest
 
 
@@ -6,6 +8,13 @@ import pytest
 def isolated_projects(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("RSED_HOME", str(tmp_path_factory.mktemp("user-projects")))
     monkeypatch.delenv("RSED_WORKSPACE", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def no_board(monkeypatch):
+    """Tests must not open a board that is connected to this computer."""
+    if find_spec("serial"):
+        monkeypatch.setattr("serial.tools.list_ports.comports", lambda *args, **kwargs: [])
 
 
 @pytest.fixture

@@ -4,7 +4,7 @@
 
 Tab **6 Thu âm** nghe bằng mic và báo cho bạn khi có âm thanh. Trang này dùng mic của máy tính. Để dùng mic gắn trên bo, làm xong trang này rồi đọc [Gắn mic vào bo](../4-esp32/3-board-microphone.md).
 
-Bạn cần FFmpeg, đã có trong phần [cài đặt](../1-get-started/2-installation.md). Trên WSL 2, thêm thư mục chứa `ffmpeg.exe` của Windows vào PATH để dùng mic của Windows.
+Bạn cần FFmpeg. Nếu tab 6 báo không tìm thấy, [cài bằng phím **F2**](../1-get-started/2-installation.md#thêm-ffmpeg-để-dùng-mic-và-nghe-âm-thanh). Trên WSL 2, thêm thư mục chứa `ffmpeg.exe` của Windows vào PATH để dùng mic của Windows.
 
 ## Bước 1. Test trực tiếp bằng mic
 
