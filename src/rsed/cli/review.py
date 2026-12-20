@@ -70,39 +70,23 @@ class ReviewTraining(Command):
         from ..hazards import by_key
         p.add_argument("--hazard", required=True, choices=sorted(by_key()), metavar="CLASS",
                        help="Sound class from 'rsed hazards list'")
-        p.add_argument("--source", choices=("fsd50k", "glass-review", "glass-audit"), default="fsd50k",
-                       help="Clip source (default: %(default)s). Both glass sources require glass_break")
         p.add_argument("--data", type=Path, default=Path("results/training_audio_review"),
                        help="Clip directory (default: %(default)s)")
         _port(p, 8766)
-        p.add_argument("--prepare", action="store_true", help="Rebuild audio, images and manifest except for glass-audit")
+        p.add_argument("--prepare", action="store_true", help="Rebuild audio, images and manifest")
 
     def run(self, args):
         import json
 
         from ..review.server import serve
-        from ..review import REVIEWS
-        from ..review.training_clips import ReviewCSVAPI, prepare, prepare_glass, review_csv
-        if args.source == "glass-audit":
-            from ..review.glass_audit import GlassAuditAPI
-            directory = args.data / "glass_audit"
-            manifest = directory / "manifest.json"
-            if args.hazard != "glass_break":
-                raise SystemExit("Glass audit requires --hazard glass_break")
-            if args.prepare or not manifest.exists():
-                raise SystemExit("Provide --data DIR containing glass_audit/manifest.json and omit --prepare.")
-            api = GlassAuditAPI(json.loads(manifest.read_text()), args.data / "glass_labels")
-            return serve("training", directory, api, args.port)
-        candidates = args.source == "glass-review"
-        if candidates and args.hazard != "glass_break":
-            raise SystemExit("--source glass-review requires --hazard glass_break")
-        directory = args.data / ("glass_candidates" if candidates else args.hazard)
+        from ..review.training_clips import ReviewCSVAPI, prepare, review_csv
+        directory = args.data / args.hazard
         manifest = directory / "manifest.json"
         if args.prepare or not manifest.exists():
-            doc = prepare_glass(directory) if candidates else prepare(args.hazard, args.data)
+            doc = prepare(args.hazard, args.data)
             print(f"wrote {manifest} ({len(doc['clips'])} clips)", flush=True)
         doc = json.loads(manifest.read_text())
-        file = REVIEWS / "glass_candidates_review.csv" if candidates else review_csv(args.hazard)
+        file = review_csv(args.hazard)
         print(f"verdicts: {file}", flush=True)
         serve("training", directory, ReviewCSVAPI(args.hazard, doc, file), args.port)
 
