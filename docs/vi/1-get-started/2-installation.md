@@ -90,9 +90,11 @@ Trên Windows và Linux, app cài giúp bạn.
 2. Máy này đã có FFmpeg chưa.
 3. Nút để cài. Sau khi cài, chỗ này có nút **Gỡ FFmpeg**.
 
-RSED tải từ 50 đến 90 MB từ [FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), kiểm tra mã SHA-256 và đặt các chương trình vào `~/RSED/tools/ffmpeg`. Các bản này theo giấy phép GPL. Môi trường Python không thay đổi.
+RSED tải từ 50 đến 90 MB từ [FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), kiểm tra mã SHA-256 và đặt các chương trình vào `~/RSED/tools/ffmpeg`. Trên Linux, chúng chiếm khoảng 500 MB. Các bản này theo giấy phép GPL. Môi trường Python không thay đổi.
 
 Nếu FFmpeg đã có trong PATH, app tự tìm thấy và không hiện nút. Bạn cũng có thể tự cài bằng `sudo apt install ffmpeg` trên Ubuntu hoặc `brew install ffmpeg` trên macOS. App không có bản tải cho macOS.
+
+Trên Linux, bản do app cài thu âm qua PulseAudio hoặc PipeWire, có sẵn trong Ubuntu. Nếu máy chỉ có ALSA, hãy cài FFmpeg từ bản phân phối Linux của bạn.
 
 Trên WSL 2, app cài chương trình cho Linux, nên không dùng được mic của Windows. Để dùng mic đó, thêm thư mục chứa `ffmpeg.exe` của Windows vào PATH.
 

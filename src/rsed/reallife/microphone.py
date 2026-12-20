@@ -16,6 +16,7 @@ from typing import Iterator
 
 import numpy as np
 
+from .. import ffmpeg
 from ..recordings import SR
 from .video import FFmpeg
 
@@ -57,7 +58,8 @@ def microphones() -> list[Microphone]:
             fields = line.split()
             if len(fields) >= 2 and not fields[1].endswith(".monitor"):
                 inputs.append(Microphone(fields[1], exe, ("-f", "pulse", "-i", fields[1])))
-    inputs.append(Microphone("Default microphone · ALSA", exe, ("-f", "alsa", "-i", "default")))
+    if exe != ffmpeg.installed_path("ffmpeg"):  # The build that RSED installs has no ALSA input.
+        inputs.append(Microphone("Default microphone · ALSA", exe, ("-f", "alsa", "-i", "default")))
     return inputs
 
 

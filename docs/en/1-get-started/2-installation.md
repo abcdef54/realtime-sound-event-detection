@@ -90,9 +90,11 @@ On Windows and Linux, the app installs it.
 2. Whether this computer has it.
 3. The button that installs it. After the installation, the same place has the button **Uninstall FFmpeg**.
 
-RSED downloads between 50 and 90 MB from [FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), checks the SHA-256 and puts the programs in `~/RSED/tools/ffmpeg`. These builds use the GPL licence. The Python environment does not change.
+RSED downloads between 50 and 90 MB from [FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), checks the SHA-256 and puts the programs in `~/RSED/tools/ffmpeg`. On Linux they take about 500 MB. These builds use the GPL licence. The Python environment does not change.
 
 If FFmpeg is already on your PATH, the app finds it and shows no button. You can also install it yourself with `sudo apt install ffmpeg` on Ubuntu or `brew install ffmpeg` on macOS. The app has no download for macOS.
+
+The copy that the app installs on Linux records through PulseAudio or PipeWire, which Ubuntu has. If your system has only ALSA, install FFmpeg from your distribution.
 
 On WSL 2, the app installs the Linux programs, which cannot use the microphones of Windows. For those, put the folder of the Windows program `ffmpeg.exe` on your PATH.
 

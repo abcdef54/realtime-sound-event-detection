@@ -63,10 +63,14 @@ def installed() -> bool:
     return all((folder() / (name + SUFFIX)).is_file() for name in PROGRAMS)
 
 
+def installed_path(name: str) -> str | None:
+    return str(folder() / (name + SUFFIX)) if installed() else None
+
+
 def find(name: str) -> str | None:
     """The copy that RSED installed, else PATH, else the Windows program under WSL."""
-    if installed():
-        return str(folder() / (name + SUFFIX))
+    if found := installed_path(name):
+        return found
     return shutil.which(name) or (shutil.which(name + ".exe") if os.environ.get("WSL_DISTRO_NAME") else None)
 
 

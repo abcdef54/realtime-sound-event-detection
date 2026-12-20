@@ -57,6 +57,9 @@ def test_install_find_and_remove(release):
     assert steps[-1] == 1 and leftovers() == ["ffmpeg"] and ffmpeg.complete()
     assert FFmpeg().exe == str(folder / "ffmpeg") and FFmpeg().probe_exe == str(folder / "ffprobe")
     assert ffplay() == str(folder / "ffplay")
+    from rsed.reallife.microphone import microphones
+    if sys.platform == "linux":
+        assert [m.args[1] for m in microphones()] == ["pulse"]
     ffmpeg.install()  # A second install replaces the first.
     ffmpeg.remove()
     ffmpeg.remove()
