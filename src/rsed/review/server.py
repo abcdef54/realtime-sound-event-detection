@@ -31,7 +31,8 @@ class Reply(Exception):
 
 class RecordingsAPI:
     def __init__(self, store: RecordingStore):
-        self.store = store
+        from ..reallife.video import LateVideos
+        self.store, self.videos = store, LateVideos(store)
 
     def _progress(self, slug: str) -> dict:
         d = self.store.labels_of(slug)
@@ -59,6 +60,10 @@ class RecordingsAPI:
             raise Reply(404)
         if (m := re.match(r"^labels/([^/]+)$", path)) and SLUG.match(m[1]):
             return self.store.labels_of(m[1])
+        if (m := re.fullmatch(r"video/([^/]+)", path)) and SLUG.fullmatch(m[1]):
+            if not (self.store.path(m[1]) / "meta.json").is_file():
+                raise Reply(404)
+            return self.videos.state(m[1])
         raise Reply(404)
 
     def put(self, path: str, doc):

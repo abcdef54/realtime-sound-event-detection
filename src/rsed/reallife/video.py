@@ -2,9 +2,9 @@
 
 A prepared recording gets a silent H.264 video.mp4 on the timeline of the audio the model heard (the app's sound still
 comes from the part MP3s). Video source: the clip's .json sidecar (a clip of a long video: source video, start, end),
-else data/real_life/<same name>.mp4, else any other unused .mp4 there. The alignment is checked, not assumed: the
-video's audio track is cross-correlated with the recording (8 kHz) and accepted at a normalised correlation >=
-MIN_CORR; the measured offset is used to cut the video.
+else a video with the same name in the folder of the original audio. `rsed real-life video` also tries the other videos
+of that folder. The alignment is checked, not assumed: the video's audio track is cross-correlated with the recording
+(8 kHz) and accepted at a normalised correlation >= MIN_CORR; the measured offset is used to cut the video.
 
 ffmpeg: $RSED_FFMPEG, else ffmpeg on PATH (a Windows build under WSL gets Windows paths).
 """
@@ -18,15 +18,19 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from threading import Lock, Thread
+from typing import NamedTuple
 
 import numpy as np
 
 from ..recordings import SR, RecordingStore, write_json
 
-DATA = Path("data/real_life")
+VIDEOS = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi"}
 CORR_SR = 8000
 MIN_CORR = 0.6
 VIDEO_SIDE = 480  # shorter side of the app video, in pixels
+WHOLE = 60 * 60 * CORR_SR  # Longer audio is compared in pieces, so the memory stays below 1 GB.
+PIECE = 10 * 60 * CORR_SR
 
 
 @dataclass(frozen=True)
@@ -129,70 +133,162 @@ def align(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
     return lag / CORR_SR, float(vals[i] / den)
 
 
+def locate(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
+    """`align` for audio of any length. The loudest ten minutes of a long recording stand for all of it."""
+    if len(x) + len(y) <= WHOLE:
+        return align(x, y)
+    starts = range(0, max(1, len(x) - PIECE + 1), PIECE)
+    at = max(starts, key=lambda i: float(np.square(x[i:i + PIECE]).sum()))
+    piece = x[at:at + PIECE]
+    best = (0.0, -1.0)
+    for start in range(0, len(y), PIECE):
+        window = y[start:start + 2 * PIECE]
+        if len(window) < min(len(piece), PIECE) // 2 and start:
+            break  # The window before it already holds this end.
+        offset, corr = align(piece, window)
+        if corr > best[1]:
+            best = (offset + (start - at) / CORR_SR, corr)
+    return best
+
+
+def same_name(meta: dict) -> list[Path]:
+    """Videos that the user put beside the original audio under the same name, or under the recording ID."""
+    source = Path(meta.get("source_file") or "")
+    if not source.is_absolute() or not source.parent.is_dir():
+        return []
+    names = {source.stem.casefold(), meta["slug"].casefold()}
+    return sorted(p for p in source.parent.iterdir()
+                  if p.suffix.lower() in VIDEOS and p != source and p.is_file()
+                  and (p.stem.casefold() in names or p.stem.startswith(source.stem + ".")))
+
+
+class Problem(NamedTuple):
+    """Why a recording has no video. The review page translates the code."""
+    code: str
+    name: str = ""
+
+    def __str__(self):
+        text = {"none": "no matching video", "different": "the sound of the video differs from the recording",
+                "partial": "the video does not cover the whole recording", "ffmpeg": "install FFmpeg to add this video",
+                "unreadable": "FFmpeg cannot read this video"}[self.code]
+        return f"{self.name}: {text}" if self.name else text
+
+
 class VideoAttacher:
-    def __init__(self, store: RecordingStore, ff: FFmpeg, min_corr: float = MIN_CORR):
-        self.store, self.ff, self.min_corr = store, ff, min_corr
+    def __init__(self, store: RecordingStore, ff: FFmpeg, min_corr: float = MIN_CORR, folder: Path | None = None):
+        self.store, self.ff, self.min_corr, self.folder = store, ff, min_corr, folder
         self.used = {str(Path(self.store.meta(s)["video"]["source"])) for s in store.slugs()
                      if self.store.meta(s).get("video")}
 
     def recording_audio(self, slug: str) -> np.ndarray:
-        pcm = self.store.pcm(slug).astype(np.float32) / 32768.0
+        """32 kHz -> 8 kHz (box filter; enough for locating the offset), a minute at a time."""
+        pcm = np.load(self.store.path(slug) / "pcm.npy", mmap_mode="r")
         n = len(pcm) // 4 * 4
-        return pcm[:n].reshape(-1, 4).mean(1)  # 32 kHz -> 8 kHz (box filter; enough for locating the offset)
+        return np.concatenate([pcm[a:min(n, a + 60 * SR)].reshape(-1, 4).mean(1, dtype=np.float32) / 32768.0
+                               for a in range(0, n, 60 * SR)] or [np.zeros(0, np.float32)])
 
-    def candidates(self, meta: dict) -> list[tuple[Path, float, float | None]]:
+    def candidates(self, meta: dict, others: bool = True) -> list[tuple[Path, float, float | None]]:
         """(video, start in the video, duration) to try, best guess first."""
         src = Path(meta["source_file"])
         side = src.with_suffix(".json")
         if side.exists():
             s = json.loads(side.read_text(encoding="utf-8"))
-            return [(Path(s["video"]), float(s["start"]), float(s["end"] - s["start"]))]
-        same = [p for p in DATA.glob("*.mp4") if p.stem == src.stem or p.stem.startswith(src.stem + ".")]
-        others = sorted(p for p in DATA.glob("*.mp4") if p not in same and str(p) not in self.used and "__" not in p.stem)
-        return [(p, 0.0, None) for p in same + others]
+            if {"video", "start", "end"} <= s.keys():  # An event label file can have the same name.
+                return [(Path(s["video"]), float(s["start"]), float(s["end"] - s["start"]))]
+        folder = self.folder or src.parent
+        same = same_name(dict(meta, source_file=str(folder.absolute() / src.name)))
+        rest = [] if not others or not folder.is_dir() else sorted(
+            p for p in folder.iterdir() if p.suffix.lower() in VIDEOS and p not in same and p != src
+            and str(p) not in self.used and "__" not in p.stem)
+        return [(p, 0.0, None) for p in same + rest]
 
     def has_direct_source(self, slug: str) -> bool:
-        meta = self.store.meta(slug)
-        c = self.candidates(meta)
-        return bool(c) and (c[0][1] > 0 or c[0][0].stem.startswith(Path(meta["source_file"]).stem))
+        return bool(self.candidates(self.store.meta(slug), others=False))
 
-    def attach(self, slug: str, redo: bool = False) -> bool:
+    def attach(self, slug: str, redo: bool = False, others: bool = True) -> Problem | None:
+        """Add the video, or say why no video fits."""
         d = self.store.path(slug)
         meta = self.store.meta(slug)
         if meta.get("video") and (d / "video.mp4").exists() and not redo:
-            return True
-        x = self.recording_audio(slug)
+            return None
         dur = meta["duration"]
-        for p, start, length in self.candidates(meta):
+        x, problem = None, Problem("none")
+        named = {p for p, _, _ in self.candidates(meta, others=False)}
+        for p, start, length in self.candidates(meta, others):
             info = self.ff.probe(p)
-            if length is None and abs(info["duration"] - dur) > max(5.0, 0.2 * dur):
+            if p not in named and abs(info["duration"] - dur) > max(5.0, 0.2 * dur):
                 continue  # an unrelated video: skip without decoding it
-            off, corr = align(x, self.ff.audio(p, start, length))
+            x = self.recording_audio(slug) if x is None else x
+            y = self.ff.audio(p, start, length)
+            off, corr = locate(x, y) if len(x) and len(y) else (0.0, 0.0)
             if corr < self.min_corr:
+                if p in named:
+                    problem = Problem("different", p.name)
                 continue
             v0 = start + off
             if v0 < -0.05 or v0 + dur > info["duration"] + 0.5:
-                print(f"{slug[:50]}: {p.name[:40]} matches (r={corr:.2f}) but does not cover the recording", flush=True)
+                problem = Problem("partial", p.name)
                 continue
             scale = f"scale=-2:{VIDEO_SIDE}" if info["width"] >= info["height"] else f"scale={VIDEO_SIDE}:-2"
-            self.ff("-ss", f"{max(0.0, v0):.3f}", "-i", self.ff.host(p), "-t", f"{dur:.3f}", "-an", "-vf", scale,
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-pix_fmt", "yuv420p", "-movflags",
-                    "+faststart", self.ff.host(d / "video.mp4"))
+            partial = d / "video.partial.mp4"
+            try:
+                self.ff("-nostdin", "-ss", f"{max(0.0, v0):.3f}", "-i", self.ff.host(p), "-t", f"{dur:.3f}", "-an",
+                        "-vf", scale, "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", self.ff.host(partial))
+                partial.replace(d / "video.mp4")
+            finally:
+                partial.unlink(missing_ok=True)
+            meta = self.store.meta(slug)  # The title can change while a long video is converted.
             meta["video"] = {"file": "video.mp4", "source": str(p), "start_in_source_s": round(v0, 3),
                              "alignment_correlation": round(corr, 3)}
             side = Path(meta["source_file"]).with_suffix(".json")
             if side.exists():
                 s = json.loads(side.read_text(encoding="utf-8"))
-                meta.update(title=s["title"], youtube=s["youtube"],
-                            clip={"video": s["video"], "start": s["start"], "end": s["end"]})
+                if {"title", "youtube", "video", "start", "end"} <= s.keys():
+                    meta.update(title=s["title"], youtube=s["youtube"],
+                                clip={"video": s["video"], "start": s["start"], "end": s["end"]})
             write_json(d / "meta.json", meta)
             self.used.add(str(p))
-            print(f"{slug[:50]}: {p.name[:45]} at {v0:+.2f} s (r={corr:.2f})", flush=True)
-            return True
-        print(f"{slug[:50]}: no matching video; spectrogram only", flush=True)
-        return False
+            return None
+        return problem
 
     def attach_all(self, slugs: list[str], redo: bool = False) -> None:
         # recordings with a same-name video or a clip first, so the unnamed videos are left for the others
         for s in sorted(slugs, key=lambda s: not self.has_direct_source(s)):
-            self.attach(s, redo)
+            problem = self.attach(s, redo)
+            v = self.store.meta(s).get("video") or {}
+            print(f"{s[:50]}: " + (str(problem) if problem else f"{Path(v['source']).name[:45]} at {v['start_in_source_s']:+.2f} s"), flush=True)
+
+
+class LateVideos:
+    """Add a video that appeared after the import, one at a time, while the review page stays open."""
+    def __init__(self, store: RecordingStore):
+        self.store, self.lock, self.turn = store, Lock(), Lock()
+        self.jobs: dict[str, tuple] = {}  # slug: (files, state)
+
+    def state(self, slug: str) -> dict:
+        meta = self.store.meta(slug)
+        video = meta.get("video")
+        if video and (self.store.path(slug) / video["file"]).is_file():
+            return {"state": "ready", "video": video}
+        files = tuple((str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in same_name(meta))
+        if not files:
+            return {"state": "none"}
+        with self.lock:
+            known, state = self.jobs.get(slug, (None, None))
+            if state and (known == files or state["state"] == "working"):
+                return state
+            state = {"state": "working", "name": Path(files[0][0]).name}
+            self.jobs[slug] = files, state
+        Thread(target=self.work, args=(slug, files), daemon=True).start()
+        return state
+
+    def work(self, slug: str, files: tuple) -> None:
+        try:
+            with self.turn:
+                problem = VideoAttacher(self.store, FFmpeg()).attach(slug, others=False)
+        except Exception as exc:
+            problem = Problem("ffmpeg" if isinstance(exc, FileNotFoundError) else "unreadable", Path(files[0][0]).name)
+        with self.lock:
+            # A failure is kept until the user changes the file. A success is read from meta.json.
+            self.jobs[slug] = files, {"state": "failed", **problem._asdict()} if problem else {"state": "none"}

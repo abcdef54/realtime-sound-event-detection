@@ -519,6 +519,12 @@ async function openRecording(slug, partNo = 1) {
   S.labels = Object.assign(emptyLabels(), labels || {});
   renderHeader();
   setupVideo();
+  $("video-note").textContent = "";
+  if (!meta.video) lateVideo(slug, () => S.meta === meta, text => { $("video-note").textContent = text; }, found => {
+    meta.video = found;
+    setupVideo();
+    syncVideo(true);
+  });
   await goPart(Math.min(S.meta.parts.length, Math.max(1, partNo)) - 1);
 }
 

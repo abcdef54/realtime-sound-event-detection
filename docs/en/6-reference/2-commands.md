@@ -27,7 +27,7 @@ Run `rsed COMMAND --help` to see every option of a command with examples. This l
 | `rsed real-life board ID` | Replays a recording on the ESP32 and compares it with the PC |
 | `rsed real-life report ID` | Writes an HTML report |
 | `rsed real-life import-results`, `export-results` | Read and write [result files](5-result-files.md) |
-| `rsed real-life video` | Aligns a video with a recording |
+| `rsed real-life video` | Finds the video of a recording by its sound and adds it to the web page. `--folder` names the folder with the videos |
 | `rsed real-life verdicts` | Compares your judgments of alerts with the judgments that RSED infers from labels |
 | `rsed real-life split` | Compares isolated events with the original recording |
 
