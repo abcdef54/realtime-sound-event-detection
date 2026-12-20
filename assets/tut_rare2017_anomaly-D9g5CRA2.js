@@ -177,7 +177,7 @@ vận hành đã đo. Sự cải thiện không đồng đều theo lớp.
 Backbone INT8 1 s của repo có kích thước khoảng 265 KB ở MN02 và 722 KB ở MN04, với
 tensor arena TFLite Micro trên máy tính khoảng 157 KB và 236 KB. Chênh lệch bộ nhớ chủ
 yếu đến từ backbone. Bảng recall phía trên dùng FP32. Recall INT8 và latency cả pipeline
-trên ESP32-S3 vẫn chưa được đo. [Thông số export trong repo](../../../README.md#tflite--tflite-micro-export-esp32-s3)
+trên ESP32-S3 vẫn chưa được đo. [Thông số export trong repo](https://github.com/abcdef54/realtime-sound-event-detection/blob/d6d961c59010c1449ce2ba2a2cdc9c3f3b19d047/README.md#tflite--tflite-micro-export-esp32-s3)
 
 ### Đối chiếu các hướng đã công bố
 
@@ -635,11 +635,11 @@ cáo và CSV được theo dõi trong Git.
 
 | File | Vai trò |
 |---|---|
-| [\`src/rsed/anomaly/rare2017_data.py\`](../../../src/rsed/anomaly/rare2017_data.py) | Đọc CSV/YAML, lọc nền trùng, chuẩn bị và lưu cache embedding từng cửa sổ. |
-| [\`src/rsed/anomaly/rare2017.py\`](../../../src/rsed/anomaly/rare2017.py) | CLI benchmark, kiểm tra tách tập, fit KNN/LOF/GMM, hiệu chỉnh ngưỡng và tính metric. |
-| [\`src/rsed/anomaly/knn.py\`](../../../src/rsed/anomaly/knn.py) | Lớp \`Normalizer\` dùng chung với các benchmark khác. |
+| [\`src/rsed/anomaly/rare2017_data.py\`](https://github.com/abcdef54/realtime-sound-event-detection/blob/d6d961c59010c1449ce2ba2a2cdc9c3f3b19d047/src/rsed/anomaly/rare2017_data.py) | Đọc CSV/YAML, lọc nền trùng, chuẩn bị và lưu cache embedding từng cửa sổ. |
+| [\`src/rsed/anomaly/rare2017.py\`](https://github.com/abcdef54/realtime-sound-event-detection/blob/d6d961c59010c1449ce2ba2a2cdc9c3f3b19d047/src/rsed/anomaly/rare2017.py) | CLI benchmark, kiểm tra tách tập, fit KNN/LOF/GMM, hiệu chỉnh ngưỡng và tính metric. |
+| [\`src/rsed/anomaly/knn.py\`](https://github.com/abcdef54/realtime-sound-event-detection/blob/d6d961c59010c1449ce2ba2a2cdc9c3f3b19d047/src/rsed/anomaly/knn.py) | Lớp \`Normalizer\` dùng chung với các benchmark khác. |
 | [\`src/rsed/models/extractor.py\`](../../../src/rsed/models/extractor.py) và [\`src/rsed/models/frontend.py\`](../../../src/rsed/models/frontend.py) | Trích HEAR bằng EfficientAT và front-end log-mel. |
-| [\`tests/test_rare2017_anomaly.py\`](../../../tests/test_rare2017_anomaly.py) | Kiểm tra bank chỉ có nền, ghép cảnh báo với sự kiện, giới hạn độ trễ và cách đếm đợt báo. |
+| [\`tests/test_rare2017_anomaly.py\`](https://github.com/abcdef54/realtime-sound-event-detection/blob/d6d961c59010c1449ce2ba2a2cdc9c3f3b19d047/tests/test_rare2017_anomaly.py) | Kiểm tra bank chỉ có nền, ghép cảnh báo với sự kiện, giới hạn độ trễ và cách đếm đợt báo. |
 
 Kiểm kê kết quả xác nhận đủ **30 JSON**, mỗi JSON có đủ ba phương pháp và đủ số sự kiện của
 \`devtest\` và \`evaltest\`. Test suite ở lượt quét hoàn tất với **38 đạt, 2 bỏ qua**.
@@ -773,7 +773,7 @@ MLP 128** cho recall cao hơn ở mức báo nhầm thấp trong các điểm v�
 Backbone INT8 1 s sẵn có lần lượt khoảng **265 KB** và **722 KB**, với tensor arena
 TFLite Micro đo trên máy tính khoảng **157 KB** và **236 KB**. Các bảng recall dùng FP32.
 Hiệu năng khi lượng tử hoá đầu dự đoán và độ trễ toàn pipeline trên ESP32-S3 chưa đo.
-[Thông số export của repo](../../../README.md#tflite--tflite-micro-export-esp32-s3)
+[Thông số export của repo](https://github.com/abcdef54/realtime-sound-event-detection/blob/d6d961c59010c1449ce2ba2a2cdc9c3f3b19d047/README.md#tflite--tflite-micro-export-esp32-s3)
 
 Các đầu có nhãn đã thử học ba lớp TUT. Khả năng chấm **âm thanh lạ chưa định danh** được
 đo riêng bởi nhánh chỉ học nền. Những số F1 và PSDS từ các công bố trên dùng giao thức
@@ -865,7 +865,7 @@ PYTHONPATH=src "$RSED_PROJECT/.venv/bin/python" -m rsed.anomaly.rare2017_home \\
 \`\`\`
 
 Script lưu ngưỡng và số liệu theo lớp tại \`results/tut_rare2017_home/{mn02,mn04}.json\`.
-[Code benchmark home](../../../src/rsed/anomaly/rare2017_home.py)
+[Code benchmark home](https://github.com/abcdef54/realtime-sound-event-detection/blob/d6d961c59010c1449ce2ba2a2cdc9c3f3b19d047/src/rsed/anomaly/rare2017_home.py)
 `,n=`# TUT Rare 2017 window sweep
 
 EfficientAT MN01, MN02 and MN04 were evaluated with 1, 2, 3, 4 and 5 s windows. Each window

@@ -5662,11 +5662,11 @@ The evaluation used 2 s windows and a 1 s hop. Loud recall pools +20/+30 dB mixt
 
 | Model | Head weights | Detector configuration |
 |---|---|---|
-| Micrathene 1 Refit | [MN01 refitted head](strix_compact_heads/mn01.npz) | [MN01 original class map and temporal rules](../../../src/rsed/metadata/hazard_models/strix_1_mn01_fp32_site24h.json) |
-| Tyto 1 Refit | [MN02 refitted head](strix_compact_heads/mn02.npz) | [MN02 entry in the 24h configuration](../../../src/rsed/metadata/hazard_models/strix_1_fp32_site24h.json) |
-| Strix 1 Folded | [MN04 linear head used to derive the folded weights](../../../src/rsed/metadata/hazard_models/strix_head_blocks_logits_w2s.npz) | [MN04 entry in the 24h configuration](../../../src/rsed/metadata/hazard_models/strix_1_fp32_site24h.json) |
+| Micrathene 1 Refit | [MN01 refitted head](strix_compact_heads/mn01.npz) | [MN01 original class map and temporal rules](https://github.com/abcdef54/realtime-sound-event-detection/blob/17d630361be0a8eb318ab7c74e1e8564ebd55a0b/src/rsed/metadata/hazard_models/strix_1_mn01_fp32_site24h.json) |
+| Tyto 1 Refit | [MN02 refitted head](strix_compact_heads/mn02.npz) | [MN02 entry in the 24h configuration](https://github.com/abcdef54/realtime-sound-event-detection/blob/17d630361be0a8eb318ab7c74e1e8564ebd55a0b/src/rsed/metadata/hazard_models/strix_1_fp32_site24h.json) |
+| Strix 1 Folded | [MN04 linear head used to derive the folded weights](https://github.com/abcdef54/realtime-sound-event-detection/blob/17d630361be0a8eb318ab7c74e1e8564ebd55a0b/src/rsed/metadata/hazard_models/strix_head_blocks_logits_w2s.npz) | [MN04 entry in the 24h configuration](https://github.com/abcdef54/realtime-sound-event-detection/blob/17d630361be0a8eb318ab7c74e1e8564ebd55a0b/src/rsed/metadata/hazard_models/strix_1_fp32_site24h.json) |
 
-With the project checkpoints and feature caches, run \`.venv/bin/python scripts/strix_compact_benchmark.py --include-mn01\`. For Refit, the benchmark uses the stored reduced head and recalibrates both thresholds for glass break, scream and fire on the first SINS day. For Folded, it combines the MN04 checkpoint's final classifier weights with the original linear head and uses the original thresholds. [Benchmark implementation](../../../scripts/strix_compact_benchmark.py)
+Use commit \`17d6303\` for the commands in this section. With the project checkpoints and feature caches, run \`.venv/bin/python scripts/strix_compact_benchmark.py --include-mn01\`. For Refit, the benchmark uses the stored reduced head and recalibrates both thresholds for glass break, scream and fire on the first SINS day. For Folded, it combines the MN04 checkpoint's final classifier weights with the original linear head and uses the original thresholds. [Benchmark implementation](https://github.com/abcdef54/realtime-sound-event-detection/blob/17d630361be0a8eb318ab7c74e1e8564ebd55a0b/scripts/strix_compact_benchmark.py)
 
 The benchmark at commit \`17d6303\` records the original, sliced, refitted and folded comparisons. Earlier generations and calibration experiments are also available as research references. [Baseline and supervised heads](embedding_heads_v6_fp32.md) · [24h and 48h calibration](strix_evidence_24h_48h_fp32.md) · [48h fallback experiment](strix_sins_fallback_48h.md)
 `,L=`# Site calibration on SINS (MN04, 5 s windows, hop 2.5 s, 8 kHz)
@@ -6139,7 +6139,7 @@ Mỗi dòng dùng 355 sự kiện. “đpt” là điểm phần trăm. Ở Hosp
 
 [Strix 3.6](../strix_3.6/README.md) là bản trước có cả Quiet và Hospital. Bản này bổ sung sáu điểm AudioSet cho kính vỡ, gồm cả các âm dễ gây nhầm như bát đĩa và dao nĩa. Luật cảnh báo sớm hoạt động cùng luật xác nhận qua nhiều cửa sổ và luật tích lũy bằng chứng.
 
-[Strix 3.7 Quiet](../strix_3.7_quiet/README.md) tập trung vào tiếng người lớn khóc trong môi trường yên tĩnh. Nhóm thử huấn luyện lại với 29 điểm AudioSet, thêm hai điểm tiếng nói và tiếng cười, rồi thêm hai điểm nữa là tiếng nấc và tiếng hét. Bản phát hành chọn phương án thêm hai điểm, có 223 đặc trưng và chỉ có Quiet.
+[Strix 3.7 Quiet](../strix_3.7_quiet/README.md) tập trung vào tiếng người lớn khóc trong môi trường yên tĩnh. Người phát triển thử huấn luyện lại với 29 điểm AudioSet, thêm hai điểm tiếng nói và tiếng cười, rồi thêm hai điểm nữa là tiếng nấc và tiếng hét. Bản phát hành chọn phương án thêm hai điểm, có 223 đặc trưng và chỉ có Quiet.
 
 ### Kiến trúc đã chọn
 
@@ -6163,7 +6163,7 @@ Quiet dùng 23,97 giờ SINS Tune, khớp 12 đợt cảnh báo hiệu chuẩn c
 
 ### Kính vỡ là điểm xuất phát
 
-Nhóm đối chiếu 232 tệp FSD50K với thời gian kính thực sự vỡ. Trong 2.145 cửa sổ từng mang nhãn dương, nhóm giữ 1.669, chuyển 425 thành âm tính và loại 51 cửa sổ chưa rõ. Các khoảng từ cùng một bản ghi gốc nằm cùng phía huấn luyện hoặc đối chứng.
+Người phát triển đối chiếu 232 tệp FSD50K với thời gian kính thực sự vỡ. Trong 2.145 cửa sổ từng mang nhãn dương, người phát triển giữ 1.669, chuyển 425 thành âm tính và loại 51 cửa sổ chưa rõ. Các khoảng từ cùng một bản ghi gốc nằm cùng phía huấn luyện hoặc đối chứng.
 
 | Thử nghiệm | Thay đổi so với bước trước |
 |---|---|
@@ -6174,13 +6174,13 @@ Nhóm đối chiếu 232 tệp FSD50K với thời gian kính thực sự vỡ. 
 | H và N | Tách hai nhóm âm tính, lần lượt thêm vào C để đo riêng tác dụng |
 | N_all | Dùng head kính N và bổ sung 1.502 cửa sổ bình thường từ 109 đoạn cho các head còn lại |
 
-Nhóm thử lại A và B trên nền 4 cảnh gần với Hospital và toàn bộ 13 cảnh CochlScene, tách người thu giữa train và hiệu chuẩn. Ở mức hai cảnh báo hiệu chuẩn cho kính, B trên 4 cảnh đạt 13, 13 và 19 lần trúng trên 44 sự kiện qua ba lần khởi tạo. B trên 13 cảnh đạt 14, 15 và 14. Phương án 13 cảnh ổn định hơn nên nhóm giữ B để thử kết hợp.
+Người phát triển thử lại A và B trên nền 4 cảnh gần với Hospital và toàn bộ 13 cảnh CochlScene, tách người thu giữa train và hiệu chuẩn. Ở mức hai cảnh báo hiệu chuẩn cho kính, B trên 4 cảnh đạt 13, 13 và 19 lần trúng trên 44 sự kiện qua ba lần khởi tạo. B trên 13 cảnh đạt 14, 15 và 14. Phương án 13 cảnh ổn định hơn nên người phát triển giữ B để thử kết hợp.
 
 ### Học âm thanh bình thường bằng cách nào?
 
-Nhóm thử hai cách. Với **N_all**, các head nhận thêm âm bình thường làm ví dụ âm tính. Với **N1**, một head riêng ước lượng khả năng âm thanh bình thường rồi hạ điểm của bảy lớp học được. Tiếng nổ giữ nguyên.
+Người phát triển thử hai cách. Với **N_all**, các head nhận thêm âm bình thường làm ví dụ âm tính. Với **N1**, một head riêng ước lượng khả năng âm thanh bình thường rồi hạ điểm của bảy lớp học được. Tiếng nổ giữ nguyên.
 
-Nhóm thử riêng các đoạn có nhãn, nền SINS, nền CochlScene, kết hợp các nguồn, im lặng kỹ thuật số và nhiễu trắng hoặc hồng rất nhỏ. Các mức âm lượng gồm bản gốc, −6 dB và +6 dB. Mỗi mẫu gốc giữ nguyên tổng trọng số qua ba phiên bản.
+Người phát triển thử riêng các đoạn có nhãn, nền SINS, nền CochlScene, kết hợp các nguồn, im lặng kỹ thuật số và nhiễu trắng hoặc hồng rất nhỏ. Các mức âm lượng gồm bản gốc, −6 dB và +6 dB. Mỗi mẫu gốc giữ nguyên tổng trọng số qua ba phiên bản.
 
 N1 dành 5% trọng số mẫu bình thường cho nền cực nhỏ, 85% cho nền môi trường và 10% cho nhãn thủ công. Khi dùng B trên 13 cảnh ở Hospital, tăng giảm âm lượng giúp N1 tăng từ 241 lên 242/355 nhưng thêm một lượt nhầm kính. Kết quả này dẫn đến phép thử N1 cùng N_all.
 
@@ -6192,7 +6192,7 @@ Khi chạy trực tiếp cấu hình Hospital B + N1 trên bản phối SINS, s�
 
 ### Vì sao phải tách lại dữ liệu nền?
 
-Trong 150.000 cửa sổ nền gốc của head chung, 21.283 cửa sổ xuất hiện lại ở lần hiệu chuẩn Hospital được chọn. Khi tách người thu, quy mô train của head chung có thêm âm bình thường giảm từ 219.921 xuống 111.297 cửa sổ. Nhóm thử bổ sung 108.624 cửa sổ thực khác cho head chung và head trẻ khóc. Với head người lớn khóc, bốn cảnh đã hết mẫu phù hợp nên nhóm thử thêm 118.170 cửa sổ từ chín cảnh còn lại.
+Trong 150.000 cửa sổ nền gốc của head chung, 21.283 cửa sổ xuất hiện lại ở lần hiệu chuẩn Hospital được chọn. Khi tách người thu, quy mô train của head chung có thêm âm bình thường giảm từ 219.921 xuống 111.297 cửa sổ. Người phát triển thử bổ sung 108.624 cửa sổ thực khác cho head chung và head trẻ khóc. Với head người lớn khóc, bốn cảnh đã hết mẫu phù hợp nên người phát triển thử thêm 118.170 cửa sổ từ chín cảnh còn lại.
 
 | Phiên bản huấn luyện tách người thu | B + N1 | B + âm tính bình thường + N1 |
 |---|---:|---:|
@@ -6200,7 +6200,7 @@ Trong 150.000 cửa sổ nền gốc của head chung, 21.283 cửa sổ xuất 
 | Khôi phục head chung và trẻ khóc | **240/355** | **236/355** |
 | Khôi phục thêm head người lớn khóc | 236/355 | 228/355 |
 
-Nhóm cũng giữ các head gốc của N_all rồi thay riêng head kính bằng B. Hospital đạt 246/355, giảm một sự kiện so với N_all nhưng giảm số lượt nhầm kính từ 13 xuống 8 trên 110 lượt. Thêm N1 đạt 245/355 và 9 lần nhầm kính. Khi hiệu chỉnh Quiet, hai bản này đạt 281 và 275/355, thấp hơn 287 của N_all.
+Người phát triển cũng giữ các head gốc của N_all rồi thay riêng head kính bằng B. Hospital đạt 246/355, giảm một sự kiện so với N_all nhưng giảm số lượt nhầm kính từ 13 xuống 8 trên 110 lượt. Thêm N1 đạt 245/355 và 9 lần nhầm kính. Khi hiệu chỉnh Quiet, hai bản này đạt 281 và 275/355, thấp hơn 287 của N_all.
 
 | Ứng viên | Quiet /355 | Hospital /355 | Nhầm kính ở Hospital /110 |
 |---|---:|---:|---:|
@@ -6231,7 +6231,7 @@ G dẫn đầu trên bản phối nhưng mất 8 lần phát hiện trên 175 l�
 
 ## Kết quả từng loại âm thanh trên bản ghi thực tế
 
-Nhóm chạy cả hai cấu hình trên cùng 98 bản ghi dài tổng cộng 99,8 phút. Mỗi dòng dưới đây đếm số sự kiện phát hiện trong 5 giây. Cột Quiet lấy 3.7 Quiet làm mốc. Cột Hospital lấy 3.6 làm mốc.
+Người phát triển chạy cả hai cấu hình trên cùng 98 bản ghi dài tổng cộng 99,8 phút. Mỗi dòng dưới đây đếm số sự kiện phát hiện trong 5 giây. Cột Quiet lấy 3.7 Quiet làm mốc. Cột Hospital lấy 3.6 làm mốc.
 
 | Âm thanh | Số nhãn | Quiet cũ → mới | Thay đổi | Hospital cũ → mới | Thay đổi |
 |---|---:|---:|---:|---:|---:|
@@ -6249,7 +6249,7 @@ Nhóm chạy cả hai cấu hình trên cùng 98 bản ghi dài tổng cộng 99
 
 Ở Quiet, 3.8 bắt được 15 sự kiện mà 3.7 bỏ lỡ và bỏ lỡ 11 sự kiện mà 3.7 bắt được. Ở Hospital, 3.8 bắt thêm 14 và mất 2 so với 3.6. Riêng trẻ khóc chiếm một nửa mức tăng ròng ở Hospital.
 
-Khoảng tin cậy 95% cho thay đổi recall là **−2,11 đến +4,86 điểm phần trăm ở Quiet** và **+1,06 đến +6,55 ở Hospital**. Nhóm lấy mẫu lại 10.000 lần theo 54 nguồn video có sự kiện. Chưa đủ bằng chứng để kết luận 3.8 sẽ có recall cao hơn 3.7 Quiet trên mọi tập mới.
+Khoảng tin cậy 95% cho thay đổi recall là **−2,11 đến +4,86 điểm phần trăm ở Quiet** và **+1,06 đến +6,55 ở Hospital**. Người phát triển lấy mẫu lại 10.000 lần theo 54 nguồn video có sự kiện. Chưa đủ bằng chứng để kết luận 3.8 sẽ có recall cao hơn 3.7 Quiet trên mọi tập mới.
 
 ### Cách chấm và số nhãn
 
@@ -6259,7 +6259,7 @@ Các báo cáo phát hành trước có 353 nhãn. Hai nhãn bổ sung tại má
 
 ## Ảnh hưởng của âm lượng và cảnh báo nền
 
-Mỗi môi trường có 2.275 bản phối từ 460 clip nguồn, gồm cả 90 lượt người lớn khóc. Nhóm giữ nguyên sự kiện, thời điểm và độ lớn tương đối, rồi thay nền. Quiet dùng SINS giới hạn băng thông. Hospital dùng 2.275 đoạn CochlScene Val riêng biệt ở bốn cảnh với đầy đủ băng thông. Mỗi phép thử yêu cầu phát hiện đúng lớp trong 5 giây.
+Mỗi môi trường có 2.275 bản phối từ 460 clip nguồn, gồm cả 90 lượt người lớn khóc. Người phát triển giữ nguyên sự kiện, thời điểm và độ lớn tương đối, rồi thay nền. Quiet dùng SINS giới hạn băng thông. Hospital dùng 2.275 đoạn CochlScene Val riêng biệt ở bốn cảnh với đầy đủ băng thông. Mỗi phép thử yêu cầu phát hiện đúng lớp trong 5 giây.
 
 | Mức so với nền | Số lượt | 3.7 Quiet | 3.8 Quiet | 3.6 Hospital | 3.8 Hospital |
 |---|---:|---:|---:|---:|---:|
@@ -6305,7 +6305,7 @@ Quiet có 7 → 12 cảnh báo trên 21,57 giờ. Hospital có 6 → 4 trên 6,4
 
 Qua năm lần chọn nền Train gần 24 giờ, Strix 3.8 đạt **247–248/355** trên bản ghi thực tế và **1.369–1.380/2.275** trên bản phối. Số cảnh báo nền sau sàng lọc dao động từ 4 đến 5. Cả năm lần lấy mẫu đều có nền trùng với train và trùng một phần với nhau.
 
-Nhóm kiểm tra thêm trên 70 người thu khác thuộc CochlScene Val, chia thành 5 nhóm, mỗi nhóm 14 người. Mỗi lượt dùng 4 nhóm để hiệu chỉnh mức dịch của bảy lớp và chấm trên nhóm còn lại. Mỗi đoạn nền chỉ góp kết quả một lần. Nhóm giữ nguyên các quy tắc gốc và thiết lập tiếng nổ.
+Người phát triển kiểm tra thêm trên 70 người thu khác thuộc CochlScene Val, chia thành 5 nhóm, mỗi nhóm 14 người. Mỗi lượt dùng 4 nhóm để hiệu chỉnh mức dịch của bảy lớp và chấm trên nhóm còn lại. Mỗi đoạn nền chỉ góp kết quả một lần. Người phát triển giữ nguyên các quy tắc gốc và thiết lập tiếng nổ.
 
 | Kiểm tra chéo | Đúng trên 2.275 bản phối | Cảnh báo nền |
 |---|---:|---:|
@@ -6369,7 +6369,7 @@ Khi biên dịch, ghép \`features_int8.tflite\` trong gói với [cấu hình C
 
 Giữ nguyên bộ trích đặc trưng, cả bốn head N_all, mức dịch điểm và cấu hình Quiet. Với Hospital, hạ ngưỡng cảnh báo sớm tiếng hét từ 6,226732 xuống 5,6, giữ nguyên cách tính điểm từ lịch sử tám cửa sổ. Thêm cảnh báo sớm tiếng trẻ khóc khi logit đã hiệu chỉnh vượt 5,6 trên một cửa sổ. Luật xác nhận qua nhiều cửa sổ, tích lũy bằng chứng và đổi nhãn vẫn hoạt động như trước. Các ngưỡng này áp dụng cho logit, không phải xác suất.
 
-Trước khi so sánh, nhóm thử thay đổi điểm từng lớp và các nhánh quyết định riêng lẻ trên chính dữ liệu này. Bảng tóm tắt các phương án liên quan đến tiếng hét và trẻ khóc. Tăng điểm tiếng hét thêm 0,25 cho recall cao nhất, nhưng vượt mức 15 đợt hiệu chuẩn của bản gốc. Chỉ thay ngưỡng cảnh báo sớm cho phép giữ mức này.
+Trước khi so sánh, người phát triển thử thay đổi điểm từng lớp và các nhánh quyết định riêng lẻ trên chính dữ liệu này. Bảng tóm tắt các phương án liên quan đến tiếng hét và trẻ khóc. Tăng điểm tiếng hét thêm 0,25 cho recall cao nhất, nhưng vượt mức 15 đợt hiệu chuẩn của bản gốc. Chỉ thay ngưỡng cảnh báo sớm cho phép giữ mức này.
 
 | Phương án Hospital | Đúng trong 5 giây /355 | Recall | Khớp đúng lớp /355 | Phối nền /2.275 | Hiệu chuẩn /23,85 giờ |
 |---|---:|---:|---:|---:|---:|
@@ -6441,6 +6441,8 @@ Both versions ran on the same 98 recordings with 355 labelled events. Recall cou
 
 Hospital gained four labelled events across three recordings. One window detected two adjacent screams. Two other recordings contributed one baby cry each. No previously detected label was lost. The threshold study used this benchmark to compare candidates. The hospital-like background is drawn from CochlScene, with some overlap between training and calibration. These numbers describe the benchmark and do not establish performance at a new hospital.
 
+[Both profiles on quiet and crowded audio](profiles/README.md) compares the alerts and the recall of each profile in the wrong kind of place.
+
 ## Model asset
 
 The release asset \`strix_4.0.zip\` follows the Strix 3.6 layout. It contains a single top-level directory with two paths relative to the repository root.
@@ -6475,7 +6477,60 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 .venv/bin/python -m rsed real-life eval --model strix_4.0
 .venv/bin/python "$release/verify.py"
 \`\`\`
-`,X=`# Adult crying with selected AudioSet logits
+`,X=`# Both profiles of Strix 4.0 on quiet and crowded audio
+
+The two profiles share one network and one set of heads. Only the thresholds, the logit shifts and the early alerts differ. This test runs each profile on both kinds of audio and shows what the choice of profile changes.
+
+## Alerts on background audio
+
+These recordings have no labeled events, so every alert counts as false.
+
+| Background | Hours | Quiet (\`home\`) | Hospital (\`hospital\`) |
+|---|---:|---:|---:|
+| SINS Test | 13.58 | 7 (0.52 per hour) | 2 (0.15 per hour) |
+| SINS, later days | 7.99 | 5 (0.63 per hour) | 0 |
+| CochlScene Val, screened by listeners | 6.47 | 51 (7.89 per hour) | 4 (0.62 per hour) |
+| CochlScene Test, not screened | 6.61 | 110 (16.65 per hour) | 10 (1.51 per hour) |
+
+## Recall on mixtures
+
+Each cell counts detected events. Class-aware needs the exact class. Class-agnostic accepts an alert of any class. Explosion and fireworks are one class.
+
+| Mixtures | Events | Profile | Class-aware @5s | Class-agnostic @5s | Class-aware @any | Class-agnostic @any |
+|---|---:|---|---:|---:|---:|---:|
+| SINS Test | 2,275 | Quiet | 1,198 (52.66%) | 1,243 (54.64%) | 1,242 (54.59%) | 1,295 (56.92%) |
+| | | Hospital | 997 (43.82%) | 1,036 (45.54%) | 1,042 (45.80%) | 1,085 (47.69%) |
+| CochlScene Val | 2,275 | Quiet | 1,650 (72.53%) | 1,706 (74.99%) | 1,693 (74.42%) | 1,753 (77.05%) |
+| | | Hospital | 1,376 (60.48%) | 1,414 (62.15%) | 1,419 (62.37%) | 1,453 (63.87%) |
+| CochlScene Test | 2,185 | Quiet | 1,605 (73.46%) | 1,657 (75.84%) | 1,640 (75.06%) | 1,690 (77.35%) |
+| | | Hospital | 1,354 (61.97%) | 1,384 (63.34%) | 1,400 (64.07%) | 1,429 (65.40%) |
+
+### Loud events only
+
+These events are 20 or 30 dB above the background. The table above pools them with the events at 0 to 12 dB, which are harder to hear.
+
+| Mixtures | Events | Profile | Class-aware @5s | Class-agnostic @5s | Class-aware @any | Class-agnostic @any |
+|---|---:|---|---:|---:|---:|---:|
+| SINS Test | 886 | Quiet | 714 (80.59%) | 726 (81.94%) | 726 (81.94%) | 741 (83.63%) |
+| | | Hospital | 588 (66.37%) | 606 (68.40%) | 604 (68.17%) | 624 (70.43%) |
+| CochlScene Val | 886 | Quiet | 811 (91.53%) | 823 (92.89%) | 820 (92.55%) | 832 (93.91%) |
+| | | Hospital | 727 (82.05%) | 741 (83.63%) | 739 (83.41%) | 750 (84.65%) |
+| CochlScene Test | 850 | Quiet | 781 (91.88%) | 791 (93.06%) | 787 (92.59%) | 797 (93.76%) |
+| | | Hospital | 706 (83.06%) | 718 (84.47%) | 716 (84.24%) | 726 (85.41%) |
+
+CochlScene Test has no adult crying mixtures. SINS audio stops at 8 kHz, so compare the two profiles within one background and not the backgrounds with each other.
+
+The counts 4, 1,198 and 1,376 match the [release checks](../verification.json) of Strix 4.0. [\`results.json\`](results.json) also has the recall at each level and the two calibration backgrounds, which are not tests.
+
+## Reproduce
+
+The test needs the rendered SINS and CochlScene parts and the cached INT8 features of Strix 3.7 Quiet, which has the same feature model. It ran with the source code of RSED 0.22.0 from \`main\`. From the repository root of this branch, set \`RSED_SRC\` to the \`src\` folder of that version.
+
+\`\`\`bash
+OMP_NUM_THREADS=2 PYTHONPATH="$RSED_SRC" .venv/bin/python \\
+	research/benchmark_results/labelled_hazards/strix_4.0/profiles/measure.py
+\`\`\`
+`,Z=`# Adult crying with selected AudioSet logits
 
 The study uses the released Strix 3.6 detector and its 29 INT8 AudioSet outputs. It replaces only the adult-cry score and its two thresholds. All arms keep the MN04 backbone, the two-window head context, the shipped k-of-n and evidence rules, the early alerts on other classes, and the dog's 0.99 relabelling threshold. The hazard is the existing adult-cry class, which includes the labelled crying and distress sounds. The study uses the existing taxonomy.
 
@@ -6596,7 +6651,7 @@ python research/benchmark_results/labelled_hazards/strix_adult_cry_logits/study.
 \`\`\`
 
 Candidate weights and the locked threshold choices are written under \`results/strix_adult_cry_logits\`. [Full results](results.json) include thresholds, recall and timing by class, the five mixture levels, background episode rates by class, and real-recording alert counts and rates.
-`,Z=`# Quiet Strix profile follow-up
+`,Q=`# Quiet Strix profile follow-up
 
 This follow-up compares the existing shipping Strix 3.6 head, the 29-logit refit, and the +2 and +4 refits under the quiet profile. The fits and the other hazard outputs stay fixed. Thresholds are swept only for adult crying while the shipping dog-bark arbitration stays active. The hospital-like profile keeps its shipping detector.
 
@@ -6659,7 +6714,7 @@ python "$study/quiet.py" run
 \`\`\`
 
 The prepare phase exports a compact graph and tests a sample of each extraction against TFLite Micro. The run phase checks the compact graph against the archived wide outputs on sampled windows from every real recording. The exact host delegate is optional for extraction. [Full results](quiet_results.json) include the thresholds, bootstrap intervals, and each hazard's recall, latency, and background alert rates.
-`,Q=`# Compact Strix 1 on SINS, 24h independent fallback budget
+`,$=`# Compact Strix 1 on SINS, 24h independent fallback budget
 
 All variants use the frozen per-hazard k-of-n rules, SINS Node1 first-day calibration, and the same held-out mixtures and 13.58 h of background. 1A and 1B recalibrate only the three supervised hazards (both thresholds). Folded uses all original thresholds. Fire contributes to false alarms only. Mid includes +12 dB for scream.
 
@@ -6717,7 +6772,7 @@ The backbone ran in FP32 when the caches were created. The historical cache stor
 1B repeats the original CochlScene Train recipe, user/event holdout for weight-decay selection, 150,000 background windows, and final refit. Only the three deployed supervised outputs count toward compact inference parameters. This is a cached-feature benchmark on one home.
 
 Run \`scripts/strix_compact_benchmark.py\` with the project Python and committed refitted weights. To repeat training, run \`scripts/strix_compact_train.py\` first.
-`,$=`# Compact Strix 1 on SINS, 24h independent fallback budget
+`,ee=`# Compact Strix 1 on SINS, 24h independent fallback budget
 
 MN03 is unmeasured. No pretrained AudioSet checkpoint was available. All measured backbones use identical SINS manifests and window counts.
 
@@ -6796,7 +6851,7 @@ The backbone ran in FP32 when the caches were created. The historical cache stor
 1B repeats the original CochlScene Train recipe, user/event holdout for weight-decay selection, 150,000 background windows, and final refit. Only the three deployed supervised outputs count toward compact inference parameters. This is a cached-feature benchmark on one home.
 
 Run \`scripts/strix_compact_benchmark.py\` with the project Python and committed refitted weights. To repeat training, run \`scripts/strix_compact_train.py\` first. For MN01, run \`scripts/strix_mn01_train.py\` and benchmark with \`--include-mn01\`.
-`,ee=`# Selected Strix 1 FP32 inference latency
+`,te=`# Selected Strix 1 FP32 inference latency
 
 12th Gen Intel(R) Core(TM) i7-12700H, WSL, PyTorch 2.11.0+cu128, one CPU thread pinned to logical CPU 0. Each invocation uses one synthetic 2 s mono 32 kHz window. The variants use the same eight inputs in rotation. Within each trial the order is randomized. Each timing has 30 warmup trials.
 
@@ -6815,7 +6870,7 @@ Waveform timing includes log-mel, the convolutional backbone, pooling, FC1 and t
 - MN04 Folded: 23,110,535 to 22,846,080 convolution and dense MACs per window (1.14% reduction).
 
 Reproduce with \`.venv/bin/python scripts/strix_compact_latency.py\`. Host latencies apply to this eager PyTorch CPU implementation. The ESP32-S3 deployment uses a different architecture, memory system and runtime.
-`,te=`# Selected Strix 1 FP32 inference latency
+`,ne=`# Selected Strix 1 FP32 inference latency
 
 12th Gen Intel(R) Core(TM) i7-12700H, WSL, PyTorch 2.11.0+cu128, one CPU thread pinned to logical CPU 0. Each invocation uses one synthetic 2 s mono 32 kHz window. The variants use the same eight inputs in rotation. Within each trial the order is randomized. Each timing has 30 warmup trials.
 
@@ -6841,7 +6896,7 @@ Waveform timing includes log-mel, the convolutional backbone, pooling, FC1 and t
 - MN04 Folded: 23,110,535 to 22,846,080 convolution and dense MACs per window (1.14% reduction).
 
 Reproduce with \`.venv/bin/python scripts/strix_compact_latency.py --include-mn01\`. Host latencies apply to this eager PyTorch CPU implementation. The ESP32-S3 deployment uses a different architecture, memory system and runtime.
-`,ne=`# MN02 and MN04 Strix on SINS with accumulated evidence and a second calibration day
+`,re=`# MN02 and MN04 Strix on SINS with accumulated evidence and a second calibration day
 
 **MN04 Strix performed best with the existing 24-hour N-shots rule.** At 24 hours, accumulation detected seven additional mid-level sirens (80 vs 73 out of 94), but missed ten additional alarms and thirteen additional baby cries. The second day alone reduced mid-level recall by 3.5 percentage points with the same two false alarms.
 
@@ -6917,7 +6972,7 @@ The original experiment replaced the three sustained-hazard rules. This diagnost
 For alarm the original rule needs 3 of 4 scores at or above 0.06755. Accumulation requires one weighted sum at or above 0.65451. Reusing 0.06755 as a threshold on the accumulated scale would trigger 29 alarm episodes in the calibration background. On SINS mixture \`sins/test/alarm/fsd50k/eval/182401/1\`, the first three raw scores were 0.105, 0.139 and 0.265. The accumulated score peaked at 0.558 across the entire mixture. Only N-shots detected the event.
 
 On the 23.97-hour calibration background, N-shots, replacement and combined yielded 9, 9 and 10 system episodes respectively. On the 13.58-hour test background the counts were 2, 3 and 3 (0.15, 0.22 and 0.22 per hour). This is a retrospective check on one home.
-`,re=`# Burst/pop and Bang as Strix explosion inputs
+`,ie=`# Burst/pop and Bang as Strix explosion inputs
 
 This study compares five configurations of the merged explosion output on Strix 3.6 and Strix 3.7 Quiet, in both quiet and hospital-like settings. The 3.7 hospital-like setting is an experimental replay using the 3.6 hospital policy and the previously calibrated hospital thresholds for the 3.7 adult-cry head. The other seven hazard scores and their threshold rules carry over from each base.
 
@@ -7010,7 +7065,7 @@ python "$study/study_explosion.py" evaluate
 \`\`\`
 
 Candidate heads and locked policies are saved under \`results/strix_explosion_logits\`. [Full results](results.json) include per-class counts, recall timing, background rates, mixture levels, and the confuser challenge.
-`,ie=`# Quiet Strix explosion refit follow-up
+`,ae=`# Quiet Strix explosion refit follow-up
 
 This compares the shipping explosion readout in Strix 3.7 Quiet with the four-input refit from the [first experiment](README.md). Both use the same INT8 logits for Explosion, Boom, Fireworks and Firecracker. The other hazard decisions use the shipping configuration. The refit weights are reused from the first experiment.
 
@@ -7071,7 +7126,7 @@ python "$study/quiet_refit.py" evaluate
 \`\`\`
 
 The prepare command reuses the [quiet-profile background cache](../strix_adult_cry_logits/quiet.md) when available. The result file includes locked thresholds, exact counts, recall and rates by hazard, and the paired intervals. [Full results](quiet_refit_results.json)
-`,ae=`# Strix 3.5 evidence accumulation over 3 to 12 windows
+`,oe=`# Strix 3.5 evidence accumulation over 3 to 12 windows
 
 **Keep 3 windows with equal weights.** Selection on development data picks the released 3 windows with equal weights at hospital-like settings. At home it picks 3 windows with weights decaying by 0.7, which ties the release on real recordings: 268 against 267 hits, with 6 against 5 test background episodes. Longer accumulation moves the operating point rather than improving it:
 - **Home:** it finds more real events, but also raises test background alarms. At the same test alarm count of 8, the release at 2 alarms per hazard per day finds 282 real events. The best longer setting at 1 per day finds 277.
@@ -7189,7 +7244,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \\
   python research/benchmark_results/labelled_hazards/strix_fallback_variants/experiment.py \\
   results/strix_fallback_length --sweep length
 \`\`\`
-`,oe=`# Three changed evidence-accumulation formulas for Strix 3.5
+`,se=`# Three changed evidence-accumulation formulas for Strix 3.5
 
 **Keep the released accumulation (fallback) formula.** None of the three formulas raised recall within 5 seconds on the labelled real recordings at both sites without adding background alarms, at either 1 or 2 alarms per hazard per day. Each formula replaced only the fallback score, alone, in an otherwise unchanged Strix 3.5:
 
@@ -7333,7 +7388,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \\
   python research/benchmark_results/labelled_hazards/strix_fallback_variants/experiment.py \\
   results/strix_fallback_variants
 \`\`\`
-`,se=`# Strix with fixed background gain across hazard levels
+`,ce=`# Strix with fixed background gain across hazard levels
 
 Paired fp32 test using the published 2 s Strix heads, 1 s hop and 0.5 false alarms/hour calibration budget. The experimental renderer keeps the same background waveform and applies only the requested event gain. Floating-point samples can exceed full scale and pass directly into the existing front end. The original mixer remains the default.
 
@@ -7379,7 +7434,7 @@ From the repository root with the v6 caches, original audio and Strix heads avai
 .venv/bin/python scripts/strix_mixer_experiment.py --extract
 .venv/bin/python scripts/strix_mixer_experiment.py
 \`\`\`
-`,ce=`# Strix 3.5 with 23 and 527 AudioSet logits
+`,le=`# Strix 3.5 with 23 and 527 AudioSet logits
 
 Both variants use the shipped MN04 INT8 backbone and the same 192 pooled block features. The 527-logit graph preserves every operation and output in the released feature model. A new INT8 pointwise convolution reads the classifier's shared 512-value INT8 hidden activation. Its filters and bias come from the other 504 rows of the original MN04 AudioSet classifier. Filters use symmetric per-channel quantization and all 504 output logits use scale 0.125 and zero point 64. The wide head inputs contain each AudioSet class exactly once. The original 23 values retain their individual output quantization.
 
@@ -7413,7 +7468,7 @@ python "$study/compare.py" train 527
 python "$study/compare.py" evaluate 23
 python "$study/compare.py" evaluate 527
 \`\`\`
-`,le=`# Strix 3.5 results
+`,ue=`# Strix 3.5 results
 
 Each pair reports **23 logits → 527 logits**. Detection counts use a five-second deadline. Both variants use the same 98 real recordings and 353 events.
 
@@ -7479,7 +7534,7 @@ The matched background recorded 10 and 10 episodes over 6.61 h.
 The dataset cache audit compared 659,797 shared windows against the old extraction and found 0 windows with differences. The old real-life archive differed on 4 windows across 2 recordings. Both model variants used the same freshly extracted common features. Class-specific episode counts can overlap.
 
 The [full results](results.json) include thresholds, class latency, detections by mixture level and each calibration and background count.
-`,ue=`# Adding selected AudioSet logits to Strix 3.5
+`,de=`# Adding selected AudioSet logits to Strix 3.5
 
 The base starts with the refitted 23-logit Strix 3.5 heads, pooled MN04 block features, and released decision rules from the [23–527 experiment](results.md). Each candidate retrains only a single output on the same 218,419 labelled training windows, with the same binary cross-entropy weighting and regularization. The 23-logit refit control also trains a single output to measure the effect of refitting alone.
 
@@ -7590,7 +7645,7 @@ python research/benchmark_results/labelled_hazards/strix_full_audioset/selected.
 \`\`\`
 
 The [full results](selected_results.json) contain counts and latency by hazard, onset signal level, matched thresholds and background split.
-`,de=`# Selected glass logits with the three-rule Strix policy
+`,fe=`# Selected glass logits with the three-rule Strix policy
 
 The experiment reuses the one-output fits from the [selected-logit comparison](selected.md). The released k-of-n and evidence-accumulation rules are joined by the [locked auxiliary early-alert policy](../strix_score_history/final_validation.md). The glass early statistic uses the locked eight-window coefficients at home and the current logit for the hospital-like profile. The expanded heads change the input logit sequence. Their glass thresholds are recalibrated on the original site background. The other seven hazards keep the released head scores and the locked decision policy in each comparison.
 
@@ -7645,7 +7700,7 @@ Generate the feature caches and the selected heads using the [selected-logit set
 \`\`\`bash
 python research/benchmark_results/labelled_hazards/strix_full_audioset/selected_early.py
 \`\`\`
-`,fe=`# Strix 3.5 glass-break spectral verification
+`,pe=`# Strix 3.5 glass-break spectral verification
 
 Rule 4 is an experimental PC replay for glass break. It takes the current 2 s log-mel spectrogram and the glass score from the frozen Strix 3.5 INT8 backbone. The reference is the [locked three-rule policy](../strix_score_history/final_validation.md) with k-of-n, accumulation and early alert.
 
@@ -7701,7 +7756,7 @@ To run the frozen evaluation with the original recording cache and labels plus t
 \`\`\`bash
 python research/benchmark_results/labelled_hazards/strix_glass_spectral_rule/evaluate_frozen.py /tmp/strix_glass_rule4_frozen.json
 \`\`\`
-`,pe=`# Strix threshold calibration on 24 or 48 hours of hospital-like background
+`,me=`# Strix threshold calibration on 24 or 48 hours of hospital-like background
 
 Both fp32 Strix backbones used frozen supervised heads and the existing 2-second windows, 1-second hop and N-shots procedure. Classes and rules were selected on full-band ASC dev. Only thresholds were calibrated on CochlScene Train, at a system target of 0.5 false alarms/hour split equally across nine hazards. The default mixer was used.
 
@@ -7759,7 +7814,7 @@ Each cell shows near recall / mid recall / false alarms on test. Per-hazard medi
 | dog_bark | 20.2% / 0.0% / 0 | 32.8% / 0.0% / 0 | 68.0% / 29.9% / 0 | 68.0% / 29.9% / 0 |
 
 Reproduce from the project root with the v6 caches and frozen Strix heads using \`OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_hospital_calibration.py\`. Per-draw results are written to \`results/hazards/strix_hospital_calibration.json\`.
-`,me=`# Deployed int8 detectors (as on the ESP32-S3) vs FP32 on SINS, 24 h calibration
+`,he=`# Deployed int8 detectors (as on the ESP32-S3) vs FP32 on SINS, 24 h calibration
 
 Tyto 1 Refit (MN02) and Strix 1 Folded (MN04). int8 = the exact models flashed to the board, run with TFLite Micro reference kernels (bit-exact with the board on 296 windows), inputs quantised like the board. Same windows, rules, fallback and 13.58 h home test as \`strix_compact_24h_with_mn01.md\`. Loud = +20/+30 dB, mid = +6/+10 dB (+12 dB scream), fire counts toward false alarms only.
 
@@ -7811,7 +7866,7 @@ Per-hazard false alarms do not add up to the totals, because episodes of differe
 - **There is an export flaw that does not affect these results.** The int8 output range of the AudioSet logits ends at +0.60 (Tyto) and +0.73 (Strix), because the neutral calibration audio has few loud hazard sounds. Every deployed AudioSet threshold lies below that cap, and the fallback only accumulates windows below the threshold, so no decision changes. A re-export with calibration audio that contains hazard sounds should still fix it.
 
 Produced by \`scripts/strix_int8_board_benchmark.py\`; numbers in \`strix_int8_board_24h.json\`.
-`,he=`# Joint calibration of Strix 3.5 alert thresholds
+`,ge=`# Joint calibration of Strix 3.5 alert thresholds
 
 **Keep the released thresholds for both sites.** None of the tested calibrations improved recall within 5 seconds on the labelled recordings while staying within the released background alarm count at both sites. Only the primary and fallback thresholds varied. All arms used the released MN04 INT8 feature model, heads, score sources and offsets, relabelling, k-of-n and fallback rules, with 2 s windows and a 1 s hop.
 
@@ -7870,7 +7925,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \\
   python research/benchmark_results/labelled_hazards/strix_joint_calibration/experiment.py \\
   results/strix_joint_calibration
 \`\`\`
-`,ge=`# Strix 3.5 tests of three auxiliary alert rules
+`,_e=`# Strix 3.5 tests of three auxiliary alert rules
 
 The comparator is the [locked three-rule PC replay](../strix_score_history/final_validation.md). The experiment adds each candidate separately, combines rules 5–7 with a logical OR, and also runs that combination alongside rule 4. The decisions operate on 2 s windows with a 1 s hop and use only values available at the end of the current window.
 
@@ -7911,7 +7966,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 python "$study/replay.py" calibrate /tmp/strix-rules-567
 python "$study/replay.py" evaluate /tmp/strix-rules-567
 \`\`\`
-`,_e=`# Comparing Strix policies at the same background episode count
+`,ve=`# Comparing Strix policies at the same background episode count
 
 The comparison gives the three-rule baseline the same observed count of user-facing alarm episodes as each experimental arm on the same background recording set. The threshold sweep covers 0 to 2 logit units in steps of 0.01. It adjusts the primary cutoff, fallback cutoff, early-alert cutoff or all three together. The fallback cutoff moves by three times the offset for its three-window accumulation. Site score offsets, backbone, heads, history coefficients, vote counts and relabelling stay fixed.
 
@@ -8074,7 +8129,7 @@ Use the prepared data root, the project Python environment and the same single-t
 \`\`\`bash
 python research/benchmark_results/labelled_hazards/strix_rules_567/matched.py
 \`\`\`
-`,ve=`# Causal score history for Strix 3.5
+`,ye=`# Causal score history for Strix 3.5
 
 The most promising result is specific to **adult crying at the hospital-like profile**. Using the previous two scores for that class adds two strictly labelled detections within 5 seconds across the 353 real events, with eight CochlScene Val background episodes in every calibration draw. The gain is small and the test mixtures contain no adult-crying positives. Keep the released configuration as the deployment reference.
 
@@ -8133,7 +8188,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \\
   python research/benchmark_results/labelled_hazards/strix_score_history/experiment.py \\
   results/strix_score_history
 \`\`\`
-`,ye=`# Score history selected on development data
+`,be=`# Score history selected on development data
 
 Adding score history to the auxiliary early-alert rule improved timing on a subset of real events. The standard home and hospital-like profiles each detected the same events within five seconds as released Strix 3.5. Both had the same number of background alarm episodes as the release. On the test mixtures, history gained four hits at home and three at the hospital-like profile over the independently selected current-score trigger.
 
@@ -8192,7 +8247,7 @@ study=research/benchmark_results/labelled_hazards/strix_score_history
 python "$study/final_validation.py" select /tmp/strix-final-validation
 python "$study/final_validation.py" evaluate /tmp/strix-final-validation
 \`\`\`
-`,be=`# Step 2 recheck: causal history as an additional confirmation rule
+`,xe=`# Step 2 recheck: causal history as an additional confirmation rule
 
 The original run reproduced byte for byte, including its fits, thresholds and all 353 real event outcomes aggregated in the report. It changed the score passed to primary confirmation, evidence accumulation and relabelling at once, and fitted window labels while evaluating event recall. Its lower mixture recall is reproducible. A history rule running beside the released detector can recover timely detections. How much history adds over simply allowing a high current score is a separate comparison.
 
@@ -8250,7 +8305,7 @@ cmp /tmp/strix-refit/results.json "$study/results.json"
 python "$study/recheck.py" /tmp/strix-recheck
 python "$study/warm_start.py" /tmp/strix-recheck
 \`\`\`
-`,xe=`# Screaming and Yell as Strix inputs
+`,Se=`# Screaming and Yell as Strix inputs
 
 This experiment tests the two AudioSet logits independently and together in the Strix scream head. It uses both detector bases and both profiles under each base.
 
@@ -8326,7 +8381,7 @@ python "$study/study_scream.py" evaluate
 \`\`\`
 
 Candidate weights and locked policies are written to \`results/strix_scream_yell_logits\`. [Full results](results.json) report both bases at all the measured operating points.
-`,Se=`# Strix base and Strix 1
+`,Ce=`# Strix base and Strix 1
 
 Strix base uses the original alert rules. Strix 1 adds evidence accumulation as a fallback. The experiment uses frozen fp32 heads and the SINS first 24 hours for calibration, identical held-out mixtures and 13.58 background hours. Each original primary threshold and k-of-n rule stays active at every hop. A primary hit clears auxiliary history. After two consecutive primary misses in a clip, the auxiliary can alert using the last three missed windows with weights 1, 0.7 and 0.49. This is causal, including for 1-of-1 classes. No event label is available to the decision rule.
 
@@ -8397,7 +8452,7 @@ Combined calibration FA/h (shared / independent): MN02 0.38 / 0.67, MN04 0.38 / 
 | MN04 | dog_bark | 3/4 | 4 / 0 / 0 | 5.07 | 0 → 1 |
 
 One home and a previously used evaluation split. Reproduce with \`OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_fallback.py\`.
-`,Ce=`# Strix 1 with 48 hours of SINS calibration
+`,we=`# Strix 1 with 48 hours of SINS calibration
 
 The 48-hour calibration contains the original 24-hour score stream followed by the second day. Both thresholds are recalibrated with the frozen weights and decision rules. The test split matches the [24-hour benchmark](strix_sins_fallback.md) and occurs after both calibration days.
 
@@ -8470,7 +8525,7 @@ Combined calibration FA/h (shared / independent): MN02 0.38 / 0.73, MN04 0.38 / 
 | MN04 | dog_bark | 3/4 | 4 / 0 / 0 | 5.07 | 0 → 1 |
 
 One home and a previously used evaluation split. Reproduce with \`OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_fallback.py --hours 48\`.
-`,we=`# MN04 Strix cross-environment threshold transfer
+`,Te=`# MN04 Strix cross-environment threshold transfer
 
 Both 24-hour calibrations use the same frozen fp32 head, 2 s windows, 1 s hop, original mixer and 0.5 FA/h system budget. Each fitted detector is evaluated unchanged on both test sets. SINS uses its first 1,440 minute files (23.97 measured hours). CochlScene uses five seeded samples with 6 hours each of Cafe, CrowdedIndoor, Elevator and Restaurant. CochlScene Train also contributed to original head training. Test background keys are disjoint from calibration. SINS is band-limited to 8 kHz; CochlScene is full-band and pooled across sites. These comparisons include this recording-domain difference.
 
@@ -8504,7 +8559,7 @@ The first table transfers the published configurations directly. Their fixed cla
 | hospital | hospital | 69.2% | 35.4% | 10.8% | 7 (5–8) | 1.06 |
 
 Reproduce with \`OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python scripts/strix_site_transfer.py\`. Per-draw metrics are written to \`results/hazards/strix_site_transfer.json\`.
-`,Te=`# Strix window length at 1 s, 2 s and 10 s
+`,Ee=`# Strix window length at 1 s, 2 s and 10 s
 
 The three FP32 arms use the same MN04 AudioSet checkpoint and the Strix 3.5 feature layout and three-head recipe. The short-window arm uses 1 s audio windows and a 0.5 s hop. The control uses 2 s audio windows and a 1 s hop. The long-window arm uses 10 s and a 2.5 s hop, the defaults in the upstream windowed inference CLI. The log-mel front end uses 128 mel bands, a 25 ms STFT window and a 10 ms frame hop in every arm. [EfficientAT windowed inference](https://github.com/fschmid56/EfficientAT/blob/main/windowed_inference.py)
 
@@ -8575,7 +8630,7 @@ OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MALLOC_ARENA_MAX=2 \\
 Feature tables are cached under \`results/strix_window_study/\`. The script writes aggregate, per-hazard and per-recording results to [results.json](results.json).
 
 To rerun the 1 s arm separately, pass \`--arm w1_h0p5 --out results/strix_window_study/w1_h0p5_results.json\` to keep the combined results file available.
-`,Ee=`# Tyto 3.2
+`,De=`# Tyto 3.2
 
 Numbers from \`results.json\` in this folder, written by \`rsed build freeze --recipe tyto_3.2\` (2026-12-03). The Strix 3.2 recipe on the MN02 backbone. Bundle: \`src/rsed/metadata/detectors/tyto_3.2/\`. Relabelling: dog_bark -> adult_cry at 0.95 (not applied, no threshold passes: scream_to_baby_cry). Decisions are counted after relabelling. CochlScene Test is not used.
 
@@ -8610,7 +8665,7 @@ False alarms per hour of each site's thresholds on each background:
 |---|---|---|
 | home | 0.37 | 7.09 |
 | hospital | 0.07 | 1.23 |
-`,De=`# Tyto 3.6
+`,Oe=`# Tyto 3.6
 
 Tyto 3.6 uses EfficientAT MN02 INT8 at a 2 s window and a 1 s hop. The shared feature vector contains 32 pooled values from \`b5\` and \`b11\`, 18 direct AudioSet logits and four crying-related logits. The three heads were refit with the 3.5 training recipe. One bundle contains the separately calibrated \`home\` and \`hospital\` thresholds at the nominal budget of two false alarms per day per hazard. [Detector bundle](../../../../src/rsed/metadata/detectors/tyto_3.6) · [Block sweep](../mn02_block_sweep/README.md)
 
@@ -8648,7 +8703,7 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 \`\`\`
 
 The same recipe can also rebuild the INT8 dataset caches using \`rsed build export --recipe tyto_3.6\`, \`rsed build features --recipe tyto_3.6\` and \`rsed build freeze --recipe tyto_3.6\`.
-`,Oe=`# Tyto and Strix with MN02 and MN04
+`,ke=`# Tyto and Strix with MN02 and MN04
 
 Both backbones ran in fp32 on 2-second windows with a 1-second hop. Each backbone used its own linear heads trained on CochlScene Train. Tyto uses AudioSet logits. Strix adds pooled backbone features. Both heads score glass break, scream and fire. Other hazards use the backbone’s AudioSet classes. Fire contributes to false-alarm counts and is excluded from aggregate recall.
 
@@ -8709,7 +8764,7 @@ Each cell gives near recall, mid recall and the number of false alarms. Fire is 
 | dog_bark | 46.9% / 3.7% / 0 | 80.2% / 42.0% / 0 | 46.9% / 3.7% / 0 | 80.2% / 42.0% / 0 |
 
 The home comparison covers one installation and a short background test. CochlScene has been used in earlier model comparisons and its hospital-like subset contains proxy scenes. Device latency and quantized accuracy require separate measurements.
-`,ke=`# Window length and one-shot / N-shots at an unseen site (MN04 fp32)
+`,Ae=`# Window length and one-shot / N-shots at an unseen site (MN04 fp32)
 
 Window length and one-shot / N-shots at an UNSEEN site (no calibration at the site): generic thresholds tuned on
 TUT ASC 2016 dev (full band), scored on ASC eval (other recording locations). Same bands and bonus as
@@ -8759,7 +8814,7 @@ Cells: recall per loudness band, and false alarms per hour on ASC eval backgroun
 | fire (bonus) | 10% / 2 | 2% / 0 | 6% / 0 | 5% / 1 |
 | fireworks | 80% / 0 | 86% / 1 | 86% / 2 | 80% / 0 |
 | dog_bark | 81% / 0 | 81% / 0 | 54% / 0 | 65% / 0 |
-`,Ae=`# Branch A after the DC fix, per-hazard mixing levels (MN04 int8, neutral calibration)
+`,je=`# Branch A after the DC fix, per-hazard mixing levels (MN04 int8, neutral calibration)
 
 ## Summary (2026-11-27)
 - First results after the DC fix (render v3): every SINS number before this report described events 37-50 dB above
@@ -8861,7 +8916,7 @@ Cells: **system recall (far, near) / false alarms per hour on test (episodes)**.
 | fireworks | [2, 2] | 51% | 90% | 2.9 s | 2 | 6% | 75% | 0 |
 | dog_bark | [1, 1] | 78% | 98% | 1.6 s | 1 | 39% | 82% | 0 |
 
-`,je=`# AudioSet baseline: comparing window lengths (hop = half the window)
+`,Me=`# AudioSet baseline: comparing window lengths (hop = half the window)
 
 Each cell: system recall (own detector) / false alarms per hour on test / median of the per-hazard median delays. Thresholds and N-shots rules are chosen on tune for each window length separately.
 
@@ -8939,7 +8994,7 @@ Each cell: system recall (own detector) / false alarms per hour on test / median
 | mn04-int8 | sins_8k | fixed | 1/h | 60.0% / 0.7 / 2.0 s | 69.3% / 0.7 / 1.9 s | 72.2% / 1.3 / 2.9 s | 59.8% / 1.3 / 3.7 s | 63.9% / 1.5 / 4.8 s |
 | mn04-int8 | sins_8k | fixed | 3/h | 68.4% / 3.4 / 2.0 s | 76.4% / 2.0 / 1.9 s | 77.5% / 2.7 / 2.8 s | 70.3% / 3.0 / 3.7 s | 66.9% / 2.5 / 4.8 s |
 | mn04-int8 | sins_8k | fixed | 6/h | 73.8% / 5.1 / 2.0 s | 82.2% / 3.9 / 1.8 s | 81.4% / 4.6 / 2.8 s | 74.3% / 4.5 / 3.7 s | 71.1% / 4.2 / 4.8 s |
-`,Me=`# Window length screen (FP32, GPU): 2 s vs 4 s vs 5 s
+`,Ne=`# Window length screen (FP32, GPU): 2 s vs 4 s vs 5 s
 
 Produced by \`scripts/window_length_screen.py\` (2026-12-01, user request). MN04 FP32 features (pooled blocks + the
 19 direct AudioSet logits: the FP32 counterpart of the Strix int8 features), per window length the same recipe: a
@@ -8973,4 +9028,4 @@ Per hazard at 1 false alarm per hazard per day, loud: SINS test · held-out · r
 | 2 s | 92% · 74% · 25/38 | 66% · 70% · 3/44 | 76% · 63% · 22/42 | 71% · 79% · 5/6 | 85% · nan% · 9/13 | 87% · 100% · 14/16 | 76% · 47% · 2/2 | 88% · 83% · 5/6 | 53% · 69% · 23/56 |
 | 4 s | 100% · 83% · 26/38 | 61% · 72% · 5/44 | 75% · 84% · 16/42 | 88% · 68% · 5/6 | 80% · nan% · 10/13 | 77% · 60% · 15/16 | 71% · 61% · 2/2 | 86% · 83% · 5/6 | 53% · 47% · 8/56 |
 | 5 s | 100% · 79% · 26/38 | 69% · 81% · 4/44 | 86% · 79% · 10/42 | 85% · 75% · 5/6 | 82% · nan% · 9/13 | 67% · 100% · 8/16 | 74% · 59% · 2/2 | 88% · 84% · 6/6 | 53% · 51% · 11/56 |
-`;export{P as $,re as A,r as At,q as B,ue as C,u as Ct,oe as D,o as Dt,se as E,s as Et,Q as F,H as G,G as H,Z as I,z as J,V as K,X as L,te as M,t as Mt,ee as N,e as Nt,ae as O,a as Ot,$ as P,F as Q,Y as R,de as S,d as St,ce as T,c as Tt,W as U,K as V,U as W,L as X,R as Y,I as Z,ge as _,g as _t,Oe as a,O as at,pe as b,p as bt,Te as c,T as ct,Se as d,S as dt,N as et,xe as f,x as ft,_e as g,_ as gt,ve as h,v as ht,ke as i,k as it,ne as j,n as jt,ie as k,i as kt,we as l,w as lt,ye as m,y as mt,je as n,j as nt,De as o,D as ot,be as p,b as pt,B as q,Ae as r,A as rt,Ee as s,E as st,Me as t,M as tt,Ce as u,C as ut,he as v,h as vt,le as w,l as wt,fe as x,f as xt,me as y,m as yt,J as z};
+`;export{F as $,ie as A,i as At,J as B,de as C,d as Ct,se as D,s as Dt,ce as E,c as Et,$ as F,U as G,K as H,Q as I,B as J,H as K,Z as L,ne as M,n as Mt,te as N,t as Nt,oe as O,o as Ot,ee as P,e as Pt,I as Q,X as R,fe as S,f as St,le as T,l as Tt,G as U,q as V,W,R as X,z as Y,L as Z,_e as _,_ as _t,ke as a,k as at,me as b,m as bt,Ee as c,E as ct,Ce as d,C as dt,P as et,Se as f,S as ft,ve as g,v as gt,ye as h,y as ht,Ae as i,A as it,re as j,r as jt,ae as k,a as kt,Te as l,T as lt,be as m,b as mt,Me as n,M as nt,Oe as o,O as ot,xe as p,x as pt,V as q,je as r,j as rt,De as s,D as st,Ne as t,N as tt,we as u,w as ut,ge as v,g as vt,ue as w,u as wt,pe as x,p as xt,he as y,h as yt,Y as z};
