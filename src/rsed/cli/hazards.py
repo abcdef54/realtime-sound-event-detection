@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from .base import Command, command, group, positive_int
@@ -94,7 +95,8 @@ class HazardsExtract(Command):
                             help="Sample every Nth SINS minute (default: %(default)s)")
         inputs.add_argument("--sins-first-hours", type=float, metavar="N",
                             help="Use the first N contiguous hours of each SINS split")
-        inputs.add_argument("--cochl-root", default=cochlscene.ROOT, metavar="DIR", help="CochlScene ZIP directory")
+        inputs.add_argument("--cochl-root", default=cochlscene.ROOT, metavar="DIR",
+                            help="CochlScene ZIP directory (default: %(default)s)")
         inputs.add_argument("--cochl-group", default="all", metavar="GROUP",
                             help="Scene group (default: all). Options include " + ", ".join(cochlscene.GROUPS))
         _event_roots(inputs)
@@ -118,7 +120,7 @@ class HazardsExtract(Command):
                              help="Recordings per batch (default: %(default)s)")
         runtime.add_argument("--max-windows", type=int, default=256, metavar="N",
                              help="Windows per tagger call (default: %(default)s)")
-        runtime.add_argument("--workers", type=int, default=8, metavar="N",
+        runtime.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), metavar="N",
                              help="Data loader workers (default: %(default)s)")
         runtime.add_argument("--no-progress", action="store_true", help="Hide progress bars")
 

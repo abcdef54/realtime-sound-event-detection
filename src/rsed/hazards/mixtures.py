@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -419,8 +420,8 @@ def _tag(tagger, x: torch.Tensor, max_windows: int, embeddings: bool) -> tuple[n
 @torch.inference_mode()
 def extract(taggers: list, rows: list[MixRow], roots: dict[str, str], *, bandwidths=("full",),
             window_seconds: float = 1.0, hop_seconds: float = 0.5,
-            batch_size: int = 8, max_windows: int = 256, num_workers: int = 8, progress: bool = True,
-            extra_meta: dict | None = None, embeddings: bool = False, limit_peak: bool = True) -> dict[tuple[str, str], HazardWindows]:
+            batch_size: int = 8, max_windows: int = 256, num_workers: int = min(8, os.cpu_count() or 1),
+            progress: bool = True, extra_meta: dict | None = None, embeddings: bool = False, limit_peak: bool = True) -> dict[tuple[str, str], HazardWindows]:
     """Render every row once, derive each bandwidth from it and run the fp32 `taggers` (GPU) on every window
     -> {(tagger name, bandwidth): HazardWindows}. With `embeddings` the taggers' backbone embeddings (blocks, clf1)
     are stored too (HazardWindows.extra, float16)."""

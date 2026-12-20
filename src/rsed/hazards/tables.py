@@ -7,6 +7,7 @@ The build reads these tables for their rows, windows and event onsets (rsed.buil
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,7 +40,7 @@ class TableJob:
     checkpoint_dir: str | None = None
     batch_size: int = 8
     max_windows: int = 256
-    workers: int = 8
+    workers: int = min(8, os.cpu_count() or 1)
     overwrite: bool = False
     progress: bool = True
 

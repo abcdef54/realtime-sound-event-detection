@@ -15,7 +15,7 @@ Quy trình huấn luyện cần ba tệp đánh giá trong `results/reviews/` g�
 
 Các tệp trọng số được tải vào `checkpoints/`, trừ khi bạn đặt biến môi trường `RSED_CHECKPOINT_DIR`.
 
-- Đặt các phần của [CochlScene](https://zenodo.org/records/7080122) từ `CochlScene.z01` đến `.z05` cùng với `CochlScene.zip` trong một thư mục.
+- Đặt các phần của [CochlScene](https://zenodo.org/records/7080122) từ `CochlScene.z01` đến `.z05` cùng với `CochlScene.zip` trong một thư mục. RSED đọc từ `data/cochlscene/`, trừ khi bạn đặt `RSED_COCHLSCENE`.
 - Lưu siêu dữ liệu của [Dataset-AOB](https://zenodo.org/records/4319802) tại `data/aob/downloads/metadata_DatasetEVAL-AOB.csv` và giải nén âm thanh đánh giá vào `data/aob/extracted/EVALUATION_dataset_AOB/`.
 - Lệnh tải dữ liệu sẽ tải [SINS Node 1](https://zenodo.org/records/2546677), [FSD50K](https://zenodo.org/records/4060432) và [ESC-50](https://github.com/karolpiczak/ESC-50).
 

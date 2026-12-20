@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -315,14 +316,14 @@ def run(recipe: Recipe, part: str, windows: np.ndarray | None, workers: int, tab
     return out
 
 
-def extract(recipe: Recipe, parts: list[str] | None = None, workers: int = 12) -> None:
+def extract(recipe: Recipe, parts: list[str] | None = None, workers: int = min(12, os.cpu_count() or 1)) -> None:
     """Extracts what the recipe reads and the cache lacks (`parts`: only these parts)."""
     wants = {**dataset_parts(recipe), **{p: AllWindows() for p in data.CRYING_PARTS}}
     for part in parts or list(wants):
         extract_part(recipe, part, wants.get(part, AllWindows()), workers)
 
 
-def check(recipe: Recipe, rows: int = 40, workers: int = 8) -> bool:
+def check(recipe: Recipe, rows: int = 40, workers: int = min(8, os.cpu_count() or 1)) -> bool:
     """Re-extracts the cached windows of the first `rows` cached rows of every part under TFLM (bit-exact with the
     board) and compares them byte for byte."""
     ok = True

@@ -79,7 +79,7 @@ Hầu hết các lệnh này cần cấu hình `research`, `export` hoặc `full
 | `RSED_FFMPEG` | Chương trình FFmpeg dùng cho mic và video. Khi không đặt, RSED dùng bản cài bằng **F2**, rồi đến PATH |
 | `RSED_FFPLAY` | Chương trình `ffplay` dùng để phát âm thanh |
 | `RSED_CHECKPOINT_DIR` | Thư mục chứa các mạng đã tải |
-| `RSED_COCHLSCENE` | Thư mục bộ dữ liệu CochlScene cho `rsed build` và `rsed hazards` |
+| `RSED_COCHLSCENE` | Thư mục bộ dữ liệu CochlScene cho `rsed build` và `rsed hazards`. Khi không đặt, RSED đọc từ `data/cochlscene` |
 | `RSED_INT8_DELEGATE` | Tệp `.so` giúp [mô hình INT8 chạy nhanh hơn trên x86](../7-development/9-int8-on-x86.md) |
 
 ---

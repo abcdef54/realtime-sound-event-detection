@@ -16,6 +16,8 @@ The dataset parts themselves (cache/v6) are rendered by `rsed hazards extract`. 
 """
 from __future__ import annotations
 
+import os
+
 from .base import Command, command, group
 from ..detector import DEFAULT_BUNDLE
 
@@ -58,7 +60,8 @@ class BuildExport(Command):
     def add_arguments(self, p):
         _recipe_arg(p)
         from ..datasets import cochlscene
-        p.add_argument("--cochl-root", default=cochlscene.ROOT, metavar="DIR", help="CochlScene ZIP directory")
+        p.add_argument("--cochl-root", default=cochlscene.ROOT, metavar="DIR",
+                       help="CochlScene ZIP directory (default: %(default)s)")
 
     def run(self, args):
         from ..build.export import export
@@ -77,7 +80,8 @@ class BuildMixtures(Command):
         from ..datasets import cochlscene
         p.add_argument("--parts", nargs="+", default=list(data.CRYING_PARTS), choices=data.CRYING_PARTS,
                        metavar="PART", help="Choose from %(choices)s (default: all)")
-        p.add_argument("--cochl-root", default=cochlscene.ROOT, metavar="DIR", help="CochlScene ZIP directory")
+        p.add_argument("--cochl-root", default=cochlscene.ROOT, metavar="DIR",
+                       help="CochlScene ZIP directory (default: %(default)s)")
 
     def run(self, args):
         from ..build import mixtures
@@ -93,7 +97,8 @@ class BuildFeatures(Command):
     def add_arguments(self, p):
         _recipe_arg(p)
         p.add_argument("--parts", nargs="+", metavar="PART", help="Limit extraction to named parts (default: all)")
-        p.add_argument("--workers", type=int, default=12, help="Worker processes (default: %(default)s)")
+        p.add_argument("--workers", type=int, default=min(12, os.cpu_count() or 1),
+                       help="Worker processes (default: %(default)s)")
         p.add_argument("--check", type=int, nargs="?", const=40, default=None, metavar="ROWS",
                        help="Check the first ROWS of every cached part with TFLite Micro (default: %(const)s)")
 
