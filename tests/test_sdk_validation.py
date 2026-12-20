@@ -1,11 +1,9 @@
 import hashlib
 import json
-from pathlib import Path
 import sys
 import venv
 from zipfile import ZipFile
 
-import numpy as np
 import pytest
 
 from rsed.adapters.external import load_external, unavailable
@@ -105,7 +103,7 @@ def test_trust_is_explicit_and_scoped(plugin, tmp_path):
     with pytest.raises(ValueError, match="dedicated"):
         set_trust("tiny", sys.executable)
     root = tmp_path / "isolated"
-    venv.EnvBuilder().create(root)
+    venv.EnvBuilder(symlinks=sys.platform != "win32").create(root)
     python = root / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
     main(["detectors", "tiny", "--trust-python", str(python)])
     assert not unavailable(doc)

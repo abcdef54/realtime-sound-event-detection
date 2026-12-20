@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..recordings import SR, RecordingStore
+from ..recordings import RecordingStore
 from ..sdk import Audio, Cancellation, Detection, Prediction, check_cancelled, validate_prediction
 from .builtin import BuiltinDetector, DecisionWindow
 from .features import feature_key, int8_stream, save_features

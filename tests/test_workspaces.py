@@ -1,7 +1,5 @@
 """End-to-end checks for independent projects and portable scores."""
 import asyncio
-import json
-from pathlib import Path
 
 import pytest
 

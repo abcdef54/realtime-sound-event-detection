@@ -32,7 +32,7 @@ def test_integer_export_runs(mn01, mode):
     cal = np.random.default_rng(1).normal(size=(16, 128, 100)).astype(np.float32)
     b = convert(TFMobileNetV3(mn01.net, False, fuse_hardswish=mode == "int8"), 128, 100, cal, mode)
     r = TFLiteRunner(b)
-    assert r.float_tensors() == 0
+    assert not any(t["dtype"] == np.float32 for t in r.interp.get_tensor_details())
     assert "CONCATENATION" not in r.op_names(b) and "FULLY_CONNECTED" not in r.op_names(b)
     out = r(cal[0])
     assert set(out) == {"b5", "b11", "b13", "b15", "pooled"} and out["b5"].shape == (8,)
