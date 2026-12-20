@@ -1,0 +1,103 @@
+# Supported microphones and boards
+
+[Tiếng Việt](../vi/hardware.md)
+
+This page lists what RSED works with, how each part was tested, and what it does not support. The steps are in [Use a microphone on the ESP32](desktop.md#use-a-microphone-on-the-esp32) and [Listen for hours](desktop.md#listen-for-hours). The commands `rsed listen` and `rsed board mic` have the same limits.
+
+| Mark | Meaning |
+|---|---|
+| **Tested** | Ran on real hardware with the result described here |
+| **Simulated** | The code ran in a test without the real device. Try it before you rely on it |
+| **Not supported** | RSED refuses it, or it has no effect |
+
+## Choose a setup
+
+| You have | Listen with | Run on |
+|---|---|---|
+| A computer with a microphone | The microphone of the computer | PC |
+| A computer with a microphone and an ESP32 | The microphone of the computer | PC or ESP32 |
+| An ESP32 with a microphone module | ESP32 microphone | PC or ESP32 |
+| An ESP32 with a microphone module, away from the computer | Nothing to choose. The ESP32 listens when it has power | ESP32 |
+| An ESP32 and no microphone at all | Use recordings on page 3, or the sample clips | PC or ESP32 |
+
+The combinations work with these detectors:
+
+| Listen with | Run on | Built-in detectors | Custom waveform models |
+|---|---|---|---|
+| Computer | PC | Yes | Yes |
+| Computer | ESP32 | Yes | Yes, after [Flash model](desktop.md#flash-a-standalone-model) |
+| ESP32 | PC | Yes | Yes, while the board runs a built-in detector |
+| ESP32 | ESP32 | Yes | **Not supported** |
+| ESP32 without a computer | ESP32 | Yes | **Not supported**. The board repeats the audio clip in its flash |
+
+## Microphones of the computer
+
+RSED uses every input that FFmpeg lists, such as a laptop microphone, a USB microphone or a headset.
+
+| System | State |
+|---|---|
+| Windows 10 and 11 | Simulated |
+| WSL 2 with `ffmpeg.exe` from Windows | Tested for the list of inputs. Simulated for recording |
+| Linux with PulseAudio, PipeWire or ALSA | Simulated |
+| macOS | Simulated |
+
+Not supported: two microphones at the same time, network cameras and phones, and the sound that the computer itself plays.
+
+## Boards for the built-in detectors
+
+| Board | State |
+|---|---|
+| ESP32-S3 **N16R8**: 16 MB flash, 8 MB octal PSRAM | Tested |
+| ESP32-S3 with 8 MB flash or less, such as N8R8 or the Seeed XIAO ESP32S3 Sense | Not supported |
+| ESP32-S3 with quad PSRAM or without PSRAM, such as N8R2 or N16 | Not supported |
+| ESP32, S2, C2, C3, C5, C6, C61, H2, P4 | Not supported |
+
+The app checks the chip, the flash and the PSRAM before it writes. It refuses the boards that are not supported. Connect the **native USB port** of the board. A USB-to-UART port cannot talk to the detector firmware.
+
+Custom INT8 models run on more chips. See [Flash a standalone model](desktop.md#flash-a-standalone-model).
+
+## Microphones on the ESP32
+
+The board reads one microphone at 32 kHz.
+
+| Microphone | State |
+|---|---|
+| I2S with 24-bit samples in 32-bit slots, such as INMP441 or ICS-43434 | The input is tested with a signal that the chip sent to its own data pin. It has **not** been tested with a real microphone |
+| PDM, such as SPM1423 | Same as I2S |
+| Analog modules, such as MAX4466, MAX9814 or KY-037 | Not supported |
+| Boards with an audio codec, such as ESP32-S3-BOX | Not supported |
+| Microphones that need an MCLK signal, TDM and microphone arrays | Not supported |
+| USB microphone connected to the ESP32 | Not supported |
+
+In the I2S test the recorded audio matched the source within one step of 16 bits. The alerts from the board's own input equaled the alerts from a USB replay of the same audio. Use **Test microphone** to check your module.
+
+Use GPIO 1 to 18, 21, 38 to 42, 47 or 48. The other pins of this board serve the flash, the PSRAM, USB, the serial console or the boot mode.
+
+## Alerts
+
+| Output | State |
+|---|---|
+| Sound and notification on Windows through WSL 2 | Windows accepted the notification and ran the sound player without volume. Press **Try it** in **Alerts** (Ctrl+N) to see and hear them |
+| Sound and notification on Windows, Linux and macOS | Simulated |
+| Banner in the app and alert log | Tested |
+| GPIO of the ESP32, high or low during an alert | The level of the pin is tested. No lamp or buzzer was connected |
+| Passive buzzer, or an RGB LED such as the one on GPIO 48 of many boards | Not supported. Both need a signal, not a level |
+| Wi-Fi, Bluetooth, email and phone messages | Not supported |
+
+A GPIO can drive an LED through a resistor. Use a transistor or a module for an active buzzer or a relay.
+
+## ESP32 without a computer
+
+| Question | Answer |
+|---|---|
+| When does it listen? | Whenever it has power, after you save its microphone once |
+| Which rule does it use? | The profile and the silenced sounds of the last session with the ESP32 microphone |
+| What does it keep? | The last 256 alerts. It keeps no audio |
+| When are the alerts lost? | When the power goes off or the board restarts. Moving the cable from a charger to the computer cuts the power. The RST button and other serial tools restart the board |
+| Does the app restart it? | Only to install, back up, restore or erase firmware. It saves the alerts to the alert log first |
+| How does it know the time? | It counts the seconds since the alert. The computer turns them into a date when it reads the alerts |
+| What pauses it? | Audio from the computer. The board listens again 10 seconds after the last request |
+
+## Safety
+
+RSED misses some sounds and reports some that did not happen. Do not use it as the only fire, medical or burglar alarm. Compare the detectors on [the scores page](results.md).

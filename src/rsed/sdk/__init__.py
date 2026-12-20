@@ -1,4 +1,4 @@
-"""In-memory detector API. See docs/detector-api.md."""
+"""In-memory detector API. See docs/en/detector-api.md."""
 from .audio import Audio, AudioFormat, TailPolicy, Windowing
 from .contracts import (
     Cancellation, Capability, Detection, Detector, DetectorInfo, Prediction, Stream,

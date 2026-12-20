@@ -1,5 +1,7 @@
 # Exact INT8 feature extraction on an x86 CPU
 
+[Tiếng Việt](../../../docs/vi/int8-host.md)
+
 The host delegate accelerates pointwise convolution with AVX-VNNI dot products and depthwise convolution with AVX2. Both accumulate in 32 bits and apply the per-channel multiplier, the two reference rounding steps and the fused activation clamp. LiteRT runs the other layers with its reference kernels. Each extraction worker owns its interpreter and packed weights.
 
 ## Build and use

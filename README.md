@@ -1,6 +1,6 @@
 # Real-time Sound Event Detection
 
-**English** · [Tiếng Việt](README.vi.md)
+**English** · [Tiếng Việt](docs/vi/README.md)
 
 RSED detects and timestamps sounds on a PC or an ESP32-S3. It recognizes explosions (including fireworks), breaking glass, screams, alarms, baby crying, sirens, dog barking and adult crying or distress.
 
@@ -10,11 +10,18 @@ The default detector, **Strix 4.0**, applies two sets of alert thresholds to the
 
 The `main` branch includes three samples. Try `glass_break`, `dog_bark`, or `alarm` with `rsed detect --sample`. Your library starts empty. The benchmark recordings and labels are separate.
 
-**[Guide to all eight pages, Doctor, demo packages and ESP32](docs/desktop.md)**
+**[Guide to all eight pages, Doctor, demo packages and ESP32](docs/en/desktop.md)**
 
-Step-by-step guides with screenshots are available in Vietnamese: [test a detector on your computer](docs/huong-dan-test-local.md), [install and use a detector on the ESP32-S3](docs/huong-dan-esp32-s3.md), [create your own detector](docs/huong-dan-mo-hinh-rieng.md), [label format](docs/dinh-dang-nhan.md), [where results are stored](docs/noi-luu-ket-qua.md), and [source code structure](docs/cau-truc-ma-nguon.md).
+Step-by-step guides with the app, the `rsed` commands and Python:
 
-[Flash a standalone INT8 model and restore your firmware](docs/desktop.md#flash-a-standalone-model)
+1. [Test a detector on your computer](docs/en/test-on-computer.md)
+2. [Install and use a detector on the ESP32-S3](docs/en/esp32-s3.md)
+3. [Create your own detector](docs/en/custom-detector.md)
+4. [Source code structure](docs/en/source-structure.md)
+
+Two reference pages describe the [label files and dataset folders](docs/en/label-format.md) and [where RSED saves your files](docs/en/saved-files.md). The [list of all pages](docs/README.md) links to the English and Vietnamese versions.
+
+[Flash a standalone INT8 model and restore your firmware](docs/en/desktop.md#flash-a-standalone-model)
 
 ## Quick start
 
@@ -57,11 +64,14 @@ Both `home` and `hospital` should report one `glass_break` alert at **6.00 s**.
 | Task | Start here |
 |---|---|
 | Check a file without saving it | `rsed detect clip.wav` |
+| Listen with a microphone | `rsed listen` |
+| Score an audio folder | `rsed benchmark run sounds` |
+| Install a detector on an ESP32-S3 | `rsed board install strix_4.0` |
 | Browse recordings and listen to alerts | [Terminal dashboard](#open-the-terminal-dashboard-optional) |
 | Save a run and inspect it in a browser | [Recording workflow](#run-a-detector-on-a-recording) |
 | Compare detectors on the same audio | [Two-second example](examples/detectors/README.md) |
-| Review predictions from another tool | [Import JSON and export CSV](docs/results.md) |
-| Integrate a model | [ONNX or TFLite](docs/detector-packages.md) · [Python adapter](docs/python-adapters.md) · [Python SDK](docs/detector-api.md) |
+| Review predictions from another tool | [Import JSON and export CSV](docs/en/results.md) |
+| Integrate a model | [ONNX or TFLite](docs/en/detector-packages.md) · [Python adapter](docs/en/python-adapters.md) · [Python SDK](docs/en/detector-api.md) |
 
 <details>
 <summary>Installation options and smaller downloads</summary>
@@ -97,7 +107,7 @@ Continue from the `uv sync` step for your OS. Use `git sparse-checkout disable` 
 
 ### Open the terminal dashboard (optional)
 
-![RSED Home with an empty library](docs/terminal.png)
+![RSED Home with an empty library](docs/images/en/terminal.png)
 
 ```bash
 rsed tui
@@ -145,11 +155,11 @@ Preferences stay under `%APPDATA%\rsed` on Windows or `$XDG_CONFIG_HOME/rsed` (u
 | 1 | Home | View recall after scoring your labeled recordings |
 | 2 | Detectors | Use ↑↓ and Enter to select a detector, or `I` to inspect its scores by sound |
 | 3 | Recordings | `Space` listen, `/` find, `J` manage, `R` run on PC, `B` run on both devices, `W` open web review, **F9** save an HTML report |
-| 4 | Benchmark | [**D** to run a dataset, **H** for saved runs](docs/comparing-detectors.md#benchmark-an-audio-folder), `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
+| 4 | Benchmark | [**D** to run a dataset, **H** for saved runs](docs/en/comparing-detectors.md#benchmark-an-audio-folder), `P` profile, `C` sound matching, `T` time limit, Enter for results by sound, `E` to score saved local runs with labels |
 | 5 | ESP32-S3 | `O` select or enter a port, `U` check firmware and memory, `Y` replay a previous PC run |
 | 6 | Live mic | `F5` refresh inputs, `R` record, `Ctrl+N` choose alerts, `Ctrl+E` alert log, `Ctrl+B` ESP32 microphone, `Esc` stop and save, `X` discard |
-| 7 | [Compare](docs/comparing-detectors.md) | `A` baseline, `B` candidate, `R` compare, `F` filter changes, `U` review, `H` history, `X` export |
-| 8 | INT8 | F7 on page 2 installs the demo. Convert to INT8 and [flash once for offline and USB use](docs/desktop.md#flash-a-standalone-model) |
+| 7 | [Compare](docs/en/comparing-detectors.md) | `A` baseline, `B` candidate, `R` compare, `F` filter changes, `U` review, `H` history, `X` export |
+| 8 | INT8 | F7 on page 2 installs the demo. Convert to INT8 and [flash once for offline and USB use](docs/en/desktop.md#flash-a-standalone-model) |
 
 #### Connect a board
 
@@ -177,7 +187,7 @@ The inspector shows the first firing window for each sound, its recent scores an
 
 #### Microphone and video input
 
-**Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones. To listen overnight, save [only the audio around alerts](docs/desktop.md#listen-for-hours). The ESP32 can also listen with [its own microphone](docs/desktop.md#use-a-microphone-on-the-esp32), with or without the computer. See [which microphones and boards work](docs/hardware.md).
+**Live microphone** requires FFmpeg on your PATH. Press `6` or `M`, select an input and press `R` to start. Strix 4.0 shows Quiet and Hospital alerts after 2 seconds of audio, then every second. Recording continues when you switch tabs. After saving, press `3` for the WAV recording and alerts or `W` to review the spectrogram. On WSL, use `ffmpeg.exe` on your PATH to access Windows microphones. To listen overnight, save [only the audio around alerts](docs/en/desktop.md#listen-for-hours). The ESP32 can also listen with [its own microphone](docs/en/desktop.md#use-a-microphone-on-the-esp32), with or without the computer. See [which microphones and boards work](docs/en/hardware.md).
 
 **Video import** needs FFmpeg and FFprobe (`sudo apt install ffmpeg` on Ubuntu, or the Windows tools on the WSL PATH). Press `A` and paste a path to an MP4, MOV, MKV or WebM file. Choose `Y` for a synced preview or `N` for audio only. Both extract the first audio track for detection and keep your original file untouched.
 
@@ -193,7 +203,7 @@ For recordings shorter than 2 seconds, RSED appends silence for one full detecti
 
 **Benchmark** defaults to Class-aware @any. Class-aware checks the sound type. Class-agnostic accepts any detected type. @5s requires detection within five seconds of the event start. @any removes this deadline. Recall measures the fraction of labeled events detected. Precision measures the fraction of judged alerts that were correct, including inferred judgments where available. F1 is the harmonic mean of precision and recall. Press `I` for recall, precision and F1 per sound. A multi-sound alert counts once for each predicted sound. A group approval alone cannot verify every type, so each type is checked against event labels. A dash means the metric is unavailable.
 
-In **Benchmark**, press **F12** to export aggregate scores or **F11** to open a score file. [Compare results and interpret performance measurements](docs/comparing-detectors.md).
+In **Benchmark**, press **F12** to export aggregate scores or **F11** to open a score file. [Compare results and interpret performance measurements](docs/en/comparing-detectors.md).
 
 #### Share an offline report
 
@@ -261,7 +271,7 @@ The Strix 4.0 release benchmark used the same 98 recordings on the PC and ESP32-
 | Hospital (`hospital`) | PC | 251/355 (70.70%) | 272/355 (76.62%) |
 | Hospital | ESP32-S3 | 244/355 (68.73%) | 270/355 (76.06%) |
 
-A later Linux run used the C audio frontend introduced in RSED 0.5.0. Quiet detected 289 events within five seconds and 306 without the deadline. Hospital counts stayed the same. For regression tests, [match the label set and runtime](docs/detector-testing.md#reproduce-the-reference-results) before comparing counts.
+A later Linux run used the C audio frontend introduced in RSED 0.5.0. Quiet detected 289 events within five seconds and 306 without the deadline. Hospital counts stayed the same. For regression tests, [match the label set and runtime](docs/en/detector-testing.md#reproduce-the-reference-results) before comparing counts.
 
 On PC, Strix 4.0 caught two more screams and two more baby cries within five seconds than 3.8 under the `hospital` profile. Quiet results stayed the same. The team used these recordings to tune the detector. Performance in a new hospital remains unverified.
 
@@ -269,7 +279,7 @@ On PC, Strix 4.0 caught two more screams and two more baby cries within five sec
 
 ## Detector bundles
 
-In **Detectors**, press **F7** to [install an external package](docs/detector-packages.md) and **F8** to remove it. [Run compatible ONNX or TFLite models](docs/detector-packages.md#run-a-waveform-detector) on CPU. Press **Enter** to select a compatible package, then **3** and **R** to run a recording.
+In **Detectors**, press **F7** to [install an external package](docs/en/detector-packages.md) and **F8** to remove it. [Run compatible ONNX or TFLite models](docs/en/detector-packages.md#run-a-waveform-detector) on CPU. Press **Enter** to select a compatible package, then **3** and **R** to run a recording.
 
 Use `rsed detectors` to find built-in IDs for `rsed real-life run --model`. Each [bundle](src/rsed/resources/detectors) contains the feature model, its settings, the trained classifiers and the alert rules.
 
@@ -318,7 +328,7 @@ for profile in ("home", "hospital"):
 
 ## ESP32-S3
 
-The board receives audio from a PC over USB or from [an I2S or PDM microphone](docs/desktop.md#use-a-microphone-on-the-esp32). If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). On an ESP32-S3 N16R8, the Desktop app [installs Strix 4.0 or another built-in detector from page 2](docs/desktop.md#install-a-built-in-detector) without ESP-IDF. The command `rsed board install strix_4.0` does the same. To build the firmware yourself, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
+The board receives audio from a PC over USB or from [an I2S or PDM microphone](docs/en/desktop.md#use-a-microphone-on-the-esp32). If it already runs Strix 4.0, skip to [replay](rsed_c/README.md#replay-a-recording). On an ESP32-S3 N16R8, the Desktop app [installs Strix 4.0 or another built-in detector from page 2](docs/en/desktop.md#install-a-built-in-detector) without ESP-IDF. The command `rsed board install strix_4.0` does the same. To build the firmware yourself, use Git and Python 3 to create a standalone firmware ZIP. From a full checkout, run only the last command.
 
 ```bash
 git clone --depth 1 --single-branch --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
@@ -354,9 +364,9 @@ For automatic connection, use tab 5 in the TUI. For CLI replay, [prepare and run
 
 ## Development
 
-For direct use in Python, see the [Python SDK](docs/detector-api.md) with a 16 kHz example. To run your detector from the CLI or dashboard, [package a compatible waveform model](docs/detector-packages.md) or [write and test a Python adapter](docs/python-adapters.md).
+For direct use in Python, see the [Python SDK](docs/en/detector-api.md) with a 16 kHz example. To run your detector from the CLI or dashboard, [package a compatible waveform model](docs/en/detector-packages.md) or [write and test a Python adapter](docs/en/python-adapters.md).
 
-To rebuild models and run tests on Linux, switch to Full. See [detector tests](docs/detector-testing.md) for a shorter check.
+To rebuild models and run tests on Linux, switch to Full. See [detector tests](docs/en/detector-testing.md) for a shorter check.
 
 ```bash
 uv sync --locked --python 3.12 --extra full

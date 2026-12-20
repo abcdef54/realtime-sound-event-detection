@@ -1,7 +1,7 @@
-"""Draw the pictures of the Vietnamese guides: the whole app, with numbered arrows.
+"""Draw the pictures of the guides: the whole app, with numbered arrows.
 
-    .venv/bin/python docs/screenshots.py            # every picture
-    .venv/bin/python docs/screenshots.py mic-chon   # the pictures whose name contains this text
+    .venv/bin/python docs/screenshots.py en            # every picture of the English guides
+    .venv/bin/python docs/screenshots.py vi mic-pins   # the Vietnamese pictures whose name contains this text
 
 The script needs the `desktop` extra and Chrome or Chromium (set CHROME to its path if it is not found).
 It runs the real app in a temporary folder. The ESP32, the microphone and the folder names are stand-ins, so it
@@ -23,7 +23,11 @@ from tempfile import gettempdir
 from threading import Event
 from types import SimpleNamespace
 
-OUT = Path(__file__).resolve().parent / "images" / "vi"
+LANG = sys.argv[1] if len(sys.argv) > 1 else ""
+if LANG not in ("en", "vi"):
+    raise SystemExit("Choose a language: en or vi")
+OUT = Path(__file__).resolve().parent / "images" / LANG
+SOUNDS = {"en": "sounds", "vi": "am-thanh"}[LANG]  # The folder that the guides create.
 SIZE = (124, 36)
 MARGIN = 56  # Room for the arrows at the left edge.
 MARK = "#d6002a"
@@ -328,52 +332,59 @@ def samples() -> None:
 
 async def local_guide(w: Walk) -> None:
     app, press, shot = w.app, w.press, w.shot
-    shot("trang-chu", Mark("#nav", "down", shift=.93), Mark("#sample", "down", shift=.8), Mark("#doctor"), Mark("1–8 Trang"))
+    shot("home", Mark("#nav", "down", shift=.93), Mark("#sample", "down", shift=.8), Mark("#doctor"), Mark(app.tr("1–8 Pages")))
     await press("ctrl+r")
-    shot("kiem-tra", Mark("✓", "left", 60), Mark("Esc"))
+    shot("doctor", Mark("✓", "left", 60), Mark("Esc"))
     await press("escape", "2")
     await w.row("#models", "strix_4.0")
     await press("enter")
-    shot("chon-mo-hinh", Mark("#nav-2", "down"), Mark("● strix_4.0"), Mark("#details"))
+    shot("detectors", Mark("#nav-2", "down"), Mark("● strix_4.0"), Mark("#details"))
     await press("1", "s")
     await w.until(lambda: app.alerts)
     await press("3")
-    shot("ket-qua-mau", Mark("#clips", row=0), Mark("#run", "up"), Mark("#events", row=0))
+    shot("sample-result", Mark("#clips", row=0), Mark("#run", "up"), Mark("#events", row=0))
     await press("enter", "n")
-    shot("dong-thoi-gian", Mark("#plot", "left", 70), Mark("#event-summary", "left", 70), Mark("#preview-play", "left", 70))
+    shot("timeline", Mark("#plot", "left", 70), Mark("#event-summary", "left", 70), Mark("#preview-play", "left", 70))
     await press("escape")
     if app.focused.id == "events":
         await press("escape")
     await press("a")
     app.screen.query_one("#files").focus()
     await press("down", "down", "space")
-    shot("them-tep", Mark("#file-path", "left", 60), Mark("glass_break.mp3", "left", 60), Mark("#add-files", "left", 60),
+    shot("add-files", Mark("#file-path", "left", 60), Mark("glass_break.mp3", "left", 60), Mark("#add-files", "left", 60),
          Mark("#add-folder", "down"))
     await press("escape", "4", "d")
     app.screen.query_one("#files").focus()
-    shot("them-thu-muc", Mark("#file-path", "left", 60), Mark("#folder-name", "left", 60), Mark("#add-folder", "down"))
+    shot("add-folder", Mark("#file-path", "left", 60), Mark("#folder-name", "left", 60), Mark("#add-folder", "down"))
     await w.click("#add-folder")
-    shot("danh-gia-mo-hinh", Mark("strix_4.0", nth=-1, length=60))
+    shot("score-detector", Mark("strix_4.0", nth=-1, length=60))
     await w.row_option("strix_4.0")
-    shot("danh-gia-chay", Mark("Có 1 tệp", "left", 60), Mark("#run-dataset", "down"))
+    shot("score-run", Mark(start(w, "{count} files with event labels. Only these files contribute to accuracy.", count=1), "left", 60), Mark("#run-dataset", "down"))
     await w.click("#run-dataset")
     app.query_one("#dataset-folders").focus()
     await w.settle()
-    shot("danh-gia-diem", Mark("#dataset-folders", row=1), Mark("#dataset", "up"), Mark("#scores", row=0), Mark("#score-info"))
+    shot("score-table", Mark("#dataset-folders", row=1), Mark("#dataset", "up"), Mark("#scores", row=0), Mark("#score-info"))
     await press("6")
-    shot("nghe-cai-dat", Mark("#mic-device-label"), Mark("#mic-target-label", "right"), Mark("#mic-keep-label"), Mark("#mic-start"), Mark("#mic-alerts", "down"))
+    shot("listen-setup", Mark("#mic-device-label"), Mark("#mic-target-label", "right"), Mark("#mic-keep-label"), Mark("#mic-start"), Mark("#mic-alerts", "down"))
     await press("ctrl+n")
-    shot("nghe-bao", Mark("#alert-profile", "right"), Mark("#alert-sounds", "right"), Mark("#alert-ways", "right"), Mark("#alert-try", "down"), Mark("#alert-save", "left", 60))
+    shot("listen-alerts", Mark("#alert-profile", "right"), Mark("#alert-sounds", "right"), Mark("#alert-ways", "right"), Mark("#alert-try", "down"), Mark("#alert-save", "left", 60))
     await press("escape")
     app.query_one("#mic-keep").value = "alerts"
     await w.settle()
     await pilot_press(w, "r")
     await w.until(lambda: app.mic.count and app.mic.heard > 9)
-    shot("nghe-dang-chay", Mark("#mic-level"), Mark("#mic-window"), Mark("#mic-history"), Mark("#mic-stop"))
+    shot("listen-running", Mark("#mic-level"), Mark("#mic-window"), Mark("#mic-history"), Mark("#mic-stop"))
     await press("escape")
     await press("ctrl+e")
-    shot("nghe-nhat-ky", Mark("#alert-log-rows", "left", 60, row=1), Mark("#alert-open", "left", 60), Mark("#alert-folder", "down"))
+    shot("listen-log", Mark("#alert-log-rows", "left", 60, row=1), Mark("#alert-open", "left", 60), Mark("#alert-folder", "down"))
     await press("escape")
+
+
+def start(w: Walk, text: str, **values) -> str:
+    """The start of a message in the language of the pictures. A dialog can break a longer text into lines."""
+    known = w.app.tr(text, **{"name": "\n", "port": "\n", "time": "\n", **values}).split("\n")[0]
+    words = known.split(". ")[0].rstrip(".").split()
+    return " ".join(words if len(words) <= 5 else words[:3])
 
 
 async def pilot_press(w: Walk, key: str) -> None:
@@ -386,51 +397,51 @@ async def board_guide(w: Walk) -> None:
     app, press, shot = w.app, w.press, w.shot
     board.present = True
     await press("5", "u")
-    shot("esp32-bo-moi", Mark("#nav-5", "down"), Mark("#port"), Mark("#probe"), Mark("#edit-port", "up"), Mark("#device"))
+    shot("esp32-new", Mark("#nav-5", "down"), Mark("#port"), Mark("#probe"), Mark("#edit-port", "up"), Mark("#device"))
     await press("2")
     await w.row("#models", "strix_4.0")
-    shot("esp32-chon", Mark("● strix_4.0"), Mark("ESP32", "right", nth=1), Mark("#flash-detector"))
+    shot("esp32-choose", Mark("● strix_4.0"), Mark("ESP32", "right", nth=1), Mark("#flash-detector"))
     await press("f")
-    shot("esp32-xac-nhan", Mark("Bo đang trống", "left", 60), Mark("#write-now", "down"))
+    shot("esp32-confirm", Mark(start(w, "The board is blank. Write {name} with a bootloader and partition table to {port}. Keep USB connected."), "left", 60), Mark("#write-now", "down"))
     app.screen.query_one("#write-now").press()
     await w.until(board.writing.is_set)
     await asyncio.sleep(1)
     await w.pilot.pause()
-    shot("esp32-dang-ghi", Mark("#model-progress"))
+    shot("esp32-writing", Mark("#model-progress"))
     board.go.set()
     await w.settle()
-    shot("esp32-xong", Mark("ESP32 đang chạy", "left", 60))
+    shot("esp32-done", Mark(start(w, "{name} is running. Open page 4 to test it.", name="strix_4.0"), "left", 60))
     await press("escape", "5")
-    shot("esp32-thong-tin", Mark("#device"), Mark("#board-details"), Mark("#backup-firmware"), Mark("#restore-firmware", "down"), Mark("#erase-board", "down"))
+    shot("esp32-info", Mark("#device"), Mark("#board-details"), Mark("#backup-firmware"), Mark("#restore-firmware", "down"), Mark("#erase-board", "down"))
     await press("3")
     app.query_one("#clips").focus()
     await press("b")
-    shot("esp32-so-sanh", Mark("#clips", row=0), Mark("#both", "up"), Mark("#device-verdict"), Mark("#events", row=0))
+    shot("esp32-compare", Mark("#clips", row=0), Mark("#both", "up"), Mark("#device-verdict"), Mark("#events", row=0))
     await press("6")
     app.query_one("#mic-keep").value = "all"
     app.query_one("#mic-device").value = 2
     await w.settle()
-    shot("esp32-mic-chon", Mark("#mic-device-label"), Mark("#mic-state"), Mark("#mic-board", "down"))
+    shot("esp32-mic-select", Mark("#mic-device-label"), Mark("#mic-state"), Mark("#mic-board", "down"))
     await press("ctrl+b")
     app.screen.query_one("#source").value = "i2s"
     app.screen.query_one("#alert_pin").value = "7"
     await w.settle()
     await w.click("#board-mic-test")
-    shot("esp32-mic-chan", Mark("#row-source", "left", 60), Mark("#row-clk", "left", 60), Mark("#row-alert_pin", "left", 60),
+    shot("esp32-mic-pins", Mark("#row-source", "left", 60), Mark("#row-clk", "left", 60), Mark("#row-alert_pin", "left", 60),
          Mark("#board-mic-test", "down"), Mark("#board-mic-note", "right"), Mark("#board-mic-save", "left", 60))
     await w.click("#board-mic-save")
     app.query_one("#mic-target").value = "board"
     board.alerts = 2
     await press("5", "u", "6")
-    shot("esp32-mic-nghe", Mark("#mic-device-label"), Mark("#mic-target-label", "right"), Mark("#mic-start"), Mark("#mic-state"), Mark("#mic-log", "down"))
+    shot("esp32-mic-listen", Mark("#mic-device-label"), Mark("#mic-target-label", "right"), Mark("#mic-start"), Mark("#mic-state"), Mark("#mic-log", "down"))
     await press("ctrl+e")
-    shot("esp32-mic-nhat-ky", Mark("#alert-board", "down"))
+    shot("esp32-mic-log", Mark("#alert-board", "down"))
     await press("escape")
     board.saved = ""
     await press("2")
     await w.row("#models", "tyto_3.6")
     await press("f")
-    shot("esp32-sao-luu", Mark("#backup-yes", "left", 60), Mark("#backup-no", "down"))
+    shot("esp32-backup", Mark("#backup-yes", "left", 60), Mark("#backup-no", "down"))
     await press("escape")
     await backups(w)
     await packages(w)
@@ -443,32 +454,32 @@ async def backups(w: Walk) -> None:
                             dict(S3, created=f"2026121{9 - number}T0{3 + number}1500Z", label=""), name, ""))
     await w.press("5")
     await w.click("#restore-firmware")
-    w.shot("esp32-ban-sao", Mark("#backups", "left", 60, row=0), Mark("#backup-restore", "left", 60), Mark("#backup-delete", "down"))
+    w.shot("esp32-backups", Mark("#backups", "left", 60, row=0), Mark("#backup-restore", "left", 60), Mark("#backup-delete", "down"))
     board.saved = str(saved[0].folder)
     await w.press("enter")
-    w.shot("esp32-khoi-phuc", Mark("Đưa strix_4.0", "left", 60), Mark("#write-now", "down"))
+    w.shot("esp32-restore", Mark(start(w, "Restore {name} from {time} to {port}. Keep power and USB connected.", name="strix_4.0"), "left", 60), Mark("#write-now", "down"))
     await w.press("escape")
     await w.click("#erase-board")
-    w.shot("esp32-xoa", Mark("Xóa trắng toàn bộ", "left", 60), Mark("#write-now", "down"))
+    w.shot("esp32-erase", Mark(start(w, "Erase the whole board?"), "left", 60), Mark("#write-now", "down"))
     await w.press("escape")
 
 
 async def packages(w: Walk) -> None:
     app, press, shot = w.app, w.press, w.shot
     await press("2", "f7")
-    shot("goi-cai", Mark("#file-path", "left", 60), Mark("#install-demo", "left", 60))
+    shot("package-install", Mark("#file-path", "left", 60), Mark("#install-demo", "left", 60))
     await w.click("#install-demo")
     if len(app.screen_stack) > 1:
         await press("escape")
     await press("8")
-    shot("int8-doi", Mark("#nav-8", "down"), Mark("#convert-models", row=0), Mark("#convert-int8"))
+    shot("int8-convert", Mark("#nav-8", "down"), Mark("#convert-models", row=0), Mark("#convert-int8"))
     await press("ctrl+k")
-    shot("int8-am-mau", Mark("#demo-calibration", "down"), Mark("#file-calibration", "down"))
+    shot("int8-calibration", Mark("#demo-calibration", "down"), Mark("#file-calibration", "down"))
     await w.click("#demo-calibration")
     await press("escape")
-    shot("int8-nap", Mark("#convert-models", row=0), Mark("#deploy-model", "up"), Mark("#benchmark-int8"))
+    shot("int8-flash", Mark("#convert-models", row=0), Mark("#deploy-model", "up"), Mark("#benchmark-int8"))
     await w.click("#deploy-model")
-    shot("int8-am-thanh", Mark("#flash-demo", "down"), Mark("#flash-file", "down"))
+    shot("int8-audio", Mark("#flash-demo", "down"), Mark("#flash-file", "down"))
     await press("escape")
 
 
@@ -489,25 +500,25 @@ async def score_folder(w: Walk, folder: Path, model: str) -> None:
 async def compare_guide(w: Walk) -> None:
     app, press, shot = w.app, w.press, w.shot
     await press("7")
-    shot("so-sanh-mo", Mark("#nav-7", "down"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-p"), Mark("#pair-r", "down"))
+    shot("compare-open", Mark("#nav-7", "down"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-p"), Mark("#pair-r", "down"))
     await press("a")
-    shot("so-sanh-chon", Mark("tyto_3.6", "left", 60))
+    shot("compare-choose", Mark("tyto_3.6", "left", 60))
     await w.row_option("tyto_3.6")
     await press("r")
-    shot("so-sanh-chay", Mark("tyto_3.6", "left", 60, nth=-1), Mark("Chạy và so sánh", "down"))
+    shot("compare-run", Mark("tyto_3.6", "left", 60, nth=-1), Mark(app.tr("Run and compare"), "down"))
     await w.click("#prepare-pair")
-    shot("so-sanh-diem", Mark("#pair-summary"), Mark("#pair-notes"), Mark("#pair-grid", row=0), Mark("#pair-f", "down", shift=.85), Mark("#pair-x", "down"))
+    shot("compare-result", Mark("#pair-summary"), Mark("#pair-notes"), Mark("#pair-grid", row=0), Mark("#pair-f", "down", shift=.85), Mark("#pair-x", "down"))
     await press("enter")
-    shot("so-sanh-nghe", Mark("#pair-plot", "left", 60), Mark("#pair-play", "left", 60), Mark("#pair-listen-a", "left", 60), Mark("#pair-listen-b", "right"))
+    shot("compare-listen", Mark("#pair-plot", "left", 60), Mark("#pair-play", "left", 60), Mark("#pair-listen-a", "left", 60), Mark("#pair-listen-b", "right"))
     await press("escape", "i")
-    shot("so-sanh-am", Mark("glass_break", "left", 60))
+    shot("compare-sounds", Mark("glass_break", "left", 60))
     await press("escape")
     for model in ("tyto_3.6", "strix_4.0"):
-        await score_folder(w, ROOT / "am-thanh", model)
+        await score_folder(w, ROOT / SOUNDS, model)
     await press("7", "f5")
     if not app.comparisons.settings.published:
         await press("s")
-    shot("so-sanh-thu-muc", Mark("#pair-s", "down"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-r", "down"))
+    shot("compare-folders", Mark("#pair-s", "down"), Mark("#pair-a"), Mark("#pair-b", "up", shift=.8), Mark("#pair-r", "down"))
 
 
 async def custom_guide(w: Walk) -> None:
@@ -515,21 +526,21 @@ async def custom_guide(w: Walk) -> None:
     await press("2", "f7")
     app.screen.query_one("#file-path").value = str(ROOT / "beeps.zip")
     await w.settle()
-    shot("rieng-cai", Mark("#file-path", "left", 60))
+    shot("custom-install", Mark("#file-path", "left", 60))
     await press("enter")
     if len(app.screen_stack) > 1:
         await press("escape")
     await w.row("#models", "beeps")
     await press("enter")
-    shot("rieng-chon", Mark("● beeps"), Mark("#details"))
+    shot("custom-select", Mark("● beeps"), Mark("#details"))
     await score_folder(w, ROOT / "beeps" / "test", "beeps")
-    shot("rieng-diem", Mark("#dataset-folders", row=1), Mark("#scores", row=0), Mark("#score-info"))
+    shot("custom-score", Mark("#dataset-folders", row=1), Mark("#scores", row=0), Mark("#score-info"))
     await press("3", "a")
     app.screen.query_one("#file-path").value = str(ROOT / "beeps" / "test" / "clip_01.wav")
     await press("enter")
     app.query_one("#clips").focus()
     await press("r")
-    shot("rieng-ban-ghi", Mark("#clips", row=0), Mark("#run", "up"), Mark("#events", row=0))
+    shot("custom-recording", Mark("#clips", row=0), Mark("#run", "up"), Mark("#events", row=0))
 
 
 async def main() -> None:
@@ -538,17 +549,17 @@ async def main() -> None:
     examples = Path(__file__).resolve().parents[1] / "examples" / "detectors"
     shutil.copy(examples / "beeps.zip", ROOT)
     subprocess.run([sys.executable, examples / "make_beeps.py"], cwd=ROOT, check=True)
-    (ROOT / "am-thanh").mkdir()
-    os.chdir(ROOT / "am-thanh")
+    (ROOT / SOUNDS).mkdir()
+    os.chdir(ROOT / SOUNDS)
     samples()
     count = 0
     for number, guides in enumerate(((local_guide, board_guide), (compare_guide,), (custom_guide,))):
         # Each group starts with an empty project.
         os.environ.update(RSED_HOME=str(ROOT / f"RSED{number or ''}"), RSED_DETECTOR_DIR=str(ROOT / f"packages{number or ''}"))
         board.present = False
-        app = RsedApp(lang="vi", theme="paper", port="auto")
+        app = RsedApp(lang=LANG, theme="paper", port="auto")
         async with app.run_test(size=SIZE) as pilot:
-            w = Walk(app, pilot, sys.argv[1] if len(sys.argv) > 1 else "")
+            w = Walk(app, pilot, sys.argv[2] if len(sys.argv) > 2 else "")
             await w.settle()
             try:
                 for guide in guides:
