@@ -120,14 +120,10 @@ class HazardsExtract(Command):
                              help="Windows per tagger call (default: %(default)s)")
         runtime.add_argument("--workers", type=int, default=8, metavar="N",
                              help="Data loader workers (default: %(default)s)")
-        runtime.add_argument("--max-rss-mb", type=float, default=3000, metavar="MB",
-                             help="Stop if process memory exceeds this limit (default: %(default)s, 0 disables)")
         runtime.add_argument("--no-progress", action="store_true", help="Hide progress bars")
 
     def run(self, args):
         from ..hazards.tables import TableJob, render_tables
-        from ..memguard import start_memory_guard
-        start_memory_guard(args.max_rss_mb)
         render_tables(TableJob(
             events=args.events, taggers=tuple(args.taggers), conditions=tuple(args.conditions),
             splits=tuple(args.splits), kinds=tuple(args.kinds), sins_root=args.sins_root, sins_stride=args.sins_stride,

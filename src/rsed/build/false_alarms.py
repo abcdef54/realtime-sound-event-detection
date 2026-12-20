@@ -30,12 +30,10 @@ def cut(recipe: Recipe, det: Detector, store: RecordingStore | None = None) -> l
     import soundfile as sf
 
     from ..hazards.mixtures import EVENT_ROOTS, EventAudio, band_limit, render
-    from ..memguard import start_memory_guard
     from ..detector.features import FeatureLayout
     from . import data
     from .freeze import system_of
     from .heads import heads as train_heads
-    start_memory_guard(3500)
     store = store or RecordingStore.named(store_name(recipe.name))
     cache = data.FeatureCache(recipe.features_key, FeatureLayout.load(recipe.feature_metadata), recipe.window_features)
     final = train_heads(recipe, cache)[0]["final"]
