@@ -79,7 +79,7 @@ Most of these commands need the profile `research`, `export` or `full` of the [i
 | `RSED_FFMPEG` | The FFmpeg program for microphones and videos. Without it, RSED uses the copy that **F2** installed, then PATH |
 | `RSED_FFPLAY` | The `ffplay` program that plays audio |
 | `RSED_CHECKPOINT_DIR` | The folder of downloaded networks |
-| `RSED_COCHLSCENE` | The folder of the CochlScene dataset for `rsed build` and `rsed hazards` |
+| `RSED_COCHLSCENE` | The folder of the CochlScene dataset for `rsed build` and `rsed hazards`. Without it, RSED reads `data/cochlscene` |
 | `RSED_INT8_DELEGATE` | A library that makes [INT8 models faster on x86](../7-development/9-int8-on-x86.md) |
 
 ---

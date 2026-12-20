@@ -31,14 +31,16 @@ GROUPS = {
     "hard_negative": ("Bus", "Subway", "SubwayStation", "Car"),
 }
 SAMPLE_RATE = 44100
-# Where the split ZIP volumes are. The rendered mixture parts record this folder in their rows (and so in their
-# hashes), so it stays the default for every machine; RSED_COCHLSCENE reads the volumes from another folder.
-ROOT = "/mnt/e/datasets/cochlscene"
+# The default folder of the split ZIP volumes. The rendered mixture parts record the folder in their rows, and so in
+# their hashes. RSED_COCHLSCENE reads the volumes from another folder and keeps the recorded one.
+ROOT = "data/cochlscene"
 
 
 def volumes_root(recorded: str | Path = ROOT) -> Path:
     """The folder to read the volumes from: RSED_COCHLSCENE if set, else the recorded folder."""
     return Path(os.environ.get("RSED_COCHLSCENE") or recorded)
+
+
 _NAME = re.compile(r"^CochlScene/(Train|Val|Test)/([A-Za-z]+)/\2_user(\d+)_(\d+)_(\d+)\.wav$")
 
 
@@ -69,7 +71,8 @@ def volumes(root: str | Path) -> list[Path]:
     vols = sorted(root.glob("CochlScene.z[0-9][0-9]")) + [root / "CochlScene.zip"]
     missing = [v for v in vols if not v.exists()]
     if missing or len(vols) < 2:
-        raise FileNotFoundError(f"CochlScene volumes missing under {root}: {missing or 'CochlScene.z01..'}")
+        names = ", ".join(v.name for v in missing) or "CochlScene.z01"
+        raise FileNotFoundError(f"{root} has no {names}. Set RSED_COCHLSCENE to the folder of the CochlScene archive.")
     return vols
 
 

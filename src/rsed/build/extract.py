@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -43,9 +44,7 @@ def _init(tflite: str, metadata: str, win: int, hop: int, interpreter: str) -> N
     import torch
 
     from ..hazards.mixtures import EVENT_ROOTS, EventAudio
-    from ..memguard import start_memory_guard
     from ..runtime.tflm import FEATURE_MODELS
-    start_memory_guard(1200)
     torch.set_num_threads(1)
     _WORKER.update(model=FEATURE_MODELS[interpreter](tflite, FeatureLayout.load(metadata)), events=EventAudio(EVENT_ROOTS),
                    win=win,
@@ -294,7 +293,7 @@ def run(recipe: Recipe, part: str, windows: np.ndarray | None, workers: int, tab
     n_rows = len(t.row_dicts) if t is not None else len(dicts)
     onset, offset = np.full(n_rows, np.nan), np.full(n_rows, np.nan)
     t0, n = time.time(), 0
-    # ProcessPoolExecutor, not Pool: a worker that dies (e.g. its memory guard) raises here instead of hanging
+    # ProcessPoolExecutor, not Pool: a worker that dies raises here instead of hanging
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), initializer=_init,
                              initargs=(str(recipe.feature_model), str(recipe.feature_metadata), win, hop,
                                        interpreter)) as pool:
@@ -317,14 +316,14 @@ def run(recipe: Recipe, part: str, windows: np.ndarray | None, workers: int, tab
     return out
 
 
-def extract(recipe: Recipe, parts: list[str] | None = None, workers: int = 12) -> None:
+def extract(recipe: Recipe, parts: list[str] | None = None, workers: int = min(12, os.cpu_count() or 1)) -> None:
     """Extracts what the recipe reads and the cache lacks (`parts`: only these parts)."""
     wants = {**dataset_parts(recipe), **{p: AllWindows() for p in data.CRYING_PARTS}}
     for part in parts or list(wants):
         extract_part(recipe, part, wants.get(part, AllWindows()), workers)
 
 
-def check(recipe: Recipe, rows: int = 40, workers: int = 8) -> bool:
+def check(recipe: Recipe, rows: int = 40, workers: int = min(8, os.cpu_count() or 1)) -> bool:
     """Re-extracts the cached windows of the first `rows` cached rows of every part under TFLM (bit-exact with the
     board) and compares them byte for byte."""
     ok = True

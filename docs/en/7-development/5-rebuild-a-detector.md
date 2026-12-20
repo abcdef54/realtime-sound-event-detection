@@ -15,7 +15,7 @@ Training requires `background_review.csv`, `fsd50k_alarm_review.csv`, and `fsd50
 
 Checkpoints download to `checkpoints/` unless you set `RSED_CHECKPOINT_DIR`.
 
-- Put the [CochlScene](https://zenodo.org/records/7080122) volumes `CochlScene.z01` through `.z05` and `CochlScene.zip` in one directory.
+- Put the [CochlScene](https://zenodo.org/records/7080122) volumes `CochlScene.z01` through `.z05` and `CochlScene.zip` in one directory. RSED reads `data/cochlscene/` unless you set `RSED_COCHLSCENE`.
 - Place [Dataset-AOB](https://zenodo.org/records/4319802) metadata at `data/aob/downloads/metadata_DatasetEVAL-AOB.csv` and extract the evaluation audio to `data/aob/extracted/EVALUATION_dataset_AOB/`.
 - The download command fetches [SINS Node 1](https://zenodo.org/records/2546677), [FSD50K](https://zenodo.org/records/4060432) and [ESC-50](https://github.com/karolpiczak/ESC-50).
 

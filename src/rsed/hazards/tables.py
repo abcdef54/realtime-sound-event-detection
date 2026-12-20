@@ -7,6 +7,7 @@ The build reads these tables for their rows, windows and event onsets (rsed.buil
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,7 +40,7 @@ class TableJob:
     checkpoint_dir: str | None = None
     batch_size: int = 8
     max_windows: int = 256
-    workers: int = 8
+    workers: int = min(8, os.cpu_count() or 1)
     overwrite: bool = False
     progress: bool = True
 
@@ -69,7 +70,7 @@ def _path(job: TableJob, tag: str, cond: str, split: str, kind: str) -> Path:
 
 def render_tables(job: TableJob) -> list[Path]:
     """Renders every missing table of the job; returns the tables written."""
-    from ..config import DYMN_SPECS, MODEL_SPECS
+    from ..config import MODEL_SPECS
     from ..taggers import load_tagger
     from .events import read_events
     events = read_events(job.events)
@@ -77,7 +78,7 @@ def render_tables(job: TableJob) -> list[Path]:
     for cond in job.conditions:
         source, bw = CONDITIONS[cond]
         by_source.setdefault(source, []).append((cond, bw))
-    checkpoints = {n: {**MODEL_SPECS, **DYMN_SPECS}[n].sha256 for n in job.taggers}
+    checkpoints = {n: MODEL_SPECS[n].sha256 for n in job.taggers}
     loaded: dict = {}
 
     def tagger(name: str):

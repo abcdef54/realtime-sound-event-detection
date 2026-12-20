@@ -117,8 +117,6 @@ def write_bundle(recipe: Recipe, p: Prepared, system: System, res: dict, bundle_
 
 def freeze(recipe: Recipe, retrain: bool = False, bundle_root: Path = Path("results/detectors"),
            results_root: Path = RESULTS, frozen: str | None = None) -> Path:
-    from ..memguard import start_memory_guard
-    start_memory_guard(8000)
     p = prepare(recipe, retrain)
     system, res = calibrate(recipe, p)
     out = write_bundle(recipe, p, system, res, bundle_root, frozen)

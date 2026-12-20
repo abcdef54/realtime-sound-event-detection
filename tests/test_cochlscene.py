@@ -1,5 +1,9 @@
-"""CochlScene member-name parsing and scene groups (no audio)."""
-from rsed.datasets.cochlscene import GROUPS, SCENES, parse_member
+"""CochlScene member-name parsing, scene groups and folder (no audio)."""
+from pathlib import Path
+
+import pytest
+
+from rsed.datasets.cochlscene import GROUPS, ROOT, SCENES, list_clips, parse_member, volumes_root
 
 
 def test_parse_member():
@@ -13,3 +17,13 @@ def test_groups_cover_each_scene_once():
     grouped = [s for g in GROUPS.values() for s in g]
     assert sorted(grouped) == sorted(SCENES)
     assert GROUPS["hospital_approx"] == ("CrowdedIndoor", "Restaurant", "Elevator", "Cafe")
+
+
+def test_folder_works_on_any_computer(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("RSED_COCHLSCENE", raising=False)
+    assert not Path(ROOT).is_absolute() and volumes_root() == Path(ROOT)
+    with pytest.raises(FileNotFoundError, match="RSED_COCHLSCENE"):
+        list_clips(ROOT)
+    monkeypatch.setenv("RSED_COCHLSCENE", str(tmp_path))
+    assert volumes_root(ROOT) == tmp_path
