@@ -17,6 +17,8 @@ Both versions ran on the same 98 recordings with 355 labelled events. Recall cou
 
 Hospital gained four labelled events across three recordings. One window detected two adjacent screams. Two other recordings contributed one baby cry each. No previously detected label was lost. The threshold study used this benchmark to compare candidates. The hospital-like background is drawn from CochlScene, with some overlap between training and calibration. These numbers describe the benchmark and do not establish performance at a new hospital.
 
+[Both profiles on quiet and crowded audio](profiles/README.md) compares the alerts and the recall of each profile in the wrong kind of place.
+
 ## Model asset
 
 The release asset `strix_4.0.zip` follows the Strix 3.6 layout. It contains a single top-level directory with two paths relative to the repository root.

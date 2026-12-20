@@ -1,0 +1,200 @@
+{
+  "home": {
+    "background": {
+      "sins_test": {
+        "hours": 13.58,
+        "alerts": 7,
+        "per_hour": 0.52
+      },
+      "sins_extra": {
+        "hours": 7.99,
+        "alerts": 5,
+        "per_hour": 0.63
+      },
+      "cochlscene_val_screened": {
+        "hours": 6.47,
+        "alerts": 51,
+        "per_hour": 7.89
+      },
+      "cochlscene_test": {
+        "hours": 6.61,
+        "alerts": 110,
+        "per_hour": 16.65
+      },
+      "calibration_home": {
+        "hours": 23.97,
+        "alerts": 12,
+        "per_hour": 0.5
+      },
+      "calibration_hospital": {
+        "hours": 23.85,
+        "alerts": 270,
+        "per_hour": 11.32
+      }
+    },
+    "mixtures": {
+      "sins_test": {
+        "events": 2275,
+        "class_aware_at_5s": 1198,
+        "by_level": {
+          "loud": {
+            "events": 886,
+            "class_aware_at_5s": 714
+          },
+          "medium": {
+            "events": 1017,
+            "class_aware_at_5s": 446
+          },
+          "0 dB": {
+            "events": 372,
+            "class_aware_at_5s": 38
+          }
+        },
+        "class_aware_any": 1242,
+        "class_agnostic_at_5s": 1243,
+        "class_agnostic_any": 1295
+      },
+      "cochlscene_val": {
+        "events": 2275,
+        "class_aware_at_5s": 1650,
+        "by_level": {
+          "loud": {
+            "events": 886,
+            "class_aware_at_5s": 811
+          },
+          "medium": {
+            "events": 1017,
+            "class_aware_at_5s": 702
+          },
+          "0 dB": {
+            "events": 372,
+            "class_aware_at_5s": 137
+          }
+        },
+        "class_aware_any": 1693,
+        "class_agnostic_at_5s": 1706,
+        "class_agnostic_any": 1753
+      },
+      "cochlscene_test": {
+        "events": 2185,
+        "class_aware_at_5s": 1605,
+        "by_level": {
+          "loud": {
+            "events": 850,
+            "class_aware_at_5s": 781
+          },
+          "medium": {
+            "events": 981,
+            "class_aware_at_5s": 684
+          },
+          "0 dB": {
+            "events": 354,
+            "class_aware_at_5s": 140
+          }
+        },
+        "class_aware_any": 1640,
+        "class_agnostic_at_5s": 1657,
+        "class_agnostic_any": 1690
+      }
+    }
+  },
+  "hospital": {
+    "background": {
+      "sins_test": {
+        "hours": 13.58,
+        "alerts": 2,
+        "per_hour": 0.15
+      },
+      "sins_extra": {
+        "hours": 7.99,
+        "alerts": 0,
+        "per_hour": 0.0
+      },
+      "cochlscene_val_screened": {
+        "hours": 6.47,
+        "alerts": 4,
+        "per_hour": 0.62
+      },
+      "cochlscene_test": {
+        "hours": 6.61,
+        "alerts": 10,
+        "per_hour": 1.51
+      },
+      "calibration_home": {
+        "hours": 23.97,
+        "alerts": 5,
+        "per_hour": 0.21
+      },
+      "calibration_hospital": {
+        "hours": 23.85,
+        "alerts": 15,
+        "per_hour": 0.63
+      }
+    },
+    "mixtures": {
+      "sins_test": {
+        "events": 2275,
+        "class_aware_at_5s": 997,
+        "by_level": {
+          "loud": {
+            "events": 886,
+            "class_aware_at_5s": 588
+          },
+          "medium": {
+            "events": 1017,
+            "class_aware_at_5s": 378
+          },
+          "0 dB": {
+            "events": 372,
+            "class_aware_at_5s": 31
+          }
+        },
+        "class_aware_any": 1042,
+        "class_agnostic_at_5s": 1036,
+        "class_agnostic_any": 1085
+      },
+      "cochlscene_val": {
+        "events": 2275,
+        "class_aware_at_5s": 1376,
+        "by_level": {
+          "loud": {
+            "events": 886,
+            "class_aware_at_5s": 727
+          },
+          "medium": {
+            "events": 1017,
+            "class_aware_at_5s": 560
+          },
+          "0 dB": {
+            "events": 372,
+            "class_aware_at_5s": 89
+          }
+        },
+        "class_aware_any": 1419,
+        "class_agnostic_at_5s": 1414,
+        "class_agnostic_any": 1453
+      },
+      "cochlscene_test": {
+        "events": 2185,
+        "class_aware_at_5s": 1354,
+        "by_level": {
+          "loud": {
+            "events": 850,
+            "class_aware_at_5s": 706
+          },
+          "medium": {
+            "events": 981,
+            "class_aware_at_5s": 550
+          },
+          "0 dB": {
+            "events": 354,
+            "class_aware_at_5s": 98
+          }
+        },
+        "class_aware_any": 1400,
+        "class_agnostic_at_5s": 1384,
+        "class_agnostic_any": 1429
+      }
+    }
+  }
+}
