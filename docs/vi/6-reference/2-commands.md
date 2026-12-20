@@ -27,7 +27,7 @@ Chạy `rsed COMMAND --help` để xem mọi tùy chọn của một lệnh kèm
 | `rsed real-life board ID` | Phát lại bản ghi trên ESP32 và so với PC |
 | `rsed real-life report ID` | Ghi báo cáo HTML |
 | `rsed real-life import-results`, `export-results` | Đọc và ghi [tệp kết quả](5-result-files.md) |
-| `rsed real-life video` | Căn một video khớp với bản ghi |
+| `rsed real-life video` | Tìm video của một bản ghi theo âm thanh và thêm vào trang web. `--folder` chọn thư mục chứa video |
 | `rsed real-life verdicts` | So đánh giá cảnh báo của bạn với đánh giá mà RSED suy ra từ nhãn |
 | `rsed real-life split` | So các sự kiện cắt riêng với bản ghi gốc |
 

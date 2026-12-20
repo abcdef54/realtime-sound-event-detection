@@ -87,13 +87,16 @@ async function reviewEvents() {
   $("identity").textContent = ["RSED", run.detector.id, run.detector.version].join("  /  ");
   let part, selected, active;
   const video = $("video");
-  if (meta.video?.file) {
+  function showVideo(found) {
     video.hidden = false;
-    video.src = "/data/" + slug + "/" + encodeURIComponent(meta.video.file);
+    video.src = "/data/" + slug + "/" + encodeURIComponent(found.file);
     audio.onplay = () => { sync(); video.play().catch(() => {}); };
     audio.onpause = () => video.pause();
     audio.onratechange = () => { video.playbackRate = audio.playbackRate; };
+    if (!audio.paused) audio.onplay();
   }
+  if (meta.video?.file) showVideo(meta.video);
+  else lateVideo(slug, () => true, text => { $("video-note").textContent = text; }, showVideo);
   function sync() {
     if (!part) return;
     const time = part.start + audio.currentTime;

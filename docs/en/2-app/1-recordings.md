@@ -31,6 +31,20 @@ RSED can take the audio from an MP4, MOV, MKV or WebM file. It needs FFmpeg and 
 
 RSED uses the first audio track. Your original file does not change.
 
+### Add the video later
+
+You can add only the audio first and the video later.
+
+1. Copy the video into the folder of the original audio file.
+2. Give it the same name. For `kitchen.wav`, use `kitchen.mp4`. MOV, MKV, WebM, M4V and AVI also work.
+3. Select the recording on page 3 and press **W**. If the web page is already open, reload it.
+
+The page shows **Đang chuẩn bị video** while RSED prepares the video, and then the video appears. A long video takes a few minutes. You can review the alerts in the meantime.
+
+RSED compares the sound of both files to find the right position, so the video can start earlier than the recording. It must contain the whole recording and the same sound. If it does not, the page gives the reason. Replace the file and reload the page to try again.
+
+If the video has another name or is in another folder, use [`rsed real-life video`](../6-reference/2-commands.md) with the option `--folder`.
+
 ## Listen to a recording
 
 1. Select a recording and press **Space**. You can listen before you run a detector.

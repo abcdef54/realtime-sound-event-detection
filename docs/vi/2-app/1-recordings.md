@@ -31,6 +31,20 @@ RSED lấy được âm thanh từ tệp MP4, MOV, MKV hoặc WebM. Việc này 
 
 RSED dùng đường âm thanh đầu tiên. Tệp gốc của bạn không thay đổi.
 
+### Thêm video sau
+
+Bạn có thể thêm âm thanh trước rồi thêm video sau.
+
+1. Chép video vào thư mục chứa tệp âm thanh gốc.
+2. Đặt cùng tên với tệp âm thanh. Với `kitchen.wav`, dùng `kitchen.mp4`. MOV, MKV, WebM, M4V và AVI cũng được.
+3. Chọn bản ghi ở tab 3 và nhấn **W**. Nếu trang web đang mở, tải lại trang.
+
+Trang web hiện **Đang chuẩn bị video** trong lúc RSED chuẩn bị, sau đó video xuất hiện. Video dài cần vài phút. Trong lúc đó bạn vẫn duyệt được các cảnh báo.
+
+RSED so âm thanh của hai tệp để tìm đúng vị trí, nên video có thể bắt đầu sớm hơn bản ghi. Video phải chứa toàn bộ bản ghi và có cùng âm thanh. Nếu không, trang web ghi lý do. Thay tệp rồi tải lại trang để thử lại.
+
+Nếu video có tên khác hoặc nằm ở thư mục khác, dùng [`rsed real-life video`](../6-reference/2-commands.md) với tùy chọn `--folder`.
+
 ## Nghe một bản ghi
 
 1. Chọn một bản ghi và nhấn **Space**. Bạn nghe được cả khi chưa chạy mô hình.

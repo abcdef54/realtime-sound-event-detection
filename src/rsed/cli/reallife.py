@@ -227,21 +227,24 @@ class RealLifeVerdicts(Command):
 class RealLifeVideo(Command):
     path = ("real-life", "video")
     help = "Align a video with a recording for playback in the review app"
-    description = ("Match video to prepared audio using cross-correlation.\n"
-                   "Requires ffmpeg on PATH or the RSED_FFMPEG environment variable.")
-    examples = ("real-life video clip",)
+    description = ("Match videos to recordings by their sound. A video with the same name comes first.\n"
+                   "The review page does this without a command for a video with the same name.\n"
+                   "Requires FFmpeg.")
+    examples = ("real-life video clip", "real-life video --folder ~/Videos")
 
     def add_arguments(self, p):
         p.add_argument("target", nargs="?", default="all", metavar="TARGET",
                        help="Recording ID from 'prepare' (default: all)")
         p.add_argument("--redo", action="store_true", help="Replace existing aligned videos")
+        p.add_argument("--folder", type=Path, metavar="DIR",
+                       help="Folder with the videos (default: the folder of each original audio file)")
         p.add_argument("--min-corr", type=float, default=None, help="Minimum correlation for accepting a match")
         _store_arg(p)
 
     def run(self, args):
         from ..reallife.video import MIN_CORR, FFmpeg, VideoAttacher
         store = _store(args)
-        att = VideoAttacher(store, FFmpeg(), MIN_CORR if args.min_corr is None else args.min_corr)
+        att = VideoAttacher(store, FFmpeg(), MIN_CORR if args.min_corr is None else args.min_corr, args.folder)
         att.attach_all(store.slugs() if args.target == "all" else [args.target], args.redo)
 
 
