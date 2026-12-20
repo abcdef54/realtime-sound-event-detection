@@ -228,7 +228,7 @@ class RealLifeVideo(Command):
     path = ("real-life", "video")
     help = "Align a video with a recording for playback in the review app"
     description = ("Match video to prepared audio using cross-correlation.\n"
-                   "Requires FFmpeg. Install it with F2 in 'rsed tui', add it to PATH or set RSED_FFMPEG.")
+                   "Requires ffmpeg on PATH or the RSED_FFMPEG environment variable.")
     examples = ("real-life video clip",)
 
     def add_arguments(self, p):
