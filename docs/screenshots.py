@@ -1,4 +1,4 @@
-"""Draw the pictures of the guides: the whole app, with numbered arrows.
+"""Draw the pictures of the README pages and the guides: the whole app, with numbered arrows in the guides.
 
     .venv/bin/python docs/screenshots.py en            # every picture of the English guides
     .venv/bin/python docs/screenshots.py vi mic-pins   # the Vietnamese pictures whose name contains this text
@@ -36,6 +36,7 @@ ROOT = Path(gettempdir(), "rsed-docs")  # The file picker shows this path.
 ROOT.mkdir()
 os.environ.update(RSED_HOME=str(ROOT / "RSED"), RSED_DETECTOR_DIR=str(ROOT / "packages"), XDG_CONFIG_HOME=str(ROOT / "config"))
 os.environ.pop("RSED_WORKSPACE", None)
+os.environ.pop("NO_COLOR", None)  # Textual draws in gray with this variable.
 
 import numpy as np  # noqa: E402
 
@@ -213,6 +214,8 @@ def annotate(app, marks: list[Mark]) -> tuple[str, int, int]:
     svg = re.sub(r"@font-face \{.*?\}", "", svg, flags=re.S)
     svg = re.sub(r"font-family: [^;]*;", f"font-family: {FONTS};", svg)
     svg = svg.replace('textLength="', 'lengthAdjust="spacingAndGlyphs" textLength="')  # Keeps the accents in place.
+    if not marks:  # The README can have a dark background, so the corners get the color of the window frame.
+        return svg.replace("<svg ", '<svg style="background:#292929" ', 1), round(width), round(height)
     svg = svg.replace(f'viewBox="0 0 {width:g} {height:g}"', f'viewBox="{-MARGIN} 0 {width + MARGIN:g} {height:g}"')
     shapes = [f'<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" '
               f'orient="auto"><path d="M0 0L10 5L0 10z" fill="{MARK}"/></marker></defs>']
@@ -260,7 +263,7 @@ def draw(name: str, svg: str, width: int, height: int) -> None:
         pass
     else:
         with Image.open(target) as image:
-            image.convert("RGB").quantize(64, dither=Image.Dither.NONE).save(target, optimize=True)
+            image.convert("RGB").quantize(256, Image.Quantize.MAXCOVERAGE, kmeans=4, dither=Image.Dither.NONE).save(target, optimize=True)
     print(f"{target.name}  {target.stat().st_size / 1000:.0f} kB", flush=True)
 
 
@@ -333,6 +336,7 @@ def samples() -> None:
 
 async def local_guide(w: Walk) -> None:
     app, press, shot = w.app, w.press, w.shot
+    shot("terminal")  # The README pages show the app without arrows.
     shot("home", Mark("#nav", "down", shift=.93), Mark("#sample", "down", shift=.8), Mark("#doctor"), Mark(app.tr("1–8 Pages")))
     await press("ctrl+r")
     shot("doctor", Mark("✓", "left", 60), Mark("Esc"))

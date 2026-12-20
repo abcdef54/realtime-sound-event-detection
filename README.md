@@ -1,21 +1,31 @@
-# Real-time Sound Event Detection
+<div align="center">
 
-**English** · [Tiếng Việt](docs/vi/README.md)
+# RSED
 
-RSED detects and timestamps sounds on a PC or an ESP32-S3. It recognizes explosions (including fireworks), breaking glass, screams, alarms, baby crying, sirens, dog barking and adult crying or distress.
+**Real-time sound event detection for PC and ESP32-S3**
 
-![RSED Home with an empty workspace](docs/images/en/terminal.png)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Python 3.10 to 3.14](https://img.shields.io/badge/python-3.10--3.14-blue)](docs/en/1-get-started/2-installation.md) [![Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)](docs/en/1-get-started/2-installation.md) [![ESP32-S3](https://img.shields.io/badge/board-ESP32--S3-red)](docs/en/4-esp32/1-prepare-the-board.md)
 
-- Test recordings, listen with a microphone, and compare detectors in a terminal app.
-- Do the same work with the `rsed` commands or from Python.
-- Run the same detector on an ESP32-S3 N16R8, with or without the computer.
-- Add your own detector.
+[Documentation](docs/en/README.md) · [Tiếng Việt](docs/vi/README.md) · [Audio examples](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu) · [Changelog](CHANGELOG.md)
 
-[Listen to six examples](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu) · [Browse the research journal](https://abcdef54.github.io/realtime-sound-event-detection/) (in Vietnamese)
+![Home page of the RSED app](docs/images/en/terminal.png)
 
-## Quick start
+</div>
 
-The detectors are in the repository, and you do not need a GPU. Windows needs other commands, which are on the [installation page](docs/en/1-get-started/2-installation.md). On Ubuntu or WSL 2, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands.
+RSED listens to audio and tells you which sound it heard and when. It recognizes explosions, breaking glass, screams, alarms, sirens, baby crying, adult crying and dog barking. All processing happens on your device.
+
+## Features
+
+- **Files and microphone:** Find events in recordings, or get an alert while you listen live.
+- **ESP32-S3:** Run the same detector on the board, with or without a computer.
+- **App, commands and Python:** Use the terminal app, the `rsed` commands or the Python API.
+- **Your own detector:** Add a TFLite, ONNX or Python model and compare it with the built-in ones.
+
+## Installation
+
+You need [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). You do not need a GPU.
+
+On Ubuntu or WSL 2, run these commands. For Windows, follow the [installation guide](docs/en/1-get-started/2-installation.md#windows-10-and-11).
 
 ```bash
 sudo apt install git build-essential
@@ -23,49 +33,49 @@ git clone --depth 1 https://github.com/abcdef54/realtime-sound-event-detection.g
 cd realtime-sound-event-detection
 uv sync --locked --python 3.12 --extra desktop
 source .venv/bin/activate
+```
+
+## Usage
+
+Run the detector on a bundled sample.
+
+```bash
 rsed detect --sample glass_break
 ```
 
-Both `home` and `hospital` report one `glass_break` alert at **6.00 s**. Then open the app.
-
-```bash
-rsed tui
+```text
+Strix 4.0 (int8)  10.00 s
+home  1 alert(s)
+  6.00 s  glass_break
+hospital  1 alert(s)
+  6.00 s  glass_break
 ```
 
-Continue with [Get your first alert](docs/en/1-get-started/3-first-detection.md).
+`home` is the Quiet profile for quiet rooms. `hospital` is the Hospital profile for crowded indoor places.
 
-## Documentation
+```bash
+rsed detect clip.wav    # Analyze your own file
+rsed listen             # Listen with a microphone
+rsed tui                # Open the app
+```
 
-The [documentation](docs/en/README.md) goes from the first installation to your own firmware. Each part has an English and a Vietnamese version.
+The microphone of the computer needs [FFmpeg](docs/en/1-get-started/2-installation.md#add-ffmpeg-for-the-microphone-and-sound-playback), which the app can install. To use a board, start with [Prepare the ESP32-S3](docs/en/4-esp32/1-prepare-the-board.md).
 
-| Part | What you learn |
-|---|---|
-| [1. Get started](docs/en/1-get-started/1-introduction.md) | What RSED does, how to install it and how to see the first alert |
-| [2. Use the app](docs/en/2-app/1-recordings.md) | Recordings, labels, scores, comparisons and the microphone |
-| [3. Commands and Python](docs/en/3-commands-and-python/1-command-line.md) | The same work from a terminal or from your program |
-| [4. ESP32-S3](docs/en/4-esp32/1-prepare-the-board.md) | Put a detector on a board and let the board listen alone |
-| [5. Custom detectors](docs/en/5-custom-detectors/1-choose-a-way.md) | Train or package your own detector |
-| [6. Reference](docs/en/6-reference/1-app-pages-and-keys.md) | Keys, commands, file formats, hardware and [troubleshooting](docs/en/6-reference/9-troubleshooting.md) |
-| [7. Development](docs/en/7-development/1-source-structure.md) | The source code, the SDK, the tests and the firmware |
-| [8. How RSED works](docs/en/8-how-it-works/1-architecture.md) | The path from sound to alert, the two profiles, the speed and the board without a computer |
+## Results
 
-## Strix 4.0 results
+The table shows how many events the default detector, Strix 4.0, names correctly within 5 seconds.
 
-The default detector is **Strix 4.0**. It applies two sets of alert thresholds to the same audio: Quiet (`home`) for quiet rooms and Hospital (`hospital`) for busy indoor spaces.
+| Test | Quiet | Hospital |
+|---|---:|---:|
+| Loud events, 20 and 30 dB above the background, on a PC | 82.17% | 81.94% |
+| 98 real recordings with 355 events, on a PC | 80.85% | 70.70% |
+| The same recordings on an ESP32-S3 | 80.00% | 68.73% |
 
-The table shows how many of the 355 labeled events in 98 recordings the detector found. **@5s** counts detections within five seconds after the event starts. **@any** has no such limit.
+The ESP32-S3 needs 344 ms for each 2-second window and starts a new window every second. [Detectors and scores](docs/en/6-reference/7-detectors-and-scores.md) has the method, the false alerts and the results for each sound.
 
-| Profile | Platform | Correct sound @5s | Correct sound @any |
-|---|---|---:|---:|
-| Quiet | PC | 287/355 (80.85%) | 305/355 (85.92%) |
-| Quiet | ESP32-S3 | 284/355 (80.00%) | 303/355 (85.35%) |
-| Hospital | PC | 251/355 (70.70%) | 272/355 (76.62%) |
-| Hospital | ESP32-S3 | 244/355 (68.73%) | 270/355 (76.06%) |
-
-The Hospital profile has not been tested in a real hospital. The page [Detectors and scores](docs/en/6-reference/7-detectors-and-scores.md) has the method, the other detectors and the speed on the ESP32-S3.
-
-RSED misses some sounds and gives some false alarms. Do not use it as the only fire alarm, medical alarm or burglar alarm.
+> [!WARNING]
+> RSED misses some sounds and gives some false alarms. The Hospital profile has not been tested in a real hospital. Do not use RSED as your only fire, medical or burglar alarm.
 
 ## License
 
-The code of RSED uses the [MIT License](LICENSE). The [third-party notices](THIRD_PARTY_NOTICES.md) list the parts from other projects and the sources of the sample sounds. The [changelog](CHANGELOG.md) lists the changes of each version.
+The code uses the [MIT License](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for the parts from other projects.
