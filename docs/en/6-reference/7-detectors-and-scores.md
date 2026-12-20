@@ -27,22 +27,94 @@ Add `--json` to `rsed detectors` or `rsed models` for scripts. Use `rsed --help`
 
 ## Strix 4.0 results
 
-The Strix 4.0 release benchmark used the same 98 recordings on the PC and ESP32-S3. The recordings came from YouTube, film, and television. Each result shows how many of the 355 labeled events the detector found, followed by that fraction as a percentage (recall).
+Three kinds of audio test the detector. They use the same two ways to count and the same two time limits.
 
-**Class-aware** checks the sound type, with [limited exceptions for similar sounds](../../../src/rsed/reallife/evaluate.py). **@5s** counts detections within five seconds of the event starting. **@any** removes that deadline but still requires a time match.
+| Term | Meaning |
+|---|---|
+| Recall | The part of the labeled events that the detector found |
+| Class-aware | The alert must name the correct sound |
+| Class-agnostic | An alert with any name counts, because it still warned you in time |
+| @5s | The alert comes within 5 seconds after the event starts |
+| @any | The alert comes at any time during the event |
+| Precision | The part of the alerts that were correct |
+| F1 | One number that combines recall and precision |
 
-| Profile | Platform | Class-aware @5s | Class-aware @any |
+Choose class-agnostic recall when you only need to know that something happened. Choose class-aware recall when the name of the sound decides what you do.
+
+### Real recordings
+
+98 recordings from YouTube, films and television with 355 labeled events, 99.8 minutes in total. The same recordings ran on the PC and on the ESP32-S3.
+
+| Profile | Device | Class-aware @5s | Class-agnostic @5s | Class-aware @any | Class-agnostic @any |
+|---|---|---:|---:|---:|---:|
+| Quiet (`home`) | PC | 287/355 (80.85%) | 310/355 (87.32%) | 305/355 (85.92%) | 323/355 (90.99%) |
+| Quiet | ESP32-S3 | 284/355 (80.00%) | 311/355 (87.61%) | 303/355 (85.35%) | 322/355 (90.70%) |
+| Hospital (`hospital`) | PC | 251/355 (70.70%) | 276/355 (77.75%) | 272/355 (76.62%) | 292/355 (82.25%) |
+| Hospital | ESP32-S3 | 244/355 (68.73%) | 271/355 (76.34%) | 270/355 (76.06%) | 291/355 (81.97%) |
+
+| Profile | Device | Alert precision | F1 @5s |
 |---|---|---:|---:|
-| Quiet (`home`) | PC | 287/355 (80.85%) | 305/355 (85.92%) |
-| Quiet | ESP32-S3 | 284/355 (80.00%) | 303/355 (85.35%) |
-| Hospital (`hospital`) | PC | 251/355 (70.70%) | 272/355 (76.62%) |
-| Hospital | ESP32-S3 | 244/355 (68.73%) | 270/355 (76.06%) |
+| Quiet (`home`) | PC | 70.09% | 75.08% |
+| Quiet | ESP32-S3 | 70.81% | 75.13% |
+| Hospital (`hospital`) | PC | 75.58% | 73.06% |
+| Hospital | ESP32-S3 | 77.60% | 72.90% |
 
-A later Linux run used the C audio frontend introduced in RSED 0.5.0. Quiet detected 289 events within five seconds and 306 without the deadline. Hospital counts stayed the same. For regression tests, [match the label set and runtime](../7-development/4-tests.md#reproduce-the-reference-results) before comparing counts.
+F1 uses class-aware recall. The scorer accepts [two pairs of similar sounds](../../../src/rsed/reallife/evaluate.py), alarm with siren and scream with adult crying, when the score of the labeled sound is also very high.
 
-On PC, Strix 4.0 caught two more screams and two more baby cries within five seconds than 3.8 under the `hospital` profile. Quiet results stayed the same. The team used these recordings to tune the detector. Performance in a new hospital remains unverified.
+Each sound on the PC, within 5 seconds:
 
-[Release notes](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [PC results](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0/results.json) · [ESP32-S3 results](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
+| Sound | Events | Quiet, class-aware | Quiet, class-agnostic | Hospital, class-aware | Hospital, class-agnostic |
+|---|---:|---:|---:|---:|---:|
+| Explosion | 66 | 58 | 61 | 46 | 54 |
+| Adult crying | 64 | 44 | 49 | 36 | 39 |
+| Baby crying | 56 | 54 | 56 | 49 | 53 |
+| Dog bark | 52 | 45 | 46 | 45 | 46 |
+| Scream | 51 | 41 | 45 | 40 | 43 |
+| Breaking glass | 44 | 25 | 31 | 15 | 20 |
+| Siren | 16 | 15 | 16 | 15 | 16 |
+| Alarm | 6 | 5 | 6 | 5 | 5 |
+
+Breaking glass is the weakest sound. It is short, and dishes and cutlery sound similar. Alarm and siren have few events, so one event changes their percentage a lot.
+
+The table shows the run from the release. With the C audio code that RSED uses since version 0.5.0, the Quiet profile finds 289 events within 5 seconds and 306 without the limit. The Hospital numbers stay the same. For regression tests, [match the label set and runtime](../7-development/4-tests.md#reproduce-the-reference-results) before you compare counts.
+
+### Event clips mixed into real backgrounds
+
+This test shows what happens when the event is quiet or the place is noisy. Event clips are mixed into background audio at several levels, from 0 to 30 dB above the background. Every event must get exactly its own name in the class-aware columns.
+
+| Background | Place | Profile | Class-aware @5s | Class-agnostic @5s | Class-aware @any | Class-agnostic @any |
+|---|---|---|---:|---:|---:|---:|
+| SINS Test | Quiet home | Quiet | 1,198/2,275 (52.66%) | 1,243/2,275 (54.64%) | 1,242/2,275 (54.59%) | 1,295/2,275 (56.92%) |
+| CochlScene Val | Crowded places | Hospital | 1,376/2,275 (60.48%) | 1,414/2,275 (62.15%) | 1,419/2,275 (62.37%) | 1,453/2,275 (63.87%) |
+| CochlScene Test | Crowded places | Hospital | 1,354/2,185 (61.97%) | 1,384/2,185 (63.34%) | 1,400/2,185 (64.07%) | 1,429/2,185 (65.40%) |
+
+The level of the event matters more than the place. Class-aware recall @5s:
+
+| Level above the background | Quiet on SINS | Hospital on CochlScene Val |
+|---|---:|---:|
+| Loud, +20 and +30 dB | 714/886 (80.59%) | 727/886 (82.05%) |
+| Medium, +6, +10 and +12 dB | 446/1,017 (43.85%) | 560/1,017 (55.06%) |
+| As loud as the background, 0 dB | 38/372 (10.22%) | 89/372 (23.92%) |
+
+SINS audio stops at 8 kHz and CochlScene does not, so compare the rows of one background only. CochlScene Test has no adult crying clips. All numbers come from the INT8 model on a PC.
+
+### Alerts on background audio
+
+These recordings have no labeled events, so every alert counts as false.
+
+| Background | Profile | Length | Alerts | Alerts per hour |
+|---|---|---:|---:|---:|
+| SINS Test and later days, quiet home | Quiet | 21.57 hours | 12 | 0.56 |
+| CochlScene Val, crowded places | Hospital | 6.47 hours | 4 | 0.62 |
+| CochlScene Test, crowded places | Hospital | 6.61 hours | 10 | 1.51 |
+
+People checked the suspicious clips of CochlScene Val and removed the real and unclear events. The other two rows can contain real events. [The two profiles and their tuning](../8-how-it-works/2-profiles-and-tuning.md) shows the same test with the wrong profile.
+
+The CochlScene audio stands for a busy hospital. None of it was recorded in a hospital, so test RSED in your own building first.
+
+### Sources
+
+[Release notes](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [PC results](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0/results.json) · [ESP32-S3 results](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [Mixtures and background](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_4.0/profiles/README.md) · [Compare 16 model versions](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 
 ## Speed on the ESP32-S3
 
@@ -53,7 +125,7 @@ The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firm
 | 1 (default) | 344.4 ms | 344.5 ms | 104.9 KiB |
 | 2 | 319.2 ms | 319.8 ms | 75.3 KiB |
 
-The application takes **1.35 MiB** of 16 MiB flash and leaves **6.87 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks.
+The application takes **1.35 MiB** of 16 MiB flash and leaves **6.87 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks. [How RSED became fast enough for the ESP32](../8-how-it-works/4-speed.md) shows each optimization before and after.
 
 [Strix 4.0 board measurements and raw data](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/README.md)
 

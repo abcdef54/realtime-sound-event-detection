@@ -47,4 +47,4 @@ Tệp đặc trưng và tệp quyết định của ba lần chạy giống nhau
 
 ---
 
-**Trang trước:** [Ví dụ về bộ phát hiện](8-detector-examples.md) · [Mục lục](../README.md)
+**Trang trước:** [Ví dụ về bộ phát hiện](8-detector-examples.md) · **Trang tiếp theo:** [Từ âm thanh đến cảnh báo](../8-how-it-works/1-architecture.md)

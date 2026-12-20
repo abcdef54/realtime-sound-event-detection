@@ -14,3 +14,4 @@ Choose a language. Both versions have the same pages in the same order. Hãy ch�
 | 5 | [Custom detectors](en/5-custom-detectors/1-choose-a-way.md) | [Mô hình riêng](vi/5-custom-detectors/1-choose-a-way.md) |
 | 6 | [Reference](en/6-reference/1-app-pages-and-keys.md) | [Tra cứu](vi/6-reference/1-app-pages-and-keys.md) |
 | 7 | [Development](en/7-development/1-source-structure.md) | [Phát triển](vi/7-development/1-source-structure.md) |
+| 8 | [How RSED works](en/8-how-it-works/1-architecture.md) | [Cách RSED hoạt động](vi/8-how-it-works/1-architecture.md) |

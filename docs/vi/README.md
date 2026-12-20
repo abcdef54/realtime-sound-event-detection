@@ -20,6 +20,7 @@ Bộ tài liệu này đi từ lần cài đặt đầu tiên đến firmware c�
 | Dùng mô hình của bạn | Phần 1, rồi [Phần 5](5-custom-detectors/1-choose-a-way.md) |
 | Tìm một thông báo lỗi | [Xử lý lỗi](6-reference/9-troubleshooting.md) |
 | Sửa mã nguồn | [Cấu trúc mã nguồn](7-development/1-source-structure.md) |
+| Hiểu cách RSED ra quyết định | [Phần 8](8-how-it-works/1-architecture.md) |
 
 ## Mục lục
 
@@ -98,6 +99,16 @@ Sửa mã nguồn, mô hình hoặc firmware.
 7. [Firmware thử Waveform v1](7-development/7-waveform-firmware.md): Chạy mô hình INT8 từ PSRAM khi có PC kết nối
 8. [Ví dụ về bộ phát hiện](7-development/8-detector-examples.md): So nhiều bộ phát hiện trên một bản ghi hai giây
 9. [Chạy INT8 nhanh hơn trên x86](7-development/9-int8-on-x86.md): Build tệp `.so` tùy chọn cho CPU có AVX-VNNI
+
+### Phần 8. Cách RSED hoạt động
+
+Hiểu thiết kế, các đánh đổi và số liệu phía sau.
+
+1. [Từ âm thanh đến cảnh báo](8-how-it-works/1-architecture.md): Đặc trưng, các linear head và ba luật cảnh báo
+2. [Hai môi trường và cách tune](8-how-it-works/2-profiles-and-tuning.md): Vì sao có hai bộ ngưỡng, kèm số liệu trước và sau
+3. [Máy tính và ESP32 khác nhau thế nào](8-how-it-works/3-pc-and-esp32.md): Khác biệt nhỏ từ đâu ra và ảnh hưởng đến mức nào
+4. [Vì sao RSED đủ nhanh cho ESP32](8-how-it-works/4-speed.md): Từng tối ưu, kèm thời gian trước và sau
+5. [Bo hoạt động một mình như thế nào](8-how-it-works/5-board-alone.md): Từ lúc nạp đến lúc rút cáp, và những gì bo làm sau đó
 
 ## Xem thêm
 

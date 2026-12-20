@@ -88,6 +88,8 @@ Một GPIO có thể bật LED qua điện trở. Hãy dùng transistor hoặc m
 
 ## ESP32 không có máy tính
 
+Trang [Bo hoạt động một mình như thế nào](../8-how-it-works/5-board-alone.md) giải thích toàn bộ đường đi từ lúc nạp đến lúc rút cáp.
+
 | Câu hỏi | Trả lời |
 |---|---|
 | Khi nào bo nghe? | Bất cứ khi nào có điện, sau khi bạn lưu cài đặt mic một lần |

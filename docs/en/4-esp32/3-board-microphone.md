@@ -66,6 +66,8 @@ Connect the board again. Press **6**.
 
 The board keeps the last 256 alerts in RAM and keeps no audio. The alerts are lost when the power goes off. To keep them, connect a second power source before you move the USB cable. Check the documentation of your board to see whether it accepts two power sources at the same time.
 
+[How the board works alone](../8-how-it-works/5-board-alone.md) explains what the board does after you unplug it.
+
 ## Adjust the gain and test the lamp
 
 In the dialog of step 2, select **Test microphone** and clap. Change the gain until a loud clap reaches about -10 dBFS. Select **Test alert** to switch on the alert GPIO for 2 seconds.

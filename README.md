@@ -47,6 +47,7 @@ The [documentation](docs/en/README.md) goes from the first installation to your 
 | [5. Custom detectors](docs/en/5-custom-detectors/1-choose-a-way.md) | Train or package your own detector |
 | [6. Reference](docs/en/6-reference/1-app-pages-and-keys.md) | Keys, commands, file formats, hardware and [troubleshooting](docs/en/6-reference/9-troubleshooting.md) |
 | [7. Development](docs/en/7-development/1-source-structure.md) | The source code, the SDK, the tests and the firmware |
+| [8. How RSED works](docs/en/8-how-it-works/1-architecture.md) | The path from sound to alert, the two profiles, the speed and the board without a computer |
 
 ## Strix 4.0 results
 
@@ -61,6 +62,6 @@ The table shows how many of the 355 labeled events in 98 recordings the detector
 | Hospital | PC | 251/355 (70.70%) | 272/355 (76.62%) |
 | Hospital | ESP32-S3 | 244/355 (68.73%) | 270/355 (76.06%) |
 
-The team used these recordings to tune the detector. Its performance in a new hospital is not verified. The page [Detectors and scores](docs/en/6-reference/7-detectors-and-scores.md) has the method, the other detectors and the speed on the ESP32-S3.
+The Hospital profile has not been tested in a real hospital. The page [Detectors and scores](docs/en/6-reference/7-detectors-and-scores.md) has the method, the other detectors and the speed on the ESP32-S3.
 
 RSED misses some sounds and gives some false alarms. Do not use it as the only fire alarm, medical alarm or burglar alarm.

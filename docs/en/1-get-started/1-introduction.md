@@ -43,7 +43,7 @@ All three ways use the same detectors and the same saved files.
 
 RSED converts audio to 32 kHz mono and analyzes a two-second window every second. An 8-bit [EfficientAT](https://github.com/fschmid56/EfficientAT) network extracts features. The [detector](../../../src/rsed/detector) scores each sound, checks recent windows and groups consecutive detections into one alert.
 
-The decision rules use one of two profiles. Both profiles use the same network and have different alert thresholds.
+The decision rules use one of two profiles. Both profiles use the same network and have different alert thresholds. [The two profiles and their tuning](../8-how-it-works/2-profiles-and-tuning.md) shows why, with numbers.
 
 | Profile | ID | Use it in |
 |---|---|---|

@@ -32,7 +32,7 @@ Mạng nơ-ron là phần nặng và chỉ chạy một lần cho mỗi cửa s�
 
 ### Quy tắc cảnh báo
 
-Một cửa sổ có điểm cao chưa chắc đã tạo cảnh báo. Mỗi âm thanh có một quy tắc k trên n. Ví dụ, kính vỡ dùng quy tắc 2 trên 3, nghĩa là cần 2 trong 3 cửa sổ gần nhất vượt ngưỡng. Ngoài ra, một quy tắc phụ cộng điểm của 3 cửa sổ và báo khi tổng rất cao. Cảnh báo bắt đầu ở cửa sổ đầu tiên thỏa một trong hai quy tắc.
+Một cửa sổ có điểm cao chưa chắc đã tạo cảnh báo. Mỗi âm thanh có một quy tắc k trên n. Ví dụ, kính vỡ dùng quy tắc 2 trên 3, nghĩa là cần 2 trong 3 cửa sổ gần nhất vượt ngưỡng. Quy tắc thứ hai cộng điểm của 3 cửa sổ và báo khi tổng rất cao. Quy tắc thứ ba là cảnh báo sớm, chỉ cần một cửa sổ rất rõ. Cảnh báo bắt đầu ở cửa sổ đầu tiên thỏa một trong ba quy tắc. Trang [Từ âm thanh đến cảnh báo](../8-how-it-works/1-architecture.md#bước-5-quyết-định-bằng-ba-luật) có k và n của từng âm và ví dụ cho từng quy tắc.
 
 Strix 4.0 còn có bước đổi tên. Khi một cửa sổ báo chó sủa nhưng điểm tiếng người lớn khóc rất cao, cảnh báo được ghi là người lớn khóc. Tiếng hét và tiếng trẻ khóc cũng được xử lý như vậy.
 
