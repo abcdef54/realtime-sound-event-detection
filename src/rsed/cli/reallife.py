@@ -229,7 +229,7 @@ class RealLifeVideo(Command):
     help = "Align a video with a recording for playback in the review app"
     description = ("Match videos to recordings by their sound. A video with the same name comes first.\n"
                    "The review page does this without a command for a video with the same name.\n"
-                   "Requires ffmpeg on PATH or the RSED_FFMPEG environment variable.")
+                   "Requires FFmpeg.")
     examples = ("real-life video clip", "real-life video --folder ~/Videos")
 
     def add_arguments(self, p):
