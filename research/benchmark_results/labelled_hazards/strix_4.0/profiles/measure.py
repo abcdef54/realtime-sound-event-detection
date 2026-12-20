@@ -36,16 +36,15 @@ def recall(det, windows, fired):
     delay = windows.start_s + 2 - windows.onset[windows.row]
     touch = (delay > 0) & (windows.start_s < windows.offset[windows.row] + LAG_S) & used[windows.row]
     level = np.array([r.ebr for r in windows.rows])
-    out = {"events": int(used.sum())}
+    out = {"events": int(used.sum()),
+           "by_level": {k: {"events": int((used & np.isin(level, v)).sum())} for k, v in LEVELS.items()}}
     masks = {"class_aware": fired[np.arange(len(fired)), own], "class_agnostic": fired.any(1)}
     for name, hit in masks.items():
         for limit, late in (("at_5s", MAX_DELAY_S), ("any", np.inf)):
             found = np.unique(windows.row[touch & hit & (delay <= late)])
             out[f"{name}_{limit}"] = len(found)
-            if name == "class_aware" and limit == "at_5s":
-                out["by_level"] = {k: {"events": int((used & np.isin(level, v)).sum()),
-                                       "class_aware_at_5s": int(np.isin(level[found], v).sum())}
-                                   for k, v in LEVELS.items()}
+            for k, v in LEVELS.items():
+                out["by_level"][k][f"{name}_{limit}"] = int(np.isin(level[found], v).sum())
     return out
 
 

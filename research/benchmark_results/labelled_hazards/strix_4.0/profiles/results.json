@@ -35,63 +35,90 @@
     "mixtures": {
       "sins_test": {
         "events": 2275,
-        "class_aware_at_5s": 1198,
         "by_level": {
           "loud": {
             "events": 886,
-            "class_aware_at_5s": 714
+            "class_aware_at_5s": 714,
+            "class_aware_any": 726,
+            "class_agnostic_at_5s": 726,
+            "class_agnostic_any": 741
           },
           "medium": {
             "events": 1017,
-            "class_aware_at_5s": 446
+            "class_aware_at_5s": 446,
+            "class_aware_any": 475,
+            "class_agnostic_at_5s": 475,
+            "class_agnostic_any": 507
           },
           "0 dB": {
             "events": 372,
-            "class_aware_at_5s": 38
+            "class_aware_at_5s": 38,
+            "class_aware_any": 41,
+            "class_agnostic_at_5s": 42,
+            "class_agnostic_any": 47
           }
         },
+        "class_aware_at_5s": 1198,
         "class_aware_any": 1242,
         "class_agnostic_at_5s": 1243,
         "class_agnostic_any": 1295
       },
       "cochlscene_val": {
         "events": 2275,
-        "class_aware_at_5s": 1650,
         "by_level": {
           "loud": {
             "events": 886,
-            "class_aware_at_5s": 811
+            "class_aware_at_5s": 811,
+            "class_aware_any": 820,
+            "class_agnostic_at_5s": 823,
+            "class_agnostic_any": 832
           },
           "medium": {
             "events": 1017,
-            "class_aware_at_5s": 702
+            "class_aware_at_5s": 702,
+            "class_aware_any": 724,
+            "class_agnostic_at_5s": 738,
+            "class_agnostic_any": 761
           },
           "0 dB": {
             "events": 372,
-            "class_aware_at_5s": 137
+            "class_aware_at_5s": 137,
+            "class_aware_any": 149,
+            "class_agnostic_at_5s": 145,
+            "class_agnostic_any": 160
           }
         },
+        "class_aware_at_5s": 1650,
         "class_aware_any": 1693,
         "class_agnostic_at_5s": 1706,
         "class_agnostic_any": 1753
       },
       "cochlscene_test": {
         "events": 2185,
-        "class_aware_at_5s": 1605,
         "by_level": {
           "loud": {
             "events": 850,
-            "class_aware_at_5s": 781
+            "class_aware_at_5s": 781,
+            "class_aware_any": 787,
+            "class_agnostic_at_5s": 791,
+            "class_agnostic_any": 797
           },
           "medium": {
             "events": 981,
-            "class_aware_at_5s": 684
+            "class_aware_at_5s": 684,
+            "class_aware_any": 703,
+            "class_agnostic_at_5s": 722,
+            "class_agnostic_any": 736
           },
           "0 dB": {
             "events": 354,
-            "class_aware_at_5s": 140
+            "class_aware_at_5s": 140,
+            "class_aware_any": 150,
+            "class_agnostic_at_5s": 144,
+            "class_agnostic_any": 157
           }
         },
+        "class_aware_at_5s": 1605,
         "class_aware_any": 1640,
         "class_agnostic_at_5s": 1657,
         "class_agnostic_any": 1690
@@ -134,63 +161,90 @@
     "mixtures": {
       "sins_test": {
         "events": 2275,
-        "class_aware_at_5s": 997,
         "by_level": {
           "loud": {
             "events": 886,
-            "class_aware_at_5s": 588
+            "class_aware_at_5s": 588,
+            "class_aware_any": 604,
+            "class_agnostic_at_5s": 606,
+            "class_agnostic_any": 624
           },
           "medium": {
             "events": 1017,
-            "class_aware_at_5s": 378
+            "class_aware_at_5s": 378,
+            "class_aware_any": 403,
+            "class_agnostic_at_5s": 396,
+            "class_agnostic_any": 422
           },
           "0 dB": {
             "events": 372,
-            "class_aware_at_5s": 31
+            "class_aware_at_5s": 31,
+            "class_aware_any": 35,
+            "class_agnostic_at_5s": 34,
+            "class_agnostic_any": 39
           }
         },
+        "class_aware_at_5s": 997,
         "class_aware_any": 1042,
         "class_agnostic_at_5s": 1036,
         "class_agnostic_any": 1085
       },
       "cochlscene_val": {
         "events": 2275,
-        "class_aware_at_5s": 1376,
         "by_level": {
           "loud": {
             "events": 886,
-            "class_aware_at_5s": 727
+            "class_aware_at_5s": 727,
+            "class_aware_any": 739,
+            "class_agnostic_at_5s": 741,
+            "class_agnostic_any": 750
           },
           "medium": {
             "events": 1017,
-            "class_aware_at_5s": 560
+            "class_aware_at_5s": 560,
+            "class_aware_any": 582,
+            "class_agnostic_at_5s": 580,
+            "class_agnostic_any": 602
           },
           "0 dB": {
             "events": 372,
-            "class_aware_at_5s": 89
+            "class_aware_at_5s": 89,
+            "class_aware_any": 98,
+            "class_agnostic_at_5s": 93,
+            "class_agnostic_any": 101
           }
         },
+        "class_aware_at_5s": 1376,
         "class_aware_any": 1419,
         "class_agnostic_at_5s": 1414,
         "class_agnostic_any": 1453
       },
       "cochlscene_test": {
         "events": 2185,
-        "class_aware_at_5s": 1354,
         "by_level": {
           "loud": {
             "events": 850,
-            "class_aware_at_5s": 706
+            "class_aware_at_5s": 706,
+            "class_aware_any": 716,
+            "class_agnostic_at_5s": 718,
+            "class_agnostic_any": 726
           },
           "medium": {
             "events": 981,
-            "class_aware_at_5s": 550
+            "class_aware_at_5s": 550,
+            "class_aware_any": 579,
+            "class_agnostic_at_5s": 568,
+            "class_agnostic_any": 597
           },
           "0 dB": {
             "events": 354,
-            "class_aware_at_5s": 98
+            "class_aware_at_5s": 98,
+            "class_aware_any": 105,
+            "class_agnostic_at_5s": 98,
+            "class_agnostic_any": 106
           }
         },
+        "class_aware_at_5s": 1354,
         "class_aware_any": 1400,
         "class_agnostic_at_5s": 1384,
         "class_agnostic_any": 1429

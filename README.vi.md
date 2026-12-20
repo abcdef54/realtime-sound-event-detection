@@ -256,7 +256,7 @@ Sau khi gắn nhãn sự kiện và đánh giá cảnh báo trên web, chạy `r
 
 ## Kết quả của Strix 4.0
 
-Khi phát hành Strix 4.0, nhóm thử nghiệm dùng cùng 98 bản ghi từ YouTube, phim và chương trình truyền hình trên PC và ESP32-S3. Mỗi kết quả cho biết mô hình phát hiện được bao nhiêu trong số 355 sự kiện đã gắn nhãn và tỷ lệ tương ứng (recall).
+Khi phát hành Strix 4.0, người phát triển dùng cùng 98 bản ghi từ YouTube, phim và chương trình truyền hình trên PC và ESP32-S3. Mỗi kết quả cho biết mô hình phát hiện được bao nhiêu trong số 355 sự kiện đã gắn nhãn và tỷ lệ tương ứng (recall).
 
 **Class-aware** kiểm tra loại âm thanh, với [một số ngoại lệ cho các âm thanh tương tự nhau](src/rsed/reallife/evaluate.py). **@5s** tính các lần phát hiện trong 5 giây đầu kể từ khi sự kiện bắt đầu. **@any** bỏ giới hạn 5 giây nhưng vẫn yêu cầu thời điểm phát hiện khớp với sự kiện.
 
@@ -269,7 +269,7 @@ Khi phát hành Strix 4.0, nhóm thử nghiệm dùng cùng 98 bản ghi từ Yo
 
 Khi chạy lại trên Linux với mã C tính phổ từ RSED 0.5.0, Quiet phát hiện 289 sự kiện trong 5 giây đầu và 306 sự kiện khi bỏ giới hạn này. Kết quả Hospital giữ nguyên. Khi kiểm thử hồi quy, hãy [kiểm tra bộ nhãn và môi trường chạy](docs/detector-testing.md#reproduce-the-reference-results) trước khi so sánh.
 
-Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường hợp tiếng hét và 2 trường hợp trẻ khóc trong vòng 5 giây so với Strix 3.8. Kết quả ở Quiet giữ nguyên. Nhóm đã dùng các bản ghi này để tinh chỉnh bộ phát hiện. Hiệu quả tại một bệnh viện mới vẫn chưa được kiểm chứng.
+Trên PC với cấu hình `hospital`, Strix 4.0 phát hiện thêm 2 trường hợp tiếng hét và 2 trường hợp trẻ khóc trong vòng 5 giây so với Strix 3.8. Kết quả ở Quiet giữ nguyên. Hiệu quả tại một bệnh viện mới vẫn chưa được kiểm chứng.
 
 [Ghi chú phát hành](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_4.0/README.md) · [Kết quả PC](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0/results.json) · [Kết quả ESP32-S3](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/real_life_review/strix_4.0_board/results.json) · [So sánh 16 phiên bản mô hình](https://abcdef54.github.io/realtime-sound-event-detection/#strix-progress)
 

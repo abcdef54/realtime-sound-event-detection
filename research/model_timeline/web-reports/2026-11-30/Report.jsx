@@ -236,7 +236,7 @@ export default function Report() {
         <h3>1.3. “Lớn”, “Vừa”, “+20 dB” nghĩa là gì</h3>
         <p>Để đo khả năng phát hiện ở các khoảng cách khác nhau, mỗi âm thanh nguy hiểm được trộn vào âm nền với độ to (cảm nhận)
           lớn hơn âm nền một lượng cho trước, tính bằng dB. Âm càng ở xa micro thì càng nhỏ so với âm nền, nên việc cộng một số dB
-          giả lập nguồn âm ở các khoảng cách khác nhau. Khoảng cách dưới đây là ước lượng bằng tai của nhóm khi nghe các đoạn trộn;
+          giả lập nguồn âm ở các khoảng cách khác nhau. Khoảng cách dưới đây là ước lượng bằng tai của người phát triển khi nghe các đoạn trộn;
           với một số âm rất to (còi, chuông) khoảng cách có thể xa hơn.</p>
         <Table text head={["Mức trộn", "Nhóm", "Khoảng cách ước lượng"]} rows={[
           ["+30 dB", "Lớn", "rất gần, dưới khoảng 5 m"], ["+20 dB", "Lớn", "5–10 m"],

@@ -195,7 +195,7 @@ export default function Report() {
 
       <section className="wr-section" id="ket-qua">
         <h2>1. Kết quả trên {data.recordings} bản ghi thực tế</h2>
-        <p>Nhóm chấm lại các phiên bản trên cùng <strong>{num(data.minutes)} phút</strong> âm thanh từ YouTube, phim và truyền hình.
+        <p>Người phát triển chấm lại các phiên bản trên cùng <strong>{num(data.minutes)} phút</strong> âm thanh từ YouTube, phim và truyền hình.
           Sau <a href="#reports/2026-12-02">báo cáo 02/12</a>, người nghe bổ sung một tiếng hét và một tiếng người lớn khóc,
           nâng tổng số sự kiện từ 353 lên {count}.</p>
         <p className="wr-note">Một mô hình dùng hai bộ ngưỡng để quyết định khi nào phát cảnh báo.
@@ -238,20 +238,20 @@ export default function Report() {
           <li><strong>Strix 2</strong> chạy toàn bộ quá trình trên ESP32-S3. Bản 2.1 thêm tiếng khóc người lớn, bản 2.2 học cách phân biệt trẻ khóc với tiếng hét.</li>
           <li><strong>Strix 3 và 3.1</strong> dùng thêm tín hiệu về tiếng khóc và cộng bằng chứng qua ba đoạn liên tiếp. Từ 3.2, tiếng nổ và pháo được tính chung.</li>
           <li><strong>3.6</strong> học cách phân biệt kính vỡ với tiếng bát đĩa và dao kéo. So với 3.5, mỗi bộ ngưỡng bắt thêm 7 lần kính vỡ trong 5 giây đầu.</li>
-          <li><strong>3.8</strong> dùng chung bốn bộ phân loại cho cả hai môi trường. Nhóm rà lại thời điểm kính vỡ trong 232 tệp và bổ sung 109 đoạn âm thanh bình thường để dạy mô hình khi nào nên bỏ qua.</li>
+          <li><strong>3.8</strong> dùng chung bốn bộ phân loại cho cả hai môi trường. Người phát triển rà lại thời điểm kính vỡ trong 232 tệp và bổ sung 109 đoạn âm thanh bình thường để dạy mô hình khi nào nên bỏ qua.</li>
           <li><strong>4.0</strong> báo sớm hơn khi có tiếng hét và trẻ khóc ở ngưỡng Bệnh viện, nâng số sự kiện phát hiện trong 5 giây từ 247 lên 251. Ngưỡng Yên tĩnh giữ nguyên.</li>
         </ul>
-        <p><strong>Precision</strong> là tỉ lệ cảnh báo đúng. Nhóm ưu tiên đánh giá của người nghe và đối chiếu với nhãn khi chưa có đánh giá.
+        <p><strong>Precision</strong> là tỉ lệ cảnh báo đúng. Người phát triển ưu tiên đánh giá của người nghe và đối chiếu với nhãn khi chưa có đánh giá.
           <strong> F1</strong> là trung bình điều hòa của precision và recall, nên một chỉ số thấp sẽ kéo F1 xuống.</p>
         <Progress />
         <p>So với 3.2, <strong>F1 ở ngưỡng Bệnh viện tăng từ 70,3% lên 76,1%</strong>.
           Ở ngưỡng Yên tĩnh, precision giảm từ 72,6% xuống 70,1% nên F1 chỉ tăng từ 77,0% lên 77,2%.</p>
         <details className="wr-note">
           <summary>Cách tính mốc gốc MN04 và phạm vi so sánh</summary>
-          <p>MN04 là mô hình nhận dạng âm thanh nền tảng của Strix. Nhóm dùng trực tiếp điểm của các loại âm thanh có sẵn
-            trong MN04 bản 8 bit, chưa huấn luyện thêm bộ phân loại riêng. Nhóm đặt ngưỡng với mục tiêu tối đa hai đợt cảnh báo mỗi loại
+          <p>MN04 là mô hình nhận dạng âm thanh nền tảng của Strix. Người phát triển dùng trực tiếp điểm của các loại âm thanh có sẵn
+            trong MN04 bản 8 bit, chưa huấn luyện thêm bộ phân loại riêng. Người phát triển đặt ngưỡng với mục tiêu tối đa hai đợt cảnh báo mỗi loại
             trên một ngày âm nền của từng môi trường. Đây là mốc đối chiếu dựng lại trên cùng {count} sự kiện.</p>
-          <p>Nhóm chạy lại Base và Strix 1 ở độ chính xác 32 bit. Từ Strix 2 đến 3.1, nhóm áp dụng các bộ phân loại và ngưỡng đã lưu lên đặc trưng âm thanh 8 bit của cùng 98 bản ghi. Để so trên cùng 355 sự kiện, nhóm gộp cảnh báo pháo với tiếng nổ sau khi mô hình quyết định.
+          <p>Người phát triển chạy lại Base và Strix 1 ở độ chính xác 32 bit. Từ Strix 2 đến 3.1, người phát triển áp dụng các bộ phân loại và ngưỡng đã lưu lên đặc trưng âm thanh 8 bit của cùng 98 bản ghi. Để so trên cùng 355 sự kiện, người phát triển gộp cảnh báo pháo với tiếng nổ sau khi mô hình quyết định.
             Base, 1 và 2 chưa có lớp người lớn khóc nên 64 sự kiện này vẫn nằm trong mẫu số và được tính là bỏ sót.
             Base, 1 và 3.7 chỉ có ngưỡng Yên tĩnh trong bảng này.</p>
           <p>Mức 76,2% trong <a href="#reports/2026-11-30">báo cáo 30/11</a> đo trên âm thanh phối với nền SINS (tiếng sinh hoạt trong nhà) nên không đưa vào bảng này.</p>
