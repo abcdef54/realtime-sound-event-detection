@@ -26,7 +26,14 @@ There is no public set of 24 hours of hospital audio. The Hospital profile uses 
 3. Do the same for the accumulation rule. Set the early alerts and the shift of each sound.
 4. Store the numbers in [`spec.json`](../../../src/rsed/resources/detectors/strix_4.0/spec.json). The weights of the network and the heads do not change.
 
-After the tuning, Strix 4.0 gives 12 alerts on the 23.97 hours of SINS and 15 alerts on the 23.85 hours of CochlScene. This is 0.50 and 0.63 alerts per hour. Every alert in this time counts as a false positive.
+Every alert on the tuning audio counts as a false positive. The tuning used audio with full precision. The app and the board use 16-bit audio, which moves the scores a little, so some scores pass a threshold that is very close.
+
+| Audio used for the tuning | Alerts in the tuning | Alerts with 16-bit audio |
+|---|---:|---:|
+| SINS, 23.97 hours, Quiet | 12 (0.50 per hour) | 29 (1.21 per hour) |
+| CochlScene, 23.85 hours, Hospital | 15 (0.63 per hour) | 21 (0.88 per hour) |
+
+The test results [below](#what-happens-with-the-wrong-profile) use 16-bit audio.
 
 A full day matters because a home sounds different in the morning, at noon and at night. An earlier test tuned an INT8 MN04 detector with 5-second windows on the first hours of SINS, which start at night. Then it counted the false alerts on later days.
 
@@ -60,16 +67,16 @@ This test runs both profiles of Strix 4.0 on both kinds of background. The thres
 
 | Background for the test | Profile | False positives | False positives per hour | Recall on loud events |
 |---|---|---:|---:|---:|
-| Quiet home, SINS, 21.57 hours | **Quiet** | 12 | **0.56** | **80.6%** |
-| | Hospital | 2 | 0.09 | 66.4% |
-| Crowded places, CochlScene Val, 6.47 hours | Quiet | 51 | 7.89 | 91.5% |
-| | **Hospital** | 4 | **0.62** | **82.1%** |
-| Crowded places, CochlScene Test, 6.61 hours | Quiet | 110 | 16.65 | 91.9% |
-| | **Hospital** | 10 | **1.51** | **83.1%** |
+| Quiet home, SINS, 21.57 hours | **Quiet** | 20 | **0.93** | **82.2%** |
+| | Hospital | 6 | 0.28 | 68.1% |
+| Crowded places, CochlScene Val, 6.47 hours | Quiet | 54 | 8.35 | 91.4% |
+| | **Hospital** | 4 | **0.62** | **81.9%** |
+| Crowded places, CochlScene Test, 6.61 hours | Quiet | 109 | 16.49 | 91.2% |
+| | **Hospital** | 13 | **1.97** | **82.6%** |
 
 Recall counts the events that get the correct name within 5 seconds, when the event is 20 or 30 dB above the background. Quieter events have a lower recall. [Detectors and scores](../6-reference/7-detectors-and-scores.md#event-clips-mixed-into-real-backgrounds) has the recall at each level and the results on 98 real recordings.
 
-- In a crowded place, the Quiet profile gives 11 to 13 times as many alerts as the Hospital profile.
+- In a crowded place, the Quiet profile gives 8 to 14 times as many alerts as the Hospital profile.
 - In a quiet home, the Hospital profile finds about 14 percentage points fewer loud events.
 - The lower number of alerts has a price. In the crowded places, the recall of the Hospital profile is about 9 percentage points lower than that of the Quiet profile.
 

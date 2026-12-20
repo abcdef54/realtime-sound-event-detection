@@ -26,7 +26,14 @@ Không có bộ dữ liệu công khai nào chứa 24 giờ âm thanh bệnh vi�
 3. Làm tương tự với luật tích lũy. Đặt cảnh báo sớm và mức dịch điểm của từng âm.
 4. Lưu các số vào [`spec.json`](../../../src/rsed/resources/detectors/strix_4.0/spec.json). Trọng số của mạng và của các head không đổi.
 
-Sau khi tune, Strix 4.0 có 12 cảnh báo trên 23,97 giờ SINS và 15 cảnh báo trên 23,85 giờ CochlScene. Tương ứng là 0,50 và 0,63 cảnh báo mỗi giờ. Mọi cảnh báo trong thời gian này đều tính là false positive.
+Mọi cảnh báo trên âm thanh dùng để tune đều tính là false positive. Lúc tune, âm thanh được giữ ở độ chính xác đầy đủ. App và bo dùng âm thanh 16 bit, nên điểm số lệch một chút và vài điểm vượt qua ngưỡng ở rất gần.
+
+| Âm thanh dùng để tune | Cảnh báo lúc tune | Cảnh báo với âm thanh 16 bit |
+|---|---:|---:|
+| SINS, 23,97 giờ, Yên tĩnh | 12 (0,50 mỗi giờ) | 29 (1,21 mỗi giờ) |
+| CochlScene, 23,85 giờ, Bệnh viện | 15 (0,63 mỗi giờ) | 21 (0,88 mỗi giờ) |
+
+Các kết quả đo [bên dưới](#nếu-chọn-sai-môi-trường) dùng âm thanh 16 bit.
 
 Cần đủ một ngày vì một ngôi nhà có âm thanh khác nhau vào buổi sáng, buổi trưa và ban đêm. Một phép thử trước đây tune một mô hình MN04 INT8 có cửa sổ 5 giây trên những giờ đầu của SINS, bắt đầu từ ban đêm. Sau đó phép thử đếm cảnh báo sai ở những ngày sau.
 
@@ -60,16 +67,16 @@ Phép thử này chạy cả hai môi trường của Strix 4.0 trên cả hai k
 
 | Âm nền dùng để đo | Môi trường đã chọn | False positive | False positive mỗi giờ | Recall với âm thanh lớn |
 |---|---|---:|---:|---:|
-| Nhà yên tĩnh, SINS, 21,57 giờ | **Yên tĩnh** | 12 | **0,56** | **80,6%** |
-| | Bệnh viện | 2 | 0,09 | 66,4% |
-| Nơi đông người, CochlScene Val, 6,47 giờ | Yên tĩnh | 51 | 7,89 | 91,5% |
-| | **Bệnh viện** | 4 | **0,62** | **82,1%** |
-| Nơi đông người, CochlScene Test, 6,61 giờ | Yên tĩnh | 110 | 16,65 | 91,9% |
-| | **Bệnh viện** | 10 | **1,51** | **83,1%** |
+| Nhà yên tĩnh, SINS, 21,57 giờ | **Yên tĩnh** | 20 | **0,93** | **82,2%** |
+| | Bệnh viện | 6 | 0,28 | 68,1% |
+| Nơi đông người, CochlScene Val, 6,47 giờ | Yên tĩnh | 54 | 8,35 | 91,4% |
+| | **Bệnh viện** | 4 | **0,62** | **81,9%** |
+| Nơi đông người, CochlScene Test, 6,61 giờ | Yên tĩnh | 109 | 16,49 | 91,2% |
+| | **Bệnh viện** | 13 | **1,97** | **82,6%** |
 
 Recall đếm các sự kiện được báo đúng tên trong 5 giây, khi sự kiện lớn hơn âm nền 20 hoặc 30 dB. Âm thanh nhỏ hơn có recall thấp hơn. Trang [Mô hình và điểm số](../6-reference/7-detectors-and-scores.md#đoạn-sự-kiện-trộn-vào-âm-nền-thật) có recall ở từng mức và kết quả trên 98 bản ghi thực tế.
 
-- Ở nơi đông người, Yên tĩnh báo nhiều gấp 11 đến 13 lần so với Bệnh viện.
+- Ở nơi đông người, Yên tĩnh báo nhiều gấp 8 đến 14 lần so với Bệnh viện.
 - Trong nhà yên tĩnh, Bệnh viện tìm được ít âm thanh lớn hơn khoảng 14 điểm phần trăm.
 - Ít cảnh báo hơn cũng có cái giá. Ở nơi đông người, recall của Bệnh viện thấp hơn Yên tĩnh khoảng 9 điểm phần trăm.
 

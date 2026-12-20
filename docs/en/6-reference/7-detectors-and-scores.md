@@ -84,19 +84,19 @@ This test mixes event clips into background audio at several levels. The first t
 
 | Background | Place | Profile | Class-aware @5s | Class-agnostic @5s | Class-aware @any | Class-agnostic @any |
 |---|---|---|---:|---:|---:|---:|
-| SINS Test | Quiet home | Quiet | 714/886 (80.59%) | 726/886 (81.94%) | 726/886 (81.94%) | 741/886 (83.63%) |
-| CochlScene Val | Crowded places | Hospital | 727/886 (82.05%) | 741/886 (83.63%) | 739/886 (83.41%) | 750/886 (84.65%) |
-| CochlScene Test | Crowded places | Hospital | 706/850 (83.06%) | 718/850 (84.47%) | 716/850 (84.24%) | 726/850 (85.41%) |
+| SINS Test | Quiet home | Quiet | 728/886 (82.17%) | 739/886 (83.41%) | 741/886 (83.63%) | 757/886 (85.44%) |
+| CochlScene Val | Crowded places | Hospital | 726/886 (81.94%) | 739/886 (83.41%) | 737/886 (83.18%) | 748/886 (84.42%) |
+| CochlScene Test | Crowded places | Hospital | 702/850 (82.59%) | 714/850 (84.00%) | 715/850 (84.12%) | 724/850 (85.18%) |
 
 Recall is high for loud events and drops for quieter ones. Class-aware recall @5s at each level:
 
 | Level above the background | Quiet on SINS | Hospital on CochlScene Val |
 |---|---:|---:|
-| Loud, +20 and +30 dB | 714/886 (80.59%) | 727/886 (82.05%) |
-| Medium, +6, +10 and +12 dB | 446/1,017 (43.85%) | 560/1,017 (55.06%) |
-| As loud as the background, 0 dB | 38/372 (10.22%) | 89/372 (23.92%) |
+| Loud, +20 and +30 dB | 728/886 (82.17%) | 726/886 (81.94%) |
+| Medium, +6, +10 and +12 dB | 466/1,017 (45.82%) | 563/1,017 (55.36%) |
+| As loud as the background, 0 dB | 42/372 (11.29%) | 90/372 (24.19%) |
 
-SINS audio stops at 8 kHz and CochlScene does not, so compare the rows of one background only. CochlScene Test has no adult crying clips. All numbers come from the INT8 model on a PC.
+SINS audio stops at 8 kHz and CochlScene does not, so compare the rows of one background only. CochlScene Test has no adult crying clips. All numbers come from the INT8 model on a PC, with the same 16-bit audio that the app uses.
 
 ### Alerts on background audio
 
@@ -104,9 +104,9 @@ The thresholds come from [about 24 hours of tuning](../8-how-it-works/2-profiles
 
 | Background | Profile | Length | False positives | False positives per hour |
 |---|---|---:|---:|---:|
-| SINS Test and later days, quiet home | Quiet | 21.57 hours | 12 | 0.56 |
+| SINS Test and later days, quiet home | Quiet | 21.57 hours | 20 | 0.93 |
 | CochlScene Val, crowded places | Hospital | 6.47 hours | 4 | 0.62 |
-| CochlScene Test, crowded places | Hospital | 6.61 hours | 10 | 1.51 |
+| CochlScene Test, crowded places | Hospital | 6.61 hours | 13 | 1.97 |
 
 The developer checked the suspicious clips of CochlScene Val and removed the real and unclear events. The other two rows can contain real events. [The two profiles and their tuning](../8-how-it-works/2-profiles-and-tuning.md) shows the same test with the wrong profile.
 

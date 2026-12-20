@@ -84,19 +84,19 @@ Phép thử này trộn các đoạn sự kiện vào âm nền ở nhiều mứ
 
 | Âm nền | Nơi | Môi trường | Class-aware @5s | Class-agnostic @5s | Class-aware @any | Class-agnostic @any |
 |---|---|---|---:|---:|---:|---:|
-| SINS Test | Nhà yên tĩnh | Yên tĩnh | 714/886 (80,59%) | 726/886 (81,94%) | 726/886 (81,94%) | 741/886 (83,63%) |
-| CochlScene Val | Nơi đông người | Bệnh viện | 727/886 (82,05%) | 741/886 (83,63%) | 739/886 (83,41%) | 750/886 (84,65%) |
-| CochlScene Test | Nơi đông người | Bệnh viện | 706/850 (83,06%) | 718/850 (84,47%) | 716/850 (84,24%) | 726/850 (85,41%) |
+| SINS Test | Nhà yên tĩnh | Yên tĩnh | 728/886 (82,17%) | 739/886 (83,41%) | 741/886 (83,63%) | 757/886 (85,44%) |
+| CochlScene Val | Nơi đông người | Bệnh viện | 726/886 (81,94%) | 739/886 (83,41%) | 737/886 (83,18%) | 748/886 (84,42%) |
+| CochlScene Test | Nơi đông người | Bệnh viện | 702/850 (82,59%) | 714/850 (84,00%) | 715/850 (84,12%) | 724/850 (85,18%) |
 
 Recall cao khi âm thanh lớn và giảm khi âm thanh nhỏ hơn. Recall class-aware @5s ở từng mức:
 
 | Mức so với âm nền | Yên tĩnh trên SINS | Bệnh viện trên CochlScene Val |
 |---|---:|---:|
-| Lớn, +20 và +30 dB | 714/886 (80,59%) | 727/886 (82,05%) |
-| Vừa, +6, +10 và +12 dB | 446/1.017 (43,85%) | 560/1.017 (55,06%) |
-| Bằng âm nền, 0 dB | 38/372 (10,22%) | 89/372 (23,92%) |
+| Lớn, +20 và +30 dB | 728/886 (82,17%) | 726/886 (81,94%) |
+| Vừa, +6, +10 và +12 dB | 466/1.017 (45,82%) | 563/1.017 (55,36%) |
+| Bằng âm nền, 0 dB | 42/372 (11,29%) | 90/372 (24,19%) |
 
-Âm thanh SINS chỉ có đến 8 kHz còn CochlScene thì không, nên chỉ so các số trên cùng một âm nền. CochlScene Test không có đoạn người lớn khóc. Mọi số ở đây đến từ mô hình INT8 chạy trên PC.
+Âm thanh SINS chỉ có đến 8 kHz còn CochlScene thì không, nên chỉ so các số trên cùng một âm nền. CochlScene Test không có đoạn người lớn khóc. Mọi số ở đây đến từ mô hình INT8 chạy trên PC, với âm thanh 16 bit giống như app dùng.
 
 ### Cảnh báo trên âm nền
 
@@ -104,9 +104,9 @@ Ngưỡng đến từ [khoảng 24 giờ tune](../8-how-it-works/2-profiles-and-
 
 | Âm nền | Môi trường | Độ dài | False positive | False positive mỗi giờ |
 |---|---|---:|---:|---:|
-| SINS Test và các ngày sau, nhà yên tĩnh | Yên tĩnh | 21,57 giờ | 12 | 0,56 |
+| SINS Test và các ngày sau, nhà yên tĩnh | Yên tĩnh | 21,57 giờ | 20 | 0,93 |
 | CochlScene Val, nơi đông người | Bệnh viện | 6,47 giờ | 4 | 0,62 |
-| CochlScene Test, nơi đông người | Bệnh viện | 6,61 giờ | 10 | 1,51 |
+| CochlScene Test, nơi đông người | Bệnh viện | 6,61 giờ | 13 | 1,97 |
 
 Người phát triển đã nghe các đoạn đáng ngờ của CochlScene Val và bỏ các đoạn có sự kiện thật hoặc chưa rõ. Hai dòng còn lại có thể chứa sự kiện thật. Trang [Hai môi trường và cách tune](../8-how-it-works/2-profiles-and-tuning.md) có cùng phép thử khi chọn sai môi trường.
 
