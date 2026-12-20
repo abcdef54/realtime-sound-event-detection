@@ -46,7 +46,7 @@ Mỗi môi trường có ngưỡng riêng. `home` dành cho nơi yên tĩnh và 
 | [`rsed_c`](../../../rsed_c) | Mã C và firmware ESP32 |
 | [`tests`](../../../tests) | Kiểm thử bằng pytest |
 | [`examples/detectors`](../../../examples/detectors) | Các gói mô hình mẫu và cách tạo chúng |
-| [`docs`](../..) | Tài liệu trong `en` và `vi`, cùng tên tệp. `docs/screenshots.py` vẽ các hình trong hướng dẫn |
+| [`docs`](../..) | Tài liệu trong `en` và `vi`, cùng tên tệp |
 
 `pyproject.toml` khai báo phụ thuộc và các cấu hình cài đặt như `lite`, `desktop` và `full`. `uv.lock` khóa phiên bản.
 
