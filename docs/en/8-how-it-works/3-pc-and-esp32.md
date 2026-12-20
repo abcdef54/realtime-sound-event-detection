@@ -19,7 +19,7 @@ The tests behind the last two rows found no difference:
 
 ## Where the difference starts
 
-An FFT turns audio into frequencies. The ESP-DSP version is faster and rounds its last digits in another order. After the conversion to INT8, a few of every 100,000 input values move by one step.
+An FFT turns audio into frequencies. The ESP-DSP version is faster and rounds its last digits in another order. After the conversion to INT8, one to four of every 100,000 input values move by one step.
 
 An INT8 network can be sensitive to such a step. One changed input moves many of its outputs a little, because every layer rounds its result to whole numbers. The change is usually too small to see. It matters when a score is already next to a threshold. Then one side alerts and the other side does not, or it alerts one second later.
 

@@ -49,7 +49,7 @@ FFT của ESP-DSP cũng là lý do có [khác biệt nhỏ giữa bo và máy t�
 
 ### Dùng lại phổ cũ
 
-Hai cửa sổ cạnh nhau có chung 1 giây âm thanh. Bo giữ lại 97 trong 200 cột của phổ và chỉ tính 103 cột còn lại. Kết quả giống như khi tính lại toàn bộ.
+Hai cửa sổ cạnh nhau có chung 1 giây âm thanh. Bo giữ lại 97 trong 200 cột của phổ và chỉ tính 103 cột còn lại. 103 cột này gồm giây mới và các cột ở rìa, nơi âm thanh xung quanh đã thay đổi.
 
 ### Đóng gói lớp tích chập đầu
 
@@ -70,7 +70,7 @@ Bản phát hành dùng một lõi. Lõi thứ hai chỉ tiết kiệm 7% thời
 | Hai giây âm thanh | 125 KiB | PSRAM |
 | Phổ | 100 KiB | RAM trong |
 
-Bộ nhớ làm việc lớn hơn phần RAM trong còn trống, nên Strix 4.0 cần bo có PSRAM octal. Trang [Mic và bo mạch được hỗ trợ](../6-reference/8-hardware.md) có danh sách.
+Bộ nhớ làm việc lớn hơn phần RAM trong còn trống, nên Strix 4.0 cần PSRAM. RSED chỉ hỗ trợ bo có PSRAM octal. Trang [Mic và bo mạch được hỗ trợ](../6-reference/8-hardware.md) có danh sách.
 
 ## Đã thử nhưng không dùng
 

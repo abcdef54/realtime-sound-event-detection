@@ -28,7 +28,16 @@ There is no public set of 24 hours of hospital audio. The Hospital profile uses 
 
 After the tuning, Strix 4.0 gives 12 alerts on the 23.97 hours of SINS and 15 alerts on the 23.85 hours of CochlScene.
 
-A full day matters because a home sounds different in the morning, at noon and at night. With only the first 1 to 12 hours, earlier tests gave far more false alerts on the following days.
+A full day matters because a home sounds different in the morning, at noon and at night. An earlier test tuned an INT8 MN04 detector with 5-second windows on the first hours of SINS, which start at night. Then it counted the false alerts on later days.
+
+| Audio used for the tuning | False alerts per hour on later days |
+|---|---:|
+| First hour | 61.85 |
+| First 6 hours | 9.13 |
+| First 12 hours | 6.77 |
+| First 24 hours | **0.66** |
+
+[Report of this test](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/site_calibration.md)
 
 ## What happens with the wrong profile
 
@@ -53,14 +62,14 @@ Some background recordings can contain a real event that nobody labeled, so not 
 
 ## Before and after 24 hours of tuning
 
-These tests used earlier detectors with the same MN04 network, before its conversion to INT8. "Before" means general thresholds from other places. "After" means thresholds from the first 24 hours of that kind of place. Strix 4.0 itself was never measured with general thresholds.
+These tests used earlier detectors with the same MN04 network, before its conversion to INT8. "Before" means general thresholds from TUT ASC, a public dataset of other places. "After" means thresholds from 24 hours of the place in the first column. Strix 4.0 itself was never measured with general thresholds.
 
 | Place | Detector | False alerts per hour | Recall on loud events |
 |---|---|---:|---:|
 | Quiet home, SINS | MN04 without trained heads | 0.74 → **0.07** | 65.3% → 58.8% |
-| Crowded places, CochlScene | Strix, first generation | 5.30 → **1.06** | 82.4% → 69.2% |
+| Crowded places, CochlScene | An early Strix with trained heads | 5.30 → **1.06** | 82.4% → 69.2% |
 
-The second row is the median of five choices of 24 hours. [Quiet home report](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/baseline_0h_to_24h.md) · [Crowded places report](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_hospital_calibration_fp32.md)
+Loud means 20 to 30 dB above the background. Quieter events lose more: in the crowded places, recall on events at 6 to 12 dB fell from 60.8% to 35.4%. In the second row, "after" is the median of five choices of 24 hours. [Quiet home report](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/baseline_0h_to_24h.md) · [Crowded places report](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_hospital_calibration_fp32.md)
 
 ## Choose a profile
 

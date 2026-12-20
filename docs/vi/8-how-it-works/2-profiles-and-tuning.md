@@ -28,7 +28,16 @@ Không có bộ dữ liệu công khai nào chứa 24 giờ âm thanh bệnh vi�
 
 Sau khi tune, Strix 4.0 có 12 cảnh báo trên 23,97 giờ SINS và 15 cảnh báo trên 23,85 giờ CochlScene.
 
-Cần đủ một ngày vì một ngôi nhà có âm thanh khác nhau vào buổi sáng, buổi trưa và ban đêm. Khi chỉ dùng từ 1 đến 12 giờ đầu, các thử nghiệm trước cho nhiều cảnh báo sai hơn hẳn ở những ngày sau.
+Cần đủ một ngày vì một ngôi nhà có âm thanh khác nhau vào buổi sáng, buổi trưa và ban đêm. Một phép thử trước đây tune một mô hình MN04 INT8 có cửa sổ 5 giây trên những giờ đầu của SINS, bắt đầu từ ban đêm. Sau đó phép thử đếm cảnh báo sai ở những ngày sau.
+
+| Âm thanh dùng để tune | Cảnh báo sai mỗi giờ ở những ngày sau |
+|---|---:|
+| 1 giờ đầu | 61,85 |
+| 6 giờ đầu | 9,13 |
+| 12 giờ đầu | 6,77 |
+| 24 giờ đầu | **0,66** |
+
+[Báo cáo của phép thử này](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/site_calibration.md)
 
 ## Nếu chọn sai môi trường
 
@@ -53,14 +62,14 @@ Một số bản ghi nền có thể chứa sự kiện thật mà chưa ai gắ
 
 ## Trước và sau 24 giờ tune
 
-Các phép thử này dùng những mô hình trước đây có cùng mạng MN04, khi mạng chưa được đổi sang INT8. "Trước" là ngưỡng chung lấy từ những nơi khác. "Sau" là ngưỡng lấy từ 24 giờ đầu của chính kiểu nơi đó. Riêng Strix 4.0 chưa từng được đo với ngưỡng chung.
+Các phép thử này dùng những mô hình trước đây có cùng mạng MN04, khi mạng chưa được đổi sang INT8. "Trước" là ngưỡng chung lấy từ TUT ASC, một bộ dữ liệu công khai thu ở những nơi khác. "Sau" là ngưỡng lấy từ 24 giờ âm thanh của nơi ghi ở cột đầu. Riêng Strix 4.0 chưa từng được đo với ngưỡng chung.
 
 | Nơi | Mô hình | Cảnh báo sai mỗi giờ | Recall với sự kiện lớn tiếng |
 |---|---|---:|---:|
 | Nhà yên tĩnh, SINS | MN04 không có head đã huấn luyện | 0,74 → **0,07** | 65,3% → 58,8% |
-| Nơi đông người, CochlScene | Strix thế hệ đầu | 5,30 → **1,06** | 82,4% → 69,2% |
+| Nơi đông người, CochlScene | Một bản Strix đầu tiên, có head đã huấn luyện | 5,30 → **1,06** | 82,4% → 69,2% |
 
-Dòng thứ hai là trung vị của năm lần chọn 24 giờ. [Báo cáo nhà yên tĩnh](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/baseline_0h_to_24h.md) · [Báo cáo nơi đông người](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_hospital_calibration_fp32.md)
+Lớn tiếng nghĩa là lớn hơn âm nền từ 20 đến 30 dB. Sự kiện nhỏ tiếng hơn bị giảm nhiều hơn: ở nơi đông người, recall với sự kiện từ 6 đến 12 dB giảm từ 60,8% xuống 35,4%. Ở dòng thứ hai, "sau" là trung vị của năm lần chọn 24 giờ. [Báo cáo nhà yên tĩnh](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/baseline_0h_to_24h.md) · [Báo cáo nơi đông người](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_hospital_calibration_fp32.md)
 
 ## Chọn môi trường
 

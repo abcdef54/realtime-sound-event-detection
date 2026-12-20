@@ -19,7 +19,7 @@ Các phép thử cho hai dòng cuối không thấy khác biệt nào:
 
 ## Khác biệt bắt đầu từ đâu
 
-FFT đổi âm thanh thành các tần số. Bản của ESP-DSP nhanh hơn và làm tròn các chữ số cuối theo thứ tự khác. Sau khi đổi sang INT8, cứ 100.000 giá trị đầu vào thì có vài giá trị lệch một nấc.
+FFT đổi âm thanh thành các tần số. Bản của ESP-DSP nhanh hơn và làm tròn các chữ số cuối theo thứ tự khác. Sau khi đổi sang INT8, cứ 100.000 giá trị đầu vào thì có từ một đến bốn giá trị lệch một nấc.
 
 Mạng INT8 có thể nhạy với một nấc như vậy. Một đầu vào thay đổi làm nhiều đầu ra xê dịch một chút, vì lớp nào cũng làm tròn kết quả về số nguyên. Thay đổi này thường quá nhỏ để nhận ra. Nó chỉ quan trọng khi một điểm đang nằm sát ngưỡng. Khi đó một bên báo còn bên kia không báo, hoặc báo chậm hơn một giây.
 

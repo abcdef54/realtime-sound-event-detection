@@ -49,7 +49,7 @@ The ESP-DSP FFT is also the reason for the [small differences between the board 
 
 ### Reuse of the spectrum
 
-Two neighboring windows share 1 second of audio. The board keeps 97 of the 200 columns of the spectrum and calculates only the other 103. The result is the same as a full calculation.
+Two neighboring windows share 1 second of audio. The board keeps 97 of the 200 columns of the spectrum and calculates only the other 103. These are the new second and the columns at the edges, where the audio around them changed.
 
 ### Packed first convolution
 
@@ -70,7 +70,7 @@ The release uses one core. The second core saves only 7% of the time, uses 30 Ki
 | Two seconds of audio | 125 KiB | PSRAM |
 | Spectrum | 100 KiB | Internal RAM |
 
-The working memory is larger than the free internal RAM, so Strix 4.0 needs a board with octal PSRAM. [Supported boards](../6-reference/8-hardware.md) has the list.
+The working memory is larger than the free internal RAM, so Strix 4.0 needs PSRAM. RSED supports only boards with octal PSRAM. [Supported boards](../6-reference/8-hardware.md) has the list.
 
 ## What was tried and not used
 
