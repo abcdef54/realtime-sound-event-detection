@@ -1,6 +1,6 @@
 # Hai môi trường và cách tune
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 2 trên 5 · [English](../../en/8-how-it-works/2-profiles-and-tuning.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 2 trên 6 · [English](../../en/8-how-it-works/2-profiles-and-tuning.md)
 
 Mỗi mô hình có sẵn có hai môi trường, Yên tĩnh (`home`) và Bệnh viện (`hospital`). Cả hai dùng chung mạng nơ-ron và các head đã huấn luyện. Mỗi môi trường có ngưỡng riêng, được tune trên khoảng 24 giờ âm thanh nền.
 
@@ -26,7 +26,14 @@ Không có bộ dữ liệu công khai nào chứa 24 giờ âm thanh bệnh vi�
 3. Làm tương tự với luật tích lũy. Đặt cảnh báo sớm và mức dịch điểm của từng âm.
 4. Lưu các số vào [`spec.json`](../../../src/rsed/resources/detectors/strix_4.0/spec.json). Trọng số của mạng và của các head không đổi.
 
-Sau khi tune, Strix 4.0 có 12 cảnh báo trên 23,97 giờ SINS và 15 cảnh báo trên 23,85 giờ CochlScene.
+Mọi cảnh báo trên âm thanh dùng để tune đều tính là false positive. Lúc tune, âm thanh được giữ ở độ chính xác đầy đủ. App và bo dùng âm thanh 16 bit, nên điểm số lệch một chút và vài điểm vượt qua ngưỡng ở rất gần.
+
+| Âm thanh dùng để tune | Cảnh báo lúc tune | Cảnh báo với âm thanh 16 bit |
+|---|---:|---:|
+| SINS, 23,97 giờ, Yên tĩnh | 12 (0,50 mỗi giờ) | 29 (1,21 mỗi giờ) |
+| CochlScene, 23,85 giờ, Bệnh viện | 15 (0,63 mỗi giờ) | 21 (0,88 mỗi giờ) |
+
+Các kết quả đo [bên dưới](#nếu-chọn-sai-môi-trường) dùng âm thanh 16 bit.
 
 Cần đủ một ngày vì một ngôi nhà có âm thanh khác nhau vào buổi sáng, buổi trưa và ban đêm. Một phép thử trước đây tune một mô hình MN04 INT8 có cửa sổ 5 giây trên những giờ đầu của SINS, bắt đầu từ ban đêm. Sau đó phép thử đếm cảnh báo sai ở những ngày sau.
 
@@ -39,24 +46,41 @@ Cần đủ một ngày vì một ngôi nhà có âm thanh khác nhau vào buổ
 
 [Báo cáo của phép thử này](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/site_calibration.md)
 
+### Tìm trong mã nguồn
+
+| Số trong `spec.json` | Mã tìm ra số đó |
+|---|---|
+| Ngưỡng của luật k trên n và luật tích lũy | [`calibration.py`](../../../src/rsed/detector/calibration.py) |
+| Mức gốc của tiếng nổ và pháo hoa | `CalibratedOr` trong [`sources.py`](../../../src/rsed/detector/sources.py) |
+| Mức điểm để đổi tên âm dễ nhầm | [`relabel.py`](../../../src/rsed/build/relabel.py) |
+| Ngưỡng của kính vỡ | [`selected_early.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_full_audioset/selected_early.py) |
+| Mức dịch điểm của từng âm | `shifts` trong [`separate.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/glass_retrain/separate.py) |
+| Cảnh báo sớm | [`final_validation.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_score_history/final_validation.py), [`hospital_early.py`](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_3.8/hospital_early.py) |
+
+Ba dòng đầu nằm trong RSED, và `rsed build freeze` chạy chúng cho [công thức Strix 3.5](../7-development/5-rebuild-a-detector.md). Strix 4.0 giữ nguyên các số đó. Ba dòng cuối được thêm sau này bằng các script trên nhánh `research`. Các script này cần những tệp trung gian không có trong kho mã nguồn.
+
+Để chạy phần tìm ngưỡng trên âm thanh của bạn, đọc [Tìm ngưỡng cho nơi của bạn](../7-development/10-tune-thresholds.md).
+
 ## Nếu chọn sai môi trường
 
-Phép thử này chạy cả hai môi trường của Strix 4.0 trên cả hai kiểu âm nền. Âm thanh ở đây khác với âm thanh dùng để tune. Recall đếm các sự kiện được báo đúng tên trong 5 giây, khi các đoạn sự kiện được trộn vào âm nền đó ở nhiều mức âm lượng.
+Phép thử này chạy cả hai môi trường của Strix 4.0 trên cả hai kiểu âm nền. Ngưỡng của mỗi môi trường đến từ khoảng 24 giờ tune ở trên. Cảnh báo được đếm trên âm nền khác, ghi ở cột đầu. Âm nền này không có sự kiện được gắn nhãn, nên **mọi cảnh báo trong thời gian đó đều tính là false positive**.
 
-| Âm nền | Môi trường đã chọn | Cảnh báo trên âm nền | Cảnh báo mỗi giờ | Recall trên bản trộn |
+| Âm nền dùng để đo | Môi trường đã chọn | False positive | False positive mỗi giờ | Recall với âm thanh lớn |
 |---|---|---:|---:|---:|
-| Nhà yên tĩnh, SINS, 21,57 giờ | **Yên tĩnh** | 12 | **0,56** | **52,7%** |
-| | Bệnh viện | 2 | 0,09 | 43,8% |
-| Nơi đông người, CochlScene Val, 6,47 giờ | Yên tĩnh | 51 | 7,89 | 72,5% |
-| | **Bệnh viện** | 4 | **0,62** | **60,5%** |
-| Nơi đông người, CochlScene Test, 6,61 giờ | Yên tĩnh | 110 | 16,65 | 73,5% |
-| | **Bệnh viện** | 10 | **1,51** | **62,0%** |
+| Nhà yên tĩnh, SINS, 21,57 giờ | **Yên tĩnh** | 20 | **0,93** | **82,2%** |
+| | Bệnh viện | 6 | 0,28 | 68,1% |
+| Nơi đông người, CochlScene Val, 6,47 giờ | Yên tĩnh | 54 | 8,35 | 91,4% |
+| | **Bệnh viện** | 4 | **0,62** | **81,9%** |
+| Nơi đông người, CochlScene Test, 6,61 giờ | Yên tĩnh | 109 | 16,49 | 91,2% |
+| | **Bệnh viện** | 13 | **1,97** | **82,6%** |
 
-- Ở nơi đông người, Yên tĩnh báo nhiều gấp 11 đến 13 lần so với Bệnh viện.
-- Trong nhà yên tĩnh, Bệnh viện bỏ sót nhiều sự kiện hơn.
-- Ít cảnh báo hơn cũng có cái giá. Ở nơi đông người, Bệnh viện tìm được ít sự kiện hơn khoảng 12 điểm phần trăm.
+Recall đếm các sự kiện được báo đúng tên trong 5 giây, khi sự kiện lớn hơn âm nền 20 hoặc 30 dB. Âm thanh nhỏ hơn có recall thấp hơn. Trang [Mô hình và điểm số](../6-reference/7-detectors-and-scores.md#đoạn-sự-kiện-trộn-vào-âm-nền-thật) có recall ở từng mức và kết quả trên 98 bản ghi thực tế.
 
-Một số bản ghi nền có thể chứa sự kiện thật mà chưa ai gắn nhãn, nên không phải cảnh báo nào cũng chắc chắn là sai. Với CochlScene Val, nhóm đã nghe các đoạn đáng ngờ, và phép thử bỏ các đoạn có sự kiện thật hoặc chưa rõ. CochlScene Test chưa được nghe kiểm tra hết. Hãy so hai môi trường trên cùng một âm nền. Đừng so recall của SINS với CochlScene, vì âm thanh SINS chỉ có đến 8 kHz.
+- Ở nơi đông người, Yên tĩnh báo nhiều gấp 8 đến 14 lần so với Bệnh viện.
+- Trong nhà yên tĩnh, Bệnh viện tìm được ít âm thanh lớn hơn khoảng 14 điểm phần trăm.
+- Ít cảnh báo hơn cũng có cái giá. Ở nơi đông người, recall của Bệnh viện thấp hơn Yên tĩnh khoảng 9 điểm phần trăm.
+
+Một số bản ghi nền có thể chứa sự kiện thật mà chưa ai gắn nhãn, nên số false positive thật có thể thấp hơn. Với CochlScene Val, người phát triển đã nghe các đoạn đáng ngờ, và phép thử bỏ các đoạn có sự kiện thật hoặc chưa rõ. CochlScene Test chưa được nghe kiểm tra hết. Hãy so hai môi trường trên cùng một âm nền. Đừng so recall của SINS với CochlScene, vì âm thanh SINS chỉ có đến 8 kHz.
 
 [Cách đo và dữ liệu của phép thử này](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/labelled_hazards/strix_4.0/profiles/README.md)
 
@@ -77,7 +101,7 @@ Lớn tiếng nghĩa là lớn hơn âm nền từ 20 đến 30 dB. Sự kiện 
 - Dùng **Bệnh viện** ở nơi có người nói chuyện, ăn uống hoặc qua lại gần như cả ngày.
 - Nếu chưa chắc, chạy mỗi môi trường một ngày với [nghe trực tiếp](../2-app/5-live-listening.md) rồi so hai log cảnh báo.
 
-RSED chưa tự tune theo phòng của bạn. Cả app và bo đều không tự đổi ngưỡng. Nếu một âm hay bị báo nhầm trong phòng của bạn, bạn có thể [tắt báo cho âm đó](../2-app/5-live-listening.md).
+RSED không tự tune theo phòng của bạn. Cả app và bo đều không tự đổi ngưỡng. Bạn có thể [tìm ngưỡng cho nơi của mình](../7-development/10-tune-thresholds.md) bằng một script Python. Nếu một âm hay bị báo nhầm trong phòng của bạn, bạn có thể [tắt báo cho âm đó](../2-app/5-live-listening.md).
 
 ---
 

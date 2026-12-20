@@ -1,6 +1,6 @@
 # Build firmware ESP32-S3
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 6 trên 9 · [English](../../en/7-development/6-firmware.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 6 trên 10 · [English](../../en/7-development/6-firmware.md)
 
 Dùng ESP32-S3 N16R8 có 16 MiB flash và 8 MiB PSRAM octal. PC gửi âm thanh mono 32 kHz dạng số nguyên 16 bit có dấu qua cổng USB Serial/JTAG của chip. Bo tính cả hai môi trường Yên tĩnh và Bệnh viện. Bo cũng nghe được bằng [mic I2S hoặc PDM gắn trên bo](#mic-gắn-trên-bo).
 
@@ -175,16 +175,6 @@ Chạy từ thư mục gốc của kho mã nguồn trên Linux hoặc WSL, với
 | [firmware](../../../rsed_c/firmware) | Dự án ESP-IDF. Ứng dụng `detect` đưa ra đặc trưng âm thanh qua `MEL` và `MODEL`. Ứng dụng `bench` đo thời gian của các mô hình đã chuẩn bị. |
 | [host](../../../rsed_c/host) | `stage_models.py` chuẩn bị mô hình và dữ liệu tham chiếu. `collect_bench.py` đọc kết quả từ cổng nối tiếp. `gen_mel_tables.py` tạo các bảng tính phổ. `check_board_mic.py` thử các đầu vào mic của bo. |
 | [tests](../../../rsed_c/tests) | `check_mel.py` và `check_detector.py` so phần viết bằng C với Python. |
-
-## Số đo trên bo ngày 29 tháng 11 năm 2026
-
-Các số này là của lần kiểm tra bo đầu tiên. Để xem bộ nhớ khi phát hiện âm thanh, đọc [số đo của Strix 4.0](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md).
-
-| Thành phần | Giá trị |
-|---|---|
-| Chip | ESP32-S3 rev v0.2, 2 nhân, đo được 239 MHz |
-| Flash và PSRAM | 16 MB và 8 MB (khối trống lớn nhất 8064 KB) |
-| Heap trong chip | Trống 380 KB trên 430 KB, khối lớn nhất 288 KB |
 
 ## Firmware INT8 độc lập
 

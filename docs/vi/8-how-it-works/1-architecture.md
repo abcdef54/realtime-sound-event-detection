@@ -1,6 +1,6 @@
 # Từ âm thanh đến cảnh báo
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 1 trên 5 · [English](../../en/8-how-it-works/1-architecture.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 1 trên 6 · [English](../../en/8-how-it-works/1-architecture.md)
 
 Trang này giải thích từng bước bên trong Strix 4.0, mô hình mặc định. Các mô hình có sẵn khác đi qua cùng các bước, với cỡ mạng hoặc luật khác.
 
@@ -146,4 +146,4 @@ Trang [Cấu trúc mã nguồn](../7-development/1-source-structure.md) mô tả
 
 ---
 
-**Trang trước:** [Chạy INT8 nhanh hơn trên x86](../7-development/9-int8-on-x86.md) · **Trang tiếp theo:** [Hai môi trường và cách tune](2-profiles-and-tuning.md)
+**Trang trước:** [Tìm ngưỡng cho nơi của bạn](../7-development/10-tune-thresholds.md) · **Trang tiếp theo:** [Hai môi trường và cách tune](2-profiles-and-tuning.md)

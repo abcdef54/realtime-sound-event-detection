@@ -1,6 +1,6 @@
 # How the board works alone
 
-[Documentation](../README.md) › Part 8. How RSED works › Page 5 of 5 · [Tiếng Việt](../../vi/8-how-it-works/5-board-alone.md)
+[Documentation](../README.md) › Part 8. How RSED works › Page 5 of 6 · [Tiếng Việt](../../vi/8-how-it-works/5-board-alone.md)
 
 With a built-in detector and a microphone, an ESP32-S3 needs no computer, no Wi-Fi and no internet. This page shows the complete path from flashing to unplugging, and what the board does after that.
 
@@ -78,4 +78,4 @@ RSED misses some sounds and gives some false alarms. Do not use it as the only f
 
 ---
 
-**Previous:** [How RSED became fast enough for the ESP32](4-speed.md) · **Next:** [Contents](../README.md)
+**Previous:** [How RSED became fast enough for the ESP32](4-speed.md) · **Next:** [How a detector gets onto the ESP32](6-flashing.md)

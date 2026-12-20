@@ -1,6 +1,6 @@
 # Cấu trúc mã nguồn
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 1 trên 9 · [English](../../en/7-development/1-source-structure.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 1 trên 10 · [English](../../en/7-development/1-source-structure.md)
 
 Trang này giải thích cách RSED biến âm thanh thành cảnh báo, và từng phần của mã nguồn nằm ở đâu. Đọc trang này trước khi bạn sửa mã. Để cài và chạy thử, đọc [trang cảnh báo đầu tiên](../1-get-started/3-first-detection.md) hoặc [hướng dẫn ESP32-S3](../4-esp32/1-prepare-the-board.md).
 

@@ -99,6 +99,7 @@ Sửa mã nguồn, mô hình hoặc firmware.
 7. [Firmware thử Waveform v1](7-development/7-waveform-firmware.md): Chạy mô hình INT8 từ PSRAM khi có PC kết nối
 8. [Ví dụ về bộ phát hiện](7-development/8-detector-examples.md): So nhiều bộ phát hiện trên một bản ghi hai giây
 9. [Chạy INT8 nhanh hơn trên x86](7-development/9-int8-on-x86.md): Build tệp `.so` tùy chọn cho CPU có AVX-VNNI
+10. [Tìm ngưỡng cho nơi của bạn](7-development/10-tune-thresholds.md): Tune lại trên 24 giờ âm thanh của chính bạn
 
 ### Phần 8. Cách RSED hoạt động
 
@@ -109,6 +110,7 @@ Hiểu thiết kế, các đánh đổi và số liệu phía sau.
 3. [Máy tính và ESP32 khác nhau thế nào](8-how-it-works/3-pc-and-esp32.md): Khác biệt nhỏ từ đâu ra và ảnh hưởng đến mức nào
 4. [Vì sao RSED đủ nhanh cho ESP32](8-how-it-works/4-speed.md): Từng tối ưu, kèm thời gian trước và sau
 5. [Bo hoạt động một mình như thế nào](8-how-it-works/5-board-alone.md): Từ lúc nạp đến lúc rút cáp, và những gì bo làm sau đó
+6. [Mô hình được ghi lên ESP32 như thế nào](8-how-it-works/6-flashing.md): Công cụ flash, những gì được ghi và cách RSED kiểm tra
 
 ## Xem thêm
 

@@ -80,35 +80,35 @@ The table shows the run from the release. With the C audio code that RSED uses s
 
 ### Event clips mixed into real backgrounds
 
-This test shows what happens when the event is quiet or the place is noisy. Event clips are mixed into background audio at several levels, from 0 to 30 dB above the background. Every event must get exactly its own name in the class-aware columns.
+This test mixes event clips into background audio at several levels. The first table shows loud events, which are 20 or 30 dB above the background. Every event must get exactly its own name in the class-aware columns.
 
 | Background | Place | Profile | Class-aware @5s | Class-agnostic @5s | Class-aware @any | Class-agnostic @any |
 |---|---|---|---:|---:|---:|---:|
-| SINS Test | Quiet home | Quiet | 1,198/2,275 (52.66%) | 1,243/2,275 (54.64%) | 1,242/2,275 (54.59%) | 1,295/2,275 (56.92%) |
-| CochlScene Val | Crowded places | Hospital | 1,376/2,275 (60.48%) | 1,414/2,275 (62.15%) | 1,419/2,275 (62.37%) | 1,453/2,275 (63.87%) |
-| CochlScene Test | Crowded places | Hospital | 1,354/2,185 (61.97%) | 1,384/2,185 (63.34%) | 1,400/2,185 (64.07%) | 1,429/2,185 (65.40%) |
+| SINS Test | Quiet home | Quiet | 728/886 (82.17%) | 739/886 (83.41%) | 741/886 (83.63%) | 757/886 (85.44%) |
+| CochlScene Val | Crowded places | Hospital | 726/886 (81.94%) | 739/886 (83.41%) | 737/886 (83.18%) | 748/886 (84.42%) |
+| CochlScene Test | Crowded places | Hospital | 702/850 (82.59%) | 714/850 (84.00%) | 715/850 (84.12%) | 724/850 (85.18%) |
 
-The level of the event matters more than the place. Class-aware recall @5s:
+Recall is high for loud events and drops for quieter ones. Class-aware recall @5s at each level:
 
 | Level above the background | Quiet on SINS | Hospital on CochlScene Val |
 |---|---:|---:|
-| Loud, +20 and +30 dB | 714/886 (80.59%) | 727/886 (82.05%) |
-| Medium, +6, +10 and +12 dB | 446/1,017 (43.85%) | 560/1,017 (55.06%) |
-| As loud as the background, 0 dB | 38/372 (10.22%) | 89/372 (23.92%) |
+| Loud, +20 and +30 dB | 728/886 (82.17%) | 726/886 (81.94%) |
+| Medium, +6, +10 and +12 dB | 466/1,017 (45.82%) | 563/1,017 (55.36%) |
+| As loud as the background, 0 dB | 42/372 (11.29%) | 90/372 (24.19%) |
 
-SINS audio stops at 8 kHz and CochlScene does not, so compare the rows of one background only. CochlScene Test has no adult crying clips. All numbers come from the INT8 model on a PC.
+SINS audio stops at 8 kHz and CochlScene does not, so compare the rows of one background only. CochlScene Test has no adult crying clips. All numbers come from the INT8 model on a PC, with the same 16-bit audio that the app uses.
 
 ### Alerts on background audio
 
-These recordings have no labeled events, so every alert counts as false.
+The thresholds come from [about 24 hours of tuning](../8-how-it-works/2-profiles-and-tuning.md#how-the-tuning-works). The alerts are counted on other background audio, which the first column names. That audio has no labeled events, so every alert counts as a false positive.
 
-| Background | Profile | Length | Alerts | Alerts per hour |
+| Background | Profile | Length | False positives | False positives per hour |
 |---|---|---:|---:|---:|
-| SINS Test and later days, quiet home | Quiet | 21.57 hours | 12 | 0.56 |
+| SINS Test and later days, quiet home | Quiet | 21.57 hours | 20 | 0.93 |
 | CochlScene Val, crowded places | Hospital | 6.47 hours | 4 | 0.62 |
-| CochlScene Test, crowded places | Hospital | 6.61 hours | 10 | 1.51 |
+| CochlScene Test, crowded places | Hospital | 6.61 hours | 13 | 1.97 |
 
-People checked the suspicious clips of CochlScene Val and removed the real and unclear events. The other two rows can contain real events. [The two profiles and their tuning](../8-how-it-works/2-profiles-and-tuning.md) shows the same test with the wrong profile.
+The developer checked the suspicious clips of CochlScene Val and removed the real and unclear events. The other two rows can contain real events. [The two profiles and their tuning](../8-how-it-works/2-profiles-and-tuning.md) shows the same test with the wrong profile.
 
 The CochlScene audio stands for a busy hospital. None of it was recorded in a hospital, so test RSED in your own building first.
 
@@ -118,7 +118,7 @@ The CochlScene audio stands for a busy hospital. None of it was recorded in a ho
 
 ## Speed on the ESP32-S3
 
-The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firmware receives audio over USB and evaluates both profiles on the board. The following measurements cover 247 streaming windows from 31 clips and exclude USB transfer time.
+The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz, with a 2-second window and a 1-second hop. Your own model can differ, so [measure it on the board](../8-how-it-works/4-speed.md#measure-your-own-model). The `detect` firmware receives audio over USB and evaluates both profiles on the board. The following measurements cover 247 streaming windows from 31 clips and exclude USB transfer time.
 
 | Inference cores | Median per 1 s of audio | 95th percentile | Lowest free internal heap |
 |---|---:|---:|---:|
@@ -127,7 +127,7 @@ The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz. The `detect` firm
 
 The application takes **1.41 MiB** of 16 MiB flash and leaves **6.84 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks. [How RSED became fast enough for the ESP32](../8-how-it-works/4-speed.md) shows each optimization before and after.
 
-[Strix 4.0 board measurements and raw data](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md) · [Earlier board tests](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/README.md)
+[Strix 4.0 board measurements and raw data](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 
 ---
 

@@ -96,6 +96,8 @@ Speed says nothing about accuracy. Compare the alerts as well.
 - If the board can already start ESP-IDF apps and has room, RSED replaces only the app.
 - Otherwise RSED also writes the bootloader and the partition table, and clears the settings of the previous firmware.
 
+[How a detector gets onto the ESP32](../8-how-it-works/6-flashing.md) explains the tool, the addresses and the checks.
+
 If the connection fails, hold **BOOT** while you connect USB again and then try again.
 
 ## Change the detector on the board

@@ -1,6 +1,6 @@
 # Python SDK
 
-[Documentation](../README.md) › Part 7. Development › Page 2 of 9 · [Tiếng Việt](../../vi/7-development/2-python-sdk.md)
+[Documentation](../README.md) › Part 7. Development › Page 2 of 10 · [Tiếng Việt](../../vi/7-development/2-python-sdk.md)
 
 Use `rsed.sdk` to run Strix or implement a detector in Python. The Strix example runs independently. The next two examples share a Python session and show how to [review your own predictions](../6-reference/5-result-files.md) without installing your model in the dashboard.
 

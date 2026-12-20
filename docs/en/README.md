@@ -99,6 +99,7 @@ Change the code, the detectors or the firmware.
 7. [Test firmware Waveform v1](7-development/7-waveform-firmware.md): Run an INT8 model from PSRAM while a PC is connected
 8. [Detector examples](7-development/8-detector-examples.md): Compare several detectors on a two-second recording
 9. [Faster INT8 models on x86](7-development/9-int8-on-x86.md): Build the optional library for CPUs with AVX-VNNI
+10. [Find the thresholds for your own place](7-development/10-tune-thresholds.md): Run the tuning again on 24 hours of your own audio
 
 ### Part 8. How RSED works
 
@@ -109,6 +110,7 @@ Understand the design, the trade-offs and the numbers behind it.
 3. [Computer and ESP32: what differs](8-how-it-works/3-pc-and-esp32.md): Where the small differences come from and how much they matter
 4. [How RSED became fast enough for the ESP32](8-how-it-works/4-speed.md): Each optimization with its time before and after
 5. [How the board works alone](8-how-it-works/5-board-alone.md): From flashing to unplugging, and what the board does after that
+6. [How a detector gets onto the ESP32](8-how-it-works/6-flashing.md): The flashing tool, what it writes and how RSED checks it
 
 ## More
 

@@ -1,6 +1,6 @@
 # Test firmware Waveform v1
 
-[Documentation](../README.md) › Part 7. Development › Page 7 of 9 · [Tiếng Việt](../../vi/7-development/7-waveform-firmware.md)
+[Documentation](../README.md) › Part 7. Development › Page 7 of 10 · [Tiếng Việt](../../vi/7-development/7-waveform-firmware.md)
 
 Most people do not need this page. To run your own INT8 detector on a board, read [Run your detector on an ESP32](../5-custom-detectors/6-run-on-esp32.md).
 

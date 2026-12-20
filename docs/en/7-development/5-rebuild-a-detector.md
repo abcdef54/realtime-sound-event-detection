@@ -1,6 +1,6 @@
 # Rebuild a built-in detector
 
-[Documentation](../README.md) › Part 7. Development › Page 5 of 9 · [Tiếng Việt](../../vi/7-development/5-rebuild-a-detector.md)
+[Documentation](../README.md) › Part 7. Development › Page 5 of 10 · [Tiếng Việt](../../vi/7-development/5-rebuild-a-detector.md)
 
 Use Linux or WSL 2 with the profile `full`.
 
@@ -42,7 +42,7 @@ render_windows --conditions cochl_full --splits tune val --kinds stream
 .venv/bin/rsed build freeze --recipe strix_3.5
 ```
 
-The [site protocols](../../../src/rsed/build/sites.py) use SINS for quiet rooms and CochlScene for crowded spaces. Evaluation measures recall on mixtures and false alarms on background recordings.
+The [site protocols](../../../src/rsed/build/sites.py) use SINS for quiet rooms and CochlScene for crowded spaces. `rsed build freeze` uses them to [find the thresholds](../8-how-it-works/2-profiles-and-tuning.md#find-it-in-the-code). Evaluation measures recall on mixtures and false alarms on background recordings.
 
 ---
 

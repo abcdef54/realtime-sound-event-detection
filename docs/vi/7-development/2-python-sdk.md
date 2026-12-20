@@ -1,6 +1,6 @@
 # SDK Python
 
-[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 2 trên 9 · [English](../../en/7-development/2-python-sdk.md)
+[Tài liệu](../README.md) › Phần 7. Phát triển › Trang 2 trên 10 · [English](../../en/7-development/2-python-sdk.md)
 
 Dùng `rsed.sdk` để chạy Strix hoặc viết bộ phát hiện bằng Python. Ví dụ với Strix chạy độc lập. Hai ví dụ tiếp theo dùng chung một phiên Python và cho thấy cách [xem dự đoán của bạn](../6-reference/5-result-files.md) mà không cần cài mô hình vào app.
 

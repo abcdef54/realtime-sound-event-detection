@@ -1,6 +1,6 @@
 # From sound to alert
 
-[Documentation](../README.md) › Part 8. How RSED works › Page 1 of 5 · [Tiếng Việt](../../vi/8-how-it-works/1-architecture.md)
+[Documentation](../README.md) › Part 8. How RSED works › Page 1 of 6 · [Tiếng Việt](../../vi/8-how-it-works/1-architecture.md)
 
 This page explains every step inside Strix 4.0, the default detector. The other built-in detectors take the same steps with a different network size or different rules.
 
@@ -146,4 +146,4 @@ Consecutive windows with an alert become one alert with a start time. A sound of
 
 ---
 
-**Previous:** [Faster INT8 models on x86](../7-development/9-int8-on-x86.md) · **Next:** [The two profiles and their tuning](2-profiles-and-tuning.md)
+**Previous:** [Find the thresholds for your own place](../7-development/10-tune-thresholds.md) · **Next:** [The two profiles and their tuning](2-profiles-and-tuning.md)

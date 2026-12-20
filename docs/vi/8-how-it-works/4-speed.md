@@ -1,8 +1,12 @@
 # Vì sao RSED đủ nhanh cho ESP32
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 4 trên 5 · [English](../../en/8-how-it-works/4-speed.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 4 trên 6 · [English](../../en/8-how-it-works/4-speed.md)
 
-ESP32-S3 phải xong một cửa sổ trước khi cửa sổ tiếp theo đến, nên có 1.000 ms. Strix 4.0 cần **344 ms** trên một lõi. Trang này cho biết những thay đổi nào làm được điều đó và mỗi thay đổi tiết kiệm bao nhiêu thời gian.
+Strix 4.0 chạy kịp thời gian thực trên ESP32-S3 với cấu hình hiện tại: cửa sổ dài 2 giây và bước trượt (hop) 1 giây. Mỗi giây có một cửa sổ mới, nên bo có 1.000 ms để xử lý xong. Toàn bộ mô hình, từ tính phổ đến luật cảnh báo, mất **344 ms** trên một lõi.
+
+Kết quả này chỉ đúng với Strix 4.0. Mô hình của bạn có thể có mạng, độ dài cửa sổ hoặc bước trượt khác, nên không chắc chắn sẽ kịp. Hãy [đo lại mô hình đó](#mô-hình-của-bạn-cần-đo-lại).
+
+Trang này cho biết những thay đổi nào làm được điều đó và mỗi thay đổi tiết kiệm bao nhiêu thời gian.
 
 Mọi số đo đến từ một ESP32-S3 N16R8 ở 240 MHz.
 
@@ -73,12 +77,13 @@ Bản phát hành dùng một lõi. Lõi thứ hai chỉ tiết kiệm 7% thời
 
 Bộ nhớ làm việc lớn hơn phần RAM trong còn trống, nên Strix 4.0 cần PSRAM. RSED chỉ hỗ trợ bo có PSRAM octal. Trang [Mic và bo mạch được hỗ trợ](../6-reference/8-hardware.md) có danh sách.
 
-## Đã thử nhưng không dùng
+## Mô hình của bạn cần đo lại
 
-- **Đặt bộ nhớ làm việc trong RAM trong.** Chuyển một số vùng đệm vào RAM trong chỉ tiết kiệm tối đa 0,5 ms với MN04.
-- **Mạng lớn hơn.** Riêng mạng MN05 đã mất 390,7 ms. Mạng động dymn04 mất 1.272 ms, vượt giới hạn.
+Bo chạy kịp khi thời gian xử lý một cửa sổ ngắn hơn bước trượt. Bước trượt 1 giây cho bo 1.000 ms. Bước trượt 0,5 giây chỉ cho 500 ms. Mạng lớn hơn hoặc cửa sổ dài hơn thường cần nhiều thời gian hơn.
 
-## Đo trên bo của bạn
+Sau khi [nạp mô hình lên bo](../5-custom-detectors/6-run-on-esp32.md), mở **Chi tiết** ở tab **5** và tìm dòng [**Kịp thời gian xử lý**](../4-esp32/2-install-a-detector.md#bước-6-so-bo-với-máy-tính). Đo lại mỗi khi bạn đổi mô hình, độ dài cửa sổ, bước trượt hoặc loại bo.
+
+## Đo từng tối ưu trên bo của bạn
 
 [Build firmware](../7-development/6-firmware.md) rồi làm theo phần về ứng dụng `bench` ở trang đó. Các tùy chọn `RSED_S3_STEM`, `RSED_MEL_FFT`, `RSED_DETECT_DUAL_CORE` và `RSED_S3_POINTWISE_SPLIT` bật hoặc tắt các tối ưu này. `CONFIG_NN_ANSI_C=y` trong `sdkconfig` thay ESP-NN bằng C thường.
 
