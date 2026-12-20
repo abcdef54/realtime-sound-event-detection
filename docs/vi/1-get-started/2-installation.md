@@ -135,7 +135,7 @@ Thay `desktop` bằng một cấu hình bên dưới. Dùng `--branch <tag>` khi
 | `export` | Xuất mô hình bằng TensorFlow trên CPU |
 | `full` | Desktop, nghiên cứu, xuất mô hình và kiểm thử trên CPU |
 
-Lite và Desktop dùng mã C để tính phổ và LiteRT để chạy mô hình. Cả hai đều không tải PyTorch, TensorFlow hay CUDA. Nếu dùng pip, chạy `python -m pip install '.[desktop]'` trong môi trường Python 3.12.
+Lite và Desktop dùng mã C để tính phổ và LiteRT để chạy mô hình. Cả hai đều không tải PyTorch, TensorFlow hay CUDA. Nếu dùng pip, chạy `python -m pip install '.[desktop]'` trong môi trường Python 3.12. RSED hỗ trợ Python 3.10 đến 3.14.
 
 ## Tải bản nhỏ hơn
 
