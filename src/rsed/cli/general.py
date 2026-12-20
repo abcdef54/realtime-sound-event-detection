@@ -186,6 +186,8 @@ class Detect(Command):
         from ..recordings.store import SR, slug_of
 
         path = SAMPLES[args.sample] if args.sample else args.file
+        if not path.is_file():
+            raise SystemExit(f"Audio file not found: {path}")
         try:
             pcm = to_int16(load_audio(path, SR))
             doc = detect(args.model, pcm, slug=slug_of(path))

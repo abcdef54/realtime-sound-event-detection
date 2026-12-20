@@ -33,6 +33,14 @@ def _store(args):
     return RecordingStore.named(args.store)
 
 
+def _recordings(store, target: str) -> list[str]:
+    """The IDs that TARGET names."""
+    names = store.slugs()
+    if target != "all" and target not in names:
+        raise SystemExit(f"No recording named {target}. Run 'rsed real-life prepare FILE' first.")
+    return names if target == "all" else [target]
+
+
 def _store_arg(p):
     p.add_argument("--store", default=STORE, metavar="NAME",
                    help="Named workspace (default: active workspace)")
@@ -158,15 +166,18 @@ class RealLifeRun(Command):
             store = _store(args)
             try:
                 with closing(load_external(args.model)) as adapter:
-                    for slug in store.slugs() if args.target == "all" else [args.target]:
+                    for slug in _recordings(store, args.target):
                         doc = run_external(store, slug, adapter)
                         print(f"{slug}: {len(doc['events'])} events")
             except (OSError, RuntimeError, ValueError) as exc:
                 raise SystemExit(str(exc)) from exc
             return
         store, det = _store(args), _detector(args.model)
-        for slug in store.slugs() if args.target == "all" else [args.target]:
-            doc = run(store, slug, det, args.model, extract=not args.no_extract)
+        for slug in _recordings(store, args.target):
+            try:
+                doc = run(store, slug, det, args.model, extract=not args.no_extract)
+            except (OSError, RuntimeError, ValueError) as exc:
+                raise SystemExit(f"Cannot analyse {slug}: {exc}") from exc
             print(f"{slug}: " + ", ".join(f"{s} {len(e)} alerts" for s, e in doc["episodes"].items()), flush=True)
 
 
@@ -244,8 +255,12 @@ class RealLifeVideo(Command):
     def run(self, args):
         from ..reallife.video import MIN_CORR, FFmpeg, VideoAttacher
         store = _store(args)
-        att = VideoAttacher(store, FFmpeg(), MIN_CORR if args.min_corr is None else args.min_corr, args.folder)
-        att.attach_all(store.slugs() if args.target == "all" else [args.target], args.redo)
+        names = _recordings(store, args.target)
+        try:
+            ffmpeg = FFmpeg()
+        except FileNotFoundError as exc:
+            raise SystemExit(str(exc)) from exc
+        VideoAttacher(store, ffmpeg, MIN_CORR if args.min_corr is None else args.min_corr, args.folder).attach_all(names, args.redo)
 
 
 @command
@@ -261,6 +276,7 @@ class RealLifeSplit(Command):
     def run(self, args):
         from ..reallife.split import split_events
         store = _store(args)
+        _recordings(store, args.slug)
         if not store.model_file(args.slug, args.model).is_file() or not (store.labels_of(args.slug) or {}).get("events"):
             raise SystemExit("Run this detector on the recording and label events in 'rsed review real-life' first.")
         s = split_events(store, args.slug, _detector(args.model), args.model)
@@ -297,7 +313,7 @@ class RealLifeBoard(Command):
         from ..reallife.run import run_external
         store = _store(args)
         with closing(BoardWaveform(args.model, board)) as adapter:
-            for slug in store.slugs() if args.target == "all" else [args.target]:
+            for slug in _recordings(store, args.target):
                 doc = run_external(store, slug, adapter, out=output_path(store, slug, adapter.doc, "board"))
                 perf = doc["performance"]
                 print(f"{slug}: {len(doc['events'])} events, slowest window {perf['max_step_ms']:.1f} ms, "
@@ -311,7 +327,7 @@ class RealLifeBoard(Command):
         except WrongFirmware as exc:
             raise ValueError(f"The ESP32 runs another model. Run 'rsed board install {args.model}'.") from exc
         print(f"board: {info['detector']} with {info['model']}, arena {info.get('arena')}", flush=True)
-        slugs = store.slugs() if args.target == "all" else [args.target]
+        slugs = _recordings(store, args.target)
         docs = {}
         for n, slug in enumerate(slugs, 1):
             docs[slug] = run_board(store, slug, det, args.model, board, info=info)
@@ -424,8 +440,10 @@ class RealLifeReport(Command):
 
     def run(self, args):
         from ..recordings.report import export_report
+        store = _store(args)
+        _recordings(store, args.slug)
         try:
-            path = export_report(_store(args), args.slug, model=args.model, run=args.run, out=args.out,
+            path = export_report(store, args.slug, model=args.model, run=args.run, out=args.out,
                                  include_audio=args.include_audio, lang=args.lang)
         except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
             raise SystemExit(f"Cannot create report: {exc}") from exc

@@ -12,7 +12,6 @@ from contextlib import closing
 import hashlib
 import json
 import zipfile
-from pathlib import Path
 
 import numpy as np
 
@@ -25,7 +24,6 @@ from ..recordings import SR, RecordingStore, write_json
 from .run import int8_stream
 
 
-
 def split_events(store: RecordingStore, slug: str, det: Detector, model: str) -> dict:
     full = json.loads(store.model_file(slug, model).read_text(encoding="utf-8"))
     sites = tuple(site for site in recorded_sites(full) if site in det.spec.sites)
@@ -34,6 +32,7 @@ def split_events(store: RecordingStore, slug: str, det: Detector, model: str) ->
     win, hop = int(det.spec.window_seconds * SR), int(det.spec.hop_seconds * SR)
     cache = store.cache(slug) / "split" / model
     cache.mkdir(parents=True, exist_ok=True)
+    rows = []
     with closing(BuiltinDetector(det)) as adapter:
         for n, e in enumerate(events, 1):
             seg = pcm[int(round(e["start"] * SR)):int(round(e["end"] * SR))]

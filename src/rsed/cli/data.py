@@ -49,4 +49,9 @@ class DataVerify(Command):
 
     def run(self, args):
         from ..datasets.fetch.verify import verify_datasets
-        verify_datasets(args.data_root, args.wait)
+        try:
+            verify_datasets(args.data_root, args.wait)
+        except FileNotFoundError as exc:
+            raise SystemExit(f"{exc} in {args.data_root}. Run 'rsed data download' first.") from exc
+        except (TimeoutError, ValueError) as exc:
+            raise SystemExit(str(exc)) from exc

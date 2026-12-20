@@ -86,9 +86,39 @@ def test_packaged_sample_in_an_empty_library(name, tmp_path, monkeypatch):
     assert not Path("research").exists()
 
 
-@pytest.mark.parametrize("args", [["eval"], ["verdicts"], ["split", "clip"]])
+@pytest.mark.parametrize("args", [["eval"], ["verdicts"]])
 def test_scoring_an_empty_library_explains_how_to_start(args, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     with pytest.raises(SystemExit, match="label"):
         main(["real-life", *args])
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("args", [["run"], ["video"], ["split"], ["report"]])
+@pytest.mark.parametrize("name", ["missing", "../clip"])
+def test_an_unknown_recording_explains_what_to_do(args, name):
+    with pytest.raises(SystemExit, match=f"No recording named {name}. Run 'rsed real-life prepare"):
+        main(["real-life", *args, name])
+
+
+def test_commands_explain_missing_files(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="Audio file not found"):
+        main(["detect", str(tmp_path / "missing.wav")])
+    with pytest.raises(SystemExit, match="rsed data download"):
+        main(["data", "verify", "--data-root", str(tmp_path)])
+    main(["real-life", "prepare", "--sample", "glass_break", "--parts", "1"])
+    with pytest.raises(SystemExit, match="Cannot analyse glass_break"):
+        main(["real-life", "run", "glass_break", "--no-extract"])
+    monkeypatch.setattr("rsed.reallife.video.FFmpeg", lambda: (_ for _ in ()).throw(FileNotFoundError("FFmpeg not found.")))
+    with pytest.raises(SystemExit, match="FFmpeg not found"):
+        main(["real-life", "video", "glass_break"])
+
+
+def test_split_runs_each_labeled_event_alone(capsys):
+    pytest.importorskip("ai_edge_litert")
+    main(["real-life", "prepare", "--sample", "glass_break", "--parts", "1"])
+    main(["real-life", "run", "glass_break"])
+    capsys.readouterr()
+    main(["real-life", "split", "glass_break"])
+    lines = capsys.readouterr().out.splitlines()
+    assert any(line.split() == ["split/home/aware@5s", "1/1"] for line in lines), lines
