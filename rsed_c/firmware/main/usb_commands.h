@@ -47,26 +47,35 @@ static void on_live(uint32_t n, uint32_t flags)
         want[0] = 0;
         want[1] = g_next;
     }
-    const uint32_t oldest = g_windows > kKept ? g_windows - kKept : 0;
-    uint32_t window = want[0] < oldest ? oldest : want[0] > g_windows ? g_windows : want[0];
-    uint32_t count = g_packed ? g_windows - window : 0;
-    if (count > 4) count = 4;
+    uint32_t stream, windows, window, count;
+    uint8_t* end = g_usb_data;
+    {
+        KeptLock lock;
+        stream = g_stream;
+        windows = g_windows;
+        const uint32_t oldest = windows > kKept ? windows - kKept : 0;
+        window = want[0] < oldest ? oldest : want[0] > windows ? windows : want[0];
+        count = g_packed ? windows - window : 0;
+        if (count > 4) count = 4;
+        for (uint32_t i = window; i != window + count; i++) {
+            const uint8_t* slot = g_packed + i % kKept * (4 + kPacked);
+            uint32_t len;
+            memcpy(&len, slot, 4);
+            memcpy(end, slot, 4 + len);
+            end += 4 + len;
+        }
+    }
     const uint32_t blocks = g_blocks;
     uint32_t block = blocks - want[1] > kRingBlocks - kHopBlocks ? blocks - (kRingBlocks - kHopBlocks) : want[1];
     uint32_t audio = (flags & 2) && g_rx ? blocks - block : 0;
     if (audio > kHopBlocks) audio = kHopBlocks;
     write_exact("RSLV", 4);
     write_u32(g_mic_failed ? 2 : g_rx ? 1 : 0);
-    write_u32(g_stream);
-    write_u32(g_windows);
+    write_u32(stream);
+    write_u32(windows);
     write_u32(window);
     write_u32(count);
-    for (; count; count--, window++) {
-        const uint8_t* slot = g_packed + window % kKept * (4 + kPacked);
-        uint32_t len;
-        memcpy(&len, slot, 4);
-        write_exact(slot, 4 + len);
-    }
+    write_exact(g_usb_data, end - g_usb_data);
     write_u32(block);
     write_u32(audio);
     for (; audio; audio--, block++) {
@@ -76,14 +85,20 @@ static void on_live(uint32_t n, uint32_t flags)
 
 static void on_events(uint32_t keep)
 {
-    if (keep - g_event_first <= g_event_next - g_event_first) g_event_first = keep;
+    static_assert(kEvents * sizeof(Event) <= kUsbBytes && 4 * (4 + kPacked) <= kUsbBytes, "Copies fit the USB buffer");
+    uint32_t first, count;
+    {
+        KeptLock lock;
+        if (keep - g_event_first <= g_event_next - g_event_first) g_event_first = keep;
+        first = g_event_first;
+        count = g_event_next - first;
+        for (uint32_t i = 0; i < count; i++) ((Event*)g_usb_data)[i] = g_events[(first + i) % kEvents];
+    }
     write_exact("RSEV", 4);
     write_u32((uint32_t)(esp_timer_get_time() / 1000000));
-    write_u32(g_event_first);
-    write_u32(g_event_next - g_event_first);
-    for (uint32_t i = g_event_first; i != g_event_next; i++) {
-        write_exact(&g_events[i % kEvents], sizeof(Event));
-    }
+    write_u32(first);
+    write_u32(count);
+    write_exact(g_usb_data, count * sizeof(Event));
 }
 
 static void on_test(uint32_t n)

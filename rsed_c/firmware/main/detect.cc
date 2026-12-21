@@ -217,6 +217,14 @@ struct Event {
     uint16_t sounds, loud;   // sounds: one bit per sound, and the profile in the top four bits
 };
 
+// Protects the kept windows, their counters and the alerts below. Hold it only to copy, never while waiting for USB.
+static SemaphoreHandle_t g_kept_lock = xSemaphoreCreateMutex();
+
+struct KeptLock {
+    KeptLock() { xSemaphoreTake(g_kept_lock, portMAX_DELAY); }
+    ~KeptLock() { xSemaphoreGive(g_kept_lock); }
+};
+
 static uint8_t* g_packed;          // kKept x (length, window), PSRAM
 static uint32_t g_next;            // the next block that the detector reads
 static uint32_t g_stream;          // counts streams, so that the PC notices a restart
@@ -231,6 +239,7 @@ static void listen_again(void)
 {
     reset_stream();
     g_usb_audio = false;
+    KeptLock lock;
     g_next = g_blocks;
     g_windows = 0;
     g_stream++;
@@ -268,6 +277,7 @@ static void note_window(void)
         g_alert_until = now + g_mic.hold_s * 1000000LL;
     }
     if (started) {
+        KeptLock lock;
         g_events[g_event_next++ % kEvents] = {(uint32_t)(now / 1000000), (uint16_t)(started | site << 12),
                                               (uint16_t)(started & loud)};
         if (g_event_next - g_event_first > kEvents) g_event_first = g_event_next - kEvents;
@@ -294,9 +304,12 @@ static void listen_step(void)
     }
     g_next += kHopBlocks;
     if (!feed(g_hop, kHop)) return;
-    uint8_t* slot = g_packed + g_windows++ % kKept * (4 + kPacked);
-    const uint32_t len = pack_window(slot + 4);
-    memcpy(slot, &len, 4);
+    {
+        KeptLock lock;
+        uint8_t* slot = g_packed + g_windows++ % kKept * (4 + kPacked);
+        const uint32_t len = pack_window(slot + 4);
+        memcpy(slot, &len, 4);
+    }
     note_window();
 }
 
