@@ -5,7 +5,6 @@
 // A PC can disappear in the middle of a frame. After `g_usb_wait` without progress the rest of the frame is skipped.
 static TickType_t g_usb_wait = portMAX_DELAY;
 static bool g_usb_lost;
-static void (*g_usb_progress)(void);  // called after each part of a frame, when set
 
 static void read_exact(void* buf, size_t n)
 {
@@ -15,7 +14,6 @@ static void read_exact(void* buf, size_t n)
         if (r > 0) {
             p += r;
             n -= r;
-            if (g_usb_progress) g_usb_progress();
         } else {
             g_usb_lost = true;
         }
@@ -30,7 +28,6 @@ static void write_exact(const void* buf, size_t n)
         if (w > 0) {
             p += w;
             n -= w;
-            if (g_usb_progress) g_usb_progress();
         } else {
             g_usb_lost = true;
         }

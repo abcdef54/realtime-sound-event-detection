@@ -376,7 +376,7 @@ static void watchdog_start(void)
     config.timeout_ms = kWatchdogMs;
     config.trigger_panic = true;  // The default only prints a warning.
     ESP_ERROR_CHECK(esp_task_wdt_init(&config));
-    ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));  // The main loop. The capture task adds itself.
+    ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));  // The analysis. The capture task adds itself.
 }
 
 extern "C" void app_main(void)
@@ -412,7 +412,6 @@ extern "C" void app_main(void)
     cfg.tx_buffer_size = 16384;
     usb_serial_jtag_driver_install(&cfg);
     g_usb_wait = pdMS_TO_TICKS(2000);
-    g_usb_progress = [] { esp_task_wdt_reset(); };  // 4 MB of test audio can take longer than the watchdog waits.
 #ifdef RSED_DETECT_DUAL_CORE
     if (ok && g_pcm && g_mel && g_usb_data) esp_nn_dual_core_enable();
 #endif
