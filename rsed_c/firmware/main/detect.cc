@@ -80,7 +80,7 @@ static tflite::MicroInterpreter* g_it;
 static rsed_detector_t g_det;
 static int16_t* g_pcm;     // the last kWin samples (PSRAM)
 static int g_have;         // valid samples in g_pcm (right-aligned)
-static int16_t g_hop[kHop];  // one hop on its way into the stream (internal RAM)
+static int16_t g_hop[kHop];  // one hop of the microphone on its way into the stream (internal RAM)
 static float* g_mel;       // mel of the last window, mel-major [128][200] (internal RAM)
 static bool g_mel_valid;   // g_mel belongs to the window that ended exactly one hop ago
 static char g_model_sha[65];
@@ -148,6 +148,17 @@ static void run_window(bool reuse)
     g_times[2] = (uint32_t)(t3 - t2);
 }
 
+// The raw features of the last inference. Returns their number.
+static size_t copy_features(uint8_t* out)
+{
+    uint8_t* p = out;
+    for (int sg = 0; sg < kCfg->n_segments; sg++) {
+        memcpy(p, g_it->output(kCfg->segments[sg].tflm_output)->data.int8, kCfg->segments[sg].length);
+        p += kCfg->segments[sg].length;
+    }
+    return p - out;
+}
+
 // The last window in the form that the PC reads. Returns its length.
 static constexpr size_t kPacked = 4 * (5 + RSED_MAX_SITES * (4 + RSED_MAX_HAZARDS)) + RSED_MAX_FEATURES;
 
@@ -175,10 +186,7 @@ static size_t pack_window(uint8_t* out)
         put(r.score, kCfg->n_hazards * sizeof(float));
     }
     put_u32(kCfg->n_main + kCfg->n_extra);
-    for (int sg = 0; sg < kCfg->n_segments; sg++) {
-        put(g_it->output(kCfg->segments[sg].tflm_output)->data.int8, kCfg->segments[sg].length);
-    }
-    return p - out;
+    return p + copy_features(p) - out;
 }
 
 // Add at most one hop to the stream. Returns true when this completes a window.
@@ -349,12 +357,13 @@ extern "C" void app_main(void)
     g_it = new tflite::MicroInterpreter(tflite::GetModel(kModels[0].model), resolver, arena, kArenaBytes);
     bool ok = g_it->AllocateTensors() == kTfLiteOk;
     g_pcm = (int16_t*)heap_caps_calloc(kWin, sizeof(int16_t), MALLOC_CAP_SPIRAM);
+    g_usb_data = (uint8_t*)heap_caps_malloc(kUsbBytes, MALLOC_CAP_SPIRAM);
     g_mel = (float*)heap_caps_malloc(RSED_N_MELS * kFrames * sizeof(float), MALLOC_CAP_INTERNAL);
     rsed_detector_init(&g_det, kCfg);
     reset_stream();
     printf("rsed detect: %s with %s (%s), %s; switching the USB console to binary mode\n", kCfg->name,
            kModels[0].name, g_model_ok ? "its feature model" : "NOT ITS FEATURE MODEL",
-           ok && g_pcm && g_mel ? "ready" : "FAILED");
+           ok && g_pcm && g_mel && g_usb_data ? "ready" : "FAILED");
     vTaskDelay(pdMS_TO_TICKS(100));
     esp_log_level_set("*", ESP_LOG_NONE);
     usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
@@ -364,14 +373,14 @@ extern "C" void app_main(void)
     g_usb_wait = pdMS_TO_TICKS(2000);
     g_usb_progress = [] { esp_task_wdt_reset(); };  // 4 MB of test audio can take longer than the watchdog waits.
 #ifdef RSED_DETECT_DUAL_CORE
-    if (ok && g_pcm && g_mel) esp_nn_dual_core_enable();
+    if (ok && g_pcm && g_mel && g_usb_data) esp_nn_dual_core_enable();
 #endif
     g_packed = (uint8_t*)heap_caps_malloc(kKept * (4 + kPacked), MALLOC_CAP_SPIRAM);
     MicConfig saved;
-    if (ok && g_pcm && g_mel && config_load(&saved)) apply_config(saved);
+    if (ok && g_pcm && g_mel && g_usb_data && config_load(&saved)) apply_config(saved);
     for (;;) {
         esp_task_wdt_reset();
-        if (ok && g_pcm && g_mel) listen_step();
+        if (ok && g_pcm && g_mel && g_usb_data) listen_step();
         serve_command(1);
     }
 }

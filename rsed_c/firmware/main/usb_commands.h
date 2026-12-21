@@ -4,6 +4,10 @@
 static constexpr uint32_t kCmdInfo = 1, kCmdReset = 4, kCmdAudio = 5, kCmdMel = 6, kCmdModel = 7;
 static constexpr uint32_t kCmdConfig = 10, kCmdLive = 11, kCmdEvents = 12, kCmdTest = 13;
 
+// What the PC sends and what it gets back. The analysis has its own buffers.
+static constexpr size_t kUsbBytes = kWin * sizeof(int16_t);
+static uint8_t* g_usb_data;        // kUsbBytes, PSRAM
+
 static void drain(uint32_t n)
 {
     static uint8_t sink[512];
@@ -101,22 +105,11 @@ static void on_test(uint32_t n)
     write_u32(ok);
 }
 
-static void write_features(void)
-{
-    write_u32(kCfg->n_main + kCfg->n_extra);
-    for (int sg = 0; sg < kCfg->n_segments; sg++) {
-        write_exact(g_it->output(kCfg->segments[sg].tflm_output)->data.int8, kCfg->segments[sg].length);
-    }
-}
-
 static void on_mel(uint32_t n)
 {
-    static int16_t* win = (int16_t*)heap_caps_malloc(kWin * sizeof(int16_t), MALLOC_CAP_SPIRAM);  // first use
-    if (n != (uint32_t)kWin || !win) {
-        static int16_t sink[512];
-        for (uint32_t i = 0; i < n; i += 512) {
-            read_exact(sink, (n - i > 512 ? 512 : n - i) * sizeof(int16_t));
-        }
+    int16_t* win = (int16_t*)g_usb_data;
+    if (n != (uint32_t)kWin) {
+        drain(n * sizeof(int16_t));
         write_exact("RSIN", 4);
         write_u32(0);
         return;
@@ -127,50 +120,47 @@ static void on_mel(uint32_t n)
     g_mel_valid = false;
     TfLiteTensor* in = g_it->input(0);
     quantise_mel(in->data.int8);
+    memcpy(g_usb_data, in->data.int8, in->bytes);
     write_exact("RSIN", 4);
     write_u32((uint32_t)in->bytes);
-    write_exact(in->data.int8, in->bytes);
+    write_exact(g_usb_data, in->bytes);
 }
 
 static void on_model(uint32_t n)
 {
     TfLiteTensor* in = g_it->input(0);
-    if (n != in->bytes) {  // protocol error: drain
-        static int8_t sink[1024];
-        for (uint32_t i = 0; i < n; i += sizeof sink) {
-            read_exact(sink, n - i > sizeof sink ? sizeof sink : n - i);
-        }
+    if (n != in->bytes) {  // protocol error
+        drain(n);
         write_exact("RSMO", 4);
         write_u32(0);
         return;
     }
-    read_exact(in->data.int8, n);
+    read_exact(g_usb_data, n);
     if (g_usb_lost) return;
+    memcpy(in->data.int8, g_usb_data, n);
     g_it->Invoke();
     g_mel_valid = false;  // the input no longer belongs to the stream
+    const size_t len = copy_features(g_usb_data);
     write_exact("RSMO", 4);
-    write_features();
+    write_u32(len);
+    write_exact(g_usb_data, len);
 }
 
 static void on_audio(uint32_t n)
 {
-    if (n == 0 || n > (uint32_t)kHop) {  // protocol error: drain and report no window
-        for (uint32_t i = 0; i < n; i += kHop) {
-            read_exact(g_hop, (n - i > (uint32_t)kHop ? kHop : n - i) * sizeof(int16_t));
-        }
+    if (n == 0 || n > (uint32_t)kHop) {  // protocol error: report no window
+        drain(n * sizeof(int16_t));
         write_exact("RSDT", 4);
         write_u32(0);
         return;
     }
-    read_exact(g_hop, n * sizeof(int16_t));
+    read_exact(g_usb_data, n * sizeof(int16_t));
     if (g_usb_lost) return;
-    const bool window = feed(g_hop, n);
+    const bool window = feed((const int16_t*)g_usb_data, n);
+    const size_t len = window ? pack_window(g_usb_data) : 0;
     write_exact("RSDT", 4);
     write_u32(window);
-    if (window) {
-        static uint8_t packed[kPacked];
-        write_exact(packed, pack_window(packed));
-    }
+    write_exact(g_usb_data, len);
 }
 
 static const char* restart_cause(void)
