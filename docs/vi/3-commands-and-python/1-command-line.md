@@ -4,6 +4,14 @@
 
 Chạy các lệnh trong terminal đã kích hoạt môi trường ở phần cài đặt. Thêm `--help` sau một lệnh để xem mọi tùy chọn.
 
+Để đọc phần trợ giúp bằng tiếng Việt, chạy lệnh sau một lần. RSED nhớ lựa chọn này và app cũng mở bằng tiếng Việt.
+
+```text
+rsed language vi
+```
+
+Tên lệnh, tên tùy chọn, kết quả và thông báo lỗi vẫn là tiếng Anh. Chạy `rsed language en` để đổi lại.
+
 Trang này dùng thư mục `am-thanh` đã tạo ở [Cảnh báo đầu tiên](../1-get-started/3-first-detection.md#bước-6-chuẩn-bị-một-thư-mục-âm-thanh-để-test). [Danh sách lệnh](../6-reference/2-commands.md) mô tả mọi lệnh.
 
 ## Bước 1. Xem các mô hình

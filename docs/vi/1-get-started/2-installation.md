@@ -107,7 +107,7 @@ Mở terminal mới trong thư mục `realtime-sound-event-detection` và kích 
 | Windows PowerShell | `.\.venv\Scripts\Activate.ps1` |
 | Linux, WSL 2 và macOS | `source .venv/bin/activate` |
 
-Sau đó chạy lệnh `rsed` bất kỳ, ví dụ `rsed tui --lang vi` để mở app.
+Sau đó chạy lệnh `rsed` bất kỳ, ví dụ `rsed tui --lang vi` để mở app. Để luôn dùng tiếng Việt trong app và phần trợ giúp của lệnh, chạy `rsed language vi` một lần.
 
 ## Cập nhật RSED
 

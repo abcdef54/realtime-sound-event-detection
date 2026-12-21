@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Read the command help in Vietnamese. `rsed language vi` saves the language for the commands and the app.
+
 ## 0.23.0 (20 December 2026)
 
 ### Added

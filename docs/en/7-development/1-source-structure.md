@@ -87,6 +87,7 @@ The folders form four groups. Run `git ls-files src/rsed | cut -d/ -f3 | sort -u
 | Place | Role |
 |---|---|
 | [`cli`](../../../src/rsed/cli) | The `rsed` commands. Each command is a short class that calls the shared code |
+| [`language.py`](../../../src/rsed/language.py) | The saved language, shared by the app and the command help |
 | [`tui`](../../../src/rsed/tui) | The terminal app, written with Textual |
 | [`review`](../../../src/rsed/review) | Local web page to listen, label and review alerts |
 | [`registry.py`](../../../src/rsed/registry.py) | Registry by name for commands, datasets and other parts |
@@ -161,6 +162,7 @@ The page [where RSED saves your files](../6-reference/4-saved-files.md) lists th
 | Add an `rsed` command | [`cli`](../../../src/rsed/cli). Register the class with `@command` | `tests/test_architecture.py` |
 | Change a page of the app | [`tui/views.py`](../../../src/rsed/tui/views.py) for the layout, [`tui/app.py`](../../../src/rsed/tui/app.py) for the actions | `tests/test_tui.py` |
 | Change the Vietnamese text of the app | [`tui/i18n.py`](../../../src/rsed/tui/i18n.py) | `tests/test_tui.py` |
+| Change the Vietnamese text of the command help | [`cli/vietnamese.py`](../../../src/rsed/cli/vietnamese.py) | `tests/test_cli_language.py` |
 | Change the USB protocol or the microphone of the board | `detect.cc`, `mic_input.h` and `runtime/board.py` together | `tests/test_live.py` |
 | Change how firmware is written | [`deployment`](../../../src/rsed/deployment) | `tests/test_deployment.py` |
 

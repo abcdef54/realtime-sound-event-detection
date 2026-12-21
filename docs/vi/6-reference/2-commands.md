@@ -9,6 +9,7 @@ Chạy `rsed COMMAND --help` để xem mọi tùy chọn của một lệnh kèm
 | Lệnh | Công dụng |
 |---|---|
 | `rsed tui` | Mở app |
+| `rsed language vi` | Đổi phần trợ giúp của lệnh và app sang tiếng Việt. `en` đổi lại tiếng Anh |
 | `rsed detect FILE` | Phát hiện âm thanh trong một tệp và không lưu gì |
 | `rsed listen` | Phát hiện âm thanh trực tiếp từ mic |
 | `rsed detectors` | Liệt kê mô hình. `validate`, `install`, `convert` và `remove` quản lý gói |

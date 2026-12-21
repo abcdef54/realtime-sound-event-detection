@@ -107,7 +107,7 @@ Open a new terminal in the folder `realtime-sound-event-detection` and activate 
 | Windows PowerShell | `.\.venv\Scripts\Activate.ps1` |
 | Linux, WSL 2 and macOS | `source .venv/bin/activate` |
 
-Then run any `rsed` command, such as `rsed tui --lang en` to open the app.
+Then run any `rsed` command, such as `rsed tui --lang en` to open the app. To save the language for the app and the command help, run `rsed language en` or `rsed language vi` once.
 
 ## Update RSED
 

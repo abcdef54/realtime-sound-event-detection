@@ -87,6 +87,7 @@ Các thư mục chia thành bốn nhóm. Chạy `git ls-files src/rsed | cut -d/
 | Nơi | Vai trò |
 |---|---|
 | [`cli`](../../../src/rsed/cli) | Các lệnh `rsed`. Mỗi lệnh là một lớp ngắn gọi vào phần mã dùng chung |
+| [`language.py`](../../../src/rsed/language.py) | Ngôn ngữ đã lưu, dùng chung cho app và phần trợ giúp của lệnh |
 | [`tui`](../../../src/rsed/tui) | App trong terminal, viết bằng Textual |
 | [`review`](../../../src/rsed/review) | Trang web chạy trên máy để nghe, gắn nhãn và duyệt cảnh báo |
 | [`registry.py`](../../../src/rsed/registry.py) | Bảng đăng ký theo tên, dùng cho lệnh, bộ dữ liệu và các phần khác |
@@ -161,6 +162,7 @@ App không ghi vào thư mục mã nguồn. Thư mục mặc định là `RSED` 
 | Thêm một lệnh `rsed` | [`cli`](../../../src/rsed/cli). Đăng ký lớp bằng `@command` | `tests/test_architecture.py` |
 | Sửa một trang của app | [`tui/views.py`](../../../src/rsed/tui/views.py) cho bố cục, [`tui/app.py`](../../../src/rsed/tui/app.py) cho thao tác | `tests/test_tui.py` |
 | Sửa chữ tiếng Việt trong app | [`tui/i18n.py`](../../../src/rsed/tui/i18n.py) | `tests/test_tui.py` |
+| Sửa chữ tiếng Việt trong phần trợ giúp của lệnh | [`cli/vietnamese.py`](../../../src/rsed/cli/vietnamese.py) | `tests/test_cli_language.py` |
 | Sửa giao thức USB hoặc mic của bo | `detect.cc`, `mic_input.h` và `runtime/board.py` cùng lúc | `tests/test_live.py` |
 | Sửa cách ghi firmware | [`deployment`](../../../src/rsed/deployment) | `tests/test_deployment.py` |
 

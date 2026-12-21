@@ -9,6 +9,7 @@ Run `rsed COMMAND --help` to see every option of a command with examples. This l
 | Command | What it does |
 |---|---|
 | `rsed tui` | Opens the app |
+| `rsed language vi` | Changes the command help and the app to Vietnamese. `en` returns to English |
 | `rsed detect FILE` | Detects sounds in one file and saves nothing |
 | `rsed listen` | Detects sounds live from a microphone |
 | `rsed detectors` | Lists detectors. `validate`, `install`, `convert` and `remove` manage packages |

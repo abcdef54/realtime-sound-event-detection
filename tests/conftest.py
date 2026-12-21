@@ -8,6 +8,9 @@ import pytest
 def isolated_projects(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("RSED_HOME", str(tmp_path_factory.mktemp("user-projects")))
     monkeypatch.delenv("RSED_WORKSPACE", raising=False)
+    config = str(tmp_path_factory.mktemp("user-config"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", config)
+    monkeypatch.setenv("APPDATA", config)
 
 
 @pytest.fixture(autouse=True)
