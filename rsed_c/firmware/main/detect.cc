@@ -572,6 +572,7 @@ extern "C" void app_main(void)
     cfg.tx_buffer_size = 16384;
     usb_serial_jtag_driver_install(&cfg);
     g_usb_wait = pdMS_TO_TICKS(2000);
+    g_usb_progress = [] { esp_task_wdt_reset(); };  // 4 MB of test audio can take longer than the watchdog waits.
 #ifdef RSED_DETECT_DUAL_CORE
     if (ok && g_pcm && g_mel) esp_nn_dual_core_enable();
 #endif
