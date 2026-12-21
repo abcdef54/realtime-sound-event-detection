@@ -16,6 +16,6 @@ CONFIG_COMPILER_OPTIMIZATION_PERF=y
 CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
 CONFIG_ESP32S3_DATA_CACHE_64KB=y
 CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
-# Long FP32 inferences must not trip the task watchdog
-CONFIG_ESP_TASK_WDT_EN=n
+# The detect app starts the task watchdog itself. Long FP32 inferences in bench must not trip it.
+CONFIG_ESP_TASK_WDT_INIT=n
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384

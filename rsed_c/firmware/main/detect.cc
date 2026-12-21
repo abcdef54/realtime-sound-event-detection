@@ -38,6 +38,7 @@
 #include "driver/usb_serial_jtag.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_task_wdt.h"
 #ifdef RSED_DETECT_DUAL_CORE
 #include "esp_nn_multicore.h"
 #endif
@@ -527,8 +528,20 @@ static void model_sha256(void)
     g_model_ok = strcmp(g_model_sha, kCfg->feature_model_sha256) == 0;
 }
 
+// Restart the board when a watched task makes no progress for this long. The slowest window takes 0.4 s.
+static constexpr uint32_t kWatchdogMs = 10000;
+
+static void watchdog_start(void)
+{
+    esp_task_wdt_config_t config = {};
+    config.timeout_ms = kWatchdogMs;
+    config.trigger_panic = true;  // The default only prints a warning.
+    ESP_ERROR_CHECK(esp_task_wdt_init(&config));
+}
+
 extern "C" void app_main(void)
 {
+    watchdog_start();
     rsed_mel_init();
     model_sha256();
     static tflite::MicroMutableOpResolver<12> resolver;
