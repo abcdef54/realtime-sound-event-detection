@@ -67,13 +67,16 @@ The folders form four groups. Run `git ls-files src/rsed | cut -d/ -f3 | sort -u
 | [`packages.py`](../../../src/rsed/packages.py) | Checks, installs and removes external detector packages |
 | [`ffmpeg.py`](../../../src/rsed/ffmpeg.py) | Finds FFmpeg, or installs and removes the copy in `~/RSED/tools` |
 | [`resources`](../../../src/rsed/resources) | The built-in detectors, audio samples and firmware images |
+| [`audio.py`](../../../src/rsed/audio.py) | Reads audio files and converts them to 32 kHz mono |
 
 ### Work with recordings and the ESP32
 
 | Place | Role |
 |---|---|
 | [`recordings`](../../../src/rsed/recordings) | Recordings, labels, saved results, scores and reports |
+| [`workspace`](../../../src/rsed/workspace) | Creates, switches and remembers workspaces. The import of old workspaces is also here |
 | [`samples`](../../../src/rsed/samples) | Adds the three bundled samples to the recordings |
+| [`demo.py`](../../../src/rsed/demo.py) | Paths of the synthetic samples to try the app |
 | [`reallife`](../../../src/rsed/reallife) | Runs a detector on recordings, the microphone of the computer and the microphone of the board. Long listening sessions and the alert log are also here |
 | [`comparisons`](../../../src/rsed/comparisons) | Compares two detectors on the same recordings |
 | [`deployment`](../../../src/rsed/deployment) | Writes, backs up, restores and erases the flash of the board |
@@ -86,6 +89,7 @@ The folders form four groups. Run `git ls-files src/rsed | cut -d/ -f3 | sort -u
 | [`cli`](../../../src/rsed/cli) | The `rsed` commands. Each command is a short class that calls the shared code |
 | [`tui`](../../../src/rsed/tui) | The terminal app, written with Textual |
 | [`review`](../../../src/rsed/review) | Local web page to listen, label and review alerts |
+| [`registry.py`](../../../src/rsed/registry.py) | Registry by name for commands, datasets and other parts |
 
 ### Create a detector
 
@@ -96,6 +100,9 @@ You do not need this group to use a built-in detector. It needs the install prof
 | [`datasets`](../../../src/rsed/datasets) | Downloads and reads CochlScene, SINS, FSD50K and ESC-50 |
 | [`hazards`](../../../src/rsed/hazards) | Selects example sounds and mixes them into background audio |
 | [`models`](../../../src/rsed/models) | EfficientAT networks in PyTorch |
+| [`config.py`](../../../src/rsed/config.py), [`checkpoints.py`](../../../src/rsed/checkpoints.py) | List of the EfficientAT networks, and the download and check of their weights |
+| [`taggers.py`](../../../src/rsed/taggers.py) | Runs the AudioSet networks through one interface |
+| [`labels.py`](../../../src/rsed/labels.py) | The 527 labels of AudioSet. The list is in the folder `metadata` |
 | [`export`](../../../src/rsed/export) | Converts a PyTorch network to INT8 TFLite |
 | [`build`](../../../src/rsed/build) | The recipe of each detector: trains the classifiers, chooses the thresholds and creates the bundle |
 
