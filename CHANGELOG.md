@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A watchdog restarts the ESP32-S3 when its detector firmware hangs for 10 seconds, and the board listens again. Install the detector again to get this firmware.
+- The details on page 5 and `rsed board info` show why the board started last and how long it has run.
+
 ## 0.24.2 (21 December 2026)
 
 ### Changed

@@ -38,6 +38,8 @@
 #include "driver/usb_serial_jtag.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_system.h"
+#include "esp_task_wdt.h"
 #ifdef RSED_DETECT_DUAL_CORE
 #include "esp_nn_multicore.h"
 #endif
@@ -470,6 +472,24 @@ static void on_audio(uint32_t n)
     }
 }
 
+static const char* restart_cause(void)
+{
+    switch (esp_reset_reason()) {
+        case ESP_RST_POWERON: return "power";
+        case ESP_RST_TASK_WDT:
+        case ESP_RST_INT_WDT:
+        case ESP_RST_WDT: return "watchdog";
+        case ESP_RST_PANIC:
+        case ESP_RST_CPU_LOCKUP: return "crash";
+        case ESP_RST_BROWNOUT:
+        case ESP_RST_PWR_GLITCH: return "voltage";
+        case ESP_RST_USB:
+        case ESP_RST_JTAG: return "usb";
+        case ESP_RST_SW: return "software";
+        default: return "other";
+    }
+}
+
 static void reply_info(void)
 {
     static char text[4096];
@@ -504,6 +524,8 @@ static void reply_info(void)
     len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\n",
                     g_mic_failed ? "error" : !g_rx ? "none" : g_mic.source == kMicPdm ? "pdm" : "i2s",
                     (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_event_next - g_event_first));
+    len += snprintf(text + len, sizeof text - len, "restart %s\nuptime_s %u\n", restart_cause(),
+                    (unsigned)(esp_timer_get_time() / 1000000));
     if (g_mic.alert_pin >= 0) {
         len += snprintf(text + len, sizeof text - len, "alert_level %d\n", gpio_get_level((gpio_num_t)g_mic.alert_pin));
     }
@@ -527,8 +549,21 @@ static void model_sha256(void)
     g_model_ok = strcmp(g_model_sha, kCfg->feature_model_sha256) == 0;
 }
 
+// Restart the board when a watched task makes no progress for this long. The slowest window takes 0.4 s.
+static constexpr uint32_t kWatchdogMs = 10000;
+
+static void watchdog_start(void)
+{
+    esp_task_wdt_config_t config = {};
+    config.timeout_ms = kWatchdogMs;
+    config.trigger_panic = true;  // The default only prints a warning.
+    ESP_ERROR_CHECK(esp_task_wdt_init(&config));
+    ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));  // The main loop. The capture task adds itself.
+}
+
 extern "C" void app_main(void)
 {
+    watchdog_start();
     rsed_mel_init();
     model_sha256();
     static tflite::MicroMutableOpResolver<12> resolver;
@@ -558,6 +593,7 @@ extern "C" void app_main(void)
     cfg.tx_buffer_size = 16384;
     usb_serial_jtag_driver_install(&cfg);
     g_usb_wait = pdMS_TO_TICKS(2000);
+    g_usb_progress = [] { esp_task_wdt_reset(); };  // 4 MB of test audio can take longer than the watchdog waits.
 #ifdef RSED_DETECT_DUAL_CORE
     if (ok && g_pcm && g_mel) esp_nn_dual_core_enable();
 #endif
@@ -565,6 +601,7 @@ extern "C" void app_main(void)
     MicConfig saved;
     if (ok && g_pcm && g_mel && config_load(&saved)) apply_config(saved);
     for (;;) {
+        esp_task_wdt_reset();
         if (ok && g_pcm && g_mel) listen_step();
         if (!wait_magic(1)) continue;
         uint32_t cmd = read_u32(), n = read_u32(), flags = read_u32();

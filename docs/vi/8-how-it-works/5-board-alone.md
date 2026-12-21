@@ -66,6 +66,12 @@ Bo không có đồng hồ. Bo đếm số giây từ lúc có điện, và máy
 
 Để đọc cảnh báo, nối bo với máy tính mà không ngắt điện của bo. [Trang gắn mic](../4-esp32/3-board-microphone.md#bước-4-để-bo-tự-chạy-không-cần-máy-tính) chỉ cách làm.
 
+## Khi firmware bị treo
+
+Watchdog trong chip theo dõi firmware. Nếu phần phân tích hoặc mic không có tiến triển trong 10 giây, watchdog khởi động lại bo. Sau đó bo đọc cài đặt từ flash và nghe tiếp. Bạn không cần rút điện.
+
+Lần khởi động lại này xóa danh sách cảnh báo, giống như khi mất điện. Để biết vì sao bo khởi động lần gần nhất, mở phần chi tiết ở tab **5** hoặc chạy `rsed board info`.
+
 ## Khi có máy tính
 
 Bo chỉ gửi dữ liệu khi máy tính hỏi, nên bo không bao giờ bị dừng vì máy tính im lặng hoặc không có máy tính. Khi app gửi một bản ghi sang bo, bo ngừng dùng mic. Bo nghe lại sau yêu cầu cuối cùng 10 giây.

@@ -10,6 +10,7 @@
 #include "driver/i2s_std.h"
 #include "esp_heap_caps.h"
 #include "esp_partition.h"
+#include "esp_task_wdt.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
@@ -74,9 +75,11 @@ static void capture_task(void*)
     const float gain = powf(10.0f, g_mic.gain_db / 20.0f) / (wide ? 65536.0f : 1.0f);
     float last_in = 0, last_out = 0;
     uint32_t settle = kSettleBlocks;
+    esp_task_wdt_add(nullptr);
     while (g_capture) {
         size_t got = 0;
         if (i2s_channel_read(g_rx, raw, bytes, &got, pdMS_TO_TICKS(200)) != ESP_OK || got != bytes) continue;
+        esp_task_wdt_reset();  // Only audio counts as progress. The clock runs even without a microphone.
         int16_t* out = g_ring + (g_blocks % kRingBlocks) * kBlock;
         for (int i = 0; i < kBlock; i++) {
             const float in = (wide ? (float)raw[i] : (float)((const int16_t*)raw)[i]) * gain;
@@ -95,6 +98,7 @@ static void capture_task(void*)
             g_blocks++;
         }
     }
+    esp_task_wdt_delete(nullptr);
     xSemaphoreGive(g_capture_done);
     vTaskDelete(nullptr);
 }

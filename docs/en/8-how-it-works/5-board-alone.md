@@ -66,6 +66,12 @@ The board has no clock. It counts the seconds since power-on, and the computer t
 
 To read the alerts, connect the board to the computer without cutting its power. [The microphone guide](../4-esp32/3-board-microphone.md#step-4-let-the-board-listen-without-a-computer) shows how.
 
+## What happens when the firmware hangs
+
+A watchdog in the chip checks the firmware. If the analysis or the microphone makes no progress for 10 seconds, the watchdog restarts the board. The board then reads its settings from flash and listens again. You do not have to unplug it.
+
+The restart clears the list of alerts, like a power cut. To see why the board started last, open the details on page **5** or run `rsed board info`.
+
 ## When a computer is connected
 
 The board sends data only when the computer asks for it, so an idle or missing computer never stops it. When the app sends a recording to the board, the board stops using its microphone. It listens again 10 seconds after the last request.
