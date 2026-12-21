@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> None:
     if not argv or (len(argv) == 1 and argv[0] in GROUPS):
         argv = [*argv, "--help"]
     lang = saved_language()
-    if lang != "en" and hasattr(sys.stdout, "reconfigure"):
+    if lang != "en" and {"-h", "--help"} & set(argv) and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")  # A redirected Windows console may lack Vietnamese letters.
     try:
         args = build_parser(argv=argv, lang=lang).parse_args(argv)
