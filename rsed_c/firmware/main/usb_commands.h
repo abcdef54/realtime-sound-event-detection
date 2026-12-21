@@ -23,7 +23,9 @@ static void on_config(uint32_t n, uint32_t flags)
         MicConfig config;
         read_exact(&config, sizeof config);
         if (g_usb_lost) return;
-        status = !config_ok(config) ? 1 : !apply_config(config) ? 2 : (flags & 1) && !config_save(config) ? 3 : 0;
+        bool ok = false;
+        if (config_ok(config)) on_analysis([&] { ok = apply_config(config); });
+        status = !config_ok(config) ? 1 : !ok ? 2 : (flags & 1) && !config_save(config) ? 3 : 0;
     } else if (n) {
         drain(n);
         status = 1;
@@ -43,7 +45,7 @@ static void on_live(uint32_t n, uint32_t flags)
     }
     if (g_usb_lost) return;
     if (flags & 1) {
-        listen_again();
+        on_analysis([] { listen_again(); });
         want[0] = 0;
         want[1] = g_next;
     }
@@ -131,11 +133,14 @@ static void on_mel(uint32_t n)
     }
     read_exact(win, kWin * sizeof(int16_t));
     if (g_usb_lost) return;
-    rsed_mel_compute(win, kWin, g_mel);
-    g_mel_valid = false;
     TfLiteTensor* in = g_it->input(0);
-    quantise_mel(in->data.int8);
-    memcpy(g_usb_data, in->data.int8, in->bytes);
+    on_analysis([&] {
+        usb_takes_stream();
+        rsed_mel_compute(win, kWin, g_mel);
+        g_mel_valid = false;
+        quantise_mel(in->data.int8);
+        memcpy(g_usb_data, in->data.int8, in->bytes);
+    });
     write_exact("RSIN", 4);
     write_u32((uint32_t)in->bytes);
     write_exact(g_usb_data, in->bytes);
@@ -152,10 +157,14 @@ static void on_model(uint32_t n)
     }
     read_exact(g_usb_data, n);
     if (g_usb_lost) return;
-    memcpy(in->data.int8, g_usb_data, n);
-    g_it->Invoke();
-    g_mel_valid = false;  // the input no longer belongs to the stream
-    const size_t len = copy_features(g_usb_data);
+    size_t len = 0;
+    on_analysis([&] {
+        usb_takes_stream();
+        memcpy(in->data.int8, g_usb_data, n);
+        g_it->Invoke();
+        g_mel_valid = false;  // the input no longer belongs to the stream
+        len = copy_features(g_usb_data);
+    });
     write_exact("RSMO", 4);
     write_u32(len);
     write_exact(g_usb_data, len);
@@ -171,8 +180,13 @@ static void on_audio(uint32_t n)
     }
     read_exact(g_usb_data, n * sizeof(int16_t));
     if (g_usb_lost) return;
-    const bool window = feed((const int16_t*)g_usb_data, n);
-    const size_t len = window ? pack_window(g_usb_data) : 0;
+    bool window = false;
+    size_t len = 0;
+    on_analysis([&] {
+        usb_takes_stream();
+        window = feed((const int16_t*)g_usb_data, n);
+        len = window ? pack_window(g_usb_data) : 0;
+    });
     write_exact("RSDT", 4);
     write_u32(window);
     write_exact(g_usb_data, len);
@@ -240,17 +254,18 @@ static void reply_info(void)
     write_exact(text, len);
 }
 
-// Answer one request, if one starts within `wait`.
-static void serve_command(TickType_t wait)
+static void serve_command(void)
 {
-    if (!wait_magic(wait)) return;
+    if (!wait_magic()) return;
     uint32_t cmd = read_u32(), n = read_u32(), flags = read_u32();
     if (g_usb_lost) return;
-    if (cmd == kCmdReset || cmd == kCmdAudio || cmd == kCmdMel || cmd == kCmdModel) usb_takes_stream();
     if (cmd == kCmdInfo) {
         reply_info();
     } else if (cmd == kCmdReset) {
-        reset_stream();
+        on_analysis([] {
+            usb_takes_stream();
+            reset_stream();
+        });
         write_exact("RSOK", 4);
     } else if (cmd == kCmdAudio) {
         on_audio(n);
@@ -267,4 +282,9 @@ static void serve_command(TickType_t wait)
     } else if (cmd == kCmdTest) {
         on_test(n);
     }
+}
+
+static void usb_task(void*)
+{
+    for (;;) serve_command();
 }

@@ -45,6 +45,7 @@
 #endif
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
 #include "freertos/task.h"
 #include "psa/crypto.h"
 #include "rsed_detector.h"
@@ -322,6 +323,33 @@ static bool apply_config(const MicConfig& config)
     return ok;
 }
 
+// ---- work of the USB task on the analysis ----
+
+// Only the analysis task, which is app_main, touches the model, the stream and the microphone settings.
+struct Job {
+    void (*run)(void* work);
+    void* work;
+    TaskHandle_t from;
+};
+static QueueHandle_t g_jobs = xQueueCreate(1, sizeof(Job));
+
+// Run `work` in the analysis task and wait for its end. Call this only from the USB task.
+template <typename Work>
+static void on_analysis(Work&& work)
+{
+    const Job job = {[](void* w) { (*(Work*)w)(); }, (void*)&work, xTaskGetCurrentTaskHandle()};
+    xQueueSend(g_jobs, &job, portMAX_DELAY);
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+}
+
+static void run_jobs(TickType_t wait)
+{
+    Job job;
+    if (xQueueReceive(g_jobs, &job, wait) != pdTRUE) return;
+    job.run(job.work);
+    xTaskNotifyGive(job.from);
+}
+
 #include "usb_commands.h"
 
 static void model_sha256(void)
@@ -391,9 +419,11 @@ extern "C" void app_main(void)
     g_packed = (uint8_t*)heap_caps_malloc(kKept * (4 + kPacked), MALLOC_CAP_SPIRAM);
     MicConfig saved;
     if (ok && g_pcm && g_mel && g_usb_data && config_load(&saved)) apply_config(saved);
+    // The analysis stays on core 0. Without a request, the USB task sleeps.
+    ESP_ERROR_CHECK(xTaskCreatePinnedToCore(usb_task, "usb", 4096, nullptr, 2, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     for (;;) {
         esp_task_wdt_reset();
         if (ok && g_pcm && g_mel && g_usb_data) listen_step();
-        serve_command(1);
+        run_jobs(1);
     }
 }
