@@ -123,6 +123,8 @@ The default detector uses one core for inference. Build with `-D RSED_DETECT_DUA
 
 `INFO` also reports memory in bytes. `arena` is the tensor memory used inside the `arena_reserved` allocation. For both `internal` and `psram`, the fields give the total 8-bit heap, current free space, minimum free space since boot and largest free block. Read them after streaming to include runtime allocations.
 
+`restart` in `INFO` names the cause of the last start: `power`, `usb`, `watchdog`, `crash`, `voltage`, `software` or `other`. `uptime_s` counts the seconds since then. The `detect` app starts the task watchdog in `watchdog_start`. A new task that must not hang calls `esp_task_wdt_add` and then `esp_task_wdt_reset` after each piece of work. The `bench` and `waveform` apps do not use the task watchdog.
+
 [Strix 4.0 measurements and replay instructions](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 
 ### Rebuild the images in Desktop

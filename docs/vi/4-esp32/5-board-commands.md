@@ -41,6 +41,8 @@ Profiles    home, hospital
 Sounds      explosion, glass_break, scream, alarm, baby_cry, siren, dog_bark, adult_cry
 Microphone  not set up
 New alerts  0
+Last start  USB
+Running for 0 h 0 min
 ```
 
 ## Bước 3. So bo với máy tính
