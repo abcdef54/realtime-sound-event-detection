@@ -537,6 +537,7 @@ static void watchdog_start(void)
     config.timeout_ms = kWatchdogMs;
     config.trigger_panic = true;  // The default only prints a warning.
     ESP_ERROR_CHECK(esp_task_wdt_init(&config));
+    ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));  // The main loop. The capture task adds itself.
 }
 
 extern "C" void app_main(void)
@@ -578,6 +579,7 @@ extern "C" void app_main(void)
     MicConfig saved;
     if (ok && g_pcm && g_mel && config_load(&saved)) apply_config(saved);
     for (;;) {
+        esp_task_wdt_reset();
         if (ok && g_pcm && g_mel) listen_step();
         if (!wait_magic(1)) continue;
         uint32_t cmd = read_u32(), n = read_u32(), flags = read_u32();
