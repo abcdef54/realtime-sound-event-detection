@@ -111,12 +111,19 @@ class WorkspaceActions:
         started = monotonic()
 
         def finished(rows):
-            body = Text(self.tr("Elapsed · {seconds:.1f} s", seconds=monotonic()-started) + "\n")
-            body.append(self.tr("Temporary check. Microphone inputs only. No recording or flashing.") + "\n\n")
-            for mark, name, detail in rows:
-                body.append(f"{mark}  {self.tr(name)}   {self.tr(detail)}\n",
-                            {"✗": "bold red", "!": "bold yellow", "○": "dim"}.get(mark, ""))
-            body.append("\n" + self.tr("✓ Passed   ! Differences   ○ Unverified   ✗ Failed"))
+            marks = [row[0] for row in rows]
+            body = Text()
+            body.append(self.tr("{count} checks failed. Read the lines with ✗.", count=marks.count("✗")) if "✗" in marks else
+                        self.tr("RSED works. Read the line with !.") if "!" in marks else
+                        self.tr("RSED works. The lines with ○ could not be checked.") if "○" in marks else
+                        self.tr("RSED works. All checks passed."), "bold")
+            body.append("\n\n")
+            for mark, name, detail, values in rows:
+                body.append(f"{mark}  {self.tr(name)}\n", {"✗": "bold red", "!": "bold yellow", "○": "dim"}.get(mark, ""))
+                if detail:
+                    body.append(f"   {self.tr(detail, **values)}\n", "dim")
+            body.append("\n" + self.tr("Elapsed · {seconds:.1f} s", seconds=monotonic()-started) + "\n")
+            body.append(self.tr("The check used temporary files. It recorded nothing and wrote nothing to the board."))
             self.status(self.tr("Temporary check finished. No results saved."))
             self.push_screen(Details(self.tr("Doctor"), body))
 

@@ -845,11 +845,21 @@ VI["Span"] = "Lệch đoạn"
 VI["Match requires the same alert time, span, profile and sounds."] = "Cần khớp thời điểm báo, khoảng âm thanh, cấu hình và loại âm."
 VI.update({
     "Doctor": "Kiểm tra", "Check Desktop in a temporary workspace": "Chạy thử chức năng trong dự án tạm",
-    "Temporary check. Microphone inputs only. No recording or flashing.":
-        "Kiểm tra tạm thời. Chỉ liệt kê đầu vào mic. Không ghi âm hay nạp firmware.",
-    "✓ Passed   ! Differences   ○ Unverified   ✗ Failed": "✓ Đạt   ! Có sai khác   ○ Chưa xác minh   ✗ Lỗi",
+    "RSED works. All checks passed.": "RSED hoạt động bình thường. Mọi mục đều đạt.",
+    "RSED works. The lines with ○ could not be checked.": "RSED hoạt động bình thường. Các dòng ○ chưa kiểm tra được.",
+    "RSED works. Read the line with !.": "RSED hoạt động bình thường. Hãy đọc dòng có dấu !.",
+    "{count} checks failed. Read the lines with ✗.": "Có {count} mục bị lỗi. Hãy đọc các dòng có dấu ✗.",
+    "The check used temporary files. It recorded nothing and wrote nothing to the board.":
+        "RSED chỉ dùng tệp tạm, không thu âm và không ghi gì lên bo.",
+    "{model} is fast enough. Its alerts start at the same time as on the PC.":
+        "{model} chạy đủ nhanh. Cảnh báo bắt đầu cùng lúc với máy tính.",
+    "{model} is fast enough and gives the same results as the PC.": "{model} chạy đủ nhanh và cho cùng kết quả với máy tính.",
+    "{model} works and is fast enough, but some alerts start at another time than on the PC. Compare both on page 3 with B.":
+        "{model} chạy được và đủ nhanh, nhưng vài cảnh báo bắt đầu khác thời điểm với máy tính. Nhấn B ở tab 3 để so sánh.",
+    "{model} runs from its own flash.": "{model} đang tự chạy từ flash.",
+    "The ESP32 is too slow for live sound.": "ESP32 xử lý quá chậm để nghe trực tiếp.",
     "Temporary check finished. No results saved.": "Kiểm tra xong. Không lưu kết quả.",
-    "No board": "Chưa kết nối bo", "F6 · Queue": "F6 · Hàng đợi", "4 · Demo / Ctrl+G": "4 · Bộ mẫu / Ctrl+G",
+    "No board": "Chưa kết nối bo",
 })
 VI.update({
     "Reset demo": "Đặt lại mẫu", "Remove saved demo benchmarks in this workspace": "Xóa kết quả đo mẫu trong dự án này",

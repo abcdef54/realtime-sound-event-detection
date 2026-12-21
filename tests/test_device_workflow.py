@@ -105,6 +105,19 @@ def test_demo_controls(tmp_path, monkeypatch):
     asyncio.run(exercise())
 
 
+def test_doctor_does_not_alarm_about_rounding():
+    pytest.importorskip("textual")
+    from rsed.tui.doctor import board_row
+    from rsed.tui.i18n import Translator
+    for lang, same in (("en", "same time as on the PC"), ("vi", "cùng lúc với máy tính")):
+        tr = Translator(lang)
+        mark, name, text, values = board_row("Strix 4.0", 0)
+        assert mark == "✓" and same in tr(text, **values) and "Strix 4.0" in tr(text, **values)
+        for starts, expected in ((None, "✓"), (2, "!")):
+            mark, name, text, values = board_row("Strix 4.0", starts)
+            assert mark == expected and (tr(text) != text) == (lang == "vi")
+
+
 def test_transient_doctor(tmp_path, monkeypatch):
     pytest.importorskip("textual")
     pytest.importorskip("ai_edge_litert")
@@ -126,7 +139,7 @@ def test_transient_doctor(tmp_path, monkeypatch):
                 watch(step)
                 release.wait(5)
                 step.unlink()
-                return [["✓", "sample", "ok"]]
+                return [["✓", "sample", "", {}], ["○", "board", "No board", {}]]
 
             monkeypatch.setattr(doctor, "diagnose", check)
             assert await pilot.click("#doctor")
@@ -143,7 +156,7 @@ def test_transient_doctor(tmp_path, monkeypatch):
             await app.workers.wait_for_complete()
             await pilot.pause()
             assert isinstance(app.screen, Details)
-            assert "sample" in app.screen.body.plain
+            assert "sample" in app.screen.body.plain and "could not be checked" in app.screen.body.plain
             assert not line.display
             assert original == {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
             assert not app.state.messages

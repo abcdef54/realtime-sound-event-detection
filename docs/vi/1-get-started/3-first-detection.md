@@ -29,7 +29,7 @@ Nhấn **Ctrl+R** và chờ vài giây.
 
 ![Hộp kết quả kiểm tra với dấu đạt ở từng dòng](../../images/vi/doctor.png)
 
-1. Dấu ✓ là đạt. Dấu ✗ là lỗi. Dòng ESP32 có dấu ○ nếu bạn chưa cắm bo.
+1. Dòng đầu cho biết RSED có hoạt động không. Bên dưới, dấu ✓ là đạt và dấu ✗ là lỗi. Dấu ○ nghĩa là chưa kiểm tra được, ví dụ vì bạn chưa cắm bo. Dấu ! nghĩa là bo hoạt động nhưng vài cảnh báo bắt đầu khác thời điểm với máy tính.
 2. Nhấn **Esc** để đóng.
 
 ## Bước 3. Chọn mô hình
