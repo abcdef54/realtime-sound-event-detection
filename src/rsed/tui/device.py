@@ -22,6 +22,18 @@ def verdict(device, perf, tr):
     return text
 
 
+def running(info):
+    minutes = int(info["uptime_s"]) // 60
+    return f"{minutes // 60} h {minutes % 60} min"
+
+
+# Why the board started last. The firmware sends the key.
+RESTARTS = {
+    "power": "Power on or reset button", "watchdog": "Watchdog. The firmware had stopped.", "crash": "Firmware error",
+    "voltage": "Low supply voltage", "usb": "USB", "software": "Software", "other": "Unknown",
+}
+
+
 def board_details(info, tr):
     lines = []
     if info.get("standalone") == "1":
@@ -39,6 +51,9 @@ def board_details(info, tr):
         lines.append(f"{tr('Alerts not read yet'):<24}{info.get('events', '0')}")
         if info.get("mic_dropped", "0") != "0" or info.get("mic_overflows", "0") != "0":
             lines.append(f"{tr('Lost audio'):<24}{info.get('mic_dropped')} s · {info.get('mic_overflows')}")
+    if "restart" in info:
+        lines.append(f"{tr('Last start'):<24}{tr(RESTARTS.get(info['restart'], info['restart']))}")
+        lines.append(f"{tr('Running for'):<24}{running(info)}")
     for label, used, total in (("Tensor arena used", "arena", "arena_reserved"),
                                ("Internal heap free", "internal_free", "internal_total"),
                                ("PSRAM free", "psram_free", "psram_total")):

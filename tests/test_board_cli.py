@@ -28,7 +28,7 @@ class Board:
 
     def info(self):
         return dict(detector="Strix 4.0", mic=self.now.source, events=str(self.alerts), sites=["home", "hospital"],
-                    hazards=["explosion", "glass_break"], serial_port="/dev/test")
+                    hazards=["explosion", "glass_break"], serial_port="/dev/test", restart="watchdog", uptime_s="3725")
 
     def settings(self):
         return self.now
@@ -159,7 +159,21 @@ def test_alerts_and_info(device, capsys):
     main(["board", "alerts"])
     assert "0 new alerts" in capsys.readouterr().out
     main(["board", "info"])
-    assert "Strix 4.0" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "Strix 4.0" in out and "The firmware had stopped" in out and "1 h 2 min" in out
+
+
+def test_restart_cause_in_the_app():
+    from pathlib import Path
+    from rsed.tui.device import RESTARTS, board_details
+    from rsed.tui.i18n import Translator
+    vi = Translator("vi")
+    source = (Path(__file__).parents[1] / "rsed_c/firmware/main/detect.cc").read_text(encoding="utf-8")
+    for key, text in RESTARTS.items():
+        assert f'return "{key}";' in source  # The firmware and the app use the same keys.
+        assert key == "usb" or vi(text) != text
+    assert "treo" in "".join(board_details(dict(restart="watchdog", uptime_s="60"), vi))
+    assert not any("Last start" in line for line in board_details({}, Translator("en")))  # older firmware
 
 
 def test_errors_name_commands_instead_of_keys(monkeypatch, device, capsys):
