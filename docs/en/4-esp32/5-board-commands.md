@@ -24,6 +24,8 @@ The flash is blank.
 strix_4.0 runs on the ESP32.
 ```
 
+In a terminal, the last line keeps moving and shows the current step with its time. The longest step reads the whole flash for a backup. It takes about 90 seconds, so it also shows a percentage. Each step of more than a second keeps its time when it ends.
+
 If the board has a program that this computer has no backup of, the command backs it up and then writes. Add `--no-backup` to skip the backup.
 
 ## Step 2. See what the board runs

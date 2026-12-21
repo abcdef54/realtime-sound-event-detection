@@ -31,6 +31,7 @@ def _choose(name: str | None):
 @command
 class Listen(Command):
     path = ("listen",)
+    working = "Listening"
     help = "Detect sounds live from a microphone"
     description = ("Print each alert at once. Press Ctrl+C to stop.\n"
                    "A microphone of this computer needs FFmpeg. F2 in 'rsed tui' installs it. '--mic board' uses the microphone on the ESP32.\n"

@@ -60,6 +60,19 @@ def back_up(esp, board, port, progress):
                 folder=result["folder"] or str(flash.snapshot(esp, board, progress)))
 
 
+def count_reads(esp, path):
+    """Publish how much of the flash is read. It is the only step of more than a minute."""
+    read, last = esp.read_flash, -1
+
+    def report(done, total, *_):
+        nonlocal last
+        if (percent := 100 * done // total) != last:
+            last = percent
+            path.write_text(str(percent), encoding="utf-8")
+
+    esp.read_flash = lambda offset, length, progress_fn=None: read(offset, length, report)
+
+
 def execute(action, port, root, folder=None):
     step = 0
 
@@ -74,6 +87,7 @@ def execute(action, port, root, folder=None):
         block = (root / "block").read_bytes() if (root / "block").exists() else None
         unsaved = json.loads((root / "unsaved").read_text(encoding="utf-8")) if (root / "unsaved").exists() else None
         if action == "backup":
+            count_reads(esp, root / "percent")
             return back_up(esp, board, port, progress)
         if action == "check":
             # Refuse an unsuitable board before any question or long read.

@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from math import log10
 from pathlib import Path
 
+from .activity import WORK
 from .base import Command, command, group, install_command
 from ..detector import DEFAULT_BUNDLE
 
@@ -49,10 +50,6 @@ def board_errors():
         raise SystemExit(hints.get(text, text) or type(exc).__name__) from exc
 
 
-def _step(text: str) -> None:
-    print("  ·", text, flush=True)
-
-
 def _write_args(p) -> None:
     port_arg(p)
     p.add_argument("--no-backup", action="store_true",
@@ -75,7 +72,7 @@ def _confirm(args, action: str):
             return True
         if not sys.stdin.isatty():
             raise SystemExit("Nothing was written. Add --yes to write without a question.")
-        return input(f"{action} Keep USB connected. Continue? [y/N] ").strip().lower() in ("y", "yes")
+        return WORK.ask(f"{action} Keep USB connected. Continue? [y/N] ").strip().lower() in ("y", "yes")
     return confirm
 
 
@@ -100,6 +97,7 @@ def _show(info: dict) -> None:
 @command
 class BoardInfo(Command):
     path = ("board", "info")
+    working = "Reading the ESP32"
     help = "Show what the ESP32 runs"
     examples = ("board info", "board info --json")
 
@@ -117,6 +115,7 @@ class BoardInfo(Command):
 @command
 class BoardInstall(Command):
     path = ("board", "install")
+    working = "Preparing"
     help = "Put a detector on the ESP32"
     description = ("Built-in detectors need an ESP32-S3 N16R8 (16 MB flash, 8 MB octal PSRAM). It can be blank.\n"
                    "An INT8 package from 'rsed detectors convert' runs on more chips. The board must already start an\n"
@@ -133,7 +132,7 @@ class BoardInstall(Command):
     def run(self, args):
         from .. import board
         with board_errors():
-            info = board.install(args.model, args.port, audio=args.audio, backup=not args.no_backup, progress=_step,
+            info = board.install(args.model, args.port, audio=args.audio, backup=not args.no_backup, progress=WORK,
                                  confirm=_confirm(args, f"Replace the firmware with {args.model}."))
         print(f"{args.model} runs on the ESP32.")
         _show(info)
@@ -142,6 +141,7 @@ class BoardInstall(Command):
 @command
 class BoardBackup(Command):
     path = ("board", "backup")
+    working = "Preparing"
     help = "Copy the whole flash of the ESP32 to this computer"
     description = "The board restarts. A 16 MB flash takes about 90 seconds. Keep the copy private."
     examples = ("board backup",)
@@ -152,7 +152,7 @@ class BoardBackup(Command):
     def run(self, args):
         from .. import board
         with board_errors():
-            folder = board.backup(args.port, progress=_step)
+            folder = board.backup(args.port, progress=WORK)
         print(folder or "The flash is blank, so there is nothing to back up.")
 
 
@@ -190,6 +190,7 @@ def _find(name: str) -> Path:
 @command
 class BoardRestore(Command):
     path = ("board", "restore")
+    working = "Preparing"
     help = "Return a saved firmware to the ESP32"
     description = ("A copy can only go back to the board it came from. RSED checks the board and every byte.")
     examples = ("board restore 20261218T143239Z", "board restore 20261218T143239Z --all")
@@ -204,7 +205,7 @@ class BoardRestore(Command):
         from .. import board
         folder = _find(args.backup)
         with board_errors():
-            board.restore(folder, args.port, everything=args.everything, backup=not args.no_backup, progress=_step,
+            board.restore(folder, args.port, everything=args.everything, backup=not args.no_backup, progress=WORK,
                           confirm=_confirm(args, f"Restore {folder.name}."))
         print("Restored and verified.")
 
@@ -212,6 +213,7 @@ class BoardRestore(Command):
 @command
 class BoardErase(Command):
     path = ("board", "erase")
+    working = "Preparing"
     help = "Clear the whole flash of the ESP32"
     description = "This removes the bootloader, the app and the saved settings."
     examples = ("board erase",)
@@ -222,7 +224,7 @@ class BoardErase(Command):
     def run(self, args):
         from .. import board
         with board_errors():
-            board.erase(args.port, backup=not args.no_backup, progress=_step,
+            board.erase(args.port, backup=not args.no_backup, progress=WORK,
                         confirm=_confirm(args, "Erase the whole board."))
         print("The flash is blank.")
 
@@ -230,6 +232,7 @@ class BoardErase(Command):
 @command
 class BoardMic(Command):
     path = ("board", "mic")
+    working = "Waiting for the ESP32"
     help = "Set up the microphone and the alert pin of the ESP32"
     description = ("Without options, show the saved settings. Each option that you give is saved on the board.\n"
                    "The suggested pins are I2S 4, 5, 6 and PDM 42, 41. Connect the microphone with the power off.")
@@ -308,6 +311,7 @@ class BoardMic(Command):
 @command
 class BoardAlerts(Command):
     path = ("board", "alerts")
+    working = "Reading the ESP32"
     help = "Read the alerts that the ESP32 heard without the computer"
     description = "Move the alerts from the board into the alert log of the active workspace, then show the newest rows."
     examples = ("board alerts",)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.1 (21 December 2026)
+
+### Added
+
+- See that a slow command still works. The last line of the terminal shows the current step, its time and, where RSED can measure it, how much is done.
+
 ## 0.24.0 (21 December 2026)
 
 ### Added
