@@ -29,3 +29,6 @@ research/training_clip_review.json
 
 # Application rules from main
 /benchmarks/
+
+# Local instructions for coding agents
+/AGENTS.md
