@@ -116,7 +116,7 @@ Hiểu thiết kế, các đánh đổi và số liệu phía sau.
 
 - [Nghe sáu ví dụ](https://abcdef54.github.io/realtime-sound-event-detection/#reports/2026-12-16#nghe-thu).
 - [Đọc nhật ký nghiên cứu](https://abcdef54.github.io/realtime-sound-event-detection/) về lịch sử các mô hình.
-- Đọc [các thay đổi theo phiên bản](../../CHANGELOG.md), [giấy phép MIT](../../LICENSE) và [nguồn của các phần bên thứ ba](../../THIRD_PARTY_NOTICES.md), bằng tiếng Anh.
+- Đọc [các thay đổi theo phiên bản](../../CHANGELOG.md), [giấy phép MIT](../../LICENSE) và [nguồn của các phần bên thứ ba](../../README.md#license-and-credits), bằng tiếng Anh.
 - [Báo lỗi hoặc đặt câu hỏi](https://github.com/abcdef54/realtime-sound-event-detection/issues).
 
 ---
