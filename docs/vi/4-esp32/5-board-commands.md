@@ -24,6 +24,8 @@ The flash is blank.
 strix_4.0 runs on the ESP32.
 ```
 
+Trong terminal, dòng cuối luôn chuyển động và cho biết bước đang chạy cùng thời gian đã qua. Bước dài nhất là đọc toàn bộ flash để sao lưu, khoảng 90 giây, nên bước này có thêm phần trăm. Mỗi bước dài hơn một giây giữ lại thời gian khi xong.
+
 Nếu bo đang có chương trình mà máy tính chưa có bản sao, lệnh sao lưu trước rồi mới ghi. Thêm `--no-backup` để bỏ qua việc sao lưu.
 
 ## Bước 2. Xem bo đang chạy gì

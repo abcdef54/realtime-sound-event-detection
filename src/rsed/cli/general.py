@@ -44,6 +44,7 @@ def test_installed(name):
 @command
 class Detectors(Command):
     path = ("detectors",)
+    working = "Working"
     help = "List, inspect, install, convert or remove detector packages"
     description = ("Run built-in, ONNX, TFLite or explicitly trusted Python detectors on CPU.\n"
                    "Validate checks the manifest and SHA-256 hashes without running the model.\n"
@@ -169,6 +170,7 @@ class Detectors(Command):
 @command
 class Detect(Command):
     path = ("detect",)
+    working = "Detecting sounds"
     help = "Detect events in one audio file without saving a recording"
     examples = ("detect --sample glass_break", "detect clip.wav", "detect clip.mp3 --json")
 
@@ -234,6 +236,7 @@ class Models(Command):
 @command
 class DownloadModel(Command):
     path = ("download-model",)
+    working = "Downloading"
     help = "Download and verify an EfficientAT checkpoint"
     examples = ("download-model --model mn04",)
 
@@ -249,6 +252,7 @@ class DownloadModel(Command):
 @command
 class Infer(Command):
     path = ("infer",)
+    working = "Working"
     help = "Predict AudioSet labels for audio files or directories"
     description = ("Rank AudioSet labels for each recording as a whole.\n"
                    "For timestamped alerts, use 'rsed detect clip.wav'.")

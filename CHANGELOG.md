@@ -5,6 +5,7 @@
 ### Added
 
 - Read the command help in Vietnamese. `rsed language vi` saves the language for the commands and the app.
+- See that a slow command still works. The last line of the terminal shows the current step, its time and, where RSED can measure it, how much is done.
 
 ## 0.23.0 (20 December 2026)
 

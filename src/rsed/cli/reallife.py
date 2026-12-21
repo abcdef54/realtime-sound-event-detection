@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from .activity import WORK
 from .base import Command, command, group, positive_int
 from ..detector import DEFAULT_BUNDLE, bundle_names
 from .board import board_errors, port_arg
@@ -66,6 +67,7 @@ def _detector(name: str):
 @command
 class RealLifePrepare(Command):
     path = ("real-life", "prepare")
+    working = "Preparing audio"
     help = "Prepare recordings for detection and review"
     description = ("Decode audio to 32 kHz mono and save playback clips and spectrograms.\n"
                    "Use the folder name printed for each recording as its ID.")
@@ -144,6 +146,7 @@ class ExportResults(Command):
 @command
 class RealLifeRun(Command):
     path = ("real-life", "run")
+    working = "Detecting sounds"
     help = "Detect events in prepared recordings on the PC"
     description = ("Run every profile of the selected detector on each recording.\n"
                    "Built-in results use model_<detector>.json. External results appear in Saved runs.\n"
@@ -167,7 +170,7 @@ class RealLifeRun(Command):
             try:
                 with closing(load_external(args.model)) as adapter:
                     for slug in _recordings(store, args.target):
-                        doc = run_external(store, slug, adapter)
+                        doc = run_external(store, slug, adapter, progress=WORK.progress)
                         print(f"{slug}: {len(doc['events'])} events")
             except (OSError, RuntimeError, ValueError) as exc:
                 raise SystemExit(str(exc)) from exc
@@ -175,7 +178,8 @@ class RealLifeRun(Command):
         store, det = _store(args), _detector(args.model)
         for slug in _recordings(store, args.target):
             try:
-                doc = run(store, slug, det, args.model, extract=not args.no_extract)
+                doc = run(store, slug, det, args.model, extract=not args.no_extract,
+                          progress=WORK.progress if WORK.on else None)
             except (OSError, RuntimeError, ValueError) as exc:
                 raise SystemExit(f"Cannot analyse {slug}: {exc}") from exc
             print(f"{slug}: " + ", ".join(f"{s} {len(e)} alerts" for s, e in doc["episodes"].items()), flush=True)
@@ -184,6 +188,7 @@ class RealLifeRun(Command):
 @command
 class RealLifeEval(Command):
     path = ("real-life", "eval")
+    working = "Scoring"
     help = "Measure event recall and alert precision against your labels"
     description = ("Score the alerts saved by 'rsed real-life run' or 'rsed real-life board'.\n"
                    "Label events and judge alerts in 'rsed review real-life' first.")
@@ -214,6 +219,7 @@ class RealLifeEval(Command):
 @command
 class RealLifeVerdicts(Command):
     path = ("real-life", "verdicts")
+    working = "Comparing"
     help = "Compare manual alert judgments with those inferred from labels"
     examples = (f"real-life verdicts --models {DEFAULT_BUNDLE} tyto_3.6",)
 
@@ -237,6 +243,7 @@ class RealLifeVerdicts(Command):
 @command
 class RealLifeVideo(Command):
     path = ("real-life", "video")
+    working = "Matching videos"
     help = "Align a video with a recording for playback in the review app"
     description = ("Match videos to recordings by their sound. A video with the same name comes first.\n"
                    "The review page does this without a command for a video with the same name.\n"
@@ -266,6 +273,7 @@ class RealLifeVideo(Command):
 @command
 class RealLifeSplit(Command):
     path = ("real-life", "split")
+    working = "Working"
     help = "Compare isolated events with the original recording"
     examples = ("real-life split clip",)
 
@@ -287,6 +295,7 @@ class RealLifeSplit(Command):
 @command
 class RealLifeBoard(Command):
     path = ("real-life", "board")
+    working = "Running on the ESP32"
     help = "Replay recordings on an ESP32-S3 and compare with the PC"
     description = ("Install the same detector with 'rsed board install' and connect the board over USB.\n"
                    "Run 'rsed real-life run' first to cache PC features for comparison.")
@@ -314,7 +323,8 @@ class RealLifeBoard(Command):
         store = _store(args)
         with closing(BoardWaveform(args.model, board)) as adapter:
             for slug in _recordings(store, args.target):
-                doc = run_external(store, slug, adapter, out=output_path(store, slug, adapter.doc, "board"))
+                doc = run_external(store, slug, adapter, out=output_path(store, slug, adapter.doc, "board"),
+                                   progress=WORK.progress)
                 perf = doc["performance"]
                 print(f"{slug}: {len(doc['events'])} events, slowest window {perf['max_step_ms']:.1f} ms, "
                       f"INT8 differences {perf['output_errors']}", flush=True)
@@ -330,7 +340,7 @@ class RealLifeBoard(Command):
         slugs = _recordings(store, args.target)
         docs = {}
         for n, slug in enumerate(slugs, 1):
-            docs[slug] = run_board(store, slug, det, args.model, board, info=info)
+            docs[slug] = run_board(store, slug, det, args.model, board, info=info, progress=WORK.progress)
             c = docs[slug]["board"]["comparison"]
             print(f"{n}/{len(slugs)} {slug}: {c['windows']} windows, features differ in {c['features_windows_differ']}, "
                   + ", ".join(f"{s}: vs PC {c[s]['vs_pc_fired_differ']} decisions / {c[s]['vs_pc_onsets_differ']} onsets"
@@ -347,6 +357,7 @@ class RealLifeBoard(Command):
 @command
 class RealLifeCompare(Command):
     path = ("real-life", "compare")
+    working = "Comparing"
     help = "Compare two saved detector runs or imported benchmarks"
     examples = ("real-life compare --list-runs", "real-life compare strix_3.8 strix_4.0 --profile hospital --within-5s",
                 "real-life compare strix_4.0 strix_4.0_board --export")
@@ -423,6 +434,7 @@ class RealLifeCompare(Command):
 @command
 class RealLifeReport(Command):
     path = ("real-life", "report")
+    working = "Writing the report"
     help = "Create an offline HTML report from saved detections"
     examples = ("real-life report clip --out clip.html", "real-life report clip --include-audio --lang vi",
                 "real-life report clip --run model_strix_4.0_board.json")

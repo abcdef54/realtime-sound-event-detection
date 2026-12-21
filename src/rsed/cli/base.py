@@ -13,6 +13,7 @@ from abc import ABC, abstractmethod
 from typing import ClassVar
 
 from .. import __version__
+from .activity import WORK
 from ..language import saved_language
 from ..registry import Registry
 from ..review import MissingReview
@@ -23,6 +24,7 @@ class Command(ABC):
     help: ClassVar[str]
     description: ClassVar[str] = ""
     examples: ClassVar[tuple[str, ...]] = ()
+    working: ClassVar[str] = ""  # what a slow command shows while it runs
 
     def add_arguments(self, p: argparse.ArgumentParser) -> None:
         pass
@@ -106,7 +108,8 @@ def main(argv: list[str] | None = None) -> None:
         sys.stdout.reconfigure(errors="replace")  # A redirected Windows console may lack Vietnamese letters.
     try:
         args = build_parser(argv=argv, lang=lang).parse_args(argv)
-        args.func(args)
+        with WORK.running(args.func.__self__.working):
+            args.func(args)
     except MissingReview as exc:
         raise SystemExit(str(exc)) from exc
     except ModuleNotFoundError as exc:

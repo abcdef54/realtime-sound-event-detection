@@ -62,6 +62,7 @@ def install(model: str, port: str = "auto", *, audio: str | Path | None = None, 
     """Put a built-in detector on an ESP32-S3 N16R8, or an INT8 package on a supported ESP32.
 
     An INT8 package repeats `audio` from the flash when no computer is connected. Without `audio` it uses a demo tone.
+    A `progress` object with a method `percent` also gets how much of the flash is read.
     `backup=False` skips the copy of firmware that this computer does not have yet.
     `confirm` gets the checked board before the write. Returns the same facts as `info`."""
     from .detector import bundle_names
@@ -164,7 +165,7 @@ def _job(action, port, progress, **options) -> dict:
     done, threads = Event(), []
 
     def follow(path):
-        last = ""
+        last, percent, report = "", None, getattr(progress, "percent", None)
         while not done.wait(0.1):
             try:
                 step = path.read_text(encoding="utf-8").partition(" ")[2]
@@ -173,6 +174,14 @@ def _job(action, port, progress, **options) -> dict:
             if step and step != last:
                 last = step
                 progress(step)
+            if report:
+                try:
+                    done_now = path.with_name("percent").read_text(encoding="utf-8")
+                except OSError:
+                    continue
+                if done_now and done_now != percent:
+                    percent = done_now
+                    report(int(done_now))
 
     def watch(path):
         if path is None:

@@ -1,7 +1,7 @@
 """Create and switch between self-contained recording projects."""
-import sys
 from pathlib import Path
 
+from .activity import WORK
 from .base import Command, command
 from .board import board_errors, port_arg
 from ..workspace import Project, recent
@@ -45,6 +45,7 @@ class Workspace(Command):
 @command
 class Benchmark(Command):
     path = ("benchmark",)
+    working = "Working"
     help = "Score a folder of audio, or share scores without audio and names"
     description = ("Run one detector over every audio file in a folder. Name the labels clip.json beside clip.wav:\n"
                    '  {"events": [{"hazard": "alarm", "start": 0.1, "end": 0.9}]}\n'
@@ -100,11 +101,10 @@ class Benchmark(Command):
             raise ValueError("Choose one part with --split: " + ", ".join(d.split for d in scan(args.file or FOLDER)))
 
         def progress(done, count):
-            print(f"\r{done + 1}/{count}", end="", file=sys.stderr, flush=True)
+            WORK.count(done + 1, count)
 
         with board_errors(), connected(args.port) if args.board else nullcontext((None, None)) as (_, board):
             item = run_dataset(store, parts[0], args.model, progress=progress, board=board)
-        print(file=sys.stderr)
         print(f"{item.benchmark['device']}  {args.model}  {len(parts[0].files)} files, {item.seconds:.0f} s, "
               f"{item.labeled} with labels")
         for profile, score in unpack(item.benchmark)[METRICS[0]].items():
