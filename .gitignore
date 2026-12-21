@@ -23,3 +23,6 @@ exports/
 
 # Local product planning notes
 /docs/tui-roadmap.md
+
+# Local instructions for coding agents
+/AGENTS.md
