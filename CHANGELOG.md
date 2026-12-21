@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The check of the app (Ctrl+R) starts with one plain sentence about the result. A small rounding difference between the PC and the ESP32 no longer looks like a fault.
+
 ## 0.24.1 (21 December 2026)
 
 ### Added

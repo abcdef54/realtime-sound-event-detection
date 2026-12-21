@@ -11,6 +11,9 @@ from tempfile import TemporaryDirectory
 from threading import Event
 
 
+BOARD = "Check ESP32 over USB"
+
+
 def diagnose(port, *, watch=None):
     from .connection import _USB_LOCK
     with TemporaryDirectory(prefix="rsed-check-") as temp, ExitStack() as cleanup:
@@ -29,7 +32,19 @@ def diagnose(port, *, watch=None):
         return json.loads((root / "report.json").read_text(encoding="utf-8"))
 
 
+def board_row(model, starts=None):
+    """`starts` counts the alerts that start at another time than on the PC. A custom model has no such comparison.
+
+    A decision inside an alert may differ, because rounding can move one score across its threshold. The user gets the
+    same alert, so that difference stays out of this result. A run with both devices on page 3 still shows it."""
+    return ["!" if starts else "✓", BOARD,
+            "{model} works and is fast enough, but some alerts start at another time than on the PC. Compare both on page 3 with B."
+            if starts else "{model} is fast enough. Its alerts start at the same time as on the PC."
+            if starts == 0 else "{model} is fast enough and gives the same results as the PC.", dict(model=model)]
+
+
 def run_checks(port, progress=None):
+    """One row for each check: a mark, what was checked, a detail for the user and the values in the detail."""
     from ..adapters.embedded import inspect_model
     from ..adapters.quantize import convert
     from ..comparisons import history
@@ -62,30 +77,28 @@ def run_checks(port, progress=None):
 
     number = 0
 
-    def check(name, description, operation, optional=False, skip=False):
+    def check(description, operation, optional=False, skip=False):
         nonlocal number
         number += 1
         if progress:
             progress.write_text(f"{number}/15 {description}", encoding="utf-8")
         if skip:
-            rows.append(["○", name, "No board"])
+            rows.append(["○", description, "No board", {}])
             return
         try:
             result = operation()
         except Exception as exc:
-            rows.append(["○" if optional else "✗", name, str(exc) or type(exc).__name__])
+            rows.append(["○" if optional else "✗", description, str(exc) or type(exc).__name__, {}])
         else:
-            rows.append(["✓", name, str(result or "")])
+            rows.append(["✓", description, "", {}] if not isinstance(result, list) else result)
 
     def install():
         doc = install_package(PACKAGE)
         require(discover()[0].get(doc["id"]) == doc and inspect_model(doc).state == "FP32", "Invalid FP32")
-        return doc["id"]
 
     def quantize():
-        out, stats = convert(discover()[0]["rsed_demo_tone"])
+        out, _ = convert(discover()[0]["rsed_demo_tone"])
         require(inspect_model(out).state == "INT8", "Invalid INT8")
-        return f"{out['id']} · Δ {stats['max_error']:.6g}"
 
     def library():
         slug = prepare_sample(store, "glass_break")
@@ -93,7 +106,6 @@ def run_checks(port, progress=None):
         require(not store.slugs(), "Remove failed")
         move_clip(store, slug, True)
         require(len(store.pcm(slug)) > 0, "Empty clip")
-        return slug
 
     def batch():
         queue = Queue(store)
@@ -102,7 +114,6 @@ def run_checks(port, progress=None):
         Runner(queue, port, Event(), {"glass_break": 10}, lambda *_: None).run(queue.tasks)
         for task in queue.tasks:
             require(task.state == "Done", task.model + " · " + task.error)
-        return f"{len(queue.tasks)} × PC"
 
     def recording_tools():
         from ..recordings.results import export_result, import_result, read_result
@@ -116,7 +127,6 @@ def run_checks(port, progress=None):
         csv = store.path(slug) / "events.csv"
         export_result(doc, csv)
         require("glass_break" in csv.read_text(encoding="utf-8-sig"), "Missing CSV events")
-        return "CSV / JSON"
 
     def review_page():
         from http.client import HTTPConnection
@@ -134,7 +144,6 @@ def run_checks(port, progress=None):
                 connection.close()
         finally:
             review.close()
-        return "HTTP 200"
 
     def compare_clips():
         other = next(name for name in bundle_names() if name != model)
@@ -142,7 +151,6 @@ def run_checks(port, progress=None):
         require(pair["clips"], "No paired clips")
         folder = history.save(store, pair)
         history.export(folder, *history.load(folder))
-        return f"{model} / {other}"
 
     def benchmark():
         dataset, = scan(FOLDER)
@@ -153,15 +161,15 @@ def run_checks(port, progress=None):
             require(unpack(item.benchmark)[METRICS[0]]["home"].f1 == 1, "Unexpected demo score")
         from ..demo import reset_demo
         require(reset_demo(store) == 2, "Demo reset failed")
-        return "FP32 / INT8 · F1 1.0"
 
     def board():
+        starts = None
         info = services.probe(port)
         if info.get("standalone") == "1":
             from ..adapters.waveform_board import compatible
             demo = discover()[0].get("rsed_demo_tone_int8")
             if not demo or not compatible(demo, info):
-                return f"{info['model_id']} · {info['previous_windows']} → {info['windows']}"
+                return ["✓", BOARD, "{model} runs from its own flash.", dict(model=info["model_id"])]
         if info.get("waveform") == "1" or info.get("standalone") == "1":
             with services.connected(port) as (_, device):
                 result = run_dataset(store, scan(FOLDER)[0], "rsed_demo_tone_int8", board=device)
@@ -174,14 +182,13 @@ def run_checks(port, progress=None):
             require(selected, "Unknown firmware")
             _, doc = services.replay(store, "glass_break", selected, port)
             perf = doc["performance"]
+            starts = 0
             for site in info["sites"]:
                 cmp = doc["board"]["comparison"][site]
                 require(not cmp["detector_fired_differ"] and not cmp["detector_onsets_differ"], "Detector mismatch")
-                if cmp["vs_pc_fired_differ"] or cmp["vs_pc_onsets_differ"]:
-                    rows.append(["!", "5 · PC ↔ ESP32 · " + site,
-                                 f"Δ fired {cmp['vs_pc_fired_differ']} · Δ onset {cmp['vs_pc_onsets_differ']}"])
-        require(perf["max_step_ms"] <= perf["hop_ms"], "Over hop")
-        return f"{info.get('model_id') or info['detector']} · {perf['max_step_ms']:.2f}/{perf['hop_ms']:g} ms"
+                starts += cmp["vs_pc_onsets_differ"]
+        require(perf["max_step_ms"] <= perf["hop_ms"], "The ESP32 is too slow for live sound.")
+        return board_row(info.get("model_id") or info["detector"], starts)
 
     def navigation():
         import asyncio
@@ -198,7 +205,6 @@ def run_checks(port, progress=None):
                     require(isinstance(app.screen, Details), "F1 " + key)
                     await pilot.press("escape")
         asyncio.run(exercise())
-        return "1–8 / F6"
 
     def remove():
         for key in ("rsed_demo_tone", "rsed_demo_tone_int8"):
@@ -206,21 +212,21 @@ def run_checks(port, progress=None):
                 remove_package(key)
         require(not discover()[0], "Remove failed")
 
-    check("2 · F7", "Install the FP32 demo", install)
-    check("8 · INT8", "Convert FP32 to INT8", quantize)
-    check("3 · A / J / Ctrl+U", "Import and restore audio", library)
-    check("F6 · Queue", "Run built-in models on PC", batch)
-    check("3 · K / N / X", "Check timeline and CSV", recording_tools)
-    check("3 · W", "Open local web review", review_page)
-    check("3 · F9", "Export the report", lambda: export_report(store, "glass_break", model=model).name)
-    check("4 · F11 / F12", "Import and export scores", lambda: import_scores(store, export_scores(store, model)).suffix)
-    check("4 · Demo / Ctrl+G", "Benchmark and reset demo", benchmark)
-    check("7 · A/B / H / X", "Compare saved runs", compare_clips)
-    check("5 · ESP32", "Check ESP32 over USB", board, skip=port == "auto" and not candidates())
-    check("6 · FFmpeg", "List microphone inputs", lambda: len(microphones()) or require(False, "No microphone"), optional=True)
-    check("3 · ffplay", "Check audio playback", lambda: Playback(store.path("glass_break") / "pcm.npy", 0).exe, optional=True)
-    check("F1", "Open tabs and help", navigation)
-    check("2 · F8", "Remove temporary models", remove)
+    check("Install the FP32 demo", install)
+    check("Convert FP32 to INT8", quantize)
+    check("Import and restore audio", library)
+    check("Run built-in models on PC", batch)
+    check("Check timeline and CSV", recording_tools)
+    check("Open local web review", review_page)
+    check("Export the report", lambda: export_report(store, "glass_break", model=model).name)
+    check("Import and export scores", lambda: import_scores(store, export_scores(store, model)).suffix)
+    check("Benchmark and reset demo", benchmark)
+    check("Compare saved runs", compare_clips)
+    check(BOARD, board, skip=port == "auto" and not candidates())
+    check("List microphone inputs", lambda: len(microphones()) or require(False, "No microphone"), optional=True)
+    check("Check audio playback", lambda: Playback(store.path("glass_break") / "pcm.npy", 0).exe, optional=True)
+    check("Open tabs and help", navigation)
+    check("Remove temporary models", remove)
     return rows
 
 

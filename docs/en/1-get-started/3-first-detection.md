@@ -29,7 +29,7 @@ Press **Ctrl+R** and wait a few seconds.
 
 ![Doctor results with a check mark on each line](../../images/en/doctor.png)
 
-1. ✓ means passed. ✗ means failed. The ESP32 line shows ○ when no board is connected.
+1. The first line says whether RSED works. Below it, ✓ means passed and ✗ means failed. ○ means that RSED could not check this part, for example because no board is connected. ! means that the board works but some alerts start at another time than on the PC.
 2. Press **Esc** to close.
 
 ## Step 3. Choose a detector
