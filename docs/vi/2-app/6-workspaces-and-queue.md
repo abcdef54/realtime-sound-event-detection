@@ -51,7 +51,7 @@ Hàng đợi vẫn còn sau khi bị gián đoạn. Mở lại dự án đó, nh
 
 ## Đổi cài đặt
 
-Nhấn **F2** để đổi mô hình mặc định, ngôn ngữ và các cài đặt khác. Để trở về cài đặt gốc, chọn **Về mặc định** rồi chọn **Lưu**.
+Nhấn **F2** để đổi mô hình mặc định, ngôn ngữ và các cài đặt khác. Để trở về cài đặt gốc, chọn **Về mặc định** rồi chọn **Lưu**. Ngôn ngữ đã chọn cũng dùng cho phần trợ giúp của lệnh, ví dụ `rsed --help`.
 
 | Hệ điều hành | Thư mục cài đặt |
 |---|---|

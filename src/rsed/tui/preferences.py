@@ -2,21 +2,15 @@
 from __future__ import annotations
 
 import json
-import os
-import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from ..detector import DEFAULT_BUNDLE
+from ..language import LANGUAGES
 from ..packages import detector_names
 from ..recordings import write_json
 from ..runtime.board import DEFAULT_PORT
 from .connection import AUTO
-
-
-def config_dir() -> Path:
-    base = os.getenv("APPDATA" if sys.platform == "win32" else "XDG_CONFIG_HOME")
-    return Path(base or Path.home() / ".config") / "rsed"
 
 
 @dataclass
@@ -48,7 +42,7 @@ class LocalState:
         self.messages = []
         if folder is None:
             return
-        choices = dict(lang=("en", "vi"), theme=("paper", "graphite"), model=detector_names(),
+        choices = dict(lang=tuple(LANGUAGES), theme=("paper", "graphite"), model=detector_names(),
                        profile=("home", "hospital"), deadline=("@5s", "@any"), keep=("all", "alerts", "none"))
         data = self._read("settings")
         # Earlier versions wrote the platform fallback even if no port was chosen.

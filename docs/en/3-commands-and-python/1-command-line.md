@@ -4,6 +4,14 @@
 
 Run the commands in a terminal where you activated the environment during installation. Add `--help` to a command to see all its options.
 
+To read the command help in Vietnamese, run the next command once. RSED remembers the choice, and the app also opens in Vietnamese.
+
+```text
+rsed language vi
+```
+
+Command names, option names, results and error messages stay in English. Run `rsed language en` to change back.
+
 This page uses the folder `sounds` from [Get your first alert](../1-get-started/3-first-detection.md#step-6-prepare-a-test-folder). The [command list](../6-reference/2-commands.md) describes every command.
 
 ## Step 1. List the detectors

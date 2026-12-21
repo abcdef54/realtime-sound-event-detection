@@ -51,7 +51,7 @@ The queue survives an interruption. Open the same workspace, press **F6** and th
 
 ## Change the settings
 
-Press **F2** to change the default detector, the language and the other settings. To return to the original settings, choose **Restore defaults** and then **Save**.
+Press **F2** to change the default detector, the language and the other settings. To return to the original settings, choose **Restore defaults** and then **Save**. The language also applies to the command help, such as `rsed --help`.
 
 | System | Folder of the settings |
 |---|---|

@@ -47,7 +47,7 @@ class Tui(Command):
             if exc.name not in ("textual", "rich"):
                 raise
             raise SystemExit(f"Install the terminal UI with {install_command('desktop')}") from exc
-        from ..tui.preferences import config_dir
+        from ..language import config_dir
         if args.model and (doc := discover()[0].get(args.model)):
             from ..adapters.external import unavailable
             if reason := unavailable(doc):

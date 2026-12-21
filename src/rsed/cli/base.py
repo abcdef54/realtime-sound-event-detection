@@ -13,6 +13,7 @@ from abc import ABC, abstractmethod
 from typing import ClassVar
 
 from .. import __version__
+from ..language import saved_language
 from ..registry import Registry
 from ..review import MissingReview
 
@@ -56,7 +57,7 @@ def _examples(lines: tuple[str, ...], parent: str = "") -> str:
     return "\n\n".join(sections)
 
 
-def build_parser(*, argv: list[str] | None = None) -> argparse.ArgumentParser:
+def build_parser(*, argv: list[str] | None = None, lang: str = "en") -> argparse.ArgumentParser:
     """Build the full CLI, or only load argument definitions for the requested command."""
     from ..detector import DEFAULT_BUNDLE
     ap = argparse.ArgumentParser(
@@ -90,6 +91,9 @@ def build_parser(*, argv: list[str] | None = None) -> argparse.ArgumentParser:
         if argv is None or tuple(argv[:len(cls.path)]) == cls.path:
             cmd.add_arguments(p)
             p.set_defaults(func=cmd.run)
+    if lang == "vi":
+        from .vietnamese import translate
+        translate(ap)
     return ap
 
 
@@ -97,8 +101,11 @@ def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     if not argv or (len(argv) == 1 and argv[0] in GROUPS):
         argv = [*argv, "--help"]
+    lang = saved_language()
+    if lang != "en" and {"-h", "--help"} & set(argv) and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # A redirected Windows console may lack Vietnamese letters.
     try:
-        args = build_parser(argv=argv).parse_args(argv)
+        args = build_parser(argv=argv, lang=lang).parse_args(argv)
         args.func(args)
     except MissingReview as exc:
         raise SystemExit(str(exc)) from exc

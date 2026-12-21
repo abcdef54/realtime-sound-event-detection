@@ -67,13 +67,16 @@ Các thư mục chia thành bốn nhóm. Chạy `git ls-files src/rsed | cut -d/
 | [`packages.py`](../../../src/rsed/packages.py) | Kiểm tra, cài và gỡ gói mô hình ngoài |
 | [`ffmpeg.py`](../../../src/rsed/ffmpeg.py) | Tìm FFmpeg, hoặc cài và gỡ bản nằm trong `~/RSED/tools` |
 | [`resources`](../../../src/rsed/resources) | Các mô hình có sẵn, mẫu âm thanh và ảnh firmware |
+| [`audio.py`](../../../src/rsed/audio.py) | Đọc tệp âm thanh và đổi sang 32 kHz mono |
 
 ### Làm việc với bản ghi và ESP32
 
 | Nơi | Vai trò |
 |---|---|
 | [`recordings`](../../../src/rsed/recordings) | Bản ghi, nhãn, kết quả đã lưu, chấm điểm và báo cáo |
+| [`workspace`](../../../src/rsed/workspace) | Tạo, chuyển và nhớ các dự án. Phần nhập dự án cũ cũng ở đây |
 | [`samples`](../../../src/rsed/samples) | Đưa ba mẫu có sẵn vào danh sách bản ghi |
+| [`demo.py`](../../../src/rsed/demo.py) | Đường dẫn đến các mẫu tổng hợp dùng để thử app |
 | [`reallife`](../../../src/rsed/reallife) | Chạy mô hình trên bản ghi, mic máy tính và mic của bo. Phần nghe nhiều giờ và log cảnh báo cũng ở đây |
 | [`comparisons`](../../../src/rsed/comparisons) | So hai mô hình trên cùng bản ghi |
 | [`deployment`](../../../src/rsed/deployment) | Ghi, sao lưu, khôi phục và xóa flash của bo |
@@ -84,8 +87,10 @@ Các thư mục chia thành bốn nhóm. Chạy `git ls-files src/rsed | cut -d/
 | Nơi | Vai trò |
 |---|---|
 | [`cli`](../../../src/rsed/cli) | Các lệnh `rsed`. Mỗi lệnh là một lớp ngắn gọi vào phần mã dùng chung |
+| [`language.py`](../../../src/rsed/language.py) | Ngôn ngữ đã lưu, dùng chung cho app và phần trợ giúp của lệnh |
 | [`tui`](../../../src/rsed/tui) | App trong terminal, viết bằng Textual |
 | [`review`](../../../src/rsed/review) | Trang web chạy trên máy để nghe, gắn nhãn và duyệt cảnh báo |
+| [`registry.py`](../../../src/rsed/registry.py) | Bảng đăng ký theo tên, dùng cho lệnh, bộ dữ liệu và các phần khác |
 
 ### Tạo mô hình
 
@@ -96,6 +101,9 @@ Người dùng mô hình có sẵn không cần nhóm này. Nhóm này cần c�
 | [`datasets`](../../../src/rsed/datasets) | Tải và đọc CochlScene, SINS, FSD50K và ESC-50 |
 | [`hazards`](../../../src/rsed/hazards) | Chọn âm thanh mẫu của từng loại và trộn vào âm thanh nền |
 | [`models`](../../../src/rsed/models) | Mạng EfficientAT bằng PyTorch |
+| [`config.py`](../../../src/rsed/config.py), [`checkpoints.py`](../../../src/rsed/checkpoints.py) | Danh sách các mạng EfficientAT, và phần tải và kiểm tra trọng số của chúng |
+| [`taggers.py`](../../../src/rsed/taggers.py) | Chạy các mạng AudioSet qua một giao diện chung |
+| [`labels.py`](../../../src/rsed/labels.py) | 527 nhãn của AudioSet. Danh sách nằm trong thư mục `metadata` |
 | [`export`](../../../src/rsed/export) | Đổi mạng PyTorch sang TFLite INT8 |
 | [`build`](../../../src/rsed/build) | Công thức của từng mô hình: huấn luyện bộ phân loại, chọn ngưỡng và đóng gói |
 
@@ -154,6 +162,7 @@ App không ghi vào thư mục mã nguồn. Thư mục mặc định là `RSED` 
 | Thêm một lệnh `rsed` | [`cli`](../../../src/rsed/cli). Đăng ký lớp bằng `@command` | `tests/test_architecture.py` |
 | Sửa một trang của app | [`tui/views.py`](../../../src/rsed/tui/views.py) cho bố cục, [`tui/app.py`](../../../src/rsed/tui/app.py) cho thao tác | `tests/test_tui.py` |
 | Sửa chữ tiếng Việt trong app | [`tui/i18n.py`](../../../src/rsed/tui/i18n.py) | `tests/test_tui.py` |
+| Sửa chữ tiếng Việt trong phần trợ giúp của lệnh | [`cli/vietnamese.py`](../../../src/rsed/cli/vietnamese.py) | `tests/test_cli_language.py` |
 | Sửa giao thức USB hoặc mic của bo | `detect.cc`, `mic_input.h` và `runtime/board.py` cùng lúc | `tests/test_live.py` |
 | Sửa cách ghi firmware | [`deployment`](../../../src/rsed/deployment) | `tests/test_deployment.py` |
 
