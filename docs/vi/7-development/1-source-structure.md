@@ -134,6 +134,14 @@ Tên mô hình cho biết cỡ mạng: Tyto dùng `mn02`, Strix dùng `mn04` và
 
 Máy tính và bo nói chuyện qua USB theo kiểu hỏi và đáp. Bo chỉ gửi dữ liệu khi được hỏi, nên bo vẫn chạy bình thường khi cắm vào củ sạc. Phần đầu của [`detect.cc`](../../../rsed_c/firmware/main/detect.cc) mô tả từng yêu cầu. [`runtime/board.py`](../../../src/rsed/runtime/board.py) là phía máy tính.
 
+Bản `detect` có ba task, để một việc chậm không làm dừng các việc khác.
+
+| Task | Việc | Tệp |
+|---|---|---|
+| Mic | Thu âm vào bộ đệm 41 giây | `mic_input.h` |
+| Phân tích | Chạy bộ phát hiện. Chỉ task này dùng mô hình, luồng âm thanh và cài đặt mic | `detect.cc` |
+| USB | Trả lời máy tính. Task này giao việc cần mô hình cho task phân tích bằng `on_analysis` rồi chờ kết quả | `usb_commands.h` |
+
 ## Dữ liệu của bạn nằm ở đâu
 
 App không ghi vào thư mục mã nguồn. Thư mục mặc định là `RSED` trong thư mục người dùng. Đặt biến môi trường `RSED_HOME` để đổi nơi lưu.
@@ -163,7 +171,7 @@ App không ghi vào thư mục mã nguồn. Thư mục mặc định là `RSED` 
 | Sửa một trang của app | [`tui/views.py`](../../../src/rsed/tui/views.py) cho bố cục, [`tui/app.py`](../../../src/rsed/tui/app.py) cho thao tác | `tests/test_tui.py` |
 | Sửa chữ tiếng Việt trong app | [`tui/i18n.py`](../../../src/rsed/tui/i18n.py) | `tests/test_tui.py` |
 | Sửa chữ tiếng Việt trong phần trợ giúp của lệnh | [`cli/vietnamese.py`](../../../src/rsed/cli/vietnamese.py) | `tests/test_cli_language.py` |
-| Sửa giao thức USB hoặc mic của bo | `detect.cc`, `mic_input.h` và `runtime/board.py` cùng lúc | `tests/test_live.py` |
+| Sửa giao thức USB hoặc mic của bo | `usb_commands.h`, `mic_input.h` và `runtime/board.py` cùng lúc | `tests/test_live.py` |
 | Sửa cách ghi firmware | [`deployment`](../../../src/rsed/deployment) | `tests/test_deployment.py` |
 
 Nếu bạn sửa mã C trong `core` hoặc `firmware`, hãy [tạo lại ảnh firmware có sẵn trong app](6-firmware.md#tạo-lại-ảnh-firmware-trong-desktop). Nếu không, nút **F** vẫn cài bản cũ.
