@@ -23,11 +23,12 @@
 //     cmd 11 LIVE  request carries next_window next_block; flag 1 starts a new stream, flag 2 asks for audio
 //                  reply "RSLV" state stream windows first_window n [n x (length window)] first_block n_blocks [int16]
 //                  (state: 0 no microphone, 1 listening, 2 the driver refused it)
-//     cmd 12 EVENTS reply "RSEV" uptime_s first n [n x (time_s u32, site << 12 | sounds u16, loud sounds u16)]
-//                  (alerts since power-on; flags = the first event to keep, older ones are forgotten)
 //     cmd 13 TEST  n bytes of 32-bit stereo frames to loop on the microphone's data pin, 0 stops; reply "RSTS" ok
 //     cmd 14 WIFI  reply "RSWF" status WifiStatus   (n = 0 reads it, n = 100 saves and uses a WifiConfig, an empty name
 //                  forgets the network; status: 0 done, 1 invalid, 2 the driver refused it, 3 not saved)
+//     cmd 15 LOG   reply "RSLG" uptime_s boot next n [n x LogAlert], the oldest unread alerts in flash
+//                  (flags = `next` of the last reply marks those as read, 0 only reads. Ask until n is 0.
+//                  The time of an alert is 0 when the board did not know it. Its `boot` tells whether uptime_s helps.)
 // RESET, AUDIO, MEL and MODEL pause the microphone of the board until the PC is silent for 10 s.
 // The board never writes to USB without a request, so it also runs from a charger.
 //   window: mel_us invoke_us detector_us n_sites
@@ -225,7 +226,7 @@ static constexpr uint32_t kRepeatBlocks = 10 * kHopBlocks;  // A pause under 10 
 static constexpr uint32_t kKept = 64;                       // windows that the PC can still ask for
 static constexpr int64_t kUsbHoldUs = 10 * 1000000;
 
-// Protects the kept windows, their counters and the alerts below. Hold it only to copy, never while waiting for USB.
+// Protects the kept windows and their counters. Hold it only to copy, never while waiting for USB.
 static SemaphoreHandle_t g_kept_lock = xSemaphoreCreateMutex();
 
 struct KeptLock {
@@ -414,6 +415,7 @@ extern "C" void app_main(void)
     if (ok && g_pcm && g_mel && g_usb_data) esp_nn_dual_core_enable();
 #endif
     g_packed = (uint8_t*)heap_caps_malloc(kKept * (4 + kPacked), MALLOC_CAP_SPIRAM);
+    alerts_mount();
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(alert_task, "alerts", 3072, nullptr, 3, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     MicConfig saved;
     if (ok && g_pcm && g_mel && g_usb_data && config_load(&saved)) apply_config(saved);
