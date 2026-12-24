@@ -167,6 +167,52 @@ def test_a_chosen_board_must_be_shared(two_boards):
     assert commands == ["state"]
 
 
+def test_port_dialog_names_the_boards_and_saves_the_choice(two_boards, tmp_path, monkeypatch):
+    pytest.importorskip("textual")
+    from rsed.tui.app import RsedApp
+    monkeypatch.chdir(tmp_path)
+    opened = []
+
+    def board(port, timeout):
+        opened.append(port)
+        name = "Strix 4.0" if port.endswith("0") else "Bubo 3.5"
+        return SimpleNamespace(info=lambda: dict(detector=name, sites=["home"], hazards=["alarm"]), close=lambda: None)
+
+    monkeypatch.setattr(usb, "DetectBoard", board)
+    app = RsedApp(store="test")
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            async def settle():
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            await pilot.press("5")
+            app.watch_board()
+            await settle()
+            assert "Strix 4.0" in app.query_one("#device").content
+            assert "Another ESP32 is connected" in app.query_one("#device").content
+            await pilot.press("o")
+            await settle()
+            select = app.screen.query_one("Select")
+            choices = {value: str(label) for label, value in select._options if isinstance(value, str)}
+            assert choices == {"auto": "Automatic connection", FIRST: "Strix 4.0 · /dev/ttyACM0 · …00:01",
+                               SECOND: "ESP32 on Windows · …00:02"}
+            select.value = SECOND
+            await pilot.pause()
+            await pilot.click("#use-port")
+            await settle()
+            assert app.port == app.state.prefs.port == SECOND
+            assert app.port_label == "…00:02 · /dev/ttyACM1" and "Bubo 3.5" in app.query_one("#device").content
+            # The board gets another port after a new connection, and the app follows it.
+            two_boards[0][:] = [usb_port("/dev/ttyACM0", SECOND), usb_port("/dev/ttyACM1", FIRST)]
+            app.watch_board()
+            await settle()
+            assert opened[-1] == "/dev/ttyACM0" and app.board_info["serial_port"] == "/dev/ttyACM0"
+
+    asyncio.run(exercise())
+
+
 def test_invalid_firmware_is_rejected_and_serial_port_closed(monkeypatch):
     closed = []
     monkeypatch.setattr(usb, "candidates", lambda port="auto": ["COM8"])
