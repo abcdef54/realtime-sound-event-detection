@@ -135,7 +135,7 @@ Mặc định mô hình suy luận trên một nhân. Build với `-D RSED_DETEC
 
 `INFO` cũng ghi bộ nhớ theo byte. `arena` là bộ nhớ tensor đã dùng trong vùng `arena_reserved`. Với `internal` và `psram`, các trường cho biết tổng heap 8 bit, phần trống hiện tại, phần trống nhỏ nhất từ lúc khởi động và khối trống lớn nhất. Đọc các số này sau khi phát âm thanh để tính cả phần cấp phát lúc chạy.
 
-`restart` trong `INFO` cho biết nguyên nhân của lần khởi động gần nhất: `power`, `usb`, `watchdog`, `crash`, `voltage`, `software` hoặc `other`. `uptime_s` đếm số giây từ lúc đó. `alerts_lost` đếm số tin mà task cảnh báo không nhận được. Khi chạy bình thường, số này luôn là 0. Bản `detect` bật watchdog của task trong `watchdog_start`. Một task mới không được phép treo sẽ gọi `esp_task_wdt_add`, rồi gọi `esp_task_wdt_reset` sau mỗi phần việc. Bản `bench` và `waveform` không dùng watchdog của task.
+`restart` trong `INFO` cho biết nguyên nhân của lần khởi động gần nhất: `power`, `usb`, `watchdog`, `crash`, `voltage`, `software` hoặc `other`. `uptime_s` đếm số giây từ lúc đó. `events` đếm số cảnh báo trong flash mà PC chưa đọc. `alert_log` là `ok` hoặc `error`. `alerts_lost` đếm các cảnh báo chưa đọc bị mất từ lúc có điện: bị cảnh báo mới thay, thuộc mô hình có tên âm khác, hoặc bo không ghi được. Khi chạy bình thường, số này luôn là 0. Bản `detect` bật watchdog của task trong `watchdog_start`. Một task mới không được phép treo sẽ gọi `esp_task_wdt_add`, rồi gọi `esp_task_wdt_reset` sau mỗi phần việc. Bản `bench` và `waveform` không dùng watchdog của task.
 
 [Số đo của Strix 4.0 và cách phát lại](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 

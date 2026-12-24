@@ -126,7 +126,7 @@ rsed listen --mic board --on board
 
 Nhấn **Ctrl+C** để dừng. Thay `--on board` bằng `--on pc` để máy tính chạy mô hình. Thêm `--save alerts` để giữ âm thanh quanh mỗi cảnh báo.
 
-Sau đó bạn có thể cắm bo vào củ sạc để bo tự nghe. Để đọc các cảnh báo mà bo đã nghe, nối bo với máy tính mà không ngắt điện của bo rồi chạy lệnh sau.
+Sau đó bạn có thể cắm bo vào củ sạc để bo tự nghe. Để đọc các cảnh báo mà bo đã nghe, nối bo với máy tính rồi chạy lệnh sau. Bo giữ các cảnh báo này cả khi mất điện.
 
 ```text
 rsed board alerts

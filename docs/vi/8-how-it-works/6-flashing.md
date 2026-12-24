@@ -28,7 +28,7 @@ Trên bo, mô hình không phải là một tệp riêng. Mô hình là một ph
 | `0x12000` | Cài đặt mạng (`site_cfg`) | 56 KiB | Để dành cho server nhận cảnh báo |
 | `0x20000` | Ứng dụng 1 (`ota_0`) | tối đa 6 MiB | Firmware và mô hình |
 | `0x620000` | Ứng dụng 2 (`ota_1`) | tối đa 6 MiB | Để dành cho bản cập nhật qua mạng |
-| `0xC20000` | Cảnh báo (`alerts`) | 256 KiB | Để dành cho cảnh báo đang chờ mạng |
+| `0xC20000` | Cảnh báo (`alerts`) | 256 KiB | Các cảnh báo mà bo đã nghe. RSED không ghi vào đây khi cài mô hình |
 
 Ứng dụng của Strix 4.0 nặng 1.474.928 byte và gồm ba thứ:
 

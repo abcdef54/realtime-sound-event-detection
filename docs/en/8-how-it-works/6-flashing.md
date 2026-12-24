@@ -28,7 +28,7 @@ The model is not a separate file on the board. It is a part of the app, next to 
 | `0x12000` | Network settings (`site_cfg`) | 56 KiB | Reserved for the alert server |
 | `0x20000` | App 1 (`ota_0`) | up to 6 MiB | Firmware and model |
 | `0x620000` | App 2 (`ota_1`) | up to 6 MiB | Reserved for updates over the network |
-| `0xC20000` | Alerts (`alerts`) | 256 KiB | Reserved for alerts that wait for the network |
+| `0xC20000` | Alerts (`alerts`) | 256 KiB | The alerts that the board heard. RSED does not write here when it installs a detector |
 
 The app of Strix 4.0 is 1,474,928 bytes. It contains three things:
 

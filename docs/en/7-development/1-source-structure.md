@@ -140,7 +140,7 @@ The `detect` app has four tasks, so that slow work in one does not stop the othe
 |---|---|---|
 | Microphone | Records audio into a buffer of 41 seconds | `mic_input.h` |
 | Analysis | Runs the detector. Only this task touches the model, the audio stream and the microphone settings | `detect.cc` |
-| Alerts | Keeps the list of alerts and switches the alert pin. The analysis sends it a note about each new sound and does not wait | `alerts.h` |
+| Alerts | Writes the alerts to flash and switches the alert pin. The analysis sends it a note about each new sound and does not wait | `alerts.h`, `alert_log.h` |
 | USB | Answers the computer. It hands work on the model to the analysis with `on_analysis` and waits for the result | `usb_commands.h` |
 
 ## Where your data is
@@ -173,6 +173,7 @@ The page [where RSED saves your files](../6-reference/4-saved-files.md) lists th
 | Change the Vietnamese text of the app | [`tui/i18n.py`](../../../src/rsed/tui/i18n.py) | `tests/test_tui.py` |
 | Change the Vietnamese text of the command help | [`cli/vietnamese.py`](../../../src/rsed/cli/vietnamese.py) | `tests/test_cli_language.py` |
 | Change the USB protocol or the microphone of the board | `usb_commands.h`, `mic_input.h` and `runtime/board.py` together | `tests/test_live.py` |
+| Change how the board stores alerts | `alert_log.h` and `alerts.h` | `tests/test_board_alert_log.py` |
 | Change how firmware is written | [`deployment`](../../../src/rsed/deployment) | `tests/test_deployment.py` |
 
 If you change the C code in `core` or `firmware`, [rebuild the firmware images in the app](6-firmware.md#rebuild-the-images-in-desktop). Otherwise **F** still installs the old version.

@@ -126,7 +126,7 @@ rsed listen --mic board --on board
 
 Press **Ctrl+C** to stop. Use `--on pc` instead of `--on board` if the computer should run the detector. Add `--save alerts` to keep the audio around each alert.
 
-After that you can connect the board to a charger and let it listen alone. To read the alerts that it heard, connect it to the computer without cutting its power and run this command.
+After that you can connect the board to a charger and let it listen alone. To read the alerts that it heard, connect it to the computer and run this command. The board keeps the alerts without power.
 
 ```text
 rsed board alerts
