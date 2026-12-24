@@ -403,8 +403,8 @@ extern "C" void app_main(void)
     vTaskDelay(pdMS_TO_TICKS(100));
     esp_log_level_set("*", ESP_LOG_NONE);
     usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
-    cfg.rx_buffer_size = 16384;
-    cfg.tx_buffer_size = 16384;
+    cfg.rx_buffer_size = 4096;
+    cfg.tx_buffer_size = 4096;
     usb_serial_jtag_driver_install(&cfg);
     g_usb_wait = pdMS_TO_TICKS(2000);
 #ifdef RSED_DETECT_DUAL_CORE
