@@ -210,13 +210,7 @@ static bool feed(const int16_t* chunk, uint32_t n)
 static constexpr uint32_t kHopBlocks = kHop / kBlock;
 static constexpr uint32_t kRepeatBlocks = 10 * kHopBlocks;  // A pause under 10 s continues the same sound.
 static constexpr uint32_t kKept = 64;                       // windows that the PC can still ask for
-static constexpr uint32_t kEvents = 256;
 static constexpr int64_t kUsbHoldUs = 10 * 1000000;
-
-struct Event {
-    uint32_t seconds;        // since power-on
-    uint16_t sounds, loud;   // sounds: one bit per sound, and the profile in the top four bits
-};
 
 // Protects the kept windows, their counters and the alerts below. Hold it only to copy, never while waiting for USB.
 static SemaphoreHandle_t g_kept_lock = xSemaphoreCreateMutex();
@@ -226,6 +220,8 @@ struct KeptLock {
     ~KeptLock() { xSemaphoreGive(g_kept_lock); }
 };
 
+#include "alerts.h"
+
 static uint8_t* g_packed;          // kKept x (length, window), PSRAM
 static uint32_t g_next;            // the next block that the detector reads
 static uint32_t g_stream;          // counts streams, so that the PC notices a restart
@@ -233,9 +229,6 @@ static uint32_t g_windows;         // windows of this stream
 static uint32_t g_dropped;         // hops that came too fast for the detector
 static bool g_usb_audio;           // true: the stream is audio from the PC, false: from the microphone
 static int64_t g_usb_until;        // the microphone waits until this time (us) after the last audio from the PC
-static int64_t g_alert_until;      // when the alert pin goes off (us), 0 while it is off
-static Event g_events[kEvents];
-static uint32_t g_event_first, g_event_next;
 
 static void listen_again(void)
 {
@@ -254,11 +247,6 @@ static void usb_takes_stream(void)
     g_usb_until = esp_timer_get_time() + kUsbHoldUs;
 }
 
-static void alert_pin(bool on)
-{
-    if (g_mic.alert_pin >= 0) gpio_set_level((gpio_num_t)g_mic.alert_pin, on != (bool)g_mic.alert_low);
-}
-
 static void note_window(void)
 {
     static uint32_t last[RSED_MAX_HAZARDS];
@@ -274,24 +262,13 @@ static void note_window(void)
         last[i] = g_next;
     }
     const int64_t now = esp_timer_get_time();
-    if (loud) {
-        alert_pin(true);
-        g_alert_until = now + g_mic.hold_s * 1000000LL;
-    }
-    if (started) {
-        KeptLock lock;
-        g_events[g_event_next++ % kEvents] = {(uint32_t)(now / 1000000), (uint16_t)(started | site << 12),
-                                              (uint16_t)(started & loud)};
-        if (g_event_next - g_event_first > kEvents) g_event_first = g_event_next - kEvents;
-    }
+    if (loud) alert_pin_on(now);
+    if (started) keep_event(now, started | site << 12, started & loud);
 }
 
 static void listen_step(void)
 {
-    if (g_alert_until && esp_timer_get_time() >= g_alert_until) {
-        alert_pin(false);
-        g_alert_until = 0;
-    }
+    alert_pin_check();
     if (!g_rx || !g_packed || (g_usb_audio && esp_timer_get_time() < g_usb_until)) return;
     if (g_usb_audio) listen_again();
     const uint32_t ready = g_blocks - g_next;
