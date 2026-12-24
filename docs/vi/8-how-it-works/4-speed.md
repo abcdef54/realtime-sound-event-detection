@@ -2,7 +2,7 @@
 
 [Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 4 trên 6 · [English](../../en/8-how-it-works/4-speed.md)
 
-Strix 4.0 chạy kịp thời gian thực trên ESP32-S3 với cấu hình hiện tại: cửa sổ dài 2 giây và bước trượt (hop) 1 giây. Mỗi giây có một cửa sổ mới, nên bo có 1.000 ms để xử lý xong. Toàn bộ mô hình, từ tính phổ đến luật cảnh báo, mất **344 ms** trên một lõi.
+Strix 4.0 chạy kịp thời gian thực trên ESP32-S3 với cấu hình hiện tại: cửa sổ dài 2 giây và bước trượt (hop) 1 giây. Mỗi giây có một cửa sổ mới, nên bo có 1.000 ms để xử lý xong. Toàn bộ mô hình, từ tính phổ đến luật cảnh báo, mất **347 ms** trên một lõi.
 
 Kết quả này chỉ đúng với Strix 4.0. Mô hình của bạn có thể có mạng, độ dài cửa sổ hoặc bước trượt khác, nên không chắc chắn sẽ kịp. Hãy [đo lại mô hình đó](#mô-hình-của-bạn-cần-đo-lại).
 
@@ -14,12 +14,12 @@ Mọi số đo đến từ một ESP32-S3 N16R8 ở 240 MHz.
 
 | Bước | Thời gian cho mỗi giây âm thanh | Tỷ lệ |
 |---|---:|---:|
-| Tính phổ | 41,4 ms | 12,0% |
-| Mạng nơ-ron, gồm cả bước đổi đầu vào sang INT8 | 301,3 ms | 87,5% |
+| Tính phổ | 44,0 ms | 12,7% |
+| Mạng nơ-ron, gồm cả bước đổi đầu vào sang INT8 | 301,7 ms | 86,8% |
 | Các head và luật cho cả hai môi trường | 1,7 ms | 0,5% |
-| **Tổng** | **344,4 ms** | 100% |
+| **Tổng** | **347,3 ms** | 100% |
 
-Bo còn rảnh 656 ms. Cửa sổ đầu tiên của một bản ghi mất 383 ms, vì chưa có phần phổ nào trước đó để dùng lại.
+Bo còn rảnh 653 ms. Cửa sổ đầu tiên của một bản ghi mất 385 ms, vì chưa có phần phổ nào trước đó để dùng lại.
 
 ## Từng tối ưu, trước và sau
 
@@ -30,12 +30,13 @@ Mỗi dòng thêm một thay đổi so với dòng trên. Thời gian là của 
 | Mạng INT8 viết bằng C thường | 58,4 ms | 1.768,9 ms | 1.828,9 ms |
 | + ESP-NN cho mạng | 58,4 ms | 320,0 ms | 380,0 ms |
 | + ESP-DSP cho phổ | 41,4 ms | 320,2 ms | 363,3 ms |
-| + đóng gói lớp tích chập đầu, **bản phát hành** | 41,4 ms | **301,3 ms** | **344,4 ms** |
-| + lõi thứ hai, tùy chọn | 41,4 ms | 277,5 ms | 320,6 ms |
+| + đóng gói lớp tích chập đầu | 41,4 ms | 301,3 ms | 344,4 ms |
+| + chuyển phổ sang PSRAM, **bản phát hành** | 44,0 ms | 301,7 ms | **347,3 ms** |
+| + lõi thứ hai, tùy chọn | 44,0 ms | 276,5 ms | 322,2 ms |
 
 Bản phát hành nhanh gấp **5,3 lần** cùng mạng đó viết bằng C thường. Bản C thường mất nhiều hơn 1.000 ms cho phép. Mọi dòng đều đã dùng INT8 và dùng lại phổ cũ. Mỗi dòng là trung vị của 247 cửa sổ từ 31 bản ghi, riêng dòng đầu là 21 cửa sổ từ bốn bản ghi trong số đó.
 
-Ba dòng cuối cho ra cùng đặc trưng, điểm và cảnh báo, đến từng byte. ESP-DSP làm tròn phổ khác với hai dòng đầu, nên có [khác biệt nhỏ giữa bo và máy tính](3-pc-and-esp32.md#khác-biệt-bắt-đầu-từ-đâu).
+Bốn dòng cuối cho ra cùng đặc trưng, điểm và cảnh báo, đến từng byte. ESP-DSP làm tròn phổ khác với hai dòng đầu, nên có [khác biệt nhỏ giữa bo và máy tính](3-pc-and-esp32.md#khác-biệt-bắt-đầu-từ-đâu).
 
 ### INT8 và ESP-NN
 
@@ -60,11 +61,15 @@ Hai cửa sổ cạnh nhau có chung 1 giây âm thanh. Bo giữ lại 97 trong 
 
 Lớp đầu tiên đọc một ảnh có một kênh, và ESP-NN không có đường tính nhanh cho dạng này. Firmware sắp xếp lại đầu vào để lớp này dùng được một hàm nhanh có sẵn trong ESP-NN. Mạng chạy nhanh hơn 18,9 ms, và đầu ra giống hệt, đến từng byte. Trong một phép đo riêng với Strix 3.4, riêng lớp này giảm từ 31,5 xuống 12,4 ms. Mã nằm trong [`esp32s3_conv.c`](../../../rsed_c/firmware/main/esp32s3_conv.c).
 
+### Chuyển phổ sang PSRAM
+
+Thay đổi này tiết kiệm bộ nhớ, không tiết kiệm thời gian. Phổ chiếm 100 KiB và từng là vùng nhớ lớn nhất trong RAM trong. Khi nằm ở PSRAM, phổ làm mỗi giây âm thanh tốn thêm 3 ms, đổi lại RAM trong có chỗ cho những phần không dùng được PSRAM.
+
 ### Lõi thứ hai, tùy chọn
 
-ESP-NN chia được một số lớp cho hai lõi. Bản chuẩn không chia một lớp chậm ở gần đầu mạng, nên firmware chia thêm lớp đó. Nếu không chia, Strix 4.0 mất 329,2 ms thay vì 320,6 ms.
+ESP-NN chia được một số lớp cho hai lõi. Bản chuẩn không chia một lớp chậm ở gần đầu mạng, nên firmware chia thêm lớp đó. Việc chia này tiết kiệm 8,6 ms.
 
-Bản phát hành dùng một lõi. Lõi thứ hai chỉ tiết kiệm 7% thời gian, cần thêm tới 29 KiB bộ nhớ trong và không còn rảnh cho việc khác.
+Bản phát hành dùng một lõi. Lõi thứ hai chỉ tiết kiệm 7% thời gian, cần thêm tới 53 KiB bộ nhớ trong và không còn rảnh cho việc khác.
 
 ## Bộ nhớ
 
