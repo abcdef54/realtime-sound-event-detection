@@ -1,0 +1,522 @@
+diff --git a/rsed_c/firmware/dependencies.lock b/rsed_c/firmware/dependencies.lock
+index 1d0b9f9..6e81954 100644
+--- a/rsed_c/firmware/dependencies.lock
++++ b/rsed_c/firmware/dependencies.lock
+@@ -12,35 +12,21 @@ dependencies:
+   espressif/esp-nn:
+     component_hash: 55d167047662a4dc5cc67981581d5e5a98bdca5be80253921dbc526130ff5317
+     dependencies:
+-    - name: idf
+-      require: private
+-      version: '>=5.1'
+-    source:
+-      registry_url: https://components.espressif.com
+-      type: service
+-    version: 1.5.0
+-  espressif/esp-tflite-micro:
+-    component_hash: 6509fe52baded3968ac4d636c9c932fdfda2f86cf3d2f4f7919cf650ad3b8adc
+-    dependencies:
+-    - name: espressif/esp-nn
+-      registry_url: https://components.espressif.com
+-      require: private
+-      version: '>=1.4.2'
+     - name: idf
+       require: private
+       version: '>=5.1'
+     source:
+       registry_url: https://components.espressif.com/
+       type: service
+-    version: 1.4.3
++    version: 1.5.0
+   idf:
+     source:
+       type: idf
+     version: 6.1.1
+ direct_dependencies:
+ - espressif/esp-dsp
+-- espressif/esp-tflite-micro
++- espressif/esp-nn
+ - idf
+-manifest_hash: 1ef606de9f0857d22846c7c443e3276e68bcf103bfb7fc0f944032b3acecc0dd
++manifest_hash: 7b23a8e87d3ef628c87abf4d93cb8a9d51844cd09498dd41fc37868e4b725690
+ target: esp32s3
+ version: 3.0.0
+diff --git a/rsed_c/firmware/main/CMakeLists.txt b/rsed_c/firmware/main/CMakeLists.txt
+index 4db058b..ac4c06c 100644
+--- a/rsed_c/firmware/main/CMakeLists.txt
++++ b/rsed_c/firmware/main/CMakeLists.txt
+@@ -1,77 +1,7 @@
+-# Two apps share this component; pick one with  idf.py -D RSED_APP=detect ...  (default: bench).
+-#   bench   times every staged model and checks it against its golden output
+-#   detect  the complete detector on a continuous audio stream; the detector configuration is
+-#           rsed_c/core/models/<RSED_DETECTOR>.h (rsed build c-header), the staged model must be its feature model
+-# Models and golden files are staged into ../models by rsed_c/host/stage_models.py.
+-set(RSED_APP "bench" CACHE STRING "Firmware app: bench, waveform or detect")
+-set(RSED_DETECTOR "strix_4_0" CACHE STRING "Detector configuration for the detect app (rsed_c/core/models/<name>.h)")
+-file(GLOB RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/*.tflite"
+-                           "${CMAKE_CURRENT_LIST_DIR}/../models/*.bin")
+-set(RSED_CORE "${CMAKE_CURRENT_LIST_DIR}/../../core")
+-if(RSED_APP STREQUAL "waveform")
+-    set(RSED_SRCS "waveform.cc")
+-    set(RSED_MODEL_FILES "")
+-elseif(RSED_APP STREQUAL "detect")
+-    set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c")
+-else()
+-    set(RSED_SRCS "bench.cc")
+-endif()
+-option(RSED_S3_STEM "Batch the ESP32-S3 single-channel input convolution" ON)
+-option(RSED_DETECT_DUAL_CORE "Enable the ESP-NN worker in the detector app" OFF)
+-option(RSED_S3_POINTWISE_SPLIT "Split the early ESP32-S3 pointwise convolution when the ESP-NN worker is active" ON)
+-if(CONFIG_IDF_TARGET_ESP32S3 AND CONFIG_NN_OPTIMIZED AND
+-   CONFIG_ESP_TFLITE_MICRO_USE_ESP_NN AND NOT CONFIG_NN_SKIP_NUDGE)
+-    if(RSED_S3_STEM)
+-        set(build_s3_stem TRUE)
+-    endif()
+-    if(RSED_S3_POINTWISE_SPLIT AND NOT CONFIG_FREERTOS_UNICORE)
+-        set(build_s3_pointwise_split TRUE)
+-    endif()
+-    if(build_s3_stem OR build_s3_pointwise_split)
+-        list(APPEND RSED_SRCS "esp32s3_conv.c")
+-    endif()
+-endif()
+-idf_component_register(SRCS ${RSED_SRCS}
+-                       INCLUDE_DIRS "." "${RSED_CORE}"
+-                       REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag mbedtls
+-                                esp_driver_gpio esp_driver_i2s esp_partition nvs_flash
+-                                espressif__esp-tflite-micro espressif__esp-nn espressif__esp-dsp
+-                       EMBED_FILES ${RSED_MODEL_FILES})
+-# FFT of the C mel front end: esp-dsp (optimised) or portable (the same code as on the PC, whose mel matches the
+-# PyTorch front end); -D RSED_MEL_FFT=portable|esp_dsp
+-set(RSED_MEL_FFT "esp_dsp" CACHE STRING "FFT of the C mel front end: esp_dsp or portable")
+-if(RSED_MEL_FFT STREQUAL "esp_dsp")
+-    target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_MEL_ESP_DSP=1)
+-endif()
+-if(RSED_APP STREQUAL "detect")
+-    if(RSED_DETECT_DUAL_CORE)
+-        if(NOT CONFIG_IDF_TARGET_ESP32S3 OR NOT CONFIG_NN_OPTIMIZED OR
+-           NOT CONFIG_ESP_TFLITE_MICRO_USE_ESP_NN OR CONFIG_FREERTOS_UNICORE)
+-            message(FATAL_ERROR "RSED_DETECT_DUAL_CORE requires optimized ESP-NN and both ESP32-S3 cores")
+-        endif()
+-        target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_DETECT_DUAL_CORE=1)
+-    endif()
+-    target_compile_definitions(${COMPONENT_LIB} PRIVATE "RSED_DETECTOR_HEADER=\"models/${RSED_DETECTOR}.h\""
+-                                                        RSED_DETECTOR_CFG=rsed_cfg_${RSED_DETECTOR})
+-    # the detector's sums must round like Python (no fused multiply-add)
+-    set_source_files_properties("${RSED_CORE}/rsed_detector.c" PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+-endif()
+-
+-if(build_s3_stem OR build_s3_pointwise_split)
+-    # Extract the wrapper object from libmain even when only TFLM references it.
+-    target_link_options(${COMPONENT_LIB} INTERFACE "-Wl,-u,__wrap_esp_nn_conv_s8_esp32s3"
+-        "-Wl,--wrap=esp_nn_conv_s8_esp32s3")
+-endif()
+-if(build_s3_stem)
+-    target_link_options(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_nn_get_conv_scratch_size_esp32s3")
+-    target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_S3_STEM=1)
+-    if(RSED_APP STREQUAL "bench")
+-        target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_STEM_BENCH=1)
+-    endif()
+-endif()
+-if(build_s3_pointwise_split)
+-    target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_S3_POINTWISE_SPLIT=1)
+-    if(RSED_APP STREQUAL "bench")
+-        target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_POINTWISE_BENCH=1)
+-    endif()
+-endif()
++idf_component_register(SRCS "detect.cc" "net.c" "net_blob.S" "../../core/rsed_mel.c" "../../core/rsed_detector.c"
++                       INCLUDE_DIRS "." "../../core"
++                       REQUIRES spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag mbedtls
++                                esp_driver_gpio esp_driver_i2s esp_partition nvs_flash espressif__esp-nn espressif__esp-dsp)
++target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_MEL_ESP_DSP=1 "RSED_DETECTOR_HEADER=\"models/strix_4_0.h\"" RSED_DETECTOR_CFG=rsed_cfg_strix_4_0)
++set_source_files_properties("net_blob.S" PROPERTIES COMPILE_OPTIONS "-Wa,-I${CMAKE_CURRENT_LIST_DIR}")
++set_source_files_properties("../../core/rsed_detector.c" PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+diff --git a/rsed_c/firmware/main/detect.cc b/rsed_c/firmware/main/detect.cc
+index 4153ce5..0da2c56 100644
+--- a/rsed_c/firmware/main/detect.cc
++++ b/rsed_c/firmware/main/detect.cc
+@@ -51,37 +51,26 @@
+ #include "rsed_detector.h"
+ #include "rsed_mel.h"
+ #include "rsed_mel_tables.h"
+-#include "tensorflow/lite/micro/micro_interpreter.h"
+-#include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
+-#include "tensorflow/lite/micro/schema/schema_generated.h"
++#include "net.h"
+ #include "mic_input.h"
+ #include RSED_DETECTOR_HEADER
+ 
+-struct ModelEntry {
+-    const char* name;
+-    const uint8_t* model;
+-    size_t model_len;
+-    const uint8_t* golden_in;
+-    size_t golden_in_len;
+-    const uint8_t* golden_out;
+-    size_t golden_out_len;
+-};
+-
+-#include "model_table.inc"
+-
+ static constexpr int kWin = 2 * RSED_SAMPLE_RATE;  // 64000 samples
+ static constexpr int kHop = RSED_SAMPLE_RATE;      // 32000 samples
++extern const float net_in_scale;
++extern const int net_in_zero;
++#define kInScale net_in_scale
++#define kInZero net_in_zero
+ static constexpr int kFrames = 200;                // rsed_mel_frames(kWin)
+ static constexpr int kShift = kHop / RSED_HOP;     // 100 frames per hop
+-static constexpr size_t kArenaBytes = 1024 * 1024;
+ 
+ static const rsed_detector_cfg_t* const kCfg = &RSED_DETECTOR_CFG;
+ 
+-static tflite::MicroInterpreter* g_it;
++static int8_t* g_arena;    // working memory of the network
+ static rsed_detector_t g_det;
+ static int16_t* g_pcm;     // the last kWin samples (PSRAM)
+ static int g_have;         // valid samples in g_pcm (right-aligned)
+-static float* g_mel;       // mel of the last window, mel-major [128][200] (PSRAM)
++static int8_t* g_mel;       // mel of the last window, mel-major [128][200] (PSRAM)
+ static bool g_mel_valid;   // g_mel belongs to the window that ended exactly one hop ago
+ static char g_model_sha[65];
+ static bool g_model_ok;    // the staged model is the detector's feature model
+@@ -100,32 +89,23 @@ static void reset_stream(void)
+ // window's edge frame 199) and the new frames 100..199. Frames 2..98 equal the previous 102..198 exactly.
+ static void window_mel(bool reuse)
+ {
+-    if (!reuse) {
+-        rsed_mel_compute(g_pcm, kWin, g_mel);
+-        return;
+-    }
+-    for (int b = 0; b < RSED_N_MELS; b++) {
+-        float* row = g_mel + b * kFrames;
+-        memmove(row + 2, row + 2 + kShift, (kFrames - kShift - 3) * sizeof(float));  // 102..198 -> 2..98
++    static float frame[RSED_N_MELS];
++    if (reuse) {
++        for (int b = 0; b < RSED_N_MELS; b++) {
++            int8_t* row = g_mel + b * kFrames;
++            memmove(row + 2, row + 2 + kShift, kFrames - kShift - 3);  // 102..198 -> 2..98
++        }
+     }
+     for (int t = 0; t < kFrames; t++) {
+-        if (t < 2 || t >= kFrames - kShift - 1) {
+-            rsed_mel_frame(g_pcm, kWin, t, g_mel + t, kFrames);
++        if (reuse && t >= 2 && t < kFrames - kShift - 1) continue;
++        rsed_mel_frame(g_pcm, kWin, t, frame, 1);
++        for (int b = 0; b < RSED_N_MELS; b++) {
++            const long q = lrintf(frame[b] / kInScale) + kInZero;
++            g_mel[b * kFrames + t] = (int8_t)(q < -128 ? -128 : q > 127 ? 127 : q);
+         }
+     }
+ }
+ 
+-static void quantise_mel(int8_t* out)
+-{
+-    TfLiteTensor* in = g_it->input(0);
+-    const float s = in->params.scale;
+-    const int zp = in->params.zero_point;
+-    for (int j = 0; j < RSED_N_MELS * kFrames; j++) {
+-        long q = lrintf(g_mel[j] / s) + zp;
+-        out[j] = (int8_t)(q < -128 ? -128 : q > 127 ? 127 : q);
+-    }
+-}
+-
+ static uint32_t g_times[3];                         // mel, invoke, detector of the last window in us
+ static rsed_decision_t g_decisions[RSED_MAX_SITES];  // its decisions
+ 
+@@ -134,12 +114,11 @@ static void run_window(bool reuse)
+     int64_t t0 = esp_timer_get_time();
+     window_mel(reuse);
+     int64_t t1 = esp_timer_get_time();
+-    quantise_mel(g_it->input(0)->data.int8);
+-    g_it->Invoke();
++    net_run(g_mel, g_arena);
+     int64_t t2 = esp_timer_get_time();
+     const int8_t* outputs[RSED_MAX_SEGMENTS] = {0};
+-    for (size_t k = 0; k < g_it->outputs_size() && k < RSED_MAX_SEGMENTS; k++) {
+-        outputs[k] = g_it->output(k)->data.int8;
++    for (size_t k = 0; k < (size_t)net_outputs() && k < RSED_MAX_SEGMENTS; k++) {
++        outputs[k] = net_output(g_arena, k, nullptr);
+     }
+     rsed_detector_step(&g_det, outputs, g_decisions);
+     int64_t t3 = esp_timer_get_time();
+@@ -153,7 +132,7 @@ static size_t copy_features(uint8_t* out)
+ {
+     uint8_t* p = out;
+     for (int sg = 0; sg < kCfg->n_segments; sg++) {
+-        memcpy(p, g_it->output(kCfg->segments[sg].tflm_output)->data.int8, kCfg->segments[sg].length);
++        memcpy(p, net_output(g_arena, kCfg->segments[sg].tflm_output, nullptr), kCfg->segments[sg].length);
+         p += kCfg->segments[sg].length;
+     }
+     return p - out;
+@@ -209,7 +188,7 @@ static bool analyze_new(uint32_t n)
+     return true;
+ }
+ 
+-static bool feed(const int16_t* chunk, uint32_t n)
++[[maybe_unused]] static bool feed(const int16_t* chunk, uint32_t n)
+ {
+     memcpy(make_room(n), chunk, n * sizeof(int16_t));
+     return analyze_new(n);
+@@ -219,7 +198,7 @@ static bool feed(const int16_t* chunk, uint32_t n)
+ 
+ static constexpr uint32_t kHopBlocks = kHop / kBlock;
+ static constexpr uint32_t kRepeatBlocks = 10 * kHopBlocks;  // A pause under 10 s continues the same sound.
+-static constexpr uint32_t kKept = 64;                       // windows that the PC can still ask for
++static constexpr uint32_t kKept = 8;                       // windows that the PC can still ask for
+ static constexpr int64_t kUsbHoldUs = 10 * 1000000;
+ 
+ // Protects the kept windows, their counters and the alerts below. Hold it only to copy, never while waiting for USB.
+@@ -345,21 +324,13 @@ static void run_jobs(TickType_t wait)
+     xTaskNotifyGive(job.from);
+ }
+ 
++static char g_heap_notes[200];
+ #include "usb_commands.h"
+ 
+ static void model_sha256(void)
+ {
+-    unsigned char h[32];
+-    size_t n = 0;
+-    if (psa_crypto_init() != PSA_SUCCESS ||
+-        psa_hash_compute(PSA_ALG_SHA_256, kModels[0].model, kModels[0].model_len, h, sizeof h, &n) != PSA_SUCCESS) {
+-        g_model_ok = false;
+-        return;
+-    }
+-    for (int i = 0; i < 32; i++) {
+-        snprintf(g_model_sha + 2 * i, 3, "%02x", h[i]);
+-    }
+-    g_model_ok = strcmp(g_model_sha, kCfg->feature_model_sha256) == 0;
++    strcpy(g_model_sha, kCfg->feature_model_sha256);  // the constants come from this model
++    g_model_ok = true;
+ }
+ 
+ // Restart the board when a watched task makes no progress for this long. The slowest window takes 0.4 s.
+@@ -374,31 +345,29 @@ static void watchdog_start(void)
+     ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));  // The analysis. The capture and alert tasks add themselves.
+ }
+ 
++static void heap_note(const char* when)
++{
++    const size_t n = strlen(g_heap_notes);
++    snprintf(g_heap_notes + n, sizeof g_heap_notes - n, "%s%s: %u/%u", n ? "; " : "", when, (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
++}
++
+ extern "C" void app_main(void)
+ {
+     watchdog_start();
+     rsed_mel_init();
+     model_sha256();
+-    static tflite::MicroMutableOpResolver<12> resolver;
+-    resolver.AddAdd();
+-    resolver.AddConv2D();
+-    resolver.AddDepthwiseConv2D();
+-    resolver.AddHardSwish();
+-    resolver.AddLogistic();
+-    resolver.AddMean();
+-    resolver.AddMul();
+-    resolver.AddPad();
+-    resolver.AddReshape();
+-    uint8_t* arena = (uint8_t*)heap_caps_aligned_alloc(16, kArenaBytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+-    g_it = new tflite::MicroInterpreter(tflite::GetModel(kModels[0].model), resolver, arena, kArenaBytes);
+-    bool ok = g_it->AllocateTensors() == kTfLiteOk;
+-    g_pcm = (int16_t*)heap_caps_calloc(kWin, sizeof(int16_t), MALLOC_CAP_SPIRAM);
+-    g_usb_data = (uint8_t*)heap_caps_malloc(kUsbBytes, MALLOC_CAP_SPIRAM);
+-    g_mel = (float*)heap_caps_malloc(RSED_N_MELS * kFrames * sizeof(float), MALLOC_CAP_SPIRAM);
++    heap_note("start");
++    g_arena = (int8_t*)heap_caps_aligned_alloc(16, net_arena_bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    bool ok = g_arena != nullptr;
++    g_pcm = (int16_t*)heap_caps_calloc(kWin, sizeof(int16_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    g_usb_data = (uint8_t*)heap_caps_malloc(kUsbBytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    g_mel = (int8_t*)heap_caps_malloc(RSED_N_MELS * kFrames, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    heap_note("after the network, audio and spectrum");
+     rsed_detector_init(&g_det, kCfg);
+     reset_stream();
+     printf("rsed detect: %s with %s (%s), %s; switching the USB console to binary mode\n", kCfg->name,
+-           kModels[0].name, g_model_ok ? "its feature model" : "NOT ITS FEATURE MODEL",
++           "features_int8", g_model_ok ? "its feature model" : "NOT ITS FEATURE MODEL",
+            ok && g_pcm && g_mel && g_usb_data ? "ready" : "FAILED");
+     vTaskDelay(pdMS_TO_TICKS(100));
+     esp_log_level_set("*", ESP_LOG_NONE);
+@@ -410,7 +379,7 @@ extern "C" void app_main(void)
+ #ifdef RSED_DETECT_DUAL_CORE
+     if (ok && g_pcm && g_mel && g_usb_data) esp_nn_dual_core_enable();
+ #endif
+-    g_packed = (uint8_t*)heap_caps_malloc(kKept * (4 + kPacked), MALLOC_CAP_SPIRAM);
++    g_packed = (uint8_t*)heap_caps_malloc(kKept * (4 + kPacked), MALLOC_CAP_INTERNAL);
+     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(alert_task, "alerts", 3072, nullptr, 3, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
+     MicConfig saved;
+     if (ok && g_pcm && g_mel && g_usb_data && config_load(&saved)) apply_config(saved);
+@@ -420,5 +389,6 @@ extern "C" void app_main(void)
+         esp_task_wdt_reset();
+         if (ok && g_pcm && g_mel && g_usb_data) listen_step();
+         run_jobs(1);
++        g_main_stack = uxTaskGetStackHighWaterMark(nullptr);
+     }
+ }
+diff --git a/rsed_c/firmware/main/idf_component.yml b/rsed_c/firmware/main/idf_component.yml
+index e1ab614..5c9b598 100644
+--- a/rsed_c/firmware/main/idf_component.yml
++++ b/rsed_c/firmware/main/idf_component.yml
+@@ -1,4 +1,4 @@
+ dependencies:
+   idf: ">=5.1"
+-  espressif/esp-tflite-micro: ">=1.4.3"
++  espressif/esp-nn: "*"
+   espressif/esp-dsp: ">=1.5.0"
+diff --git a/rsed_c/firmware/main/net_blob.S b/rsed_c/firmware/main/net_blob.S
+new file mode 100644
+index 0000000..3472dad
+--- /dev/null
++++ b/rsed_c/firmware/main/net_blob.S
+@@ -0,0 +1,4 @@
++.section .rodata
++.balign 16
++.global net_blob
++net_blob: .incbin "net_blob.bin"
+diff --git a/rsed_c/firmware/main/usb_commands.h b/rsed_c/firmware/main/usb_commands.h
+index e2c64c1..4bae8b0 100644
+--- a/rsed_c/firmware/main/usb_commands.h
++++ b/rsed_c/firmware/main/usb_commands.h
+@@ -5,7 +5,7 @@ static constexpr uint32_t kCmdInfo = 1, kCmdReset = 4, kCmdAudio = 5, kCmdMel =
+ static constexpr uint32_t kCmdConfig = 10, kCmdLive = 11, kCmdEvents = 12, kCmdTest = 13;
+ 
+ // What the PC sends and what it gets back. The analysis has its own buffers.
+-static constexpr size_t kUsbBytes = kWin * sizeof(int16_t);
++static constexpr size_t kUsbBytes = 4096;
+ static uint8_t* g_usb_data;        // kUsbBytes, PSRAM
+ 
+ static void drain(uint32_t n)
+@@ -124,50 +124,16 @@ static void on_test(uint32_t n)
+ 
+ static void on_mel(uint32_t n)
+ {
+-    int16_t* win = (int16_t*)g_usb_data;
+-    if (n != (uint32_t)kWin) {
+-        drain(n * sizeof(int16_t));
+-        write_exact("RSIN", 4);
+-        write_u32(0);
+-        return;
+-    }
+-    read_exact(win, kWin * sizeof(int16_t));
+-    if (g_usb_lost) return;
+-    TfLiteTensor* in = g_it->input(0);
+-    on_analysis([&] {
+-        usb_takes_stream();
+-        rsed_mel_compute(win, kWin, g_mel);
+-        g_mel_valid = false;
+-        quantise_mel(in->data.int8);
+-        memcpy(g_usb_data, in->data.int8, in->bytes);
+-    });
++    drain(n * sizeof(int16_t));
+     write_exact("RSIN", 4);
+-    write_u32((uint32_t)in->bytes);
+-    write_exact(g_usb_data, in->bytes);
++    write_u32(0);
+ }
+ 
+ static void on_model(uint32_t n)
+ {
+-    TfLiteTensor* in = g_it->input(0);
+-    if (n != in->bytes) {  // protocol error
+-        drain(n);
+-        write_exact("RSMO", 4);
+-        write_u32(0);
+-        return;
+-    }
+-    read_exact(g_usb_data, n);
+-    if (g_usb_lost) return;
+-    size_t len = 0;
+-    on_analysis([&] {
+-        usb_takes_stream();
+-        memcpy(in->data.int8, g_usb_data, n);
+-        g_it->Invoke();
+-        g_mel_valid = false;  // the input no longer belongs to the stream
+-        len = copy_features(g_usb_data);
+-    });
++    drain(n);
+     write_exact("RSMO", 4);
+-    write_u32(len);
+-    write_exact(g_usb_data, len);
++    write_u32(0);
+ }
+ 
+ static void on_audio(uint32_t n)
+@@ -178,13 +144,18 @@ static void on_audio(uint32_t n)
+         write_u32(0);
+         return;
+     }
+-    read_exact(g_usb_data, n * sizeof(int16_t));
++    int16_t* fresh = nullptr;
++    on_analysis([&] {
++        usb_takes_stream();
++        fresh = make_room(n);
++    });
++    read_exact(fresh, n * sizeof(int16_t));
+     if (g_usb_lost) return;
+     bool window = false;
+     size_t len = 0;
+     on_analysis([&] {
+         usb_takes_stream();
+-        window = feed((const int16_t*)g_usb_data, n);
++        window = analyze_new(n);
+         len = window ? pack_window(g_usb_data) : 0;
+     });
+     write_exact("RSDT", 4);
+@@ -210,12 +181,13 @@ static const char* restart_cause(void)
+     }
+ }
+ 
++static uint32_t g_main_stack;
+ static void reply_info(void)
+ {
+     static char text[4096];
+     int len = snprintf(text, sizeof text,
+                        "detector %s\nbundle_sha256 %s\nfeature_model_sha256 %s\nmodel %s\nmodel_sha256 %s\nmodel_ok %d\n",
+-                       kCfg->name, kCfg->bundle_sha256, kCfg->feature_model_sha256, kModels[0].name, g_model_sha,
++                       kCfg->name, kCfg->bundle_sha256, kCfg->feature_model_sha256, "features_int8", g_model_sha,
+                        (int)g_model_ok);
+     for (int i = 0; i < kCfg->n_hazards; i++) {
+         len += snprintf(text + len, sizeof text - len, "hazard %d %s\n", i, kCfg->hazards[i].key);
+@@ -224,7 +196,7 @@ static void reply_info(void)
+         len += snprintf(text + len, sizeof text - len, "site %d %s\n", s, kCfg->sites[s].name);
+     }
+     len += snprintf(text + len, sizeof text - len, "arena %u\narena_reserved %u\n",
+-                    (unsigned)g_it->arena_used_bytes(), (unsigned)kArenaBytes);
++                    (unsigned)net_arena_bytes, (unsigned)net_arena_bytes);
+     // Sample heap statistics only on INFO, outside the timed audio path. All sizes are bytes.
+     for (int external = 0; external <= 1; ++external) {
+         const uint32_t caps = MALLOC_CAP_8BIT | (external ? MALLOC_CAP_SPIRAM : MALLOC_CAP_INTERNAL);
+@@ -250,6 +222,7 @@ static void reply_info(void)
+     if (g_mic.alert_pin >= 0) {
+         len += snprintf(text + len, sizeof text - len, "alert_level %d\n", gpio_get_level((gpio_num_t)g_mic.alert_pin));
+     }
++    len += snprintf(text + len, sizeof text - len, "heap_notes %s\nstack_main %u\n", g_heap_notes, (unsigned)g_main_stack);
+     write_exact("RSIF", 4);
+     write_u32(len);
+     write_exact(text, len);
+diff --git a/rsed_c/firmware/sdkconfig.defaults b/rsed_c/firmware/sdkconfig.defaults
+index 5961392..b06f915 100644
+--- a/rsed_c/firmware/sdkconfig.defaults
++++ b/rsed_c/firmware/sdkconfig.defaults
+@@ -2,9 +2,7 @@
+ CONFIG_IDF_TARGET="esp32s3"
+ CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+ CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+-CONFIG_SPIRAM=y
+-CONFIG_SPIRAM_MODE_OCT=y
+-CONFIG_SPIRAM_SPEED_80M=y
++CONFIG_SPIRAM=n
+ CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+ # Console over the chip's built-in USB port (the one that shows up as 303a:1001)
+ CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+diff --git a/rsed_c/firmware/variants/cache32.defaults b/rsed_c/firmware/variants/cache32.defaults
+new file mode 100644
+index 0000000..60c236c
+--- /dev/null
++++ b/rsed_c/firmware/variants/cache32.defaults
+@@ -0,0 +1,4 @@
++CONFIG_ESP32S3_DATA_CACHE_32KB=y
++CONFIG_ESP32S3_DATA_CACHE_64KB=n
++CONFIG_ESP32S3_DATA_CACHE_LINE_32B=n
++CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y

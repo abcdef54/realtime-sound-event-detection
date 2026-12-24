@@ -1,0 +1,12 @@
+diff --git a/rsed_c/firmware/main/usb_commands.h b/rsed_c/firmware/main/usb_commands.h
+index 4bae8b0..aa8b37c 100644
+--- a/rsed_c/firmware/main/usb_commands.h
++++ b/rsed_c/firmware/main/usb_commands.h
+@@ -223,6 +223,7 @@ static void reply_info(void)
+         len += snprintf(text + len, sizeof text - len, "alert_level %d\n", gpio_get_level((gpio_num_t)g_mic.alert_pin));
+     }
+     len += snprintf(text + len, sizeof text - len, "heap_notes %s\nstack_main %u\n", g_heap_notes, (unsigned)g_main_stack);
++    len += snprintf(text + len, sizeof text - len, "net_us conv:%d,dw:%d,lut:%d,add:%d,mul:%d,mean:%d,first:%d\n", net_us[0], net_us[1], net_us[2], net_us[3], net_us[4], net_us[5], net_us[7]);
+     write_exact("RSIF", 4);
+     write_u32(len);
+     write_exact(text, len);

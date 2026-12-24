@@ -1,0 +1,4 @@
+host/*.so
+host/blob.S
+net/net_table.h
+net/net_blob.bin
