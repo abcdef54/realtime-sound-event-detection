@@ -74,7 +74,7 @@ class MicSettings:
 class WifiStatus:
     """The network of the board (WifiStatus in wifi.h). The board never sends its password."""
     state: str     # off, joining, joined, waiting or error
-    problem: str   # why the last connection ended: "", password, missing, security or lost
+    problem: str   # why the last connection ended: "", password, missing, silent, security or lost
     name: str
     open: bool     # the network has no password
     rssi: int      # dBm, 0 without a connection
@@ -90,7 +90,8 @@ class WifiStatus:
         state, reason, rssi, is_open, ip, losses, seconds, name = cls.LAYOUT.unpack(data)
         # The numbers are wifi_err_reason_t of ESP-IDF.
         problem = ("" if not reason else "password" if reason in (15, 202, 204) else
-                   "missing" if reason in (201, 212) else "security" if reason in (210, 211) else "lost")
+                   "missing" if reason in (201, 212) else "security" if reason in (210, 211) else
+                   "silent" if reason in (2, 4) else "lost")
         return cls(cls.STATES[state], problem, name.partition(b"\0")[0].decode("utf-8", "replace"), bool(is_open), rssi,
                    ".".join(map(str, ip)) if any(ip) else "", losses, seconds)
 

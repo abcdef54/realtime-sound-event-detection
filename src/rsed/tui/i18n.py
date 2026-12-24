@@ -1251,7 +1251,7 @@ VI.update({
     "Address": "Địa chỉ",
     "Clock": "Giờ của bo",
     "Lost connections": "Số lần rớt",
-    "Connecting to {name} …": "Đang kết nối với {name} …",
+    "Connecting to {name} … {seconds} s": "Đang kết nối với {name} … {seconds} giây",
     "Type the name of the network.": "Hãy nhập tên mạng.",
     "Type the password, or choose a network without a password.": "Hãy nhập mật khẩu, hoặc chọn mạng không có mật khẩu.",
     "A Wi-Fi name has at most 32 bytes.": "Tên Wi-Fi dài tối đa 32 byte.",
@@ -1261,6 +1261,8 @@ VI.update({
     "Network not found. The ESP32 only uses 2.4 GHz.": "Không tìm thấy mạng. ESP32 chỉ dùng được Wi-Fi 2,4 GHz.",
     "The security does not match. Use WPA2 or WPA3 with a password, or choose a network without a password.":
         "Kiểu bảo mật không khớp. Hãy dùng WPA2 hoặc WPA3 có mật khẩu, hoặc chọn mạng không có mật khẩu.",
+    "The network was found, but it did not answer the ESP32. Move the ESP32, restart the router, or try another network.":
+        "Đã tìm thấy mạng, nhưng mạng không trả lời ESP32. Hãy đổi chỗ đặt ESP32, khởi động lại router, hoặc thử mạng khác.",
     "The connection ended.": "Kết nối đã bị ngắt.",
     "The board tries again on its own.": "Bo sẽ tự thử lại.",
     "The ESP32 only uses 2.4 GHz. A firmware backup of the board contains the password.":

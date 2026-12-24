@@ -183,6 +183,10 @@ def test_wifi(device, capsys, monkeypatch):
     out = run("--name", "Home", typed="secret-password\n")
     assert device.applied == [("Home", "secret-password")] and "secret" not in out
     assert "Network not found" in out and "tries again" in out
+    now = iter(range(0, 99, 3))
+    monkeypatch.setattr(board_wifi, "monotonic", lambda: next(now))
+    device.results = [replace(waiting, problem="silent")] * 9
+    assert "did not answer the ESP32" in run("--name", "Home", typed="secret-password\n") and len(device.results) >= 5
     device.results = [device.network, WifiStatus("joined", "", "Cafe", True, -52, "192.168.1.20", 1, 1766570000)]
     out = run("--name", "Cafe", "--open")
     assert device.applied[-1] == ("Cafe", "")

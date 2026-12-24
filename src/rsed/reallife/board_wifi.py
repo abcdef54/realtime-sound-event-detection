@@ -14,6 +14,7 @@ PROBLEMS = {
     "password": "The network did not accept the password. Check it, or move the ESP32 closer.",
     "missing": "Network not found. The ESP32 only uses 2.4 GHz.",
     "security": "The security does not match. Use WPA2 or WPA3 with a password, or choose a network without a password.",
+    "silent": "The network was found, but it did not answer the ESP32. Move the ESP32, restart the router, or try another network.",
     "lost": "The connection ended.",
 }
 
@@ -24,12 +25,15 @@ def read(board: DetectBoard) -> WifiStatus:
     return board.wifi()
 
 
-def join(board: DetectBoard, name: str, password: str, seconds: float = 20) -> WifiStatus:
-    """Save the network and wait for the first result. The board goes on trying after that."""
-    now, end = board.join_wifi(name, password), monotonic() + seconds
-    while (now.state == "joining" or now.problem == "lost") and monotonic() < end:
+def join(board: DetectBoard, name: str, password: str, seconds: float = 20, again: float = 8) -> WifiStatus:
+    """Save the network and wait for the first result. The board goes on trying after that.
+
+    A good network can miss the first try, so an unclear problem gets `again` seconds for the next one."""
+    start = monotonic()
+    now, waited = board.join_wifi(name, password), 0
+    while waited < seconds and (now.state == "joining" or now.problem in ("lost", "silent") and waited < again):
         sleep(0.3)
-        now = board.wifi()
+        now, waited = board.wifi(), monotonic() - start
     return now
 
 

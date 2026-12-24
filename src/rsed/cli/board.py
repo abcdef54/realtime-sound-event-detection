@@ -407,6 +407,7 @@ class BoardWifi(Command):
                     print("The board forgot its network.")
                     return
                 if args.name is not None:
+                    WORK(f"Connect to {args.name}")
                     now = join(device, args.name, password)
                     print("Saved on the board.")
         for name, value in details(now):
