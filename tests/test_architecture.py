@@ -7,7 +7,7 @@ from rsed.registry import Registry
 
 EXPECTED = {
     "tui": [], "language": [], "workspace": [], "benchmark": ["list"], "detect": ["clip.wav"], "detectors": [], "models": [], "download-model": [], "infer": ["x.wav"],
-    "listen": [], "board info": [], "board install": ["strix_4.0"], "board backup": [], "board backups": [],
+    "listen": [], "board info": [], "board list": [], "board install": ["strix_4.0"], "board backup": [], "board backups": [],
     "board restore": ["20261218T143239Z"], "board erase": [], "board mic": [], "board alerts": [],
     "data download": [], "data verify": [],
     "hazards list": [], "hazards select": [], "hazards extract": [],

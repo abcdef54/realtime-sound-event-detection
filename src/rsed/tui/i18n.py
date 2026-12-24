@@ -335,7 +335,12 @@ VI = {
     "No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 N16R8, choose strix_4.0 on page 2 and press F.":
         "Không nhận được phản hồi từ RSED. Đóng ứng dụng khác đang dùng cổng này. Để cài RSED lên ESP32-S3 N16R8, chọn strix_4.0 ở tab 2 rồi nhấn F.",
     "WSL could not attach the ESP32. Close Windows serial apps and press U.": "WSL không kết nối được với ESP32. Đóng ứng dụng đang dùng cổng trên Windows rồi nhấn U.",
-    "Multiple ESP32 boards on Windows. Attach the intended board to WSL with usbipd.": "Windows nhận nhiều bo mạch ESP32. Dùng usbipd để kết nối bo mạch cần dùng với WSL.",
+    "The chosen ESP32 is not connected. Connect it, or press O to choose another one.": "Bo đã chọn chưa được cắm. Hãy cắm bo đó, hoặc nhấn O để chọn bo khác.",
+    "Another ESP32 is connected. Press O to choose a board.": "Có thêm bo ESP32 đang cắm. Nhấn O để chọn bo.",
+    "Looking for boards…": "Đang tìm bo…",
+    "Several boards are connected. Choose one. RSED remembers the board, not the port.": "Có nhiều bo đang cắm. Chọn một bo. RSED nhớ bo, không nhớ cổng.",
+    "no RSED reply": "không có RSED",
+    "ESP32 on Windows": "ESP32 ở Windows",
     "ESP32 already attached but no serial port is visible. Check usbipd list.": "ESP32 đã được kết nối nhưng chưa thấy cổng nối tiếp. Kiểm tra bằng usbipd list.",
     "No serial access. Check device permissions and dialout membership.": "Không có quyền truy cập cổng. Kiểm tra quyền thiết bị và nhóm dialout.",
     "Cannot open the ESP32. Check permissions and close other serial apps.": "Không mở được cổng ESP32. Kiểm tra quyền truy cập và đóng các ứng dụng khác đang dùng cổng này.",

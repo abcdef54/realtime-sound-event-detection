@@ -21,7 +21,7 @@ Nhấn **5** rồi nhấn **U**.
 1. Tab **5 ESP32**.
 2. Cổng đang dùng. **Tự động** nghĩa là app tự tìm bo.
 3. **U Kiểm tra bo mạch** đọc lại bo.
-4. **O Đổi cổng** chọn cổng khác khi bạn cắm nhiều bo.
+4. **O Đổi cổng** chọn bo hoặc cổng khác.
 5. Trạng thái của bo. Bo mới hoặc bo có firmware khác sẽ không phản hồi. Đó là điều bình thường. Hãy làm tiếp bước 2.
 
 ## Bước 2. Chọn mô hình để cài

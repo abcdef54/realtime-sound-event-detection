@@ -124,7 +124,7 @@ The player opens when you listen to a recording.
 
 | Key or button | Action |
 |---|---|
-| **O** | Choose the port |
+| **O** | Choose the board or the port |
 | **U** | Read the detector, the firmware and the memory of the board again |
 | **Y** | Run the selected recording on the board |
 | **Use board model** | Select the detector that the board runs |

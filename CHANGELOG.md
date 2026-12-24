@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `rsed board list` shows every connected ESP32, what it runs and its ID. In WSL, it also shows the boards that are still on Windows.
+- With several boards, a command in a terminal asks which one to use. The option `--port` also takes the ID of a board.
+- The port list of the app shows what each board runs. The app remembers the chosen board when its port changes.
+- Page 5 tells you when another ESP32 is connected.
+
 ## 0.25.0 (24 December 2026)
 
 Install the detector on each ESP32-S3 once over USB after you update the app. The board then gets the new firmware and the new flash layout. The settings of the microphone and the alert pin stay.

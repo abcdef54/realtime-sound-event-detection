@@ -59,7 +59,7 @@ idf.py -D IDF_TARGET=esp32s3 -D RSED_APP=detect build
 Install [RSED Desktop](../1-get-started/2-installation.md). Return to the repository root.
 
 1. Run `rsed tui` and select **Strix 4.0** under **Detectors**.
-2. Press **5**. The dashboard reads the firmware from a single native ESP32 USB port. If it finds multiple boards, press **O** to choose a port.
+2. Press **5**. The dashboard reads the firmware from a single native ESP32 USB port. If it finds several boards, press **O** to choose one.
 3. Press **S** to run the sample on the PC.
 4. In **Recordings**, select the sample and press **B** to compare both devices. Press **D** to show only mismatches.
 

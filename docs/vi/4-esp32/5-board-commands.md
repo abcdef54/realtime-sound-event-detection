@@ -2,7 +2,31 @@
 
 [Tài liệu](../README.md) › Phần 4. ESP32-S3 › Trang 5 trên 6 · [English](../../en/4-esp32/5-board-commands.md)
 
-Các lệnh tự tìm cổng. Nếu có nhiều bo, thêm `--port COM8` hoặc `--port /dev/ttyACM0`. Trước khi ghi, lệnh hỏi bạn xác nhận. Trong script, thêm `--yes` để bỏ câu hỏi.
+Các lệnh tự tìm cổng. Trước khi ghi, lệnh hỏi bạn xác nhận. Trong script, thêm `--yes` để bỏ câu hỏi.
+
+## Chọn bo khi có nhiều bo
+
+Khi có nhiều bo, lệnh chạy trong terminal hiện danh sách và hỏi số của bo. Lệnh sau hiện cùng danh sách đó.
+
+```text
+rsed board list
+```
+
+```text
+   Runs            Port            ID
+1  Strix 4.0       /dev/ttyACM0    7c:e8:b1:00:00:01
+2  not known yet   on Windows      7c:e8:b1:00:00:02
+```
+
+Để bỏ câu hỏi, thêm `--port` cùng mã bo ở cột `ID` hoặc tên cổng. Mã bo gắn với bo và không đổi khi cổng thay đổi.
+
+```text
+rsed board info --port 7c:e8:b1:00:00:01
+```
+
+**Trong script, luôn thêm `--port`.** Script không nhận được câu hỏi. Nếu thiếu `--port`, script dùng bo đang có cổng mở, và dừng lại khi có nhiều bo như vậy.
+
+Trong WSL, danh sách có cả các bo mà Windows đang giữ. Khi bạn chọn một bo như vậy, RSED nối bo vào WSL và chương trình trên Windows không dùng được bo đó nữa. Nếu bạn chưa từng chia sẻ bo, `rsed board list` in ra lệnh cần chạy một lần trong PowerShell.
 
 ## Bước 1. Cài mô hình
 

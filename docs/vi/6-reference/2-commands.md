@@ -36,6 +36,7 @@ Chạy `rsed COMMAND --help` để xem mọi tùy chọn của một lệnh kèm
 
 | Lệnh | Công dụng |
 |---|---|
+| `rsed board list` | Liệt kê các bo đang cắm và mã bo |
 | `rsed board info` | Cho biết bo đang chạy gì |
 | `rsed board install ID` | Đưa mô hình lên bo |
 | `rsed board backup`, `backups`, `restore` | Lưu, liệt kê và khôi phục firmware |
@@ -58,6 +59,7 @@ Hầu hết các lệnh này cần cấu hình `research`, `export` hoặc `full
 
 | Việc | App | Lệnh | Python |
 |---|---|---|---|
+| Chọn một trong nhiều bo | Tab 5, **O** | `rsed board list` | `board.connect("ID")` |
 | Xem bo đang chạy gì | Tab 5, **U** | `rsed board info` | `board.info()` |
 | Cài mô hình | Tab 2, **F** | `rsed board install ID` | `board.install(...)` |
 | Sao lưu | Tab 5 | `rsed board backup` | `board.backup()` |

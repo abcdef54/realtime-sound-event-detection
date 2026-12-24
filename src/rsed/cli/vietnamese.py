@@ -17,8 +17,15 @@ VI = {
     "options": "tùy chọn",
     "commands": "các lệnh",
     "show this help message and exit": "Hiện phần trợ giúp này rồi thoát",
-    "USB port such as COM8 or /dev/ttyACM0 (default: find the ESP32)":
-        "Cổng USB, ví dụ COM8 hoặc /dev/ttyACM0 (mặc định: tự tìm ESP32)",
+    "ID from 'rsed board list', or a USB port such as COM8 or /dev/ttyACM0 (default: find the ESP32, ask when there are "
+    "several)":
+        "Mã bo trong 'rsed board list', hoặc cổng USB, ví dụ COM8 hoặc /dev/ttyACM0 (mặc định: tự tìm ESP32, hỏi khi có "
+        "nhiều bo)",
+    "List the connected ESP32 boards": "Liệt kê các bo ESP32 đang cắm",
+    "Use the ID with --port. It stays the same when the port changes.\n"
+    "In WSL, the list also has the boards that are still on Windows. RSED attaches a shared one when you choose it.":
+        "Dùng mã bo với --port. Mã này không đổi khi cổng thay đổi.\n"
+        "Trong WSL, danh sách có cả các bo còn ở Windows. Khi bạn chọn một bo đã chia sẻ, RSED tự nối bo đó.",
     "Named workspace": "Tên dự án",
     "Named workspace (default: active workspace)": "Tên dự án (mặc định: dự án đang dùng)",
     "Prepared recording ID": "Mã của bản ghi đã chuẩn bị",
