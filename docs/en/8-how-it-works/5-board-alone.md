@@ -68,7 +68,7 @@ To read the alerts, connect the board to the computer without cutting its power.
 
 ## What happens when the firmware hangs
 
-A watchdog in the chip checks the firmware. If the analysis or the microphone makes no progress for 10 seconds, the watchdog restarts the board. The board then reads its settings from flash and listens again. You do not have to unplug it.
+A watchdog in the chip checks the firmware. If the analysis, the alerts or the microphone makes no progress for 10 seconds, the watchdog restarts the board. The board then reads its settings from flash and listens again. You do not have to unplug it.
 
 The restart clears the list of alerts, like a power cut. To see why the board started last, open the details on page **5** or run `rsed board info`.
 

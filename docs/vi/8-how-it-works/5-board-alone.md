@@ -68,7 +68,7 @@ Bo không có đồng hồ. Bo đếm số giây từ lúc có điện, và máy
 
 ## Khi firmware bị treo
 
-Watchdog trong chip theo dõi firmware. Nếu phần phân tích hoặc mic không có tiến triển trong 10 giây, watchdog khởi động lại bo. Sau đó bo đọc cài đặt từ flash và nghe tiếp. Bạn không cần rút điện.
+Watchdog trong chip theo dõi firmware. Nếu phần phân tích, phần cảnh báo hoặc mic không có tiến triển trong 10 giây, watchdog khởi động lại bo. Sau đó bo đọc cài đặt từ flash và nghe tiếp. Bạn không cần rút điện.
 
 Lần khởi động lại này xóa danh sách cảnh báo, giống như khi mất điện. Để biết vì sao bo khởi động lần gần nhất, mở phần chi tiết ở tab **5** hoặc chạy `rsed board info`.
 

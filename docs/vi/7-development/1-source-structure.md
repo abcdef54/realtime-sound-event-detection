@@ -134,12 +134,13 @@ Tên mô hình cho biết cỡ mạng: Tyto dùng `mn02`, Strix dùng `mn04` và
 
 Máy tính và bo nói chuyện qua USB theo kiểu hỏi và đáp. Bo chỉ gửi dữ liệu khi được hỏi, nên bo vẫn chạy bình thường khi cắm vào củ sạc. Phần đầu của [`detect.cc`](../../../rsed_c/firmware/main/detect.cc) mô tả từng yêu cầu. [`runtime/board.py`](../../../src/rsed/runtime/board.py) là phía máy tính.
 
-Bản `detect` có ba task, để một việc chậm không làm dừng các việc khác.
+Bản `detect` có bốn task, để một việc chậm không làm dừng các việc khác.
 
 | Task | Việc | Tệp |
 |---|---|---|
 | Mic | Thu âm vào bộ đệm 41 giây | `mic_input.h` |
 | Phân tích | Chạy bộ phát hiện. Chỉ task này dùng mô hình, luồng âm thanh và cài đặt mic | `detect.cc` |
+| Cảnh báo | Giữ danh sách cảnh báo, bật và tắt chân cảnh báo. Task phân tích gửi tin về mỗi âm mới và không chờ | `alerts.h` |
 | USB | Trả lời máy tính. Task này giao việc cần mô hình cho task phân tích bằng `on_analysis` rồi chờ kết quả | `usb_commands.h` |
 
 ## Dữ liệu của bạn nằm ở đâu
