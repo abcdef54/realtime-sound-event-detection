@@ -3,6 +3,7 @@
 
 static constexpr uint32_t kCmdInfo = 1, kCmdReset = 4, kCmdAudio = 5, kCmdMel = 6, kCmdModel = 7;
 static constexpr uint32_t kCmdConfig = 10, kCmdLive = 11, kCmdEvents = 12, kCmdTest = 13;
+static constexpr uint32_t kCmdWifi = 14;
 
 // What the PC sends and what it gets back. The analysis has its own buffers.
 static constexpr size_t kUsbBytes = kWin * sizeof(int16_t);
@@ -120,6 +121,24 @@ static void on_test(uint32_t n)
     }
     write_exact("RSTS", 4);
     write_u32(ok);
+}
+
+static void on_wifi(uint32_t n)
+{
+    uint32_t status = 0;
+    if (n == sizeof(WifiConfig)) {
+        WifiConfig config;
+        read_exact(&config, sizeof config);
+        if (g_usb_lost) return;
+        status = !wifi_config_ok(config) ? 1 : !settings_write("wifi", &config, sizeof config) ? 3 : !wifi_use(config) ? 2 : 0;
+    } else if (n) {
+        drain(n);
+        status = 1;
+    }
+    const WifiStatus now = wifi_status();
+    write_exact("RSWF", 4);
+    write_u32(status);
+    write_exact(&now, sizeof now);
 }
 
 static void on_mel(uint32_t n)
@@ -250,6 +269,8 @@ static void reply_info(void)
     if (g_mic.alert_pin >= 0) {
         len += snprintf(text + len, sizeof text - len, "alert_level %d\n", gpio_get_level((gpio_num_t)g_mic.alert_pin));
     }
+    static const char* const kWifi[] = {"off", "joining", "joined", "waiting", "error"};
+    len += snprintf(text + len, sizeof text - len, "wifi %s\n", kWifi[g_wifi_state]);
     write_exact("RSIF", 4);
     write_u32(len);
     write_exact(text, len);
@@ -282,6 +303,8 @@ static void serve_command(void)
         on_events(flags);
     } else if (cmd == kCmdTest) {
         on_test(n);
+    } else if (cmd == kCmdWifi) {
+        on_wifi(n);
     }
 }
 

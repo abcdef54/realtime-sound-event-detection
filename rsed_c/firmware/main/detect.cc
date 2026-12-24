@@ -26,6 +26,8 @@
 //     cmd 12 EVENTS reply "RSEV" uptime_s first n [n x (time_s u32, site << 12 | sounds u16, loud sounds u16)]
 //                  (alerts since power-on; flags = the first event to keep, older ones are forgotten)
 //     cmd 13 TEST  n bytes of 32-bit stereo frames to loop on the microphone's data pin, 0 stops; reply "RSTS" ok
+//     cmd 14 WIFI  reply "RSWF" status WifiStatus   (n = 0 reads it, n = 100 saves and uses a WifiConfig, an empty name
+//                  forgets the network; status: 0 done, 1 invalid, 2 the driver refused it, 3 not saved)
 // RESET, AUDIO, MEL and MODEL pause the microphone of the board until the PC is silent for 10 s.
 // The board never writes to USB without a request, so it also runs from a charger.
 //   window: mel_us invoke_us detector_us n_sites
