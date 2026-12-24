@@ -21,6 +21,9 @@ CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
 # The detect app starts the task watchdog itself. Long FP32 inferences in bench must not trip it.
 CONFIG_ESP_TASK_WDT_INIT=n
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+# An erase in the alert log stops all code in flash for about 45 ms. Without this, the microphone loses that audio, and
+# mic_overflows does not show it.
+CONFIG_I2S_ISR_IRAM_SAFE=y
 # Wi-Fi stays away from core 0, which runs the analysis, and puts its buffers in PSRAM.
 CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_1=y
 CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU1=y
