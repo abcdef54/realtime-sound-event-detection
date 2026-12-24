@@ -2,7 +2,7 @@
 
 [Tài liệu](../README.md) › Phần 4. ESP32-S3 › Trang 6 trên 6 · [English](../../en/4-esp32/6-board-python.md)
 
-Mô-đun `rsed.board` làm cùng các bước với app và lệnh `rsed board`. Nếu bạn có nhiều bo, thay `"auto"` bằng tên cổng.
+Mô-đun `rsed.board` làm cùng các bước với app và lệnh `rsed board`. Nếu bạn có nhiều bo, thay `"auto"` bằng tên cổng hoặc mã bo trong `rsed board list`.
 
 ## Bước 1. Cài mô hình
 

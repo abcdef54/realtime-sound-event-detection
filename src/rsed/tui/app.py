@@ -22,7 +22,7 @@ from ..recordings import RecordingStore
 from ..packages import discover, install_package, remove_package
 from . import benchmark, services as svc
 from .browser import DetectorPicker
-from .connection import AUTO, ConnectionIssue, NO_BOARD
+from .connection import AUTO, AWAY, ConnectionIssue, NO_BOARD, automatic, boards, candidates, short_id
 from .comparison import compare_alerts, export_alerts, portable_alerts
 from .device import verdict
 from .conversion import ConversionActions
@@ -1503,37 +1503,41 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
     @property
     def port_label(self):
-        if self.port != AUTO:
+        if not automatic(self.port):
             return self.port
         actual = self.board_info.get("serial_port")
-        return self.tr("Automatic") + (f" · {actual}" if actual else "")
+        return (self.tr("Automatic") if self.port == AUTO else short_id(self.port)) + (f" · {actual}" if actual else "")
+
+    def read_board(self, port, **options):
+        """Runs in a worker, because the list of boards can wait for Windows."""
+        info = svc.probe(port, **options)
+        return info and dict(info, more_boards=len(boards()) > 1)
 
     def watch_board(self):
         """Check presence without reopening a connected device or attaching outside page 5."""
         if self.page not in (2, 5) and not (self.page == 6 and self.mic.uses_board) and (
                 self.page not in (3, 4, 9) or not self.packages):
             return
-        if (self.port != AUTO or self.busy or self.checking_usb
+        if (not automatic(self.port) or self.busy or self.checking_usb
                 or self.screen is not self.screen_stack[0] or monotonic() < self.retry_usb_after):
             return
         if self.page != 5:
-            from .connection import candidates
-            if not candidates():
+            if not candidates(self.port):
                 if self.board_info:
                     self.device_result({})
                 return
-        previous = self.board_info
+        port, previous = self.port, self.board_info
         current = previous.get("serial_port")
         self.checking_usb = True
 
         def checked(info, error):
             self.checking_usb = False
-            if (self.port != AUTO or self.board_info is not previous or self.busy
+            if (self.port != port or self.board_info is not previous or self.busy
                     or not self.screen_stack or self.screen is not self.screen_stack[0]):
                 return
             if error:
                 # Avoid sending repeated requests to a busy or incompatible board.
-                if error != NO_BOARD:
+                if error not in (NO_BOARD, AWAY):
                     self.retry_usb_after = monotonic() + 10
                 if not previous and self.connection_hint == error:
                     return
@@ -1552,7 +1556,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
         def scan():
             try:
-                info = svc.probe(AUTO, current=current) if current else svc.probe(AUTO)
+                info = self.read_board(port, **({"current": current} if current else {}))
             except Exception as exc:
                 self.call_from_thread(checked, None, str(exc))
             else:
@@ -1564,20 +1568,20 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         if self.busy:
             return
         self.action_page(5)
-        if self.checking_usb and self.port == AUTO:
+        if self.checking_usb and automatic(self.port):
             return
         self.retry_usb_after = 0.
         self.connection_hint = ""
         self.board_info = {}
         self.missing_port = False
         self.refresh_device()
-        self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: svc.probe(self.port),
+        self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: self.read_board(self.port),
                        self.device_result, on_error=self.handle_probe_error)
 
     def handle_probe_error(self, error) -> bool:
         if isinstance(error, ConnectionIssue):
             self.connection_hint = str(error)
-            self.retry_usb_after = monotonic() + (3 if str(error) == NO_BOARD else 10)
+            self.retry_usb_after = monotonic() + (3 if str(error) in (NO_BOARD, AWAY) else 10)
             self.show_device()
             self.status(self.tr.error(str(error)))
             return True
@@ -1598,7 +1602,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         key = self.board_model()
         self.query_one("#use-board").display = bool(key and key != self.model)
         if info:
-            heading = ("Connected    {model}    /    {cores} inference core(s)" if self.port == AUTO else
+            heading = ("Connected    {model}    /    {cores} inference core(s)" if automatic(self.port) else
                        "Last device read    {model}    /    {cores} inference core(s)")
             lines = [self.tr(heading,
                              model=info.get("model_id") or info.get("detector", self.tr("Unknown")), cores=info.get("inference_cores", "?"))]
@@ -1611,9 +1615,11 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             else:
                 from .device import board_details
                 lines.extend(board_details(info, self.tr))
+            if info.get("more_boards"):
+                lines.append(self.tr("Another ESP32 is connected. Press O to choose a board."))
         elif self.connection_hint:
             lines = [self.tr.error(self.connection_hint)]
-        elif self.port == AUTO:
+        elif automatic(self.port):
             lines = [self.tr("Looking for an ESP32…")]
         elif self.missing_port:
             lines = [self.tr("Serial port {port} not found.", port=self.port)]

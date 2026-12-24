@@ -124,7 +124,7 @@ Trình phát mở ra khi bạn nghe một bản ghi.
 
 | Phím hoặc nút | Thao tác |
 |---|---|
-| **O** | Chọn cổng |
+| **O** | Chọn bo hoặc cổng |
 | **U** | Đọc lại mô hình, firmware và bộ nhớ của bo |
 | **Y** | Chạy bản ghi đang chọn trên bo |
 | **Chọn mô hình trên bo** | Chọn mô hình mà bo đang chạy |

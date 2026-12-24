@@ -137,6 +137,9 @@ class Listen(Command):
                 print("\nStopping.", flush=True)
             stop.set()
 
+        if args.on == "board" or args.mic == "board":
+            with board_errors(args):  # Ask here, because the work below runs in its own thread.
+                pass
         # A handler, because KeyboardInterrupt can break the lock that the main thread waits on.
         previous = signal.signal(signal.SIGINT, finish)
         try:

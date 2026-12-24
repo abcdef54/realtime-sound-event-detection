@@ -2,7 +2,31 @@
 
 [Documentation](../README.md) › Part 4. ESP32-S3 › Page 5 of 6 · [Tiếng Việt](../../vi/4-esp32/5-board-commands.md)
 
-The commands find the port. With several boards, add `--port COM8` or `--port /dev/ttyACM0`. A command asks before it writes. In a script, add `--yes` to skip the question.
+The commands find the port. A command asks before it writes. In a script, add `--yes` to skip the question.
+
+## Choose one of several boards
+
+With several boards, a command in a terminal shows a list and asks for a number. This command shows the same list.
+
+```text
+rsed board list
+```
+
+```text
+   Runs            Port            ID
+1  Strix 4.0       /dev/ttyACM0    7c:e8:b1:00:00:01
+2  not known yet   on Windows      7c:e8:b1:00:00:02
+```
+
+To skip the question, add `--port` with the ID or the port. The ID belongs to the board and stays the same when the port changes.
+
+```text
+rsed board info --port 7c:e8:b1:00:00:01
+```
+
+**In a script, always add `--port`.** A script gets no question. Without `--port` it uses the board that has an open port, and it stops when several boards have one.
+
+In WSL, the list also shows the boards that Windows holds. When you choose one, RSED attaches it to WSL, and Windows programs can no longer use it. If you never shared the board, `rsed board list` prints the command to run once in PowerShell.
 
 ## Step 1. Install a detector
 

@@ -319,3 +319,55 @@ def test_listen_explains_why_a_python_detector_cannot_run_live(monkeypatch):
     monkeypatch.setattr(packages, "discover", lambda: ({"mine": {"runtime": "python"}}, []))
     with pytest.raises(SystemExit, match="mine runs in Python and cannot listen live"):
         _choices("mine", False)
+
+
+@pytest.fixture
+def two_boards(monkeypatch):
+    """One board here and one that Windows holds, in a terminal. Returns the ports that the commands used."""
+    found = [connection.Board("7c:e8:b1:00:00:01", "/dev/ttyACM0"),
+             connection.Board("7c:e8:b1:00:00:02", bus="1-1", shared=False)]
+    monkeypatch.setattr(connection, "boards", lambda: found)
+    monkeypatch.setattr(connection, "detector_on", lambda port: "Strix 4.0")
+    return found
+
+
+def terminal(monkeypatch, *answers):
+    asked, answers = [], iter(answers)
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or next(answers))
+    return asked
+
+
+def test_board_list(two_boards, capsys):
+    main(["board", "list"])
+    out = capsys.readouterr().out
+    assert "1  Strix 4.0       /dev/ttyACM0    7c:e8:b1:00:00:01" in out
+    assert "2  not known yet   on Windows      7c:e8:b1:00:00:02" in out and "usbipd bind --busid 1-1" in out
+    two_boards.clear()
+    main(["board", "list"])
+    assert "No ESP32 found" in capsys.readouterr().out
+
+
+def test_several_boards_ask_once_in_a_terminal(device, two_boards, monkeypatch, capsys):
+    ports = []
+    monkeypatch.setattr(connection, "probe", lambda port: ports.append(port) or device.info())
+    main(["board", "info"])  # A script keeps the port that it always had.
+    asked = terminal(monkeypatch, "2", "9")
+    main(["board", "info"])
+    main(["board", "info", "--port", "COM8"])
+    assert ports == ["auto", "7c:e8:b1:00:00:02", "COM8"] and len(asked) == 1
+    with pytest.raises(SystemExit, match="No board chosen"):
+        main(["board", "info"])
+    two_boards.pop()
+    main(["board", "info"])
+    assert len(asked) == 2 and ports[3:] == ["auto"]
+
+
+def test_an_install_keeps_one_board_for_every_step(flashed, two_boards, monkeypatch):
+    ports = []
+    run = jobs.run
+    monkeypatch.setattr(jobs, "run", lambda action, port, watch, **options: ports.append(port) or run(action, port, watch, **options))
+    asked = terminal(monkeypatch, "1", "y")
+    main(["board", "install", "strix_4.0"])
+    assert len(asked) == 2 and ports == ["7c:e8:b1:00:00:01", "/dev/test", "/dev/test"]  # The check names the port.

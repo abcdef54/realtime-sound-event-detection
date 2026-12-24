@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › Part 4. ESP32-S3 › Page 6 of 6 · [Tiếng Việt](../../vi/4-esp32/6-board-python.md)
 
-The module `rsed.board` takes the same steps as the app and the `rsed board` commands. With several boards, replace `"auto"` with the port name.
+The module `rsed.board` takes the same steps as the app and the `rsed board` commands. With several boards, replace `"auto"` with the port name or with the ID from `rsed board list`.
 
 ## Step 1. Install a detector
 

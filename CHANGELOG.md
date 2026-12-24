@@ -6,6 +6,10 @@
 
 - The ESP32-S3 can join a 2.4 GHz Wi-Fi network. Set it up with **Ctrl+L** in the app or with `rsed board wifi`. The board comes back to the network after a loss.
 - The ESP32-S3 reads the time from the internet when it has a network.
+- `rsed board list` shows every connected ESP32, what it runs and its ID. In WSL, it also shows the boards that are still on Windows.
+- With several boards, a command in a terminal asks which one to use. The option `--port` also takes the ID of a board.
+- The port list of the app shows what each board runs. The app remembers the chosen board when its port changes.
+- Page 5 tells you when another ESP32 is connected.
 
 ### Changed
 

@@ -59,7 +59,7 @@ idf.py -D IDF_TARGET=esp32s3 -D RSED_APP=detect build
 Cài [RSED Desktop](../1-get-started/2-installation.md). Trở về thư mục gốc của kho mã nguồn.
 
 1. Chạy `rsed tui` và chọn **Strix 4.0** trong **Mô hình**.
-2. Nhấn **5**. App đọc firmware từ cổng USB của ESP32 nếu chỉ có một bo. Nếu có nhiều bo, nhấn **O** để chọn cổng.
+2. Nhấn **5**. App đọc firmware từ cổng USB của ESP32 nếu chỉ có một bo. Nếu có nhiều bo, nhấn **O** để chọn bo.
 3. Nhấn **S** để chạy mẫu trên PC.
 4. Trong **Bản ghi**, chọn mẫu và nhấn **B** để so hai thiết bị. Nhấn **D** để chỉ hiện các dòng khác nhau.
 
