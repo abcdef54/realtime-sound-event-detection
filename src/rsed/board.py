@@ -7,8 +7,8 @@
         print(esp32.info()["detector"])
         windows = esp32.stream(pcm)        # int16, 32 kHz, mono
 
-`port` is "auto", or a name such as COM8 or /dev/ttyACM0. Leave the `with` block before a firmware call, because one
-program at a time can use the port.
+`port` is "auto", a name such as COM8 or /dev/ttyACM0, or an ID from `rsed board list`. Leave the `with` block before a
+firmware call, because one program at a time can use the port.
 """
 from __future__ import annotations
 

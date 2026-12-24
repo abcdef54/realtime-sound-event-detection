@@ -12,22 +12,52 @@ from .base import Command, command, group, install_command
 from ..detector import DEFAULT_BUNDLE
 
 group("board", "Install, back up and set up an ESP32",
-      "board info", f"board install {DEFAULT_BUNDLE}", "board backup", "board mic --type i2s --test", "board alerts")
+      "board list", "board info", f"board install {DEFAULT_BUNDLE}", "board backup", "board mic --type i2s --test", "board alerts")
 
 
 def port_arg(p) -> None:
     p.add_argument("--port", default="auto", metavar="PORT",
-                   help="USB port such as COM8 or /dev/ttyACM0 (default: find the ESP32)")
+                   help="ID from 'rsed board list', or a USB port such as COM8 or /dev/ttyACM0 "
+                        "(default: find the ESP32, ask when there are several)")
+
+
+def _list_boards() -> list:
+    """Print every board with its number."""
+    from ..tui.connection import boards, detector_on
+    found = boards()
+    running = [detector_on(item.port) or "no RSED reply" if item.port else "not known yet" for item in found]
+    if found:
+        print(f"   {'Runs':<16}{'Port':<16}ID")
+    for number, (item, runs) in enumerate(zip(found, running), 1):
+        print(f"{number}  {runs:<16}{item.port or 'on Windows':<16}{item.id}")
+    return found
+
+
+def pick_board(port: str) -> str:
+    """Let the user choose when there are several boards. A script never waits: it uses `--port` or the only open port."""
+    from ..tui.connection import AUTO, boards
+    if port != AUTO or not (sys.stdin.isatty() and sys.stdout.isatty()) or len(boards()) < 2:
+        return port
+    print("Several ESP32 boards are connected.")
+    found = _list_boards()
+    answer = WORK.ask(f"Which one? [1-{len(found)}] ").strip()
+    if not (answer.isdecimal() and 1 <= int(answer) <= len(found)):
+        raise SystemExit("No board chosen. Nothing was changed.")
+    return found[int(answer) - 1].id
 
 
 @contextmanager
-def board_errors():
-    """The shared code names the keys and pages of the app. Name the command instead."""
+def board_errors(args=None):
+    """The shared code names the keys and pages of the app. Name the command instead.
+
+    With `args`, first settle which board `args.port` means, so that every later step uses the same one."""
     from ..deployment.flash import OUTSIDE
     from ..reallife.board_mic import BAD_PINS, NO_MIC, NO_SUPPORT
-    from ..tui.connection import MULTIPLE, NO_BOARD, NO_USBIPD, WRONG_FIRMWARE, candidates
+    from ..tui.connection import AWAY, MULTIPLE, NO_BOARD, NO_USBIPD, WRONG_FIRMWARE, boards
     install = f"rsed board install {DEFAULT_BUNDLE}"
     try:
+        if args:
+            args.port = pick_board(args.port)
         yield
     except ModuleNotFoundError as exc:
         if exc.name != "serial":
@@ -37,6 +67,7 @@ def board_errors():
         text = str(exc)
         hints = {
             NO_BOARD: "No ESP32 found. Connect its native USB port with a data cable, or name the port with --port.",
+            AWAY: "This ESP32 is not connected. Run 'rsed board list' to see the connected boards.",
             NO_USBIPD: "WSL needs usbipd-win to attach USB devices. Install it on Windows, or name the port with --port.",
             WRONG_FIRMWARE: f"No RSED reply. Close other serial programs. To install RSED on an ESP32-S3 N16R8, run '{install}'.",
             NO_SUPPORT: f"This ESP32 firmware cannot use a microphone. Update it with '{install}'.",
@@ -46,7 +77,7 @@ def board_errors():
                      "Add --all to return the whole flash.",
         }
         if text == MULTIPLE:
-            text = "Multiple ESP32 boards found. Choose one with --port: " + ", ".join(candidates())
+            text = "Multiple ESP32 boards found. Choose one with --port: " + ", ".join(item.id for item in boards())
         raise SystemExit(hints.get(text, text) or type(exc).__name__) from exc
 
 
@@ -97,6 +128,25 @@ def _show(info: dict) -> None:
 
 
 @command
+class BoardList(Command):
+    path = ("board", "list")
+    working = "Looking for boards"
+    help = "List the connected ESP32 boards"
+    description = ("Use the ID with --port. It stays the same when the port changes.\n"
+                   "In WSL, the list also has the boards that are still on Windows. RSED attaches a shared one when you choose it.")
+    examples = ("board list", "board info --port 7c:e8:b1:00:00:01")
+
+    def run(self, args):
+        with board_errors():
+            found = _list_boards()
+        if not found:
+            print("No ESP32 found. Connect its native USB port with a data cable.")
+        for item in found:
+            if not item.shared:
+                print(f"To use {item.id} in WSL, run this once in administrator PowerShell: usbipd bind --busid {item.bus}")
+
+
+@command
 class BoardInfo(Command):
     path = ("board", "info")
     working = "Reading the ESP32"
@@ -109,7 +159,7 @@ class BoardInfo(Command):
 
     def run(self, args):
         from .. import board
-        with board_errors():
+        with board_errors(args):
             info = board.info(args.port)
         print(json.dumps(info, indent=2)) if args.json else _show(info)
 
@@ -133,7 +183,7 @@ class BoardInstall(Command):
 
     def run(self, args):
         from .. import board
-        with board_errors():
+        with board_errors(args):
             info = board.install(args.model, args.port, audio=args.audio, backup=not args.no_backup, progress=WORK,
                                  confirm=_confirm(args, f"Replace the firmware with {args.model}."))
         print(f"{args.model} runs on the ESP32.")
@@ -153,7 +203,7 @@ class BoardBackup(Command):
 
     def run(self, args):
         from .. import board
-        with board_errors():
+        with board_errors(args):
             folder = board.backup(args.port, progress=WORK)
         print(folder or "The flash is blank, so there is nothing to back up.")
 
@@ -206,7 +256,7 @@ class BoardRestore(Command):
     def run(self, args):
         from .. import board
         folder = _find(args.backup)
-        with board_errors():
+        with board_errors(args):
             board.restore(folder, args.port, everything=args.everything, backup=not args.no_backup, progress=WORK,
                           confirm=_confirm(args, f"Restore {folder.name}."))
         print("Restored and verified.")
@@ -225,7 +275,7 @@ class BoardErase(Command):
 
     def run(self, args):
         from .. import board
-        with board_errors():
+        with board_errors(args):
             board.erase(args.port, backup=not args.no_backup, progress=WORK,
                         confirm=_confirm(args, "Erase the whole board."))
         print("The flash is blank.")
@@ -268,7 +318,7 @@ class BoardMic(Command):
             given["right"] = args.channel == "right"
         if args.alert_level:
             given["alert_low"] = args.alert_level == "low"
-        with board_errors(), board.connect(args.port) as device:
+        with board_errors(args), board.connect(args.port) as device:
             if "mic" not in device.info():
                 raise ValueError(NO_SUPPORT)
             saved = settings = device.settings()
@@ -327,7 +377,7 @@ class BoardAlerts(Command):
         from ..reallife.monitor import read_log
         from ..recordings import RecordingStore
         log = RecordingStore.named(args.store).alert_log
-        with board_errors():
+        with board_errors(args):
             count = board.read_alerts(args.port, log)
         print(f"{count} new alert{'' if count == 1 else 's'} from the ESP32")
         for row in read_log(log, 20):
