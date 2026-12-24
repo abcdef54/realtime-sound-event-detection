@@ -86,6 +86,17 @@ def matches(esp, offset, data):
     return esp.flash_md5sum(offset, len(data)).lower() == hashlib.md5(data, usedforsecurity=False).hexdigest()
 
 
+def checksums(esp, data):
+    """The MD5 that the board reports for every part that a backup must match."""
+    from .layout import compared
+    return {(start, end): esp.flash_md5sum(start, end - start).lower() for start, end in compared(data)}
+
+
+def unchanged(esp, data):
+    from .layout import compared
+    return all(matches(esp, start, data[start:end]) for start, end in compared(data))
+
+
 def blank(size):
     return b"\xff" * size
 
@@ -117,20 +128,21 @@ def current_flash(esp, board, folder, progress, unsaved=None):
     else:
         original = blank(board["size"])
     progress("Check current flash against backup")
-    require(matches(esp, 0, original), "Flash changed since backup. Back up again.")
+    require(unchanged(esp, original), "Flash changed since backup. Back up again.")
     return original
 
 
 def saved_copy(board, current):
-    """Find a verified backup with the MD5 that the board reports for its whole flash."""
-    from .layout import same_board
+    """Find a verified backup with the checksums of the board."""
+    from .layout import compared, same_board
     for path in sorted(backups().glob("*/board.json"), reverse=True):
         try:
             meta, data = load_backup(path.parent)
             same_board(meta, board)
         except (KeyError, TypeError, ValueError, OSError):
             continue
-        if hashlib.md5(data, usedforsecurity=False).hexdigest() == current:
+        if current == {(start, end): hashlib.md5(data[start:end], usedforsecurity=False).hexdigest()
+                       for start, end in compared(data)}:
             return path.parent
     return None
 
@@ -160,7 +172,7 @@ def snapshot(esp, board, progress):
 def restore(esp, board, folder, progress, everything=False):
     """Restore changed blocks and check flash against the full snapshot. Leave the app slot only when asked."""
     import esptool
-    from .layout import app_slot, same_board
+    from .layout import app_slot, compared, same_board
 
     meta, original = load_backup(folder)
     same_board(meta, board)
@@ -170,8 +182,9 @@ def restore(esp, board, folder, progress, everything=False):
         offset = size = 0  # Another layout. Every write needs the explicit choice.
     if not everything:
         progress("Check unchanged bootloader and data")
-        require(size and matches(esp, 0, original[:offset]) and
-                (offset+size == len(original) or matches(esp, offset+size, original[offset+size:])), OUTSIDE)
+        outside = [part for start, end in compared(original)
+                   for part in ((start, min(end, offset)), (max(start, offset+size), end)) if part[0] < part[1]]
+        require(size and all(matches(esp, start, original[start:end]) for start, end in outside), OUTSIDE)
     # Any number of models may have been flashed since this backup. Compare every block on the board.
     first, end = (0, len(original)) if everything else (offset, offset+size)
     changed = []
@@ -183,7 +196,7 @@ def restore(esp, board, folder, progress, everything=False):
         progress("Restore entire flash" if everything else "Restore original app")
         esptool.write_flash(esp, changed, no_progress=True)
     progress("Verify entire flash")
-    require(matches(esp, 0, original), "Restored flash verification failed")
+    require(matches(esp, 0, original) if everything else unchanged(esp, original), "Restored flash verification failed")
     return dict(restored=sum(len(block) for _, block in changed), sha256=meta["sha256"])
 
 
