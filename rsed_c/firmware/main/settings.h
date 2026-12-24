@@ -35,6 +35,7 @@ static bool settings_read(const char* key, void* value, size_t size)
     return ok;
 }
 
+// The old value is removed from the flash, because it can be a password.
 static bool settings_write(const char* key, const void* value, size_t size)
 {
     if (!settings()) return false;
@@ -43,7 +44,7 @@ static bool settings_write(const char* key, const void* value, size_t size)
         err = nvs_flash_erase() == ESP_OK ? nvs_flash_init() : ESP_FAIL;
     }
     nvs_handle_t nvs;
-    if (err != ESP_OK || nvs_open("rsed", NVS_READWRITE, &nvs) != ESP_OK) return false;
+    if (err != ESP_OK || nvs_open("rsed", NVS_READWRITE_PURGE, &nvs) != ESP_OK) return false;
     const bool ok = nvs_set_blob(nvs, key, value, size) == ESP_OK && nvs_commit(nvs) == ESP_OK;
     nvs_close(nvs);
     return ok;

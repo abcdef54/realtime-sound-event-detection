@@ -34,7 +34,7 @@ endif()
 idf_component_register(SRCS ${RSED_SRCS}
                        INCLUDE_DIRS "." "${RSED_CORE}"
                        REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag mbedtls
-                                esp_driver_gpio esp_driver_i2s esp_partition nvs_flash
+                                esp_driver_gpio esp_driver_i2s esp_partition nvs_flash esp_wifi esp_netif esp_event
                                 espressif__esp-tflite-micro espressif__esp-nn espressif__esp-dsp
                        EMBED_FILES ${RSED_MODEL_FILES})
 # FFT of the C mel front end: esp-dsp (optimised) or portable (the same code as on the PC, whose mel matches the

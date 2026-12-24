@@ -55,6 +55,7 @@
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
 #include "tensorflow/lite/micro/schema/schema_generated.h"
 #include "mic_input.h"
+#include "wifi.h"
 #include RSED_DETECTOR_HEADER
 
 struct ModelEntry {
@@ -414,6 +415,7 @@ extern "C" void app_main(void)
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(alert_task, "alerts", 3072, nullptr, 3, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     MicConfig saved;
     if (ok && g_pcm && g_mel && g_usb_data && config_load(&saved)) apply_config(saved);
+    wifi_start_saved();
     // The analysis stays on core 0. Without a request, the USB task sleeps.
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(usb_task, "usb", 4096, nullptr, 2, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     for (;;) {
