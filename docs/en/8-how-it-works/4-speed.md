@@ -73,7 +73,7 @@ The release uses one core. The second core saves only 7% of the time, needs up t
 | Neural network | 969,552 bytes | Flash |
 | Working memory of the network | 541 KiB | PSRAM |
 | Two seconds of audio | 125 KiB | PSRAM |
-| Spectrum | 100 KiB | Internal RAM |
+| Spectrum | 100 KiB | PSRAM |
 
 The working memory is larger than the free internal RAM, so Strix 4.0 needs PSRAM. RSED supports only boards with octal PSRAM. [Supported boards](../6-reference/8-hardware.md) has the list.
 

@@ -13,6 +13,7 @@
 - One app partition is now 6 MiB in place of 15 MiB. A custom INT8 model with a long audio clip can need a shorter clip.
 - RSED can restore, inspect and write boards that use ESP-IDF updates. It follows the app that the bootloader starts.
 - The ESP32-S3 answers the computer while it analyzes audio. A slow computer no longer delays alerts from the microphone of the board.
+- The detector firmware leaves 186 KiB more internal memory free for later functions.
 - The alert pin goes off at the end of its hold time. Before, it could wait for the end of an analysis.
 
 ## 0.24.2 (21 December 2026)
