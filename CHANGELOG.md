@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The ESP32-S3 can join a 2.4 GHz Wi-Fi network. Set it up with **Ctrl+L** in the app or with `rsed board wifi`. The board comes back to the network after a loss.
+- The ESP32-S3 reads the time from the internet when it has a network.
+
+### Changed
+
+- The board removes the old value from its flash when you change a setting.
+
 ## 0.25.0 (24 December 2026)
 
 Install the detector on each ESP32-S3 once over USB after you update the app. The board then gets the new firmware and the new flash layout. The settings of the microphone and the alert pin stay.

@@ -94,6 +94,18 @@ python rsed_c/host/check_board_mic.py --port /dev/ttyACM0
 
 On 19 December 2026 the Strix 4.0 image passed for I2S and PDM on both channels. The coherence with the source was 1.0000, all 23 windows equaled a USB replay of the same audio, and no audio was lost.
 
+### Wi-Fi
+
+[wifi.h](../../../rsed_c/firmware/main/wifi.h) joins the network that `rsed board wifi` saved.
+
+| Property | Behavior |
+|---|---|
+| New board | No network. The firmware does not load the Wi-Fi driver |
+| Core | The Wi-Fi and network tasks run on core 1. The analysis runs on core 0 |
+| Lost connection | The board tries again after 1, 2, 4 seconds and so on, at most 5 minutes apart |
+| Time | The board asks `pool.ntp.org` when it gets an address |
+| Password | Stored in the `nvs` partition without encryption. A new network or `--forget` removes it from the flash |
+
 ## Troubleshooting
 
 - If a port is busy, close the serial monitor (`Ctrl+]` in the ESP-IDF monitor) or other software using it.

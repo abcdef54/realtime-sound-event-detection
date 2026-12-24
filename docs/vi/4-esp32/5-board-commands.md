@@ -108,7 +108,32 @@ Sau đó bạn có thể cắm bo vào củ sạc để bo tự nghe. Để đ�
 rsed board alerts
 ```
 
-## Bước 6. Sao lưu, khôi phục và xóa
+## Bước 6. Kết nối bo với Wi-Fi
+
+ESP32-S3 chỉ dùng được mạng 2,4 GHz có bảo mật WPA2, WPA3 hoặc không có mật khẩu. Bo không dùng được mạng yêu cầu tên người dùng hoặc mở trang đăng nhập.
+
+```text
+rsed board wifi --name "Mạng nhà tôi"
+rsed board wifi
+rsed board wifi --forget
+```
+
+Lệnh đầu hỏi mật khẩu, lưu mạng rồi chờ kết quả. Với mạng không có mật khẩu, thêm `--open`. Lệnh thứ hai hiện trạng thái. Lệnh cuối xóa mạng.
+
+Đây là trạng thái khi bo chưa tìm thấy mạng.
+
+```text
+Network           Mạng nhà tôi
+State             Not connected
+Network not found. The ESP32 only uses 2.4 GHz.
+The board tries again on its own.
+```
+
+Bo vẫn nghe khi chưa có mạng. Thời gian chờ giữa hai lần thử tăng từ 1 giây lên 5 phút. Để bo thử ngay, chạy lại lệnh đầu.
+
+Bo không bao giờ gửi mật khẩu ngược lại máy tính. Bản sao lưu firmware của bo có chứa mật khẩu.
+
+## Bước 7. Sao lưu, khôi phục và xóa
 
 ```text
 rsed board backup
@@ -119,7 +144,7 @@ rsed board erase
 
 `rsed board backups` in tên từng bản sao. Dùng phần đầu của tên trong lệnh `restore`. Nếu bạn đã đổi cài đặt mic sau khi sao lưu, lệnh `restore` dừng lại và nhắc thêm `--all`. Tùy chọn này trả lại cả cài đặt cũ.
 
-Bản sao nằm trong `RSED/firmware-backups` ở thư mục người dùng. Bản sao có thể chứa mật khẩu Wi-Fi của firmware cũ, nên đừng đưa lên Git.
+Bản sao nằm trong `RSED/firmware-backups` ở thư mục người dùng. Bản sao có thể chứa mật khẩu Wi-Fi, nên đừng đưa lên Git.
 
 Để cài mô hình INT8 của bạn bằng lệnh, đọc [Chạy mô hình riêng trên ESP32](../5-custom-detectors/6-run-on-esp32.md).
 

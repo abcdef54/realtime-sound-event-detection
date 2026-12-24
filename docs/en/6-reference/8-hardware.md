@@ -82,7 +82,7 @@ Use GPIO 1 to 18, 21, 38 to 42, 47 or 48. The other pins of this board serve the
 | Banner in the app and alert log | Tested |
 | GPIO of the ESP32, high or low during an alert | The level of the pin is tested. No lamp or buzzer was connected |
 | Passive buzzer, or an RGB LED such as the one on GPIO 48 of many boards | Not supported. Both need a signal, not a level |
-| Wi-Fi, Bluetooth, email and phone messages | Not supported |
+| Alerts over Wi-Fi, Bluetooth, email and phone messages | Not supported. The ESP32 can [join a network](../4-esp32/5-board-commands.md#step-6-connect-the-board-to-wi-fi), but it does not send alerts yet |
 
 A GPIO can drive an LED through a resistor. Use a transistor or a module for an active buzzer or a relay.
 

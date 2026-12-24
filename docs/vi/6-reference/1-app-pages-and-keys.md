@@ -129,6 +129,7 @@ Trình phát mở ra khi bạn nghe một bản ghi.
 | **Y** | Chạy bản ghi đang chọn trên bo |
 | **Chọn mô hình trên bo** | Chọn mô hình mà bo đang chạy |
 | **Chi tiết** | Xem bộ nhớ, mã băm và các bộ đếm |
+| **Ctrl+L** | Kết nối bo với mạng Wi-Fi |
 | **Sao lưu firmware** | Chép toàn bộ flash về máy tính |
 | **Bản sao và khôi phục** | Khôi phục, đổi tên, xem hoặc xóa bản sao |
 | **Xóa trắng bo** | Xóa toàn bộ flash |

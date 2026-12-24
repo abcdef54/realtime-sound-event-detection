@@ -41,6 +41,7 @@ Run `rsed COMMAND --help` to see every option of a command with examples. This l
 | `rsed board backup`, `backups`, `restore` | Save, list and return firmware |
 | `rsed board erase` | Erases the whole flash |
 | `rsed board mic` | Sets up the microphone and the alert pin |
+| `rsed board wifi` | Connects the board to a Wi-Fi network |
 | `rsed board alerts` | Reads the alerts that the board heard alone |
 
 ## Commands for detector development
@@ -66,6 +67,7 @@ Most of these commands need the profile `research`, `export` or `full` of the [i
 | Replay a recording on the board | Page 3, **B** | `rsed real-life board ID` | `esp32.stream(pcm)` |
 | Score a folder on the board | Page 4 | `rsed benchmark run FOLDER --board` | Use the command |
 | Set up the microphone | Page 6, **Ctrl+B** | `rsed board mic` | `esp32.apply(...)` |
+| Connect to Wi-Fi | Page 5, **Ctrl+L** | `rsed board wifi` | `esp32.join_wifi(...)` |
 | Listen live | Page 6, **R** | `rsed listen --mic board` | `esp32.live(...)` |
 | Read alerts that the board heard alone | Page 6, **Ctrl+E** | `rsed board alerts` | `board.read_alerts()` |
 | Convert a model to INT8 | Page 8, **Ctrl+K** | `rsed detectors convert ID` | `rsed.adapters.quantize.convert` |

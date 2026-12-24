@@ -129,6 +129,7 @@ The player opens when you listen to a recording.
 | **Y** | Run the selected recording on the board |
 | **Use board model** | Select the detector that the board runs |
 | **Details** | Show the memory, the hashes and the counters |
+| **Ctrl+L** | Connect the board to a Wi-Fi network |
 | **Back up firmware** | Copy the whole flash to the computer |
 | **Backups and restore** | Restore, rename, inspect or delete a backup |
 | **Erase board** | Clear the whole flash |

@@ -108,7 +108,32 @@ After that you can connect the board to a charger and let it listen alone. To re
 rsed board alerts
 ```
 
-## Step 6. Back up, restore and erase
+## Step 6. Connect the board to Wi-Fi
+
+The ESP32-S3 only uses 2.4 GHz networks with WPA2, WPA3 or no password. It cannot use a network that asks for a user name or opens a login page.
+
+```text
+rsed board wifi --name "My network"
+rsed board wifi
+rsed board wifi --forget
+```
+
+The first command asks for the password, saves the network and waits for the result. For a network without a password, add `--open`. The second command shows the state. The last one removes the network.
+
+This is the state while the board cannot find its network.
+
+```text
+Network           My network
+State             Not connected
+Network not found. The ESP32 only uses 2.4 GHz.
+The board tries again on its own.
+```
+
+The board continues to listen while it has no network. The wait between two tries grows from 1 second to 5 minutes. To try at once, run the first command again.
+
+The board never sends the password back to the computer. A firmware backup of the board contains it.
+
+## Step 7. Back up, restore and erase
 
 ```text
 rsed board backup
@@ -119,7 +144,7 @@ rsed board erase
 
 `rsed board backups` prints the name of each backup. Use the first part of the name in the `restore` command. If you changed the microphone settings after the backup, `restore` stops and tells you to add `--all`. This option also returns the old settings.
 
-Backups are in `RSED/firmware-backups` in your home folder. A backup can contain a Wi-Fi password from the old firmware, so do not put it in Git.
+Backups are in `RSED/firmware-backups` in your home folder. A backup can contain a Wi-Fi password, so do not put it in Git.
 
 To install your own INT8 detector with commands, read [Run your detector on an ESP32](../5-custom-detectors/6-run-on-esp32.md).
 

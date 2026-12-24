@@ -94,6 +94,18 @@ python rsed_c/host/check_board_mic.py --port /dev/ttyACM0
 
 Ngày 19 tháng 12 năm 2026, bản Strix 4.0 đã đạt với I2S và PDM trên cả hai kênh. Độ kết hợp với tín hiệu gốc là 1,0000. Cả 23 cửa sổ giống với khi phát lại cùng âm thanh qua USB, và không mất âm thanh.
 
+### Wi-Fi
+
+[wifi.h](../../../rsed_c/firmware/main/wifi.h) kết nối với mạng mà `rsed board wifi` đã lưu.
+
+| Đặc điểm | Hành vi |
+|---|---|
+| Bo mới | Không có mạng. Firmware không nạp driver Wi-Fi |
+| Nhân | Các task Wi-Fi và mạng chạy trên nhân 1. Phần phân tích chạy trên nhân 0 |
+| Mất kết nối | Bo thử lại sau 1, 2, 4 giây và tăng dần, hai lần thử cách nhau tối đa 5 phút |
+| Giờ | Bo hỏi `pool.ntp.org` khi có địa chỉ mạng |
+| Mật khẩu | Nằm trong phân vùng `nvs`, không mã hóa. Khi bạn đổi mạng hoặc dùng `--forget`, mật khẩu cũ bị xóa khỏi flash |
+
 ## Xử lý lỗi
 
 - Nếu cổng đang bận, đóng trình theo dõi cổng (`Ctrl+]` trong trình theo dõi của ESP-IDF) hoặc phần mềm khác đang dùng cổng.

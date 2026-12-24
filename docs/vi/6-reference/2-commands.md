@@ -41,6 +41,7 @@ Chạy `rsed COMMAND --help` để xem mọi tùy chọn của một lệnh kèm
 | `rsed board backup`, `backups`, `restore` | Lưu, liệt kê và khôi phục firmware |
 | `rsed board erase` | Xóa toàn bộ flash |
 | `rsed board mic` | Cài đặt mic và chân báo động |
+| `rsed board wifi` | Kết nối bo với mạng Wi-Fi |
 | `rsed board alerts` | Đọc các cảnh báo bo tự nghe |
 
 ## Lệnh để phát triển mô hình
@@ -66,6 +67,7 @@ Hầu hết các lệnh này cần cấu hình `research`, `export` hoặc `full
 | Phát lại bản ghi trên bo | Tab 3, **B** | `rsed real-life board ID` | `esp32.stream(pcm)` |
 | Chấm điểm thư mục trên bo | Tab 4 | `rsed benchmark run FOLDER --board` | Dùng lệnh |
 | Cài đặt mic | Tab 6, **Ctrl+B** | `rsed board mic` | `esp32.apply(...)` |
+| Kết nối Wi-Fi | Tab 5, **Ctrl+L** | `rsed board wifi` | `esp32.join_wifi(...)` |
 | Nghe trực tiếp | Tab 6, **R** | `rsed listen --mic board` | `esp32.live(...)` |
 | Đọc cảnh báo bo tự nghe | Tab 6, **Ctrl+E** | `rsed board alerts` | `board.read_alerts()` |
 | Đổi mô hình sang INT8 | Tab 8, **Ctrl+K** | `rsed detectors convert ID` | `rsed.adapters.quantize.convert` |

@@ -26,7 +26,7 @@ E chấm các bản ghi đã có nhãn. Khi chưa có bản ghi, E chạy mẫu 
 Recall là tỷ lệ sự kiện tìm thấy. Precision là tỷ lệ cảnh báo đúng. F1 cân bằng hai tỷ lệ. Thiếu nhãn thì chỉ đọc tốc độ và số cảnh báo. Thời gian ESP32 cần nằm trong bước xử lý.""",
 
         """5 · ESP32 và firmware
-Cắm cáp dữ liệu vào USB Serial/JTAG. O chọn cổng, U đọc lại mô hình. Chi tiết mở thông số bộ nhớ và mã băm. Đóng ứng dụng khác đang giữ cổng.
+Cắm cáp dữ liệu vào USB Serial/JTAG. O chọn cổng, U đọc lại mô hình. Chi tiết mở thông số bộ nhớ và mã băm. Ctrl+L kết nối bo với Wi-Fi. Đóng ứng dụng khác đang giữ cổng.
 Với detect, chọn đúng mô hình ở 2, chạy R ở 3 rồi Y ở đây. B chạy cả hai. Kiểm tra cảnh báo ở 3. Với INT8, bấm Chọn mô hình trên bo nếu cần. Y chạy bản ghi trực tiếp trên ESP32. B chạy cả hai.
 Sao lưu firmware đọc toàn bộ flash. Giữ kín thư mục bản sao. Bản sao và khôi phục liệt kê từng bản theo mô hình và giờ máy tính. Enter khôi phục, R đổi tên, Delete chỉ xóa bản sao trên máy tính. Xóa trắng bo xóa toàn bộ flash, sau khi kiểm tra bản sao và hỏi lại. Giữ nguồn và USB trong lúc ghi.
 Với bản chạy độc lập, U đọc hai lần trên cùng kết nối. Số cửa sổ tăng cho biết bo đang tự chạy âm thanh từ flash.
@@ -77,7 +77,7 @@ E scores labeled runs or starts compatible PC samples in an empty library. P sel
 Recall counts events found. Precision measures correct alerts. F1 balances both. Unlabeled audio measures rate and speed only.""",
 
         """5 · ESP32 and firmware
-Connect native USB Serial/JTAG. Close other serial monitors. O picks a port. U reads the active model. Details shows memory and hashes.
+Connect native USB Serial/JTAG. Close other serial monitors. O picks a port. U reads the active model. Details shows memory and hashes. Ctrl+L connects the board to Wi-Fi.
 With matching detect firmware, select a detector on 2, run R on 3 then Y here. B runs both. Inspect alerts on 3. For INT8 choose Use board model if needed, then Y for ESP32 or B for both.
 Back up firmware reads all flash. Keep snapshots private. Backups and restore lists each copy by model and local time. Enter restores it, R renames, Delete removes the copy from this computer only. Erase board clears the entire flash after a backup check and a confirmation. Keep power and USB connected.
 For standalone firmware, U reads the window counter twice. An increasing count confirms local inference.

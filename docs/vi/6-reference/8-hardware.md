@@ -82,7 +82,7 @@ Dùng GPIO 1 đến 18, 21, 38 đến 42, 47 hoặc 48. Các chân khác của b
 | Dòng báo trong ứng dụng và log cảnh báo | Đã thử |
 | GPIO của ESP32, mức cao hoặc thấp khi có cảnh báo | Đã thử mức điện ở chân. Chưa nối đèn hay còi |
 | Còi thụ động, hoặc LED RGB như đèn ở GPIO 48 của nhiều bo | Chưa hỗ trợ. Cả hai cần tín hiệu chứ không phải một mức điện |
-| Wi-Fi, Bluetooth, email và tin nhắn điện thoại | Chưa hỗ trợ |
+| Cảnh báo qua Wi-Fi, Bluetooth, email và tin nhắn điện thoại | Chưa hỗ trợ. ESP32 đã [kết nối được Wi-Fi](../4-esp32/5-board-commands.md#bước-6-kết-nối-bo-với-wi-fi), nhưng chưa gửi cảnh báo |
 
 Một GPIO có thể bật LED qua điện trở. Hãy dùng transistor hoặc mô-đun cho còi chủ động hoặc rơ-le.
 

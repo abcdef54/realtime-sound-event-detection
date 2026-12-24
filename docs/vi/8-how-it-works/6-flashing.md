@@ -22,10 +22,10 @@ Trên bo, mô hình không phải là một tệp riêng. Mô hình là một ph
 |---|---|---:|---|
 | `0x0` | Bộ khởi động (bootloader) | 22.144 byte | Khởi động ứng dụng khi có điện |
 | `0x8000` | Bảng phân vùng | 3.072 byte | Ghi các địa chỉ trong bảng này |
-| `0x9000` | Cài đặt (`nvs`) | 24 KiB | Chân mic và chân báo động, môi trường, các âm đã tắt |
-| `0xF000` | Dữ liệu sóng vô tuyến (`phy_init`) | 4 KiB | ESP-IDF dành sẵn. RSED không dùng Wi-Fi hay Bluetooth |
+| `0x9000` | Cài đặt (`nvs`) | 24 KiB | Chân mic và chân báo động, môi trường, các âm đã tắt và mạng Wi-Fi |
+| `0xF000` | Dữ liệu sóng vô tuyến (`phy_init`) | 4 KiB | ESP-IDF dành sẵn |
 | `0x10000` | Ứng dụng đang dùng (`otadata`) | 8 KiB | Bo khởi động ứng dụng nào trong hai ứng dụng |
-| `0x12000` | Cài đặt mạng (`site_cfg`) | 56 KiB | Để dành cho Wi-Fi và server nhận cảnh báo |
+| `0x12000` | Cài đặt mạng (`site_cfg`) | 56 KiB | Để dành cho server nhận cảnh báo |
 | `0x20000` | Ứng dụng 1 (`ota_0`) | tối đa 6 MiB | Firmware và mô hình |
 | `0x620000` | Ứng dụng 2 (`ota_1`) | tối đa 6 MiB | Để dành cho bản cập nhật qua mạng |
 | `0xC20000` | Cảnh báo (`alerts`) | 256 KiB | Để dành cho cảnh báo đang chờ mạng |
