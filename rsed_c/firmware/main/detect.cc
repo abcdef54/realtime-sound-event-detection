@@ -231,8 +231,9 @@ static uint32_t g_next;            // the next block that the detector reads
 static uint32_t g_stream;          // counts streams, so that the PC notices a restart
 static uint32_t g_windows;         // windows of this stream
 static uint32_t g_dropped;         // hops that came too fast for the detector
-static bool g_usb_audio;           // the stream belongs to the PC
-static int64_t g_usb_until, g_alert_until;
+static bool g_usb_audio;           // true: the stream is audio from the PC, false: from the microphone
+static int64_t g_usb_until;        // the microphone waits until this time (us) after the last audio from the PC
+static int64_t g_alert_until;      // when the alert pin goes off (us), 0 while it is off
 static Event g_events[kEvents];
 static uint32_t g_event_first, g_event_next;
 
