@@ -16,7 +16,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, DataTable, Select, SelectionList, Static
 from textual.widgets.selection_list import Selection
 
-from ..reallife.monitor import read_log
+from ..reallife.monitor import NO_TIME, read_log
 from ..recordings import SR
 from .library import open_folder
 from .player import ffplay, play_command
@@ -121,6 +121,8 @@ class AlertHistory(ModalScreen):
         for row in self.rows:
             if row["event"] == "alert":
                 name = tr(sound(row["sound"])) + (f" ({tr('silenced')})" if row["silenced"] else "")
+                if row["note"] == NO_TIME:
+                    name += f" ({tr('heard earlier, time unknown')})"
                 profile = tr(PROFILES.get(row["profile"], row["profile"]))
                 grid.add_row(row["time"], Text(name), Text(profile), "✓" if row["recording"] in self.app.clips else "—")
             else:

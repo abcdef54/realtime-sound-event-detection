@@ -17,6 +17,7 @@ DEFAULT_PORT = "COM3" if sys.platform == "win32" else "/dev/ttyACM0"
 CMD_INFO, CMD_RESET, CMD_AUDIO, CMD_MEL, CMD_MODEL = 1, 4, 5, 6, 7
 CMD_CONFIG, CMD_LIVE, CMD_EVENTS, CMD_TEST = 10, 11, 12, 13  # Only firmware with a `mic` line in INFO answers these.
 CMD_WIFI = 14  # Only firmware with a `wifi` line in INFO answers this.
+CMD_LOG = 15  # Only firmware with an `alert_log` line in INFO answers this. It does not answer CMD_EVENTS.
 BLOCK = 320  # samples in one block of the board's microphone
 # The other pins of an ESP32-S3 with octal PSRAM serve flash, PSRAM, USB, UART0 or the boot mode.
 PINS = (*range(1, 19), 21, *range(38, 43), 47, 48)
@@ -122,6 +123,8 @@ class BoardEvent:
     site: int
     sounds: int   # one bit for each sound that started
     loud: int     # the sounds that were not silenced
+    time: int = 0  # since 1970, 0: the board did not know it
+    boot: int = 0  # a random number for each power-on, only from the log in flash
 
 
 class DetectBoard:
@@ -288,6 +291,17 @@ class DetectBoard:
         uptime, first, count = (self._u32() for _ in range(3))
         rows = struct.iter_unpack("<IHH", self._read(8 * count))
         return uptime, first, [BoardEvent(t, sounds >> 12, sounds & 0xFFF, loud) for t, sounds, loud in rows]
+
+    def alert_log(self, done: int = 0) -> tuple[int, int, int, list[BoardEvent]]:
+        """Uptime, the number of this power-on, `done` for the next call, and the oldest unread alerts in flash.
+
+        The board marks the alerts of the last call as read when it gets `done`. Call until the list is empty."""
+        self._request(CMD_LOG, flags=done)
+        self._expect(b"RSLG")
+        uptime, boot, next_done, count = (self._u32() for _ in range(4))
+        rows = struct.iter_unpack("<IIHHI", self._read(16 * count))
+        return uptime, boot, next_done, [BoardEvent(seconds, sounds >> 12, sounds & 0xFFF, loud, when, start)
+                                         for when, seconds, sounds, loud, start in rows]
 
     def test_signal(self, frames: np.ndarray) -> bool:
         """Loop 32-bit stereo frames on the data pin in place of a microphone. An empty array stops it."""

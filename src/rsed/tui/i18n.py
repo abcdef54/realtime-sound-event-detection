@@ -1190,6 +1190,7 @@ VI.update({
     "Alerts follow {profile}.": "Báo theo môi trường {profile}.",
     "Silenced: {sounds}": "Đã tắt: {sounds}",
     "silenced": "đã tắt",
+    "heard earlier, time unknown": "nghe từ trước, không rõ giờ",
 })
 
 VI.update({
