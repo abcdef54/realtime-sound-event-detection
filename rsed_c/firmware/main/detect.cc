@@ -81,8 +81,7 @@ static tflite::MicroInterpreter* g_it;
 static rsed_detector_t g_det;
 static int16_t* g_pcm;     // the last kWin samples (PSRAM)
 static int g_have;         // valid samples in g_pcm (right-aligned)
-static int16_t g_hop[kHop];  // one hop of the microphone on its way into the stream (internal RAM)
-static float* g_mel;       // mel of the last window, mel-major [128][200] (internal RAM)
+static float* g_mel;       // mel of the last window, mel-major [128][200] (PSRAM)
 static bool g_mel_valid;   // g_mel belongs to the window that ended exactly one hop ago
 static char g_model_sha[65];
 static bool g_model_ok;    // the staged model is the detector's feature model
@@ -190,11 +189,16 @@ static size_t pack_window(uint8_t* out)
     return p + copy_features(p) - out;
 }
 
-// Add at most one hop to the stream. Returns true when this completes a window.
-static bool feed(const int16_t* chunk, uint32_t n)
+// Move the stream on by at most one hop. Write the `n` new samples to the result, then call analyze_new.
+static int16_t* make_room(uint32_t n)
 {
     memmove(g_pcm, g_pcm + n, (kWin - n) * sizeof(int16_t));  // keep the last kWin samples, right-aligned
-    memcpy(g_pcm + kWin - n, chunk, n * sizeof(int16_t));
+    return g_pcm + kWin - n;
+}
+
+// Returns true when the `n` new samples complete a window.
+static bool analyze_new(uint32_t n)
+{
     const bool full_hop = n == (uint32_t)kHop;
     const bool was_full = g_have >= kWin;
     g_have = g_have + (int)n > kWin ? kWin : g_have + (int)n;
@@ -203,6 +207,12 @@ static bool feed(const int16_t* chunk, uint32_t n)
     run_window(full_hop && was_full && g_mel_valid);
     g_mel_valid = full_hop;
     return true;
+}
+
+static bool feed(const int16_t* chunk, uint32_t n)
+{
+    memcpy(make_room(n), chunk, n * sizeof(int16_t));
+    return analyze_new(n);
 }
 
 // ---- listening to the board's own microphone ----
@@ -283,11 +293,13 @@ static void listen_step(void)
         return;
     }
     if (ready < kHopBlocks) return;
+    // The second can cross the end of the ring, so copy block by block.
+    int16_t* fresh = make_room(kHop);
     for (uint32_t i = 0; i < kHopBlocks; i++) {
-        memcpy(g_hop + i * kBlock, g_ring + (g_next + i) % kRingBlocks * kBlock, kBlock * sizeof(int16_t));
+        memcpy(fresh + i * kBlock, g_ring + (g_next + i) % kRingBlocks * kBlock, kBlock * sizeof(int16_t));
     }
     g_next += kHopBlocks;
-    if (!feed(g_hop, kHop)) return;
+    if (!analyze_new(kHop)) return;
     {
         KeptLock lock;
         uint8_t* slot = g_packed + g_windows++ % kKept * (4 + kPacked);
@@ -382,7 +394,7 @@ extern "C" void app_main(void)
     bool ok = g_it->AllocateTensors() == kTfLiteOk;
     g_pcm = (int16_t*)heap_caps_calloc(kWin, sizeof(int16_t), MALLOC_CAP_SPIRAM);
     g_usb_data = (uint8_t*)heap_caps_malloc(kUsbBytes, MALLOC_CAP_SPIRAM);
-    g_mel = (float*)heap_caps_malloc(RSED_N_MELS * kFrames * sizeof(float), MALLOC_CAP_INTERNAL);
+    g_mel = (float*)heap_caps_malloc(RSED_N_MELS * kFrames * sizeof(float), MALLOC_CAP_SPIRAM);
     rsed_detector_init(&g_det, kCfg);
     reset_stream();
     printf("rsed detect: %s with %s (%s), %s; switching the USB console to binary mode\n", kCfg->name,
@@ -391,8 +403,8 @@ extern "C" void app_main(void)
     vTaskDelay(pdMS_TO_TICKS(100));
     esp_log_level_set("*", ESP_LOG_NONE);
     usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
-    cfg.rx_buffer_size = 16384;
-    cfg.tx_buffer_size = 16384;
+    cfg.rx_buffer_size = 4096;
+    cfg.tx_buffer_size = 4096;
     usb_serial_jtag_driver_install(&cfg);
     g_usb_wait = pdMS_TO_TICKS(2000);
 #ifdef RSED_DETECT_DUAL_CORE

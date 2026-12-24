@@ -73,7 +73,7 @@ Bản phát hành dùng một lõi. Lõi thứ hai chỉ tiết kiệm 7% thời
 | Mạng nơ-ron | 969.552 byte | Flash |
 | Bộ nhớ làm việc của mạng | 541 KiB | PSRAM |
 | Hai giây âm thanh | 125 KiB | PSRAM |
-| Phổ | 100 KiB | RAM trong |
+| Phổ | 100 KiB | PSRAM |
 
 Bộ nhớ làm việc lớn hơn phần RAM trong còn trống, nên Strix 4.0 cần PSRAM. RSED chỉ hỗ trợ bo có PSRAM octal. Trang [Mic và bo mạch được hỗ trợ](../6-reference/8-hardware.md) có danh sách.
 
