@@ -1,7 +1,7 @@
 {
   "files": {
-    "bootloader.bin": "64d3314d2f947119322c978a8f34cd6bbb1988debb0731d7f1ddf8f390d0bc1b",
-    "partitions.bin": "d3f5b4b493314041255f3691f1277424dc876ae0fc2ab4b8a38eb84a772a8412"
+    "bootloader.bin": "22bcd16edc70e8eafd5ea8da988f08230db180d5d0a4019fecc98514c8110533",
+    "partitions.bin": "c558e5d4dbcceb7289868855aef363d45da0cd65bb92b81dadf64d3b375c5e98"
   },
   "apps": {
     "bubo_3.5": {

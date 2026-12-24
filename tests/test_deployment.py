@@ -29,6 +29,13 @@ def factory():
     return bytes(data)
 
 
+def single_app(name):
+    """The partition table of RSED 0.24 and older."""
+    rows = b"".join(struct.pack("<HBBII16sI", 0x50AA, *row, 0) for row in (
+        (1, 2, 0x9000, 0x6000, b"nvs"), (1, 1, 0xf000, 0x1000, b"phy_init"), (0, 0, 0x10000, 0xf00000, name)))
+    return (rows + b"\xeb\xeb" + b"\xff" * 14 + hashlib.md5(rows).digest()).ljust(4096, b"\xff")
+
+
 def test_restore_restricts_writes(tmp_path, monkeypatch):
     esptool = pytest.importorskip("esptool")
     from rsed.deployment.layout import app_slot
@@ -146,7 +153,8 @@ def test_identical_flash_is_backed_up_once(tmp_path, monkeypatch):
     monkeypatch.setenv("RSED_HOME", str(tmp_path))
     data = factory()
     board = dict(chip="esp32s3", mac="aa", size=len(data), revision=2, octal=True)
-    chip = type("Esp", (), dict(flash_md5sum=lambda self, i, n: hashlib.md5(data[i:i+n]).hexdigest()))()
+    chip = type("Esp", (), dict(flash_md5sum=lambda self, i, n: hashlib.md5(data[i:i+n]).hexdigest(),
+                                read_flash=lambda self, i, n: data[i:i+n]))()
     reads = []
     monkeypatch.setattr(esptool, "read_flash", lambda *args, **kwargs: reads.append(1) or data)
     from rsed.deployment.jobs import back_up
@@ -155,7 +163,7 @@ def test_identical_flash_is_backed_up_once(tmp_path, monkeypatch):
     assert not result["reused"] and not result["blank"]
     again = back_up(chip, board, "COM8", print)
     assert again["reused"] and again["folder"] == result["folder"] and len(reads) == 1
-    current = chip.flash_md5sum(0, len(data))
+    current = flash.checksums(chip, data)
     assert flash.saved_copy(dict(board, mac="bb"), current) is None
     (first/"flash.bin").write_bytes(bytes(len(data)))
     assert flash.saved_copy(board, current) is None
@@ -398,18 +406,33 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
     foreign[:4], foreign[0x8000:0x8020], foreign[0x200000:0x200100] = b"\xe9old", bytes(32), bytes(256)
     ours = bytearray(blank)
     ours[:len(boot)], ours[0x8000:0x8000+len(table)], ours[0x9000:0x9010] = boot, table, b"settings saved  "
-    ours[0x10000:0x110000] = b"\xe9" + bytes(0xfffff)
+    ours[0x12000:0x12010], ours[0x20000:0x120000] = b"network settings", b"\xe9" + bytes(0xfffff)
+    # An update over the network chose the second app.
+    updated = bytearray(ours)
+    updated[0x10000:0x10004] = b"\x02\0\0\0"
+    # RSED 0.24 had one app of 15 MiB. A board of another project can have settings at the same place.
+    older = bytearray(ours)
+    older[0x8000:0x9000], older[0x10000:0x120000] = single_app(b"factory"), b"\xe9" + bytes(0x10ffff)
+    other = bytearray(older)
+    other[0x8000:0x9000] = single_app(b"other")
 
-    for name, before, boot_area in (("blank", blank, True), ("foreign", bytes(foreign), True), ("ours", bytes(ours), False)):
+    for name, before, boot_area, settings in (
+            ("blank", blank, True, ()), ("foreign", bytes(foreign), True, ()), ("ours", bytes(ours), False, (0x9000, 0x12000)),
+            ("updated", bytes(updated), True, (0x9000, 0x12000)), ("older", bytes(older), True, (0x9000,)),
+            ("other", bytes(other), True, ())):
         actual[:], writes[:] = before, []
         folder = None if name == "blank" else keep(tmp_path/name, before)
         assert (len(detector_chunks(board, before, "strix_4.0")) > 1) == boot_area
         flash.install(None, board, folder, "strix_4.0", print)
         assert contents(bytes(actual)) == ("strix_4.0", apps["strix_4.0"]["bundle_sha256"]) and app_slot(actual)
-        assert actual[0x10000:0x10000+len(app)] == app
+        assert actual[0x20000:0x20000+len(app)] == app and actual[:len(boot)] == boot
+        assert actual[0x8000:0x8000+len(table)] == table and actual[0x10000:0x12000] == b"\xff" * 0x2000
         assert (writes[-1][0] == 0) == boot_area
+        for start in (0x9000, 0x12000):
+            kept = before[start:start+16] if start in settings else b"\xff" * 16
+            assert actual[start:start+16] == kept, name
         if not boot_area:
-            assert actual[:0x10000] == before[:0x10000]
+            assert actual[:0x20000] == before[:0x20000]
         if not folder:
             continue
         if boot_area:
@@ -436,11 +459,45 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
             flash.install(chip, board, None, "strix_4.0", print)
         assert not writes
         flash.install(chip, board, None, "strix_4.0", print, board)
-        assert contents(bytes(actual))[0] == "strix_4.0" and sum(reads) < 65536
+        assert contents(bytes(actual))[0] == "strix_4.0" and sum(reads) < 2 * 65536
         if before[0x8000:0x8000+len(table)] == table:
-            assert actual[:0x10000] == before[:0x10000]
-            end = 0x10000 + len(app)
+            assert actual[:0x20000] == before[:0x20000]
+            end = 0x20000 + len(app)
             assert actual[end:] == before[end:]
+
+
+def test_alerts_that_the_board_saves_do_not_change_a_backup(tmp_path, monkeypatch):
+    """The board writes to its alert partition at any time, also between a backup and the next write."""
+    esptool = pytest.importorskip("esptool")
+    from rsed.deployment.image import detector_parts
+    monkeypatch.setenv("RSED_HOME", str(tmp_path))
+    board = dict(chip="esp32s3", mac="aa", size=1 << 24, revision=2, octal=True)
+    boot, table, app = detector_parts(board, "strix_4.0")
+    source = bytearray(flash.blank(board["size"]))
+    source[:len(boot)], source[0x8000:0x8000+len(table)], source[0x20000:0x20000+len(app)] = boot, table, app
+    folder = keep(flash.backups() / "a", bytes(source))
+    actual = bytearray(source)
+
+    def write(esp, chunks, **kwargs):
+        for offset, body in chunks:
+            actual[offset:offset+len(body)] = body
+
+    monkeypatch.setattr(esptool, "write_flash", write)
+    chip = type("Esp", (), dict(flash_md5sum=lambda self, i, n: hashlib.md5(actual[i:i+n]).hexdigest(),
+                                read_flash=lambda self, i, n: bytes(actual[i:i+n])))()
+    actual[0xc20000:0xc20008] = b"an alert"
+    assert flash.saved_copy(board, flash.checksums(chip, bytes(actual))) == folder
+    flash.install(chip, board, folder, "strix_3.5", print)
+    flash.restore(chip, board, folder, print)
+    assert actual[0xc20000:0xc20008] == b"an alert" and actual[0x20000:0xc20000] == source[0x20000:0xc20000]
+    flash.restore(chip, board, folder, print, everything=True)
+    assert actual == source
+    for changed in (0x9000, 0x12000, 0xc60000):  # Settings, and the flash behind the alerts.
+        actual[:] = source
+        actual[changed] = 0
+        assert flash.saved_copy(board, flash.checksums(chip, bytes(actual))) is None
+        with pytest.raises(ValueError, match="changed since backup"):
+            flash.install(chip, board, folder, "strix_3.5", print)
 
 
 def test_erase_needs_a_backup_or_an_explicit_choice(tmp_path, monkeypatch):
@@ -546,7 +603,7 @@ def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
     monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
     strix = dict(detector="Strix 4.0", bundle_sha256=detector_manifest()["apps"]["strix_4.0"]["bundle_sha256"], model_ok="1",
                  serial_port="manual", hazards=[], sites=[], mic="none")
-    calls, ready = [], dict(folder="", port="manual", blank=True, boot=True, board=dict(mac="aa"))
+    calls, ready = [], dict(folder="", port="manual", blank=True, boot=True, keeps=False, board=dict(mac="aa"))
 
     def run(action, port, watch, folder=None, block=None, model=None, unsaved=None):
         calls.append((action, folder or unsaved))
@@ -589,12 +646,13 @@ def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
 
             # A blank or saved board needs one confirmation. Any other board also needs a decision about the backup.
             board = ready["board"]
-            for saved, blank, boot, answer, words, expected in (
-                    ("", True, True, "write-now", "blank", [("install", None)]),
-                    ("copy", False, True, "write-now", "clears settings", [("install", "copy")]),
-                    ("", False, False, "backup-yes", "Replace the current app", [("backup", None), ("install", "fresh")]),
-                    ("", False, False, "backup-no", "Without a backup", [("install", board)])):
-                ready.update(blank=blank, boot=boot, folder=saved)
+            for saved, blank, boot, keeps, answer, words, expected in (
+                    ("", True, True, False, "write-now", "blank", [("install", None)]),
+                    ("copy", False, True, False, "write-now", "clears settings", [("install", "copy")]),
+                    ("copy", False, True, True, "write-now", "settings stay", [("install", "copy")]),
+                    ("", False, False, False, "backup-yes", "Replace the current app", [("backup", None), ("install", "fresh")]),
+                    ("", False, False, False, "backup-no", "Without a backup", [("install", board)])):
+                ready.update(blank=blank, boot=boot, keeps=keeps, folder=saved)
                 await choose()
                 assert words in app.screen.detail and calls == [("check", None)]
                 assert bool(app.screen.query("#backup-yes")) == answer.startswith("backup")

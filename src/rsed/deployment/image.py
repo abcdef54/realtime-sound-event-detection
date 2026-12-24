@@ -12,7 +12,7 @@ from ..adapters.external import config
 from ..demo import FOLDER
 from ..detector import bundle_path
 from .flash import digest, require
-from .layout import app_slot, SECTOR, TABLE
+from .layout import app_slot, kept_settings, SECTOR, TABLE
 
 IMAGES = Path(__file__).resolve().parents[1] / "resources/standalone"
 DETECTOR = IMAGES.parent / "esp32s3"
@@ -46,17 +46,23 @@ def detector_parts(board, name):
 
 
 def detector_chunks(board, original, name):
-    """Replace only the app when the board can start it. Otherwise lay out the whole flash, boot area last."""
+    """Replace only the app when the board already has this partition table. Otherwise write a new layout, boot area
+    last. The settings of an older RSED firmware stay in place."""
     boot, table, app = detector_parts(board, name)
     n = (len(app) + SECTOR-1) // SECTOR * SECTOR
-    try:
-        offset, size = app_slot(original)
-        if original[0] == 0xe9 and original[12:14] == boot[12:14] and n <= size:
+    head = boot.ljust(TABLE, b"\xff") + table
+    offset, size = app_slot(head.ljust(board["size"], b"\xff"))
+    require(n <= size, "Invalid firmware image")
+    if original[TABLE:TABLE+len(table)] == table and original[0] == 0xe9 and original[12:14] == boot[12:14]:
+        try:
+            app_slot(original)
             return [(offset, app + original[offset+len(app):offset+n])]
-    except ValueError:
-        pass
-    head = (boot.ljust(TABLE, b"\xff") + table).ljust(0x10000, b"\xff")
-    return [(0x10000, app.ljust(n, b"\xff")), (0, head)]
+        except ValueError:  # An update over the network chose the slot. Start again from the first one.
+            pass
+    head = bytearray(head.ljust(offset, b"\xff"))
+    for start, end in kept_settings(original, table):
+        head[start:end] = original[start:end]
+    return [(offset, app.ljust(n, b"\xff")), (0, bytes(head))]
 
 
 def firmware(board):
@@ -118,7 +124,7 @@ def assemble(board, original, block):
             "Expected a matching ESP-IDF bootloader and application")
     image = binary.ljust(OFFSET, b"\xff") + block
     n = (len(image) + SECTOR-1) // SECTOR * SECTOR
-    require(n <= size, "Model and audio exceed the app partition")
+    require(n <= size, "The model and its audio do not fit the app partition of this board. Choose a shorter audio file.")
     return offset, image + original[offset+len(image):offset+n]
 
 

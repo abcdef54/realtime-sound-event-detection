@@ -323,6 +323,8 @@ class FirmwareActions:
         def checked(state):
             text = ("The board is blank. Write {name} with a bootloader and partition table to {port}. Keep USB connected."
                     if state["blank"] else
+                    "Replace the bootloader, partition table and app on {port} with {name}. The microphone and alert "
+                    "settings stay. Keep USB connected." if state["keeps"] else
                     "Replace the bootloader, partition table and app on {port} with {name}. This also clears settings "
                     "saved by the previous firmware. Keep USB connected." if state["boot"] else
                     "Replace the current app on {port} with {name}. Keep USB connected.")
