@@ -20,11 +20,15 @@ Trên bo, mô hình không phải là một tệp riêng. Mô hình là một ph
 
 | Địa chỉ | Phần | Kích thước | Nội dung |
 |---|---|---:|---|
-| `0x0` | Bộ khởi động (bootloader) | 22.080 byte | Khởi động ứng dụng khi có điện |
+| `0x0` | Bộ khởi động (bootloader) | 22.144 byte | Khởi động ứng dụng khi có điện |
 | `0x8000` | Bảng phân vùng | 3.072 byte | Ghi các địa chỉ trong bảng này |
 | `0x9000` | Cài đặt (`nvs`) | 24 KiB | Chân mic và chân báo động, môi trường, các âm đã tắt |
 | `0xF000` | Dữ liệu sóng vô tuyến (`phy_init`) | 4 KiB | ESP-IDF dành sẵn. RSED không dùng Wi-Fi hay Bluetooth |
-| `0x10000` | Ứng dụng | tối đa 15 MiB | Firmware và mô hình |
+| `0x10000` | Ứng dụng đang dùng (`otadata`) | 8 KiB | Bo khởi động ứng dụng nào trong hai ứng dụng |
+| `0x12000` | Cài đặt mạng (`site_cfg`) | 56 KiB | Để dành cho Wi-Fi và server nhận cảnh báo |
+| `0x20000` | Ứng dụng 1 (`ota_0`) | tối đa 6 MiB | Firmware và mô hình |
+| `0x620000` | Ứng dụng 2 (`ota_1`) | tối đa 6 MiB | Để dành cho bản cập nhật qua mạng |
+| `0xC20000` | Cảnh báo (`alerts`) | 256 KiB | Để dành cho cảnh báo đang chờ mạng |
 
 Ứng dụng của Strix 4.0 nặng 1.474.928 byte và gồm ba thứ:
 
@@ -37,8 +41,8 @@ RSED đã có tệp mạng cho máy tính, nên RSED lưu ứng dụng mà khôn
 ## Các bước khi ghi
 
 1. **Nhận diện bo.** esptool khởi động lại chip vào chế độ nạp, rồi đọc loại chip, phiên bản chip, cỡ flash và PSRAM. RSED dừng nếu firmware không hợp với bo, hoặc nếu Secure Boot hay mã hóa flash đang bật.
-2. **Tìm bản sao lưu.** Chip tính mã MD5 của toàn bộ flash. RSED so mã này với các bản sao đã lưu. Nếu không bản nào khớp, RSED sao lưu toàn bộ flash trước, trừ khi bạn chọn không sao lưu.
-3. **Chọn phần cần thay.** Nếu bo đã chạy được ứng dụng ESP-IDF và còn đủ chỗ, RSED chỉ thay ứng dụng. Nếu không, RSED ghi cả vùng từ `0x0`, và cài đặt cũ bị xóa.
+2. **Tìm bản sao lưu.** Chip tính mã MD5 của toàn bộ flash. RSED so mã này với các bản sao đã lưu. Phân vùng cảnh báo không được tính, vì bo tự ghi vào đó. Nếu không bản nào khớp, RSED sao lưu toàn bộ flash trước, trừ khi bạn chọn không sao lưu.
+3. **Chọn phần cần thay.** Nếu bo đã có đúng bảng phân vùng này, RSED chỉ thay ứng dụng đang dùng. Nếu không, RSED ghi cả vùng từ `0x0`. RSED 0.24 trở về trước dùng một ứng dụng 15 MiB. Khi gặp bảng đó, RSED giữ lại cài đặt của mic và chân báo động. Cài đặt của firmware khác bị xóa.
 4. **Ghi.** Ứng dụng được ghi trước. Bộ khởi động và bảng phân vùng được ghi sau cùng.
 5. **Kiểm tra từng byte.** Chip tính mã MD5 của mọi phần vừa ghi, và RSED so với mã MD5 trên máy tính.
 6. **Kiểm tra mô hình.** Bo khởi động lại. Firmware tính mã SHA-256 của mạng trong flash. RSED đọc kết quả qua USB và chỉ báo thành công khi đúng mô hình và đúng mạng.

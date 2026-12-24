@@ -93,8 +93,9 @@ Speed says nothing about accuracy. Compare the alerts as well.
 
 ## What RSED replaces on the board
 
-- If the board can already start ESP-IDF apps and has room, RSED replaces only the app.
-- Otherwise RSED also writes the bootloader and the partition table, and clears the settings of the previous firmware.
+- If the board already has the partition table of this version, RSED replaces only the app.
+- If the board runs RSED 0.24 or older, RSED also writes the bootloader and the partition table. The settings of the microphone and the alert pin stay.
+- If the board runs other firmware, RSED also writes the bootloader and the partition table, and clears the settings of that firmware.
 
 [How a detector gets onto the ESP32](../8-how-it-works/6-flashing.md) explains the tool, the addresses and the checks.
 

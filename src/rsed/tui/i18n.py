@@ -978,7 +978,8 @@ VI.update({
     "Write standalone app": "Ghi ứng dụng chạy độc lập",
     "Verify written sectors": "Kiểm tra vùng vừa ghi", "Confirm independent inference": "Xác minh bo tự suy luận",
     "No new local inference observed": "Chưa thấy số cửa sổ tăng. Kiểm tra lại bằng U ở tab 5.",
-    "Model and audio exceed the app partition": "Mô hình và âm thanh vượt dung lượng phân vùng ứng dụng.",
+    "The model and its audio do not fit the app partition of this board. Choose a shorter audio file.":
+        "Mô hình và âm thanh lớn hơn phân vùng ứng dụng của bo này. Hãy chọn tệp âm thanh ngắn hơn.",
     "Choose a shorter audio file": "Chọn tệp âm thanh ngắn hơn.",
     "Active OTA layout is not supported": "Bo có lịch sử cập nhật OTA. Chưa hỗ trợ ghi vào sơ đồ này.",
     "No firmware for this chip": "Chưa có firmware cho chip này.",
@@ -1151,6 +1152,8 @@ VI.update({
     "Can install": "Có thể cài", "Can install on ESP32-S3 N16R8": "Có thể cài lên ESP32-S3 N16R8",
     "The board is blank. Write {name} with a bootloader and partition table to {port}. Keep USB connected.":
         "Bo đang trống. Ghi {name} cùng bộ khởi động và bảng phân vùng vào {port}. Giữ kết nối USB.",
+    "Replace the bootloader, partition table and app on {port} with {name}. The microphone and alert settings stay. Keep USB connected.":
+        "{name} sẽ thay bộ khởi động, bảng phân vùng và ứng dụng trên {port}. Cài đặt mic và cảnh báo được giữ nguyên. Giữ kết nối USB.",
     "Replace the bootloader, partition table and app on {port} with {name}. This also clears settings saved by the previous firmware. Keep USB connected.":
         "{name} sẽ thay bộ khởi động, bảng phân vùng và ứng dụng trên {port}. Cấu hình do firmware cũ lưu cũng bị xóa. Giữ kết nối USB.",
     "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.": "Firmware này cần ESP32-S3 N16R8 có flash 16 MB và PSRAM octal.",

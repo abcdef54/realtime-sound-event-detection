@@ -100,7 +100,7 @@ Cả hai số không đo độ chính xác. Để đo, chấm một thư mục �
 | Mô hình gốc | 8 MiB |
 | Mô hình INT8 | 2 MiB |
 | Bộ nhớ tensor | 2 MiB trên ESP32-S3 có PSRAM octal. Các bo khác dùng RAM trong chip nên chỉ vừa mô hình nhỏ |
-| Âm thanh lưu trên bo | Bốn triệu khung trong tệp nguồn, và 2.097.152 mẫu sau khi đổi tần số, nếu phân vùng ứng dụng còn chỗ |
+| Âm thanh lưu trên bo | Bốn triệu khung trong tệp nguồn, và 2.097.152 mẫu sau khi đổi tần số, nếu phân vùng ứng dụng còn chỗ. Bo đã cài mô hình có sẵn của phiên bản này có 6 MiB cho chương trình, mô hình và âm thanh |
 
 Mô hình phải là TFLite nhận dạng sóng mono, có một đầu vào và một đầu ra kích thước cố định, theo bố cục `NT` hoặc `NTC`. Với mô hình ONNX hoặc bộ phát hiện Python, xuất TFLite từ mã huấn luyện. Đổi đuôi tệp không chuyển được mô hình.
 
@@ -112,7 +112,7 @@ RSED chỉ ghi mô hình INT8 riêng khi mọi điều sau đều đúng. Nếu 
 
 - Bo đã có bộ khởi động ESP-IDF và ứng dụng ESP-IDF phù hợp với chip.
 - Bảng phân vùng nằm ở `0x8000` và có mã kiểm.
-- Ứng dụng nằm ở phân vùng factory, hoặc ở phân vùng OTA đầu tiên khi thông tin OTA còn trống.
+- Thông tin OTA cho biết ứng dụng nào khởi động, hoặc còn trống. RSED dừng khi một bản cập nhật còn chờ kiểm tra lần đầu.
 - Secure Boot và mã hóa flash đang tắt.
 
 Hãy giữ một [bản sao lưu](../4-esp32/4-backup-restore-erase.md) để quay lại firmware cũ.

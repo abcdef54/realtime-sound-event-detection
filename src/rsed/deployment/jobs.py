@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 import time
 
 from . import flash
-from .image import assemble, detector_chunks, detector_manifest
+from .image import assemble, detector_chunks, detector_manifest, DETECTOR
+from .layout import kept_settings
 
 
 def observe(port, expected=None):
@@ -46,8 +47,9 @@ def started(port, bundle):
 def check(esp, board, port, progress):
     """Tell whether the flash is blank or already has a backup. Neither needs a full read."""
     progress("Compare with saved backups")
-    current = esp.flash_md5sum(0, board["size"]).lower()
-    blank = current == hashlib.md5(flash.blank(board["size"]), usedforsecurity=False).hexdigest()
+    current = flash.checksums(esp, flash.Live(esp, board["size"]))
+    nothing = hashlib.md5(flash.blank(board["size"]), usedforsecurity=False).hexdigest()
+    blank = current == {(0, board["size"]): nothing}
     folder = None if blank else flash.saved_copy(board, current)
     return dict(board=board, port=port, blank=blank, folder=str(folder or ""))
 
@@ -70,7 +72,8 @@ def count_reads(esp, path):
             last = percent
             path.write_text(str(percent), encoding="utf-8")
 
-    esp.read_flash = lambda offset, length, progress_fn=None: read(offset, length, report)
+    esp.read_flash = lambda offset, length, progress_fn=None: read(
+        offset, length, report if length > flash.BLOCK else progress_fn)  # Not the partition table.
 
 
 def execute(action, port, root, folder=None):
@@ -95,7 +98,8 @@ def execute(action, port, root, folder=None):
             boot = bool(name) and len(detector_chunks(board, live, name)) > 1
             if block:
                 assemble(board, live, block)
-            return dict(check(esp, board, port, progress), boot=boot)
+            keeps = boot and bool(kept_settings(live, (DETECTOR / "partitions.bin").read_bytes()))
+            return dict(check(esp, board, port, progress), boot=boot, keeps=keeps)
         folder = Path(folder) if folder else None
         if action in ("restore", "restore-all"):
             return flash.restore(esp, board, folder, progress, everything=action == "restore-all")

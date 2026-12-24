@@ -9,6 +9,9 @@
 
 ### Changed
 
+- The ESP32-S3 has a new flash layout with two app partitions of 6 MiB, so that later versions can update it over the network. Install the detector once over USB to get it. The settings of the microphone and the alert pin stay.
+- One app partition is now 6 MiB in place of 15 MiB. A custom INT8 model with a long audio clip can need a shorter clip.
+- RSED can restore, inspect and write boards that use ESP-IDF updates. It follows the app that the bootloader starts.
 - The ESP32-S3 answers the computer while it analyzes audio. A slow computer no longer delays alerts from the microphone of the board.
 - The alert pin goes off at the end of its hold time. Before, it could wait for the end of an analysis.
 
