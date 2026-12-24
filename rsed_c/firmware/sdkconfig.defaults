@@ -8,9 +8,11 @@ CONFIG_SPIRAM_SPEED_80M=y
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
 # Console over the chip's built-in USB port (the one that shows up as 303a:1001)
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
-# One large app partition: the embedded models are several MB
+# Two app partitions of 6 MB, so that an update can arrive while the old app runs
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# Return to the old app when an update does not confirm that it works. USB writes do not need this.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 # Speed: optimise for performance, largest caches
 CONFIG_COMPILER_OPTIMIZATION_PERF=y
 CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
