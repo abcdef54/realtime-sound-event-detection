@@ -10,15 +10,18 @@ import subprocess
 import sys
 import time
 from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
 
 from ..runtime.board import DetectBoard
 
 AUTO = "auto"
+MAC = re.compile(r"[0-9a-f]{2}(?::[0-9a-f]{2}){5}", re.I)
 USB_ID = (0x303A, 0x1001)
 _USB_LOCK = Lock()
 NO_BOARD = "Waiting for an ESP32. For a USB adapter, press O to select its port."
+AWAY = "The chosen ESP32 is not connected. Connect it, or press O to choose another one."
 MULTIPLE = "Multiple ESP32 boards found. Press O to select a port."
 NO_USBIPD = "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O."
 CHECK_USBIPD = "Cannot read USB devices. Check usbipd list in PowerShell."
@@ -30,22 +33,69 @@ class ConnectionIssue(RuntimeError):
     """An actionable connection status, suitable for the device panel."""
 
 
-def candidates() -> list[str]:
+@dataclass(frozen=True)
+class Board:
+    """An ESP32 on its native USB port. Without `port`, Windows holds it and WSL cannot open it yet."""
+    mac: str = ""
+    port: str = ""
+    bus: str = ""
+    shared: bool = True
+
+    @property
+    def id(self) -> str:
+        """What to save as the port. The MAC stays the same when the port changes."""
+        return self.mac or self.port
+
+
+def _mac(text) -> str:
+    return text.lower() if MAC.fullmatch(text or "") else ""
+
+
+def short_id(mac: str) -> str:
+    return "…" + mac[-5:].upper()
+
+
+def automatic(port: str) -> bool:
+    """RSED finds the port itself, for the only board or for the board with this MAC."""
+    return port == AUTO or bool(_mac(port))
+
+
+def _here() -> list[Board]:
     # Generic USB-to-UART chips can belong to unrelated devices. Never send
     # a firmware request to those unless the user explicitly selects the port.
     from serial.tools.list_ports import comports
-    return sorted({p.device for p in comports() if (p.vid, p.pid) == USB_ID})
+    return sorted({Board(_mac(p.serial_number), p.device) for p in comports() if (p.vid, p.pid) == USB_ID},
+                  key=lambda board: board.port)
+
+
+def candidates(port: str = AUTO) -> list[str]:
+    """The open ports of every board, or of the board with this MAC."""
+    return [board.port for board in _here() if port == AUTO or board.mac == _mac(port)]
+
+
+def boards() -> list[Board]:
+    """Every board that this computer sees, without opening one. In WSL also the boards that Windows holds."""
+    found = _here()
+    if _in_wsl():
+        try:
+            devices = _windows_boards()
+        except ConnectionIssue:  # Without usbipd, WSL only knows its own ports.
+            return found
+        known = {board.mac for board in found}
+        for device in devices:
+            mac = _mac(device["InstanceId"].rpartition("\\")[2])
+            if mac and mac not in known:
+                found.append(Board(mac, bus=device["BusId"], shared=bool(device.get("PersistedGuid"))))
+    return found
 
 
 def board_mac(port: str) -> str | None:
     """Read the chip's MAC from its native USB descriptor, without opening the port or restarting the board."""
     try:
-        from serial.tools.list_ports import comports
+        found = [board for board in _here() if port in (AUTO, board.port) or board.mac == _mac(port) != ""]
     except ImportError:
         return None
-    found = [p for p in comports() if (p.vid, p.pid) == USB_ID and port in (AUTO, p.device)]
-    mac = (found[0].serial_number or "").lower() if len(found) == 1 else ""
-    return mac if re.fullmatch(r"[0-9a-f]{2}(:[0-9a-f]{2}){5}", mac) else None
+    return found[0].mac or None if len(found) == 1 else None
 
 
 def _usbipd(*args):
@@ -64,22 +114,30 @@ def _usbipd(*args):
     return result.stdout
 
 
-def attach_shared_board():
-    """Only attach an unambiguous, already shared board. Never elevate or bind."""
+def _in_wsl() -> bool:
+    return sys.platform == "linux" and bool(os.environ.get("WSL_DISTRO_NAME"))
+
+
+def _windows_boards() -> list[dict]:
     try:
-        devices = json.loads(_usbipd("state"))["Devices"]
-        matches = [d for d in devices if d.get("BusId") and
+        devices = [d for d in json.loads(_usbipd("state"))["Devices"] if d.get("BusId") and
                    re.match(r"USB\\VID_303A&PID_1001(?:\\|&)", d.get("InstanceId") or "", re.I)]
     except (ValueError, TypeError, AttributeError, KeyError) as exc:
         raise ConnectionIssue(CHECK_USBIPD) from exc
+    if not all(isinstance(d["BusId"], str) and re.fullmatch(r"\d+-\d+(?:\.\d+)*", d["BusId"]) for d in devices):
+        raise ConnectionIssue(CHECK_USBIPD)
+    return devices
+
+
+def attach_shared_board(port: str = AUTO):
+    """Only attach the only board, or the board with this MAC. It must be shared. Never elevate or bind."""
+    matches = [d for d in _windows_boards() if port == AUTO or _mac(d["InstanceId"].rpartition("\\")[2]) == _mac(port)]
     if not matches:
-        raise ConnectionIssue(NO_BOARD)
+        raise ConnectionIssue(NO_BOARD if port == AUTO else AWAY)
     if len(matches) > 1:
-        raise ConnectionIssue("Multiple ESP32 boards on Windows. Attach the intended board to WSL with usbipd.")
+        raise ConnectionIssue(MULTIPLE)
     device = matches[0]
     bus = device["BusId"]
-    if not isinstance(bus, str) or not re.fullmatch(r"\d+-\d+(?:\.\d+)*", bus):
-        raise ConnectionIssue(CHECK_USBIPD)
     if device.get("ClientIPAddress"):
         raise ConnectionIssue("ESP32 already attached but no serial port is visible. Check usbipd list.")
     if not device.get("PersistedGuid"):
@@ -88,21 +146,22 @@ def attach_shared_board():
 
 
 def resolve_port(port: str) -> str:
-    if port != AUTO:
+    """The port of a board: "auto" for the only one, the MAC of a chosen one, or a port name, which stays as it is."""
+    if not automatic(port):
         return port
-    found = candidates()
-    if not found and sys.platform == "linux" and os.environ.get("WSL_DISTRO_NAME"):
-        attach_shared_board()
+    found = candidates(port)
+    if not found and _in_wsl():
+        attach_shared_board(port)
         # USB enumeration and udev permissions can lag behind usbipd.
         for _ in range(20):
             time.sleep(0.15)
-            found = candidates()
+            found = candidates(port)
             if found:
                 break
     if len(found) > 1:
         raise ConnectionIssue(MULTIPLE)
     if not found:
-        raise ConnectionIssue(NO_BOARD)
+        raise ConnectionIssue(NO_BOARD if port == AUTO else AWAY)
     return found[0]
 
 
@@ -118,7 +177,7 @@ def connected(port: str, *, timeout=10, current=None):
         try:
             board = DetectBoard(device, timeout=timeout)
         except OSError as exc:
-            if port != AUTO:
+            if not automatic(port):
                 raise
             if exc.errno == errno.EACCES and sys.platform == "linux":
                 raise ConnectionIssue("No serial access. Check device permissions and dialout membership.") from exc
@@ -143,3 +202,12 @@ def probe(port: str, *, current=None) -> dict | None:
         if info.get("model_ok") == "0":
             raise ConnectionIssue("RSED firmware responded but failed to load its detector.")
         return dict(info, serial_port=device)
+
+
+def detector_on(port: str) -> str:
+    """What the board on this port runs, for a list. Empty when it is blank, busy or runs other firmware."""
+    try:
+        info = probe(port)
+    except (OSError, RuntimeError, ValueError):
+        return ""
+    return info.get("model_id") or info["detector"]
