@@ -1,19 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.25.0 (24 December 2026)
+
+Install the detector on each ESP32-S3 once over USB after you update the app. The board then gets the new firmware and the new flash layout. The settings of the microphone and the alert pin stay.
 
 ### Added
 
-- A watchdog restarts the ESP32-S3 when its detector firmware hangs for 10 seconds, and the board listens again. Install the detector again to get this firmware.
+- A watchdog restarts the ESP32-S3 when its detector firmware hangs for 10 seconds, and the board listens again.
 - The details on page 5 and `rsed board info` show why the board started last and how long it has run.
 
 ### Changed
 
-- The ESP32-S3 has a new flash layout with two app partitions of 6 MiB, so that later versions can update it over the network. Install the detector once over USB to get it. The settings of the microphone and the alert pin stay.
+- The ESP32-S3 has a new flash layout with two app partitions of 6 MiB, so that later versions can update it over the network.
 - One app partition is now 6 MiB in place of 15 MiB. A custom INT8 model with a long audio clip can need a shorter clip.
 - RSED can restore, inspect and write boards that use ESP-IDF updates. It follows the app that the bootloader starts.
 - The ESP32-S3 answers the computer while it analyzes audio. A slow computer no longer delays alerts from the microphone of the board.
-- The detector firmware leaves 186 KiB more internal memory free for later functions.
+- The detector firmware leaves 186 KiB more internal memory free for later functions. One second of audio takes 3 ms longer.
 - The alert pin goes off at the end of its hold time. Before, it could wait for the end of an analysis.
 
 ## 0.24.2 (21 December 2026)

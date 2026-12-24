@@ -71,7 +71,7 @@ The table shows how many events the default detector, Strix 4.0, names correctly
 | 98 real recordings with 355 events, on a PC | 80.85% | 70.70% |
 | The same recordings on an ESP32-S3 | 80.00% | 68.73% |
 
-The ESP32-S3 needs 344 ms for each 2-second window and starts a new window every second. [Detectors and scores](docs/en/6-reference/7-detectors-and-scores.md) has the method, the false alerts and the results for each sound.
+The ESP32-S3 needs 347 ms for each 2-second window and starts a new window every second. [Detectors and scores](docs/en/6-reference/7-detectors-and-scores.md) has the method, the false alerts and the results for each sound.
 
 > [!WARNING]
 > RSED misses some sounds and gives some false alarms. The Hospital profile has not been tested in a real hospital. Do not use RSED as your only fire, medical or burglar alarm.
