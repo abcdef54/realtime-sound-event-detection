@@ -14,6 +14,7 @@ from tempfile import mkdtemp
 from ..workspace import home
 
 BLOCK = 0x10000
+READ = 1 << 20  # A lost byte costs one part of this size, not the whole copy.
 OUTSIDE = "Flash outside the app has changed. No write."
 
 
@@ -81,6 +82,28 @@ def connection(port):
             esp._port.close()
 
 
+def read(esp, start, length, tries=5):
+    """Read a part of the flash. Read it again when the serial port loses bytes, as it can on a busy computer."""
+    import esptool
+
+    def drain():
+        esp._port.timeout = 0.2
+        while esp._port.read(BLOCK):
+            pass
+
+    for left in reversed(range(tries)):
+        try:
+            return esp.read_flash(start, length)
+        except esptool.FatalError:
+            if not left:
+                raise
+            # The chip still waits in the old read. An answer of the wrong length ends it.
+            drain()
+            esp.write(b"x")
+            drain()
+            esp.flush_input()
+
+
 def matches(esp, offset, data):
     # ROM/stub checksums detect transfer errors. Stored images also have a SHA-256.
     return esp.flash_md5sum(offset, len(data)).lower() == hashlib.md5(data, usedforsecurity=False).hexdigest()
@@ -113,7 +136,7 @@ class Live:
         if not isinstance(key, slice):
             return self[key:key+1][0]
         start, stop, _ = key.indices(self.size)
-        return self.esp.read_flash(start, stop - start) if stop > start else b""
+        return read(self.esp, start, stop - start) if stop > start else b""
 
 
 def current_flash(esp, board, folder, progress, unsaved=None):
@@ -148,10 +171,9 @@ def saved_copy(board, current):
 
 
 def snapshot(esp, board, progress):
-    import esptool
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     progress("Read complete flash")
-    data = esptool.read_flash(esp, 0, board["size"], no_progress=True)
+    data = b"".join(read(esp, start, READ) for start in range(0, board["size"], READ))
     require(len(data) == board["size"], "Incomplete flash read")
     progress("Verify backup against board")
     require(matches(esp, 0, data), "Flash verification failed")

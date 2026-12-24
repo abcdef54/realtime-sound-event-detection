@@ -10,17 +10,51 @@ from rsed.deployment import flash
 
 
 def test_backup_roundtrip_and_tampering(tmp_path, monkeypatch):
-    esptool = pytest.importorskip("esptool")
+    pytest.importorskip("esptool")
     monkeypatch.setenv("RSED_HOME", str(tmp_path))
     data = bytes(2**20)
     board = dict(chip="esp32s3", size=len(data), mac="00:11:22:33:44:55", revision=2, octal=True)
-    monkeypatch.setattr(esptool, "read_flash", lambda *a, **kw: data)
+    chip = type("Esp", (), dict(read_flash=lambda self, i, n: data[i:i+n]))()
     monkeypatch.setattr(flash, "matches", lambda *a: True)
-    folder = flash.snapshot(None, board, lambda _: None)
+    folder = flash.snapshot(chip, board, lambda _: None)
     assert flash.load_backup(folder)[1] == data
     (folder / "flash.bin").write_bytes(data[:-1] + b"x")
     with pytest.raises(ValueError, match="checksum"):
         flash.load_backup(folder)
+
+
+def test_a_lost_byte_costs_one_part_of_the_backup():
+    esptool = pytest.importorskip("esptool")
+    data = bytes(range(256)) * 1024
+
+    class Chip:
+        """Like the real chip, it answers nothing else until a frame of the wrong length ends a broken read."""
+        def __init__(self, broken):
+            self.broken, self.stuck, self.reads, self.rest, self._port = broken, False, 0, [], self
+
+        def read_flash(self, start, length):
+            self.reads += 1
+            if self.stuck or self.broken:
+                self.broken, self.stuck, self.rest = self.broken - (not self.stuck), True, [b"old data"]
+                raise esptool.FatalError("Corrupt data, expected 0x1000 bytes but received 0xfff bytes.")
+            return data[start:start+length]
+
+        def read(self, size):
+            return self.rest.pop() if self.rest else b""
+
+        def write(self, frame):
+            assert not self.rest and len(frame) != 4
+            self.stuck = False
+
+        def flush_input(self):
+            pass
+
+    chip = Chip(2)
+    assert flash.read(chip, 4096, 8192) == data[4096:12288] and chip.reads == 3
+    chip = Chip(99)
+    with pytest.raises(esptool.FatalError, match="Corrupt"):
+        flash.read(chip, 0, 4096)
+    assert chip.reads == 5
 
 
 def factory():
@@ -177,14 +211,13 @@ def test_name_the_model_in_each_backup(tmp_path, monkeypatch):
 
 
 def test_identical_flash_is_backed_up_once(tmp_path, monkeypatch):
-    esptool = pytest.importorskip("esptool")
+    pytest.importorskip("esptool")
     monkeypatch.setenv("RSED_HOME", str(tmp_path))
     data = factory()
     board = dict(chip="esp32s3", mac="aa", size=len(data), revision=2, octal=True)
     chip = type("Esp", (), dict(flash_md5sum=lambda self, i, n: hashlib.md5(data[i:i+n]).hexdigest(),
-                                read_flash=lambda self, i, n: data[i:i+n]))()
+                                read_flash=lambda self, i, n: (n == flash.READ and reads.append(1)) or data[i:i+n]))()
     reads = []
-    monkeypatch.setattr(esptool, "read_flash", lambda *args, **kwargs: reads.append(1) or data)
     from rsed.deployment.jobs import back_up
     result = back_up(chip, board, "COM8", print)
     first = flash.backups() / result["folder"]

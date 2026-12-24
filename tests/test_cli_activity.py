@@ -113,10 +113,13 @@ def test_reading_the_flash_reports_percentages(tmp_path):
             return b"\xff" * length
 
     seen, chip = [], Chip()
-    jobs.count_reads(chip, tmp_path / "percent")
+    jobs.count_reads(chip, 2 << 20, tmp_path / "percent")
     # The partition table is read first. It must not show as a finished copy.
     assert len(chip.read_flash(0x8000, 4096)) == 4096 and not seen
-    assert len(chip.read_flash(0, 1 << 20, None)) == 1 << 20 and seen == ["0", "25", "50", "75", "100"]
+    assert len(chip.read_flash(0, 1 << 20, None)) == 1 << 20 and seen == ["0", "12", "25", "37", "50"]
+    chip.read_flash(0, 1 << 20)  # A part that is read again does not count back.
+    chip.read_flash(1 << 20, 1 << 20)
+    assert seen[5:] == ["50"] * 6 + ["62", "75", "87", "100"]
 
 
 def test_percentages_reach_the_command(monkeypatch):
