@@ -108,6 +108,7 @@ static bool wifi_use(const WifiConfig& config)
     const bool was_on = g_wifi.name[0] != 0;
     g_wifi = config;
     if (was_on && g_wifi_state != kWifiFailed) {
+        g_wifi_state = kWifiWaiting;  // The user ends this connection, so it does not count as a loss.
         esp_wifi_stop();
         // Its last event ends the old state. Without this wait, the PC could read that state for the new network.
         for (int i = 0; i < 100 && g_wifi_state != kWifiOff; i++) vTaskDelay(1);
