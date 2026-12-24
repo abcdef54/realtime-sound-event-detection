@@ -241,9 +241,10 @@ static void reply_info(void)
 #else
     len += snprintf(text + len, sizeof text - len, "inference_cores 1\n");
 #endif
-    len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\n",
+    len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\nalerts_lost %u\n",
                     g_mic_failed ? "error" : !g_rx ? "none" : g_mic.source == kMicPdm ? "pdm" : "i2s",
-                    (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_event_next - g_event_first));
+                    (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_event_next - g_event_first),
+                    (unsigned)g_notes_lost);
     len += snprintf(text + len, sizeof text - len, "restart %s\nuptime_s %u\n", restart_cause(),
                     (unsigned)(esp_timer_get_time() / 1000000));
     if (g_mic.alert_pin >= 0) {
