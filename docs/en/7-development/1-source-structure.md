@@ -134,12 +134,13 @@ The name shows the size of the network: Tyto uses `mn02`, Strix uses `mn04` and 
 
 The computer and the board talk over USB with requests and replies. The board only sends data when it is asked, so it also works on a charger. The top of [`detect.cc`](../../../rsed_c/firmware/main/detect.cc) describes each request. [`runtime/board.py`](../../../src/rsed/runtime/board.py) is the computer side.
 
-The `detect` app has three tasks, so that slow work in one does not stop the others.
+The `detect` app has four tasks, so that slow work in one does not stop the others.
 
 | Task | Work | File |
 |---|---|---|
 | Microphone | Records audio into a buffer of 41 seconds | `mic_input.h` |
 | Analysis | Runs the detector. Only this task touches the model, the audio stream and the microphone settings | `detect.cc` |
+| Alerts | Keeps the list of alerts and switches the alert pin. The analysis sends it a note about each new sound and does not wait | `alerts.h` |
 | USB | Answers the computer. It hands work on the model to the analysis with `on_analysis` and waits for the result | `usb_commands.h` |
 
 ## Where your data is

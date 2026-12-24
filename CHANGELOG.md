@@ -10,6 +10,7 @@
 ### Changed
 
 - The ESP32-S3 answers the computer while it analyzes audio. A slow computer no longer delays alerts from the microphone of the board.
+- The alert pin goes off at the end of its hold time. Before, it could wait for the end of an analysis.
 
 ## 0.24.2 (21 December 2026)
 
