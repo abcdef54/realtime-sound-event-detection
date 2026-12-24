@@ -28,10 +28,11 @@ def read(board: DetectBoard) -> WifiStatus:
 def join(board: DetectBoard, name: str, password: str, seconds: float = 20, again: float = 8) -> WifiStatus:
     """Save the network and wait for the first result. The board goes on trying after that.
 
-    A good network can miss the first try, so an unclear problem gets `again` seconds for the next one."""
+    A router can refuse the first try even with the right password, because it still remembers the board from before a
+    restart. Only a missing network or a wrong security is certain at once. Other problems get `again` seconds more."""
     start = monotonic()
     now, waited = board.join_wifi(name, password), 0
-    while waited < seconds and (now.state == "joining" or now.problem in ("lost", "silent") and waited < again):
+    while waited < seconds and (now.state == "joining" or now.problem in ("password", "lost", "silent") and waited < again):
         sleep(0.3)
         now, waited = board.wifi(), monotonic() - start
     return now
