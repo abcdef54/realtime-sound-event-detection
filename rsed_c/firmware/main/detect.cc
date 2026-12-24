@@ -261,14 +261,19 @@ static void note_window(void)
         heard[i] = true;
         last[i] = g_next;
     }
-    const int64_t now = esp_timer_get_time();
-    if (loud) alert_pin_on(now);
-    if (started) keep_event(now, started | site << 12, started & loud);
+    if (!started && !loud) return;
+    AlertNote note = {};
+    note.time = esp_timer_get_time();
+    if (started) {
+        note.sounds = started | site << 12;
+        note.loud = started & loud;
+    }
+    note.pin = loud != 0;
+    if (xQueueSend(g_notes, &note, 0) != pdTRUE) g_notes_lost++;  // Never wait: the next audio is coming.
 }
 
 static void listen_step(void)
 {
-    alert_pin_check();
     if (!g_rx || !g_packed || (g_usb_audio && esp_timer_get_time() < g_usb_until)) return;
     if (g_usb_audio) listen_again();
     const uint32_t ready = g_blocks - g_next;
@@ -295,8 +300,8 @@ static void listen_step(void)
 static bool apply_config(const MicConfig& config)
 {
     test_stop();
+    alerts_stop();
     const bool ok = mic_start(config);
-    g_alert_until = 0;
     listen_again();
     return ok;
 }
@@ -354,7 +359,7 @@ static void watchdog_start(void)
     config.timeout_ms = kWatchdogMs;
     config.trigger_panic = true;  // The default only prints a warning.
     ESP_ERROR_CHECK(esp_task_wdt_init(&config));
-    ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));  // The analysis. The capture task adds itself.
+    ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));  // The analysis. The capture and alert tasks add themselves.
 }
 
 extern "C" void app_main(void)
@@ -394,6 +399,7 @@ extern "C" void app_main(void)
     if (ok && g_pcm && g_mel && g_usb_data) esp_nn_dual_core_enable();
 #endif
     g_packed = (uint8_t*)heap_caps_malloc(kKept * (4 + kPacked), MALLOC_CAP_SPIRAM);
+    ESP_ERROR_CHECK(xTaskCreatePinnedToCore(alert_task, "alerts", 3072, nullptr, 3, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     MicConfig saved;
     if (ok && g_pcm && g_mel && g_usb_data && config_load(&saved)) apply_config(saved);
     // The analysis stays on core 0. Without a request, the USB task sleeps.
