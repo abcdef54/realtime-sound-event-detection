@@ -12,7 +12,7 @@ from .base import Command, command, group, install_command
 from ..detector import DEFAULT_BUNDLE
 
 group("board", "Install, back up and set up an ESP32",
-      "board info", f"board install {DEFAULT_BUNDLE}", "board backup", "board mic --type i2s --test", "board alerts")
+      "board info", f"board install {DEFAULT_BUNDLE}", "board backup", "board mic --type i2s --test", "board wifi", "board alerts")
 
 
 def port_arg(p) -> None:
@@ -25,6 +25,7 @@ def board_errors():
     """The shared code names the keys and pages of the app. Name the command instead."""
     from ..deployment.flash import OUTSIDE
     from ..reallife.board_mic import BAD_PINS, NO_MIC, NO_SUPPORT
+    from ..reallife.board_wifi import NO_WIFI
     from ..tui.connection import MULTIPLE, NO_BOARD, NO_USBIPD, WRONG_FIRMWARE, candidates
     install = f"rsed board install {DEFAULT_BUNDLE}"
     try:
@@ -40,6 +41,7 @@ def board_errors():
             NO_USBIPD: "WSL needs usbipd-win to attach USB devices. Install it on Windows, or name the port with --port.",
             WRONG_FIRMWARE: f"No RSED reply. Close other serial programs. To install RSED on an ESP32-S3 N16R8, run '{install}'.",
             NO_SUPPORT: f"This ESP32 firmware cannot use a microphone. Update it with '{install}'.",
+            NO_WIFI: f"This ESP32 firmware cannot use Wi-Fi. Update it with '{install}'.",
             NO_MIC: "The ESP32 has no microphone set up. Run 'rsed board mic --type i2s' first.",
             BAD_PINS: "The ESP32 cannot start its microphone. Check its pins with 'rsed board mic'.",
             OUTSIDE: "The boot area or the saved settings also changed since this backup. Nothing was written. "
@@ -77,6 +79,7 @@ def _confirm(args, action: str):
 
 
 def _show(info: dict) -> None:
+    from ..reallife.board_wifi import STATES
     from ..tui.device import RESTARTS, chip_name, running
     rows = [("Runs", info.get("model_id") or info.get("detector", "?")), ("Port", info.get("serial_port", "?"))]
     if info.get("standalone") == "1":
@@ -90,6 +93,8 @@ def _show(info: dict) -> None:
                                     "error": "cannot start, check its pins"}.get(mic, str(mic).upper())))
         if mic is not None:
             rows.append(("New alerts", info.get("events", "0")))
+        if "wifi" in info:
+            rows.append(("Wi-Fi", STATES[info["wifi"]].lower()))
         if "restart" in info:
             rows += [("Last start", RESTARTS.get(info["restart"], info["restart"])), ("Running for", running(info))]
     for name, value in rows:
@@ -308,6 +313,56 @@ class BoardMic(Command):
                       f"{'right' if settings.right else 'left'} channel, gain {settings.gain_db} dB")
             print("Alert pin   " + (f"GPIO {settings.alert_pin}, {'low' if settings.alert_low else 'high'} for "
                                     f"{settings.hold_s} s" if settings.alert_pin >= 0 else "none"))
+
+
+@command
+class BoardWifi(Command):
+    path = ("board", "wifi")
+    working = "Reading the ESP32"
+    help = "Connect the ESP32 to a Wi-Fi network"
+    description = ("Without options, show the network and its state. With --name, the command asks for the password and saves\n"
+                   "both on the board. A script can send the password on the standard input. The ESP32 only uses 2.4 GHz.\n"
+                   "The board never sends the password back, but a firmware backup of the board contains it.")
+    examples = ("board wifi", 'board wifi --name "My network"', "board wifi --name Cafe --open", "board wifi --forget")
+
+    def add_arguments(self, p):
+        choice = p.add_mutually_exclusive_group()
+        choice.add_argument("--name", metavar="NAME", help="Name of the network (SSID)")
+        choice.add_argument("--forget", action="store_true", help="Remove the saved network from the board")
+        p.add_argument("--open", action="store_true", help="The network has no password")
+        port_arg(p)
+
+    def run(self, args):
+        from getpass import getpass
+        from .. import board
+        from ..reallife.board_wifi import NO_NAME, NO_PASSWORD, PROBLEMS, details, join, read
+        from ..runtime.board import wifi_settings
+        if args.open and not args.name:
+            raise SystemExit("Name the network with --name.")
+        password = ""
+        if args.name is not None and not args.open:
+            password = (WORK.ask(f"Password of {args.name}: ", getpass) if sys.stdin.isatty() else
+                        sys.stdin.readline().rstrip("\r\n"))
+        with board_errors():
+            if args.name is not None:
+                if not args.name or not (password or args.open):
+                    raise ValueError(NO_PASSWORD.replace("choose a network without a password", "add --open")
+                                     if args.name else NO_NAME)
+                wifi_settings(args.name, password)  # Refuse a wrong length before the board is needed.
+            with board.connect(args.port) as device:
+                now = read(device)
+                if args.forget:
+                    device.forget_wifi()
+                    print("The board forgot its network.")
+                    return
+                if args.name is not None:
+                    now = join(device, args.name, password)
+                    print("Saved on the board.")
+        for name, value in details(now):
+            print(f"{name:<18}{value}")
+        if now.problem and now.state != "joined":
+            print(PROBLEMS[now.problem])
+            print("The board tries again on its own.")
 
 
 @command

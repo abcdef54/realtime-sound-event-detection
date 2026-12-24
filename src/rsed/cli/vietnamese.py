@@ -189,6 +189,16 @@ VI = {
     "How long the pin stays active": "Thời gian chân báo động bật",
     "Listen for 3 seconds and print the highest level": "Nghe 3 giây và in mức âm lớn nhất",
     "Activate the alert pin for 2 seconds": "Bật chân báo động trong 2 giây",
+    "Connect the ESP32 to a Wi-Fi network": "Kết nối ESP32 với một mạng Wi-Fi",
+    "Without options, show the network and its state. With --name, the command asks for the password and saves\n"
+    "both on the board. A script can send the password on the standard input. The ESP32 only uses 2.4 GHz.\n"
+    "The board never sends the password back, but a firmware backup of the board contains it.":
+        "Nếu không có tùy chọn, lệnh hiện mạng và trạng thái của nó. Với --name, lệnh hỏi mật khẩu rồi lưu cả hai\n"
+        "vào bo. Script có thể gửi mật khẩu qua đầu vào chuẩn. ESP32 chỉ dùng được Wi-Fi 2,4 GHz.\n"
+        "Bo không bao giờ gửi lại mật khẩu, nhưng bản sao lưu firmware của bo có chứa mật khẩu.",
+    "Name of the network (SSID)": "Tên mạng (SSID)",
+    "Remove the saved network from the board": "Xóa mạng đã lưu khỏi bo",
+    "The network has no password": "Mạng không có mật khẩu",
     "Read the alerts that the ESP32 heard without the computer":
         "Đọc các cảnh báo mà ESP32 tự nghe được khi không có máy tính",
     "Move the alerts from the board into the alert log of the active workspace, then show the newest rows.":

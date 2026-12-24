@@ -13,7 +13,7 @@ from rsed.deployment import flash, jobs
 from rsed.reallife import board_mic, microphone
 from rsed.reallife.monitor import read_log
 from rsed.recordings import RecordingStore
-from rsed.runtime.board import BoardEvent, MicSettings
+from rsed.runtime.board import BoardEvent, MicSettings, WifiStatus, wifi_settings
 from rsed.samples import SAMPLES
 from rsed.tui import connection
 
@@ -25,10 +25,11 @@ class Board:
         self.now = self.kept = MicSettings("i2s", False, 4, 5, 6, 20)
         self.alerts = 2
         self.applied = []
+        self.network, self.results = WifiStatus("off", "", "", False, 0, "", 0, 0), []
 
     def info(self):
         return dict(detector="Strix 4.0", mic=self.now.source, events=str(self.alerts), sites=["home", "hospital"],
-                    hazards=["explosion", "glass_break"], serial_port="/dev/test", restart="watchdog", uptime_s="3725")
+                    hazards=["explosion", "glass_break"], serial_port="/dev/test", restart="watchdog", uptime_s="3725", wifi=self.network.state)
 
     def settings(self):
         return self.now
@@ -36,6 +37,19 @@ class Board:
     def apply(self, settings, *, save=False):
         self.now = settings
         self.applied.append((settings, save))
+
+    def wifi(self):
+        if self.results:
+            self.network = self.results.pop(0)
+        return self.network
+
+    def join_wifi(self, name, password=""):
+        self.applied.append((name, password))
+        self.network = WifiStatus("joining" if name else "off", "", name, not password, 0, "", 0, 0)
+        return self.network
+
+    def forget_wifi(self):
+        self.join_wifi("")
 
     def events(self, keep=0):
         found = [BoardEvent(5, 0, 0b10, 0b10)] * self.alerts
@@ -151,6 +165,50 @@ def test_microphone_settings(device, capsys, monkeypatch):
     monkeypatch.setattr(board_mic, "level", lambda board, settings: 0)
     main(["board", "mic", "--test"])
     assert "No signal" in capsys.readouterr().out
+
+
+def test_wifi(device, capsys, monkeypatch):
+    import io
+    from rsed.reallife import board_wifi
+    monkeypatch.setattr(board_wifi, "sleep", lambda seconds: None)
+
+    def run(*args, typed=""):
+        monkeypatch.setattr(sys, "stdin", io.StringIO(typed))
+        main(["board", "wifi", *args])
+        return capsys.readouterr().out
+
+    assert "Not set up" in run() and not device.applied
+    waiting = WifiStatus("waiting", "missing", "Home", False, 0, "", 0, 0)
+    device.results = [device.network, replace(waiting, state="joining"), replace(waiting, problem="lost"), waiting]
+    out = run("--name", "Home", typed="secret-password\n")
+    assert device.applied == [("Home", "secret-password")] and "secret" not in out
+    assert "Network not found" in out and "tries again" in out
+    device.results = [device.network, WifiStatus("joined", "", "Cafe", True, -52, "192.168.1.20", 1, 1766570000)]
+    out = run("--name", "Cafe", "--open")
+    assert device.applied[-1] == ("Cafe", "")
+    assert all(text in out for text in ("Connected", "-52 dBm", "192.168.1.20", "2025-12-24")) and "tries again" not in out
+    main(["board", "info"])
+    assert "Wi-Fi       connected" in capsys.readouterr().out
+    assert "forgot" in run("--forget") and device.applied[-1] == ("", "")
+    count = len(device.applied)
+    for wrong, typed in ((["--name", "Home"], "\n"), (["--name", "Home"], "short\n"), (["--name", "é" * 17, "--open"], ""),
+                         (["--name", ""], "password\n"), (["--open"], ""), (["--name", "Home", "--forget"], "")):
+        with pytest.raises(SystemExit):
+            run(*wrong, typed=typed)
+    assert len(device.applied) == count
+    monkeypatch.setattr(Board, "info", lambda self: dict(detector="Strix 4.0"))
+    with pytest.raises(SystemExit, match="Update it with"):
+        run()
+
+
+def test_wifi_bytes_fit_the_firmware():
+    from pathlib import Path
+    source = (Path(__file__).parents[1] / "rsed_c/firmware/main/wifi.h").read_text(encoding="utf-8")
+    data = wifi_settings("Nhà tôi", "p" * 63)
+    assert f"sizeof(WifiConfig) == {len(data)}" in source and f"sizeof(WifiStatus) == {WifiStatus.LAYOUT.size}" in source
+    assert data[:33].rstrip(b"\0").decode() == "Nhà tôi" and data[33:97] == b"p" * 63 + b"\0"
+    now = WifiStatus.unpack(WifiStatus.LAYOUT.pack(3, 201, 0, 0, bytes(4), 2, 0, "Nhà tôi".encode()))
+    assert (now.state, now.problem, now.name, now.ip, now.losses) == ("waiting", "missing", "Nhà tôi", "", 2)
 
 
 def test_alerts_and_info(device, capsys):

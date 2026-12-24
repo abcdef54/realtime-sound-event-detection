@@ -16,6 +16,7 @@ import numpy as np
 DEFAULT_PORT = "COM3" if sys.platform == "win32" else "/dev/ttyACM0"
 CMD_INFO, CMD_RESET, CMD_AUDIO, CMD_MEL, CMD_MODEL = 1, 4, 5, 6, 7
 CMD_CONFIG, CMD_LIVE, CMD_EVENTS, CMD_TEST = 10, 11, 12, 13  # Only firmware with a `mic` line in INFO answers these.
+CMD_WIFI = 14  # Only firmware with a `wifi` line in INFO answers this.
 BLOCK = 320  # samples in one block of the board's microphone
 # The other pins of an ESP32-S3 with octal PSRAM serve flash, PSRAM, USB, UART0 or the boot mode.
 PINS = (*range(1, 19), 21, *range(38, 43), 47, 48)
@@ -67,6 +68,41 @@ class MicSettings:
         if any(pin not in PINS for pin in used):
             return "Use GPIO 1-18, 21, 38-42, 47 or 48."
         return "Use a different GPIO for each signal." if len(set(used)) < len(used) else ""
+
+
+@dataclass(frozen=True)
+class WifiStatus:
+    """The network of the board (WifiStatus in wifi.h). The board never sends its password."""
+    state: str     # off, joining, joined, waiting or error
+    problem: str   # why the last connection ended: "", password, missing, security or lost
+    name: str
+    open: bool     # the network has no password
+    rssi: int      # dBm, 0 without a connection
+    ip: str
+    losses: int    # connections that ended since power-on
+    time: int      # seconds since 1970 (UTC), 0 until the board knows the time
+
+    LAYOUT = struct.Struct("<BBbB4sII36s")
+    STATES = ("off", "joining", "joined", "waiting", "error")
+
+    @classmethod
+    def unpack(cls, data: bytes) -> WifiStatus:
+        state, reason, rssi, is_open, ip, losses, seconds, name = cls.LAYOUT.unpack(data)
+        # The numbers are wifi_err_reason_t of ESP-IDF.
+        problem = ("" if not reason else "password" if reason in (15, 202, 204) else
+                   "missing" if reason in (201, 212) else "security" if reason in (210, 211) else "lost")
+        return cls(cls.STATES[state], problem, name.partition(b"\0")[0].decode("utf-8", "replace"), bool(is_open), rssi,
+                   ".".join(map(str, ip)) if any(ip) else "", losses, seconds)
+
+
+def wifi_settings(name: str, password: str) -> bytes:
+    """What the board saves for a network. An empty name forgets the network."""
+    ssid, secret = name.encode(), password.encode()
+    if len(ssid) > 32 or b"\0" in ssid + secret:
+        raise ValueError("A Wi-Fi name has at most 32 bytes.")
+    if secret and not 8 <= len(secret) <= 63:
+        raise ValueError("A Wi-Fi password has 8 to 63 characters.")
+    return struct.pack("<33s64s3x", ssid, secret)
 
 
 @dataclass
@@ -208,6 +244,28 @@ class DetectBoard:
         self._expect(b"RSCF")
         status = self._u32()
         return status, MicSettings.unpack(self._read(16))
+
+    def wifi(self) -> WifiStatus:
+        self._request(CMD_WIFI)
+        return self._wifi()[1]
+
+    def join_wifi(self, name: str, password: str = "") -> WifiStatus:
+        """Save a 2.4 GHz network on the board and use it from now on. The connection follows in the background."""
+        settings = wifi_settings(name, password)
+        self._request(CMD_WIFI, len(settings), settings)
+        status, now = self._wifi()
+        if status:
+            raise ValueError({1: "The ESP32 refused these settings.", 3: "The ESP32 could not save its settings."}.get(
+                status, "The ESP32 cannot start its Wi-Fi."))
+        return now
+
+    def forget_wifi(self) -> None:
+        self.join_wifi("")
+
+    def _wifi(self):
+        self._expect(b"RSWF")
+        status = self._u32()
+        return status, WifiStatus.unpack(self._read(WifiStatus.LAYOUT.size))
 
     def live(self, window: int = 0, block: int = 0, *, restart: bool = False, audio: bool = False) -> LiveReply:
         """The windows and the audio of the board's microphone that follow `window` and `block`."""
