@@ -168,7 +168,7 @@ def test_restart_cause_in_the_app():
     from rsed.tui.device import RESTARTS, board_details
     from rsed.tui.i18n import Translator
     vi = Translator("vi")
-    source = (Path(__file__).parents[1] / "rsed_c/firmware/main/detect.cc").read_text(encoding="utf-8")
+    source = (Path(__file__).parents[1] / "rsed_c/firmware/main/usb_commands.h").read_text(encoding="utf-8")
     for key, text in RESTARTS.items():
         assert f'return "{key}";' in source  # The firmware and the app use the same keys.
         assert key == "usb" or vi(text) != text

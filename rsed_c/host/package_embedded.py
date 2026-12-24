@@ -11,7 +11,7 @@ FILES = (
     "core/rsed_mel_tables.h", "core/models/strix_4_0.h",
     "firmware/CMakeLists.txt", "firmware/dependencies.lock", "firmware/partitions.csv",
     "firmware/sdkconfig.defaults", "firmware/main/CMakeLists.txt", "firmware/main/detect.cc", "firmware/main/usb_frames.h",
-    "firmware/main/mic_input.h",
+    "firmware/main/mic_input.h", "firmware/main/usb_commands.h",
     "firmware/main/esp32s3_conv.c", "firmware/main/conv_check.h", "firmware/main/idf_component.yml",
 )
 TABLE = b"""extern const uint8_t _binary_features_int8_tflite_start[] asm("_binary_features_int8_tflite_start");
