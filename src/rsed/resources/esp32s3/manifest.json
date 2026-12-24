@@ -6,43 +6,43 @@
   "apps": {
     "bubo_3.5": {
       "bundle_sha256": "c308ada34045d39f2b1158ad1aee55e67d632db97da94d3351a3c2115a04a532",
-      "sha256": "11ee019d586debe4b7d5d8e418a1ecbba3af31e66dbdac21452ae3612e1504e8",
-      "model_offset": 123368
+      "sha256": "1b30e81c7bc3c6832403917583a44ebf1290874531ce7f556366f5e794760f0b",
+      "model_offset": 123652
     },
     "strix_3.5": {
       "bundle_sha256": "6d2a136dadbf2506ca508f72ece71d995e14b7beaacacf477ddcae7002fd6a6f",
-      "sha256": "c9b232e9354b9658b1becefd97940239b2f40b8e7b9ce2b7bfc80bff1eaaca4a",
-      "model_offset": 119864
+      "sha256": "ebf3c8835399c81096d28dbafc7eec5f6013455167779adb65300418f61a3e61",
+      "model_offset": 120148
     },
     "strix_3.6": {
       "bundle_sha256": "7e9ac89f64eac6aed4e281c142eceb1ca57db8ffa1c95b2bd843006d7827842f",
-      "sha256": "8769ac771bfc0596080a5e38baaec2d3c719ed1d49413433d7ce160a881c2a06",
-      "model_offset": 123556
+      "sha256": "595f0bad776a7d22a49fe0380fda46d59d4c6a2a46415e301228f4395e79a33f",
+      "model_offset": 123840
     },
     "strix_3.7_quiet": {
       "bundle_sha256": "824b2a83b60db3a7913750003b10cef9413937ee0ef36d43501062ce0d4bea6d",
-      "sha256": "56b52defbe4dd325990bac400012951bbee56e2cc16ccbbea1e2f6f407601ee5",
-      "model_offset": 119332
+      "sha256": "8dfe4b9e0625168953e2094bcc49fef39ea92d55dc4d9215760129c1d2196115",
+      "model_offset": 119616
     },
     "strix_3.8": {
       "bundle_sha256": "85935c650646cb17b811959c2222065e61d90797eb4c7c1b80a711e8f4fbc91f",
-      "sha256": "7d9c977e9881e91edaa1966e5ecc3c6202cc5c985903ad894b4d2a3d1f0de387",
-      "model_offset": 123556
+      "sha256": "2798af7f186869085ece3a7e6b6572346258abafc15dc28b2129a900b3239c7f",
+      "model_offset": 123840
     },
     "strix_4.0": {
       "bundle_sha256": "0e9aebeb66e17ce6e6735262e5b58de5b234d8692c2807f10c7267af81906267",
-      "sha256": "7ef24f1a21a430c4b3a84061b3ac59ed7a7d5748c0cffa11a848b044867217c6",
-      "model_offset": 123556
+      "sha256": "4847995dd03b121dfd2ef9e0aeea9b2557b1086342e62b19126f4f57bd35884d",
+      "model_offset": 123840
     },
     "tyto_3.5": {
       "bundle_sha256": "c403daecd8993259aa2b5892533ccb30999663c78bb6899658c9f37c09cd1a95",
-      "sha256": "150e9f6ea3c15fa9ace08ccb1ce68a599e5f6a169d41dce103be204e15b3e126",
-      "model_offset": 112784
+      "sha256": "4c89d9fadd66852236a23effabb94ec880cdda6beb676d3053fa6dfe1bf5b545",
+      "model_offset": 113068
     },
     "tyto_3.6": {
       "bundle_sha256": "7f94ede02e4b95b0d9ada83e159ff243f18232f0f2024206f2cf883a49d6abb3",
-      "sha256": "0f0086cf8ec5027d5c44d7a3a52d42c77b221bd7a4eadeafa0b129bc2fb3ef7d",
-      "model_offset": 108104
+      "sha256": "e2103589f884e1c1abb87796eda37bd86f0c503029242f9eef8d5ac94eec5910",
+      "model_offset": 108388
     }
   }
 }
