@@ -25,7 +25,7 @@ static void on_config(uint32_t n, uint32_t flags)
         if (g_usb_lost) return;
         bool ok = false;
         if (config_ok(config)) on_analysis([&] { ok = apply_config(config); });
-        status = !config_ok(config) ? 1 : !ok ? 2 : (flags & 1) && !config_save(config) ? 3 : 0;
+        status = !config_ok(config) ? 1 : !ok ? 2 : (flags & 1) && !settings_write("mic", &config, sizeof config) ? 3 : 0;
     } else if (n) {
         drain(n);
         status = 1;

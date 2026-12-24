@@ -9,13 +9,11 @@
 #include "driver/i2s_pdm.h"
 #include "driver/i2s_std.h"
 #include "esp_heap_caps.h"
-#include "esp_partition.h"
 #include "esp_task_wdt.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
-#include "nvs.h"
-#include "nvs_flash.h"
+#include "settings.h"
 
 enum { kMicNone = 0, kMicI2s = 1, kMicPdm = 2 };
 
@@ -196,51 +194,12 @@ static bool mic_start(const MicConfig& config)
     return !g_mic_failed;
 }
 
-// The settings partition stays untouched until the user saves a setting, so that a new board still equals its backup.
-static bool settings_blank(const esp_partition_t* part)
-{
-    static uint32_t words[256];
-    for (size_t at = 0; at < part->size; at += sizeof words) {
-        if (esp_partition_read(part, at, words, sizeof words) != ESP_OK) return true;
-        for (uint32_t word : words) {
-            if (word != UINT32_MAX) return false;
-        }
-    }
-    return true;
-}
-
-static const esp_partition_t* settings(void)
-{
-    return esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_NVS, NVS_DEFAULT_PART_NAME);
-}
-
 static bool config_load(MicConfig* config)
 {
-    const esp_partition_t* part = settings();
-    nvs_handle_t nvs;
-    if (!part || settings_blank(part) || nvs_flash_init() != ESP_OK || nvs_open("rsed", NVS_READONLY, &nvs) != ESP_OK) {
-        return false;
-    }
     MicConfig found;
-    size_t len = sizeof found;
-    const bool ok = nvs_get_blob(nvs, "mic", &found, &len) == ESP_OK && len == sizeof found && config_ok(found);
-    nvs_close(nvs);
-    if (ok) *config = found;
-    return ok;
-}
-
-static bool config_save(const MicConfig& config)
-{
-    if (!settings()) return false;
-    esp_err_t err = nvs_flash_init();
-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        err = nvs_flash_erase() == ESP_OK ? nvs_flash_init() : ESP_FAIL;
-    }
-    nvs_handle_t nvs;
-    if (err != ESP_OK || nvs_open("rsed", NVS_READWRITE, &nvs) != ESP_OK) return false;
-    const bool ok = nvs_set_blob(nvs, "mic", &config, sizeof config) == ESP_OK && nvs_commit(nvs) == ESP_OK;
-    nvs_close(nvs);
-    return ok;
+    if (!settings_read("mic", &found, sizeof found) || !config_ok(found)) return false;
+    *config = found;
+    return true;
 }
 
 // A stand-in for a microphone. I2S1 sends recorded frames to the data pin, and I2S0 reads them from the same pin.
