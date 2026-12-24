@@ -81,7 +81,7 @@ static tflite::MicroInterpreter* g_it;
 static rsed_detector_t g_det;
 static int16_t* g_pcm;     // the last kWin samples (PSRAM)
 static int g_have;         // valid samples in g_pcm (right-aligned)
-static float* g_mel;       // mel of the last window, mel-major [128][200] (internal RAM)
+static float* g_mel;       // mel of the last window, mel-major [128][200] (PSRAM)
 static bool g_mel_valid;   // g_mel belongs to the window that ended exactly one hop ago
 static char g_model_sha[65];
 static bool g_model_ok;    // the staged model is the detector's feature model
@@ -394,7 +394,7 @@ extern "C" void app_main(void)
     bool ok = g_it->AllocateTensors() == kTfLiteOk;
     g_pcm = (int16_t*)heap_caps_calloc(kWin, sizeof(int16_t), MALLOC_CAP_SPIRAM);
     g_usb_data = (uint8_t*)heap_caps_malloc(kUsbBytes, MALLOC_CAP_SPIRAM);
-    g_mel = (float*)heap_caps_malloc(RSED_N_MELS * kFrames * sizeof(float), MALLOC_CAP_INTERNAL);
+    g_mel = (float*)heap_caps_malloc(RSED_N_MELS * kFrames * sizeof(float), MALLOC_CAP_SPIRAM);
     rsed_detector_init(&g_det, kCfg);
     reset_stream();
     printf("rsed detect: %s with %s (%s), %s; switching the USB console to binary mode\n", kCfg->name,
