@@ -13,12 +13,12 @@ cd rsed_c/firmware
 idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
 ~~~
 
-**Giữ lại firmware gốc trước.** Kiểm tra cổng, định danh bo, dung lượng flash, bảng phân vùng thật và một bản sao đầy đủ khôi phục được. Giữ mọi bản sao ngoài kho mã nguồn. Cấu hình đã thử là bo 16 MiB không mã hóa, có phân vùng ứng dụng factory 15 MiB tại 0x10000. Không dùng các địa chỉ này với sơ đồ khác. Xem [quy trình sao lưu và khôi phục](#sao-lưu-ghi-và-khôi-phục).
+**Giữ lại firmware gốc trước.** Kiểm tra cổng, định danh bo, dung lượng flash, bảng phân vùng thật và một bản sao đầy đủ khôi phục được. Giữ mọi bản sao ngoài kho mã nguồn. Cấu hình đã thử là bo 16 MiB không mã hóa, có bảng phân vùng của RSED 0.25, trong đó ứng dụng đang dùng là `ota_0` 6 MiB tại 0x20000. Không dùng các địa chỉ này với sơ đồ khác. Xem [quy trình sao lưu và khôi phục](#sao-lưu-ghi-và-khôi-phục).
 
 Chỉ với sơ đồ đó, lệnh sau ghi riêng ứng dụng. Thay PORT bằng cổng thật. Đóng các phần mềm khác đang dùng cổng và giữ nguồn.
 
 ~~~sh
-esptool --chip esp32s3 -p PORT write-flash 0x10000 build_wave/rsed_fw.bin
+esptool --chip esp32s3 -p PORT write-flash 0x20000 build_wave/rsed_fw.bin
 ~~~
 
 Nhấn **5 → U** và kiểm tra dòng RSED Waveform v1. Ở tab **4**, chọn gói INT8 và **Chạy trên ESP32**. So sai khác thô, thời gian suy luận trên bo và độ chính xác. Khi khôi phục ứng dụng gốc, thay **mọi sector mà ảnh thử đã ghi** bằng các byte gốc tương ứng. Đối chiếu toàn bộ flash với bản sao, rồi kiểm tra tên mô hình và mã băm bằng **5 → U**.
@@ -27,7 +27,7 @@ Nhấn **5 → U** và kiểm tra dòng RSED Waveform v1. Ở tab **4**, chọn 
 
 Waveform v1 chạy mô hình riêng từ PSRAM của ESP32-S3 N16R8. PC vẫn chuẩn bị âm thanh, đối chiếu đầu ra INT8, ghép sự kiện và lưu điểm. Mỗi lần chạy, ứng dụng kiểm tra loại firmware, gửi mô hình qua USB và đối chiếu SHA-256. Firmware Strix không nhận đồ thị động. Chế độ đo qua USB không ghi flash.
 
-**Thay ứng dụng trên bo sẽ ngắt firmware hiện tại.** Ưu tiên bo thử riêng. Chỉ dùng các bước dưới đây khi đã xác nhận bảng phân vùng factory 15 MiB tại `0x10000`, flash 16 MiB, không mã hóa và có bản sao khôi phục được. Dừng nếu khác cấu hình. Đóng ứng dụng và trình theo dõi cổng trước khi ghi. Không ngắt nguồn trong lúc ghi.
+**Thay ứng dụng trên bo sẽ ngắt firmware hiện tại.** Ưu tiên bo thử riêng. Chỉ dùng các bước dưới đây khi đã xác nhận ứng dụng đang dùng là `ota_0` 6 MiB tại `0x20000`, flash 16 MiB, không mã hóa và có bản sao khôi phục được. Dừng nếu khác cấu hình. Đóng ứng dụng và trình theo dõi cổng trước khi ghi. Không ngắt nguồn trong lúc ghi.
 
 1. Mở môi trường ESP-IDF 6.1. Trên Windows dùng ESP-IDF PowerShell. Trên Linux hoặc macOS, nạp `export.sh` của bản cài. Từ thư mục dự án, biên dịch bằng
 
@@ -53,7 +53,7 @@ python -c "import os,sys,subprocess; from pathlib import Path; p=Path('partition
 Chỉ sau khi đã xác nhận đúng bo và sơ đồ trên, ghi riêng ảnh ứng dụng.
 
 ```sh
-esptool --chip esp32s3 -p PORT write-flash 0x10000 rsed_fw.bin
+esptool --chip esp32s3 -p PORT write-flash 0x20000 rsed_fw.bin
 ```
 
 4. Mở lại RSED, nhấn **5 → U** và kiểm tra dòng **RSED Waveform v1**. Ở **4**, chọn mô hình INT8 và **Chạy trên ESP32**. Xem thời gian, số đầu ra khác PC và vùng tensor. Thử lại trên PC với cùng bộ. Để dùng lại Strix, đóng RSED, khôi phục bản ứng dụng gốc theo hướng dẫn bên dưới.
@@ -61,8 +61,8 @@ esptool --chip esp32s3 -p PORT write-flash 0x10000 rsed_fw.bin
 5. Tạo tệp chỉ chứa các sector mà ảnh thử đã ghi. Lệnh Python hoạt động trong cả hai loại terminal. Tệp `original.bin` phải thuộc đúng bo và đúng lần thử. Giữ nguyên tệp `rsed_fw.bin` đã nạp.
 
 ```sh
-python -c "from pathlib import Path as P; b=P('original.bin').read_bytes(); n=(P('rsed_fw.bin').stat().st_size+4095)//4096*4096; assert len(b)==16777216 and 0<n<=15728640; P('app-original.bin').open('xb').write(b[65536:65536+n])"
-esptool --chip esp32s3 -p PORT write-flash 0x10000 app-original.bin
+python -c "from pathlib import Path as P; b=P('original.bin').read_bytes(); n=(P('rsed_fw.bin').stat().st_size+4095)//4096*4096; assert len(b)==16777216 and 0<n<=6291456; P('app-original.bin').open('xb').write(b[131072:131072+n])"
+esptool --chip esp32s3 -p PORT write-flash 0x20000 app-original.bin
 esptool --chip esp32s3 -p PORT verify-flash 0 original.bin
 ```
 
