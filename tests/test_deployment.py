@@ -2,6 +2,7 @@
 import hashlib
 import json
 import struct
+import zlib
 
 import pytest
 
@@ -34,6 +35,33 @@ def single_app(name):
     rows = b"".join(struct.pack("<HBBII16sI", 0x50AA, *row, 0) for row in (
         (1, 2, 0x9000, 0x6000, b"nvs"), (1, 1, 0xf000, 0x1000, b"phy_init"), (0, 0, 0x10000, 0xf00000, name)))
     return (rows + b"\xeb\xeb" + b"\xff" * 14 + hashlib.md5(rows).digest()).ljust(4096, b"\xff")
+
+
+def ota_entry(number, state=2):
+    """What the bootloader stores for an app that starts. State 2 is valid."""
+    sequence = struct.pack("<I", number)
+    return sequence + b"\xff" * 20 + struct.pack("<II", state, zlib.crc32(sequence, 0xffffffff))
+
+
+def test_follow_the_app_that_the_bootloader_starts():
+    from rsed.deployment.image import DETECTOR
+    from rsed.deployment.layout import app_slot
+    table = (DETECTOR / "partitions.bin").read_bytes()
+    first, second = (0x20000, 0x600000), (0x620000, 0x600000)
+    # Read from an ESP32-S3 after its first start with this table.
+    seen = bytes.fromhex("01000000" + "ff" * 20 + "020000009a984347")
+    assert ota_entry(1) == seen
+    empty = b"\xff" * 32
+    for entries, slot in (((empty, empty), first), ((seen, empty), first), ((seen, ota_entry(2)), second),
+                          ((ota_entry(3), ota_entry(2)), first), ((seen, ota_entry(2, 4)), first),
+                          ((seen, ota_entry(2)[:-1] + b"x"), first), ((ota_entry(2, 0xffffffff), empty), second)):
+        data = bytearray(b"\xff" * (1 << 24))
+        data[0x8000:0x8000+len(table)], data[0x10000:0x10020], data[0x11000:0x11020] = table, *entries
+        assert app_slot(bytes(data)) == slot
+    for entries in ((seen, ota_entry(2, 1)), (seen, ota_entry(2, 0)), (seen[:-1] + b"x", empty)):
+        data[0x10000:0x10020], data[0x11000:0x11020] = entries
+        with pytest.raises(ValueError, match="Active OTA"):
+            app_slot(bytes(data))
 
 
 def test_restore_restricts_writes(tmp_path, monkeypatch):
@@ -407,9 +435,9 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
     ours = bytearray(blank)
     ours[:len(boot)], ours[0x8000:0x8000+len(table)], ours[0x9000:0x9010] = boot, table, b"settings saved  "
     ours[0x12000:0x12010], ours[0x20000:0x120000] = b"network settings", b"\xe9" + bytes(0xfffff)
-    # An update over the network chose the second app.
+    # An update that has not confirmed itself can still be undone by the bootloader.
     updated = bytearray(ours)
-    updated[0x10000:0x10004] = b"\x02\0\0\0"
+    updated[0x10000:0x10020] = ota_entry(2, 1)
     # RSED 0.24 had one app of 15 MiB. A board of another project can have settings at the same place.
     older = bytearray(ours)
     older[0x8000:0x9000], older[0x10000:0x120000] = single_app(b"factory"), b"\xe9" + bytes(0x10ffff)

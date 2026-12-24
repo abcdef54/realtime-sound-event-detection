@@ -57,7 +57,7 @@ def detector_chunks(board, original, name):
         try:
             app_slot(original)
             return [(offset, app + original[offset+len(app):offset+n])]
-        except ValueError:  # An update over the network chose the slot. Start again from the first one.
+        except ValueError:  # The app that starts is not certain. Begin again with the first one.
             pass
     head = bytearray(head.ljust(offset, b"\xff"))
     for start, end in kept_settings(original, table):

@@ -1,6 +1,7 @@
 """Only touch the current app slot. Reject ambiguous or unsupported partition layouts."""
 import hashlib
 import struct
+import zlib
 
 from .flash import require
 
@@ -40,6 +41,20 @@ def partitions(data):
     return found
 
 
+def active_ota(ota, count):
+    """The number of the OTA app that the ESP-IDF bootloader starts, or None while the OTA data is empty."""
+    if not ota.strip(b"\xff"):
+        return None
+    entries = []
+    for pos in (0, SECTOR):
+        number, state, checksum = struct.unpack_from("<I20xII", ota, pos)
+        if number not in (0, 0xffffffff) and checksum == zlib.crc32(ota[pos:pos+4], 0xffffffff) and state not in (3, 4):
+            entries.append((number, state))  # 3 and 4 mark an update that failed.
+    # 0 and 1 mark an update that has not confirmed itself yet. The next start can return to the other app.
+    require(entries and max(entries)[1] in (2, 0xffffffff), "Active OTA layout is not supported")
+    return (max(entries)[0] - 1) % count
+
+
 def app_slot(data):
     apps = {}
     ota = None
@@ -50,10 +65,10 @@ def app_slot(data):
         if (kind, subtype) == (1, 0):
             require(ota is None and size == 8192, "Invalid OTA partition")
             ota = data[offset:offset+size]
-    # With empty OTA settings, ESP-IDF selects factory or the first OTA app.
-    # Never guess an active slot on a device with an OTA history.
-    require(ota is None or not ota.strip(b"\xff"), "Active OTA layout is not supported")
-    slot = apps.get(0) or apps.get(0x10)
+    updates = [apps[subtype] for subtype in sorted(apps) if 0x10 <= subtype < 0x20]
+    active = active_ota(ota, len(updates)) if ota and updates else None
+    # With empty OTA data, ESP-IDF selects factory or the first OTA app. Without factory, it then stores that choice.
+    slot = updates[active] if active is not None else apps.get(0) or apps.get(0x10)
     require(slot is not None, "No bootable application slot")
     return slot
 
