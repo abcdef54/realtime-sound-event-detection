@@ -141,6 +141,7 @@ def workspace(mic, tasks, comparisons) -> ComposeResult:
             with Horizontal(classes="dialog-actions", id="board-actions"):
                 yield Button(id="board-details", flat=True, action="app.board_details")
                 yield Button(id="use-board", flat=True, action="app.use_board")
+                yield button("board_wifi")
             yield note("flash-progress", "progress-line")
             yield note("device", "info")
             yield note("replay-result", "hint")

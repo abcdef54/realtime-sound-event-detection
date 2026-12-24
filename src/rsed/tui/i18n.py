@@ -1224,6 +1224,45 @@ VI.update({
 })
 
 VI.update({
+    "ESP32 Wi-Fi": "Wi-Fi của ESP32",
+    "Connect the ESP32 to a 2.4 GHz network": "Kết nối ESP32 với một mạng 2,4 GHz",
+    "This ESP32 firmware cannot use Wi-Fi. On page 2 select a built-in detector and press F.":
+        "Firmware này của ESP32 chưa dùng được Wi-Fi. Ở tab 2, chọn một mô hình tích hợp rồi nhấn F.",
+    "The ESP32 cannot start its Wi-Fi.": "ESP32 không khởi động được Wi-Fi.",
+    "Network": "Mạng",
+    "Security": "Bảo mật",
+    "Password": "Mật khẩu",
+    "No password": "Không có mật khẩu",
+    "Connect": "Kết nối",
+    "Check again": "Kiểm tra lại",
+    "Forget network": "Xóa mạng",
+    "Close": "Đóng",
+    "State": "Trạng thái",
+    "Connecting": "Đang kết nối",
+    "Connected": "Đã kết nối",
+    "Not connected": "Chưa kết nối được",
+    "Cannot start": "Không khởi động được",
+    "Signal": "Độ mạnh",
+    "Address": "Địa chỉ",
+    "Clock": "Giờ của bo",
+    "Lost connections": "Số lần rớt",
+    "Connecting to {name} …": "Đang kết nối với {name} …",
+    "Type the name of the network.": "Hãy nhập tên mạng.",
+    "Type the password, or choose a network without a password.": "Hãy nhập mật khẩu, hoặc chọn mạng không có mật khẩu.",
+    "A Wi-Fi name has at most 32 bytes.": "Tên Wi-Fi dài tối đa 32 byte.",
+    "A Wi-Fi password has 8 to 63 characters.": "Mật khẩu Wi-Fi có từ 8 đến 63 ký tự.",
+    "The network did not accept the password. Check it, or move the ESP32 closer.":
+        "Mạng không chấp nhận mật khẩu. Hãy kiểm tra lại, hoặc đưa ESP32 lại gần hơn.",
+    "Network not found. The ESP32 only uses 2.4 GHz.": "Không tìm thấy mạng. ESP32 chỉ dùng được Wi-Fi 2,4 GHz.",
+    "The security does not match. Use WPA2 or WPA3 with a password, or choose a network without a password.":
+        "Kiểu bảo mật không khớp. Hãy dùng WPA2 hoặc WPA3 có mật khẩu, hoặc chọn mạng không có mật khẩu.",
+    "The connection ended.": "Kết nối đã bị ngắt.",
+    "The board tries again on its own.": "Bo sẽ tự thử lại.",
+    "The ESP32 only uses 2.4 GHz. A firmware backup of the board contains the password.":
+        "ESP32 chỉ dùng được Wi-Fi 2,4 GHz. Bản sao lưu firmware của bo có chứa mật khẩu.",
+})
+
+VI.update({
     "ESP32 microphone": "Mic của ESP32",
     "Choose the microphone, the alert output and their pins on the ESP32":
         "Chọn mic, ngõ ra báo động và chân cắm của chúng trên ESP32",

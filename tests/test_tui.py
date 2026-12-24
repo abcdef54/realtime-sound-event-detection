@@ -1107,6 +1107,82 @@ def test_choose_the_microphone_of_the_board(app, wired_board, size):
     asyncio.run(exercise())
 
 
+@pytest.mark.parametrize("size", [(64, 24), (110, 30)])
+def test_connect_the_board_to_wifi(app, wired_board, monkeypatch, size):
+    from textual.widgets import Input, Select
+    from rsed.reallife import board_wifi
+    from rsed.runtime.board import WifiStatus
+    board, sent = wired_board, []
+    board.network = WifiStatus("off", "", "", False, 0, "", 0, 0)
+    info = board.info
+    monkeypatch.setattr(board_wifi, "sleep", lambda seconds: None)
+
+    def join(name, password=""):
+        sent.append((name, password))
+        board.network = (WifiStatus("waiting", "password", name, False, 0, "", 0, 0) if password == "wrong-password" else
+                         WifiStatus("joined" if name else "off", "", name, not password, -50, "10.0.0.2", 0, 1766570000))
+        return board.network
+
+    board.wifi, board.join_wifi, board.forget_wifi = lambda: board.network, join, lambda: join("")
+
+    async def exercise():
+        async with app.run_test(size=size) as pilot:
+            async def settle():
+                await pilot.pause()
+                await wait_for_jobs(app)
+                await pilot.pause()
+
+            def note():
+                return str(app.screen.query_one("#board-wifi-note").content)
+
+            await pilot.press("5")
+            app.device_result(info())
+            await pilot.pause()
+            assert not app.query_one("#board-wifi").display  # Older firmware
+            await pilot.press("ctrl+l")
+            await settle()
+            assert len(app.screen_stack) == 1
+            board.info = lambda: dict(info(), wifi=board.network.state)
+            app.device_result(board.info())
+            await pilot.pause()
+            assert app.query_one("#board-wifi").display and app.query_one("#board-wifi").region.right <= size[0]
+            await pilot.press("ctrl+l")
+            await settle()
+            screen = app.screen
+            connect = screen.query_one("#wifi-connect")
+            assert "Not set up" in note() and connect.region.bottom <= size[1] - 1
+            assert screen.query_one("#wifi-forget").disabled
+            connect.press()
+            await settle()
+            assert "Type the name" in note() and not sent
+            screen.query_one("#wifi-name", Input).value = "Home"
+            connect.press()
+            await settle()
+            assert "Type the password" in note() and not sent
+            secret = screen.query_one("#wifi-password", Input)
+            assert secret.password
+            for password, text in (("short", "8 to 63"), ("wrong-password", "did not accept"), ("right-password", "10.0.0.2")):
+                secret.value = password
+                connect.press()
+                await settle()
+                assert text in note() and password not in note()
+            assert sent == [("Home", "wrong-password"), ("Home", "right-password")]
+            screen.query_one("#wifi-open", Select).value = True
+            await pilot.pause()
+            assert not screen.query_one("#row-wifi-password").display
+            connect.press()
+            await settle()
+            assert sent[-1] == ("Home", "")
+            screen.query_one("#wifi-forget").press()
+            await settle()
+            assert sent[-1] == ("", "") and "Not set up" in note() and screen.query_one("#wifi-forget").disabled
+            await pilot.press("escape")
+            await settle()
+            assert len(app.screen_stack) == 1
+
+    asyncio.run(exercise())
+
+
 def test_a_restart_keeps_the_alerts_of_the_board(app, wired_board):
     from dataclasses import replace
     from rsed.reallife.monitor import read_log

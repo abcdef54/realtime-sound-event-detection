@@ -1014,6 +1014,25 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         self.start_job(self.tr("ESP32 microphone"), read,
                        lambda settings: self.push_screen(BoardMicSettings(port, settings), closed))
 
+    def action_board_wifi(self) -> None:
+        from ..reallife.board_wifi import read
+        from .board_wifi import BoardWifi
+        from .connection import connected
+        if self.busy:
+            self.notify(self.tr("A task is already running."))
+            return
+        port = self.port
+
+        def ask():
+            with connected(port) as (_, board):
+                return read(board)
+
+        def closed(_):
+            self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: svc.probe(port),
+                           self.device_result, on_error=self.handle_probe_error)
+
+        self.start_job(self.tr("ESP32 Wi-Fi"), ask, lambda now: self.push_screen(BoardWifi(port, now), closed))
+
     def action_alert_log(self) -> None:
         def show(slug):
             if slug:
@@ -1575,6 +1594,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.tr("Port    {port}\nClip    {clip}", port=self.port_label, clip=self.slug or self.tr("Choose on page 3")))
         info = self.board_info
         self.query_one("#board-actions").display = bool(info)
+        self.query_one("#board-wifi").display = "wifi" in (info or {})
         key = self.board_model()
         self.query_one("#use-board").display = bool(key and key != self.model)
         if info:
