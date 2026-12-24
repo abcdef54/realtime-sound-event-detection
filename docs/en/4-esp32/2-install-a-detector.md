@@ -21,7 +21,7 @@ Press **5** and then **U**.
 1. Page **5 ESP32**.
 2. The port in use. **Automatic** means that the app finds the board.
 3. **U Check board** reads the board again.
-4. **O Edit port** chooses another port when you have several boards.
+4. **O Edit port** chooses another board or port.
 5. The state of the board. A new board, or a board with other firmware, does not reply. This is normal. Continue with step 2.
 
 ## Step 2. Choose a detector to install

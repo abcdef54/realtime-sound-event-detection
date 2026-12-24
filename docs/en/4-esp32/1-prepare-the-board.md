@@ -22,7 +22,7 @@ The [page about microphones and boards](../6-reference/8-hardware.md) says which
 
 1. Use a USB cable that carries data. Connect it to the **native USB port** of the chip, often marked `USB`. On a board with two ports, the port marked `UART` or `COM` does not work for the built-in detectors.
 2. Close programs that use the port, such as Arduino IDE, a serial monitor or another RSED window.
-3. Find the port name if you have more than one board. With one board, RSED finds the port.
+3. With an ESP32 on its native USB port, RSED finds the port. Find the port name yourself only for a USB adapter.
 
 | System | How to find the port | Example |
 |---|---|---|
@@ -35,9 +35,11 @@ If Linux denies access to the port, find the group that owns it with `ls -l /dev
 
 ## Connection in the app
 
-Open page **5**. The app finds one board on its native USB port and connects again after you unplug it. Press **O** to choose a fixed port if you have several boards or a USB adapter. Choose **Automatic connection** to return.
+Open page **5**. The app finds one board on its native USB port and connects again after you unplug it. Choose **Automatic connection** under **O** to return to this behavior.
 
-On WSL 2, the app can attach the board for you. It needs usbipd-win on Windows and one board that you shared once, as [Forward USB to WSL 2](../7-development/6-firmware.md#forward-usb-to-wsl-2) describes. Windows cannot use the port while WSL has it.
+With several boards, press **O**. The list shows what each board runs, its port and the end of its ID. The app remembers the board that you choose, even when its port changes. For a USB adapter, choose or enter its port.
+
+On WSL 2, the app can attach the board for you. It needs usbipd-win on Windows and a board that you shared once, as [Forward USB to WSL 2](../7-development/6-firmware.md#forward-usb-to-wsl-2) describes. Windows cannot use the port while WSL has it.
 
 ## Know this before you write
 

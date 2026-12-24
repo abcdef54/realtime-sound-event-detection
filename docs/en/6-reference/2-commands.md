@@ -36,6 +36,7 @@ Run `rsed COMMAND --help` to see every option of a command with examples. This l
 
 | Command | What it does |
 |---|---|
+| `rsed board list` | Lists the connected boards and their IDs |
 | `rsed board info` | Shows what the board runs |
 | `rsed board install ID` | Puts a detector on the board |
 | `rsed board backup`, `backups`, `restore` | Save, list and return firmware |
@@ -58,6 +59,7 @@ Most of these commands need the profile `research`, `export` or `full` of the [i
 
 | Task | App | Command | Python |
 |---|---|---|---|
+| Choose one of several boards | Page 5, **O** | `rsed board list` | `board.connect("ID")` |
 | See what the board runs | Page 5, **U** | `rsed board info` | `board.info()` |
 | Install a detector | Page 2, **F** | `rsed board install ID` | `board.install(...)` |
 | Back up | Page 5 | `rsed board backup` | `board.backup()` |
