@@ -133,8 +133,8 @@ typedef struct {
 typedef struct {
     const rsed_detector_cfg_t* cfg;
     rsed_site_state_t site[RSED_MAX_SITES];
-    float context[RSED_MAX_CONTEXT - 1][RSED_MAX_FEATURES];  // features of the previous windows, newest first
-    int n_context;                                           // valid rows of `context`
+    int8_t features[RSED_MAX_CONTEXT][RSED_MAX_FEATURES];  // int8 features of this window and the previous ones, newest first
+    int n_context;                                         // previous windows in `features`
 } rsed_detector_t;
 
 typedef struct {

@@ -20,54 +20,42 @@ static float sigmoidf(float x)
     return 1.0f / (1.0f + expf(-x));
 }
 
-// [main, extra] features of the window
-static void dequantise(const rsed_detector_cfg_t* c, const int8_t* const* outputs, float* x)
+static float dequantise(const rsed_segment_t* g, int8_t q)
 {
-    int off = 0;
-    for (int s = 0; s < c->n_segments; s++) {
-        const rsed_segment_t* g = &c->segments[s];
-        const int8_t* q = outputs[g->tflm_output];
-        for (int i = 0; i < g->length; i++) {
-            x[off + i] = ((float)q[i] - (float)g->zero_point) * g->scale;
-        }
-        off += g->length;
-    }
+    return ((float)q - (float)g->zero_point) * g->scale;
 }
 
-// Mean of the inputs over this window and the previous k - 1 windows of the stream (fewer at its start).
-static void context_mean(const rsed_detector_t* d, const float* x, int n, int k, float* mean)
+static void head_logits(const rsed_detector_t* d, const rsed_head_t* h, float* z)
 {
-    const int m = d->n_context < k - 1 ? d->n_context : k - 1;
-    for (int j = 0; j < n; j++) {
-        double s = x[j];
-        for (int r = 0; r < m; r++) {
-            s += d->context[r][j];
-        }
-        mean[j] = (float)(s / (m + 1));
+    const int k = h->context_windows > 1 ? h->context_windows : 1;
+    const int previous = d->n_context < k - 1 ? d->n_context : k - 1;  // fewer at the start of the stream
+    for (int o = 0; o < h->n_outputs; o++) {
+        z[o] = 0.f;
     }
-}
-
-static void head_logits(const rsed_detector_t* d, const rsed_head_t* h, const float* x, float* z)
-{
-    static float in[2 * RSED_MAX_FEATURES];
-    memcpy(in, x, h->n_inputs * sizeof(float));
-    int n_in = h->n_inputs;
-    if (h->context_windows > 1) {
-        context_mean(d, x, h->n_inputs, h->context_windows, in + h->n_inputs);
-        n_in *= 2;
-    }
-    for (int k = 0; k < h->n_outputs; k++) {
-        z[k] = 0.f;
-    }
-    for (int j = 0; j < n_in; j++) {  // standardise, then the linear layer
-        const float v = (in[j] - h->mean[j]) / h->std[j];
-        const float* w = h->weight + j * h->n_outputs;
-        for (int k = 0; k < h->n_outputs; k++) {
-            z[k] += v * w[k];
+    int at = 0;  // the input: first the features of this window, then with a context the mean of each over the windows
+    for (int part = 0; part < (k > 1 ? 2 : 1); part++) {
+        const rsed_segment_t* g = d->cfg->segments;
+        for (int j = 0, end = g->length; j < h->n_inputs; j++, at++) {
+            while (j == end) {
+                end += (++g)->length;
+            }
+            float x = dequantise(g, d->features[0][j]);
+            if (part) {
+                double sum = x;
+                for (int r = 1; r <= previous; r++) {
+                    sum += dequantise(g, d->features[r][j]);
+                }
+                x = (float)(sum / (previous + 1));
+            }
+            const float v = (x - h->mean[at]) / h->std[at];  // standardise, then the linear layer
+            const float* w = h->weight + at * h->n_outputs;
+            for (int o = 0; o < h->n_outputs; o++) {
+                z[o] += v * w[o];
+            }
         }
     }
-    for (int k = 0; k < h->n_outputs; k++) {
-        z[k] += h->bias[k];
+    for (int o = 0; o < h->n_outputs; o++) {
+        z[o] += h->bias[o];
     }
 }
 
@@ -197,22 +185,22 @@ static void decide_site(rsed_detector_t* d, int si,
 void rsed_detector_step(rsed_detector_t* d, const int8_t* const* outputs, rsed_decision_t* out)
 {
     const rsed_detector_cfg_t* c = d->cfg;
-    float x[RSED_MAX_FEATURES];
-    dequantise(c, outputs, x);
+    const int n = c->n_main + c->n_extra;
+    for (int s = 0, at = 0; s < c->n_segments; at += c->segments[s++].length) {
+        memcpy(d->features[0] + at, outputs[c->segments[s].tflm_output], c->segments[s].length);
+    }
     float z[RSED_MAX_HEADS][RSED_MAX_HAZARDS];
     for (int h = 0; h < c->n_heads; h++) {
-        head_logits(d, &c->heads[h], x, z[h]);
+        head_logits(d, &c->heads[h], z[h]);
     }
     const int8_t* direct_q = outputs[c->segments[c->direct_segment].tflm_output];
     for (int si = 0; si < c->n_sites; si++) {
         decide_site(d, si, z, direct_q, &out[si]);
     }
     // the window's features become context for the next windows
-    const int n = c->n_main + c->n_extra;
-    for (int r = RSED_MAX_CONTEXT - 2; r > 0; r--) {
-        memcpy(d->context[r], d->context[r - 1], n * sizeof(float));
+    for (int r = RSED_MAX_CONTEXT - 1; r > 0; r--) {
+        memcpy(d->features[r], d->features[r - 1], n);
     }
-    memcpy(d->context[0], x, n * sizeof(float));
     if (d->n_context < RSED_MAX_CONTEXT - 1) {
         d->n_context++;
     }
