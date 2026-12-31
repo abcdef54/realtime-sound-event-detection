@@ -120,7 +120,7 @@ App không có firmware biên dịch sẵn cho bản sao của bạn, nên bo c�
 rsed build c-header strix_my_place
 ```
 
-Sau đó làm theo phần [Tạo lại bản build tham chiếu](6-firmware.md#tạo-lại-bản-build-tham-chiếu), và dùng `strix_my_place` thay cho `strix_4.0` và `strix_4_0`.
+Sau đó làm theo phần [Build từ kho mã nguồn](6-firmware.md#build-từ-kho-mã-nguồn), và dùng `strix_my_place` thay cho `strix_4.0` và `strix_4_0`.
 
 ---
 

@@ -1,6 +1,6 @@
 # The two profiles and their tuning
 
-[Documentation](../README.md) › Part 8. How RSED works › Page 2 of 6 · [Tiếng Việt](../../vi/8-how-it-works/2-profiles-and-tuning.md)
+[Documentation](../README.md) › Part 8. How RSED works › Page 2 of 7 · [Tiếng Việt](../../vi/8-how-it-works/2-profiles-and-tuning.md)
 
 A built-in detector has two profiles, Quiet (`home`) and Hospital (`hospital`). Both use the same neural network and the same trained heads. Each profile has its own thresholds, which were tuned on about 24 hours of background audio.
 

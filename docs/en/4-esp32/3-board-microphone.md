@@ -21,7 +21,7 @@ Disconnect the power of the board and then connect the wires. This table is a su
 | SD or DOUT | GPIO 6 | | |
 | L/R | GND | | |
 
-If your board has a microphone, use the pin numbers from its circuit diagram. On an ESP32-S3 N16R8 you can use GPIO 1 to 18, 21, 38 to 42, 47 and 48.
+If your board has a microphone, use the pin numbers from its circuit diagram. On an ESP32-S3 you can use GPIO 1 to 18, 21, 38 to 42, 47 and 48. On an original ESP32 you can use GPIO 4, 5, 13, 14, 18, 19, 21 to 23, 25 to 27, 32 and 33, and also 34 to 36 and 39 for the data pin.
 
 To switch on a lamp or a buzzer when the board alerts, connect one more GPIO, such as GPIO 7. Connect an LED through a resistor. For a buzzer or a relay, use a transistor or a driver module.
 

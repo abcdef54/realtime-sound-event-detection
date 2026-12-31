@@ -41,7 +41,7 @@ Use this step to start from zero. On page **5**, select **Erase board**.
 1. This removes the bootloader, the app, the detector and the microphone settings.
 2. Select **Erase board** to confirm.
 
-To use an N16R8 board again, [install a built-in detector](2-install-a-detector.md). For other boards the app has no bootloader. Back them up before you erase them.
+To use an ESP32-S3 again, [install a built-in detector](2-install-a-detector.md), which brings the bootloader. For the chips that have [no built-in detector](1-prepare-the-board.md#check-your-board), the app has no bootloader. Back them up before you erase them.
 
 ---
 

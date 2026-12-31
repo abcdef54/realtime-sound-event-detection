@@ -118,25 +118,31 @@ Người phát triển đã nghe các đoạn đáng ngờ của CochlScene Val 
 
 ## Tốc độ trên ESP32-S3
 
-**ESP32-S3 N16R8** chạy Strix 4.0 kịp thời gian thực ở 240 MHz, với cửa sổ 2 giây và bước trượt 1 giây. Mô hình của bạn có thể khác, nên hãy [đo lại trên bo](../8-how-it-works/4-speed.md#mô-hình-của-bạn-cần-đo-lại). Firmware `detect` nhận âm thanh qua USB và đánh giá cả hai cấu hình ngay trên bo mạch. Các số đo dưới đây dựa trên 247 cửa sổ từ 31 đoạn âm thanh truyền liên tục, không tính thời gian truyền qua USB.
+Strix 4.0 chạy kịp thời gian thực trên ESP32-S3 ở 240 MHz, với cửa sổ 2 giây và bước trượt (hop) 1 giây. [Engine riêng của RSED](../8-how-it-works/7-engine.md) chạy mạng nơ-ron. Mô hình của bạn chạy bằng engine khác, nên hãy [đo nó trên bo](../8-how-it-works/4-speed.md#mô-hình-của-bạn-cần-đo-lại).
 
-| Số lõi chạy mô hình | Thời gian trung vị cho 1 giây âm thanh | Phân vị thứ 95 |
+Bảng sau là thời gian trung vị cho mỗi giây âm thanh, từ âm thanh đến luật cảnh báo của cả hai môi trường. Thời gian truyền qua USB không được tính.
+
+| Phần đang chạy trên bo | Có PSRAM octal | Không có PSRAM |
 |---|---:|---:|
-| 1 (mặc định) | 347,3 ms | 347,4 ms |
-| 2 | 322,2 ms | 322,3 ms |
+| Chỉ nhận âm thanh qua USB | 115,5 ms | 113,7 ms |
+| Mic, Wi-Fi và MQTT cùng lúc | 115,6 ms | 114,2 ms |
 
-Ứng dụng của bản 0.26.0 chiếm **2,10 MiB** trong tổng số 16 MiB flash. Bảng sau cho biết mic và các chức năng mạng tốn thêm bao nhiêu khi mô hình chạy trên một lõi.
+Cửa sổ đầu tiên sau khi khởi động mất 167 ms, vì chưa có giây nào trước đó để dùng lại.
 
-| Phần đang chạy trên bo | Thời gian trung vị cho 1 giây âm thanh | Bộ nhớ heap nội trống ít nhất | PSRAM còn trống |
-|---|---:|---:|---:|
-| Chỉ nhận âm thanh qua USB | 347,6 ms | 189 KiB | 6,61 MiB |
-| Thêm mic, Wi-Fi và MQTT | 350,0 ms | 81 KiB | 4,02 MiB |
+| Bộ nhớ khi dùng mic, Wi-Fi và MQTT | Có PSRAM octal | Không có PSRAM |
+|---|---:|---:|
+| RAM trong còn trống, mức thấp nhất | 60 KiB | 42 KiB |
+| PSRAM còn trống | 5,25 MiB | Không có |
 
-Hàng đầu đo trên 50 cửa sổ của 12 bản ghi. Hàng thứ hai đo trên 5.918 cửa sổ của 99 bản ghi. Mọi cửa sổ này cho kết quả giống hệt firmware không có chức năng mạng, đến từng byte.
+Bài đo bộ nhớ dài khoảng 35 giây. Trong thời gian đó server MQTT khởi động lại ba lần, và lần nào bo cũng kết nối lại được. Bubo 3.5 là mô hình lớn nhất. Khi không có PSRAM, mức thấp nhất của nó trong cùng bài đo là 27 KiB.
 
-Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác. Trang [Vì sao RSED đủ nhanh cho ESP32](../8-how-it-works/4-speed.md) có từng tối ưu trước và sau.
+Phiên bản 0.26.0 còn trống 81 KiB RAM trong ở mức thấp nhất khi có PSRAM. Phiên bản mới còn ít hơn, vì mạng nơ-ron giờ làm việc trong RAM trong.
 
-[Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch ngày 16 tháng 12 năm 2026](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
+Mọi số đo đến từ một ESP32-S3 N16R8. Ở cột thứ hai, firmware chạy khi PSRAM đã tắt. Dòng đầu là trung vị của 50 cửa sổ từ 12 bản ghi, dòng thứ hai là trung vị của 24 cửa sổ từ đầu vào mic. Với PSRAM, cả 99 bản ghi gồm 5.918 cửa sổ cũng đã chạy qua USB. Trung vị là 115,4 ms, và kết quả giống phiên bản 0.26.0 đến từng byte.
+
+Ứng dụng của Strix 4.0 chiếm **1,82 MiB** flash khi hỗ trợ PSRAM và 1,78 MiB khi không. Mô hình dùng một lõi, lõi còn lại chạy Wi-Fi, MQTT và USB. Trang [Vì sao RSED đủ nhanh cho ESP32](../8-how-it-works/4-speed.md) có từng bước trước và sau. Trang [Engine riêng của RSED](../8-how-it-works/7-engine.md#tốc-độ-đến-từ-đâu) có thời gian của các mô hình khác.
+
+Chưa biết tốc độ của ESP32 gốc, vì firmware của chip này mới chạy trong trình giả lập.
 
 ---
 

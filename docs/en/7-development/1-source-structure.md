@@ -20,11 +20,11 @@ flowchart LR
 | Step | On the computer | On the ESP32 |
 |---|---|---|
 | Read audio | [`rsed/audio.py`](../../../src/rsed/audio.py) for files, [`reallife/microphone.py`](../../../src/rsed/reallife/microphone.py) for the microphone | USB in [`detect.cc`](../../../rsed_c/firmware/main/detect.cc), microphone in [`mic_input.h`](../../../rsed_c/firmware/main/mic_input.h) |
-| Log-mel spectrum | [`rsed_mel.c`](../../../rsed_c/core/rsed_mel.c), called by [`runtime/mel.py`](../../../src/rsed/runtime/mel.py) | [`rsed_mel.c`](../../../rsed_c/core/rsed_mel.c) |
-| Neural network | LiteRT, called by [`runtime/tflm.py`](../../../src/rsed/runtime/tflm.py) | TensorFlow Lite Micro |
+| Log-mel spectrum | [`rsed_mel.c`](../../../rsed_c/core/rsed_mel.c), called by [`runtime/mel.py`](../../../src/rsed/runtime/mel.py) | [`rsed_spectrum.c`](../../../rsed_c/core/rsed_spectrum.c) |
+| Neural network | LiteRT, called by [`runtime/tflm.py`](../../../src/rsed/runtime/tflm.py) | [The RSED engine](../8-how-it-works/7-engine.md), [`rsed_net.c`](../../../rsed_c/core/rsed_net.c) |
 | Classifiers, rules, thresholds | [`rsed/detector`](../../../src/rsed/detector) in Python | [`rsed_detector.c`](../../../rsed_c/core/rsed_detector.c) in C |
 
-Both sides calculate the spectrum with **the same C file**. `setup.py` compiles it as a Python module, so the installation needs a C compiler. The decisions are written twice, in Python and in C. The test [`test_c_detector.py`](../../../tests/test_c_detector.py) compares the two versions.
+The computer calculates the spectrum with `rsed_mel.c`. `setup.py` compiles this file as a Python module, so the installation needs a C compiler. The board uses other code for the same calculation, which is faster on its chip. [A few values differ](../8-how-it-works/3-pc-and-esp32.md) by the smallest step. The decisions are written twice, in Python and in C. The test [`test_c_detector.py`](../../../tests/test_c_detector.py) compares the two versions.
 
 ### Why the network and the classifiers are separate
 
@@ -126,10 +126,10 @@ The name shows the size of the network: Tyto uses `mn02`, Strix uses `mn04` and 
 
 | Folder | Content |
 |---|---|
-| [`core`](../../../rsed_c/core) | Log-mel spectrum and detector in C. It does not depend on ESP-IDF |
-| [`firmware`](../../../rsed_c/firmware) | ESP-IDF project for the ESP32-S3. `detect.cc` runs the whole detector. `bench.cc` measures speed. `waveform.cc` runs an INT8 model that arrives over USB |
+| [`core`](../../../rsed_c/core) | [The RSED engine](../8-how-it-works/7-engine.md), the log-mel spectrum and the detector in C, with assembly for the ESP32 and the ESP32-S3 |
+| [`firmware`](../../../rsed_c/firmware) | ESP-IDF project for the ESP32-S3 and the ESP32. `detect.cc` runs the whole detector. `bench.cc` measures speed. `waveform.cc` runs an INT8 model that arrives over USB |
 | [`standalone`](../../../rsed_c/standalone) | ESP-IDF project for custom INT8 detectors on many chips |
-| [`host`](../../../rsed_c/host) | Tools for the computer: package the project, create tables and test the microphone |
+| [`host`](../../../rsed_c/host) | Tools for the computer: create the network file, package the project, create tables and test the microphone |
 | [`tests`](../../../rsed_c/tests) | Compares the C code with the Python code |
 
 The computer and the board talk over USB with requests and replies. The board only sends data when it is asked, so it also works on a charger. The top of [`detect.cc`](../../../rsed_c/firmware/main/detect.cc) describes each request. [`runtime/board.py`](../../../src/rsed/runtime/board.py) is the computer side.
@@ -176,6 +176,7 @@ The page [where RSED saves your files](../6-reference/4-saved-files.md) lists th
 | Change the USB protocol or the microphone of the board | `usb_commands.h`, `mic_input.h` and `runtime/board.py` together | `tests/test_live.py` |
 | Change how the board stores alerts | `alert_log.h` and `alerts.h` | `tests/test_board_alert_log.py` |
 | Change the MQTT topics or messages | `mqtt_message.h` | `tests/test_board_mqtt_message.py` |
+| Change the engine or its network file | `rsed_net.c`, `rsed_stream.c` and [`deployment/network.py`](../../../src/rsed/deployment/network.py) together | `tests/test_board_stream.py` |
 | Change how firmware is written | [`deployment`](../../../src/rsed/deployment) | `tests/test_deployment.py` |
 
 If you change the C code in `core` or `firmware`, [rebuild the firmware images in the app](6-firmware.md#rebuild-the-images-in-desktop). Otherwise **F** still installs the old version.

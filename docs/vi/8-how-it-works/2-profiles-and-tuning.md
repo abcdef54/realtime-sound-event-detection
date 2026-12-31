@@ -1,6 +1,6 @@
 # Hai môi trường và cách tune
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 2 trên 6 · [English](../../en/8-how-it-works/2-profiles-and-tuning.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 2 trên 7 · [English](../../en/8-how-it-works/2-profiles-and-tuning.md)
 
 Mỗi mô hình có sẵn có hai môi trường, Yên tĩnh (`home`) và Bệnh viện (`hospital`). Cả hai dùng chung mạng nơ-ron và các head đã huấn luyện. Mỗi môi trường có ngưỡng riêng, được tune trên khoảng 24 giờ âm thanh nền.
 

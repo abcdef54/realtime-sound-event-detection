@@ -1,6 +1,6 @@
 # Từ âm thanh đến cảnh báo
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 1 trên 6 · [English](../../en/8-how-it-works/1-architecture.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 1 trên 7 · [English](../../en/8-how-it-works/1-architecture.md)
 
 Trang này giải thích từng bước bên trong Strix 4.0, mô hình mặc định. Các mô hình có sẵn khác đi qua cùng các bước, với cỡ mạng hoặc luật khác.
 
@@ -52,7 +52,7 @@ EfficientAT MN04 là mạng nơ-ron đã học nhận ra 527 loại âm thanh t�
 | Đặc trưng khối | 192 | Trung bình của các kênh sau khối 5, 11, 13 và 15, lần lượt có 16, 48, 64 và 64 giá trị. Nhóm này mô tả âm thanh mà không gọi tên |
 | Điểm AudioSet | 29 | Điểm mà mạng tự cho 29 loại, ví dụ còi hú, tiếng khóc, kính vỡ và bát đĩa |
 
-Gần như toàn bộ phép tính nằm ở mạng này, và mạng chỉ chạy một lần cho mỗi cửa sổ. Mọi bước sau đó mất chưa đến 2 ms trên ESP32-S3.
+Phần lớn phép tính nằm ở mạng này, và mạng chỉ chạy một lần cho mỗi cửa sổ. Trên ESP32, [engine riêng của RSED](7-engine.md) chạy mạng. Mọi bước sau đó mất chưa đến 2 ms trên ESP32-S3.
 
 ## Bước 4. Cho điểm từng âm thanh
 

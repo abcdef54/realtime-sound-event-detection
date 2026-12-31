@@ -20,11 +20,11 @@ flowchart LR
 | Bước | Trên máy tính | Trên ESP32 |
 |---|---|---|
 | Đọc âm thanh | [`rsed/audio.py`](../../../src/rsed/audio.py) cho tệp, [`reallife/microphone.py`](../../../src/rsed/reallife/microphone.py) cho mic | USB trong [`detect.cc`](../../../rsed_c/firmware/main/detect.cc), mic trong [`mic_input.h`](../../../rsed_c/firmware/main/mic_input.h) |
-| Phổ log-mel | [`rsed_mel.c`](../../../rsed_c/core/rsed_mel.c), gọi qua [`runtime/mel.py`](../../../src/rsed/runtime/mel.py) | [`rsed_mel.c`](../../../rsed_c/core/rsed_mel.c) |
-| Mạng nơ-ron | LiteRT, gọi từ [`runtime/tflm.py`](../../../src/rsed/runtime/tflm.py) | TensorFlow Lite Micro |
+| Phổ log-mel | [`rsed_mel.c`](../../../rsed_c/core/rsed_mel.c), gọi qua [`runtime/mel.py`](../../../src/rsed/runtime/mel.py) | [`rsed_spectrum.c`](../../../rsed_c/core/rsed_spectrum.c) |
+| Mạng nơ-ron | LiteRT, gọi từ [`runtime/tflm.py`](../../../src/rsed/runtime/tflm.py) | [Engine của RSED](../8-how-it-works/7-engine.md), [`rsed_net.c`](../../../rsed_c/core/rsed_net.c) |
 | Bộ phân loại, quy tắc, ngưỡng | [`rsed/detector`](../../../src/rsed/detector) bằng Python | [`rsed_detector.c`](../../../rsed_c/core/rsed_detector.c) bằng C |
 
-Phần tính phổ là **cùng một tệp C** ở cả hai bên. `setup.py` biên dịch tệp đó thành mô-đun Python, nên việc cài đặt cần trình biên dịch C. Phần quyết định được viết hai lần, bằng Python và C. Kiểm thử [`test_c_detector.py`](../../../tests/test_c_detector.py) so kết quả của hai bản.
+Máy tính tính phổ bằng `rsed_mel.c`. `setup.py` biên dịch tệp này thành mô-đun Python, nên việc cài đặt cần trình biên dịch C. Bo dùng mã khác cho cùng phép tính, nhanh hơn trên chip của nó. [Vài giá trị lệch nhau](../8-how-it-works/3-pc-and-esp32.md) một nấc nhỏ nhất. Phần quyết định được viết hai lần, bằng Python và C. Kiểm thử [`test_c_detector.py`](../../../tests/test_c_detector.py) so kết quả của hai bản.
 
 ### Vì sao tách mạng nơ-ron và bộ phân loại
 
@@ -126,10 +126,10 @@ Tên mô hình cho biết cỡ mạng: Tyto dùng `mn02`, Strix dùng `mn04` và
 
 | Thư mục | Nội dung |
 |---|---|
-| [`core`](../../../rsed_c/core) | Phổ log-mel và bộ phát hiện bằng C. Không phụ thuộc ESP-IDF |
-| [`firmware`](../../../rsed_c/firmware) | Dự án ESP-IDF cho ESP32-S3. `detect.cc` chạy toàn bộ bộ phát hiện. `bench.cc` đo tốc độ. `waveform.cc` chạy mô hình INT8 gửi qua USB |
+| [`core`](../../../rsed_c/core) | [Engine của RSED](../8-how-it-works/7-engine.md), phổ log-mel và bộ phát hiện bằng C, cùng hợp ngữ cho ESP32 và ESP32-S3 |
+| [`firmware`](../../../rsed_c/firmware) | Dự án ESP-IDF cho ESP32-S3 và ESP32. `detect.cc` chạy toàn bộ bộ phát hiện. `bench.cc` đo tốc độ. `waveform.cc` chạy mô hình INT8 gửi qua USB |
 | [`standalone`](../../../rsed_c/standalone) | Dự án ESP-IDF cho mô hình INT8 riêng trên nhiều loại chip |
-| [`host`](../../../rsed_c/host) | Công cụ chạy trên máy tính: đóng gói dự án, tạo bảng và thử mic |
+| [`host`](../../../rsed_c/host) | Công cụ chạy trên máy tính: tạo tệp mạng, đóng gói dự án, tạo bảng và thử mic |
 | [`tests`](../../../rsed_c/tests) | So mã C với mã Python |
 
 Máy tính và bo nói chuyện qua USB theo kiểu hỏi và đáp. Bo chỉ gửi dữ liệu khi được hỏi, nên bo vẫn chạy bình thường khi cắm vào củ sạc. Phần đầu của [`detect.cc`](../../../rsed_c/firmware/main/detect.cc) mô tả từng yêu cầu. [`runtime/board.py`](../../../src/rsed/runtime/board.py) là phía máy tính.
@@ -176,6 +176,7 @@ App không ghi vào thư mục mã nguồn. Thư mục mặc định là `RSED` 
 | Sửa giao thức USB hoặc mic của bo | `usb_commands.h`, `mic_input.h` và `runtime/board.py` cùng lúc | `tests/test_live.py` |
 | Sửa cách bo lưu cảnh báo | `alert_log.h` và `alerts.h` | `tests/test_board_alert_log.py` |
 | Sửa topic hoặc tin nhắn MQTT | `mqtt_message.h` | `tests/test_board_mqtt_message.py` |
+| Sửa engine hoặc tệp mạng của engine | `rsed_net.c`, `rsed_stream.c` và [`deployment/network.py`](../../../src/rsed/deployment/network.py) cùng lúc | `tests/test_board_stream.py` |
 | Sửa cách ghi firmware | [`deployment`](../../../src/rsed/deployment) | `tests/test_deployment.py` |
 
 Nếu bạn sửa mã C trong `core` hoặc `firmware`, hãy [tạo lại ảnh firmware có sẵn trong app](6-firmware.md#tạo-lại-ảnh-firmware-trong-desktop). Nếu không, nút **F** vẫn cài bản cũ.

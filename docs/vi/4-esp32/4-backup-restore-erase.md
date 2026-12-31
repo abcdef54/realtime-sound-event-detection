@@ -41,7 +41,7 @@ Dùng bước này khi bạn muốn làm lại từ đầu. Ở tab **5**, bấm
 1. Thao tác này xóa bộ khởi động, ứng dụng, mô hình và cài đặt mic.
 2. Bấm **Xóa trắng bo** để xác nhận.
 
-Để dùng lại bo N16R8, [cài một mô hình có sẵn](2-install-a-detector.md). Với các bo khác, app không có sẵn bộ khởi động. Hãy sao lưu trước khi xóa.
+Để dùng lại ESP32-S3, [cài một mô hình có sẵn](2-install-a-detector.md), vì mô hình đó mang theo bộ khởi động. Với các chip [không có mô hình có sẵn](1-prepare-the-board.md#kiểm-tra-loại-bo), app không có bộ khởi động. Hãy sao lưu trước khi xóa.
 
 ---
 

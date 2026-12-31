@@ -118,25 +118,31 @@ The CochlScene audio stands for a busy hospital. None of it was recorded in a ho
 
 ## Speed on the ESP32-S3
 
-The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz, with a 2-second window and a 1-second hop. Your own model can differ, so [measure it on the board](../8-how-it-works/4-speed.md#measure-your-own-model). The `detect` firmware receives audio over USB and evaluates both profiles on the board. The following measurements cover 247 streaming windows from 31 clips and exclude USB transfer time.
+Strix 4.0 runs in real time on an ESP32-S3 at 240 MHz, with a 2-second window and a 1-second hop. [The RSED engine](../8-how-it-works/7-engine.md) runs the network. Your own model runs with another engine, so [measure it on the board](../8-how-it-works/4-speed.md#measure-your-own-model).
 
-| Inference cores | Median per 1 s of audio | 95th percentile |
+The next table contains the median time for each second of audio, from the audio to the alert rules of both profiles. It does not include the USB transfer.
+
+| Active on the board | With octal PSRAM | Without PSRAM |
 |---|---:|---:|
-| 1 (default) | 347.3 ms | 347.4 ms |
-| 2 | 322.2 ms | 322.3 ms |
+| Audio over USB only | 115.5 ms | 113.7 ms |
+| Microphone, Wi-Fi and MQTT at the same time | 115.6 ms | 114.2 ms |
 
-The application of version 0.26.0 takes **2.10 MiB** of 16 MiB flash. The next table shows what the network functions and the microphone cost with one core.
+The first window after a start takes 167 ms, because it has no earlier second to reuse.
 
-| Active on the board | Median per 1 s of audio | Lowest free internal heap | Free PSRAM |
-|---|---:|---:|---:|
-| Audio over USB only | 347.6 ms | 189 KiB | 6.61 MiB |
-| Also the microphone, Wi-Fi and MQTT | 350.0 ms | 81 KiB | 4.02 MiB |
+| Memory with microphone, Wi-Fi and MQTT | With octal PSRAM | Without PSRAM |
+|---|---:|---:|
+| Lowest free internal RAM | 60 KiB | 42 KiB |
+| Free PSRAM | 5.25 MiB | None |
 
-The first row covers 50 windows from 12 recordings. The second row covers 5,918 windows from 99 recordings. All these windows give the same result as the firmware without network functions, byte for byte.
+The memory test took about 35 seconds. The MQTT server restarted three times in that time, and the board connected again each time. Bubo 3.5 is the largest detector. Without PSRAM, its lowest value in the same test was 27 KiB.
 
-The default build leaves the second core available for other tasks. [How RSED became fast enough for the ESP32](../8-how-it-works/4-speed.md) shows each optimization before and after.
+Version 0.26.0 had 81 KiB of free internal RAM at its lowest point with PSRAM. The new version has less, because the network now works in internal RAM.
 
-[Strix 4.0 board measurements and raw data of 16 December 2026](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
+All measurements come from one ESP32-S3 N16R8. For the second column, the firmware ran with the PSRAM off. The first row is the median of 50 windows from 12 recordings, and the second row is the median of 24 windows from the microphone input. With PSRAM, all 99 recordings with 5,918 windows also ran over USB. They took a median of 115.4 ms and gave the same results as version 0.26.0, byte for byte.
+
+The application of Strix 4.0 takes **1.82 MiB** of flash with PSRAM support and 1.78 MiB without it. The detector uses one core, and the other core runs Wi-Fi, MQTT and USB. [How RSED became fast enough for the ESP32](../8-how-it-works/4-speed.md) shows each step before and after, and [The RSED engine](../8-how-it-works/7-engine.md#where-the-speed-comes-from) has the times of the other detectors.
+
+The speed of the original ESP32 is unknown, because its firmware has only run in an emulator.
 
 ---
 

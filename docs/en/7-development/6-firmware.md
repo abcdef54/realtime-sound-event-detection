@@ -1,8 +1,10 @@
-# Build the ESP32-S3 firmware
+# Build the ESP32 firmware
 
 [Documentation](../README.md) › Part 7. Development › Page 6 of 10 · [Tiếng Việt](../../vi/7-development/6-firmware.md)
 
-Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC sends 32 kHz mono audio as signed 16-bit samples through the native USB Serial/JTAG port. The board evaluates the Quiet and Hospital profiles. It can also listen with [its own I2S or PDM microphone](#microphone-on-the-board).
+The detector firmware runs on an ESP32-S3 with 4 MB of flash or more. It also builds for the original ESP32, but no real board has run that build yet. The network runs in [the RSED engine](../8-how-it-works/7-engine.md).
+
+The PC sends 32 kHz mono audio as signed 16-bit samples over USB. The board evaluates the Quiet and Hospital profiles. It can also listen with [its own I2S or PDM microphone](#microphone-on-the-board).
 
 ## Detector on the board
 
@@ -10,8 +12,9 @@ Use an ESP32-S3 N16R8 with 16 MiB of flash and 8 MiB of octal PSRAM. The PC send
 |---|---|
 | The board already runs the matching `detect` firmware | [Replay a recording](#replay-a-recording) |
 | The board is new or runs different firmware | [Install from the Desktop app](../4-esp32/2-install-a-detector.md#step-2-choose-a-detector-to-install) or with `rsed board install strix_4.0`, or [find the serial port](#choose-a-serial-port) and [build and flash Strix](#build-and-flash-strix-40) |
-| You need reference inputs and outputs for development | [Regenerate the reference build](#regenerate-the-reference-build) |
-| You need to time the neural network alone | [Run the speed benchmark](#speed-benchmark) |
+| You changed the C code or a detector | [Build from the repository](#build-from-the-repository) |
+| You changed the engine | [Check the engine on the computer](#check-the-engine-on-the-computer) first |
+| You want to time a network with TensorFlow Lite Micro | [Run the speed benchmark](#speed-benchmark) |
 
 ### Choose a serial port
 
@@ -35,9 +38,9 @@ Skip these steps on native Windows and Linux. While WSL holds the device, Window
 
 ### Build and flash Strix 4.0
 
-The standalone ZIP includes the trained model and generated header. Building the firmware requires Python 3 and ESP-IDF 6.1. You can skip the training data and Python ML packages.
+The standalone ZIP includes the network and all C code. You need ESP-IDF 6.1 to build it and [RSED Desktop](../1-get-started/2-installation.md) to create it, because the script converts the model for the chip.
 
-1. From the repository root, run `python3 rsed_c/host/package_embedded.py` on Linux or WSL. In PowerShell, use `py -3 rsed_c/host/package_embedded.py`.
+1. From the repository root, with the environment of RSED Desktop active, run `python rsed_c/host/package_embedded.py`.
 2. Extract `exports/rsed-embedded-strix_4.0.zip`.
 3. Open an ESP-IDF 6.1 shell in the extracted `rsed-embedded-strix_4.0` directory. On Windows, use the ESP-IDF terminal. On Linux or WSL, source the installation's `export.sh` if needed.
 4. Build the firmware. The first build may download managed components.
@@ -46,6 +49,8 @@ The standalone ZIP includes the trained model and generated header. Building the
 cd firmware
 idf.py -D IDF_TARGET=esp32s3 -D RSED_APP=detect build
 ```
+
+This command is for an ESP32-S3 with 16 MB of flash and octal PSRAM. The `README.md` in the ZIP has the command for the other ESP32-S3 modules.
 
 **Flashing replaces the firmware on the selected board and makes no backup.** Run `rsed board backup` first if you need the old firmware. Check the port and close other serial applications. Run the command for your host from the same `firmware` directory.
 
@@ -113,12 +118,12 @@ On 19 December 2026 the Strix 4.0 image passed for I2S and PDM on both channels.
 | Property | Behavior |
 |---|---|
 | New board | No server. The firmware does not start the MQTT task |
-| Client | The component `espressif/mqtt`, because ESP-IDF 6 no longer includes it. `dependencies.lock.esp32s3` fixes the version |
+| Client | The component `espressif/mqtt`, because ESP-IDF 6 no longer includes it. `dependencies.lock.esp32s3` and `dependencies.lock.esp32` fix the version |
 | Reading the alerts | The PC and the server have separate read positions in `alert_log.h`. The first server starts with the next alert. Another server in its place gets the waiting alerts, unless `--forget` came first |
-| Confirmation | The task sends up to 16 alerts and waits at most 20 seconds for all confirmations. One record in flash then marks them as sent. Without the confirmations, it connects again and repeats them |
+| Confirmation | The task sends up to 16 alerts, or 4 on a board without PSRAM, and waits at most 20 seconds for all confirmations. One record in flash then marks them as sent. Without the confirmations, it connects again and repeats them |
 | Lost connection | The board tries again after 1, 2, 4 seconds and so on, at most 60 seconds apart |
 | Certificates | `CONFIG_MBEDTLS_HAVE_TIME_DATE` must stay on. Without it, the board accepts expired certificates |
-| Memory | TLS and the MQTT buffers use PSRAM |
+| Memory | TLS and the MQTT buffers use PSRAM. On a board without PSRAM they use internal RAM, and TLS keeps its large buffers only while a message is on its way |
 | Login | Stored in the `nvs` partition without encryption. A new server or `--forget` removes it from the flash |
 
 **Keep the USB task above the alert task and the MQTT tasks on core 1.** The USB driver of ESP-IDF drops bytes without an error when its buffer is full. With equal priorities, TLS kept the core long enough to lose requests of the PC.
@@ -130,27 +135,37 @@ On 19 December 2026 the Strix 4.0 image passed for I2S and PDM on both channels.
 - If the port changes after reconnecting, use Auto in the TUI or omit `--port`. On WSL, check the current BUSID with `usbipd list`.
 - If the board prints `waiting for download`, unplug it and reconnect without holding BOOT.
 
-## Regenerate the reference build
+## Build from the repository
 
-Use this workflow to reproduce the research builds with golden inputs and outputs. Staging needs the Full Python environment on Linux or WSL, the MN01 checkpoint and the ESC-50 test clip. It replaces the contents of `rsed_c/firmware/models/`. In the repository root, with the Full environment active, run
+Use this workflow after you change the C code. It needs the environment of RSED Desktop and an ESP-IDF 6.1 shell.
+
+1. In the repository root, create the network file for the chip. If you changed the detector, run `rsed build c-header strix_4.0` first.
 
 ```bash
-rsed download-model --model mn01
-rsed data download esc50
-rsed build c-header strix_4.0
-python rsed_c/host/stage_models.py src/rsed/resources/detectors/strix_4.0/features_int8.tflite
+python rsed_c/host/gen_net.py esp32s3 src/rsed/resources/detectors/strix_4.0/features_int8.tflite rsed_c/firmware/models/network.net
 ```
 
-Then open an ESP-IDF shell in `rsed_c/firmware`. Use the port from the table above. The following commands use the Linux example.
+2. In `rsed_c/firmware`, build the firmware and write it to the board.
 
 ```bash
 idf.py -B build_detect -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_detect/sdkconfig -D RSED_APP=detect -D RSED_DETECTOR=strix_4_0 build
 idf.py -B build_detect -p /dev/ttyACM0 flash
 ```
 
-The default detector uses one core for inference. Build with `-D RSED_DETECT_DUAL_CORE=ON` to enable the ESP-NN worker on the second core. USB `INFO` reports the active core count in `inference_cores`, even if the worker could not start.
+These commands are for an ESP32-S3 with 16 MB of flash and octal PSRAM. For another board, add `-D "SDKCONFIG_DEFAULTS=..."` to the first `idf.py` command, with these files in this order. Use a new build folder for each board.
 
-`INFO` also reports memory in bytes. `arena` is the tensor memory used inside the `arena_reserved` allocation. For both `internal` and `psram`, the fields give the total 8-bit heap, current free space, minimum free space since boot and largest free block. Read them after streaming to include runtime allocations.
+| Board | Files |
+|---|---|
+| ESP32-S3 without octal PSRAM, 16 MB of flash | `sdkconfig.defaults;variants/internal_ram.defaults` |
+| ESP32-S3 with octal PSRAM, 8 MB of flash | `sdkconfig.defaults;variants/flash_8mb.defaults` |
+| ESP32-S3 without octal PSRAM, 8 MB of flash | `sdkconfig.defaults;variants/internal_ram.defaults;variants/flash_8mb.defaults` |
+| ESP32 with 4 MB of flash | `sdkconfig.defaults;variants/internal_ram.defaults;variants/esp32.defaults;variants/flash_4mb.defaults` |
+
+For 4 MB of flash, use `variants/flash_4mb.defaults` in place of `variants/flash_8mb.defaults`. For the original ESP32, also write `esp32` in place of `esp32s3` in both commands. A network file for one chip does not run on the other.
+
+### What INFO reports
+
+The USB request `INFO` describes the running firmware. It reports memory in bytes. `arena` is the working memory of the engine. `arena_reserved` has the same value, and older firmware used it for a larger reserved block. `inference_cores` is always 1. For both `internal` and `psram`, the fields give the total 8-bit heap, current free space, minimum free space since boot and largest free block. Read them after streaming to include runtime allocations.
 
 `restart` in `INFO` names the cause of the last start: `power`, `usb`, `watchdog`, `crash`, `voltage`, `software` or `other`. `uptime_s` counts the seconds since then. `events` counts the alerts in flash that the PC has not read. `alert_log` is `ok` or `error`. `wifi` and `mqtt` give the state of each connection. `alerts_lost` counts the unread alerts since power-on that newer ones replaced, that belong to a detector with other names, or that the board could not write. It stays 0 in normal use. The `detect` app starts the task watchdog in `watchdog_start`. A new task that must not hang calls `esp_task_wdt_add` and then `esp_task_wdt_reset` after each piece of work. The `bench` and `waveform` apps do not use the task watchdog.
 
@@ -158,21 +173,42 @@ The default detector uses one core for inference. Build with `-D RSED_DETECT_DUA
 
 ### Rebuild the images in Desktop
 
-Desktop ships one build per built-in detector, without dates or local paths. The builds need the files listed above. In an ESP-IDF 6.1.1 shell run the following commands from the repository root. Name every detector, because `package.py` replaces the complete set.
+Desktop ships one build for each built-in detector and each kind of board, without dates or local paths. The kinds are the ESP32-S3 with octal PSRAM, the ESP32-S3 without it, and the ESP32. In an ESP-IDF 6.1.1 shell run the following commands from the repository root. Name every detector, because `package.py` replaces the complete set.
 
 ```bash
 bash rsed_c/firmware/release.sh .venv/bin/python build/firmware bubo_3.5 strix_3.5 strix_3.6 strix_3.7_quiet strix_3.8 strix_4.0 tyto_3.5 tyto_3.6
 python rsed_c/firmware/package.py build/firmware
 ```
 
-`package.py` checks the target and the detector hash, then updates `src/rsed/resources/esp32s3`. It stores each app without its feature model, because Desktop already holds that file. A build in another folder changes the ELF hash that ESP-IDF stores and the image checksums, but not the code. Test the images on a board before you commit them.
+`release.sh` builds the three kinds at the same time. `KINDS=esp32` builds only one of them. `package.py` checks the target and the detector hash, then updates `src/rsed/resources/esp32`. It stores each app without its network, because Desktop creates the network from the model before it writes the app. A build in another folder changes the ELF hash that ESP-IDF stores and the image checksums, but not the code. Test the images on a board before you commit them.
+
+## Check the engine on the computer
+
+These scripts compile the C code of the engine with GCC and compare it with TensorFlow Lite Micro, byte by byte, for both layouts of the network file. They need Linux or WSL and the Full profile.
+
+```bash
+python rsed_c/tests/check_net.py strix_4.0
+python rsed_c/tests/check_stream.py strix_4.0
+```
+
+`check_net.py` compares the network. `check_stream.py` compares the complete path from the audio to the features, with streams that start at random moments. Without a recording as argument, both use the samples of the package. The computer runs the portable C loops. The assembly for the chips needs a board or an emulator, so replay a recording on the board after you change it.
 
 ## Speed benchmark
 
-Use the staged reference files above. The standalone ZIP contains only the detector app. In the repository's `rsed_c/firmware` directory, build `bench` separately. Substitute your port in both the flash and capture commands.
+The `bench` application times a network with TensorFlow Lite Micro and ESP-NN. It does not use the RSED engine. The time of the RSED engine is in the result of each [replay](#replay-a-recording).
+
+First create the model files with reference inputs and outputs. This step needs the Full profile on Linux or WSL, the MN01 checkpoint and the ESC-50 test clip. It replaces the contents of `rsed_c/firmware/models/`. Run in the repository root
 
 ```bash
-idf.py -B build_bench -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_bench/sdkconfig -D RSED_APP=bench build
+rsed download-model --model mn01
+rsed data download esc50
+python rsed_c/host/stage_models.py src/rsed/resources/detectors/strix_4.0/features_int8.tflite
+```
+
+In `rsed_c/firmware`, build `bench` with a large data cache, because TensorFlow Lite Micro keeps its tensors in PSRAM. Substitute your port in both the flash and capture commands.
+
+```bash
+idf.py -B build_bench -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_bench/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;variants/tflm.defaults" -D RSED_APP=bench build
 idf.py -B build_bench -p /dev/ttyACM0 flash
 ```
 
@@ -184,7 +220,7 @@ python rsed_c/host/collect_bench.py --port /dev/ttyACM0 --label mylabel --out re
 
 Flash `detect` again before using the TUI or replaying recordings.
 
-The default optimized ESP32-S3 build batches the 3×3, stride-2 input convolution used by MN04 and MN05 into rows for ESP-NN's SIMD 1×1 kernel. This applies to both `bench` and `detect`. Set `-D RSED_S3_STEM=OFF` to benchmark the original ESP-NN path with the same staged models. The benchmark reports median and nearest-rank p95 over 20 warm INT8 invocations. With the packed kernel enabled, `STEM_CHECK` compares the intermediate layer and final model outputs outside the timed section.
+The default build of `bench` batches the 3×3, stride-2 input convolution used by MN04 and MN05 into rows for ESP-NN's SIMD 1×1 kernel. Set `-D RSED_S3_STEM=OFF` to benchmark the original ESP-NN path with the same staged models. The benchmark reports median and nearest-rank p95 over 20 warm INT8 invocations. With the packed kernel enabled, `STEM_CHECK` compares the intermediate layer and final model outputs outside the timed section.
 
 The two-core benchmark also splits the early 1×1 convolution across spatial positions when its input and output shapes match. Set `-D RSED_S3_POINTWISE_SPLIT=OFF` to compare with the standard ESP-NN scheduling while keeping the input convolution optimization enabled. `POINTWISE_CHECK` verifies the split layer and all final outputs outside the timed section.
 
@@ -202,10 +238,10 @@ Run from the repository root on Linux or WSL with GCC and the Full profile.
 
 | Path | Purpose |
 |---|---|
-| [core](../../../rsed_c/core) | Portable C code for the audio spectrum and alert rules. `rsed build c-header` generates model headers. |
-| [firmware](../../../rsed_c/firmware) | ESP-IDF project. The `detect` app exposes the audio features through `MEL` and `MODEL`. The `bench` app times staged models. |
-| [host](../../../rsed_c/host) | `stage_models.py` prepares models and reference data. `collect_bench.py` reads serial results. `gen_mel_tables.py` generates the spectrum tables. `check_board_mic.py` tests the microphone inputs of a board. |
-| [tests](../../../rsed_c/tests) | `check_mel.py` and `check_detector.py` compare the C implementation with Python. |
+| [core](../../../rsed_c/core) | The RSED engine, the audio spectrum and the alert rules in C, with assembly loops for the ESP32 and the ESP32-S3. `rsed build c-header` generates model headers. |
+| [firmware](../../../rsed_c/firmware) | ESP-IDF project. The `detect` app exposes the audio features through `MEL` and `MODEL`. The `bench` app times staged models with TensorFlow Lite Micro. `variants` contains the settings for each kind of board. |
+| [host](../../../rsed_c/host) | `gen_net.py` creates the network file of the engine. `package_embedded.py` creates the standalone ZIP. `stage_models.py` prepares models and reference data for `bench`. `collect_bench.py` reads serial results. `gen_mel_tables.py` generates the spectrum tables. `check_board_mic.py` tests the microphone inputs of a board. |
+| [tests](../../../rsed_c/tests) | `check_net.py` and `check_stream.py` compare the engine with TensorFlow Lite Micro. `check_mel.py` and `check_detector.py` compare the C code with Python. |
 
 ## Standalone INT8 firmware
 
@@ -243,11 +279,22 @@ To build Strix 4.0 without the other files of the repository, create the standal
 ```bash
 git clone --depth 1 --single-branch --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
-git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/resources/detectors/strix_4.0
-python3 rsed_c/host/package_embedded.py
+git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/deployment src/rsed/resources/detectors/strix_4.0
+python3 -m venv .venv
+.venv/bin/pip install numpy ai-edge-litert
+PYTHONPATH=src .venv/bin/python rsed_c/host/package_embedded.py
 ```
 
-In PowerShell replace `python3` with `py -3`. Extract `exports/rsed-embedded-strix_4.0.zip` and follow the ESP-IDF 6.1 build instructions inside.
+In PowerShell, replace the last three commands with these.
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\pip.exe install numpy ai-edge-litert
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\python.exe rsed_c/host/package_embedded.py
+```
+
+Extract `exports/rsed-embedded-strix_4.0.zip` and follow the ESP-IDF 6.1 build instructions inside.
 
 ---
 

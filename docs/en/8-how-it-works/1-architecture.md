@@ -1,6 +1,6 @@
 # From sound to alert
 
-[Documentation](../README.md) › Part 8. How RSED works › Page 1 of 6 · [Tiếng Việt](../../vi/8-how-it-works/1-architecture.md)
+[Documentation](../README.md) › Part 8. How RSED works › Page 1 of 7 · [Tiếng Việt](../../vi/8-how-it-works/1-architecture.md)
 
 This page explains every step inside Strix 4.0, the default detector. The other built-in detectors take the same steps with a different network size or different rules.
 
@@ -52,7 +52,7 @@ EfficientAT MN04 is a neural network that learned to recognize 527 kinds of soun
 | Block features | 192 | The averages of the channels after blocks 5, 11, 13 and 15, with 16, 48, 64 and 64 values. They describe the sound without naming it |
 | AudioSet scores | 29 | The network's own scores for 29 classes, such as a siren, crying, shattering glass, and dishes |
 
-The network does almost all of the calculation, and it runs once for each window. Everything after it takes less than 2 ms on the ESP32-S3.
+The network does most of the calculation, and it runs once for each window. On an ESP32, [the RSED engine](7-engine.md) runs it. Everything after it takes less than 2 ms on the ESP32-S3.
 
 ## Step 4. Score each sound
 

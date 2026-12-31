@@ -1,6 +1,6 @@
 # How a detector gets onto the ESP32
 
-[Documentation](../README.md) › Part 8. How RSED works › Page 6 of 6 · [Tiếng Việt](../../vi/8-how-it-works/6-flashing.md)
+[Documentation](../README.md) › Part 8. How RSED works › Page 6 of 7 · [Tiếng Việt](../../vi/8-how-it-works/6-flashing.md)
 
 When you press **F** on page 2 or run `rsed board install`, RSED writes a program to the flash of the board. This page explains which tool writes it, what it contains, where each part goes and how RSED checks the result. For the steps with pictures, read [Install a detector on the board](../4-esp32/2-install-a-detector.md).
 
@@ -10,7 +10,8 @@ When you press **F** on page 2 or run `rsed board install`, RSED writes a progra
 |---|---|---|
 | [esptool](https://github.com/espressif/esptool) | Reads, writes, erases and checks the flash over USB. Espressif makes it for its chips | Always. The profile `desktop` installs it with RSED, and the app starts it for you |
 | [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/) 6.1.1 | Compiles the firmware from C and C++ | Only when you change the firmware. RSED includes compiled firmware |
-| ESP-TFLite-Micro with ESP-NN | Runs the INT8 network on the chip. It is compiled into the firmware | Never on its own |
+| [RSED engine](7-engine.md) | Runs the INT8 network of a built-in detector on the chip. It is compiled into the firmware | Never on its own |
+| ESP-TFLite-Micro with ESP-NN | Does the same for a custom INT8 detector | Never on its own |
 
 The app, the command `rsed board` and the Python module `rsed.board` use the same code and write the same bytes.
 
@@ -30,13 +31,17 @@ The model is not a separate file on the board. It is a part of the app, next to 
 | `0x620000` | App 2 (`ota_1`) | up to 6 MiB | Reserved for updates over the network |
 | `0xC20000` | Alerts (`alerts`) | 256 KiB | The alerts that the board heard. RSED does not write here when it installs a detector |
 
-The app of Strix 4.0 is 1,474,928 bytes. It contains three things:
+A board with 8 MB of flash has the same parts with two apps of up to 3.8 MiB. A board with 4 MB has room for only one app of up to 3.6 MiB, so it cannot get updates over the network later. On the original ESP32, the bootloader starts at `0x1000`.
 
-- **The INT8 network**, the file `features_int8.tflite` with 969,552 bytes.
+The app of Strix 4.0 is 1,904,064 bytes for this board. It contains three things:
+
+- **The INT8 network**, a network file of 865,408 bytes. RSED makes it from `features_int8.tflite`, as [From the model to the network file](7-engine.md#from-the-model-to-the-network-file) explains.
 - **The heads, the rules and the thresholds of both profiles**, as constants in C. `rsed build c-header` creates them from `spec.json`.
 - **The program** that reads the audio, calculates the spectrum, runs the network and answers over USB.
 
-RSED already has the network for the computer, so it stores the app without it. Before a write, RSED puts the two together and compares the SHA-256 of the result with the one from the build.
+RSED already has the model for the computer, so it stores the app without the network. Before a write, RSED converts the model for the chip and puts the two together. It then compares the SHA-256 of the result with the one from the build.
+
+There is one program for each of three kinds of boards: ESP32-S3 with octal PSRAM, ESP32-S3 without it, and ESP32. RSED chooses the program and the partition table from what it reads on the board.
 
 ## What happens during a write
 
@@ -45,7 +50,7 @@ RSED already has the network for the computer, so it stores the app without it. 
 3. **Choose what to replace.** If the board already has this partition table, RSED replaces only the active app. Otherwise it writes the whole area from `0x0` as well. RSED 0.24 and older used one app of 15 MiB. When RSED finds that table, it keeps the settings of the microphone and the alert pin. It clears the settings of any other firmware.
 4. **Write.** The app goes first. The bootloader and the partition table go last.
 5. **Check the bytes.** The chip calculates the MD5 of every part that was written, and RSED compares it with the MD5 on the computer.
-6. **Check the detector.** The board restarts. The firmware calculates the SHA-256 of the network in its flash. RSED reads the result over USB and reports success only when the detector and the network are the expected ones.
+6. **Check the detector.** The board restarts. The firmware checks the checksum of the network in its flash and compares the SHA-256 of its model with the one that the detector needs. RSED reads the result over USB and reports success only when the detector and the model are the expected ones.
 
 If the cable comes loose during a write, the new app can be incomplete. The download mode is in the chip itself and not in the flash, so you can hold **BOOT**, connect USB again and repeat the write.
 
@@ -63,7 +68,7 @@ This write replaces only the app, so the board must already have a bootloader an
 
 ## Your own firmware build
 
-If you change the C code, compile it with ESP-IDF and write it with `idf.py flash`. That command also uses esptool. It does not make a backup and does not check the detector after the restart. [Build the ESP32-S3 firmware](../7-development/6-firmware.md) has the commands.
+If you change the C code, compile it with ESP-IDF and write it with `idf.py flash`. That command also uses esptool. It does not make a backup and does not check the detector after the restart. [Build the ESP32 firmware](../7-development/6-firmware.md) has the commands.
 
 ## Find it in the code
 
@@ -74,8 +79,9 @@ If you change the C code, compile it with ESP-IDF and write it with `idf.py flas
 | Partition table and the place of the app | [`layout.py`](../../../src/rsed/deployment/layout.py) |
 | Order of the steps and the check after the restart | [`jobs.py`](../../../src/rsed/deployment/jobs.py) |
 | Functions for your own program | [`board.py`](../../../src/rsed/board.py) |
-| Compiled firmware and its SHA-256 | [`resources/esp32s3`](../../../src/rsed/resources/esp32s3) |
+| Network file for the chip | [`network.py`](../../../src/rsed/deployment/network.py) |
+| Compiled firmware and its SHA-256 | [`resources/esp32`](../../../src/rsed/resources/esp32) |
 
 ---
 
-**Previous:** [How the board works alone](5-board-alone.md) · **Next:** [Contents](../README.md)
+**Previous:** [How the board works alone](5-board-alone.md) · **Next:** [The RSED engine](7-engine.md)

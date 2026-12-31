@@ -96,7 +96,7 @@ Change the code, the detectors or the firmware.
 3. [Python adapters](7-development/3-python-adapters.md): Permissions, debugging and API versions of Python detectors
 4. [Test changes to a detector](7-development/4-tests.md): Which tests to run and which behavior to keep
 5. [Rebuild a built-in detector](7-development/5-rebuild-a-detector.md): Prepare the datasets and run the training recipe
-6. [Build the ESP32-S3 firmware](7-development/6-firmware.md): Build, flash, replay and measure with ESP-IDF
+6. [Build the ESP32 firmware](7-development/6-firmware.md): Build, flash, replay and measure with ESP-IDF, and check the engine
 7. [Test firmware Waveform v1](7-development/7-waveform-firmware.md): Run an INT8 model from PSRAM while a PC is connected
 8. [Detector examples](7-development/8-detector-examples.md): Compare several detectors on a two-second recording
 9. [Faster INT8 models on x86](7-development/9-int8-on-x86.md): Build the optional library for CPUs with AVX-VNNI
@@ -109,9 +109,10 @@ Understand the design, the trade-offs and the numbers behind it.
 1. [From sound to alert](8-how-it-works/1-architecture.md): The features, the linear heads and the three alert rules
 2. [The two profiles and their tuning](8-how-it-works/2-profiles-and-tuning.md): Why there are two sets of thresholds, with numbers before and after
 3. [Computer and ESP32: what differs](8-how-it-works/3-pc-and-esp32.md): Where the small differences come from and how much they matter
-4. [How RSED became fast enough for the ESP32](8-how-it-works/4-speed.md): Each optimization with its time before and after
+4. [How RSED became fast enough for the ESP32](8-how-it-works/4-speed.md): Each step with its time before and after
 5. [How the board works alone](8-how-it-works/5-board-alone.md): From flashing to unplugging, and what the board does after that
 6. [How a detector gets onto the ESP32](8-how-it-works/6-flashing.md): The flashing tool, what it writes and how RSED checks it
+7. [The RSED engine](8-how-it-works/7-engine.md): The code that runs the network on the ESP32, how it differs from TensorFlow Lite Micro and why its results are the same
 
 ## More
 

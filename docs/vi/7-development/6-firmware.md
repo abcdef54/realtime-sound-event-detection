@@ -1,8 +1,10 @@
-# Build firmware ESP32-S3
+# Build firmware ESP32
 
 [Tài liệu](../README.md) › Phần 7. Phát triển › Trang 6 trên 10 · [English](../../en/7-development/6-firmware.md)
 
-Dùng ESP32-S3 N16R8 có 16 MiB flash và 8 MiB PSRAM octal. PC gửi âm thanh mono 32 kHz dạng số nguyên 16 bit có dấu qua cổng USB Serial/JTAG của chip. Bo tính cả hai môi trường Yên tĩnh và Bệnh viện. Bo cũng nghe được bằng [mic I2S hoặc PDM gắn trên bo](#mic-gắn-trên-bo).
+Firmware phát hiện âm thanh chạy trên ESP32-S3 có từ 4 MB flash. Firmware cũng build được cho ESP32 gốc, nhưng chưa có bo thật nào chạy bản đó. Mạng nơ-ron chạy trong [engine riêng của RSED](../8-how-it-works/7-engine.md).
+
+PC gửi âm thanh mono 32 kHz dạng số nguyên 16 bit có dấu qua USB. Bo tính cả hai môi trường Yên tĩnh và Bệnh viện. Bo cũng nghe được bằng [mic I2S hoặc PDM gắn trên bo](#mic-gắn-trên-bo).
 
 ## Mô hình trên bo
 
@@ -10,8 +12,9 @@ Dùng ESP32-S3 N16R8 có 16 MiB flash và 8 MiB PSRAM octal. PC gửi âm thanh 
 |---|---|
 | Bo đã chạy firmware `detect` phù hợp | [Phát lại một bản ghi](#phát-lại-một-bản-ghi) |
 | Bo mới hoặc chạy firmware khác | [Cài từ app Desktop](../4-esp32/2-install-a-detector.md#bước-2-chọn-mô-hình-để-cài) hoặc bằng `rsed board install strix_4.0`, hoặc [tìm cổng nối tiếp](#chọn-cổng-nối-tiếp) rồi [build và nạp Strix](#build-và-nạp-strix-40) |
-| Bạn cần đầu vào và đầu ra tham chiếu để phát triển | [Tạo lại bản build tham chiếu](#tạo-lại-bản-build-tham-chiếu) |
-| Bạn chỉ cần đo thời gian của mạng nơ-ron | [Chạy phép đo tốc độ](#đo-tốc-độ) |
+| Bạn đã sửa mã C hoặc một mô hình | [Build từ kho mã nguồn](#build-từ-kho-mã-nguồn) |
+| Bạn đã sửa engine | [Kiểm tra engine trên máy tính](#kiểm-tra-engine-trên-máy-tính) trước |
+| Bạn muốn đo một mạng bằng TensorFlow Lite Micro | [Chạy phép đo tốc độ](#đo-tốc-độ) |
 
 ### Chọn cổng nối tiếp
 
@@ -35,9 +38,9 @@ Bỏ qua phần này nếu bạn dùng Windows hoặc Linux trực tiếp. Khi W
 
 ### Build và nạp Strix 4.0
 
-Tệp ZIP độc lập có sẵn mô hình đã huấn luyện và header đã tạo. Để build firmware, bạn cần Python 3 và ESP-IDF 6.1. Bạn không cần dữ liệu huấn luyện và các gói Python học máy.
+Tệp ZIP độc lập có sẵn mạng nơ-ron và toàn bộ mã C. Bạn cần ESP-IDF 6.1 để build, và cần [RSED Desktop](../1-get-started/2-installation.md) để tạo tệp ZIP, vì script phải đổi mô hình cho đúng chip.
 
-1. Từ thư mục gốc của kho mã nguồn, chạy `python3 rsed_c/host/package_embedded.py` trên Linux hoặc WSL. Trong PowerShell, dùng `py -3 rsed_c/host/package_embedded.py`.
+1. Từ thư mục gốc của kho mã nguồn, với môi trường RSED Desktop đã kích hoạt, chạy `python rsed_c/host/package_embedded.py`.
 2. Giải nén `exports/rsed-embedded-strix_4.0.zip`.
 3. Mở terminal ESP-IDF 6.1 trong thư mục `rsed-embedded-strix_4.0` vừa giải nén. Trên Windows, dùng terminal của ESP-IDF. Trên Linux hoặc WSL, nạp `export.sh` của bản cài nếu cần.
 4. Build firmware. Lần build đầu có thể tải thêm thành phần.
@@ -46,6 +49,8 @@ Tệp ZIP độc lập có sẵn mô hình đã huấn luyện và header đã t
 cd firmware
 idf.py -D IDF_TARGET=esp32s3 -D RSED_APP=detect build
 ```
+
+Lệnh này dành cho ESP32-S3 có 16 MB flash và PSRAM octal. Tệp `README.md` trong ZIP có lệnh cho các mô-đun ESP32-S3 khác.
 
 **Lệnh nạp thay firmware trên bo đã chọn và không tự sao lưu.** Chạy `rsed board backup` trước nếu bạn cần firmware cũ. Kiểm tra cổng và đóng các phần mềm đang dùng cổng. Chạy lệnh của hệ điều hành bạn dùng trong cùng thư mục `firmware`.
 
@@ -113,12 +118,12 @@ Ngày 19 tháng 12 năm 2026, bản Strix 4.0 đã đạt với I2S và PDM trê
 | Đặc điểm | Hành vi |
 |---|---|
 | Bo mới | Không có server. Firmware không chạy task MQTT |
-| Client MQTT | Thành phần `espressif/mqtt`, vì ESP-IDF 6 không còn kèm sẵn. `dependencies.lock.esp32s3` khóa phiên bản |
+| Client MQTT | Thành phần `espressif/mqtt`, vì ESP-IDF 6 không còn kèm sẵn. `dependencies.lock.esp32s3` và `dependencies.lock.esp32` khóa phiên bản |
 | Đọc cảnh báo | PC và server có vị trí đọc riêng trong `alert_log.h`. Server đầu tiên bắt đầu từ cảnh báo tiếp theo. Server thay thế nhận cả các cảnh báo đang chờ, trừ khi bạn đã dùng `--forget` trước đó |
-| Xác nhận | Task gửi tối đa 16 cảnh báo rồi chờ đủ xác nhận trong tối đa 20 giây. Sau đó một bản ghi trong flash đánh dấu tất cả là đã gửi. Nếu thiếu xác nhận, task kết nối lại và gửi lại |
+| Xác nhận | Task gửi tối đa 16 cảnh báo, hoặc 4 trên bo không có PSRAM, rồi chờ đủ xác nhận trong tối đa 20 giây. Sau đó một bản ghi trong flash đánh dấu tất cả là đã gửi. Nếu thiếu xác nhận, task kết nối lại và gửi lại |
 | Mất kết nối | Bo thử lại sau 1, 2, 4 giây và tăng dần, hai lần thử cách nhau tối đa 60 giây |
 | Chứng chỉ | Phải luôn bật `CONFIG_MBEDTLS_HAVE_TIME_DATE`. Nếu tắt, bo chấp nhận cả chứng chỉ hết hạn |
-| Bộ nhớ | TLS và bộ đệm MQTT dùng PSRAM |
+| Bộ nhớ | TLS và bộ đệm MQTT dùng PSRAM. Trên bo không có PSRAM, chúng dùng RAM trong, và TLS chỉ giữ các bộ đệm lớn trong lúc một tin nhắn đang được gửi |
 | Tài khoản | Nằm trong phân vùng `nvs`, không mã hóa. Khi bạn đổi server hoặc dùng `--forget`, tài khoản cũ bị xóa khỏi flash |
 
 **Luôn để task USB có mức ưu tiên cao hơn task cảnh báo và các task MQTT trên nhân 1.** Driver USB của ESP-IDF bỏ byte mà không báo lỗi khi bộ đệm đầy. Khi các mức ưu tiên bằng nhau, TLS giữ nhân đủ lâu để làm mất yêu cầu của PC.
@@ -130,27 +135,37 @@ Ngày 19 tháng 12 năm 2026, bản Strix 4.0 đã đạt với I2S và PDM trê
 - Nếu cổng đổi tên sau khi cắm lại, dùng Tự động trong app hoặc bỏ `--port`. Trên WSL, xem BUSID hiện tại bằng `usbipd list`.
 - Nếu bo in `waiting for download`, rút cáp rồi cắm lại mà không giữ BOOT.
 
-## Tạo lại bản build tham chiếu
+## Build từ kho mã nguồn
 
-Dùng quy trình này để tạo lại các bản build nghiên cứu có đầu vào và đầu ra tham chiếu. Quy trình cần môi trường Python Full trên Linux hoặc WSL, checkpoint MN01 và đoạn thử ESC-50. Quy trình thay nội dung của `rsed_c/firmware/models/`. Trong thư mục gốc của kho mã nguồn, với môi trường Full đã kích hoạt, chạy các lệnh sau.
+Dùng quy trình này sau khi bạn sửa mã C. Bạn cần môi trường RSED Desktop và một terminal ESP-IDF 6.1.
+
+1. Trong thư mục gốc của kho mã nguồn, tạo tệp mạng cho chip. Nếu bạn đã sửa mô hình, chạy `rsed build c-header strix_4.0` trước.
 
 ```bash
-rsed download-model --model mn01
-rsed data download esc50
-rsed build c-header strix_4.0
-python rsed_c/host/stage_models.py src/rsed/resources/detectors/strix_4.0/features_int8.tflite
+python rsed_c/host/gen_net.py esp32s3 src/rsed/resources/detectors/strix_4.0/features_int8.tflite rsed_c/firmware/models/network.net
 ```
 
-Sau đó mở terminal ESP-IDF trong `rsed_c/firmware`. Dùng cổng theo bảng ở trên. Các lệnh sau dùng ví dụ của Linux.
+2. Trong `rsed_c/firmware`, build firmware rồi ghi lên bo.
 
 ```bash
 idf.py -B build_detect -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_detect/sdkconfig -D RSED_APP=detect -D RSED_DETECTOR=strix_4_0 build
 idf.py -B build_detect -p /dev/ttyACM0 flash
 ```
 
-Mặc định mô hình suy luận trên một nhân. Build với `-D RSED_DETECT_DUAL_CORE=ON` để bật tiến trình phụ của ESP-NN trên nhân thứ hai. Yêu cầu USB `INFO` ghi số nhân đang dùng trong `inference_cores`, kể cả khi tiến trình phụ không khởi động được.
+Các lệnh này dành cho ESP32-S3 có 16 MB flash và PSRAM octal. Với bo khác, thêm `-D "SDKCONFIG_DEFAULTS=..."` vào lệnh `idf.py` đầu tiên, với các tệp sau theo đúng thứ tự. Dùng một thư mục build mới cho mỗi loại bo.
 
-`INFO` cũng ghi bộ nhớ theo byte. `arena` là bộ nhớ tensor đã dùng trong vùng `arena_reserved`. Với `internal` và `psram`, các trường cho biết tổng heap 8 bit, phần trống hiện tại, phần trống nhỏ nhất từ lúc khởi động và khối trống lớn nhất. Đọc các số này sau khi phát âm thanh để tính cả phần cấp phát lúc chạy.
+| Bo | Các tệp |
+|---|---|
+| ESP32-S3 không có PSRAM octal, 16 MB flash | `sdkconfig.defaults;variants/internal_ram.defaults` |
+| ESP32-S3 có PSRAM octal, 8 MB flash | `sdkconfig.defaults;variants/flash_8mb.defaults` |
+| ESP32-S3 không có PSRAM octal, 8 MB flash | `sdkconfig.defaults;variants/internal_ram.defaults;variants/flash_8mb.defaults` |
+| ESP32 có 4 MB flash | `sdkconfig.defaults;variants/internal_ram.defaults;variants/esp32.defaults;variants/flash_4mb.defaults` |
+
+Với 4 MB flash, dùng `variants/flash_4mb.defaults` thay cho `variants/flash_8mb.defaults`. Với ESP32 gốc, viết thêm `esp32` thay cho `esp32s3` trong cả hai lệnh. Tệp mạng của chip này không chạy được trên chip kia.
+
+### INFO cho biết gì
+
+Yêu cầu USB `INFO` mô tả firmware đang chạy. Kết quả ghi bộ nhớ theo byte. `arena` là bộ nhớ làm việc của engine. `arena_reserved` có cùng giá trị, còn firmware cũ dùng trường này cho một vùng dành sẵn lớn hơn. `inference_cores` luôn là 1. Với `internal` và `psram`, các trường cho biết tổng heap 8 bit, phần trống hiện tại, phần trống nhỏ nhất từ lúc khởi động và khối trống lớn nhất. Đọc các số này sau khi phát âm thanh để tính cả phần cấp phát lúc chạy.
 
 `restart` trong `INFO` cho biết nguyên nhân của lần khởi động gần nhất: `power`, `usb`, `watchdog`, `crash`, `voltage`, `software` hoặc `other`. `uptime_s` đếm số giây từ lúc đó. `events` đếm số cảnh báo trong flash mà PC chưa đọc. `alert_log` là `ok` hoặc `error`. `wifi` và `mqtt` cho biết trạng thái của từng kết nối. `alerts_lost` đếm các cảnh báo chưa đọc bị mất từ lúc có điện: bị cảnh báo mới thay, thuộc mô hình có tên âm khác, hoặc bo không ghi được. Khi chạy bình thường, số này luôn là 0. Bản `detect` bật watchdog của task trong `watchdog_start`. Một task mới không được phép treo sẽ gọi `esp_task_wdt_add`, rồi gọi `esp_task_wdt_reset` sau mỗi phần việc. Bản `bench` và `waveform` không dùng watchdog của task.
 
@@ -158,21 +173,42 @@ Mặc định mô hình suy luận trên một nhân. Build với `-D RSED_DETEC
 
 ### Tạo lại ảnh firmware trong Desktop
 
-App kèm một bản build cho mỗi mô hình có sẵn, không chứa ngày và đường dẫn trên máy build. Các bản build cần các tệp ở phần trên. Trong terminal ESP-IDF 6.1.1, chạy các lệnh sau từ thư mục gốc của kho mã nguồn. Ghi tên mọi mô hình, vì `package.py` thay cả bộ.
+App kèm một bản build cho mỗi mô hình có sẵn và mỗi loại bo, không chứa ngày và đường dẫn trên máy build. Có ba loại bo: ESP32-S3 có PSRAM octal, ESP32-S3 không có loại PSRAM này, và ESP32. Trong terminal ESP-IDF 6.1.1, chạy các lệnh sau từ thư mục gốc của kho mã nguồn. Ghi tên mọi mô hình, vì `package.py` thay cả bộ.
 
 ```bash
 bash rsed_c/firmware/release.sh .venv/bin/python build/firmware bubo_3.5 strix_3.5 strix_3.6 strix_3.7_quiet strix_3.8 strix_4.0 tyto_3.5 tyto_3.6
 python rsed_c/firmware/package.py build/firmware
 ```
 
-`package.py` kiểm tra loại chip và mã băm của mô hình, rồi cập nhật `src/rsed/resources/esp32s3`. Tệp này lưu mỗi ứng dụng mà không kèm mô hình đặc trưng, vì Desktop đã có tệp đó. Khi build ở thư mục khác, mã băm ELF mà ESP-IDF lưu và mã kiểm của ảnh sẽ khác, nhưng mã chương trình không đổi. Thử ảnh trên bo trước khi commit.
+`release.sh` build ba loại cùng lúc. `KINDS=esp32` chỉ build một loại. `package.py` kiểm tra loại chip và mã băm của mô hình, rồi cập nhật `src/rsed/resources/esp32`. Script lưu mỗi ứng dụng mà không kèm mạng, vì Desktop tự tạo mạng từ mô hình trước khi ghi ứng dụng. Khi build ở thư mục khác, mã băm ELF mà ESP-IDF lưu và mã kiểm của ảnh sẽ khác, nhưng mã chương trình không đổi. Thử ảnh trên bo trước khi commit.
+
+## Kiểm tra engine trên máy tính
+
+Các script này biên dịch mã C của engine bằng GCC rồi so từng byte với TensorFlow Lite Micro, cho cả hai layout của tệp mạng. Bạn cần Linux hoặc WSL và cấu hình Full.
+
+```bash
+python rsed_c/tests/check_net.py strix_4.0
+python rsed_c/tests/check_stream.py strix_4.0
+```
+
+`check_net.py` so mạng nơ-ron. `check_stream.py` so toàn bộ đường đi từ âm thanh đến đặc trưng, với các luồng âm thanh bắt đầu ở thời điểm ngẫu nhiên. Nếu bạn không đưa bản ghi nào, cả hai dùng các mẫu có sẵn. Máy tính chạy các vòng lặp viết bằng C. Phần hợp ngữ cho các chip cần bo hoặc trình giả lập, nên hãy phát lại một bản ghi trên bo sau khi bạn sửa phần đó.
 
 ## Đo tốc độ
 
-Dùng các tệp tham chiếu đã chuẩn bị ở trên. Tệp ZIP độc lập chỉ có ứng dụng phát hiện âm thanh. Trong thư mục `rsed_c/firmware` của kho mã nguồn, build riêng `bench`. Thay cổng của bạn vào cả lệnh nạp và lệnh thu kết quả.
+Ứng dụng `bench` đo một mạng bằng TensorFlow Lite Micro và ESP-NN. Ứng dụng này không dùng engine của RSED. Thời gian của engine RSED nằm trong kết quả của mỗi lần [phát lại](#phát-lại-một-bản-ghi).
+
+Trước tiên, tạo các tệp mô hình kèm đầu vào và đầu ra tham chiếu. Bước này cần cấu hình Full trên Linux hoặc WSL, checkpoint MN01 và đoạn thử ESC-50. Bước này thay nội dung của `rsed_c/firmware/models/`. Chạy trong thư mục gốc của kho mã nguồn.
 
 ```bash
-idf.py -B build_bench -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_bench/sdkconfig -D RSED_APP=bench build
+rsed download-model --model mn01
+rsed data download esc50
+python rsed_c/host/stage_models.py src/rsed/resources/detectors/strix_4.0/features_int8.tflite
+```
+
+Trong `rsed_c/firmware`, build `bench` với cache dữ liệu lớn, vì TensorFlow Lite Micro giữ tensor trong PSRAM. Thay cổng của bạn vào cả lệnh nạp và lệnh thu kết quả.
+
+```bash
+idf.py -B build_bench -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_bench/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;variants/tflm.defaults" -D RSED_APP=bench build
 idf.py -B build_bench -p /dev/ttyACM0 flash
 ```
 
@@ -184,7 +220,7 @@ python rsed_c/host/collect_bench.py --port /dev/ttyACM0 --label mylabel --out re
 
 Nạp lại `detect` trước khi dùng app hoặc phát lại bản ghi.
 
-Bản build ESP32-S3 mặc định gom tích chập đầu vào 3×3, bước 2 của MN04 và MN05 thành các hàng cho nhân SIMD 1×1 của ESP-NN. Cách này áp dụng cho cả `bench` và `detect`. Đặt `-D RSED_S3_STEM=OFF` để đo cách chạy ESP-NN ban đầu với cùng các mô hình. Phép đo báo trung vị và p95 theo hạng gần nhất trên 20 lần chạy INT8 sau khi khởi động. Khi nhân đã gom được bật, `STEM_CHECK` so lớp trung gian và đầu ra cuối của mô hình, bên ngoài phần đo thời gian.
+Bản `bench` mặc định gom tích chập đầu vào 3×3, bước 2 của MN04 và MN05 thành các hàng cho nhân SIMD 1×1 của ESP-NN. Đặt `-D RSED_S3_STEM=OFF` để đo cách chạy ESP-NN ban đầu với cùng các mô hình. Phép đo báo trung vị và p95 theo hạng gần nhất trên 20 lần chạy INT8 sau khi khởi động. Khi nhân đã gom được bật, `STEM_CHECK` so lớp trung gian và đầu ra cuối của mô hình, bên ngoài phần đo thời gian.
 
 Phép đo hai nhân cũng chia tích chập 1×1 ở đầu mạng theo vị trí khi kích thước đầu vào và đầu ra khớp nhau. Đặt `-D RSED_S3_POINTWISE_SPLIT=OFF` để so với cách chia việc chuẩn của ESP-NN mà vẫn giữ phần tối ưu tích chập đầu vào. `POINTWISE_CHECK` kiểm tra lớp được chia và mọi đầu ra cuối, bên ngoài phần đo thời gian.
 
@@ -202,10 +238,10 @@ Chạy từ thư mục gốc của kho mã nguồn trên Linux hoặc WSL, với
 
 | Đường dẫn | Công dụng |
 |---|---|
-| [core](../../../rsed_c/core) | Mã C cho phổ âm thanh và quy tắc báo. `rsed build c-header` tạo header của mô hình. |
-| [firmware](../../../rsed_c/firmware) | Dự án ESP-IDF. Ứng dụng `detect` đưa ra đặc trưng âm thanh qua `MEL` và `MODEL`. Ứng dụng `bench` đo thời gian của các mô hình đã chuẩn bị. |
-| [host](../../../rsed_c/host) | `stage_models.py` chuẩn bị mô hình và dữ liệu tham chiếu. `collect_bench.py` đọc kết quả từ cổng nối tiếp. `gen_mel_tables.py` tạo các bảng tính phổ. `check_board_mic.py` thử các đầu vào mic của bo. |
-| [tests](../../../rsed_c/tests) | `check_mel.py` và `check_detector.py` so phần viết bằng C với Python. |
+| [core](../../../rsed_c/core) | Engine của RSED, phổ âm thanh và quy tắc báo bằng C, cùng các vòng lặp hợp ngữ cho ESP32 và ESP32-S3. `rsed build c-header` tạo header của mô hình. |
+| [firmware](../../../rsed_c/firmware) | Dự án ESP-IDF. Ứng dụng `detect` đưa ra đặc trưng âm thanh qua `MEL` và `MODEL`. Ứng dụng `bench` đo thời gian của các mô hình đã chuẩn bị bằng TensorFlow Lite Micro. `variants` chứa cấu hình cho từng loại bo. |
+| [host](../../../rsed_c/host) | `gen_net.py` tạo tệp mạng của engine. `package_embedded.py` tạo tệp ZIP độc lập. `stage_models.py` chuẩn bị mô hình và dữ liệu tham chiếu cho `bench`. `collect_bench.py` đọc kết quả từ cổng nối tiếp. `gen_mel_tables.py` tạo các bảng tính phổ. `check_board_mic.py` thử các đầu vào mic của bo. |
+| [tests](../../../rsed_c/tests) | `check_net.py` và `check_stream.py` so engine với TensorFlow Lite Micro. `check_mel.py` và `check_detector.py` so mã C với Python. |
 
 ## Firmware INT8 độc lập
 
@@ -243,11 +279,22 @@ Script đóng gói cập nhật các tệp nhị phân và danh sách SHA-256 tr
 ```bash
 git clone --depth 1 --single-branch --filter=blob:none --sparse https://github.com/abcdef54/realtime-sound-event-detection.git
 cd realtime-sound-event-detection
-git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/resources/detectors/strix_4.0
-python3 rsed_c/host/package_embedded.py
+git sparse-checkout set rsed_c/core rsed_c/firmware rsed_c/host src/rsed/deployment src/rsed/resources/detectors/strix_4.0
+python3 -m venv .venv
+.venv/bin/pip install numpy ai-edge-litert
+PYTHONPATH=src .venv/bin/python rsed_c/host/package_embedded.py
 ```
 
-Trong PowerShell, thay `python3` bằng `py -3`. Giải nén `exports/rsed-embedded-strix_4.0.zip` rồi xem hướng dẫn biên dịch bằng ESP-IDF 6.1 trong ZIP.
+Trong PowerShell, thay ba lệnh cuối bằng các lệnh sau.
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\pip.exe install numpy ai-edge-litert
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\python.exe rsed_c/host/package_embedded.py
+```
+
+Giải nén `exports/rsed-embedded-strix_4.0.zip` rồi xem hướng dẫn biên dịch bằng ESP-IDF 6.1 trong ZIP.
 
 ---
 

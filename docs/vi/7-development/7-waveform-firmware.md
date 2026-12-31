@@ -10,7 +10,7 @@ Build trong terminal ESP-IDF 6.1 từ thư mục gốc của kho mã nguồn.
 
 ~~~sh
 cd rsed_c/firmware
-idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
+idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;variants/tflm.defaults" -D RSED_APP=waveform build
 ~~~
 
 **Giữ lại firmware gốc trước.** Kiểm tra cổng, định danh bo, dung lượng flash, bảng phân vùng thật và một bản sao đầy đủ khôi phục được. Giữ mọi bản sao ngoài kho mã nguồn. Cấu hình đã thử là bo 16 MiB không mã hóa, có bảng phân vùng của RSED 0.25, trong đó ứng dụng đang dùng là `ota_0` 6 MiB tại 0x20000. Không dùng các địa chỉ này với sơ đồ khác. Xem [quy trình sao lưu và khôi phục](#sao-lưu-ghi-và-khôi-phục).
@@ -33,7 +33,7 @@ Waveform v1 chạy mô hình riêng từ PSRAM của ESP32-S3 N16R8. PC vẫn ch
 
 ```sh
 cd rsed_c/firmware
-idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
+idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;variants/tflm.defaults" -D RSED_APP=waveform build
 ```
 
 2. Thay `PORT` bằng cổng thật. Tạo thư mục riêng ngoài kho Git. Sao chép ảnh vừa biên dịch từ `build_wave/rsed_fw.bin` vào đó. Chuyển terminal sang thư mục riêng trước khi tiếp tục. Dùng tên tệp mới cho mỗi lần sao lưu. Đọc lại để kiểm tra trước khi tiếp tục.
@@ -70,4 +70,4 @@ esptool --chip esp32s3 -p PORT verify-flash 0 original.bin
 
 ---
 
-**Trang trước:** [Build firmware ESP32-S3](6-firmware.md) · **Trang tiếp theo:** [Ví dụ về bộ phát hiện](8-detector-examples.md)
+**Trang trước:** [Build firmware ESP32](6-firmware.md) · **Trang tiếp theo:** [Ví dụ về bộ phát hiện](8-detector-examples.md)

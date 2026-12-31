@@ -46,4 +46,4 @@ render_windows --conditions cochl_full --splits tune val --kinds stream
 
 ---
 
-**Trang trước:** [Kiểm thử thay đổi của mô hình](4-tests.md) · **Trang tiếp theo:** [Build firmware ESP32-S3](6-firmware.md)
+**Trang trước:** [Kiểm thử thay đổi của mô hình](4-tests.md) · **Trang tiếp theo:** [Build firmware ESP32](6-firmware.md)

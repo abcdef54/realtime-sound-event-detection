@@ -71,7 +71,7 @@ The table shows how many events the default detector, Strix 4.0, names correctly
 | 98 real recordings with 355 events, on a PC | 80.85% | 70.70% |
 | The same recordings on an ESP32-S3 | 80.00% | 68.73% |
 
-The ESP32-S3 needs 347 ms for each 2-second window and starts a new window every second. [Detectors and scores](docs/en/6-reference/7-detectors-and-scores.md) has the method, the false alerts and the results for each sound.
+The ESP32-S3 needs 116 ms for each 2-second window and starts a new window every second. It runs the network with [the RSED engine](docs/en/8-how-it-works/7-engine.md), which is written for this project and needs no PSRAM. [Detectors and scores](docs/en/6-reference/7-detectors-and-scores.md) has the method, the false alerts and the results for each sound.
 
 > [!WARNING]
 > RSED misses some sounds and gives some false alarms. The Hospital profile has not been tested in a real hospital. Do not use RSED as your only fire, medical or burglar alarm.
@@ -81,6 +81,6 @@ The ESP32-S3 needs 347 ms for each 2-second window and starts a new window every
 The code uses the [MIT License](LICENSE). These parts come from other projects and keep their own terms.
 
 - **Neural networks:** the network code and the INT8 models derive from [EfficientAT](https://github.com/fschmid56/EfficientAT) by Florian Schmid, under its own [MIT License](src/rsed/models/LICENSE.EfficientAT).
-- **Firmware images:** they include code from Espressif Systems, the TensorFlow authors and Google under the Apache License 2.0. A `NOTICE.txt` beside the [ESP32-S3 images](src/rsed/resources/esp32s3/NOTICE.txt) and the [standalone images](src/rsed/resources/standalone/NOTICE.txt) lists the components.
+- **Firmware images:** they include code from Espressif Systems and, for custom detectors, from the TensorFlow authors and Google under the Apache License 2.0. A `NOTICE.txt` beside the [images of the built-in detectors](src/rsed/resources/esp32/NOTICE.txt) and the [standalone images](src/rsed/resources/standalone/NOTICE.txt) lists the components.
 - **Sample recordings:** the sounds are CC0 recordings from Freesound by [gevaroy](https://freesound.org/people/gevaroy/sounds/173618/), [PHetish](https://freesound.org/people/PHetish/sounds/398885/) and [jameswrowles](https://freesound.org/people/jameswrowles/sounds/323238/). The backgrounds come from [SINS](https://zenodo.org/records/2546677) (Dekkers et al., DCASE 2017 Workshop). Read the terms on that page before you share the samples.
 - **Training and test data, not included:** [AudioSet](https://research.google.com/audioset/download.html), [FSD50K](https://zenodo.org/records/4060432), [ESC-50](https://github.com/karolpiczak/ESC-50), [Dataset-AOB](https://zenodo.org/records/4319802), [SINS](https://zenodo.org/records/2546677) and [CochlScene](https://zenodo.org/records/7080122).

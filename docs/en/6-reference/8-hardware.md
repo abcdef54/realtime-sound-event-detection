@@ -48,11 +48,22 @@ Not supported: two microphones at the same time, network cameras and phones, and
 | Board | State |
 |---|---|
 | ESP32-S3 **N16R8**: 16 MB flash, 8 MB octal PSRAM | Tested |
-| ESP32-S3 with 8 MB flash or less, such as N8R8 or the Seeed XIAO ESP32S3 Sense | Not supported |
-| ESP32-S3 with quad PSRAM or without PSRAM, such as N8R2 or N16 | Not supported |
-| ESP32, S2, C2, C3, C5, C6, C61, H2, P4 | Not supported |
+| ESP32-S3 with 4 or 8 MB of flash and octal PSRAM, such as N8R8 or the Seeed XIAO ESP32S3 Sense | Supported. The firmware and its flash layout were tested on an N16R8 |
+| ESP32-S3 with quad PSRAM or without PSRAM, such as N8R2, N8 or N16 | Supported. The firmware does not use PSRAM and was tested on an N16R8 with its PSRAM off |
+| ESP32 with two cores and 4 MB of flash or more | Experimental. The firmware gives the right results in an emulator. It has never run on a real board, so its speed, microphone and Wi-Fi are unknown |
+| ESP32-S3 with octal flash, such as N32R8V | Not supported |
+| ESP32 with one core, S2, C2, C3, C5, C6, C61, H2, P4 | Not supported |
 
-The app checks the chip, the flash and the PSRAM before it writes. It refuses the boards that are not supported. Connect the **native USB port** of the board. A USB-to-UART port cannot talk to the detector firmware.
+The app checks the chip, the flash and the PSRAM before it writes. It refuses the boards that are not supported. On an ESP32-S3, connect the **native USB port** of the board. Its USB-to-UART port cannot talk to the detector firmware. On an original ESP32, the firmware uses the USB-to-UART port.
+
+All kinds of boards run the same detector and give the same results. They differ in the memory for the time when the computer or the network is busy.
+
+| | With octal PSRAM | Without it |
+|---|---|---|
+| Audio that waits for the analysis or for the app | 41 seconds | 1.3 seconds |
+| Results that wait for the app | 64 | 8 |
+| Alerts that the board sends to an MQTT server in one group | 16 | 4 |
+| Alerts in flash | About 8,000 | About 8,000 |
 
 Custom INT8 models run on more chips. See [Flash a standalone model](../5-custom-detectors/6-run-on-esp32.md#use-the-app).
 
@@ -71,7 +82,7 @@ The board reads one microphone at 32 kHz.
 
 In the I2S test the recorded audio matched the source within one step of 16 bits. The alerts from the board's own input equaled the alerts from a USB replay of the same audio. Use **Test microphone** to check your module.
 
-Use GPIO 1 to 18, 21, 38 to 42, 47 or 48. The other pins of this board serve the flash, the PSRAM, USB, the serial console or the boot mode.
+On an ESP32-S3, use GPIO 1 to 18, 21, 38 to 42, 47 or 48. On an original ESP32, use GPIO 4, 5, 13, 14, 18, 19, 21 to 23, 25 to 27, 32 or 33. For the data pin, you can also use GPIO 34 to 36 and 39. The other pins serve the flash, the PSRAM, USB, the serial console or the boot mode.
 
 ## Alerts
 
@@ -114,7 +125,7 @@ The commands and examples of this documentation ran on WSL 2 on 19 December 2026
 |---|---|---|
 | Computer | Commands, app and Python examples on WSL 2 | The commands for Windows and macOS were not run again |
 | Microphone of the computer | A simulated microphone | A real microphone |
-| Board | Commands, Python examples and the ESP-IDF build on one ESP32-S3 N16R8 | Other boards. Their INT8 images were built but never ran |
+| Board | Commands, Python examples and the ESP-IDF build on one ESP32-S3 N16R8. The firmware for 4, 8 and 16 MB of flash, with and without PSRAM, on the same board | Other modules of the ESP32-S3. The original ESP32 outside of an emulator. The images for custom INT8 detectors on other chips, which were built but never ran |
 | Microphone on the board | One I2S microphone module, and the PDM input with a signal from the chip itself | A PDM microphone |
 | Wi-Fi and MQTT | One ESP32-S3 with a Mosquitto server and its own certificate. The network was off for 20 minutes | A run of 24 hours, a power cut while the board sends, and a full connection to a server with a public certificate |
 | Alert pin | The level of the pin | A lamp, a buzzer or a relay |

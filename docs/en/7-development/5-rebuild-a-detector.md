@@ -46,4 +46,4 @@ The [site protocols](../../../src/rsed/build/sites.py) use SINS for quiet rooms 
 
 ---
 
-**Previous:** [Test changes to a detector](4-tests.md) · **Next:** [Build the ESP32-S3 firmware](6-firmware.md)
+**Previous:** [Test changes to a detector](4-tests.md) · **Next:** [Build the ESP32 firmware](6-firmware.md)

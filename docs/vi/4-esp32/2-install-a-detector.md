@@ -2,7 +2,7 @@
 
 [Tài liệu](../README.md) › Phần 4. ESP32-S3 › Trang 2 trên 6 · [English](../../en/4-esp32/2-install-a-detector.md)
 
-Cắm bo theo trang [Chuẩn bị ESP32-S3](1-prepare-the-board.md). ESP32-S3 N16R8 mới hoặc đang trống cũng dùng được. Bạn không cần ESP-IDF.
+Cắm bo theo trang [Chuẩn bị ESP32-S3](1-prepare-the-board.md). ESP32-S3 mới hoặc đang trống cũng dùng được. Bạn không cần ESP-IDF.
 
 Mở app bằng lệnh sau.
 
@@ -82,7 +82,7 @@ Nhấn **3**, chọn một bản ghi rồi nhấn **B**. Nếu chưa có bản g
 
 1. Bản ghi được gửi qua USB. Bo không cần mic ở bước này.
 2. **B Chạy PC + ESP32** chạy mô hình trên cả hai.
-3. Tốc độ của bo. `347.90/1000 ms` nghĩa là bo cần khoảng 348 ms cho mỗi giây âm thanh.
+3. Tốc độ của bo. `167.76/1000 ms` nghĩa là cửa sổ chậm nhất mất khoảng 168 ms, còn cứ 1.000 ms mới có một cửa sổ mới. Cửa sổ đầu tiên là cửa sổ chậm nhất. Các cửa sổ sau mất khoảng 116 ms.
 4. Mỗi dòng so một cảnh báo. **Khớp** nghĩa là hai bên báo cùng loại âm thanh ở cùng thời điểm.
 
 Để biết bo có đủ nhanh không, mở **Chi tiết** ở tab 5 hoặc xem kết quả của lần chạy.
@@ -114,9 +114,9 @@ Tab 2 cho biết bo có thể làm gì với từng mô hình. Chọn một mô 
 | Bản sao | Có bản sao lưu của bo đang kết nối chứa mô hình này. | Cài firmware có sẵn trong app. Nếu app không có firmware cho bo này thì khôi phục bản sao mới nhất |
 | INT8 | Mô hình riêng đã sẵn sàng để nạp. | Bắt đầu các bước của trang [Chạy mô hình riêng trên ESP32](../5-custom-detectors/6-run-on-esp32.md) |
 | FP32 | Mô hình riêng cần bản INT8. | Nhắc mở tab 8 |
-| Có thể cài | App có sẵn firmware của mô hình này cho ESP32-S3 N16R8. | Bắt đầu [cài mô hình](#bước-2-chọn-mô-hình-để-cài) |
+| Có thể cài | App có sẵn firmware của mô hình này cho bo đang nối. | Bắt đầu [cài mô hình](#bước-2-chọn-mô-hình-để-cài) |
 | Chưa đạt | Gói này không chạy được trên ESP32, ví dụ vì là mô hình ONNX. | Hiện lý do |
-| Chỉ PC | Chưa có firmware cho chip đang kết nối và chưa có bản sao nào của bo này chứa mô hình. | Chỉ tới [cách build bằng ESP-IDF](../7-development/6-firmware.md#tạo-lại-bản-build-tham-chiếu) |
+| Chỉ PC | Chưa có firmware cho chip đang kết nối và chưa có bản sao nào của bo này chứa mô hình. | Chỉ tới [cách build bằng ESP-IDF](../7-development/6-firmware.md#build-từ-kho-mã-nguồn) |
 
 Trước mỗi lần ghi, app so flash hiện tại với các bản sao trên máy. Nếu chưa có bản nào khớp, app hỏi bạn có muốn sao lưu không. **Có, sao lưu** đọc toàn bộ flash, mất khoảng 90 giây với bo 16 MB, rồi mới ghi mô hình. **Không sao lưu** ghi ngay và bạn không khôi phục lại được firmware cũ. Mô hình đã thay đổi được tính là mô hình mới, nên dấu **Đã chạy** cũ không còn áp dụng.
 

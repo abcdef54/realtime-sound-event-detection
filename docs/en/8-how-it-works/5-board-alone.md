@@ -1,8 +1,8 @@
 # How the board works alone
 
-[Documentation](../README.md) › Part 8. How RSED works › Page 5 of 6 · [Tiếng Việt](../../vi/8-how-it-works/5-board-alone.md)
+[Documentation](../README.md) › Part 8. How RSED works › Page 5 of 7 · [Tiếng Việt](../../vi/8-how-it-works/5-board-alone.md)
 
-With a built-in detector and a microphone, an ESP32-S3 needs no computer, no Wi-Fi and no internet. This page shows the complete path from flashing to unplugging, and what the board does after that.
+With a built-in detector and a microphone, an ESP32 board needs no computer, no Wi-Fi and no internet. This page shows the complete path from flashing to unplugging, and what the board does after that.
 
 ## From flashing to unplugging
 
@@ -34,8 +34,8 @@ flowchart TB
 
 1. The board checks the model in flash and keeps the result. The app reads it when you connect the board.
 2. It reads the microphone settings from flash. Without saved settings, it waits for a computer.
-3. A separate task records audio at 32 kHz into PSRAM. The buffer holds 41 seconds, so the analysis never interrupts the recording.
-4. Every second, the board analyzes the last 2 seconds with [the same steps as the computer](1-architecture.md). This takes about a third of a second.
+3. A separate task records audio at 32 kHz into a buffer, so the analysis never interrupts the recording. The buffer holds 41 seconds in PSRAM, or 1.3 seconds on a board without PSRAM.
+4. Every second, the board has a result for the last 2 seconds, with [the same steps as the computer](1-architecture.md). [The RSED engine](7-engine.md) does a part of this work every 10 ms, while the audio arrives. On an ESP32-S3, the work takes about 0.12 seconds of each second.
 5. When one of the three rules is true, the board switches on the alert pin and then writes the alert to flash.
 6. If you [chose an MQTT server](../4-esp32/5-board-commands.md#step-7-send-the-alerts-to-an-mqtt-server), a separate task sends the alert from flash. The analysis does not wait for the network.
 
@@ -50,7 +50,7 @@ A sound that you silenced does not move the pin. The board still writes it to th
 | Part | Time |
 |---|---|
 | The sound must reach the end of a window | Up to 1 second |
-| The calculation | About a third of a second |
+| The calculation after the last sound of the window, on an ESP32-S3 | About 0.06 seconds |
 | The rule needs more windows, for example 2 of 3 | 0 to 3 seconds for most sounds |
 | The way from flash to an MQTT server on the local network | 0.3 to 0.8 seconds in 12 tests |
 
@@ -62,7 +62,7 @@ On the 98 real recordings, the board found half of the detected events within 1.
 |---|---|---|
 | Detector, microphone settings, profile, silenced sounds, Wi-Fi network, MQTT server | Flash | Still there |
 | About 8,000 alerts: time, sound and profile | Flash | Still there |
-| Audio | PSRAM, 41 seconds | Lost. The board never stores audio |
+| Audio | PSRAM, 41 seconds. Without PSRAM, 1.3 seconds in internal RAM | Lost. The board never stores audio |
 
 The board writes each alert as soon as it hears it, with a checksum. A power cut can only lose the alert that the board is writing at that moment. When the area is full, new alerts replace the oldest ones. The board deletes an alert from the list of the computer only after the computer has it.
 

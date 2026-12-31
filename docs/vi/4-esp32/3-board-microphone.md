@@ -21,7 +21,7 @@ Rút điện của bo rồi nối dây. Bảng này là cách nối gợi ý. B�
 | SD hoặc DOUT | GPIO 6 | | |
 | L/R | GND | | |
 
-Nếu bo của bạn có sẵn mic, dùng số chân trong sơ đồ mạch của bo đó. Với ESP32-S3 N16R8, các chân dùng được là GPIO 1 đến 18, 21, 38 đến 42, 47 và 48.
+Nếu bo của bạn có sẵn mic, dùng số chân trong sơ đồ mạch của bo đó. Với ESP32-S3, các chân dùng được là GPIO 1 đến 18, 21, 38 đến 42, 47 và 48. Với ESP32 gốc, các chân dùng được là GPIO 4, 5, 13, 14, 18, 19, 21 đến 23, 25 đến 27, 32 và 33. Riêng chân dữ liệu còn dùng được GPIO 34 đến 36 và 39.
 
 Để bật đèn hoặc còi khi có cảnh báo, nối thêm một GPIO, ví dụ GPIO 7. Nối LED qua điện trở. Với còi hoặc rơ-le, dùng transistor hoặc mô-đun điều khiển.
 

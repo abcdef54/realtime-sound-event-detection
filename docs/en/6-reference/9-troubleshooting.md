@@ -24,10 +24,10 @@ The page [Label files](3-label-files.md#check-a-folder) explains the messages ab
 | The connection fails while writing | Hold the **BOOT** button while you connect USB again, then try again |
 | The app says that esptool is missing | Run the command that the app shows. The profile `desktop` already includes esptool |
 | The board prints `waiting for download` | Unplug the cable and connect it again without holding **BOOT** |
-| RSED refuses the board | The board is not an N16R8, or its flash is encrypted. See [check your board](../4-esp32/1-prepare-the-board.md#check-your-board) |
-| `Expected a matching ESP-IDF bootloader and application` | The board has no bootloader. On an N16R8, install a built-in detector first and then the INT8 detector |
+| RSED refuses the board | The chip or the size of the flash is not supported, or the flash is encrypted. See [check your board](../4-esp32/1-prepare-the-board.md#check-your-board) |
+| `Expected a matching ESP-IDF bootloader and application` | The board has no bootloader. On an ESP32-S3, install a built-in detector first and then the INT8 detector |
 | `No signal` in the microphone test | Check 3V3, GND, the GPIO numbers and the left or right channel |
-| `Use GPIO 1-18, 21, 38-42, 47 or 48` | Flash, PSRAM, USB or the boot process uses the pin that you chose. Choose another pin |
+| `Use GPIO` with a list of numbers | Flash, PSRAM, USB or the boot process uses the pin that you chose. Choose a pin from the list |
 | The write was interrupted | Hold **BOOT** while you connect the board and install again, or restore a backup |
 | `The board connects when it has Wi-Fi and knows the time` | Check the network with `rsed board wifi`. If the state is `Connected` but there is no line `Clock`, the board cannot reach `pool.ntp.org` |
 | `The server did not answer` | Check the name, the port and the firewall of the server. The port must use TLS |

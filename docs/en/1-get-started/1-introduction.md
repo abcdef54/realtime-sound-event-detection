@@ -26,8 +26,8 @@ To recognize other sounds, [create your own detector](../5-custom-detectors/1-ch
 | Place | What you can do |
 |---|---|
 | Computer with Windows, Linux or WSL 2 | Test recordings, listen with a microphone, score and compare detectors |
-| ESP32-S3 N16R8 connected to the computer | Run the same detector on the board and compare the results |
-| ESP32-S3 N16R8 with a microphone and without a computer | Listen alone, switch on a lamp or a buzzer, and keep a list of alerts |
+| ESP32-S3 connected to the computer | Run the same detector on the board and compare the results |
+| ESP32-S3 with a microphone and without a computer | Listen alone, switch on a lamp or a buzzer, and keep a list of alerts |
 
 ## Three ways to use it
 

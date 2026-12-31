@@ -48,11 +48,22 @@ Chưa hỗ trợ: dùng hai mic cùng lúc, camera mạng và điện thoại, v
 | Bo mạch | Trạng thái |
 |---|---|
 | ESP32-S3 **N16R8**: flash 16 MB, PSRAM octal 8 MB | Đã thử |
-| ESP32-S3 có flash từ 8 MB trở xuống, ví dụ N8R8 hoặc Seeed XIAO ESP32S3 Sense | Chưa hỗ trợ |
-| ESP32-S3 có PSRAM quad hoặc không có PSRAM, ví dụ N8R2 hoặc N16 | Chưa hỗ trợ |
-| ESP32, S2, C2, C3, C5, C6, C61, H2, P4 | Chưa hỗ trợ |
+| ESP32-S3 có 4 hoặc 8 MB flash và PSRAM octal, ví dụ N8R8 hoặc Seeed XIAO ESP32S3 Sense | Hỗ trợ. Firmware và cách chia flash đã được thử trên một bo N16R8 |
+| ESP32-S3 có PSRAM quad hoặc không có PSRAM, ví dụ N8R2, N8 hoặc N16 | Hỗ trợ. Firmware không dùng PSRAM và đã được thử trên một bo N16R8 đã tắt PSRAM |
+| ESP32 có hai lõi và từ 4 MB flash | Thử nghiệm. Firmware cho kết quả đúng trong trình giả lập nhưng chưa từng chạy trên bo thật, nên chưa biết tốc độ, mic và Wi-Fi hoạt động ra sao |
+| ESP32-S3 có flash octal, ví dụ N32R8V | Chưa hỗ trợ |
+| ESP32 một lõi, S2, C2, C3, C5, C6, C61, H2, P4 | Chưa hỗ trợ |
 
-Ứng dụng kiểm tra chip, flash và PSRAM trước khi ghi, và từ chối các bo chưa hỗ trợ. Hãy cắm vào **cổng USB tích hợp** của bo. Cổng USB sang UART không nói chuyện được với firmware này.
+Ứng dụng kiểm tra chip, flash và PSRAM trước khi ghi, và từ chối các bo chưa hỗ trợ. Với ESP32-S3, hãy cắm vào **cổng USB tích hợp** của bo. Cổng USB sang UART của nó không nói chuyện được với firmware này. Trên ESP32 gốc, firmware dùng cổng USB sang UART.
+
+Mọi loại bo chạy cùng mô hình và cho cùng kết quả. Chúng khác nhau ở phần bộ nhớ dành cho lúc máy tính hoặc mạng bận.
+
+| | Có PSRAM octal | Không có |
+|---|---|---|
+| Âm thanh chờ phân tích hoặc chờ app | 41 giây | 1,3 giây |
+| Kết quả chờ app | 64 | 8 |
+| Số cảnh báo bo gửi tới server MQTT trong một lượt | 16 | 4 |
+| Cảnh báo trong flash | Khoảng 8.000 | Khoảng 8.000 |
 
 Mô hình INT8 riêng chạy được trên nhiều chip hơn. Xem [Nạp mô hình để bo tự chạy](../5-custom-detectors/6-run-on-esp32.md#dùng-app).
 
@@ -71,7 +82,7 @@ Bo đọc một mic ở 32 kHz.
 
 Trong bài thử I2S, âm thanh thu được lệch không quá một bước 16 bit so với nguồn. Cảnh báo từ đầu vào của bo giống hệt cảnh báo khi phát lại cùng âm thanh qua USB. Hãy dùng **Thử mic** để kiểm tra mô-đun của bạn.
 
-Dùng GPIO 1 đến 18, 21, 38 đến 42, 47 hoặc 48. Các chân khác của bo này dành cho flash, PSRAM, USB, cổng nối tiếp hoặc chế độ khởi động.
+Với ESP32-S3, dùng GPIO 1 đến 18, 21, 38 đến 42, 47 hoặc 48. Với ESP32 gốc, dùng GPIO 4, 5, 13, 14, 18, 19, 21 đến 23, 25 đến 27, 32 hoặc 33. Riêng chân dữ liệu còn dùng được GPIO 34 đến 36 và 39. Các chân khác dành cho flash, PSRAM, USB, cổng nối tiếp hoặc chế độ khởi động.
 
 ## Cảnh báo
 
@@ -114,7 +125,7 @@ Các lệnh và ví dụ trong bộ tài liệu này đã chạy trên WSL 2 ng�
 |---|---|---|
 | Máy tính | Lệnh, app và ví dụ Python trên WSL 2 | Các lệnh cho Windows và macOS chưa được chạy lại |
 | Mic của máy tính | Mic mô phỏng | Mic thật |
-| Bo | Lệnh, ví dụ Python và bản build ESP-IDF trên một ESP32-S3 N16R8 | Các bo khác. Ảnh INT8 của chúng đã build nhưng chưa từng chạy |
+| Bo | Lệnh, ví dụ Python và bản build ESP-IDF trên một ESP32-S3 N16R8. Firmware cho 4, 8 và 16 MB flash, có và không có PSRAM, trên cùng bo đó | Các mô-đun ESP32-S3 khác. ESP32 gốc ngoài trình giả lập. Ảnh cho mô hình INT8 riêng trên các chip khác, đã build nhưng chưa từng chạy |
 | Mic gắn trên bo | Một mô-đun mic I2S, và đầu vào PDM bằng tín hiệu do chính chip phát ra | Mic PDM |
 | Wi-Fi và MQTT | Một ESP32-S3 với server Mosquitto và chứng chỉ riêng. Mạng bị ngắt trong 20 phút | Chạy liên tục 24 giờ, mất điện khi bo đang gửi, và kết nối trọn vẹn tới server có chứng chỉ công khai |
 | Chân báo động | Mức điện ở chân | Đèn, còi hoặc rơ-le |

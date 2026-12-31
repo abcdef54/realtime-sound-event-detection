@@ -2,13 +2,13 @@
 
 [Documentation](../README.md) › Part 5. Custom detectors › Page 6 of 6 · [Tiếng Việt](../../vi/5-custom-detectors/6-run-on-esp32.md)
 
-A custom INT8 detector runs on the ESP32-S3 N16R8 and can run on other ESP32 chips. It repeats the audio that you store on the board, or takes audio over USB. It cannot use a microphone on the board.
+A custom INT8 detector runs on the ESP32-S3 and can run on other ESP32 chips. It repeats the audio that you store on the board, or takes audio over USB. It cannot use a microphone on the board.
 
 ## Use the app
 
-Use this part when you have your own TFLite model, or when your board is not an N16R8. The model must take the audio waveform as input. The [custom detector guide](1-choose-a-way.md) describes how to train and package one.
+Use this part when you have your own TFLite model, or when no built-in detector runs on your board. The model must take the audio waveform as input. The [custom detector guide](1-choose-a-way.md) describes how to train and package one.
 
-The board must already run an ESP-IDF app, because RSED keeps the bootloader and only replaces the app. If an N16R8 board is blank, install a built-in detector first.
+The board must already run an ESP-IDF app, because RSED keeps the bootloader and only replaces the app. If an ESP32-S3 is blank, install a built-in detector first.
 
 **Install the package.** Press **2** and then **F7**.
 
@@ -59,7 +59,7 @@ Largest score difference 0.0039 over 4 windows
 Converted  beeps_int8
 ```
 
-Score the INT8 copy on the PC as above to see whether the conversion lowers the score. Then put it on the board. If an ESP32-S3 N16R8 is blank, install a built-in detector first, because it brings the bootloader.
+Score the INT8 copy on the PC as above to see whether the conversion lowers the score. Then put it on the board. If an ESP32-S3 is blank, install a built-in detector first, because it brings the bootloader.
 
 ```text
 rsed board install strix_4.0
@@ -104,7 +104,7 @@ Neither number measures accuracy. To measure it, score a folder on page 4 and se
 
 The model must be a mono TFLite waveform model with one input and one output of fixed size, in the layout `NT` or `NTC`. For an ONNX model or a Python detector, export TFLite from your training code. You cannot convert a model by changing its file extension.
 
-The firmware supports these operators: `FULLY_CONNECTED`, `CONV_2D`, `DEPTHWISE_CONV_2D`, `MAX_POOL_2D`, `AVERAGE_POOL_2D`, `MEAN`, `REDUCE_MAX`, `REDUCE_MIN`, `ADD`, `MUL`, `NEG`, `ABS`, `PAD`, `RESHAPE`, `CONCATENATION`, `QUANTIZE`, `SOFTMAX`, `LOGISTIC`, `RELU`, `RELU6` and `HARD_SWISH`. Page 8 names an operator that is not supported.
+This firmware runs the model with TensorFlow Lite Micro and not with [the RSED engine](../8-how-it-works/7-engine.md), because your model can have other layers. It supports these operators: `FULLY_CONNECTED`, `CONV_2D`, `DEPTHWISE_CONV_2D`, `MAX_POOL_2D`, `AVERAGE_POOL_2D`, `MEAN`, `REDUCE_MAX`, `REDUCE_MIN`, `ADD`, `MUL`, `NEG`, `ABS`, `PAD`, `RESHAPE`, `CONCATENATION`, `QUANTIZE`, `SOFTMAX`, `LOGISTIC`, `RELU`, `RELU6` and `HARD_SWISH`. Page 8 names an operator that is not supported.
 
 ## Check another board
 

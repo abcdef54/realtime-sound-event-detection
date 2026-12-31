@@ -26,8 +26,8 @@ Các mô hình có sẵn nhận ra tám loại âm thanh.
 | Nơi chạy | Bạn làm được gì |
 |---|---|
 | Máy tính dùng Windows, Linux hoặc WSL 2 | Thử bản ghi, nghe bằng mic, chấm điểm và so sánh mô hình |
-| ESP32-S3 N16R8 nối với máy tính | Chạy cùng mô hình trên bo và so kết quả |
-| ESP32-S3 N16R8 có mic, không có máy tính | Tự nghe, bật đèn hoặc còi, và giữ danh sách cảnh báo |
+| ESP32-S3 nối với máy tính | Chạy cùng mô hình trên bo và so kết quả |
+| ESP32-S3 có mic, không có máy tính | Tự nghe, bật đèn hoặc còi, và giữ danh sách cảnh báo |
 
 ## Ba cách dùng
 

@@ -96,7 +96,7 @@ Sửa mã nguồn, mô hình hoặc firmware.
 3. [Adapter Python](7-development/3-python-adapters.md): Quyền chạy, gỡ lỗi và phiên bản API của mô hình Python
 4. [Kiểm thử thay đổi của mô hình](7-development/4-tests.md): Chạy bài kiểm thử nào và giữ hành vi nào
 5. [Tạo lại một mô hình có sẵn](7-development/5-rebuild-a-detector.md): Chuẩn bị dữ liệu và chạy quy trình huấn luyện
-6. [Build firmware ESP32-S3](7-development/6-firmware.md): Build, nạp, phát lại và đo bằng ESP-IDF
+6. [Build firmware ESP32](7-development/6-firmware.md): Build, nạp, phát lại và đo bằng ESP-IDF, và kiểm tra engine
 7. [Firmware thử Waveform v1](7-development/7-waveform-firmware.md): Chạy mô hình INT8 từ PSRAM khi có PC kết nối
 8. [Ví dụ về bộ phát hiện](7-development/8-detector-examples.md): So nhiều bộ phát hiện trên một bản ghi hai giây
 9. [Chạy INT8 nhanh hơn trên x86](7-development/9-int8-on-x86.md): Build tệp `.so` tùy chọn cho CPU có AVX-VNNI
@@ -109,9 +109,10 @@ Hiểu thiết kế, các đánh đổi và số liệu phía sau.
 1. [Từ âm thanh đến cảnh báo](8-how-it-works/1-architecture.md): Đặc trưng, các linear head và ba luật cảnh báo
 2. [Hai môi trường và cách tune](8-how-it-works/2-profiles-and-tuning.md): Vì sao có hai bộ ngưỡng, kèm số liệu trước và sau
 3. [Máy tính và ESP32 khác nhau thế nào](8-how-it-works/3-pc-and-esp32.md): Khác biệt nhỏ từ đâu ra và ảnh hưởng đến mức nào
-4. [Vì sao RSED đủ nhanh cho ESP32](8-how-it-works/4-speed.md): Từng tối ưu, kèm thời gian trước và sau
+4. [Vì sao RSED đủ nhanh cho ESP32](8-how-it-works/4-speed.md): Từng bước, kèm thời gian trước và sau
 5. [Bo hoạt động một mình như thế nào](8-how-it-works/5-board-alone.md): Từ lúc nạp đến lúc rút cáp, và những gì bo làm sau đó
 6. [Mô hình được ghi lên ESP32 như thế nào](8-how-it-works/6-flashing.md): Công cụ flash, những gì được ghi và cách RSED kiểm tra
+7. [Engine riêng của RSED](8-how-it-works/7-engine.md): Phần mã chạy mạng trên ESP32, khác TensorFlow Lite Micro ở đâu và vì sao kết quả vẫn giống
 
 ## Xem thêm
 

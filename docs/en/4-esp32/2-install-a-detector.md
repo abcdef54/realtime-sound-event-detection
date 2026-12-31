@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › Part 4. ESP32-S3 › Page 2 of 6 · [Tiếng Việt](../../vi/4-esp32/2-install-a-detector.md)
 
-Connect the board as described in [Prepare the ESP32-S3](1-prepare-the-board.md). A new or blank ESP32-S3 N16R8 works too. You do not need ESP-IDF.
+Connect the board as described in [Prepare the ESP32-S3](1-prepare-the-board.md). A new or blank ESP32-S3 works too. You do not need ESP-IDF.
 
 Open the app with this command.
 
@@ -82,7 +82,7 @@ Press **3**, select a recording and press **B**. If you have no recording, choos
 
 1. The recording goes to the board over USB. The board needs no microphone in this step.
 2. **B Run PC + ESP32** runs the detector on both.
-3. The speed of the board. `347.90/1000 ms` means that the board needs about 348 ms for each second of audio.
+3. The speed of the board. `167.76/1000 ms` means that the slowest window took about 168 ms, and a new window starts every 1,000 ms. The first window is the slowest one. The later ones take about 116 ms.
 4. Each row compares one alert. **Match** means that both sides alerted for the same sound at the same time.
 
 To know whether the board is fast enough, open **Details** on page 5 or look at the result of the run.
@@ -114,9 +114,9 @@ Page 2 shows what the board can do with each detector. Highlight a detector and 
 | Backup | A backup of the connected board contains this model. | Installs the firmware that comes with the app. If the app has none for this board, restores the newest backup |
 | INT8 | The custom model is ready to flash. | Starts the steps of [Run your detector on an ESP32](../5-custom-detectors/6-run-on-esp32.md) |
 | FP32 | The custom model needs an INT8 copy. | Points to page 8 |
-| Can install | Desktop includes firmware for this detector on the ESP32-S3 N16R8. | Starts [the installation](#step-2-choose-a-detector-to-install) |
+| Can install | Desktop includes firmware for this detector and this board. | Starts [the installation](#step-2-choose-a-detector-to-install) |
 | Blocked | The package cannot run on the ESP32, for example because it is an ONNX model. | Shows the reason |
-| PC only | No firmware is available for the connected chip, and no backup of this board contains this detector. | Points to the [ESP-IDF build steps](../7-development/6-firmware.md#regenerate-the-reference-build) |
+| PC only | No firmware is available for the connected chip, and no backup of this board contains this detector. | Points to the [ESP-IDF build steps](../7-development/6-firmware.md#build-from-the-repository) |
 
 Before every write the app compares the current flash with the backups on this computer. If no backup matches, it asks whether to save one. **Yes, back up** reads the full flash, which takes about 90 seconds on a 16 MB board, and then writes the model. **No backup** writes at once, and you cannot restore the old firmware afterwards. A changed model counts as a new model, so an old **Has run** mark does not carry over.
 

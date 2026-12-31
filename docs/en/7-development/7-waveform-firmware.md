@@ -10,7 +10,7 @@ Build in an ESP-IDF 6.1 shell from the repository root.
 
 ~~~sh
 cd rsed_c/firmware
-idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
+idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;variants/tflm.defaults" -D RSED_APP=waveform build
 ~~~
 
 **Preserve the original firmware first.** Verify the port, board identity, flash size, actual partition table and a complete restorable backup. Keep all backups outside the repository. The tested setup used an unencrypted 16 MiB device with the partition table of RSED 0.25, where the active app is `ota_0` with 6 MiB at 0x20000. Do not use these offsets with a different layout. See the [backup and recovery procedure](#back-up-write-and-recover).
@@ -33,7 +33,7 @@ Waveform v1 runs a custom model from the PSRAM of an ESP32-S3 N16R8. The PC stil
 
 ```sh
 cd rsed_c/firmware
-idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D RSED_APP=waveform build
+idf.py -B build_wave -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_wave/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;variants/tflm.defaults" -D RSED_APP=waveform build
 ```
 
 2. Create a private folder outside the Git repository and copy `build_wave/rsed_fw.bin` to it. Open that folder in the terminal. Replace `PORT` with the real port. Use a new file name for each backup. Verify the backup before you continue.
@@ -70,4 +70,4 @@ esptool --chip esp32s3 -p PORT verify-flash 0 original.bin
 
 ---
 
-**Previous:** [Build the ESP32-S3 firmware](6-firmware.md) · **Next:** [Detector examples](8-detector-examples.md)
+**Previous:** [Build the ESP32 firmware](6-firmware.md) · **Next:** [Detector examples](8-detector-examples.md)

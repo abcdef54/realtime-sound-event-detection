@@ -24,10 +24,10 @@ Trang [Tệp nhãn](3-label-files.md#kiểm-tra-thư-mục) giải thích các t
 | Không kết nối được khi ghi | Giữ nút **BOOT** trong lúc cắm lại USB, rồi thử lại |
 | App báo thiếu esptool | Chạy lệnh mà app hiện ra. Cấu hình `desktop` đã có sẵn esptool |
 | Bo hiện `waiting for download` | Rút cáp rồi cắm lại mà không giữ **BOOT** |
-| RSED từ chối bo | Bo không phải N16R8, hoặc flash đã mã hóa. Xem [loại bo](../4-esp32/1-prepare-the-board.md#kiểm-tra-loại-bo) |
-| `Expected a matching ESP-IDF bootloader and application` | Bo chưa có bộ khởi động. Với N16R8, cài một mô hình có sẵn trước rồi cài mô hình INT8 |
+| RSED từ chối bo | Loại chip hoặc cỡ flash chưa được hỗ trợ, hoặc flash đã mã hóa. Xem [loại bo](../4-esp32/1-prepare-the-board.md#kiểm-tra-loại-bo) |
+| `Expected a matching ESP-IDF bootloader and application` | Bo chưa có bộ khởi động. Với ESP32-S3, cài một mô hình có sẵn trước rồi cài mô hình INT8 |
 | `No signal` khi thử mic | Kiểm tra nguồn 3V3, GND, số GPIO và kênh trái hoặc phải |
-| `Use GPIO 1-18, 21, 38-42, 47 or 48` | Chân bạn chọn đã dùng cho flash, PSRAM, USB hoặc khởi động. Chọn chân khác |
+| `Use GPIO` kèm một dãy số | Chân bạn chọn đã dùng cho flash, PSRAM, USB hoặc khởi động. Chọn một chân trong dãy đó |
 | Ghi bị ngắt giữa chừng | Giữ **BOOT** khi cắm lại rồi cài lại, hoặc khôi phục bản sao |
 | `The board connects when it has Wi-Fi and knows the time` | Kiểm tra mạng bằng `rsed board wifi`. Nếu trạng thái là `Connected` nhưng không có dòng `Clock`, bo không truy cập được `pool.ntp.org` |
 | `The server did not answer` | Kiểm tra tên, cổng và tường lửa của server. Cổng này phải dùng TLS |

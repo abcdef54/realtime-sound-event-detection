@@ -1,8 +1,8 @@
 # Bo hoạt động một mình như thế nào
 
-[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 5 trên 6 · [English](../../en/8-how-it-works/5-board-alone.md)
+[Tài liệu](../README.md) › Phần 8. Cách RSED hoạt động › Trang 5 trên 7 · [English](../../en/8-how-it-works/5-board-alone.md)
 
-Khi có mô hình có sẵn và một mic, ESP32-S3 không cần máy tính, Wi-Fi hay internet. Trang này chỉ toàn bộ đường đi từ lúc nạp đến lúc rút cáp, và những gì bo làm sau đó.
+Khi có mô hình có sẵn và một mic, bo ESP32 không cần máy tính, Wi-Fi hay internet. Trang này chỉ toàn bộ đường đi từ lúc nạp đến lúc rút cáp, và những gì bo làm sau đó.
 
 ## Từ lúc nạp đến lúc rút cáp
 
@@ -34,8 +34,8 @@ flowchart TB
 
 1. Bo kiểm tra mô hình trong flash và giữ kết quả. App đọc kết quả này khi bạn nối bo.
 2. Bo đọc cài đặt mic từ flash. Nếu chưa lưu cài đặt, bo chờ máy tính.
-3. Một tác vụ riêng thu âm ở 32 kHz vào PSRAM. Bộ đệm chứa 41 giây, nên việc phân tích không bao giờ làm gián đoạn việc thu âm.
-4. Mỗi giây, bo phân tích 2 giây gần nhất với [cùng các bước như trên máy tính](1-architecture.md). Việc này mất khoảng một phần ba giây.
+3. Một tác vụ riêng thu âm ở 32 kHz vào một bộ đệm, nên việc phân tích không bao giờ làm gián đoạn việc thu âm. Bộ đệm chứa 41 giây trong PSRAM, hoặc 1,3 giây trên bo không có PSRAM.
+4. Mỗi giây, bo có kết quả cho 2 giây gần nhất, với [cùng các bước như trên máy tính](1-architecture.md). [Engine của RSED](7-engine.md) làm một phần việc này mỗi 10 ms, ngay trong lúc âm thanh đến. Trên ESP32-S3, việc này chiếm khoảng 0,12 giây trong mỗi giây.
 5. Khi một trong ba luật đúng, bo bật chân báo động rồi ghi cảnh báo vào flash.
 6. Nếu bạn đã [chọn server MQTT](../4-esp32/5-board-commands.md#bước-7-gửi-cảnh-báo-tới-server-mqtt), một tác vụ riêng gửi cảnh báo từ flash. Phần phân tích không chờ mạng.
 
@@ -50,7 +50,7 @@ Chân này đổi mức điện khi có cảnh báo. Chân giữ mức đó tron
 | Phần | Thời gian |
 |---|---|
 | Âm thanh phải đến cuối một cửa sổ | Tối đa 1 giây |
-| Tính toán | Khoảng một phần ba giây |
+| Tính toán sau mẫu âm thanh cuối của cửa sổ, trên ESP32-S3 | Khoảng 0,06 giây |
 | Luật cần thêm cửa sổ, ví dụ 2 trên 3 | 0 đến 3 giây với hầu hết các âm |
 | Từ flash tới server MQTT trong mạng nội bộ | 0,3 đến 0,8 giây trong 12 lần thử |
 
@@ -62,7 +62,7 @@ Trên 98 bản ghi thực tế, một nửa số sự kiện bo tìm được c�
 |---|---|---|
 | Mô hình, cài đặt mic, môi trường, các âm đã tắt, mạng Wi-Fi, server MQTT | Flash | Vẫn còn |
 | Khoảng 8.000 cảnh báo: thời điểm, loại âm và môi trường | Flash | Vẫn còn |
-| Âm thanh | PSRAM, 41 giây | Mất. Bo không bao giờ lưu âm thanh |
+| Âm thanh | PSRAM, 41 giây. Khi không có PSRAM, 1,3 giây trong RAM trong | Mất. Bo không bao giờ lưu âm thanh |
 
 Bo ghi mỗi cảnh báo ngay khi nghe được, kèm mã kiểm tra. Khi mất điện, bo chỉ có thể mất cảnh báo đang ghi đúng lúc đó. Khi vùng này đầy, cảnh báo mới thay cảnh báo cũ nhất. Bo chỉ bỏ một cảnh báo khỏi danh sách của máy tính sau khi máy tính đã nhận được.
 

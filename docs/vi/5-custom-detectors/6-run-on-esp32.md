@@ -2,13 +2,13 @@
 
 [Tài liệu](../README.md) › Phần 5. Mô hình riêng › Trang 6 trên 6 · [English](../../en/5-custom-detectors/6-run-on-esp32.md)
 
-Mô hình INT8 riêng chạy được trên ESP32-S3 N16R8 và có thể chạy trên các chip ESP32 khác. Mô hình chạy lặp lại đoạn âm thanh bạn lưu trên bo, hoặc nhận âm thanh qua USB. Mô hình này chưa dùng được mic gắn trên bo.
+Mô hình INT8 riêng chạy được trên ESP32-S3 và có thể chạy trên các chip ESP32 khác. Mô hình chạy lặp lại đoạn âm thanh bạn lưu trên bo, hoặc nhận âm thanh qua USB. Mô hình này chưa dùng được mic gắn trên bo.
 
 ## Dùng app
 
-Dùng phần này khi bạn có mô hình TFLite riêng, hoặc khi bo của bạn không phải N16R8. Mô hình phải nhận dạng sóng âm thanh làm đầu vào. [Hướng dẫn tạo mô hình riêng](1-choose-a-way.md) mô tả cách huấn luyện và đóng gói.
+Dùng phần này khi bạn có mô hình TFLite riêng, hoặc khi không có mô hình có sẵn nào chạy được trên bo của bạn. Mô hình phải nhận dạng sóng âm thanh làm đầu vào. [Hướng dẫn tạo mô hình riêng](1-choose-a-way.md) mô tả cách huấn luyện và đóng gói.
 
-Bo phải đang chạy được một ứng dụng ESP-IDF, vì RSED giữ bộ khởi động và chỉ thay ứng dụng. Nếu bo N16R8 còn trống, cài một mô hình có sẵn trước.
+Bo phải đang chạy được một ứng dụng ESP-IDF, vì RSED giữ bộ khởi động và chỉ thay ứng dụng. Nếu ESP32-S3 còn trống, cài một mô hình có sẵn trước.
 
 **Cài gói.** Nhấn **2** rồi nhấn **F7**.
 
@@ -59,7 +59,7 @@ Largest score difference 0.0039 over 4 windows
 Converted  beeps_int8
 ```
 
-Chấm lại bản INT8 trên PC như trên để biết việc đổi có làm giảm điểm hay không. Sau đó nạp lên bo. Nếu ESP32-S3 N16R8 đang trống, cài một mô hình có sẵn trước, vì mô hình đó mang theo bộ khởi động.
+Chấm lại bản INT8 trên PC như trên để biết việc đổi có làm giảm điểm hay không. Sau đó nạp lên bo. Nếu ESP32-S3 đang trống, cài một mô hình có sẵn trước, vì mô hình đó mang theo bộ khởi động.
 
 ```text
 rsed board install strix_4.0
@@ -104,7 +104,7 @@ Cả hai số không đo độ chính xác. Để đo, chấm một thư mục �
 
 Mô hình phải là TFLite nhận dạng sóng mono, có một đầu vào và một đầu ra kích thước cố định, theo bố cục `NT` hoặc `NTC`. Với mô hình ONNX hoặc bộ phát hiện Python, xuất TFLite từ mã huấn luyện. Đổi đuôi tệp không chuyển được mô hình.
 
-Firmware hỗ trợ các phép tính sau: `FULLY_CONNECTED`, `CONV_2D`, `DEPTHWISE_CONV_2D`, `MAX_POOL_2D`, `AVERAGE_POOL_2D`, `MEAN`, `REDUCE_MAX`, `REDUCE_MIN`, `ADD`, `MUL`, `NEG`, `ABS`, `PAD`, `RESHAPE`, `CONCATENATION`, `QUANTIZE`, `SOFTMAX`, `LOGISTIC`, `RELU`, `RELU6` và `HARD_SWISH`. Tab 8 nêu tên phép tính chưa được hỗ trợ.
+Firmware này chạy mô hình bằng TensorFlow Lite Micro, không dùng [engine riêng của RSED](../8-how-it-works/7-engine.md), vì mô hình của bạn có thể có các lớp khác. Firmware hỗ trợ các phép tính sau: `FULLY_CONNECTED`, `CONV_2D`, `DEPTHWISE_CONV_2D`, `MAX_POOL_2D`, `AVERAGE_POOL_2D`, `MEAN`, `REDUCE_MAX`, `REDUCE_MIN`, `ADD`, `MUL`, `NEG`, `ABS`, `PAD`, `RESHAPE`, `CONCATENATION`, `QUANTIZE`, `SOFTMAX`, `LOGISTIC`, `RELU`, `RELU6` và `HARD_SWISH`. Tab 8 nêu tên phép tính chưa được hỗ trợ.
 
 ## Kiểm tra một bo khác
 

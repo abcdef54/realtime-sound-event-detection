@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+Install the detector on each ESP32-S3 again over USB after you update the app. The board then gets the faster firmware. The settings of the microphone, the alert pin, Wi-Fi and MQTT stay. The new app also works with a board that still has older firmware. An older app cannot send recordings to a board with the new firmware.
+
+### Added
+
+- The built-in detectors run on every ESP32-S3 with 4 MB of flash or more. PSRAM is not necessary.
+- The app chooses the firmware and the flash layout for the board. A board with 4 MB of flash has room for one app, so it cannot get later updates over the network.
+- Experimental firmware for the original ESP32 with two cores and 4 MB of flash or more. It has only run in an emulator, so its speed, microphone and Wi-Fi are unknown.
+- [The RSED engine](docs/en/8-how-it-works/7-engine.md) explains how the network runs on the board.
+
+### Changed
+
+- The built-in detectors run on the ESP32 with an engine written for RSED, in place of TensorFlow Lite Micro. All results are the same, byte for byte.
+- Strix 4.0 needs 116 ms for each second of audio on an ESP32-S3. Version 0.26.0 needed 348 ms.
+- The network of Strix 4.0 needs 62 KiB of internal memory. Version 0.26.0 needed 542 KiB of PSRAM. With PSRAM, a microphone, Wi-Fi and MQTT, the lowest amount of free internal memory is now 60 KiB in place of 81 KiB.
+- The ESP32-S3 has the result about 60 ms after the last sound of a window. Before, this took about 350 ms.
+- To build the firmware from the source code, you now create the network file with `rsed_c/host/gen_net.py`. The build options `RSED_DETECT_DUAL_CORE` and `RSED_MEL_FFT` no longer exist.
+- `rsed_c/host/package_embedded.py` needs the environment of RSED Desktop, because it converts the model for the chip.
+
 ## 0.26.0 (31 December 2026)
 
 Install the detector on each ESP32-S3 again over USB after you update the app. The board then gets the firmware with Wi-Fi and MQTT. The settings of the microphone and the alert pin stay.

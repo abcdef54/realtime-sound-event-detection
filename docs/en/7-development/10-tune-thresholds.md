@@ -120,7 +120,7 @@ The app has no compiled firmware for your copy, so the board needs a build with 
 rsed build c-header strix_my_place
 ```
 
-Then follow [Regenerate the reference build](6-firmware.md#regenerate-the-reference-build) with `strix_my_place` in place of `strix_4.0` and `strix_4_0`.
+Then follow [Build from the repository](6-firmware.md#build-from-the-repository) with `strix_my_place` in place of `strix_4.0` and `strix_4_0`.
 
 ---
 
