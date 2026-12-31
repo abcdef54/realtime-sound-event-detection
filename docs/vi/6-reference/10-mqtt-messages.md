@@ -27,7 +27,7 @@ Trang này mô tả những gì ESP32-S3 chạy mô hình có sẵn gửi tới 
 
 Tài khoản của bo cần quyền gửi vào cả hai topic.
 
-**Hãy thử quyền này một lần.** Server MQTT 3.1.1 có thể xác nhận cả tin mà quy tắc truy cập của nó từ chối. Khi đó bo coi cảnh báo là đã gửi. Dùng một chương trình khác để nhận tin từ `rsed/<device>/alerts`. Sau đó phát một âm có cảnh báo gần mic của bo, ví dụ tiếng kính vỡ. Cảnh báo phải tới chương trình của bạn.
+**Hãy thử quyền này một lần.** Server MQTT 3.1.1 có thể xác nhận cả tin mà quy tắc truy cập của nó từ chối. Khi đó bo coi cảnh báo là đã gửi. Dùng một chương trình khác để nhận tin từ `rsed/<device>/alerts`. Sau đó chạy `rsed board mqtt --test` hoặc bấm **Gửi thử** trong app. [Tin thử](#tin-thử) phải tới chương trình của bạn.
 
 ## Cảnh báo
 
@@ -47,6 +47,14 @@ Tài khoản của bo cần quyền gửi vào cả hai topic.
 | `uptime_s` | Số giây từ lúc có điện đến lúc cảnh báo |
 
 Mỗi cảnh báo nằm trọn trong một tin. Bo không gửi tin khi âm thanh kết thúc.
+
+## Tin thử
+
+Tin thử dùng chung topic với cảnh báo. Tin có các trường giống cảnh báo, `sounds` rỗng và thêm trường `test`. Cảnh báo thật không có trường này. Bo không ghi tin thử vào log cảnh báo.
+
+```json
+{"id":"0a1b2c3d-5e6f7a8b-test1","device":"0a1b2c3d","time":"2026-12-31T03:38:51Z","sounds":[],"silenced":[],"profile":"home","detector":"Strix 4.0","uptime_s":18,"test":true}
+```
 
 ## Trạng thái
 
@@ -78,6 +86,7 @@ Khi bo biến mất, khoảng 45 giây sau server gửi tin ngắn này.
 
 - **Bỏ qua `id` đã có.** Bo gửi lại cảnh báo khi kết nối kết thúc trước lúc nhận được xác nhận.
 - **Chấp nhận `null` ở `time`.** Khi đó, hãy coi giờ nhận tin là thời điểm muộn nhất có thể.
+- **Không báo động với tin có `test`.** Hãy hiện tin này là tin thử.
 - **Coi trạng thái là cũ sau 3 phút.** Server giữ lại trạng thái cuối cùng. `online` vẫn là `true` cho đến khi server nhận ra đã mất bo.
 - **Chấp nhận trường mới.** Bản sau có thể thêm trường.
 - **Dùng phiên lưu lâu dài với QoS 1.** Nếu không, server không giữ cảnh báo cho chương trình của bạn khi nó mất kết nối.

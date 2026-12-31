@@ -115,6 +115,16 @@ connected  rsed/0a1b2c3d/alerts 0
 
 If the connection fails, `state` is `retrying` and `problem` is `address`, `certificate`, `login` or `lost`. `unsent` counts the alerts that the server does not have. For a certificate of your own authority, add `ca="ca.crt"`. `esp32.forget_mqtt()` and `esp32.forget_wifi()` remove the settings.
 
+This code sends a test message and waits for the server. The result is `confirmed`, `failed`, or empty when the board has no connection.
+
+```python
+from rsed import board
+from rsed.reallife.board_mqtt import send_test
+
+with board.connect() as esp32:
+	print(send_test(esp32).test)
+```
+
 ## Step 6. Back up and restore
 
 **The last line writes to the board.**

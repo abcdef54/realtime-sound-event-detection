@@ -33,6 +33,7 @@ Trang [Tệp nhãn](3-label-files.md#kiểm-tra-thư-mục) giải thích các t
 | `The server did not answer` | Kiểm tra tên, cổng và tường lửa của server. Cổng này phải dùng TLS |
 | `The board does not trust the certificate of the server` | Tên bạn nhập phải có trong chứng chỉ, và chứng chỉ phải còn hạn. Với CA riêng, thêm chứng chỉ của CA bằng `--ca` |
 | `The server did not accept the user name or the password` | Chạy lại `rsed board mqtt --server` với đúng tài khoản |
+| `The server did not confirm the test message` | Server hoặc mạng dừng trong lúc thử. Kiểm tra trạng thái bằng `rsed board mqtt` rồi gửi thử lại |
 | Server xác nhận cảnh báo nhưng chương trình của bạn không nhận được | Cho tài khoản của bo quyền gửi vào [cả hai topic](10-mqtt-messages.md#topic) |
 
 ## Mô hình riêng

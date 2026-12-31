@@ -186,6 +186,18 @@ Topic             rsed/0a1b2c3d/alerts
 Alerts to send    0
 ```
 
+To check the way to your program without a sound, send a test message.
+
+```text
+rsed board mqtt --test
+```
+
+```text
+The server confirmed the test message. Look for it in the program that gets the alerts.
+```
+
+The command shows the state first. Without a connection, or when the server does not confirm the message, it ends with an error.
+
 The board sends every alert that it hears from now on. Earlier alerts stay on the board for `rsed board alerts`. While the network or the server is away, new alerts wait in flash, also without power. The board sends them in order when the connection returns.
 
 If you save another server, the board sends the waiting alerts to the new one. To drop them, run `rsed board mqtt --forget` before you save the new server.
