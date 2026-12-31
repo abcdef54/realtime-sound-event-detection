@@ -96,6 +96,7 @@ Trang [Bo hoạt động một mình như thế nào](../8-how-it-works/5-board-
 | Bo báo theo quy tắc nào? | Môi trường và các âm đã tắt của lần nghe gần nhất bằng mic của ESP32 |
 | Bo giữ lại những gì? | 256 cảnh báo gần nhất. Bo không giữ âm thanh |
 | Khi nào cảnh báo bị mất? | Khi mất điện hoặc khi bo khởi động lại. Rút cáp từ củ sạc để cắm sang máy tính cũng là mất điện. Nút RST và các công cụ nối tiếp khác khởi động lại bo |
+| Firmware bị treo thì sao? | [Watchdog khởi động lại bo](../8-how-it-works/5-board-alone.md#khi-firmware-bị-treo) sau 10 giây, rồi bo nghe tiếp |
 | Ứng dụng có khởi động lại bo không? | Chỉ khi cài, sao lưu, khôi phục hoặc xóa firmware. Ứng dụng lưu các cảnh báo vào log cảnh báo trước |
 | Bo biết giờ bằng cách nào? | Bo đếm số giây kể từ lúc báo. Máy tính đổi thành ngày giờ khi đọc |
 | Khi nào bo tạm nghỉ? | Khi nhận âm thanh từ máy tính. Bo nghe lại sau yêu cầu cuối cùng 10 giây |

@@ -20,11 +20,15 @@ The model is not a separate file on the board. It is a part of the app, next to 
 
 | Address | Part | Size | Content |
 |---|---|---:|---|
-| `0x0` | Bootloader | 22,080 bytes | Starts the app after power-on |
+| `0x0` | Bootloader | 22,144 bytes | Starts the app after power-on |
 | `0x8000` | Partition table | 3,072 bytes | Lists the addresses in this table |
 | `0x9000` | Settings (`nvs`) | 24 KiB | Pins of the microphone and the alert pin, profile and silenced sounds |
 | `0xF000` | Radio data (`phy_init`) | 4 KiB | Reserved by ESP-IDF. RSED does not use Wi-Fi or Bluetooth |
-| `0x10000` | App | up to 15 MiB | Firmware and model |
+| `0x10000` | Active app (`otadata`) | 8 KiB | Which of the two apps starts |
+| `0x12000` | Network settings (`site_cfg`) | 56 KiB | Reserved for Wi-Fi and the alert server |
+| `0x20000` | App 1 (`ota_0`) | up to 6 MiB | Firmware and model |
+| `0x620000` | App 2 (`ota_1`) | up to 6 MiB | Reserved for updates over the network |
+| `0xC20000` | Alerts (`alerts`) | 256 KiB | Reserved for alerts that wait for the network |
 
 The app of Strix 4.0 is 1,474,928 bytes. It contains three things:
 
@@ -37,8 +41,8 @@ RSED already has the network for the computer, so it stores the app without it. 
 ## What happens during a write
 
 1. **Identify the board.** esptool restarts the chip in its download mode and reads the chip type, the revision, the flash size and the PSRAM. RSED stops if the firmware does not fit the board, or if Secure Boot or flash encryption is on.
-2. **Look for a backup.** The chip calculates the MD5 of its whole flash. RSED compares it with the saved copies. If none matches, RSED copies the whole flash first, unless you decline.
-3. **Choose what to replace.** If the board can already start ESP-IDF apps and has room, RSED replaces only the app. Otherwise it writes the whole area from `0x0` as well, which clears the old settings.
+2. **Look for a backup.** The chip calculates the MD5 of its whole flash. RSED compares it with the saved copies. The alert partition does not count, because the board writes to it on its own. If none matches, RSED copies the whole flash first, unless you decline.
+3. **Choose what to replace.** If the board already has this partition table, RSED replaces only the active app. Otherwise it writes the whole area from `0x0` as well. RSED 0.24 and older used one app of 15 MiB. When RSED finds that table, it keeps the settings of the microphone and the alert pin. It clears the settings of any other firmware.
 4. **Write.** The app goes first. The bootloader and the partition table go last.
 5. **Check the bytes.** The chip calculates the MD5 of every part that was written, and RSED compares it with the MD5 on the computer.
 6. **Check the detector.** The board restarts. The firmware calculates the SHA-256 of the network in its flash. RSED reads the result over USB and reports success only when the detector and the network are the expected ones.

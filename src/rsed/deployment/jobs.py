@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 import time
 
 from . import flash
-from .image import assemble, detector_chunks, detector_manifest
+from .image import assemble, detector_chunks, detector_manifest, DETECTOR
+from .layout import kept_settings
 
 
 def observe(port, expected=None):
@@ -46,8 +47,9 @@ def started(port, bundle):
 def check(esp, board, port, progress):
     """Tell whether the flash is blank or already has a backup. Neither needs a full read."""
     progress("Compare with saved backups")
-    current = esp.flash_md5sum(0, board["size"]).lower()
-    blank = current == hashlib.md5(flash.blank(board["size"]), usedforsecurity=False).hexdigest()
+    current = flash.checksums(esp, flash.Live(esp, board["size"]))
+    nothing = hashlib.md5(flash.blank(board["size"]), usedforsecurity=False).hexdigest()
+    blank = current == {(0, board["size"]): nothing}
     folder = None if blank else flash.saved_copy(board, current)
     return dict(board=board, port=port, blank=blank, folder=str(folder or ""))
 
@@ -60,17 +62,18 @@ def back_up(esp, board, port, progress):
                 folder=result["folder"] or str(flash.snapshot(esp, board, progress)))
 
 
-def count_reads(esp, path):
+def count_reads(esp, size, path):
     """Publish how much of the flash is read. It is the only step of more than a minute."""
     read, last = esp.read_flash, -1
 
-    def report(done, total, *_):
+    def report(done, _, offset):
         nonlocal last
-        if (percent := 100 * done // total) != last:
+        if (percent := 100 * (offset + done) // size) > last:  # A part that is read again does not count back.
             last = percent
             path.write_text(str(percent), encoding="utf-8")
 
-    esp.read_flash = lambda offset, length, progress_fn=None: read(offset, length, report)
+    esp.read_flash = lambda offset, length, progress_fn=None: read(
+        offset, length, report if length > flash.BLOCK else progress_fn)  # Not the partition table.
 
 
 def execute(action, port, root, folder=None):
@@ -87,7 +90,7 @@ def execute(action, port, root, folder=None):
         block = (root / "block").read_bytes() if (root / "block").exists() else None
         unsaved = json.loads((root / "unsaved").read_text(encoding="utf-8")) if (root / "unsaved").exists() else None
         if action == "backup":
-            count_reads(esp, root / "percent")
+            count_reads(esp, board["size"], root / "percent")
             return back_up(esp, board, port, progress)
         if action == "check":
             # Refuse an unsuitable board before any question or long read.
@@ -95,7 +98,8 @@ def execute(action, port, root, folder=None):
             boot = bool(name) and len(detector_chunks(board, live, name)) > 1
             if block:
                 assemble(board, live, block)
-            return dict(check(esp, board, port, progress), boot=boot)
+            keeps = boot and bool(kept_settings(live, (DETECTOR / "partitions.bin").read_bytes()))
+            return dict(check(esp, board, port, progress), boot=boot, keeps=keeps)
         folder = Path(folder) if folder else None
         if action in ("restore", "restore-all"):
             return flash.restore(esp, board, folder, progress, everything=action == "restore-all")

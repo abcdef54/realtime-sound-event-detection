@@ -100,7 +100,7 @@ Neither number measures accuracy. To measure it, score a folder on page 4 and se
 | Source model | 8 MiB |
 | INT8 model | 2 MiB |
 | Tensor memory | 2 MiB on an ESP32-S3 with octal PSRAM. Other boards use internal RAM, so only small models fit |
-| Audio stored on the board | Four million frames in the source file, and 2,097,152 samples after the sample rate conversion, if the app partition has room |
+| Audio stored on the board | Four million frames in the source file, and 2,097,152 samples after the sample rate conversion, if the app partition has room. A board with a built-in detector of this version has 6 MiB for the program, the model and the audio |
 
 The model must be a mono TFLite waveform model with one input and one output of fixed size, in the layout `NT` or `NTC`. For an ONNX model or a Python detector, export TFLite from your training code. You cannot convert a model by changing its file extension.
 
@@ -112,7 +112,7 @@ RSED writes a custom INT8 detector only when all these points are true. Otherwis
 
 - The board already has an ESP-IDF bootloader and an ESP-IDF app that fit the chip.
 - The partition table is at `0x8000` and has a checksum.
-- The app is in the factory partition, or in the first OTA partition while the OTA data is still empty.
+- The OTA data names the app that starts, or it is empty. RSED stops while an update still waits for its first check.
 - Secure Boot and flash encryption are off.
 
 Keep a [backup](../4-esp32/4-backup-restore-erase.md) so that you can return to the old firmware.

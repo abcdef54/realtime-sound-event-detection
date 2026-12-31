@@ -38,11 +38,14 @@
 #include "driver/usb_serial_jtag.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_system.h"
+#include "esp_task_wdt.h"
 #ifdef RSED_DETECT_DUAL_CORE
 #include "esp_nn_multicore.h"
 #endif
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
 #include "freertos/task.h"
 #include "psa/crypto.h"
 #include "rsed_detector.h"
@@ -66,8 +69,6 @@ struct ModelEntry {
 
 #include "model_table.inc"
 
-static constexpr uint32_t kCmdInfo = 1, kCmdReset = 4, kCmdAudio = 5, kCmdMel = 6, kCmdModel = 7;
-static constexpr uint32_t kCmdConfig = 10, kCmdLive = 11, kCmdEvents = 12, kCmdTest = 13;
 static constexpr int kWin = 2 * RSED_SAMPLE_RATE;  // 64000 samples
 static constexpr int kHop = RSED_SAMPLE_RATE;      // 32000 samples
 static constexpr int kFrames = 200;                // rsed_mel_frames(kWin)
@@ -80,8 +81,7 @@ static tflite::MicroInterpreter* g_it;
 static rsed_detector_t g_det;
 static int16_t* g_pcm;     // the last kWin samples (PSRAM)
 static int g_have;         // valid samples in g_pcm (right-aligned)
-static int16_t g_hop[kHop];  // one hop on its way into the stream (internal RAM)
-static float* g_mel;       // mel of the last window, mel-major [128][200] (internal RAM)
+static float* g_mel;       // mel of the last window, mel-major [128][200] (PSRAM)
 static bool g_mel_valid;   // g_mel belongs to the window that ended exactly one hop ago
 static char g_model_sha[65];
 static bool g_model_ok;    // the staged model is the detector's feature model
@@ -148,6 +148,17 @@ static void run_window(bool reuse)
     g_times[2] = (uint32_t)(t3 - t2);
 }
 
+// The raw features of the last inference. Returns their number.
+static size_t copy_features(uint8_t* out)
+{
+    uint8_t* p = out;
+    for (int sg = 0; sg < kCfg->n_segments; sg++) {
+        memcpy(p, g_it->output(kCfg->segments[sg].tflm_output)->data.int8, kCfg->segments[sg].length);
+        p += kCfg->segments[sg].length;
+    }
+    return p - out;
+}
+
 // The last window in the form that the PC reads. Returns its length.
 static constexpr size_t kPacked = 4 * (5 + RSED_MAX_SITES * (4 + RSED_MAX_HAZARDS)) + RSED_MAX_FEATURES;
 
@@ -175,17 +186,19 @@ static size_t pack_window(uint8_t* out)
         put(r.score, kCfg->n_hazards * sizeof(float));
     }
     put_u32(kCfg->n_main + kCfg->n_extra);
-    for (int sg = 0; sg < kCfg->n_segments; sg++) {
-        put(g_it->output(kCfg->segments[sg].tflm_output)->data.int8, kCfg->segments[sg].length);
-    }
-    return p - out;
+    return p + copy_features(p) - out;
 }
 
-// Add at most one hop to the stream. Returns true when this completes a window.
-static bool feed(const int16_t* chunk, uint32_t n)
+// Move the stream on by at most one hop. Write the `n` new samples to the result, then call analyze_new.
+static int16_t* make_room(uint32_t n)
 {
     memmove(g_pcm, g_pcm + n, (kWin - n) * sizeof(int16_t));  // keep the last kWin samples, right-aligned
-    memcpy(g_pcm + kWin - n, chunk, n * sizeof(int16_t));
+    return g_pcm + kWin - n;
+}
+
+// Returns true when the `n` new samples complete a window.
+static bool analyze_new(uint32_t n)
+{
     const bool full_hop = n == (uint32_t)kHop;
     const bool was_full = g_have >= kWin;
     g_have = g_have + (int)n > kWin ? kWin : g_have + (int)n;
@@ -196,33 +209,42 @@ static bool feed(const int16_t* chunk, uint32_t n)
     return true;
 }
 
+static bool feed(const int16_t* chunk, uint32_t n)
+{
+    memcpy(make_room(n), chunk, n * sizeof(int16_t));
+    return analyze_new(n);
+}
+
 // ---- listening to the board's own microphone ----
 
 static constexpr uint32_t kHopBlocks = kHop / kBlock;
 static constexpr uint32_t kRepeatBlocks = 10 * kHopBlocks;  // A pause under 10 s continues the same sound.
 static constexpr uint32_t kKept = 64;                       // windows that the PC can still ask for
-static constexpr uint32_t kEvents = 256;
 static constexpr int64_t kUsbHoldUs = 10 * 1000000;
 
-struct Event {
-    uint32_t seconds;        // since power-on
-    uint16_t sounds, loud;   // sounds: one bit per sound, and the profile in the top four bits
+// Protects the kept windows, their counters and the alerts below. Hold it only to copy, never while waiting for USB.
+static SemaphoreHandle_t g_kept_lock = xSemaphoreCreateMutex();
+
+struct KeptLock {
+    KeptLock() { xSemaphoreTake(g_kept_lock, portMAX_DELAY); }
+    ~KeptLock() { xSemaphoreGive(g_kept_lock); }
 };
+
+#include "alerts.h"
 
 static uint8_t* g_packed;          // kKept x (length, window), PSRAM
 static uint32_t g_next;            // the next block that the detector reads
 static uint32_t g_stream;          // counts streams, so that the PC notices a restart
 static uint32_t g_windows;         // windows of this stream
 static uint32_t g_dropped;         // hops that came too fast for the detector
-static bool g_usb_audio;           // the stream belongs to the PC
-static int64_t g_usb_until, g_alert_until;
-static Event g_events[kEvents];
-static uint32_t g_event_first, g_event_next;
+static bool g_usb_audio;           // true: the stream is audio from the PC, false: from the microphone
+static int64_t g_usb_until;        // the microphone waits until this time (us) after the last audio from the PC
 
 static void listen_again(void)
 {
     reset_stream();
     g_usb_audio = false;
+    KeptLock lock;
     g_next = g_blocks;
     g_windows = 0;
     g_stream++;
@@ -233,11 +255,6 @@ static void usb_takes_stream(void)
     if (!g_usb_audio) reset_stream();
     g_usb_audio = true;
     g_usb_until = esp_timer_get_time() + kUsbHoldUs;
-}
-
-static void alert_pin(bool on)
-{
-    if (g_mic.alert_pin >= 0) gpio_set_level((gpio_num_t)g_mic.alert_pin, on != (bool)g_mic.alert_low);
 }
 
 static void note_window(void)
@@ -254,24 +271,19 @@ static void note_window(void)
         heard[i] = true;
         last[i] = g_next;
     }
-    const int64_t now = esp_timer_get_time();
-    if (loud) {
-        alert_pin(true);
-        g_alert_until = now + g_mic.hold_s * 1000000LL;
-    }
+    if (!started && !loud) return;
+    AlertNote note = {};
+    note.time = esp_timer_get_time();
     if (started) {
-        g_events[g_event_next++ % kEvents] = {(uint32_t)(now / 1000000), (uint16_t)(started | site << 12),
-                                              (uint16_t)(started & loud)};
-        if (g_event_next - g_event_first > kEvents) g_event_first = g_event_next - kEvents;
+        note.sounds = started | site << 12;
+        note.loud = started & loud;
     }
+    note.pin = loud != 0;
+    if (xQueueSend(g_notes, &note, 0) != pdTRUE) g_notes_lost++;  // Never wait: the next audio is coming.
 }
 
 static void listen_step(void)
 {
-    if (g_alert_until && esp_timer_get_time() >= g_alert_until) {
-        alert_pin(false);
-        g_alert_until = 0;
-    }
     if (!g_rx || !g_packed || (g_usb_audio && esp_timer_get_time() < g_usb_until)) return;
     if (g_usb_audio) listen_again();
     const uint32_t ready = g_blocks - g_next;
@@ -281,236 +293,59 @@ static void listen_step(void)
         return;
     }
     if (ready < kHopBlocks) return;
+    // The second can cross the end of the ring, so copy block by block.
+    int16_t* fresh = make_room(kHop);
     for (uint32_t i = 0; i < kHopBlocks; i++) {
-        memcpy(g_hop + i * kBlock, g_ring + (g_next + i) % kRingBlocks * kBlock, kBlock * sizeof(int16_t));
+        memcpy(fresh + i * kBlock, g_ring + (g_next + i) % kRingBlocks * kBlock, kBlock * sizeof(int16_t));
     }
     g_next += kHopBlocks;
-    if (!feed(g_hop, kHop)) return;
-    uint8_t* slot = g_packed + g_windows++ % kKept * (4 + kPacked);
-    const uint32_t len = pack_window(slot + 4);
-    memcpy(slot, &len, 4);
+    if (!analyze_new(kHop)) return;
+    {
+        KeptLock lock;
+        uint8_t* slot = g_packed + g_windows++ % kKept * (4 + kPacked);
+        const uint32_t len = pack_window(slot + 4);
+        memcpy(slot, &len, 4);
+    }
     note_window();
 }
 
 static bool apply_config(const MicConfig& config)
 {
     test_stop();
+    alerts_stop();
     const bool ok = mic_start(config);
-    g_alert_until = 0;
     listen_again();
     return ok;
 }
 
-static void drain(uint32_t n)
+// ---- work of the USB task on the analysis ----
+
+// Only the analysis task, which is app_main, touches the model, the stream and the microphone settings.
+struct Job {
+    void (*run)(void* work);
+    void* work;
+    TaskHandle_t from;
+};
+static QueueHandle_t g_jobs = xQueueCreate(1, sizeof(Job));
+
+// Run `work` in the analysis task and wait for its end. Call this only from the USB task.
+template <typename Work>
+static void on_analysis(Work&& work)
 {
-    static uint8_t sink[512];
-    for (uint32_t i = 0; i < n && !g_usb_lost; i += sizeof sink) {
-        read_exact(sink, n - i > sizeof sink ? sizeof sink : n - i);
-    }
+    const Job job = {[](void* w) { (*(Work*)w)(); }, (void*)&work, xTaskGetCurrentTaskHandle()};
+    xQueueSend(g_jobs, &job, portMAX_DELAY);
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
 }
 
-static void on_config(uint32_t n, uint32_t flags)
+static void run_jobs(TickType_t wait)
 {
-    uint32_t status = 0;
-    if (n == sizeof(MicConfig)) {
-        MicConfig config;
-        read_exact(&config, sizeof config);
-        if (g_usb_lost) return;
-        status = !config_ok(config) ? 1 : !apply_config(config) ? 2 : (flags & 1) && !config_save(config) ? 3 : 0;
-    } else if (n) {
-        drain(n);
-        status = 1;
-    }
-    write_exact("RSCF", 4);
-    write_u32(status);
-    write_exact(&g_mic, sizeof g_mic);
+    Job job;
+    if (xQueueReceive(g_jobs, &job, wait) != pdTRUE) return;
+    job.run(job.work);
+    xTaskNotifyGive(job.from);
 }
 
-static void on_live(uint32_t n, uint32_t flags)
-{
-    uint32_t want[2] = {0, 0};
-    if (n == sizeof want) {
-        read_exact(want, sizeof want);
-    } else {
-        drain(n);
-    }
-    if (g_usb_lost) return;
-    if (flags & 1) {
-        listen_again();
-        want[0] = 0;
-        want[1] = g_next;
-    }
-    const uint32_t oldest = g_windows > kKept ? g_windows - kKept : 0;
-    uint32_t window = want[0] < oldest ? oldest : want[0] > g_windows ? g_windows : want[0];
-    uint32_t count = g_packed ? g_windows - window : 0;
-    if (count > 4) count = 4;
-    const uint32_t blocks = g_blocks;
-    uint32_t block = blocks - want[1] > kRingBlocks - kHopBlocks ? blocks - (kRingBlocks - kHopBlocks) : want[1];
-    uint32_t audio = (flags & 2) && g_rx ? blocks - block : 0;
-    if (audio > kHopBlocks) audio = kHopBlocks;
-    write_exact("RSLV", 4);
-    write_u32(g_mic_failed ? 2 : g_rx ? 1 : 0);
-    write_u32(g_stream);
-    write_u32(g_windows);
-    write_u32(window);
-    write_u32(count);
-    for (; count; count--, window++) {
-        const uint8_t* slot = g_packed + window % kKept * (4 + kPacked);
-        uint32_t len;
-        memcpy(&len, slot, 4);
-        write_exact(slot, 4 + len);
-    }
-    write_u32(block);
-    write_u32(audio);
-    for (; audio; audio--, block++) {
-        write_exact(g_ring + block % kRingBlocks * kBlock, kBlock * sizeof(int16_t));
-    }
-}
-
-static void on_events(uint32_t keep)
-{
-    if (keep - g_event_first <= g_event_next - g_event_first) g_event_first = keep;
-    write_exact("RSEV", 4);
-    write_u32((uint32_t)(esp_timer_get_time() / 1000000));
-    write_u32(g_event_first);
-    write_u32(g_event_next - g_event_first);
-    for (uint32_t i = g_event_first; i != g_event_next; i++) {
-        write_exact(&g_events[i % kEvents], sizeof(Event));
-    }
-}
-
-static void on_test(uint32_t n)
-{
-    test_stop();
-    bool ok = n == 0;
-    if (n && n <= 4 * 1024 * 1024 && n % 8 == 0 && g_rx) {
-        g_test_frames = (int32_t*)heap_caps_malloc(n, MALLOC_CAP_SPIRAM);
-    }
-    if (g_test_frames) {
-        read_exact(g_test_frames, n);
-        g_test_bytes = n;
-        ok = !g_usb_lost && test_start();
-        if (!ok) test_stop();
-    } else {
-        drain(n);
-    }
-    write_exact("RSTS", 4);
-    write_u32(ok);
-}
-
-static void write_features(void)
-{
-    write_u32(kCfg->n_main + kCfg->n_extra);
-    for (int sg = 0; sg < kCfg->n_segments; sg++) {
-        write_exact(g_it->output(kCfg->segments[sg].tflm_output)->data.int8, kCfg->segments[sg].length);
-    }
-}
-
-static void on_mel(uint32_t n)
-{
-    static int16_t* win = (int16_t*)heap_caps_malloc(kWin * sizeof(int16_t), MALLOC_CAP_SPIRAM);  // first use
-    if (n != (uint32_t)kWin || !win) {
-        static int16_t sink[512];
-        for (uint32_t i = 0; i < n; i += 512) {
-            read_exact(sink, (n - i > 512 ? 512 : n - i) * sizeof(int16_t));
-        }
-        write_exact("RSIN", 4);
-        write_u32(0);
-        return;
-    }
-    read_exact(win, kWin * sizeof(int16_t));
-    if (g_usb_lost) return;
-    rsed_mel_compute(win, kWin, g_mel);
-    g_mel_valid = false;
-    TfLiteTensor* in = g_it->input(0);
-    quantise_mel(in->data.int8);
-    write_exact("RSIN", 4);
-    write_u32((uint32_t)in->bytes);
-    write_exact(in->data.int8, in->bytes);
-}
-
-static void on_model(uint32_t n)
-{
-    TfLiteTensor* in = g_it->input(0);
-    if (n != in->bytes) {  // protocol error: drain
-        static int8_t sink[1024];
-        for (uint32_t i = 0; i < n; i += sizeof sink) {
-            read_exact(sink, n - i > sizeof sink ? sizeof sink : n - i);
-        }
-        write_exact("RSMO", 4);
-        write_u32(0);
-        return;
-    }
-    read_exact(in->data.int8, n);
-    if (g_usb_lost) return;
-    g_it->Invoke();
-    g_mel_valid = false;  // the input no longer belongs to the stream
-    write_exact("RSMO", 4);
-    write_features();
-}
-
-static void on_audio(uint32_t n)
-{
-    if (n == 0 || n > (uint32_t)kHop) {  // protocol error: drain and report no window
-        for (uint32_t i = 0; i < n; i += kHop) {
-            read_exact(g_hop, (n - i > (uint32_t)kHop ? kHop : n - i) * sizeof(int16_t));
-        }
-        write_exact("RSDT", 4);
-        write_u32(0);
-        return;
-    }
-    read_exact(g_hop, n * sizeof(int16_t));
-    if (g_usb_lost) return;
-    const bool window = feed(g_hop, n);
-    write_exact("RSDT", 4);
-    write_u32(window);
-    if (window) {
-        static uint8_t packed[kPacked];
-        write_exact(packed, pack_window(packed));
-    }
-}
-
-static void reply_info(void)
-{
-    static char text[4096];
-    int len = snprintf(text, sizeof text,
-                       "detector %s\nbundle_sha256 %s\nfeature_model_sha256 %s\nmodel %s\nmodel_sha256 %s\nmodel_ok %d\n",
-                       kCfg->name, kCfg->bundle_sha256, kCfg->feature_model_sha256, kModels[0].name, g_model_sha,
-                       (int)g_model_ok);
-    for (int i = 0; i < kCfg->n_hazards; i++) {
-        len += snprintf(text + len, sizeof text - len, "hazard %d %s\n", i, kCfg->hazards[i].key);
-    }
-    for (int s = 0; s < kCfg->n_sites; s++) {
-        len += snprintf(text + len, sizeof text - len, "site %d %s\n", s, kCfg->sites[s].name);
-    }
-    len += snprintf(text + len, sizeof text - len, "arena %u\narena_reserved %u\n",
-                    (unsigned)g_it->arena_used_bytes(), (unsigned)kArenaBytes);
-    // Sample heap statistics only on INFO, outside the timed audio path. All sizes are bytes.
-    for (int external = 0; external <= 1; ++external) {
-        const uint32_t caps = MALLOC_CAP_8BIT | (external ? MALLOC_CAP_SPIRAM : MALLOC_CAP_INTERNAL);
-        const char* pool = external ? "psram" : "internal";
-        multi_heap_info_t heap;
-        heap_caps_get_info(&heap, caps);
-        len += snprintf(text + len, sizeof text - len,
-                        "%s_total %u\n%s_free %u\n%s_min_free %u\n%s_largest %u\n",
-                        pool, (unsigned)heap_caps_get_total_size(caps), pool, (unsigned)heap.total_free_bytes,
-                        pool, (unsigned)heap.minimum_free_bytes, pool, (unsigned)heap.largest_free_block);
-    }
-#ifdef RSED_DETECT_DUAL_CORE
-    len += snprintf(text + len, sizeof text - len, "inference_cores %d\n", esp_nn_dual_core_active() ? 2 : 1);
-#else
-    len += snprintf(text + len, sizeof text - len, "inference_cores 1\n");
-#endif
-    len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\n",
-                    g_mic_failed ? "error" : !g_rx ? "none" : g_mic.source == kMicPdm ? "pdm" : "i2s",
-                    (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_event_next - g_event_first));
-    if (g_mic.alert_pin >= 0) {
-        len += snprintf(text + len, sizeof text - len, "alert_level %d\n", gpio_get_level((gpio_num_t)g_mic.alert_pin));
-    }
-    write_exact("RSIF", 4);
-    write_u32(len);
-    write_exact(text, len);
-}
+#include "usb_commands.h"
 
 static void model_sha256(void)
 {
@@ -527,8 +362,21 @@ static void model_sha256(void)
     g_model_ok = strcmp(g_model_sha, kCfg->feature_model_sha256) == 0;
 }
 
+// Restart the board when a watched task makes no progress for this long. The slowest window takes 0.4 s.
+static constexpr uint32_t kWatchdogMs = 10000;
+
+static void watchdog_start(void)
+{
+    esp_task_wdt_config_t config = {};
+    config.timeout_ms = kWatchdogMs;
+    config.trigger_panic = true;  // The default only prints a warning.
+    ESP_ERROR_CHECK(esp_task_wdt_init(&config));
+    ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));  // The analysis. The capture and alert tasks add themselves.
+}
+
 extern "C" void app_main(void)
 {
+    watchdog_start();
     rsed_mel_init();
     model_sha256();
     static tflite::MicroMutableOpResolver<12> resolver;
@@ -545,50 +393,32 @@ extern "C" void app_main(void)
     g_it = new tflite::MicroInterpreter(tflite::GetModel(kModels[0].model), resolver, arena, kArenaBytes);
     bool ok = g_it->AllocateTensors() == kTfLiteOk;
     g_pcm = (int16_t*)heap_caps_calloc(kWin, sizeof(int16_t), MALLOC_CAP_SPIRAM);
-    g_mel = (float*)heap_caps_malloc(RSED_N_MELS * kFrames * sizeof(float), MALLOC_CAP_INTERNAL);
+    g_usb_data = (uint8_t*)heap_caps_malloc(kUsbBytes, MALLOC_CAP_SPIRAM);
+    g_mel = (float*)heap_caps_malloc(RSED_N_MELS * kFrames * sizeof(float), MALLOC_CAP_SPIRAM);
     rsed_detector_init(&g_det, kCfg);
     reset_stream();
     printf("rsed detect: %s with %s (%s), %s; switching the USB console to binary mode\n", kCfg->name,
            kModels[0].name, g_model_ok ? "its feature model" : "NOT ITS FEATURE MODEL",
-           ok && g_pcm && g_mel ? "ready" : "FAILED");
+           ok && g_pcm && g_mel && g_usb_data ? "ready" : "FAILED");
     vTaskDelay(pdMS_TO_TICKS(100));
     esp_log_level_set("*", ESP_LOG_NONE);
     usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
-    cfg.rx_buffer_size = 16384;
-    cfg.tx_buffer_size = 16384;
+    cfg.rx_buffer_size = 4096;
+    cfg.tx_buffer_size = 4096;
     usb_serial_jtag_driver_install(&cfg);
     g_usb_wait = pdMS_TO_TICKS(2000);
 #ifdef RSED_DETECT_DUAL_CORE
-    if (ok && g_pcm && g_mel) esp_nn_dual_core_enable();
+    if (ok && g_pcm && g_mel && g_usb_data) esp_nn_dual_core_enable();
 #endif
     g_packed = (uint8_t*)heap_caps_malloc(kKept * (4 + kPacked), MALLOC_CAP_SPIRAM);
+    ESP_ERROR_CHECK(xTaskCreatePinnedToCore(alert_task, "alerts", 3072, nullptr, 3, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     MicConfig saved;
-    if (ok && g_pcm && g_mel && config_load(&saved)) apply_config(saved);
+    if (ok && g_pcm && g_mel && g_usb_data && config_load(&saved)) apply_config(saved);
+    // The analysis stays on core 0. Without a request, the USB task sleeps.
+    ESP_ERROR_CHECK(xTaskCreatePinnedToCore(usb_task, "usb", 4096, nullptr, 2, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     for (;;) {
-        if (ok && g_pcm && g_mel) listen_step();
-        if (!wait_magic(1)) continue;
-        uint32_t cmd = read_u32(), n = read_u32(), flags = read_u32();
-        if (g_usb_lost) continue;
-        if (cmd == kCmdReset || cmd == kCmdAudio || cmd == kCmdMel || cmd == kCmdModel) usb_takes_stream();
-        if (cmd == kCmdInfo) {
-            reply_info();
-        } else if (cmd == kCmdReset) {
-            reset_stream();
-            write_exact("RSOK", 4);
-        } else if (cmd == kCmdAudio) {
-            on_audio(n);
-        } else if (cmd == kCmdMel) {
-            on_mel(n);
-        } else if (cmd == kCmdModel) {
-            on_model(n);
-        } else if (cmd == kCmdConfig) {
-            on_config(n, flags);
-        } else if (cmd == kCmdLive) {
-            on_live(n, flags);
-        } else if (cmd == kCmdEvents) {
-            on_events(flags);
-        } else if (cmd == kCmdTest) {
-            on_test(n);
-        }
+        esp_task_wdt_reset();
+        if (ok && g_pcm && g_mel && g_usb_data) listen_step();
+        run_jobs(1);
     }
 }

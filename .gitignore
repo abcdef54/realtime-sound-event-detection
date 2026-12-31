@@ -23,6 +23,7 @@ exports/
 
 # Local product planning notes
 /docs/tui-roadmap.md
+/docs/esp32-plan.md
 
 # Local instructions for coding agents
 /AGENTS.md

@@ -96,6 +96,7 @@ A GPIO can drive an LED through a resistor. Use a transistor or a module for an 
 | Which rule does it use? | The profile and the silenced sounds of the last session with the ESP32 microphone |
 | What does it keep? | The last 256 alerts. It keeps no audio |
 | When are the alerts lost? | When the power goes off or the board restarts. Moving the cable from a charger to the computer cuts the power. The RST button and other serial tools restart the board |
+| What happens when the firmware hangs? | [The watchdog restarts the board](../8-how-it-works/5-board-alone.md#what-happens-when-the-firmware-hangs) after 10 seconds, and the board listens again |
 | Does the app restart it? | Only to install, back up, restore or erase firmware. It saves the alerts to the alert log first |
 | How does it know the time? | It counts the seconds since the alert. The computer turns them into a date when it reads the alerts |
 | What pauses it? | Audio from the computer. The board listens again 10 seconds after the last request |

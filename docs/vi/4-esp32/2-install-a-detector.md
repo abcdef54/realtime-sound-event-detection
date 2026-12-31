@@ -93,8 +93,9 @@ Tốc độ không nói lên độ chính xác. Hãy so cả các cảnh báo.
 
 ## RSED thay phần nào trên bo
 
-- Nếu bo đã chạy được ứng dụng ESP-IDF và còn đủ chỗ, RSED chỉ thay phần ứng dụng.
-- Nếu không, RSED ghi cả bộ khởi động và bảng phân vùng, đồng thời xóa cài đặt của firmware cũ.
+- Nếu bo đã có bảng phân vùng của phiên bản này, RSED chỉ thay phần ứng dụng.
+- Nếu bo đang chạy RSED 0.24 trở về trước, RSED ghi cả bộ khởi động và bảng phân vùng. Cài đặt mic và chân báo động được giữ nguyên.
+- Nếu bo đang chạy firmware khác, RSED ghi cả bộ khởi động và bảng phân vùng, đồng thời xóa cài đặt của firmware đó.
 
 Trang [Mô hình được ghi lên ESP32 như thế nào](../8-how-it-works/6-flashing.md) giải thích công cụ, các địa chỉ và cách kiểm tra.
 

@@ -77,7 +77,7 @@ def _confirm(args, action: str):
 
 
 def _show(info: dict) -> None:
-    from ..tui.device import chip_name
+    from ..tui.device import RESTARTS, chip_name, running
     rows = [("Runs", info.get("model_id") or info.get("detector", "?")), ("Port", info.get("serial_port", "?"))]
     if info.get("standalone") == "1":
         rows += [("Chip", chip_name(info.get("chip", "ESP32"))),
@@ -90,6 +90,8 @@ def _show(info: dict) -> None:
                                     "error": "cannot start, check its pins"}.get(mic, str(mic).upper())))
         if mic is not None:
             rows.append(("New alerts", info.get("events", "0")))
+        if "restart" in info:
+            rows += [("Last start", RESTARTS.get(info["restart"], info["restart"])), ("Running for", running(info))]
     for name, value in rows:
         print(f"{name:<12}{value}")
 
