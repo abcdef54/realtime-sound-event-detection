@@ -24,14 +24,14 @@ def test_old_platform_default_migrates_but_explicit_port_persists(tmp_path):
 @pytest.mark.parametrize("platform,port", [("win32", "COM8"), ("linux", "/dev/ttyACM2")])
 def test_native_discovery_does_not_open_unrelated_ports(monkeypatch, platform, port):
     ports = pytest.importorskip("serial.tools.list_ports")
-    devices = [SimpleNamespace(device="adapter", vid=0x10C4, pid=0xEA60),
-               SimpleNamespace(device=port, vid=0x303A, pid=0x1001)]
+    devices = [SimpleNamespace(device="adapter", vid=0x10C4, pid=0xEA60, serial_number=None),
+               SimpleNamespace(device=port, vid=0x303A, pid=0x1001, serial_number=None)]
     monkeypatch.setattr(usb.sys, "platform", platform)
     monkeypatch.delenv("WSL_DISTRO_NAME", raising=False)
     monkeypatch.setattr(ports, "comports", lambda: devices)
     monkeypatch.setattr(usb, "_usbipd", lambda *args: pytest.fail("native platforms never run usbipd"))
     assert usb.resolve_port("auto") == port
-    devices.append(SimpleNamespace(device="another", vid=0x303A, pid=0x1001))
+    devices.append(SimpleNamespace(device="another", vid=0x303A, pid=0x1001, serial_number=None))
     with pytest.raises(usb.ConnectionIssue, match="Multiple"):
         usb.resolve_port("auto")
     assert usb.resolve_port("adapter") == "adapter"
@@ -44,7 +44,7 @@ def test_native_discovery_does_not_open_unrelated_ports(monkeypatch, platform, p
 def wsl(monkeypatch):
     monkeypatch.setenv("WSL_DISTRO_NAME", "Ubuntu")
     monkeypatch.setattr(usb.sys, "platform", "linux")
-    monkeypatch.setattr(usb, "candidates", lambda: [])
+    monkeypatch.setattr(usb, "candidates", lambda port="auto": [])
     devices = [{"BusId": "2-8", "InstanceId": r"USB\VID_303A&PID_1001\ABC",
                 "PersistedGuid": "shared", "ClientIPAddress": None},
                {"BusId": "2-7", "InstanceId": r"USB\VID_1234&PID_5678\OTHER"}]
@@ -61,7 +61,7 @@ def wsl(monkeypatch):
 def test_wsl_waits_for_udev_and_only_attaches_once(wsl, monkeypatch):
     devices, commands = wsl
     responses = iter([[], [], ["/dev/ttyACM1"], ["/dev/ttyACM1"]])
-    monkeypatch.setattr(usb, "candidates", lambda: next(responses))
+    monkeypatch.setattr(usb, "candidates", lambda port="auto": next(responses))
     assert usb.resolve_port("auto") == "/dev/ttyACM1"
     assert usb.resolve_port("auto") == "/dev/ttyACM1"
     assert commands == [("state",), ("attach", "--wsl", "--busid", "2-8")]
@@ -89,9 +89,133 @@ def test_wsl_multiple_boards_require_selection(wsl):
     assert commands == [("state",)]
 
 
+FIRST, SECOND = "7c:e8:b1:00:00:01", "7c:e8:b1:00:00:02"
+
+
+def usb_port(name, mac):
+    return SimpleNamespace(device=name, vid=0x303A, pid=0x1001, serial_number=mac.upper())
+
+
+def windows_board(bus, mac, shared=True, attached=False):
+    return {"BusId": bus, "InstanceId": "USB\\VID_303A&PID_1001\\" + mac.upper(),
+            "PersistedGuid": "shared" if shared else None, "ClientIPAddress": "192.0.2.2" if attached else None}
+
+
+@pytest.fixture
+def two_boards(monkeypatch):
+    """WSL has the first board and Windows still holds the second one. Attaching a board gives it the next port."""
+    ports = pytest.importorskip("serial.tools.list_ports")
+    monkeypatch.setenv("WSL_DISTRO_NAME", "Ubuntu")
+    monkeypatch.setattr(usb.sys, "platform", "linux")
+    monkeypatch.setattr(usb.time, "sleep", lambda s: None)
+    here = [usb_port("/dev/ttyACM0", FIRST)]
+    windows = [windows_board("1-5", FIRST, attached=True), windows_board("1-1", SECOND)]
+    commands = []
+
+    def run(*args):
+        commands.append(args[0])
+        if args[0] == "attach":
+            here.append(usb_port("/dev/ttyACM1", SECOND))
+        return json.dumps({"Devices": windows})
+
+    monkeypatch.setattr(ports, "comports", lambda: here)
+    monkeypatch.setattr(usb, "_usbipd", run)
+    return here, windows, commands
+
+
+def test_list_has_the_boards_of_wsl_and_windows(two_boards, monkeypatch):
+    here, windows, commands = two_boards
+    assert usb.boards() == [usb.Board(FIRST, "/dev/ttyACM0"), usb.Board(SECOND, bus="1-1")]
+    windows[1]["PersistedGuid"] = None
+    assert not usb.boards()[1].shared
+    monkeypatch.delenv("WSL_DISTRO_NAME")
+    commands.clear()
+    assert usb.boards() == [usb.Board(FIRST, "/dev/ttyACM0")] and not commands
+
+
+def test_list_works_without_usbipd(two_boards, monkeypatch):
+    def missing(*args):
+        raise usb.ConnectionIssue(usb.NO_USBIPD)
+
+    monkeypatch.setattr(usb, "_usbipd", missing)
+    assert usb.boards() == [usb.Board(FIRST, "/dev/ttyACM0")]
+
+
+def test_a_chosen_board_is_attached_and_never_replaced_by_another(two_boards):
+    here, windows, commands = two_boards
+    assert usb.resolve_port("auto") == "/dev/ttyACM0" and not commands
+    assert usb.resolve_port(SECOND.upper()) == "/dev/ttyACM1"
+    assert commands == ["state", "attach"]
+
+
+def test_a_chosen_board_keeps_its_identity_when_the_ports_swap(two_boards):
+    here, windows, commands = two_boards
+    here[:] = [usb_port("/dev/ttyACM0", SECOND), usb_port("/dev/ttyACM1", FIRST)]
+    assert usb.resolve_port(FIRST) == "/dev/ttyACM1" and usb.board_mac(FIRST) == FIRST
+    here.pop()
+    windows.clear()
+    assert usb.board_mac(FIRST) is None
+    with pytest.raises(usb.ConnectionIssue, match="chosen ESP32 is not connected"):
+        usb.resolve_port(FIRST)
+
+
+def test_a_chosen_board_must_be_shared(two_boards):
+    here, windows, commands = two_boards
+    windows[1]["PersistedGuid"] = None
+    with pytest.raises(usb.ConnectionIssue, match="usbipd bind --busid 1-1"):
+        usb.resolve_port(SECOND)
+    assert commands == ["state"]
+
+
+def test_port_dialog_names_the_boards_and_saves_the_choice(two_boards, tmp_path, monkeypatch):
+    pytest.importorskip("textual")
+    from rsed.tui.app import RsedApp
+    monkeypatch.chdir(tmp_path)
+    opened = []
+
+    def board(port, timeout):
+        opened.append(port)
+        name = "Strix 4.0" if port.endswith("0") else "Bubo 3.5"
+        return SimpleNamespace(info=lambda: dict(detector=name, sites=["home"], hazards=["alarm"]), close=lambda: None)
+
+    monkeypatch.setattr(usb, "DetectBoard", board)
+    app = RsedApp(store="test")
+
+    async def exercise():
+        async with app.run_test(size=(80, 24)) as pilot:
+            async def settle():
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+
+            await pilot.press("5")
+            app.watch_board()
+            await settle()
+            assert "Strix 4.0" in app.query_one("#device").content
+            assert "Another ESP32 is connected" in app.query_one("#device").content
+            await pilot.press("o")
+            await settle()
+            select = app.screen.query_one("Select")
+            choices = {value: str(label) for label, value in select._options if isinstance(value, str)}
+            assert choices == {"auto": "Automatic connection", FIRST: "Strix 4.0 · /dev/ttyACM0 · …00:01",
+                               SECOND: "ESP32 on Windows · …00:02"}
+            select.value = SECOND
+            await pilot.pause()
+            await pilot.click("#use-port")
+            await settle()
+            assert app.port == app.state.prefs.port == SECOND
+            assert app.port_label == "…00:02 · /dev/ttyACM1" and "Bubo 3.5" in app.query_one("#device").content
+            # The board gets another port after a new connection, and the app follows it.
+            two_boards[0][:] = [usb_port("/dev/ttyACM0", SECOND), usb_port("/dev/ttyACM1", FIRST)]
+            app.watch_board()
+            await settle()
+            assert opened[-1] == "/dev/ttyACM0" and app.board_info["serial_port"] == "/dev/ttyACM0"
+
+    asyncio.run(exercise())
+
+
 def test_invalid_firmware_is_rejected_and_serial_port_closed(monkeypatch):
     closed = []
-    monkeypatch.setattr(usb, "candidates", lambda: ["COM8"])
+    monkeypatch.setattr(usb, "candidates", lambda port="auto": ["COM8"])
     monkeypatch.setattr(usb, "DetectBoard", lambda *a, **kw: SimpleNamespace(
         info=lambda: {}, close=lambda: closed.append(True)))
     with pytest.raises(usb.ConnectionIssue, match="No RSED reply"):
@@ -111,7 +235,7 @@ def test_tab_watches_disconnect_and_changed_port_without_reopening(tmp_path, mon
         return SimpleNamespace(info=lambda: dict(detector="Strix 4.0", sites=["home"], hazards=["alarm"]),
                                close=lambda: None)
 
-    monkeypatch.setattr(usb, "candidates", lambda: devices)
+    monkeypatch.setattr(usb, "candidates", lambda port="auto": devices)
     monkeypatch.setattr(usb, "DetectBoard", board)
     app = RsedApp(store="test")
 
@@ -188,7 +312,7 @@ def test_a_board_that_never_reads_is_not_rsed(monkeypatch):
     with pytest.raises(TimeoutError, match="does not accept"):
         DetectBoard("COM8", timeout=3).info()
     assert done[-1] == "reset_output_buffer"
-    monkeypatch.setattr(usb, "candidates", lambda: ["COM8"])
+    monkeypatch.setattr(usb, "candidates", lambda port="auto": ["COM8"])
     with pytest.raises(usb.ConnectionIssue, match="strix_4.0 on page 2"):
         usb.probe("COM8")
 

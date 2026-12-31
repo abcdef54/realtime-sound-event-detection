@@ -1,6 +1,6 @@
 # Supported microphones and boards
 
-[Documentation](../README.md) › Part 6. Reference › Page 8 of 9 · [Tiếng Việt](../../vi/6-reference/8-hardware.md)
+[Documentation](../README.md) › Part 6. Reference › Page 8 of 10 · [Tiếng Việt](../../vi/6-reference/8-hardware.md)
 
 This page lists what RSED works with, how each part was tested, and what it does not support. The steps are in [Use a microphone on the ESP32](../4-esp32/3-board-microphone.md#step-1-connect-a-microphone-to-the-board) and [Listen for hours](../2-app/5-live-listening.md#listen-for-hours). The commands `rsed listen` and `rsed board mic` have the same limits.
 
@@ -62,8 +62,8 @@ The board reads one microphone at 32 kHz.
 
 | Microphone | State |
 |---|---|
-| I2S with 24-bit samples in 32-bit slots, such as INMP441 or ICS-43434 | The input is tested with a signal that the chip sent to its own data pin. It has **not** been tested with a real microphone |
-| PDM, such as SPM1423 | Same as I2S |
+| I2S with 24-bit samples in 32-bit slots, such as INMP441 or ICS-43434 | Tested with a real microphone module. The board listened for almost 9 hours and lost no audio |
+| PDM, such as SPM1423 | The input is tested with a signal that the chip sent to its own data pin. It has **not** been tested with a real microphone |
 | Analog modules, such as MAX4466, MAX9814 or KY-037 | Not supported |
 | Boards with an audio codec, such as ESP32-S3-BOX | Not supported |
 | Microphones that need an MCLK signal, TDM and microphone arrays | Not supported |
@@ -82,7 +82,8 @@ Use GPIO 1 to 18, 21, 38 to 42, 47 or 48. The other pins of this board serve the
 | Banner in the app and alert log | Tested |
 | GPIO of the ESP32, high or low during an alert | The level of the pin is tested. No lamp or buzzer was connected |
 | Passive buzzer, or an RGB LED such as the one on GPIO 48 of many boards | Not supported. Both need a signal, not a level |
-| Wi-Fi, Bluetooth, email and phone messages | Not supported |
+| Alerts of the ESP32 to an [MQTT server](../4-esp32/5-board-commands.md#step-7-send-the-alerts-to-an-mqtt-server) over Wi-Fi | Tested with Mosquitto 2.1 on a local network. The alerts survived a stopped server, a lost network and a restart of the board. No test has run for a full day yet |
+| Bluetooth, email and phone messages | Not supported |
 
 A GPIO can drive an LED through a resistor. Use a transistor or a module for an active buzzer or a relay.
 
@@ -94,11 +95,11 @@ A GPIO can drive an LED through a resistor. Use a transistor or a module for an 
 |---|---|
 | When does it listen? | Whenever it has power, after you save its microphone once |
 | Which rule does it use? | The profile and the silenced sounds of the last session with the ESP32 microphone |
-| What does it keep? | The last 256 alerts. It keeps no audio |
-| When are the alerts lost? | When the power goes off or the board restarts. Moving the cable from a charger to the computer cuts the power. The RST button and other serial tools restart the board |
+| What does it keep? | About 8,000 alerts, or about 4,000 with an MQTT server, also without power. It keeps no audio |
+| When are the alerts lost? | When the flash area is full, new alerts replace the oldest ones. Another detector with other sounds or profiles drops them. The command `rsed board erase` clears them |
 | What happens when the firmware hangs? | [The watchdog restarts the board](../8-how-it-works/5-board-alone.md#what-happens-when-the-firmware-hangs) after 10 seconds, and the board listens again |
 | Does the app restart it? | Only to install, back up, restore or erase firmware. It saves the alerts to the alert log first |
-| How does it know the time? | It counts the seconds since the alert. The computer turns them into a date when it reads the alerts |
+| How does it know the time? | From the internet, when it has Wi-Fi. Without Wi-Fi, it counts the seconds since power-on, and the computer turns them into a date. After a power cut, the time of the earlier alerts is then unknown |
 | What pauses it? | Audio from the computer. The board listens again 10 seconds after the last request |
 
 ## Safety
@@ -114,7 +115,8 @@ The commands and examples of this documentation ran on WSL 2 on 19 December 2026
 | Computer | Commands, app and Python examples on WSL 2 | The commands for Windows and macOS were not run again |
 | Microphone of the computer | A simulated microphone | A real microphone |
 | Board | Commands, Python examples and the ESP-IDF build on one ESP32-S3 N16R8 | Other boards. Their INT8 images were built but never ran |
-| Microphone on the board | The I2S and PDM inputs, with a signal from the chip itself | A real microphone module |
+| Microphone on the board | One I2S microphone module, and the PDM input with a signal from the chip itself | A PDM microphone |
+| Wi-Fi and MQTT | One ESP32-S3 with a Mosquitto server and its own certificate. The network was off for 20 minutes | A run of 24 hours, a power cut while the board sends, and a full connection to a server with a public certificate |
 | Alert pin | The level of the pin | A lamp, a buzzer or a relay |
 | Custom detector | `beeps` on the PC and `beeps_int8` on the PC and on the board | The installation command for training, which was checked with `--dry-run` only |
 

@@ -22,7 +22,7 @@ RSED đọc chip, flash và PSRAM trước khi ghi. Nếu bo không phù hợp, 
 
 1. Dùng cáp USB có truyền dữ liệu. Cắm vào **cổng USB tích hợp** của chip, thường ghi là `USB` trên bo. Với các bo có hai cổng, cổng `UART` hoặc `COM` không dùng được cho mô hình có sẵn.
 2. Đóng các chương trình đang dùng cổng, ví dụ Arduino IDE, trình theo dõi cổng nối tiếp hoặc một cửa sổ RSED khác.
-3. Xem tên cổng nếu máy có nhiều bo. Nếu chỉ có một bo, RSED tự tìm cổng.
+3. Với ESP32 cắm qua cổng USB tích hợp, RSED tự tìm cổng. Bạn chỉ cần tự xem tên cổng khi dùng bộ chuyển USB.
 
 | Hệ điều hành | Cách xem cổng | Ví dụ |
 |---|---|---|
@@ -35,9 +35,11 @@ Trên Linux, nếu máy báo không có quyền dùng cổng, xem nhóm sở h�
 
 ## Kết nối trong app
 
-Mở tab **5**. App tự tìm một bo trên cổng USB tích hợp và kết nối lại khi bạn cắm lại. Nhấn **O** để chọn cổng cố định nếu có nhiều bo hoặc dùng bộ chuyển USB. Chọn **Kết nối tự động** để quay lại.
+Mở tab **5**. App tự tìm một bo trên cổng USB tích hợp và kết nối lại khi bạn cắm lại. Để quay lại cách này, nhấn **O** rồi chọn **Kết nối tự động**.
 
-Trên WSL 2, app có thể tự gắn bo cho bạn. App cần usbipd-win trên Windows và một bo bạn đã chia sẻ một lần, theo [Chuyển USB sang WSL 2](../7-development/6-firmware.md#chuyển-usb-sang-wsl-2). Windows không dùng được cổng trong lúc WSL giữ bo.
+Khi có nhiều bo, nhấn **O**. Danh sách cho biết mỗi bo đang chạy gì, cổng và phần cuối của mã bo. App nhớ bo bạn chọn, kể cả khi cổng của bo thay đổi. Với bộ chuyển USB, chọn hoặc nhập tên cổng.
+
+Trên WSL 2, app có thể tự gắn bo cho bạn. App cần usbipd-win trên Windows và bo mà bạn đã chia sẻ một lần, theo [Chuyển USB sang WSL 2](../7-development/6-firmware.md#chuyển-usb-sang-wsl-2). Windows không dùng được cổng trong lúc WSL giữ bo.
 
 ## Điều cần biết trước khi ghi
 

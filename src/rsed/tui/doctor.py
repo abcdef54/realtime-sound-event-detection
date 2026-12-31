@@ -61,7 +61,7 @@ def run_checks(port, progress=None):
     from ..samples import prepare_sample
     from . import services
     from .batch import Queue, Runner
-    from .connection import candidates
+    from .connection import automatic, candidates
     from .library import move_clip
     from .player import Playback
 
@@ -222,7 +222,7 @@ def run_checks(port, progress=None):
     check("Import and export scores", lambda: import_scores(store, export_scores(store, model)).suffix)
     check("Benchmark and reset demo", benchmark)
     check("Compare saved runs", compare_clips)
-    check(BOARD, board, skip=port == "auto" and not candidates())
+    check(BOARD, board, skip=automatic(port) and not candidates(port))
     check("List microphone inputs", lambda: len(microphones()) or require(False, "No microphone"), optional=True)
     check("Check audio playback", lambda: Playback(store.path("glass_break") / "pcm.npy", 0).exe, optional=True)
     check("Open tabs and help", navigation)

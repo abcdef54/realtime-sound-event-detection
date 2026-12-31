@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.26.0 (31 December 2026)
+
+Install the detector on each ESP32-S3 again over USB after you update the app. The board then gets the firmware with Wi-Fi and MQTT. The settings of the microphone and the alert pin stay.
+
+### Added
+
+- The ESP32-S3 can join a 2.4 GHz Wi-Fi network. Set it up with **Ctrl+L** in the app or with `rsed board wifi`. The board comes back to the network after a loss.
+- The ESP32-S3 sends its alerts to an MQTT server over TLS. Choose the server with **Ctrl+O** in the app, with `rsed board mqtt` or with `use_mqtt` in Python. Alerts wait in flash while the network or the server is away.
+- **Send test** in the app and `rsed board mqtt --test` send a marked test message to the MQTT server and show whether the server confirmed it.
+- The ESP32-S3 publishes its state every minute. The server marks the board as offline when it disappears.
+- The ESP32-S3 reads the time from the internet when it has a network.
+- The ESP32-S3 keeps about 8,000 alerts in flash. They stay there without power until the computer reads them.
+- `rsed board list` shows every connected ESP32, what it runs and its ID. In WSL, it also shows the boards that are still on Windows.
+- With several boards, a command in a terminal asks which one to use. The option `--port` also takes the ID of a board.
+- The port list of the app shows what each board runs. The app remembers the chosen board when its port changes.
+- Page 5 tells you when another ESP32 is connected.
+
+### Changed
+
+- The board removes the old value from its flash when you change a setting.
+
 ## 0.25.0 (24 December 2026)
 
 Install the detector on each ESP32-S3 once over USB after you update the app. The board then gets the new firmware and the new flash layout. The settings of the microphone and the alert pin stay.

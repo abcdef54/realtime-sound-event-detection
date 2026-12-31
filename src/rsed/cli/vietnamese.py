@@ -17,8 +17,15 @@ VI = {
     "options": "tùy chọn",
     "commands": "các lệnh",
     "show this help message and exit": "Hiện phần trợ giúp này rồi thoát",
-    "USB port such as COM8 or /dev/ttyACM0 (default: find the ESP32)":
-        "Cổng USB, ví dụ COM8 hoặc /dev/ttyACM0 (mặc định: tự tìm ESP32)",
+    "ID from 'rsed board list', or a USB port such as COM8 or /dev/ttyACM0 (default: find the ESP32, ask when there are "
+    "several)":
+        "Mã bo trong 'rsed board list', hoặc cổng USB, ví dụ COM8 hoặc /dev/ttyACM0 (mặc định: tự tìm ESP32, hỏi khi có "
+        "nhiều bo)",
+    "List the connected ESP32 boards": "Liệt kê các bo ESP32 đang cắm",
+    "Use the ID with --port. It stays the same when the port changes.\n"
+    "In WSL, the list also has the boards that are still on Windows. RSED attaches a shared one when you choose it.":
+        "Dùng mã bo với --port. Mã này không đổi khi cổng thay đổi.\n"
+        "Trong WSL, danh sách có cả các bo còn ở Windows. Khi bạn chọn một bo đã chia sẻ, RSED tự nối bo đó.",
     "Named workspace": "Tên dự án",
     "Named workspace (default: active workspace)": "Tên dự án (mặc định: dự án đang dùng)",
     "Prepared recording ID": "Mã của bản ghi đã chuẩn bị",
@@ -189,6 +196,29 @@ VI = {
     "How long the pin stays active": "Thời gian chân báo động bật",
     "Listen for 3 seconds and print the highest level": "Nghe 3 giây và in mức âm lớn nhất",
     "Activate the alert pin for 2 seconds": "Bật chân báo động trong 2 giây",
+    "Connect the ESP32 to a Wi-Fi network": "Kết nối ESP32 với một mạng Wi-Fi",
+    "Without options, show the network and its state. With --name, the command asks for the password and saves\n"
+    "both on the board. A script can send the password on the standard input. The ESP32 only uses 2.4 GHz.\n"
+    "The board never sends the password back, but a firmware backup of the board contains it.":
+        "Nếu không có tùy chọn, lệnh hiện mạng và trạng thái của nó. Với --name, lệnh hỏi mật khẩu rồi lưu cả hai\n"
+        "vào bo. Script có thể gửi mật khẩu qua đầu vào chuẩn. ESP32 chỉ dùng được Wi-Fi 2,4 GHz.\n"
+        "Bo không bao giờ gửi lại mật khẩu, nhưng bản sao lưu firmware của bo có chứa mật khẩu.",
+    "Name of the network (SSID)": "Tên mạng (SSID)",
+    "Remove the saved network from the board": "Xóa mạng đã lưu khỏi bo",
+    "The network has no password": "Mạng không có mật khẩu",
+    "Choose the MQTT server that gets the alerts of the ESP32": "Chọn server MQTT nhận cảnh báo của ESP32",
+    "Without options, show the server and its state. With --server, save a server on the board. The connection always\n"
+    "uses TLS. With --user, the command asks for the password. A script can send it on the standard input.\n"
+    "The board never sends the password back, but a firmware backup of the board contains it.":
+        "Nếu không có tùy chọn, lệnh hiện server và trạng thái của nó. Với --server, lệnh lưu một server vào bo. Kết nối\n"
+        "luôn dùng TLS. Với --user, lệnh hỏi mật khẩu. Script có thể gửi mật khẩu qua đầu vào chuẩn.\n"
+        "Bo không bao giờ gửi lại mật khẩu, nhưng bản sao lưu firmware của bo có chứa mật khẩu.",
+    "Name or IPv4 address of the server. The usual port is 8883": "Tên hoặc địa chỉ IPv4 của server. Cổng thường dùng là 8883",
+    "Remove the saved server from the board": "Xóa server đã lưu khỏi bo",
+    "Send a test message to the server and wait for its confirmation": "Gửi một tin thử tới server rồi chờ server xác nhận",
+    "User name on the server": "Tên tài khoản trên server",
+    "Certificate of your own authority (PEM or DER). A public one needs no file":
+        "Chứng chỉ của CA riêng (PEM hoặc DER). Chứng chỉ công khai không cần file",
     "Read the alerts that the ESP32 heard without the computer":
         "Đọc các cảnh báo mà ESP32 tự nghe được khi không có máy tính",
     "Move the alerts from the board into the alert log of the active workspace, then show the newest rows.":

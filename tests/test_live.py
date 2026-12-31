@@ -510,6 +510,46 @@ def test_collect_alerts_that_the_board_heard_alone(tmp_path):
     assert abs(datetime.now() - heard - timedelta(seconds=60)) < timedelta(seconds=3)
 
 
+def test_collect_alerts_from_the_flash_of_the_board(tmp_path):
+    from datetime import datetime, timedelta
+    from rsed.reallife.board_mic import collect_alerts, forget_alerts
+    from rsed.reallife.monitor import NO_TIME, read_log
+    from rsed.runtime.board import BoardEvent
+    det = Detector.load(bundle_path(DEFAULT_BUNDLE))
+    path = tmp_path / "alerts.csv"
+    heard = datetime(2026, 12, 24, 21, 30)
+    pages = [[BoardEvent(40, 0, 0b0001, 0b0001, int(heard.timestamp()), 11), BoardEvent(50, 0, 0b0010, 0, 0, 11)],
+             [BoardEvent(440, 1, 0b1000, 0b1000, 0, 22)]]
+
+    class Board:
+        def __init__(self):
+            self.done = []
+
+        def info(self):
+            return dict(detector="Strix", mic="none", alert_log="ok", hazards=det.keys, sites=["home", "hospital"])
+
+        def alert_log(self, done=0):
+            if done:  # The rows are in the file before the board forgets them.
+                assert not self.saving or len(read_log(path)) == done - 10
+            self.done.append(done)
+            page = len(self.done) - 1
+            return 500, 22, (12, 13, 13)[page], pages[page] if page < 2 else []
+
+    board = Board()
+    board.saving = True
+    assert collect_alerts(board, path) == 3 and board.done == [0, 12, 13]
+    rows = read_log(path)[::-1]
+    assert [r["sound"] for r in rows] == [det.keys[0], det.keys[1], det.keys[3]]
+    assert rows[0]["time"] == "2026-12-24 21:30:00" and [r["note"] == NO_TIME for r in rows] == [False, True, False]
+    last = datetime.strptime(rows[2]["time"], "%Y-%m-%d %H:%M:%S")
+    assert abs(datetime.now() - last - timedelta(seconds=60)) < timedelta(seconds=3)
+
+    board = Board()
+    board.saving = False
+    forget_alerts(board)
+    assert board.done == [0, 12, 13]
+
+
 def test_board_settings_use_the_layout_of_the_firmware():
     from dataclasses import replace
     from rsed.runtime.board import MicSettings

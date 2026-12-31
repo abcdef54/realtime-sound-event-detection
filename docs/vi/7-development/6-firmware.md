@@ -59,7 +59,7 @@ idf.py -D IDF_TARGET=esp32s3 -D RSED_APP=detect build
 Cài [RSED Desktop](../1-get-started/2-installation.md). Trở về thư mục gốc của kho mã nguồn.
 
 1. Chạy `rsed tui` và chọn **Strix 4.0** trong **Mô hình**.
-2. Nhấn **5**. App đọc firmware từ cổng USB của ESP32 nếu chỉ có một bo. Nếu có nhiều bo, nhấn **O** để chọn cổng.
+2. Nhấn **5**. App đọc firmware từ cổng USB của ESP32 nếu chỉ có một bo. Nếu có nhiều bo, nhấn **O** để chọn bo.
 3. Nhấn **S** để chạy mẫu trên PC.
 4. Trong **Bản ghi**, chọn mẫu và nhấn **B** để so hai thiết bị. Nhấn **D** để chỉ hiện các dòng khác nhau.
 
@@ -94,6 +94,35 @@ python rsed_c/host/check_board_mic.py --port /dev/ttyACM0
 
 Ngày 19 tháng 12 năm 2026, bản Strix 4.0 đã đạt với I2S và PDM trên cả hai kênh. Độ kết hợp với tín hiệu gốc là 1,0000. Cả 23 cửa sổ giống với khi phát lại cùng âm thanh qua USB, và không mất âm thanh.
 
+### Wi-Fi
+
+[wifi.h](../../../rsed_c/firmware/main/wifi.h) kết nối với mạng mà `rsed board wifi` đã lưu.
+
+| Đặc điểm | Hành vi |
+|---|---|
+| Bo mới | Không có mạng. Firmware không nạp driver Wi-Fi |
+| Nhân | Các task Wi-Fi và mạng chạy trên nhân 1. Phần phân tích chạy trên nhân 0 |
+| Mất kết nối | Bo thử lại sau 1, 2, 4 giây và tăng dần, hai lần thử cách nhau tối đa 5 phút |
+| Giờ | Bo hỏi `pool.ntp.org` khi có địa chỉ mạng |
+| Mật khẩu | Nằm trong phân vùng `nvs`, không mã hóa. Khi bạn đổi mạng hoặc dùng `--forget`, mật khẩu cũ bị xóa khỏi flash |
+
+### MQTT
+
+[mqtt.h](../../../rsed_c/firmware/main/mqtt.h) gửi cảnh báo tới server mà `rsed board mqtt` đã lưu. [mqtt_message.h](../../../rsed_c/firmware/main/mqtt_message.h) tạo topic và JSON. Để theo quy tắc của một server khác, sửa file đó và [trang mô tả tin nhắn](../6-reference/10-mqtt-messages.md).
+
+| Đặc điểm | Hành vi |
+|---|---|
+| Bo mới | Không có server. Firmware không chạy task MQTT |
+| Client MQTT | Thành phần `espressif/mqtt`, vì ESP-IDF 6 không còn kèm sẵn. `dependencies.lock` khóa phiên bản |
+| Đọc cảnh báo | PC và server có vị trí đọc riêng trong `alert_log.h`. Server đầu tiên bắt đầu từ cảnh báo tiếp theo. Server thay thế nhận cả các cảnh báo đang chờ, trừ khi bạn đã dùng `--forget` trước đó |
+| Xác nhận | Task gửi tối đa 16 cảnh báo rồi chờ đủ xác nhận trong tối đa 20 giây. Sau đó một bản ghi trong flash đánh dấu tất cả là đã gửi. Nếu thiếu xác nhận, task kết nối lại và gửi lại |
+| Mất kết nối | Bo thử lại sau 1, 2, 4 giây và tăng dần, hai lần thử cách nhau tối đa 60 giây |
+| Chứng chỉ | Phải luôn bật `CONFIG_MBEDTLS_HAVE_TIME_DATE`. Nếu tắt, bo chấp nhận cả chứng chỉ hết hạn |
+| Bộ nhớ | TLS và bộ đệm MQTT dùng PSRAM |
+| Tài khoản | Nằm trong phân vùng `nvs`, không mã hóa. Khi bạn đổi server hoặc dùng `--forget`, tài khoản cũ bị xóa khỏi flash |
+
+**Luôn để task USB có mức ưu tiên cao hơn task cảnh báo và các task MQTT trên nhân 1.** Driver USB của ESP-IDF bỏ byte mà không báo lỗi khi bộ đệm đầy. Khi các mức ưu tiên bằng nhau, TLS giữ nhân đủ lâu để làm mất yêu cầu của PC.
+
 ## Xử lý lỗi
 
 - Nếu cổng đang bận, đóng trình theo dõi cổng (`Ctrl+]` trong trình theo dõi của ESP-IDF) hoặc phần mềm khác đang dùng cổng.
@@ -123,7 +152,7 @@ Mặc định mô hình suy luận trên một nhân. Build với `-D RSED_DETEC
 
 `INFO` cũng ghi bộ nhớ theo byte. `arena` là bộ nhớ tensor đã dùng trong vùng `arena_reserved`. Với `internal` và `psram`, các trường cho biết tổng heap 8 bit, phần trống hiện tại, phần trống nhỏ nhất từ lúc khởi động và khối trống lớn nhất. Đọc các số này sau khi phát âm thanh để tính cả phần cấp phát lúc chạy.
 
-`restart` trong `INFO` cho biết nguyên nhân của lần khởi động gần nhất: `power`, `usb`, `watchdog`, `crash`, `voltage`, `software` hoặc `other`. `uptime_s` đếm số giây từ lúc đó. `alerts_lost` đếm số tin mà task cảnh báo không nhận được. Khi chạy bình thường, số này luôn là 0. Bản `detect` bật watchdog của task trong `watchdog_start`. Một task mới không được phép treo sẽ gọi `esp_task_wdt_add`, rồi gọi `esp_task_wdt_reset` sau mỗi phần việc. Bản `bench` và `waveform` không dùng watchdog của task.
+`restart` trong `INFO` cho biết nguyên nhân của lần khởi động gần nhất: `power`, `usb`, `watchdog`, `crash`, `voltage`, `software` hoặc `other`. `uptime_s` đếm số giây từ lúc đó. `events` đếm số cảnh báo trong flash mà PC chưa đọc. `alert_log` là `ok` hoặc `error`. `wifi` và `mqtt` cho biết trạng thái của từng kết nối. `alerts_lost` đếm các cảnh báo chưa đọc bị mất từ lúc có điện: bị cảnh báo mới thay, thuộc mô hình có tên âm khác, hoặc bo không ghi được. Khi chạy bình thường, số này luôn là 0. Bản `detect` bật watchdog của task trong `watchdog_start`. Một task mới không được phép treo sẽ gọi `esp_task_wdt_add`, rồi gọi `esp_task_wdt_reset` sau mỗi phần việc. Bản `bench` và `waveform` không dùng watchdog của task.
 
 [Số đo của Strix 4.0 và cách phát lại](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 

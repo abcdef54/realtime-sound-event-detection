@@ -312,7 +312,7 @@ class RealLifeBoard(Command):
 
     def run(self, args):
         from ..board import connect
-        with board_errors(), connect(args.port) as board:
+        with board_errors(args), connect(args.port) as board:
             (self.replay if args.model in bundle_names() else self.waveform)(args, board)
 
     def waveform(self, args, board):

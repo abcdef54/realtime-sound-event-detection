@@ -1,6 +1,6 @@
 # Mô hình và điểm số
 
-[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 7 trên 9 · [English](../../en/6-reference/7-detectors-and-scores.md)
+[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 7 trên 10 · [English](../../en/6-reference/7-detectors-and-scores.md)
 
 App và các lệnh dùng được các mô hình này mà không cần tải thêm gì.
 
@@ -120,12 +120,21 @@ Người phát triển đã nghe các đoạn đáng ngờ của CochlScene Val 
 
 **ESP32-S3 N16R8** chạy Strix 4.0 kịp thời gian thực ở 240 MHz, với cửa sổ 2 giây và bước trượt 1 giây. Mô hình của bạn có thể khác, nên hãy [đo lại trên bo](../8-how-it-works/4-speed.md#mô-hình-của-bạn-cần-đo-lại). Firmware `detect` nhận âm thanh qua USB và đánh giá cả hai cấu hình ngay trên bo mạch. Các số đo dưới đây dựa trên 247 cửa sổ từ 31 đoạn âm thanh truyền liên tục, không tính thời gian truyền qua USB.
 
-| Số lõi chạy mô hình | Thời gian trung vị cho 1 giây âm thanh | Phân vị thứ 95 | Bộ nhớ heap nội trống ít nhất |
-|---|---:|---:|---:|
-| 1 (mặc định) | 347,3 ms | 347,4 ms | 242,3 KiB |
-| 2 | 322,2 ms | 322,3 ms | 188,9 KiB |
+| Số lõi chạy mô hình | Thời gian trung vị cho 1 giây âm thanh | Phân vị thứ 95 |
+|---|---:|---:|
+| 1 (mặc định) | 347,3 ms | 347,4 ms |
+| 2 | 322,2 ms | 322,3 ms |
 
-Ứng dụng chiếm **1,41 MiB** trong tổng số 16 MiB flash. Bộ nhớ PSRAM còn trống **6,62 MiB** trên tổng số 8 MiB. Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác. Trang [Vì sao RSED đủ nhanh cho ESP32](../8-how-it-works/4-speed.md) có từng tối ưu trước và sau.
+Ứng dụng của bản 0.26.0 chiếm **2,10 MiB** trong tổng số 16 MiB flash. Bảng sau cho biết mic và các chức năng mạng tốn thêm bao nhiêu khi mô hình chạy trên một lõi.
+
+| Phần đang chạy trên bo | Thời gian trung vị cho 1 giây âm thanh | Bộ nhớ heap nội trống ít nhất | PSRAM còn trống |
+|---|---:|---:|---:|
+| Chỉ nhận âm thanh qua USB | 347,6 ms | 189 KiB | 6,61 MiB |
+| Thêm mic, Wi-Fi và MQTT | 350,0 ms | 81 KiB | 4,02 MiB |
+
+Hàng đầu đo trên 50 cửa sổ của 12 bản ghi. Hàng thứ hai đo trên 5.918 cửa sổ của 99 bản ghi. Mọi cửa sổ này cho kết quả giống hệt firmware không có chức năng mạng, đến từng byte.
+
+Với cấu hình mặc định, lõi thứ hai có thể đảm nhiệm các tác vụ khác. Trang [Vì sao RSED đủ nhanh cho ESP32](../8-how-it-works/4-speed.md) có từng tối ưu trước và sau.
 
 [Số đo và dữ liệu gốc của Strix 4.0 trên bo mạch ngày 16 tháng 12 năm 2026](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 

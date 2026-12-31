@@ -335,7 +335,12 @@ VI = {
     "No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 N16R8, choose strix_4.0 on page 2 and press F.":
         "Không nhận được phản hồi từ RSED. Đóng ứng dụng khác đang dùng cổng này. Để cài RSED lên ESP32-S3 N16R8, chọn strix_4.0 ở tab 2 rồi nhấn F.",
     "WSL could not attach the ESP32. Close Windows serial apps and press U.": "WSL không kết nối được với ESP32. Đóng ứng dụng đang dùng cổng trên Windows rồi nhấn U.",
-    "Multiple ESP32 boards on Windows. Attach the intended board to WSL with usbipd.": "Windows nhận nhiều bo mạch ESP32. Dùng usbipd để kết nối bo mạch cần dùng với WSL.",
+    "The chosen ESP32 is not connected. Connect it, or press O to choose another one.": "Bo đã chọn chưa được cắm. Hãy cắm bo đó, hoặc nhấn O để chọn bo khác.",
+    "Another ESP32 is connected. Press O to choose a board.": "Có thêm bo ESP32 đang cắm. Nhấn O để chọn bo.",
+    "Looking for boards…": "Đang tìm bo…",
+    "Several boards are connected. Choose one. RSED remembers the board, not the port.": "Có nhiều bo đang cắm. Chọn một bo. RSED nhớ bo, không nhớ cổng.",
+    "no RSED reply": "không có RSED",
+    "ESP32 on Windows": "ESP32 ở Windows",
     "ESP32 already attached but no serial port is visible. Check usbipd list.": "ESP32 đã được kết nối nhưng chưa thấy cổng nối tiếp. Kiểm tra bằng usbipd list.",
     "No serial access. Check device permissions and dialout membership.": "Không có quyền truy cập cổng. Kiểm tra quyền thiết bị và nhóm dialout.",
     "Cannot open the ESP32. Check permissions and close other serial apps.": "Không mở được cổng ESP32. Kiểm tra quyền truy cập và đóng các ứng dụng khác đang dùng cổng này.",
@@ -1185,6 +1190,7 @@ VI.update({
     "Alerts follow {profile}.": "Báo theo môi trường {profile}.",
     "Silenced: {sounds}": "Đã tắt: {sounds}",
     "silenced": "đã tắt",
+    "heard earlier, time unknown": "nghe từ trước, không rõ giờ",
 })
 
 VI.update({
@@ -1221,6 +1227,91 @@ VI.update({
     "Save it": "Lưu lại",
     "Saving the unfinished recording": "Đang lưu bản ghi còn dở",
     "Saved {name}. Press 3 to open it.": "Đã lưu {name}. Nhấn 3 để mở.",
+})
+
+VI.update({
+    "ESP32 Wi-Fi": "Wi-Fi của ESP32",
+    "Connect the ESP32 to a 2.4 GHz network": "Kết nối ESP32 với một mạng 2,4 GHz",
+    "This ESP32 firmware cannot use Wi-Fi. On page 2 select a built-in detector and press F.":
+        "Firmware này của ESP32 chưa dùng được Wi-Fi. Ở tab 2, chọn một mô hình tích hợp rồi nhấn F.",
+    "The ESP32 cannot start its Wi-Fi.": "ESP32 không khởi động được Wi-Fi.",
+    "Network": "Mạng",
+    "Security": "Bảo mật",
+    "Password": "Mật khẩu",
+    "No password": "Không có mật khẩu",
+    "Connect": "Kết nối",
+    "Check again": "Kiểm tra lại",
+    "Forget network": "Xóa mạng",
+    "Close": "Đóng",
+    "State": "Trạng thái",
+    "Connecting": "Đang kết nối",
+    "Connected": "Đã kết nối",
+    "Not connected": "Chưa kết nối được",
+    "Cannot start": "Không khởi động được",
+    "Signal": "Độ mạnh",
+    "Address": "Địa chỉ",
+    "Clock": "Giờ của bo",
+    "Lost connections": "Số lần rớt",
+    "Connecting to {name} … {seconds} s": "Đang kết nối với {name} … {seconds} giây",
+    "Type the name of the network.": "Hãy nhập tên mạng.",
+    "Type the password, or choose a network without a password.": "Hãy nhập mật khẩu, hoặc chọn mạng không có mật khẩu.",
+    "A Wi-Fi name has at most 32 bytes.": "Tên Wi-Fi dài tối đa 32 byte.",
+    "A Wi-Fi password has 8 to 63 characters.": "Mật khẩu Wi-Fi có từ 8 đến 63 ký tự.",
+    "The network did not accept the password. Check it, or move the ESP32 closer.":
+        "Mạng không chấp nhận mật khẩu. Hãy kiểm tra lại, hoặc đưa ESP32 lại gần hơn.",
+    "Network not found. The ESP32 only uses 2.4 GHz.": "Không tìm thấy mạng. ESP32 chỉ dùng được Wi-Fi 2,4 GHz.",
+    "The security does not match. Use WPA2 or WPA3 with a password, or choose a network without a password.":
+        "Kiểu bảo mật không khớp. Hãy dùng WPA2 hoặc WPA3 có mật khẩu, hoặc chọn mạng không có mật khẩu.",
+    "The network was found, but it did not answer the ESP32. Move the ESP32, restart the router, or try another network.":
+        "Đã tìm thấy mạng, nhưng mạng không trả lời ESP32. Hãy đổi chỗ đặt ESP32, khởi động lại router, hoặc thử mạng khác.",
+    "The connection ended.": "Kết nối đã bị ngắt.",
+    "The board tries again on its own.": "Bo sẽ tự thử lại.",
+    "The ESP32 only uses 2.4 GHz. A firmware backup of the board contains the password.":
+        "ESP32 chỉ dùng được Wi-Fi 2,4 GHz. Bản sao lưu firmware của bo có chứa mật khẩu.",
+})
+
+VI.update({
+    "ESP32 MQTT": "MQTT của ESP32",
+    "Choose the server that gets the alerts of the ESP32": "Chọn server nhận cảnh báo của ESP32",
+    "This ESP32 firmware cannot use an MQTT server. On page 2 select a built-in detector and press F.":
+        "Firmware này của ESP32 chưa dùng được server MQTT. Ở tab 2, chọn một mô hình tích hợp rồi nhấn F.",
+    "Server": "Server",
+    "User": "Tài khoản",
+    "Certificate": "Chứng chỉ",
+    "Public": "Công khai",
+    "Own file": "File riêng",
+    "File": "File",
+    "Topic": "Topic",
+    "Alerts to send": "Chờ gửi",
+    "Lost alerts": "Cảnh báo bị mất",
+    "Forget": "Xóa server",
+    "Send test": "Gửi thử",
+    "Waiting for the server …": "Đang chờ server …",
+    "The board is not connected, so it did not send a test message.": "Bo chưa kết nối nên chưa gửi tin thử.",
+    "The server confirmed the test message. Look for it in the program that gets the alerts.":
+        "Server đã xác nhận tin thử. Hãy tìm tin này trong chương trình nhận cảnh báo.",
+    "The server did not confirm the test message.": "Server không xác nhận tin thử.",
+    "The ESP32 is not connected to its server.": "ESP32 chưa kết nối với server.",
+    "Not connected yet": "Chưa kết nối",
+    "The board connects when it has Wi-Fi and knows the time.": "Bo sẽ kết nối khi có Wi-Fi và biết giờ.",
+    "Type the name of the server.": "Hãy nhập tên server.",
+    "Type the password of this user.": "Hãy nhập mật khẩu của tài khoản này.",
+    "Type the server as name:port, such as mqtt.example.com:8883.": "Hãy nhập server theo dạng tên:cổng, ví dụ mqtt.example.com:8883.",
+    "Type only the name or the IPv4 address of the server, such as mqtt.example.com.":
+        "Chỉ nhập tên hoặc địa chỉ IPv4 của server, ví dụ mqtt.example.com.",
+    "A port is a number from 1 to 65535.": "Cổng là một số từ 1 đến 65535.",
+    "A user name has at most 63 bytes and a password at most 127 bytes.": "Tên tài khoản dài tối đa 63 byte và mật khẩu tối đa 127 byte.",
+    "A password needs a user name.": "Mật khẩu cần đi kèm tên tài khoản.",
+    "Choose the certificate file of the server.": "Hãy chọn file chứng chỉ của server.",
+    "RSED cannot read the certificate file.": "RSED không đọc được file chứng chỉ.",
+    "The certificate file must contain exactly one certificate.": "File phải chứa đúng một chứng chỉ.",
+    "This file is not a PEM or DER certificate.": "File này không phải chứng chỉ PEM hoặc DER.",
+    "The certificate is too large for the ESP32. It can have 2048 bytes.": "Chứng chỉ quá lớn với ESP32. Tối đa 2048 byte.",
+    "The server did not answer. Check its name and port.": "Server không trả lời. Hãy kiểm tra tên và cổng.",
+    "The board does not trust the certificate of the server. Check the name of the server and the certificate file.":
+        "Bo không tin chứng chỉ của server. Hãy kiểm tra tên server và file chứng chỉ.",
+    "The server did not accept the user name or the password.": "Server không chấp nhận tên tài khoản hoặc mật khẩu.",
+    "A firmware backup of the board contains the password.": "Bản sao lưu firmware của bo có chứa mật khẩu.",
 })
 
 VI.update({

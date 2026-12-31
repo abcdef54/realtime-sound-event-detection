@@ -85,6 +85,7 @@ Tra phím, lệnh, định dạng tệp hoặc lỗi.
 7. [Mô hình và điểm số](6-reference/7-detectors-and-scores.md): Các mô hình có sẵn, độ chính xác và tốc độ
 8. [Mic và bo mạch được hỗ trợ](6-reference/8-hardware.md): Loại nào dùng được, đã thử ra sao và loại nào không dùng được
 9. [Xử lý lỗi](6-reference/9-troubleshooting.md): Tìm thông báo hoặc hiện tượng và cách xử lý
+10. [Tin nhắn MQTT của ESP32](6-reference/10-mqtt-messages.md): Các topic và trường JSON cho chương trình trên server của bạn
 
 ### Phần 7. Phát triển
 

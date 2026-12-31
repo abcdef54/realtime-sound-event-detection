@@ -92,14 +92,14 @@ class Activity:
     def count(self, number: int, total: int) -> None:
         self.done = f"{number}/{total}"
 
-    def ask(self, question: str) -> str:
+    def ask(self, question: str, read=None) -> str:
         """`input` writes past `sys.stdout`, so the moving line must stop until the user answers."""
         with self.lock:
             self._finish_step()
             self._clear()
             self.asking = True
         try:
-            return input(question)
+            return (read or input)(question)
         finally:
             self.asking = False
 

@@ -15,7 +15,8 @@ def isolated_projects(tmp_path_factory, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_board(monkeypatch):
-    """Tests must not open a board that is connected to this computer."""
+    """Tests must not open or attach a board that is connected to this computer."""
+    monkeypatch.delenv("WSL_DISTRO_NAME", raising=False)
     if find_spec("serial"):
         monkeypatch.setattr("serial.tools.list_ports.comports", lambda *args, **kwargs: [])
 

@@ -21,7 +21,7 @@ Nhấn **5** rồi nhấn **U**.
 1. Tab **5 ESP32**.
 2. Cổng đang dùng. **Tự động** nghĩa là app tự tìm bo.
 3. **U Kiểm tra bo mạch** đọc lại bo.
-4. **O Đổi cổng** chọn cổng khác khi bạn cắm nhiều bo.
+4. **O Đổi cổng** chọn bo hoặc cổng khác.
 5. Trạng thái của bo. Bo mới hoặc bo có firmware khác sẽ không phản hồi. Đó là điều bình thường. Hãy làm tiếp bước 2.
 
 ## Bước 2. Chọn mô hình để cài
@@ -71,6 +71,8 @@ Nhấn **5**.
 3. **Sao lưu firmware** chép toàn bộ flash về máy.
 4. **Bản sao và khôi phục** mở danh sách bản sao. Xem [Khôi phục firmware cũ](4-backup-restore-erase.md#khôi-phục-firmware-cũ).
 5. **Xóa trắng bo** xóa toàn bộ flash. Xem [Xóa trắng bo](4-backup-restore-erase.md#xóa-trắng-bo).
+
+**Ctrl+L** kết nối bo với [Wi-Fi](5-board-commands.md#bước-6-kết-nối-bo-với-wi-fi). **Ctrl+O** chọn [server MQTT](5-board-commands.md#bước-7-gửi-cảnh-báo-tới-server-mqtt) nhận cảnh báo của bo.
 
 ## Bước 6. So bo với máy tính
 

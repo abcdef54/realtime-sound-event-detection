@@ -21,7 +21,7 @@ Press **5** and then **U**.
 1. Page **5 ESP32**.
 2. The port in use. **Automatic** means that the app finds the board.
 3. **U Check board** reads the board again.
-4. **O Edit port** chooses another port when you have several boards.
+4. **O Edit port** chooses another board or port.
 5. The state of the board. A new board, or a board with other firmware, does not reply. This is normal. Continue with step 2.
 
 ## Step 2. Choose a detector to install
@@ -71,6 +71,8 @@ Press **5**.
 3. **Back up firmware** copies the whole flash to the computer.
 4. **Backups and restore** opens the list of backups. See [Restore old firmware](4-backup-restore-erase.md#restore-old-firmware).
 5. **Erase board** erases the whole flash. See [Erase the board](4-backup-restore-erase.md#erase-the-board).
+
+**Ctrl+L** connects the board to [Wi-Fi](5-board-commands.md#step-6-connect-the-board-to-wi-fi). **Ctrl+O** chooses the [MQTT server](5-board-commands.md#step-7-send-the-alerts-to-an-mqtt-server) that gets its alerts.
 
 ## Step 6. Compare the board with the computer
 

@@ -7,8 +7,8 @@
         print(esp32.info()["detector"])
         windows = esp32.stream(pcm)        # int16, 32 kHz, mono
 
-`port` is "auto", or a name such as COM8 or /dev/ttyACM0. Leave the `with` block before a firmware call, because one
-program at a time can use the port.
+`port` is "auto", a name such as COM8 or /dev/ttyACM0, or an ID from `rsed board list`. Leave the `with` block before a
+firmware call, because one program at a time can use the port.
 """
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ from pathlib import Path
 from threading import Event, Thread, current_thread, main_thread
 from typing import Callable, Iterator
 
-from .runtime.board import BoardEvent, BoardWindow, DetectBoard, LiveReply, MicSettings
+from .runtime.board import BoardEvent, BoardWindow, DetectBoard, LiveReply, MicSettings, MqttStatus, WifiStatus
 
-__all__ = ["BoardEvent", "BoardWindow", "Cancelled", "DetectBoard", "LiveReply", "MicSettings", "backup", "backups",
-           "connect", "erase", "info", "install", "read_alerts", "restore"]
+__all__ = ["BoardEvent", "BoardWindow", "Cancelled", "DetectBoard", "LiveReply", "MicSettings", "MqttStatus", "WifiStatus",
+           "backup", "backups", "connect", "erase", "info", "install", "read_alerts", "restore"]
 
 
 class Cancelled(RuntimeError):
@@ -116,7 +116,7 @@ def _free() -> None:
 
 
 def _prepare(port, progress) -> None:
-    """Every firmware job restarts the board, which clears the alerts in its memory."""
+    """A firmware job can clear the alerts that the board keeps."""
     from importlib.util import find_spec
     from .reallife.board_mic import keep_alerts
     if not find_spec("esptool"):

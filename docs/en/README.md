@@ -85,6 +85,7 @@ Look up a key, a command, a file format or an error.
 7. [Detectors and scores](6-reference/7-detectors-and-scores.md): The built-in detectors, their accuracy and their speed
 8. [Supported microphones and boards](6-reference/8-hardware.md): What works, what was tested and what does not work
 9. [Troubleshooting](6-reference/9-troubleshooting.md): Find a message or a symptom and what to do
+10. [MQTT messages of the ESP32](6-reference/10-mqtt-messages.md): The topics and the JSON fields for a program on your server
 
 ### Part 7. Development
 

@@ -2,7 +2,31 @@
 
 [Documentation](../README.md) › Part 4. ESP32-S3 › Page 5 of 6 · [Tiếng Việt](../../vi/4-esp32/5-board-commands.md)
 
-The commands find the port. With several boards, add `--port COM8` or `--port /dev/ttyACM0`. A command asks before it writes. In a script, add `--yes` to skip the question.
+The commands find the port. A command asks before it writes. In a script, add `--yes` to skip the question.
+
+## Choose one of several boards
+
+With several boards, a command in a terminal shows a list and asks for a number. This command shows the same list.
+
+```text
+rsed board list
+```
+
+```text
+   Runs            Port            ID
+1  Strix 4.0       /dev/ttyACM0    7c:e8:b1:00:00:01
+2  not known yet   on Windows      7c:e8:b1:00:00:02
+```
+
+To skip the question, add `--port` with the ID or the port. The ID belongs to the board and stays the same when the port changes.
+
+```text
+rsed board info --port 7c:e8:b1:00:00:01
+```
+
+**In a script, always add `--port`.** A script gets no question. Without `--port` it uses the board that has an open port, and it stops when several boards have one.
+
+In WSL, the list also shows the boards that Windows holds. When you choose one, RSED attaches it to WSL, and Windows programs can no longer use it. If you never shared the board, `rsed board list` prints the command to run once in PowerShell.
 
 ## Step 1. Install a detector
 
@@ -102,13 +126,87 @@ rsed listen --mic board --on board
 
 Press **Ctrl+C** to stop. Use `--on pc` instead of `--on board` if the computer should run the detector. Add `--save alerts` to keep the audio around each alert.
 
-After that you can connect the board to a charger and let it listen alone. To read the alerts that it heard, connect it to the computer without cutting its power and run this command.
+After that you can connect the board to a charger and let it listen alone. To read the alerts that it heard, connect it to the computer and run this command. The board keeps the alerts without power.
 
 ```text
 rsed board alerts
 ```
 
-## Step 6. Back up, restore and erase
+## Step 6. Connect the board to Wi-Fi
+
+The ESP32-S3 only uses 2.4 GHz networks with WPA2, WPA3 or no password. It cannot use a network that asks for a user name or opens a login page.
+
+```text
+rsed board wifi --name "My network"
+rsed board wifi
+rsed board wifi --forget
+```
+
+The first command asks for the password, saves the network and waits for the result. For a network without a password, add `--open`. The second command shows the state. The last one removes the network.
+
+This is the state while the board cannot find its network.
+
+```text
+Network           My network
+State             Not connected
+Network not found. The ESP32 only uses 2.4 GHz.
+The board tries again on its own.
+```
+
+The board continues to listen while it has no network. The wait between two tries grows from 1 second to 5 minutes. To try at once, run the first command again.
+
+The board never sends the password back to the computer. A firmware backup of the board contains it.
+
+## Step 7. Send the alerts to an MQTT server
+
+You need the Wi-Fi network of step 6 and an MQTT server with TLS. The board also needs the internet, because it reads the time from `pool.ntp.org`. Without the time it cannot check the certificate of the server, so it does not connect.
+
+```text
+rsed board mqtt --server mqtt.example.com --user ward-3
+rsed board mqtt
+rsed board mqtt --forget
+```
+
+The first command asks for the password, saves the server and waits for the result. Leave out `--user` if the server has no login. The usual port is 8883. For another one, write `--server mqtt.example.com:8884`. The second command shows the state. The last one removes the server.
+
+If your own authority signed the certificate of the server, add the certificate of that authority.
+
+```text
+rsed board mqtt --server 192.168.1.10 --user ward-3 --ca ca.crt
+```
+
+This is the state after the connection.
+
+```text
+Server            192.168.1.10:8883
+State             Connected
+User              ward-3
+Certificate       Own file
+Topic             rsed/0a1b2c3d/alerts
+Alerts to send    0
+```
+
+To check the way to your program without a sound, send a test message.
+
+```text
+rsed board mqtt --test
+```
+
+```text
+The server confirmed the test message. Look for it in the program that gets the alerts.
+```
+
+The command shows the state first. Without a connection, or when the server does not confirm the message, it ends with an error.
+
+The board sends every alert that it hears from now on. Earlier alerts stay on the board for `rsed board alerts`. While the network or the server is away, new alerts wait in flash, also without power. The board sends them in order when the connection returns.
+
+If you save another server, the board sends the waiting alerts to the new one. To drop them, run `rsed board mqtt --forget` before you save the new server.
+
+The server can get an alert twice. [MQTT messages of the ESP32](../6-reference/10-mqtt-messages.md) describes the topics and the fields for the program on your server.
+
+The board stores the password without encryption and never sends it back to the computer. A firmware backup of the board contains it.
+
+## Step 8. Back up, restore and erase
 
 ```text
 rsed board backup
@@ -119,7 +217,7 @@ rsed board erase
 
 `rsed board backups` prints the name of each backup. Use the first part of the name in the `restore` command. If you changed the microphone settings after the backup, `restore` stops and tells you to add `--all`. This option also returns the old settings.
 
-Backups are in `RSED/firmware-backups` in your home folder. A backup can contain a Wi-Fi password from the old firmware, so do not put it in Git.
+Backups are in `RSED/firmware-backups` in your home folder. A backup can contain the passwords of the Wi-Fi network and the MQTT server, so do not put it in Git.
 
 To install your own INT8 detector with commands, read [Run your detector on an ESP32](../5-custom-detectors/6-run-on-esp32.md).
 

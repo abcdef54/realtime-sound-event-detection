@@ -1,6 +1,6 @@
 # Mic và bo mạch được hỗ trợ
 
-[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 8 trên 9 · [English](../../en/6-reference/8-hardware.md)
+[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 8 trên 10 · [English](../../en/6-reference/8-hardware.md)
 
 Trang này ghi rõ RSED dùng được với gì, từng phần đã được thử ra sao, và những gì chưa hỗ trợ. Các bước làm nằm ở [Dùng mic gắn trên ESP32](../4-esp32/3-board-microphone.md#bước-1-nối-mic-vào-bo) và [Nghe nhiều giờ](../2-app/5-live-listening.md#nghe-nhiều-giờ). Các lệnh `rsed listen` và `rsed board mic` có cùng giới hạn.
 
@@ -62,8 +62,8 @@ Bo đọc một mic ở 32 kHz.
 
 | Mic | Trạng thái |
 |---|---|
-| I2S, mẫu 24 bit trong khe 32 bit, ví dụ INMP441 hoặc ICS-43434 | Đã thử đầu vào bằng tín hiệu do chính chip phát ra chân dữ liệu. **Chưa** thử với mic thật |
-| PDM, ví dụ SPM1423 | Giống I2S |
+| I2S, mẫu 24 bit trong khe 32 bit, ví dụ INMP441 hoặc ICS-43434 | Đã thử với một mô-đun mic thật. Bo nghe gần 9 giờ và không mất âm thanh |
+| PDM, ví dụ SPM1423 | Đã thử đầu vào bằng tín hiệu do chính chip phát ra chân dữ liệu. **Chưa** thử với mic thật |
 | Mô-đun analog, ví dụ MAX4466, MAX9814 hoặc KY-037 | Chưa hỗ trợ |
 | Bo có chip codec âm thanh, ví dụ ESP32-S3-BOX | Chưa hỗ trợ |
 | Mic cần tín hiệu MCLK, mic TDM và dàn nhiều mic | Chưa hỗ trợ |
@@ -82,7 +82,8 @@ Dùng GPIO 1 đến 18, 21, 38 đến 42, 47 hoặc 48. Các chân khác của b
 | Dòng báo trong ứng dụng và log cảnh báo | Đã thử |
 | GPIO của ESP32, mức cao hoặc thấp khi có cảnh báo | Đã thử mức điện ở chân. Chưa nối đèn hay còi |
 | Còi thụ động, hoặc LED RGB như đèn ở GPIO 48 của nhiều bo | Chưa hỗ trợ. Cả hai cần tín hiệu chứ không phải một mức điện |
-| Wi-Fi, Bluetooth, email và tin nhắn điện thoại | Chưa hỗ trợ |
+| Cảnh báo của ESP32 gửi tới [server MQTT](../4-esp32/5-board-commands.md#bước-7-gửi-cảnh-báo-tới-server-mqtt) qua Wi-Fi | Đã thử với Mosquitto 2.1 trong mạng nội bộ. Cảnh báo không mất khi server dừng, khi mất mạng và khi bo khởi động lại. Chưa có bài thử nào chạy trọn một ngày |
+| Bluetooth, email và tin nhắn điện thoại | Chưa hỗ trợ |
 
 Một GPIO có thể bật LED qua điện trở. Hãy dùng transistor hoặc mô-đun cho còi chủ động hoặc rơ-le.
 
@@ -94,11 +95,11 @@ Trang [Bo hoạt động một mình như thế nào](../8-how-it-works/5-board-
 |---|---|
 | Khi nào bo nghe? | Bất cứ khi nào có điện, sau khi bạn lưu cài đặt mic một lần |
 | Bo báo theo quy tắc nào? | Môi trường và các âm đã tắt của lần nghe gần nhất bằng mic của ESP32 |
-| Bo giữ lại những gì? | 256 cảnh báo gần nhất. Bo không giữ âm thanh |
-| Khi nào cảnh báo bị mất? | Khi mất điện hoặc khi bo khởi động lại. Rút cáp từ củ sạc để cắm sang máy tính cũng là mất điện. Nút RST và các công cụ nối tiếp khác khởi động lại bo |
+| Bo giữ lại những gì? | Khoảng 8.000 cảnh báo, hoặc khoảng 4.000 khi dùng server MQTT, kể cả khi mất điện. Bo không giữ âm thanh |
+| Khi nào cảnh báo bị mất? | Khi vùng flash đầy, cảnh báo mới thay cảnh báo cũ nhất. Khi bạn cài mô hình có các âm hoặc môi trường khác, bo bỏ các cảnh báo cũ. Lệnh `rsed board erase` xóa hết cảnh báo |
 | Firmware bị treo thì sao? | [Watchdog khởi động lại bo](../8-how-it-works/5-board-alone.md#khi-firmware-bị-treo) sau 10 giây, rồi bo nghe tiếp |
 | Ứng dụng có khởi động lại bo không? | Chỉ khi cài, sao lưu, khôi phục hoặc xóa firmware. Ứng dụng lưu các cảnh báo vào log cảnh báo trước |
-| Bo biết giờ bằng cách nào? | Bo đếm số giây kể từ lúc báo. Máy tính đổi thành ngày giờ khi đọc |
+| Bo biết giờ bằng cách nào? | Bo lấy giờ từ internet khi có Wi-Fi. Khi không có Wi-Fi, bo đếm số giây từ lúc có điện, và máy tính đổi thành ngày giờ. Nếu lúc đó bo mất điện, giờ của các cảnh báo trước đó không còn biết được |
 | Khi nào bo tạm nghỉ? | Khi nhận âm thanh từ máy tính. Bo nghe lại sau yêu cầu cuối cùng 10 giây |
 
 ## An toàn
@@ -114,7 +115,8 @@ Các lệnh và ví dụ trong bộ tài liệu này đã chạy trên WSL 2 ng�
 | Máy tính | Lệnh, app và ví dụ Python trên WSL 2 | Các lệnh cho Windows và macOS chưa được chạy lại |
 | Mic của máy tính | Mic mô phỏng | Mic thật |
 | Bo | Lệnh, ví dụ Python và bản build ESP-IDF trên một ESP32-S3 N16R8 | Các bo khác. Ảnh INT8 của chúng đã build nhưng chưa từng chạy |
-| Mic gắn trên bo | Đầu vào I2S và PDM, bằng tín hiệu do chính chip phát ra | Mô-đun mic thật |
+| Mic gắn trên bo | Một mô-đun mic I2S, và đầu vào PDM bằng tín hiệu do chính chip phát ra | Mic PDM |
+| Wi-Fi và MQTT | Một ESP32-S3 với server Mosquitto và chứng chỉ riêng. Mạng bị ngắt trong 20 phút | Chạy liên tục 24 giờ, mất điện khi bo đang gửi, và kết nối trọn vẹn tới server có chứng chỉ công khai |
 | Chân báo động | Mức điện ở chân | Đèn, còi hoặc rơ-le |
 | Mô hình riêng | `beeps` trên PC, `beeps_int8` trên PC và trên bo | Lệnh cài đặt để huấn luyện, chỉ được kiểm tra bằng `--dry-run` |
 

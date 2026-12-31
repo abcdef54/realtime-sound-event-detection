@@ -103,7 +103,7 @@ class Benchmark(Command):
         def progress(done, count):
             WORK.count(done + 1, count)
 
-        with board_errors(), connected(args.port) if args.board else nullcontext((None, None)) as (_, board):
+        with board_errors(args if args.board else None), connected(args.port) if args.board else nullcontext((None, None)) as (_, board):
             item = run_dataset(store, parts[0], args.model, progress=progress, board=board)
         print(f"{item.benchmark['device']}  {args.model}  {len(parts[0].files)} files, {item.seconds:.0f} s, "
               f"{item.labeled} with labels")

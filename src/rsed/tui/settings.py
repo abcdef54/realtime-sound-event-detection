@@ -12,7 +12,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Select, Static
 
 from .. import __version__, ffmpeg
-from .connection import AUTO
+from .connection import AUTO, boards, detector_on, short_id
 from .player import ffplay
 from .preferences import Preferences
 from .services import FFmpeg, PROFILES
@@ -154,14 +154,38 @@ class PortPicker(ModalScreen):
         tr = self.app.tr
         with Vertical(classes="dialog"):
             yield Static(tr("USB serial port"), classes="heading")
-            available = ports()
-            choices = [(tr("Automatic connection"), AUTO), *((name, name) for name in available)]
-            yield Select(choices, prompt=tr("Serial ports"), compact=True)
-            yield Static(tr("Auto finds the native ESP32 USB port. For a USB adapter, select or enter its port."))
+            yield Select([(tr("Automatic connection"), AUTO), *((name, name) for name in ports())],
+                         prompt=tr("Serial ports"), compact=True)
+            yield Static(tr("Looking for boards…"), id="port-note")
             yield Input(value=self.app.port)
             with Horizontal(classes="dialog-actions"):
                 yield Button(tr("Save"), id="use-port", flat=True, classes="primary")
                 yield Button(tr("Cancel"), action="screen.dismiss", flat=True)
+
+    def on_mount(self):
+        self.run_worker(self.find_boards, thread=True)
+
+    def find_boards(self):
+        """Windows and each board need a moment to answer, so the dialog opens first."""
+        found = [(board, detector_on(board.port) if board.port else "") for board in boards()]
+        self.app.call_from_thread(self.show_boards, found)
+
+    def show_boards(self, found):
+        if not self.is_attached:
+            return
+        tr, select = self.app.tr, self.query_one(Select)
+        named = [(" · ".join((name or tr("no RSED reply"), board.port, short_id(board.id))) if board.port else
+                  " · ".join((tr("ESP32 on Windows"), short_id(board.id))), board.id) for board, name in found]
+        taken = {board.port for board, _ in found}
+        chosen = select.value
+        choices = [(tr("Automatic connection"), AUTO), *named, *((name, name) for name in ports() if name not in taken)]
+        with select.prevent(Select.Changed):
+            select.set_options(choices)
+            if chosen in [value for _, value in choices]:
+                select.value = chosen
+        self.query_one("#port-note", Static).update(
+            tr("Several boards are connected. Choose one. RSED remembers the board, not the port.") if len(found) > 1 else
+            tr("Auto finds the native ESP32 USB port. For a USB adapter, select or enter its port."))
 
     @on(Select.Changed)
     def choose(self, event):

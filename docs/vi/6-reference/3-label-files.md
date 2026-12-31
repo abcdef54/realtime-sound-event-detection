@@ -1,6 +1,6 @@
 # Tệp nhãn và thư mục dữ liệu
 
-[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 3 trên 9 · [English](../../en/6-reference/3-label-files.md)
+[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 3 trên 10 · [English](../../en/6-reference/3-label-files.md)
 
 Trang này mô tả thư mục âm thanh và tệp nhãn JSON mà RSED dùng để tính điểm. Tab **4 Đánh giá**, lệnh `rsed benchmark run` và hàm `scan` trong Python dùng chung định dạng này.
 

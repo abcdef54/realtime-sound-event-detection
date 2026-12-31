@@ -1,6 +1,6 @@
 # Detector packages
 
-[Documentation](../README.md) › Part 6. Reference › Page 6 of 9 · [Tiếng Việt](../../vi/6-reference/6-detector-packages.md)
+[Documentation](../README.md) › Part 6. Reference › Page 6 of 10 · [Tiếng Việt](../../vi/6-reference/6-detector-packages.md)
 
 A package describes the input audio, model files and sound labels in a `manifest.json` file. RSED runs compatible [ONNX and TFLite models](#run-a-waveform-detector) on the CPU. For custom preprocessing, see [Python adapters](../7-development/3-python-adapters.md). If you already have predictions, [import the JSON file](5-result-files.md) directly.
 
