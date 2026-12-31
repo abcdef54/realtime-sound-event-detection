@@ -4,6 +4,19 @@
 
 #include "rsed_net_kernels.h"
 
+#ifdef RSED_NET_CLOCK  // cycles by kind of layer: 0-5 whole tensors, 8 filters, 9 convolutions and 10 sums of rows
+#include "esp_cpu.h"
+extern uint32_t rsed_net_clock[128];  // from 16: each layer of the second part
+#define CLOCK(k, ...)                                        \
+    do {                                                     \
+        const uint32_t from_ = esp_cpu_get_cycle_count();    \
+        __VA_ARGS__;                                         \
+        rsed_net_clock[k] += esp_cpu_get_cycle_count() - from_; \
+    } while (0)
+#else
+#define CLOCK(k, ...) __VA_ARGS__
+#endif
+
 enum { PW, DW, ADD, MEAN, STEM, CHAIN };
 enum { SKIP_IS_RING = 1, HAS_FACTORS = 2 };
 
@@ -21,11 +34,12 @@ struct rsed_net_op {  // OP_FORMAT in gen_net.py
 typedef struct rsed_net_op op_t;
 
 static inline int up16(int n) { return (n + 15) & ~15; }
-static inline int plane_width(const op_t* o) { return (o->iw + 2 * o->pad + 3) & ~3; }
 
 // ---- rows ----
 
 static inline int ring_bytes(const op_t* o) { return up16(o->iw * o->ic); }
+
+static inline int columns_bytes(const op_t* o) { return up16((o->iw + 2 * o->pad + 1) * column_places(o->k) * 2 + 4); }
 
 static uint8_t* next_row(const rsed_net_pass_t* p, int i) { return p->rings + p->ops[i].in + p->pos[i] * ring_bytes(&p->ops[i]); }
 
@@ -44,6 +58,15 @@ static void pass_open(rsed_net_pass_t* p)
 
 static void pass_forward(const rsed_net_t* net, rsed_net_pass_t* p, int i);
 
+static inline const uint8_t* table_of(const rsed_net_t* net, const op_t* o) { return o->lut < 0 ? 0 : net->constants + o->lut; }
+static inline const int32_t* params_of(const rsed_net_t* net, const op_t* o) { return (const int32_t*)(net->constants + o->params); }
+
+static void filter_row(const rsed_net_t* net, const op_t* o, const uint8_t* const* rows, int offset, int c, uint8_t* out, int step)
+{
+    deep_row(rows, o->k, offset, o->iw, o->pad, o->zin, (const int16_t*)(net->constants + o->w) + 2 * filter_words(o->k) * c, params_of(net, o) + 2 * c,
+             o->zout, table_of(net, o), o->stride, out, step, o->ow, net->columns);
+}
+
 // The next row of layer i is in its ring.
 static void pass_row(const rsed_net_t* net, rsed_net_pass_t* p, int i)
 {
@@ -53,22 +76,14 @@ static void pass_row(const rsed_net_t* net, rsed_net_pass_t* p, int i)
     p->due[i] = o->stride;
     const uint8_t* rows[5];
     for (int r = 0, at = p->pos[i]; r < o->k; r++, at = at + 1 == o->k ? 0 : at + 1) rows[r] = p->rings + o->in + at * ring_bytes(o);
-    const int8_t* w = (const int8_t*)net->constants + o->w;
-    const int32_t* params = (const int32_t*)(net->constants + o->params);
-    const uint8_t* lut = o->lut < 0 ? 0 : net->constants + o->lut;
-    const int width = plane_width(o), kk = o->k * o->k;
-    if (o->kind == STEM) {
+    if (o->kind == STEM) {  // every filter reads the same channel
         uint8_t* out = next_row(p, i + 1);
-        take_plane(rows, o->k, 0, 1, o->iw, o->pad, o->zin, net->plane, width);
-        for (int c = 0; c < o->oc; c++) filter_row(net->plane, width, o->k, o->stride, w + kk * c, params + 2 * c, o->zout, lut, out + c * o->ow, 1, o->ow);
+        CLOCK(8, for (int c = 0; c < o->oc; c++) filter_row(net, o, rows, 0, c, out + c * o->ow, 1));
         pass_row(net, p, i + 1);
         return;
     }
     const int wide = ((o->oc + 3) & ~3) * 2;
-    for (int c = 0; c < o->oc; c++) {
-        take_plane(rows, o->k, c * o->iw, 1, o->iw, o->pad, o->zin, net->plane, width);
-        filter_row(net->plane, width, o->k, o->stride, w + kk * c, params + 2 * c, o->zout, lut, net->x16 + slot16(c), wide, o->ow);
-    }
+    CLOCK(8, for (int c = 0; c < o->oc; c++) filter_row(net, o, rows, c * o->iw, c, net->x16 + slot16(c), wide));
     pass_forward(net, p, i + 1);
 }
 
@@ -86,8 +101,8 @@ static void pass_forward(const rsed_net_t* net, rsed_net_pass_t* p, int i)
         }
         const int mixed = last && p->interleaved;
         if (mixed) out = p->out + p->made * o->ow * o->oc;
-        pointwise(net->x16, o->iw, o->ic, (const int8_t*)net->constants + o->w, (const int32_t*)(net->constants + o->params), o->oc, o->zout,
-                  o->lut < 0 ? 0 : net->constants + o->lut, out, mixed ? o->oc : 1, mixed ? 1 : o->ow, net->weights);
+        CLOCK(9, pointwise(net->x16, o->iw, o->ic, (const int8_t*)net->constants + o->w, params_of(net, o), o->oc, o->zout,
+                           table_of(net, o), out, mixed ? o->oc : 1, mixed ? 1 : o->ow, net->weights));
         if (last) {
             p->made++;
             return;
@@ -97,7 +112,7 @@ static void pass_forward(const rsed_net_t* net, rsed_net_pass_t* p, int i)
             return;
         }
         if (next->kind == PW) {
-            gather(out, o->ow, o->oc, net->x16);
+            CLOCK(10, gather(out, o->ow, o->oc, net->x16));
             continue;
         }
         i++;  // a sum with an older row
@@ -110,7 +125,7 @@ static void pass_forward(const rsed_net_t* net, rsed_net_pass_t* p, int i)
             old = p->rings + next->in2 + p->pos[i] * up16(next->ow * next->oc);
             p->pos[i] ^= 1;
         }
-        add_rows(out, old, (const int32_t*)(net->constants + next->w), next->ow, next->oc, net->x16);
+        CLOCK(10, add_rows(out, old, (const int32_t*)(net->constants + next->w), next->ow, next->oc, net->x16));
     }
 }
 
@@ -136,12 +151,7 @@ static void pass_close(const rsed_net_t* net, rsed_net_pass_t* p)  // the border
 static void window_column(const rsed_net_t* net, const uint8_t* const* rows, uint8_t* out)
 {
     const op_t* o = &net->ops[net->file->roll_ops - 1];
-    const int width = plane_width(o);
-    for (int c = 0; c < o->oc; c++) {
-        take_plane(rows, o->k, c * o->iw, 1, o->iw, o->pad, o->zin, net->plane, width);
-        filter_row(net->plane, width, o->k, o->stride, (const int8_t*)net->constants + o->w + o->k * o->k * c,
-                   (const int32_t*)(net->constants + o->params) + 2 * c, o->zout, o->lut < 0 ? 0 : net->constants + o->lut, out + c, o->oc, o->ow);
-    }
+    CLOCK(8, for (int c = 0; c < o->oc; c++) filter_row(net, o, rows, c * o->iw, c, out + c, o->oc));
 }
 
 // ---- whole tensors ----
@@ -160,8 +170,8 @@ static void whole_pointwise(const rsed_net_t* net, const op_t* o)
         } else {
             widen(in, n, o->ic, x16);
         }
-        pointwise(x16, n, o->ic, (const int8_t*)net->constants + o->w, (const int32_t*)(net->constants + o->params), o->oc, o->zout,
-                  o->lut < 0 ? 0 : net->constants + o->lut, out, o->oc, 1, weights);
+        pointwise(x16, n, o->ic, (const int8_t*)net->constants + o->w, params_of(net, o), o->oc, o->zout,
+                  table_of(net, o), out, o->oc, 1, weights);
         in += n * o->ic;
         out += n * o->oc;
     }
@@ -169,19 +179,9 @@ static void whole_pointwise(const rsed_net_t* net, const op_t* o)
 
 static void whole_depthwise(const rsed_net_t* net, const op_t* o)
 {
-    const int width = plane_width(o), kk = o->k * o->k;
-    int16_t* plane = (int16_t*)(net->arena + o->tmp);
     for (int c = 0; c < o->ic; c++) {
-        const uint8_t* rows[1];
-        for (int y = -o->pad; y < o->ih + o->pad; y++) {
-            rows[0] = y < 0 || y >= o->ih ? 0 : net->arena + o->in + y * o->iw * o->ic;
-            take_plane(rows, 1, c, o->ic, o->iw, o->pad, o->zin, plane + (y + o->pad) * width, width);
-        }
-        for (int y = 0; y < o->oh; y++) {
-            filter_row(plane + y * o->stride * width, width, o->k, o->stride, (const int8_t*)net->constants + o->w + kk * c,
-                       (const int32_t*)(net->constants + o->params) + 2 * c, o->zout, o->lut < 0 ? 0 : net->constants + o->lut,
-                       net->arena + o->out + y * o->ow * o->oc + c, o->oc, o->ow);
-        }
+        deep_whole(net->arena + o->in + c, o->ih, o->iw, o->ic, o->k, o->pad, o->stride, o->zin, (const int8_t*)net->constants + o->w + o->k * o->k * c,
+                   params_of(net, o) + 2 * c, o->zout, table_of(net, o), net->arena + o->out + c, o->oh, o->ow, net->arena + o->tmp);
     }
 }
 
@@ -208,8 +208,8 @@ static void whole_chain(rsed_net_t* net, const op_t* o)  // a wide block, row by
     part.x16 = at;
     const int narrow = first[0].iw * ((first[0].ic + 3) & ~3), broad = first[1].ow * ((first[1].oc + 3) & ~3);
     at += up16(2 * (narrow > broad ? narrow : broad));
-    part.plane = (int16_t*)at;
-    at += up16(first[1].k * plane_width(&first[1]) * 2);
+    part.columns = at;
+    at += columns_bytes(&first[1]);
     part.weights = at;
     pass_open(&p);
     memset(part.x16, 0, part.weights - part.x16);  // every second byte stays 0
@@ -224,13 +224,13 @@ static void second_part(rsed_net_t* net)
 {
     const op_t* o = net->ops + net->file->chain_ops_end;
     for (int i = 0; i < net->file->rest_ops; i++, o++) {
-        switch (o->kind) {
-            case PW: whole_pointwise(net, o); break;
-            case DW: whole_depthwise(net, o); break;
-            case MEAN: whole_mean(net, o); break;
-            case CHAIN: whole_chain(net, o); break;
-            default: add_bytes(net->arena + o->in, net->arena + o->in2, (const int32_t*)(net->constants + o->w), o->oh * o->ow * o->oc, net->arena + o->out);
-        }
+        CLOCK(16 + i, switch (o->kind) {
+            case PW: CLOCK(0, whole_pointwise(net, o)); break;
+            case DW: CLOCK(1, whole_depthwise(net, o)); break;
+            case MEAN: CLOCK(3, whole_mean(net, o)); break;
+            case CHAIN: CLOCK(5, whole_chain(net, o)); break;
+            default: CLOCK(2, add_bytes(net->arena + o->in, net->arena + o->in2, (const int32_t*)(net->constants + o->w), o->oh * o->ow * o->oc, net->arena + o->out));
+        });
     }
     for (int k = 0; k < net->file->outputs; k++) {
         for (int i = 0; i < net->out_at[net->file->outputs + k]; i++) net->arena[net->out_at[k] + i] ^= 128;
@@ -262,20 +262,20 @@ int rsed_net_open(rsed_net_t* net, const void* file, uint8_t* rows, uint8_t* are
     net->arena = arena;
     net->half = rows + f->rows_bytes;
     // Between two windows the arena holds the tensor of the current window. The free part serves the rows.
-    int wide = 0, row = 0, plane = 0;
+    int wide = 0, row = 0, columns = 0;
     for (int i = 0; i < f->roll_ops; i++) {
         const op_t* o = &net->ops[i];
         const int in = o->iw * ((o->ic + 3) & ~3) * 2, out = o->ow * ((o->oc + 3) & ~3) * 2;
         if (o->kind == PW && in > wide) wide = in;
         if ((o->kind == DW || o->kind == ADD) && i + 1 < f->roll_ops && out > wide) wide = out;
         if (o->ow * o->oc > row) row = o->ow * o->oc;
-        if ((o->kind == DW || o->kind == STEM) && o->k * plane_width(o) * 2 > plane) plane = o->k * plane_width(o) * 2;
+        if ((o->kind == DW || o->kind == STEM) && columns_bytes(o) > columns) columns = columns_bytes(o);
     }
     uint8_t* at = arena + f->free;
     net->x16 = at;
     net->row = at += up16(wide);
-    net->plane = (int16_t*)(at += up16(row));
-    net->weights = at += up16(plane);
+    net->columns = at += up16(row);
+    net->weights = at += columns;
     at = arena + f->free + up16(f->scratch_bytes);
     net->main = (rsed_net_pass_t){.ops = net->ops, .count = f->roll_ops - 1, .rings = rows, .out = rows + last_row_op(f)->in, .out_rows = last_row_op(f)->k};
     net->edge = (rsed_net_pass_t){.ops = net->ops, .count = f->roll_ops - 1, .rings = at, .out = at + f->pass_bytes, .out_rows = START_ROWS};
@@ -286,7 +286,7 @@ int rsed_net_open(rsed_net_t* net, const void* file, uint8_t* rows, uint8_t* are
 void rsed_net_reset(rsed_net_t* net)
 {
     pass_open(&net->main);
-    memset(net->x16, 0, net->row - net->x16);
+    memset(net->x16, 0, net->weights - net->x16);  // every second byte of a 16-bit value stays 0
     net->rows = net->edge_open = net->finished = 0;
 }
 
@@ -317,7 +317,7 @@ static void next_window(rsed_net_t* net)
     if (!net->finished) return;
     net->finished = 0;
     net->rows -= net->file->hop_rows;
-    memset(net->x16, 0, net->row - net->x16);
+    memset(net->x16, 0, net->weights - net->x16);  // every second byte of a 16-bit value stays 0
     memcpy(net->arena + net->file->window, net->half, HALF_COLUMNS * column_bytes(net->file));
 }
 

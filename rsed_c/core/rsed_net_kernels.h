@@ -6,6 +6,13 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "rsed_net_mac16.h"
+
+// A layer that filters each channel alone takes its input as columns: all rows of one place, then the next place.
+// Columns of 3 rows have 4 places and columns of 5 rows have 6, so that they start at a multiple of 4 bytes.
+static inline int column_places(int k) { return k == 3 ? 4 : 6; }
+static inline int filter_words(int k) { return k == 3 ? 6 : 16; }  // 32-bit words of one filter with 16-bit weights
+
 typedef struct {
     int32_t mult, plus, minus;  // added to a product that is positive or negative
     int right;
@@ -31,16 +38,6 @@ static inline int slot16(int channel)  // place of a channel in a 16-bit pixel, 
     return (channel & ~3) * 2 + order[channel & 3];
 }
 
-// Pixels of `ic` bytes -> 16-bit pixels.
-static void widen(const uint8_t* in, int pixels, int ic, uint8_t* out)
-{
-    const int wide = ((ic + 3) & ~3) * 2;
-    memset(out, 0, pixels * wide);
-    for (; pixels > 0; pixels--, in += ic, out += wide) {
-        for (int c = 0; c < ic; c++) out[slot16(c)] = in[c];
-    }
-}
-
 // The same, and each channel is multiplied by its factor from a squeeze block.
 static void widen_scaled(const uint8_t* in, int pixels, int ic, int zero, const uint8_t* factors, int factor_zero, const rsed_round_t* q, uint8_t* out)
 {
@@ -64,6 +61,17 @@ static void gather(const uint8_t* in, int pixels, int channels, uint8_t* out)
     }
 }
 
+#if !RSED_NET_MAC16
+// Pixels of `ic` bytes -> 16-bit pixels.
+static void widen(const uint8_t* in, int pixels, int ic, uint8_t* out)
+{
+    const int wide = ((ic + 3) & ~3) * 2;
+    memset(out, 0, pixels * wide);
+    for (; pixels > 0; pixels--, in += ic, out += wide) {
+        for (int c = 0; c < ic; c++) out[slot16(c)] = in[c];
+    }
+}
+
 // A 1x1 convolution. params: for each output channel its bias and shift in one number, then its multiplier.
 static void pointwise(const uint8_t* x16, int pixels, int ic, const int8_t* w, const int32_t* params, int oc, int zero, const uint8_t* lut,
                       uint8_t* out, int pixel_step, int channel_step, uint8_t* weights)
@@ -82,32 +90,47 @@ static void pointwise(const uint8_t* x16, int pixels, int ic, const int8_t* w, c
     }
 }
 
-// One channel of `k` rows with its border -> 16-bit values. A missing row is border.
-static void take_plane(const uint8_t* const* rows, int k, int offset, int step, int width, int pad, int zero, int16_t* plane, int plane_width)
+// One row of results for one channel. A missing row is border. `w` holds the filter in the order of the columns.
+static void deep_row(const uint8_t* const* rows, int k, int offset, int width, int pad, int zero, const int16_t* w, const int32_t* params, int zout,
+                     const uint8_t* lut, int stride, uint8_t* out, int out_step, int n, uint8_t* scratch)
 {
-    for (int r = 0; r < k; r++, plane += plane_width) {
-        for (int x = 0; x < plane_width; x++) plane[x] = (int16_t)zero;
-        const uint8_t* in = rows[r];
-        if (!in) continue;
-        in += offset;
-        for (int x = 0; x < width; x++, in += step) plane[pad + x] = *in;
-    }
-}
-
-// One output row of one filter of 3x3 or 5x5 weights.
-static void filter_row(const int16_t* plane, int plane_width, int k, int stride, const int8_t* w, const int32_t* params, int zero, const uint8_t* lut,
-                       uint8_t* out, int out_step, int n)
-{
-    const rsed_round_t q = round_of(params[1], params[0] & 31, zero);
-    for (; n > 0; n--, plane += stride, out += out_step) {
+    (void)scratch;
+    const rsed_round_t q = round_of(params[1], params[0] & 31, zout);
+    for (int at = -pad; n > 0; n--, at += stride, out += out_step) {
         int32_t sum = params[0] & ~255;
         for (int r = 0; r < k; r++) {
-            for (int x = 0; x < k; x++) sum += plane[r * plane_width + x] * (w[r * k + x] * 256);
+            for (int x = 0; x < k; x++) {
+                const int inside = rows[r] && at + x >= 0 && at + x < width;
+                sum += (inside ? rows[r][offset + at + x] : zero) * w[x * column_places(k) + r];
+            }
         }
         const uint8_t v = round_to_byte(sum, &q);
         *out = lut ? lut[v] : v;
     }
 }
+
+// Channel c of a whole tensor. The result can be at the place of the input.
+static void deep_whole(const uint8_t* in, int height, int width, int channels, int k, int pad, int stride, int zero, const int8_t* w,
+                       const int32_t* params, int zout, const uint8_t* lut, uint8_t* out, int out_height, int out_width, uint8_t* scratch)
+{
+    const rsed_round_t q = round_of(params[1], params[0] & 31, zout);
+    const int wide = width + 2 * pad;
+    memset(scratch, zero, (height + 2 * pad) * wide);
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) scratch[(y + pad) * wide + pad + x] = in[(y * width + x) * channels];
+    }
+    for (int y = 0; y < out_height; y++) {
+        for (int x = 0; x < out_width; x++, out += channels) {
+            int32_t sum = params[0] & ~255;
+            for (int i = 0; i < k * k; i++) sum += scratch[(y * stride + i / k) * wide + x * stride + i % k] * (w[i] * 256);
+            const uint8_t v = round_to_byte(sum, &q);
+            *out = lut ? lut[v] : v;
+        }
+    }
+}
+#else
+#include "rsed_net_glue.h"
+#endif
 
 // The sum of two finished rows -> 16-bit pixels
 static void add_rows(const uint8_t* a, const uint8_t* b, const int32_t* tables, int pixels, int channels, uint8_t* x16)

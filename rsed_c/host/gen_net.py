@@ -247,7 +247,7 @@ def read_layers(model, blob):
                 assert d["k"] == 1
                 d["kind"] = PW
                 w = np.pad(w, ((0, 0), (0, -w.shape[1] % 4)))
-            d["w"] = blob.put(w.astype(np.int8))
+            d["filters"] = w
         elif code == OP.ADD:
             assert op.builtinOptions.fusedActivationFunction == 0
             e = real(op.inputs[1])
@@ -330,6 +330,21 @@ def wide_row(d):
     return ((d["ic"] + 3) & ~3) * 2
 
 
+def columns_bytes(d):
+    """One channel of a depthwise layer as 16-bit columns, with the border and one more column."""
+    return ((d["iw"] + 2 * d["pad"] + 1) * (8 if d["k"] == 3 else 12) + 4 + 15) & ~15
+
+
+def wide_filters(blob, d):
+    """The filters of a layer that runs row by row, as 16-bit weights in the order of the columns."""
+    k, places = d["k"], 4 if d["k"] == 3 else 6
+    w = np.zeros((d["oc"], 12 if k == 3 else 32), np.int16)
+    for row in range(k):
+        for x in range(k):
+            w[:, x * places + row] = d["filters"][:, row * k + x] * 256
+    d["w"] = blob.put(w)
+
+
 def chain_bytes(chain):
     """Rows and scratch of an expansion, a depthwise layer and a projection that run row by row."""
     first, deep, last = chain
@@ -343,7 +358,7 @@ def chain_bytes(chain):
 def row_scratch(ops):
     """Scratch for one row: 16-bit pixels, a finished row, one channel as 16-bit values and the weights of one channel."""
     wide = max((d["ow"] * ((d["oc"] + 3) & ~3) if d["kind"] in (DW, ADD) else d["iw"] * ((d["ic"] + 3) & ~3)) * 2 for d in ops)
-    plane = max((d["k"] * ((d["iw"] + 2 * d["pad"] + 3) & ~3) * 2 for d in ops if d["kind"] in (DW, STEM)), default=0)
+    plane = max((columns_bytes(d) for d in ops if d["kind"] in (DW, STEM)), default=0)
     row = max(d["ow"] * d["oc"] for d in ops)
     weights = max(wide_row(d) for d in ops)
     return sum((v + 15) & ~15 for v in (wide, row, plane, weights))
@@ -392,7 +407,7 @@ def plan(layers, outputs, budget, wanted):
         if d["kind"] == PW:
             return wide_row(d) * (min(d["ih"] * d["iw"], wanted) + 1) + 32
         if d["kind"] == DW:
-            return ((d["iw"] + 2 * d["pad"] + 3) & ~3) * 2 * (d["ih"] + 2 * d["pad"]) + 16
+            return columns_bytes(d) + (4 * 24 if d["k"] == 3 else 6 * 64) + 16
         if d["kind"] == CHAIN:
             return chain_bytes(d["chain"]) + 16
         return d["ic"] * 4 + 16 if d["kind"] == MEAN else 0
@@ -467,6 +482,11 @@ def pack(roll, rest, info, blob, model):
     hop_rows = last["ih"] // 2
     assert (front, end, last["k"], last["stride"], last["pad"], last["ih"]) == (3, 2, 5, 2, 2, 50), "the edges differ from those in rsed_net.c"
     rows = roll + [d for x in rest if x["kind"] == CHAIN for d in x["chain"]]
+    for d in rows + rest:
+        if d["kind"] in (STEM, DW) and any(d is x for x in rows):
+            wide_filters(blob, d)
+        elif "filters" in d:
+            d["w"] = blob.put(d["filters"].astype(np.int8))
     ops = b""
     for d in rows + rest:
         if d["kind"] == ADD and d.get("swap"):

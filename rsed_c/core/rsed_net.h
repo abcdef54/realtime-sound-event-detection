@@ -44,8 +44,7 @@ typedef struct {
     const uint8_t* constants;
     const int32_t* out_at;
     uint8_t *arena, *half;
-    uint8_t *x16, *row, *weights;  // scratch of one row
-    int16_t* plane;
+    uint8_t *x16, *row, *columns, *weights;  // scratch of one row
     rsed_net_pass_t main, edge;
     int rows;       // rows of the first part since the start of the current window
     int edge_open;  // the pass over the start of a window is running
