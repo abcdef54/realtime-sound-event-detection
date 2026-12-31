@@ -62,8 +62,8 @@ Bo đọc một mic ở 32 kHz.
 
 | Mic | Trạng thái |
 |---|---|
-| I2S, mẫu 24 bit trong khe 32 bit, ví dụ INMP441 hoặc ICS-43434 | Đã thử đầu vào bằng tín hiệu do chính chip phát ra chân dữ liệu. **Chưa** thử với mic thật |
-| PDM, ví dụ SPM1423 | Giống I2S |
+| I2S, mẫu 24 bit trong khe 32 bit, ví dụ INMP441 hoặc ICS-43434 | Đã thử với một mô-đun mic thật. Bo nghe gần 9 giờ và không mất âm thanh |
+| PDM, ví dụ SPM1423 | Đã thử đầu vào bằng tín hiệu do chính chip phát ra chân dữ liệu. **Chưa** thử với mic thật |
 | Mô-đun analog, ví dụ MAX4466, MAX9814 hoặc KY-037 | Chưa hỗ trợ |
 | Bo có chip codec âm thanh, ví dụ ESP32-S3-BOX | Chưa hỗ trợ |
 | Mic cần tín hiệu MCLK, mic TDM và dàn nhiều mic | Chưa hỗ trợ |
@@ -115,7 +115,8 @@ Các lệnh và ví dụ trong bộ tài liệu này đã chạy trên WSL 2 ng�
 | Máy tính | Lệnh, app và ví dụ Python trên WSL 2 | Các lệnh cho Windows và macOS chưa được chạy lại |
 | Mic của máy tính | Mic mô phỏng | Mic thật |
 | Bo | Lệnh, ví dụ Python và bản build ESP-IDF trên một ESP32-S3 N16R8 | Các bo khác. Ảnh INT8 của chúng đã build nhưng chưa từng chạy |
-| Mic gắn trên bo | Đầu vào I2S và PDM, bằng tín hiệu do chính chip phát ra | Mô-đun mic thật |
+| Mic gắn trên bo | Một mô-đun mic I2S, và đầu vào PDM bằng tín hiệu do chính chip phát ra | Mic PDM |
+| Wi-Fi và MQTT | Một ESP32-S3 với server Mosquitto và chứng chỉ riêng. Mạng bị ngắt trong 20 phút | Chạy liên tục 24 giờ, mất điện khi bo đang gửi, và kết nối trọn vẹn tới server có chứng chỉ công khai |
 | Chân báo động | Mức điện ở chân | Đèn, còi hoặc rơ-le |
 | Mô hình riêng | `beeps` trên PC, `beeps_int8` trên PC và trên bo | Lệnh cài đặt để huấn luyện, chỉ được kiểm tra bằng `--dry-run` |
 

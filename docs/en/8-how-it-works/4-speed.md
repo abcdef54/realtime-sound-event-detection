@@ -21,6 +21,8 @@ All measurements come from an ESP32-S3 N16R8 at 240 MHz.
 
 The remaining 653 ms are free. The first window of a recording takes 385 ms, because it has no earlier spectrum to reuse.
 
+With its own microphone, Wi-Fi and MQTT, the board takes 350 ms. [Speed on the ESP32-S3](../6-reference/7-detectors-and-scores.md#speed-on-the-esp32-s3) also shows the memory in both cases.
+
 ## Each optimization, before and after
 
 Each row adds one change to the row above it. The times are for Strix 4.0 and one second of audio.

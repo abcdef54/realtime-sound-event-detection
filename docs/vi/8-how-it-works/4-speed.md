@@ -21,6 +21,8 @@ Mọi số đo đến từ một ESP32-S3 N16R8 ở 240 MHz.
 
 Bo còn rảnh 653 ms. Cửa sổ đầu tiên của một bản ghi mất 385 ms, vì chưa có phần phổ nào trước đó để dùng lại.
 
+Khi dùng mic riêng, Wi-Fi và MQTT, bo mất 350 ms. Trang [Mô hình và điểm số](../6-reference/7-detectors-and-scores.md#tốc-độ-trên-esp32-s3) có cả bộ nhớ trong hai trường hợp.
+
 ## Từng tối ưu, trước và sau
 
 Mỗi dòng thêm một thay đổi so với dòng trên. Thời gian là của Strix 4.0 cho mỗi giây âm thanh.

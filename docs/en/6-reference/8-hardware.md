@@ -62,8 +62,8 @@ The board reads one microphone at 32 kHz.
 
 | Microphone | State |
 |---|---|
-| I2S with 24-bit samples in 32-bit slots, such as INMP441 or ICS-43434 | The input is tested with a signal that the chip sent to its own data pin. It has **not** been tested with a real microphone |
-| PDM, such as SPM1423 | Same as I2S |
+| I2S with 24-bit samples in 32-bit slots, such as INMP441 or ICS-43434 | Tested with a real microphone module. The board listened for almost 9 hours and lost no audio |
+| PDM, such as SPM1423 | The input is tested with a signal that the chip sent to its own data pin. It has **not** been tested with a real microphone |
 | Analog modules, such as MAX4466, MAX9814 or KY-037 | Not supported |
 | Boards with an audio codec, such as ESP32-S3-BOX | Not supported |
 | Microphones that need an MCLK signal, TDM and microphone arrays | Not supported |
@@ -115,7 +115,8 @@ The commands and examples of this documentation ran on WSL 2 on 19 December 2026
 | Computer | Commands, app and Python examples on WSL 2 | The commands for Windows and macOS were not run again |
 | Microphone of the computer | A simulated microphone | A real microphone |
 | Board | Commands, Python examples and the ESP-IDF build on one ESP32-S3 N16R8 | Other boards. Their INT8 images were built but never ran |
-| Microphone on the board | The I2S and PDM inputs, with a signal from the chip itself | A real microphone module |
+| Microphone on the board | One I2S microphone module, and the PDM input with a signal from the chip itself | A PDM microphone |
+| Wi-Fi and MQTT | One ESP32-S3 with a Mosquitto server and its own certificate. The network was off for 20 minutes | A run of 24 hours, a power cut while the board sends, and a full connection to a server with a public certificate |
 | Alert pin | The level of the pin | A lamp, a buzzer or a relay |
 | Custom detector | `beeps` on the PC and `beeps_int8` on the PC and on the board | The installation command for training, which was checked with `--dry-run` only |
 
