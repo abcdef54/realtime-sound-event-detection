@@ -1,9 +1,5 @@
 # No PSRAM. The network needs about 60 KB of internal RAM.
 CONFIG_SPIRAM=n
-CONFIG_ESP32S3_DATA_CACHE_32KB=y
-# The network reads its weights from flash in order.
-CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
-CONFIG_ESP_MAIN_TASK_STACK_SIZE=12288
 CONFIG_MBEDTLS_INTERNAL_MEM_ALLOC=y
 # TLS needs its two large buffers only while a message is on its way.
 CONFIG_MBEDTLS_DYNAMIC_BUFFER=y

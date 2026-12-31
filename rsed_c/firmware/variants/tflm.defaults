@@ -1,0 +1,3 @@
+# The bench and waveform apps. TensorFlow Lite Micro keeps its tensors in PSRAM, so a large data cache helps it.
+CONFIG_ESP32S3_DATA_CACHE_64KB=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384

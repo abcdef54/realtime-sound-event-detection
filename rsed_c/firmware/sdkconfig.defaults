@@ -13,14 +13,14 @@ CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 # Return to the old app when an update does not confirm that it works. USB writes do not need this.
 CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
-# Speed: optimise for performance, largest caches
 CONFIG_COMPILER_OPTIMIZATION_PERF=y
 CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
-CONFIG_ESP32S3_DATA_CACHE_64KB=y
+# The network reads its weights from flash in order, so it needs long lines and not a large cache. The other 32 KB are RAM.
+CONFIG_ESP32S3_DATA_CACHE_32KB=y
 CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
 # The detect app starts the task watchdog itself. Long FP32 inferences in bench must not trip it.
 CONFIG_ESP_TASK_WDT_INIT=n
-CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=12288
 # An erase in the alert log stops all code in flash for about 45 ms. Without this, the microphone loses that audio, and
 # mic_overflows does not show it.
 CONFIG_I2S_ISR_IRAM_SAFE=y
