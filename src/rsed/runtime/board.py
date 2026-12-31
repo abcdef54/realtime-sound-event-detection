@@ -122,17 +122,19 @@ class MqttStatus:
     device: str    # the code of the board in the topics, "" before the first server
     unsent: int    # alerts that the server does not have
     lost: int      # unsent alerts that new ones replaced since power-on
+    test: str = ""  # the last test message since power-on: "", waiting, confirmed or failed
 
-    LAYOUT = struct.Struct("<BBBxIIII128s64s")
+    LAYOUT = struct.Struct("<BBBBIIII128s64s")
     STATES = ("off", "waiting", "connecting", "connected", "retrying", "error")
     PROBLEMS = ("", "address", "certificate", "login", "lost")
+    TESTS = ("", "waiting", "confirmed", "failed")
 
     @classmethod
     def unpack(cls, data: bytes) -> MqttStatus:
-        state, problem, own_ca, port, device, unsent, lost, host, user = cls.LAYOUT.unpack(data)
+        state, problem, own_ca, test, port, device, unsent, lost, host, user = cls.LAYOUT.unpack(data)
         host, user = (text.partition(b"\0")[0].decode("utf-8", "replace") for text in (host, user))
         return cls(cls.STATES[state], cls.PROBLEMS[problem], host, port, user, bool(own_ca), f"{device:08x}" if device else "",
-                   unsent, lost)
+                   unsent, lost, cls.TESTS[test])
 
 
 def read_ca(path: str | Path) -> bytes:
@@ -347,6 +349,14 @@ class DetectBoard:
 
     def forget_mqtt(self) -> None:
         self._save_mqtt(bytes(len(mqtt_settings(""))))
+
+    def test_mqtt(self) -> MqttStatus:
+        """Send a test message to the topic of the alerts. `mqtt().test` gives the result a moment later."""
+        self._request(CMD_MQTT, flags=1)
+        status, now = self._mqtt()
+        if status:
+            raise ValueError("The ESP32 is not connected to its server.")
+        return now
 
     def _save_mqtt(self, settings: bytes) -> MqttStatus:
         self._request(CMD_MQTT, len(settings), settings)

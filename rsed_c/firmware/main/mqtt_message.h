@@ -56,15 +56,17 @@ static void add_sounds(Text& text, const rsed_detector_cfg_t& cfg, const char* k
 }
 
 // `id` stays the same when the board sends an alert again, also after a restart.
-static void alert_message(Text& text, const rsed_detector_cfg_t& cfg, uint32_t device, uint32_t number, const LogAlert& alert)
+// A test has no sounds, so a program that does not know the field "test" raises no alarm.
+static void alert_message(Text& text, const rsed_detector_cfg_t& cfg, uint32_t device, uint32_t number, const LogAlert& alert,
+                          bool test = false)
 {
     const uint32_t sounds = alert.sounds & 0xFFF, site = alert.sounds >> 12;
     text.length = 0;
-    add(text, "{\"id\":\"%08x-%08x-%u\",\"device\":\"%08x\"", (unsigned)device, (unsigned)alert.boot, (unsigned)number,
-        (unsigned)device);
+    add(text, "{\"id\":\"%08x-%08x-%s%u\",\"device\":\"%08x\"", (unsigned)device, (unsigned)alert.boot, test ? "test" : "",
+        (unsigned)number, (unsigned)device);
     add_time(text, alert.time);
     add_sounds(text, cfg, "sounds", sounds);
     add_sounds(text, cfg, "silenced", sounds & ~alert.loud);
-    add(text, ",\"profile\":\"%s\",\"detector\":\"%s\",\"uptime_s\":%u}", site < (uint32_t)cfg.n_sites ? cfg.sites[site].name : "",
-        cfg.name, (unsigned)alert.seconds);
+    add(text, ",\"profile\":\"%s\",\"detector\":\"%s\",\"uptime_s\":%u%s}", site < (uint32_t)cfg.n_sites ? cfg.sites[site].name : "",
+        cfg.name, (unsigned)alert.seconds, test ? ",\"test\":true" : "");
 }

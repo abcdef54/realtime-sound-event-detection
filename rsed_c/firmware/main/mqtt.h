@@ -28,13 +28,14 @@ static_assert(sizeof(MqttConfig) == 2372, "The PC sends 2372 bytes");
 
 enum : uint8_t { kMqttOff, kMqttWaiting, kMqttConnecting, kMqttConnected, kMqttRetrying, kMqttFailed };
 enum : uint8_t { kNoProblem, kBadAddress, kBadCertificate, kBadLogin, kLost };
+enum : uint8_t { kNoTest, kTestWaiting, kTestConfirmed, kTestFailed };
 
 // The reply to the PC
 struct MqttStatus {
     uint8_t state;
     uint8_t problem;     // why the last connection failed or ended. 0: it did not
     uint8_t own_ca;      // 1: a private authority
-    uint8_t reserved;
+    uint8_t test;        // the last test message since power-on
     uint32_t port;
     uint32_t device;     // names the board in the topics, 0 before the first server. It is random and not the MAC
     uint32_t unsent;     // alerts in flash that the server does not have
@@ -54,7 +55,7 @@ static SemaphoreHandle_t g_mqtt_lock = xSemaphoreCreateMutex();
 static MqttConfig* g_mqtt;                    // PSRAM. Written by the USB task, copied by the MQTT task, both with the lock
 static bool g_mqtt_new;                       // with the lock: the MQTT task has not seen these settings
 static uint32_t g_device;
-static std::atomic<uint8_t> g_mqtt_state, g_mqtt_problem;
+static std::atomic<uint8_t> g_mqtt_state, g_mqtt_problem, g_mqtt_test;
 
 struct MqttLock {
     MqttLock() { xSemaphoreTake(g_mqtt_lock, portMAX_DELAY); }
@@ -180,6 +181,33 @@ static bool send_status(esp_mqtt_client_handle_t link)
     return esp_mqtt_client_publish(link, where, text.data, text.length, 0, 1) >= 0;
 }
 
+static bool wait_confirmed(uint32_t count)
+{
+    for (const int64_t end = esp_timer_get_time() + kConfirmMs * 1000LL; g_confirmed < count; vTaskDelay(1)) {
+        if (!link_good() || esp_timer_get_time() > end) return false;
+    }
+    return true;
+}
+
+// The user asks whether alerts reach the server. The message takes the way of an alert, but it is not in the alert log.
+static bool send_test(esp_mqtt_client_handle_t link)
+{
+    static Text text;
+    static uint32_t number;
+    char where[32];
+    LogAlert nothing = {};
+    nothing.time = time(nullptr);
+    nothing.seconds = esp_timer_get_time() / 1000000;
+    nothing.boot = g_log.boot;
+    nothing.sounds = g_mic.site << 12;
+    alert_message(text, *kCfg, g_device, ++number, nothing, true);
+    topic(where, g_device, "alerts");
+    g_confirmed = 0;
+    if (esp_mqtt_client_publish(link, where, text.data, text.length, 1, 0) < 0 || !wait_confirmed(1)) return false;
+    g_mqtt_test = kTestConfirmed;
+    return true;
+}
+
 // Send the oldest alerts and wait until the server has them. One record in flash then confirms all of them.
 static bool send_alerts(esp_mqtt_client_handle_t link)
 {
@@ -203,9 +231,7 @@ static bool send_alerts(esp_mqtt_client_handle_t link)
         alert_message(text, *kCfg, g_device, numbers[i], alert);
         if (esp_mqtt_client_publish(link, where, text.data, text.length, 1, 0) < 0) return false;
     }
-    for (const int64_t end = esp_timer_get_time() + kConfirmMs * 1000LL; g_confirmed < count; vTaskDelay(1)) {
-        if (!link_good() || esp_timer_get_time() > end) return false;
-    }
+    if (!wait_confirmed(count)) return false;
     LogLock lock;
     log_done(kReaderServer, next);
     return true;
@@ -222,6 +248,7 @@ static void mqtt_task(void*)
         if (link) esp_mqtt_client_destroy(link);
         link = nullptr;
         greeted = false;
+        if (g_mqtt_test == kTestWaiting) g_mqtt_test = kTestFailed;
     };
     for (;; vTaskDelay(pdMS_TO_TICKS(100))) {
         const int64_t now = esp_timer_get_time();
@@ -247,8 +274,8 @@ static void mqtt_task(void*)
         }
         if (!config.host[0]) continue;
         if (!mqtt_ready()) {
-            close();
             mqtt_show(kMqttWaiting);
+            close();
             retry_s = 1;
             next_try = 0;
             continue;
@@ -270,7 +297,8 @@ static void mqtt_task(void*)
         }
         bool good = !g_link_down;
         if (good && greeted) {
-            if (g_log.unread[kReaderServer].first != g_log.end) {
+            if (g_mqtt_test == kTestWaiting) good = send_test(link);
+            if (good && g_log.unread[kReaderServer].first != g_log.end) {
                 good = send_alerts(link);
                 if (good) retry_s = 1;
             }
@@ -282,8 +310,8 @@ static void mqtt_task(void*)
         }
         if (!good) {
             const uint8_t problem = greeted ? (uint8_t)kLost : g_link_problem.load();
-            close();
             mqtt_show(kMqttRetrying, problem);
+            close();
             next_try = esp_timer_get_time() + retry_s * 1000000LL;
             retry_s = retry_s * 2 > kMaxServerRetryS ? kMaxServerRetryS : retry_s * 2;
         }
@@ -339,6 +367,14 @@ static bool mqtt_save(const MqttConfig& config)
     return true;
 }
 
+// Send one test message in the background. False: there is no connection.
+static bool mqtt_test(void)
+{
+    if (g_mqtt_state != kMqttConnected) return false;
+    g_mqtt_test = kTestWaiting;
+    return true;
+}
+
 static MqttStatus mqtt_status(void)
 {
     MqttStatus s = {};
@@ -347,6 +383,7 @@ static MqttStatus mqtt_status(void)
     s.state = g_mqtt_state;
     s.problem = g_mqtt_problem;
     s.own_ca = g_mqtt->ca_bytes != 0;
+    s.test = g_mqtt_test;
     s.port = g_mqtt->port;
     s.unsent = g_log.end - g_log.unread[kReaderServer].first;
     s.lost = g_log.unread[kReaderServer].lost;

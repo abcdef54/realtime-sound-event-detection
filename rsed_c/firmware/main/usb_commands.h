@@ -141,7 +141,7 @@ static void on_wifi(uint32_t n)
     write_exact(&now, sizeof now);
 }
 
-static void on_mqtt(uint32_t n)
+static void on_mqtt(uint32_t n, uint32_t flags)
 {
     static_assert(sizeof(MqttConfig) <= kUsbBytes, "The settings fit the USB buffer");
     uint32_t status = 0;
@@ -153,6 +153,8 @@ static void on_mqtt(uint32_t n)
     } else if (n) {
         drain(n);
         status = 1;
+    } else if (flags & 1) {
+        status = mqtt_test() ? 0 : 2;
     }
     const MqttStatus now = mqtt_status();
     write_exact("RSMQ", 4);
@@ -327,7 +329,7 @@ static void serve_command(void)
     } else if (cmd == kCmdWifi) {
         on_wifi(n);
     } else if (cmd == kCmdMqtt) {
-        on_mqtt(n);
+        on_mqtt(n, flags);
     }
 }
 
