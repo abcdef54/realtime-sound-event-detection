@@ -9,8 +9,7 @@ from tempfile import TemporaryDirectory
 import time
 
 from . import flash
-from .image import assemble, detector_chunks, detector_manifest, DETECTOR
-from .layout import kept_settings
+from .image import assemble, detector_chunks, detector_manifest, keeps_settings
 
 
 def observe(port, expected=None):
@@ -98,8 +97,7 @@ def execute(action, port, root, folder=None):
             boot = bool(name) and len(detector_chunks(board, live, name)) > 1
             if block:
                 assemble(board, live, block)
-            keeps = boot and bool(kept_settings(live, (DETECTOR / "partitions.bin").read_bytes()))
-            return dict(check(esp, board, port, progress), boot=boot, keeps=keeps)
+            return dict(check(esp, board, port, progress), boot=boot, keeps=boot and keeps_settings(board, live))
         folder = Path(folder) if folder else None
         if action in ("restore", "restore-all"):
             return flash.restore(esp, board, folder, progress, everything=action == "restore-all")
@@ -114,7 +112,7 @@ def execute(action, port, root, folder=None):
     if action == "install":
         progress("Confirm the detector starts")
         time.sleep(1.5)
-        return dict(info=started(port, detector_manifest()["apps"][name]["bundle_sha256"]))
+        return dict(info=started(port, detector_manifest()["bundles"][name]))
     progress("Confirm independent inference")
     time.sleep(1.5)
     from .image import HEADER

@@ -35,6 +35,8 @@ def test_native_discovery_does_not_open_unrelated_ports(monkeypatch, platform, p
     with pytest.raises(usb.ConnectionIssue, match="Multiple"):
         usb.resolve_port("auto")
     assert usb.resolve_port("adapter") == "adapter"
+    devices[0].product, devices[0].description = "CP2102N", ""
+    assert usb.adapters() == [("adapter", "CP2102N")]  # The user can choose it.
     devices.clear()
     with pytest.raises(usb.ConnectionIssue, match="Waiting"):
         usb.resolve_port("auto")
@@ -315,6 +317,63 @@ def test_a_board_that_never_reads_is_not_rsed(monkeypatch):
     monkeypatch.setattr(usb, "candidates", lambda port="auto": ["COM8"])
     with pytest.raises(usb.ConnectionIssue, match="strix_4.0 on page 2"):
         usb.probe("COM8")
+
+
+@pytest.mark.parametrize("rate,late", [(921600, 0), (115200, 0), (921600, 3), (None, 0)])
+def test_find_the_speed_behind_a_usb_adapter(monkeypatch, rate, late):
+    """The original ESP32 has no USB. Its board can restart when the port opens, and then it misses the first requests."""
+    pytest.importorskip("serial")
+    import struct
+    from rsed.runtime import board as module
+    now, reply = [0.0], b"RSIF" + struct.pack("<I", 14) + b"detector Strix"
+
+    class Adapter:
+        dtr = rts = False
+        waiting, asked, closed, speeds = b"", 0, False, []
+
+        def open(self):
+            pass
+
+        def close(self):
+            self.closed = True
+
+        def reset_input_buffer(self):
+            self.waiting = b""
+
+        def write(self, data):
+            self.asked += 1
+            self.speeds.append(self.baudrate)
+            self.waiting = reply if self.baudrate == rate and self.asked > late else b"\xf8\x00"
+
+        def read(self, n):
+            data, self.waiting = self.waiting[:n], self.waiting[n:]
+            now[0] += 0 if data else self.timeout
+            return data
+
+    port = Adapter()
+    monkeypatch.setattr("serial.Serial", lambda: port)
+    monkeypatch.setattr(module, "_adapter", lambda name: True)
+    monkeypatch.setattr(module.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+    if rate is None:
+        with pytest.raises(TimeoutError, match="no reply"):
+            module.DetectBoard("COM5", timeout=6)
+        assert port.closed and now[0] < 12
+        monkeypatch.setattr(usb, "candidates", lambda port="auto": [])
+        with pytest.raises(usb.ConnectionIssue, match="strix_4.0 on page 2"):
+            usb.probe("COM5")
+        return
+    found = module.DetectBoard("COM5", timeout=6)
+    assert port.baudrate == rate and port.timeout == 6 and found.info()["detector"] == "Strix"
+
+
+def test_only_a_usb_adapter_needs_a_speed(monkeypatch):
+    ports = pytest.importorskip("serial.tools.list_ports")
+    from rsed.runtime.board import _adapter
+    listed = [SimpleNamespace(device=name, vid=vid, pid=pid) for name, vid, pid in (
+        ("COM5", 0x10C4, 0xEA60), ("COM8", 0x303A, 0x1001), ("COM1", None, None))]
+    monkeypatch.setattr(ports, "comports", lambda include_links=False: listed)
+    assert [_adapter(name) for name in ("COM5", "COM8", "COM1", "COM9")] == [True, False, False, False]
 
 
 @pytest.mark.parametrize("reply", [b"", b"RSIF"])

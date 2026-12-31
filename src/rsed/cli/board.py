@@ -24,8 +24,11 @@ def port_arg(p) -> None:
 
 def _list_boards() -> list:
     """Print every board with its number."""
-    from ..tui.connection import boards, detector_on
+    from ..tui.connection import adapters, boards, detector_on
     found = boards()
+    # An unknown device can be behind an adapter, so RSED does not open one on its own.
+    for port, name in adapters():
+        print(f"USB adapter {port} ({name}). For an ESP32 behind it, use --port {port}")
     running = [detector_on(item.port) or "no RSED reply" if item.port else "not known yet" for item in found]
     if found:
         print(f"   {'Runs':<16}{'Port':<16}ID")
@@ -72,7 +75,7 @@ def board_errors(args=None):
             NO_BOARD: "No ESP32 found. Connect its native USB port with a data cable, or name the port with --port.",
             AWAY: "This ESP32 is not connected. Run 'rsed board list' to see the connected boards.",
             NO_USBIPD: "WSL needs usbipd-win to attach USB devices. Install it on Windows, or name the port with --port.",
-            WRONG_FIRMWARE: f"No RSED reply. Close other serial programs. To install RSED on an ESP32-S3 N16R8, run '{install}'.",
+            WRONG_FIRMWARE: f"No RSED reply. Close other serial programs. To install RSED on an ESP32-S3 or ESP32, run '{install}'.",
             NO_SUPPORT: f"This ESP32 firmware cannot use a microphone. Update it with '{install}'.",
             NO_WIFI: f"This ESP32 firmware cannot use Wi-Fi. Update it with '{install}'.",
             NO_MQTT: f"This ESP32 firmware cannot use an MQTT server. Update it with '{install}'.",
@@ -180,7 +183,7 @@ class BoardInstall(Command):
     path = ("board", "install")
     working = "Preparing"
     help = "Put a detector on the ESP32"
-    description = ("Built-in detectors need an ESP32-S3 N16R8 (16 MB flash, 8 MB octal PSRAM). It can be blank.\n"
+    description = ("Built-in detectors need an ESP32-S3 or an ESP32 with two cores, and at least 4 MB of flash. It can be blank.\n"
                    "An INT8 package from 'rsed detectors convert' runs on more chips. The board must already start an\n"
                    "ESP-IDF app. It repeats a short recording when no computer is connected.\n"
                    "RSED saves the current firmware first when this computer has no copy of it.")
@@ -322,7 +325,7 @@ class BoardMic(Command):
         from struct import error as struct_error
         from time import sleep
         from .. import board
-        from ..reallife.board_mic import NO_SUPPORT, WIRING, level
+        from ..reallife.board_mic import NO_SUPPORT, level, wiring
         given = {name: getattr(args, name) for name in ("source", "clk", "ws", "din", "gain_db", "alert_pin", "hold_s")
                  if getattr(args, name) is not None}
         if args.channel:
@@ -330,19 +333,20 @@ class BoardMic(Command):
         if args.alert_level:
             given["alert_low"] = args.alert_level == "low"
         with board_errors(args), board.connect(args.port) as device:
-            if "mic" not in device.info():
+            info = device.info()
+            if "mic" not in info:
                 raise ValueError(NO_SUPPORT)
             saved = settings = device.settings()
             if given:
                 source = given.get("source", saved.source)
-                pins = dict(clk=-1, ws=-1, din=-1) if source == "none" else {} if source == saved.source else WIRING[source]
+                pins = dict(clk=-1, ws=-1, din=-1) if source == "none" else {} if source == saved.source else wiring(source, info)
                 settings = replace(saved, **{**pins, **given})
+                if problem := settings.problem(info):
+                    raise ValueError(problem)
                 try:
                     settings.pack()
                 except struct_error as exc:
                     raise ValueError("A value is out of range.") from exc
-                if problem := settings.problem():
-                    raise ValueError(problem)
                 device.apply(settings, save=True)
                 print("Saved on the board.")
             if args.test:

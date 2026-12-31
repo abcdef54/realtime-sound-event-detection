@@ -154,11 +154,11 @@ VI = {
     "Show what the ESP32 runs": "Cho biết ESP32 đang chạy gì",
     "Print every value that the firmware reports": "In mọi giá trị mà firmware báo về",
     "Put a detector on the ESP32": "Cài một mô hình lên ESP32",
-    "Built-in detectors need an ESP32-S3 N16R8 (16 MB flash, 8 MB octal PSRAM). It can be blank.\n"
+    "Built-in detectors need an ESP32-S3 or an ESP32 with two cores, and at least 4 MB of flash. It can be blank.\n"
     "An INT8 package from 'rsed detectors convert' runs on more chips. The board must already start an\n"
     "ESP-IDF app. It repeats a short recording when no computer is connected.\n"
     "RSED saves the current firmware first when this computer has no copy of it.":
-        "Mô hình có sẵn cần ESP32-S3 N16R8 (flash 16 MB, PSRAM octal 8 MB). Bo có thể đang trống.\n"
+        "Mô hình có sẵn cần ESP32-S3 hoặc ESP32 hai nhân, với flash từ 4 MB. Bo có thể đang trống.\n"
         "Gói INT8 tạo bằng 'rsed detectors convert' chạy được trên nhiều chip hơn. Bo phải đang chạy được một\n"
         "ứng dụng ESP-IDF. Gói này lặp lại một bản ghi ngắn khi không có máy tính.\n"
         "RSED lưu firmware hiện tại trước, nếu máy tính chưa có bản sao.",

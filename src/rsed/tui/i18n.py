@@ -41,6 +41,7 @@ class Translator:
 
 
 ERROR_PREFIXES = {
+    "Use GPIO ": "Hãy dùng GPIO ",
     "Share the ESP32 once in administrator PowerShell. Run ": "Chia sẻ ESP32 một lần trong PowerShell với quyền quản trị. Chạy ",
     "Audio file not found: ": "Không tìm thấy tệp âm thanh  ",
     "Cannot read media streams from ": "Không đọc được dữ liệu từ ",
@@ -332,8 +333,8 @@ VI = {
     "Multiple ESP32 boards found. Press O to select a port.": "Tìm thấy nhiều bo mạch ESP32. Nhấn O để chọn cổng.",
     "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O.": "WSL cần usbipd-win để kết nối USB. Cài công cụ này trên Windows hoặc nhấn O để chọn cổng.",
     "Cannot read USB devices. Check usbipd list in PowerShell.": "Không đọc được danh sách USB. Chạy usbipd list trong PowerShell để kiểm tra.",
-    "No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 N16R8, choose strix_4.0 on page 2 and press F.":
-        "Không nhận được phản hồi từ RSED. Đóng ứng dụng khác đang dùng cổng này. Để cài RSED lên ESP32-S3 N16R8, chọn strix_4.0 ở tab 2 rồi nhấn F.",
+    "No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 or ESP32, choose strix_4.0 on page 2 and press F.":
+        "Không nhận được phản hồi từ RSED. Đóng ứng dụng khác đang dùng cổng này. Để cài RSED lên ESP32-S3 hoặc ESP32, chọn strix_4.0 ở tab 2 rồi nhấn F.",
     "WSL could not attach the ESP32. Close Windows serial apps and press U.": "WSL không kết nối được với ESP32. Đóng ứng dụng đang dùng cổng trên Windows rồi nhấn U.",
     "The chosen ESP32 is not connected. Connect it, or press O to choose another one.": "Bo đã chọn chưa được cắm. Hãy cắm bo đó, hoặc nhấn O để chọn bo khác.",
     "Another ESP32 is connected. Press O to choose a board.": "Có thêm bo ESP32 đang cắm. Nhấn O để chọn bo.",
@@ -1103,7 +1104,7 @@ VI.update({
     "Unsupported model metadata": "Thông tin mô hình chưa được hỗ trợ trên ESP32.",
     "Normalization is too small for float32": "Hệ số chuẩn hóa của mô hình quá nhỏ.",
     "Expected a matching ESP-IDF bootloader and application":
-        "Bo cần có sẵn bộ khởi động và ứng dụng ESP-IDF phù hợp. Với ESP32-S3 N16R8, hãy cài strix_4.0 ở tab 2 trước.",
+        "Bo cần có sẵn bộ khởi động và ứng dụng ESP-IDF phù hợp. Với ESP32-S3 hoặc ESP32, hãy cài strix_4.0 ở tab 2 trước.",
     "Model checksum mismatch": "Mô hình trên ESP32 không khớp với tệp trên máy tính.",
     "Standalone firmware did not start": "Firmware vừa nạp chưa khởi động. Kiểm tra bo ở tab 5.",
     "No bootable application slot": "Không tìm thấy phân vùng ứng dụng có thể khởi động.",
@@ -1143,8 +1144,8 @@ VI.update({
         "Xóa bộ khởi động, ứng dụng, mô hình và cấu hình trên {port}. Giữ kết nối USB.",
     "This app has no bootloader for this board. Only a backup can bring it back.":
         "Ứng dụng không có bộ khởi động cho bo này. Chỉ bản sao lưu mới giúp bo chạy lại.",
-    "The board stays blank until you flash it. Page 2 installs a built-in detector on an ESP32-S3 N16R8. Backups and restore returns a saved firmware.":
-        "Bo sẽ trống cho đến khi bạn nạp lại. Tab 2 cài được mô hình tích hợp lên ESP32-S3 N16R8. Bản sao và khôi phục đưa firmware đã lưu trở lại.",
+    "The board stays blank until you flash it. Page 2 installs a built-in detector on an ESP32-S3 or ESP32. Backups and restore returns a saved firmware.":
+        "Bo sẽ trống cho đến khi bạn nạp lại. Tab 2 cài được mô hình tích hợp lên ESP32-S3 hoặc ESP32. Bản sao và khôi phục đưa firmware đã lưu trở lại.",
     "The flash is already empty.": "Flash đã trống sẵn.", "No backup will be saved.": "Sẽ không lưu bản sao nào.",
     "Erase entire flash": "Xóa toàn bộ flash",
     "The flash is not empty after the erase. Try again.": "Flash chưa trống sau khi xóa. Hãy thử lại.",
@@ -1154,14 +1155,14 @@ VI.update({
 VI.update({
     "Blank board": "Bo trống",
     "The flash is empty, so there is nothing to back up.": "Flash đang trống nên không có gì để sao lưu.",
-    "Can install": "Có thể cài", "Can install on ESP32-S3 N16R8": "Có thể cài lên ESP32-S3 N16R8",
+    "Can install": "Có thể cài", "Can install on ESP32-S3 and ESP32": "Có thể cài lên ESP32-S3 và ESP32",
     "The board is blank. Write {name} with a bootloader and partition table to {port}. Keep USB connected.":
         "Bo đang trống. Ghi {name} cùng bộ khởi động và bảng phân vùng vào {port}. Giữ kết nối USB.",
     "Replace the bootloader, partition table and app on {port} with {name}. The microphone and alert settings stay. Keep USB connected.":
         "{name} sẽ thay bộ khởi động, bảng phân vùng và ứng dụng trên {port}. Cài đặt mic và cảnh báo được giữ nguyên. Giữ kết nối USB.",
     "Replace the bootloader, partition table and app on {port} with {name}. This also clears settings saved by the previous firmware. Keep USB connected.":
         "{name} sẽ thay bộ khởi động, bảng phân vùng và ứng dụng trên {port}. Cấu hình do firmware cũ lưu cũng bị xóa. Giữ kết nối USB.",
-    "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.": "Firmware này cần ESP32-S3 N16R8 có flash 16 MB và PSRAM octal.",
+    "This firmware needs an ESP32-S3 or an ESP32 with two cores and at least 4 MB of flash.": "Firmware này cần ESP32-S3 hoặc ESP32 hai nhân, có flash từ 4 MB.",
     "Write detector firmware": "Ghi firmware", "Write bootloader and partition table": "Ghi bộ khởi động và bảng phân vùng",
     "Confirm the detector starts": "Kiểm tra mô hình đã chạy",
     "Restore entire flash": "Khôi phục toàn bộ flash",
@@ -1361,7 +1362,6 @@ VI.update({
     "Test microphone": "Thử mic",
     "Test alert": "Thử báo động",
     "Connect the microphone with the power off. Use 3V3, never 5V.": "Hãy nối mic khi đã ngắt điện. Dùng chân 3V3, không dùng 5V.",
-    "Use GPIO 1-18, 21, 38-42, 47 or 48.": "Hãy dùng GPIO 1-18, 21, 38-42, 47 hoặc 48.",
     "Use a different GPIO for each signal.": "Mỗi tín hiệu cần một GPIO riêng.",
     "Listening for 3 seconds. Clap or speak near the microphone.": "Đang nghe 3 giây. Hãy vỗ tay hoặc nói gần mic.",
     "No signal. Check the wiring, the GPIO numbers and the channel.": "Không có tín hiệu. Hãy kiểm tra dây nối, số GPIO và kênh.",

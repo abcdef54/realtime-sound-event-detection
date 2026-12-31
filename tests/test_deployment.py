@@ -8,6 +8,7 @@ import pytest
 
 from rsed.deployment import flash
 
+N16R8 = dict(chip="esp32s3", mac="aa", size=1 << 24, revision=2, octal=True)
 
 def test_backup_roundtrip_and_tampering(tmp_path, monkeypatch):
     pytest.importorskip("esptool")
@@ -78,9 +79,10 @@ def ota_entry(number, state=2):
 
 
 def test_follow_the_app_that_the_bootloader_starts():
-    from rsed.deployment.image import DETECTOR
+    pytest.importorskip("esptool")
+    from rsed.deployment.image import detector_parts
     from rsed.deployment.layout import app_slot
-    table = (DETECTOR / "partitions.bin").read_bytes()
+    table = detector_parts(N16R8, "strix_4.0")[0][0x8000:]
     first, second = (0x20000, 0x600000), (0x620000, 0x600000)
     # Read from an ESP32-S3 after its first start with this table.
     seen = bytes.fromhex("01000000" + "ff" * 20 + "020000009a984347")
@@ -181,11 +183,11 @@ def firmware_app(text, project=b"blink"):
     return data
 
 
-def keep(folder, data, created="20261218T141229Z", mac="aa"):
+def keep(folder, data, created="20261218T141229Z", mac="aa", board=N16R8):
     folder.mkdir(parents=True)
     (folder/"flash.bin").write_bytes(data)
     (folder/"board.json").write_text(json.dumps(dict(
-        chip="esp32s3", mac=mac, revision=2, octal=True, size=len(data), sha256=flash.digest(data), created=created)))
+        board, mac=mac, size=len(data), sha256=flash.digest(data), created=created)))
     return folder
 
 
@@ -431,25 +433,39 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
     asyncio.run(exercise())
 
 
-def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
+def test_choose_the_firmware_and_the_layout_of_a_board():
+    from rsed.deployment.image import detector_build
+    for changes, build in (
+            ({}, ("esp32s3-psram", 16)), (dict(size=1 << 25), ("esp32s3-psram", 16)), (dict(size=1 << 23), ("esp32s3", 8)),
+            (dict(octal=False), ("esp32s3", 16)), (dict(octal=False, size=1 << 22), ("esp32s3", 4)),
+            (dict(chip="esp32", octal=False, cores=2), ("esp32", 16)), (dict(chip="esp32", octal=False, size=1 << 22), ("esp32", 4)),
+            (dict(chip="esp32", octal=False, cores=1), None), (dict(size=1 << 21), None), (dict(octal_flash=True), None),
+            (dict(chip="esp32c3", octal=False), None), (dict(chip="esp32s2", octal=False), None)):
+        assert detector_build(dict(N16R8, **changes)) == build, changes
+
+
+@pytest.mark.parametrize("board", [
+    N16R8, dict(N16R8, octal=False, size=1 << 23), dict(N16R8, octal=False, size=1 << 22),
+    dict(chip="esp32", mac="aa", size=1 << 22, revision=300, octal=False, cores=2)],
+    ids=lambda board: f"{board['chip']}-{board['size'] >> 20}")
+def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch, board):
     """Start from nothing, from another layout and from RSED, then bring the old flash back."""
     esptool = pytest.importorskip("esptool")
     from rsed.deployment.archive import builtin_hashes, contents
-    from rsed.deployment.image import detector_chunks, detector_manifest, detector_parts
+    from rsed.deployment.image import boot_offset, detector_chunks, detector_manifest, detector_parts
     from rsed.deployment.layout import app_slot
-    board = dict(chip="esp32s3", mac="aa", size=1 << 24, revision=2, octal=True)
-    apps = detector_manifest()["apps"]
-    assert {entry["bundle_sha256"]: name for name, entry in apps.items()} == builtin_hashes()
-    for name, entry in apps.items():
+    bundles = detector_manifest()["bundles"]
+    assert {bundle: name for name, bundle in bundles.items()} == builtin_hashes()
+    for name, bundle in bundles.items():
         data = bytearray(firmware_app(b""))
-        data[65536:] = detector_parts(board, name)[2]
+        data[65536:] = detector_parts(board, name)[1]
         data[0x8000:0x8020] = struct.pack("<HBBII16sI", 0x50AA, 0, 0, 0x10000, len(data) // 4096 * 4096 - 0x10000, b"factory", 0)
         data[0x8030:0x8040] = hashlib.md5(data[0x8000:0x8020]).digest()
-        assert contents(bytes(data)) == (name, entry["bundle_sha256"])
-    boot, table, app = detector_parts(board, "strix_4.0")
-    for wrong in (dict(chip="esp32c3"), dict(octal=False), dict(size=1 << 23)):
-        with pytest.raises(ValueError, match="N16R8"):
-            detector_parts(dict(board, **wrong), "strix_4.0")
+        assert contents(bytes(data)) == (name, bundle)
+    head, app = detector_parts(board, "strix_4.0")
+    boot, table, start = head[:0x8000], head[0x8000:], boot_offset(board)
+    with pytest.raises(ValueError, match="at least 4 MB"):
+        detector_parts(dict(board, chip="esp32c3"), "strix_4.0")
 
     actual, writes = bytearray(), []
 
@@ -464,7 +480,7 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
 
     blank = flash.blank(board["size"])
     foreign = bytearray(blank)
-    foreign[:4], foreign[0x8000:0x8020], foreign[0x200000:0x200100] = b"\xe9old", bytes(32), bytes(256)
+    foreign[start:start+4], foreign[0x8000:0x8020], foreign[0x200000:0x200100] = b"\xe9old", bytes(32), bytes(256)
     ours = bytearray(blank)
     ours[:len(boot)], ours[0x8000:0x8000+len(table)], ours[0x9000:0x9010] = boot, table, b"settings saved  "
     ours[0x12000:0x12010], ours[0x20000:0x120000] = b"network settings", b"\xe9" + bytes(0xfffff)
@@ -476,16 +492,21 @@ def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch):
     older[0x8000:0x9000], older[0x10000:0x120000] = single_app(b"factory"), b"\xe9" + bytes(0x10ffff)
     other = bytearray(older)
     other[0x8000:0x9000] = single_app(b"other")
+    # The bootloader of a smaller flash cannot reach the whole layout.
+    smaller = bytearray(ours)
+    smaller[start+3] ^= 0x10
 
     for name, before, boot_area, settings in (
             ("blank", blank, True, ()), ("foreign", bytes(foreign), True, ()), ("ours", bytes(ours), False, (0x9000, 0x12000)),
-            ("updated", bytes(updated), True, (0x9000, 0x12000)), ("older", bytes(older), True, (0x9000,)),
-            ("other", bytes(other), True, ())):
+            ("updated", bytes(updated), True, (0x9000, 0x12000)), ("smaller", bytes(smaller), True, (0x9000, 0x12000)),
+            ("older", bytes(older), True, (0x9000,)), ("other", bytes(other), True, ())):
+        if name in ("older", "other") and board != N16R8:
+            continue
         actual[:], writes[:] = before, []
-        folder = None if name == "blank" else keep(tmp_path/name, before)
+        folder = None if name == "blank" else keep(tmp_path/name, before, board=board)
         assert (len(detector_chunks(board, before, "strix_4.0")) > 1) == boot_area
         flash.install(None, board, folder, "strix_4.0", print)
-        assert contents(bytes(actual)) == ("strix_4.0", apps["strix_4.0"]["bundle_sha256"]) and app_slot(actual)
+        assert contents(bytes(actual)) == ("strix_4.0", bundles["strix_4.0"]) and app_slot(actual)
         assert actual[0x20000:0x20000+len(app)] == app and actual[:len(boot)] == boot
         assert actual[0x8000:0x8000+len(table)] == table and actual[0x10000:0x12000] == b"\xff" * 0x2000
         assert (writes[-1][0] == 0) == boot_area
@@ -532,10 +553,10 @@ def test_alerts_that_the_board_saves_do_not_change_a_backup(tmp_path, monkeypatc
     esptool = pytest.importorskip("esptool")
     from rsed.deployment.image import detector_parts
     monkeypatch.setenv("RSED_HOME", str(tmp_path))
-    board = dict(chip="esp32s3", mac="aa", size=1 << 24, revision=2, octal=True)
-    boot, table, app = detector_parts(board, "strix_4.0")
+    board = N16R8
+    head, app = detector_parts(board, "strix_4.0")
     source = bytearray(flash.blank(board["size"]))
-    source[:len(boot)], source[0x8000:0x8000+len(table)], source[0x20000:0x20000+len(app)] = boot, table, app
+    source[:len(head)], source[0x20000:0x20000+len(app)] = head, app
     folder = keep(flash.backups() / "a", bytes(source))
     actual = bytearray(source)
 
@@ -662,7 +683,7 @@ def test_install_and_whole_flash_restore_ask_first(tmp_path, monkeypatch):
     from rsed.tui.app import RsedApp
     monkeypatch.setenv("RSED_HOME", str(tmp_path))
     monkeypatch.setattr(connection, "board_mac", lambda port: "aa")
-    strix = dict(detector="Strix 4.0", bundle_sha256=detector_manifest()["apps"]["strix_4.0"]["bundle_sha256"], model_ok="1",
+    strix = dict(detector="Strix 4.0", bundle_sha256=detector_manifest()["bundles"]["strix_4.0"], model_ok="1",
                  serial_port="manual", hazards=[], sites=[], mic="none")
     calls, ready = [], dict(folder="", port="manual", blank=True, boot=True, keeps=False, board=dict(mac="aa"))
 

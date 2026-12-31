@@ -59,7 +59,7 @@ def backup(port: str = "auto", *, progress: Callable[[str], None] | None = None)
 
 def install(model: str, port: str = "auto", *, audio: str | Path | None = None, backup: bool = True,
             confirm: Callable[[dict], bool] | None = None, progress: Callable[[str], None] | None = None) -> dict:
-    """Put a built-in detector on an ESP32-S3 N16R8, or an INT8 package on a supported ESP32.
+    """Put a built-in detector on an ESP32-S3 or a dual-core ESP32, or an INT8 package on a supported ESP32.
 
     An INT8 package repeats `audio` from the flash when no computer is connected. Without `audio` it uses a demo tone.
     A `progress` object with a method `percent` also gets how much of the flash is read.

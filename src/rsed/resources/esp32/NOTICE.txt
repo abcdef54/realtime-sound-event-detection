@@ -1,4 +1,4 @@
-RSED detector firmware for ESP32-S3 N16R8
+RSED detector firmware for ESP32-S3 and ESP32
 Source and build instructions: rsed_c/firmware and rsed_c/README.md
 
 Under Apache 2.0:

@@ -67,6 +67,8 @@ def connection(port):
         mac = bytes(esp.read_mac())
         require(len(mac) == 6 and any(mac) and mac != b"\xff"*6, "Invalid board identity")
         octal = chip == "esp32s3" and esp.get_psram_cap() in (1, 3)
+        octal_flash = chip == "esp32s3" and bool(esp.flash_type())
+        cores = 1 if any("Single Core" in feature for feature in esp.get_chip_features()) else 2
         esp = esptool.run_stub(esp)
         esptool.attach_flash(esp)
         size = flash_size_bytes(esptool.detect_flash_size(esp) or "0MB")
@@ -74,7 +76,7 @@ def connection(port):
         esp.flash_set_parameters(size)
         esp.change_baud(460800)
         yield esp, dict(chip=chip, mac=mac.hex(":"), size=size, octal=octal,
-                        revision=esp.get_chip_revision())
+                        octal_flash=octal_flash, cores=cores, revision=esp.get_chip_revision())
     finally:
         try:
             esptool.reset_chip(esp)

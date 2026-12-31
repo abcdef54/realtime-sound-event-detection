@@ -139,16 +139,16 @@ class FirmwareActions:
         def erased(_):
             self.device_result({})
             self.push_screen(Details(self.tr("Board erased"), Text(self.tr(
-                "The board stays blank until you flash it. Page 2 installs a built-in detector on an ESP32-S3 N16R8. "
+                "The board stays blank until you flash it. Page 2 installs a built-in detector on an ESP32-S3 or ESP32. "
                 "Backups and restore returns a saved firmware."))))
 
         def checked(state):
-            from ..deployment.image import detector_board
+            from ..deployment.image import detector_build
             if state["blank"]:
                 self.push_screen(Details(self.tr("Blank board"), Text(self.tr("The flash is already empty."))))
                 return
             text = self.tr("Erase the bootloader, app, models and saved settings on {port}. Keep USB connected.", port=state["port"])
-            if not detector_board(state["board"]):
+            if not detector_build(state["board"]):
                 text += "\n" + self.tr("This app has no bootloader for this board. Only a backup can bring it back.")
             self.ask_write(self.tr("Erase the whole board?"), text, "Erase board", state,
                            lambda watch, source: jobs.run("erase", state["port"], watch, **source), erased, confirm=True)
@@ -232,7 +232,7 @@ class FirmwareActions:
 
     def installable(self, name):
         from ..deployment.image import detector_manifest
-        return name in detector_manifest()["apps"] and self.board_info.get("chip", "esp32s3") == "esp32s3"
+        return name in detector_manifest()["bundles"] and self.board_info.get("chip", "esp32s3") in ("esp32s3", "esp32")
 
     def outdated(self):
         """The running detector is a built-in one, from a build without the microphone."""
@@ -251,7 +251,7 @@ class FirmwareActions:
             current = tr("Needs an ESP-IDF build" if detail else "PC only")
             running = self.board_model() == name
             if self.installable(name):
-                current = tr("Can install on ESP32-S3 N16R8" if detail else "Can install")
+                current = tr("Can install on ESP32-S3 and ESP32" if detail else "Can install")
         chips = self.board_facts()[0].get(self.model_hash(name), {})
         facts = [tr("Running") + (" · " + tr("F updates") if self.outdated() else "")] if running else []
         if chips:
@@ -263,7 +263,7 @@ class FirmwareActions:
         return "  ·  ".join(dict.fromkeys(facts)) if detail else facts[0]
 
     def action_flash_detector(self):
-        from ..deployment.image import detector_board
+        from ..deployment.image import detector_build
         if self.busy or self.page != 2:
             return
         name = self.highlighted_model()
@@ -275,7 +275,7 @@ class FirmwareActions:
                             self.tr("Convert this model to INT8 on page 8 first."), severity="warning")
         elif name and name == self.board_model() and not self.outdated():
             self.notify(self.tr("{name} is already running on the ESP32.", name=name))
-        elif (item := self.board_backup(name)) and not (self.installable(name) and detector_board(item.meta)):
+        elif (item := self.board_backup(name)) and not (self.installable(name) and detector_build(item.meta)):
             self.restore_backup(item)  # Otherwise the packaged build is the same detector with newer firmware.
         elif self.installable(name):
             self.install_detector(name)

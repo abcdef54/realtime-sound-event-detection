@@ -1001,9 +1001,10 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
 
         def read():
             with connected(port) as (_, board):
-                if "mic" not in board.info():
+                info = board.info()
+                if "mic" not in info:
                     raise ValueError(NO_SUPPORT)
-                return board.settings()
+                return board.settings(), info
 
         def closed(settings):
             if settings:
@@ -1012,7 +1013,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
                            self.device_result, on_error=self.handle_probe_error)
 
         self.start_job(self.tr("ESP32 microphone"), read,
-                       lambda settings: self.push_screen(BoardMicSettings(port, settings), closed))
+                       lambda found: self.push_screen(BoardMicSettings(port, *found), closed))
 
     def action_board_wifi(self) -> None:
         from ..reallife.board_wifi import read

@@ -14,18 +14,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
 
-from ..runtime.board import DetectBoard
+from ..runtime.board import DetectBoard, USB_ID
 
 AUTO = "auto"
 MAC = re.compile(r"[0-9a-f]{2}(?::[0-9a-f]{2}){5}", re.I)
-USB_ID = (0x303A, 0x1001)
 _USB_LOCK = Lock()
 NO_BOARD = "Waiting for an ESP32. For a USB adapter, press O to select its port."
 AWAY = "The chosen ESP32 is not connected. Connect it, or press O to choose another one."
 MULTIPLE = "Multiple ESP32 boards found. Press O to select a port."
 NO_USBIPD = "WSL needs usbipd-win to attach USB devices. Install it on Windows or select a port with O."
 CHECK_USBIPD = "Cannot read USB devices. Check usbipd list in PowerShell."
-WRONG_FIRMWARE = ("No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 N16R8, "
+WRONG_FIRMWARE = ("No RSED reply. Close other serial monitors. To install RSED on an ESP32-S3 or ESP32, "
                   "choose strix_4.0 on page 2 and press F.")
 
 
@@ -71,6 +70,13 @@ def _here() -> list[Board]:
 def candidates(port: str = AUTO) -> list[str]:
     """The open ports of every board, or of the board with this MAC."""
     return [board.port for board in _here() if port == AUTO or board.mac == _mac(port)]
+
+
+def adapters() -> list[tuple[str, str]]:
+    """The ports of USB adapters and their names. The original ESP32 needs one. Only the user can tell what is behind it."""
+    from serial.tools.list_ports import comports
+    return sorted((p.device, p.product or p.description or "USB") for p in comports()
+                  if p.vid is not None and (p.vid, p.pid) != USB_ID)
 
 
 def boards() -> list[Board]:
@@ -176,6 +182,8 @@ def connected(port: str, *, timeout=10, current=None):
             return
         try:
             board = DetectBoard(device, timeout=timeout)
+        except TimeoutError as exc:
+            raise ConnectionIssue(WRONG_FIRMWARE) from exc
         except OSError as exc:
             if not automatic(port):
                 raise

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from dataclasses import replace
 from math import log10
-from struct import error as struct_error
 from time import monotonic, sleep
 
 from textual import on
@@ -11,7 +10,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Select, Static
 
-from ..reallife.board_mic import WIRING, level
+from ..reallife.board_mic import level, wiring
 from ..runtime.board import MicSettings
 
 SOURCES = {"none": "No microphone", "i2s": "I2S, such as INMP441 or ICS-43434", "pdm": "PDM, such as SPM1423"}
@@ -75,9 +74,9 @@ class BoardDialog(ModalScreen):
 
 
 class BoardMicSettings(BoardDialog):
-    def __init__(self, port: str, settings: MicSettings):
+    def __init__(self, port: str, settings: MicSettings, info: dict):
         super().__init__(port)
-        self.original, self.changed = settings, False
+        self.original, self.info, self.changed = settings, info, False
 
     def compose(self):
         tr, now = self.app.tr, self.original
@@ -122,13 +121,13 @@ class BoardMicSettings(BoardDialog):
     @on(Select.Changed, "#source")
     def choose_source(self, event: Select.Changed):
         # Offer the usual wiring when the type changes, and the saved pins when it changes back.
-        wiring = (self.original if event.value == self.original.source else replace(self.original, **WIRING[event.value])
-                  if event.value in WIRING else None)
-        if wiring:
+        usual = {} if event.value == self.original.source else wiring(event.value, self.info)
+        if usual or event.value == self.original.source:
+            pins = replace(self.original, **usual)
             for name in ("clk", "ws", "din"):
-                self.query_one(f"#{name}", Input).value = "" if getattr(wiring, name) < 0 else str(getattr(wiring, name))
+                self.query_one(f"#{name}", Input).value = "" if getattr(pins, name) < 0 else str(getattr(pins, name))
             gain = self.query_one("#gain_db", Select)
-            gain.value = wiring.gain_db
+            gain.value = pins.gain_db
         self.show_fields()
 
     @on(Input.Changed, "#alert_pin")
@@ -153,14 +152,9 @@ class BoardMicSettings(BoardDialog):
             values.update(clk=-1, ws=-1, din=-1)
         elif values["source"] == "pdm":
             values["ws"] = -1
-        try:
-            wanted = replace(self.original, **values)
-            wanted.pack()
-            problem = wanted.problem()
-        except (ValueError, OverflowError, struct_error):
-            problem = "Use GPIO 1-18, 21, 38-42, 47 or 48."
-        if problem:
-            self.show(self.app.tr(problem))
+        wanted = replace(self.original, **values)
+        if problem := wanted.problem(self.info):
+            self.show(self.app.tr.error(problem))
             return None
         return wanted
 

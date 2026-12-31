@@ -24,6 +24,12 @@ BAD_PINS = "The ESP32 cannot start its microphone. Check its pins."
 POLL_S = 0.1
 # Common wiring. The PDM pins are those of the microphone on a Seeed XIAO ESP32S3 Sense.
 WIRING = {"i2s": dict(clk=4, ws=5, din=6, gain_db=20), "pdm": dict(clk=42, ws=-1, din=41, gain_db=10)}
+WIRING_ESP32 = {"i2s": dict(clk=26, ws=25, din=33, gain_db=20), "pdm": dict(clk=26, ws=-1, din=33, gain_db=10)}
+
+
+def wiring(source: str, info: dict) -> dict:
+    """The usual pins of this type of microphone on the board that sent `info`"""
+    return (WIRING_ESP32 if info.get("chip") == "esp32" else WIRING).get(source, {})
 
 
 class BoardMicrophone:

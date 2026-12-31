@@ -70,6 +70,21 @@ def test_a_small_board_gives_the_windows_of_the_last_two_seconds(chunks):
             assert window.features.tolist() == [pcm[end - 64000] % 100, pcm[end - 1] % 100, windows]
 
 
+def test_each_chip_has_its_own_pins():
+    from rsed.reallife.board_mic import wiring
+    from rsed.runtime.board import MicSettings
+    esp32 = dict(chip="esp32", pins="4-5 13-14 18-19 21-23 25-27 32-33", input_pins="34-36 39")
+    for info in ({}, dict(chip="esp32s3", pins="1-18 21 38-42 47-48"), esp32):
+        for source in ("i2s", "pdm"):
+            assert MicSettings(source, **wiring(source, info)).problem(info) == ""
+    s3 = MicSettings("i2s", clk=4, ws=5, din=6)
+    assert s3.problem() == "" and s3.problem(esp32) == "Use GPIO 4-5, 13-14, 18-19, 21-23, 25-27, 32-33, 34-36, 39."
+    assert MicSettings("i2s", clk=26, ws=25, din=34).problem(esp32) == ""  # Only the data pin can be an input.
+    assert MicSettings("i2s", clk=34, ws=25, din=33).problem(esp32) == "Use GPIO 4-5, 13-14, 18-19, 21-23, 25-27, 32-33."
+    assert "different" in MicSettings("pdm", clk=26, din=26).problem(esp32)
+    assert "Use GPIO" in MicSettings(alert_pin=300).problem() and MicSettings(alert_pin=48).problem() == ""
+
+
 # The spectra of the bundled sounds, two seconds at a time, computed by an ESP32-S3 with firmware 0.26.0
 SPECTRA = {
     "glass_break": "3f02575ecc3b3b402f5959741bd792ceadf8af97e63dffbd487fd360dc45293a",

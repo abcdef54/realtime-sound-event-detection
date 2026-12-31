@@ -12,7 +12,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Select, Static
 
 from .. import __version__, ffmpeg
-from .connection import AUTO, boards, detector_on, short_id
+from .connection import AUTO, adapters, boards, detector_on, short_id
 from .player import ffplay
 from .preferences import Preferences
 from .services import FFmpeg, PROFILES
@@ -178,7 +178,9 @@ class PortPicker(ModalScreen):
                   " · ".join((tr("ESP32 on Windows"), short_id(board.id))), board.id) for board, name in found]
         taken = {board.port for board, _ in found}
         chosen = select.value
-        choices = [(tr("Automatic connection"), AUTO), *named, *((name, name) for name in ports() if name not in taken)]
+        behind = {port: f"{name} · {port}" for port, name in adapters()}
+        choices = [(tr("Automatic connection"), AUTO), *named,
+                   *((behind.get(name, name), name) for name in ports() if name not in taken)]
         with select.prevent(Select.Changed):
             select.set_options(choices)
             if chosen in [value for _, value in choices]:

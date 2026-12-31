@@ -1,4 +1,4 @@
-"""The ESP32-S3 running the detect firmware (rsed_c/firmware, RSED_APP=detect), over its USB serial port.
+"""An ESP32-S3 or ESP32 with the detect firmware (rsed_c/firmware, RSED_APP=detect), over its serial port.
 
 Needs pyserial (`pip install -e '.[board]'`). Protocol: see
 rsed_c/firmware/main/detect.cc. The board keeps the last 2 s of audio; every full 1 s chunk (once 2 s are buffered)
@@ -23,8 +23,26 @@ CMD_LOG = 15  # Only firmware with an `alert_log` line in INFO answers this. It 
 CMD_MQTT = 16  # Only firmware with an `mqtt` line in INFO answers this.
 BLOCK = 320  # samples in one block of the board's microphone
 HOP, WINDOW = 100 * BLOCK, 200 * BLOCK  # The board decides once a second, on the last two seconds.
-# The other pins of an ESP32-S3 with octal PSRAM serve flash, PSRAM, USB, UART0 or the boot mode.
-PINS = (*range(1, 19), 21, *range(38, 43), 47, 48)
+# The free pins of an ESP32-S3 with octal PSRAM, for firmware that does not list its pins in INFO.
+PINS = "1-18 21 38-42 47-48"
+USB_ID = (0x303A, 0x1001)  # the USB port in the chip
+RATES = (921600, 115200)  # over a USB adapter: the detect firmware, and the firmware for INT8 packages
+
+
+def _listed(pin: int, pins: str) -> bool:
+    """Whether a list such as "1-18 21" contains this pin"""
+    ranges = (part.partition("-") for part in pins.split())
+    return any(int(first) <= pin <= int(last or first) for first, _, last in ranges)
+
+
+def _adapter(port: str) -> bool:
+    """Whether a USB adapter provides this port. It does not reach the USB port in the chip."""
+    try:
+        from serial.tools.list_ports import comports
+        found = [(p.vid, p.pid) for p in comports(include_links=True) if p.device == port]
+    except (ImportError, OSError):
+        return False
+    return bool(found) and found[0][0] is not None and found[0] != USB_ID
 
 
 @dataclass
@@ -66,12 +84,17 @@ class MicSettings:
         source, right, clk, ws, din, gain, site, pin, low, hold, muted = cls.LAYOUT.unpack(data)
         return cls(cls.SOURCES[source], bool(right), clk, ws, din, gain, site, pin, bool(low), hold, muted)
 
-    def problem(self) -> str:
-        """Why the board would refuse these pins."""
-        used = [] if self.source == "none" else [self.clk, self.din] + ([self.ws] if self.source == "i2s" else [])
-        used += [self.alert_pin] if self.alert_pin != -1 else []
-        if any(pin not in PINS for pin in used):
-            return "Use GPIO 1-18, 21, 38-42, 47 or 48."
+    def problem(self, info: dict | None = None) -> str:
+        """Why the board would refuse these pins. `info` is what the board reports."""
+        pins = (info or {}).get("pins", PINS)
+        inputs = " ".join([pins, *filter(None, [(info or {}).get("input_pins")])])
+        outputs = [] if self.source == "none" else [self.clk] + ([self.ws] if self.source == "i2s" else [])
+        outputs += [self.alert_pin] if self.alert_pin != -1 else []
+        data = [] if self.source == "none" else [self.din]
+        for used, free in ((outputs, pins), (data, inputs)):
+            if any(not _listed(pin, free) for pin in used):
+                return f"Use GPIO {free.replace(' ', ', ')}."
+        used = outputs + data
         return "Use a different GPIO for each signal." if len(set(used)) < len(used) else ""
 
 
@@ -211,6 +234,27 @@ class DetectBoard:
         self.s.dtr = False
         time.sleep(1.0)
         self.s.reset_input_buffer()
+        if _adapter(self.s.port):
+            self._find_rate()
+
+    def _find_rate(self) -> None:
+        """Ask at each speed until the board answers. Some adapters restart the chip when their port opens."""
+        timeout, self.s.timeout = self.s.timeout, 1.0
+        end = time.monotonic() + 8
+        try:
+            while time.monotonic() < end:
+                for rate in RATES:
+                    self.s.baudrate = rate
+                    self.s.reset_input_buffer()
+                    try:
+                        self.info()
+                        return
+                    except (TimeoutError, ValueError):
+                        continue
+        finally:
+            self.s.timeout = timeout
+        self.s.close()
+        raise TimeoutError("no reply from the board")
 
     def reopen(self, port: str) -> None:
         """Connect again after the cable or the power came back. The port can have another name."""

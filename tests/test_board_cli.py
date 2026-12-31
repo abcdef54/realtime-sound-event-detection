@@ -477,6 +477,7 @@ def two_boards(monkeypatch):
              connection.Board("7c:e8:b1:00:00:02", bus="1-1", shared=False)]
     monkeypatch.setattr(connection, "boards", lambda: found)
     monkeypatch.setattr(connection, "detector_on", lambda port: "Strix 4.0")
+    monkeypatch.setattr(connection, "adapters", lambda: [])
     return found
 
 
@@ -488,14 +489,16 @@ def terminal(monkeypatch, *answers):
     return asked
 
 
-def test_board_list(two_boards, capsys):
+def test_board_list(two_boards, monkeypatch, capsys):
     main(["board", "list"])
     out = capsys.readouterr().out
     assert "1  Strix 4.0       /dev/ttyACM0    7c:e8:b1:00:00:01" in out
     assert "2  not known yet   on Windows      7c:e8:b1:00:00:02" in out and "usbipd bind --busid 1-1" in out
     two_boards.clear()
+    monkeypatch.setattr(connection, "adapters", lambda: [("COM5", "CP2102N")])
     main(["board", "list"])
-    assert "No ESP32 found" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "No ESP32 found" in out and "use --port COM5" in out
 
 
 def test_several_boards_ask_once_in_a_terminal(device, two_boards, monkeypatch, capsys):

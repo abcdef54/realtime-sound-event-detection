@@ -15,7 +15,7 @@ from .flash import digest, require
 from .layout import app_slot, kept_settings, SECTOR, TABLE
 
 IMAGES = Path(__file__).resolve().parents[1] / "resources/standalone"
-DETECTOR = IMAGES.parent / "esp32s3"
+DETECTOR = IMAGES.parent / "esp32"
 HEADER = struct.Struct("<8s7I2f68s32s")
 OFFSET = 0x90000
 
@@ -24,36 +24,58 @@ def detector_manifest():
     return json.loads((DETECTOR / "manifest.json").read_text(encoding="utf-8"))
 
 
-def detector_board(board):
-    return board["chip"] == "esp32s3" and board["octal"] and board["size"] == 1 << 24
+def detector_build(board):
+    """The kind of detector firmware for a board, and the megabytes of flash that its layout uses. None: nothing fits."""
+    chip, size = board["chip"], min(board["size"] >> 20, 16)
+    if chip not in ("esp32", "esp32s3") or size < 4 or board.get("cores", 2) < 2 or board.get("octal_flash"):
+        return None
+    # The octal PSRAM of a smaller module stays unused, because only the layout of 16 MB has room for this firmware.
+    return ("esp32s3-psram" if chip == "esp32s3" and board["octal"] and size == 16 else chip), size
+
+
+def unpack(name, expected):
+    data = lzma.decompress((DETECTOR / (name + ".xz")).read_bytes())
+    require(expected is None or digest(data) == expected, "Invalid firmware image")
+    return data
 
 
 def detector_parts(board, name):
-    """The packaged bootloader, partition table and detector app, for the one board they were built for."""
-    require(detector_board(board), "This firmware needs an ESP32-S3 N16R8 with 16 MB flash and octal PSRAM.")
+    """The start of the flash, up to the end of the partition table, and the detector app."""
+    build = detector_build(board)
+    require(build, "This firmware needs an ESP32-S3 or an ESP32 with two cores and at least 4 MB of flash.")
+    kind, size = build
     manifest = detector_manifest()
-    boot, table = ((DETECTOR / file).read_bytes() for file in ("bootloader.bin", "partitions.bin"))
-    # The app is stored without its feature model, which the PC detector already ships.
-    entry = manifest["apps"][name]
-    rest = lzma.decompress((DETECTOR / (name + ".xz")).read_bytes())
-    at = entry["model_offset"]
-    app = rest[:at] + (bundle_path(name) / "features_int8.tflite").read_bytes() + rest[at:]
-    require(digest(app) == entry["sha256"] and digest(boot) == manifest["files"]["bootloader.bin"]
-            and digest(table) == manifest["files"]["partitions.bin"], "Invalid firmware image")
-    minimum, maximum = struct.unpack_from("<HH", boot, 15)
+    layout = f"{board['chip']}-{size}mb"
+    head = unpack(layout, manifest["boot"][layout])
+    # The apps are stored without their feature models, which the PC detectors already ship.
+    entry, model = manifest["builds"][kind][name], (bundle_path(name) / "features_int8.tflite").read_bytes()
+    if kind != "esp32s3-psram":
+        from .network import convert
+        model = convert(model)[0]
+    rest = unpack(kind, None)[entry["start"]:entry["start"] + entry["size"]]
+    app = rest[:entry["model_at"]] + model + rest[entry["model_at"]:]
+    require(digest(app) == entry["sha256"], "Invalid firmware image")
+    minimum, maximum = struct.unpack_from("<HH", head, boot_offset(board) + 15)
     require(minimum <= board["revision"] <= maximum, "Unsupported chip revision")
-    return boot, table, app
+    return head, app
+
+
+def boot_offset(board):
+    from esptool.targets import CHIP_DEFS
+    return CHIP_DEFS[board["chip"]].BOOTLOADER_FLASH_OFFSET
 
 
 def detector_chunks(board, original, name):
     """Replace only the app when the board already has this partition table. Otherwise write a new layout, boot area
     last. The settings of an older RSED firmware stay in place."""
-    boot, table, app = detector_parts(board, name)
+    head, app = detector_parts(board, name)
+    boot, table = boot_offset(board), head[TABLE:]
     n = (len(app) + SECTOR-1) // SECTOR * SECTOR
-    head = boot.ljust(TABLE, b"\xff") + table
     offset, size = app_slot(head.ljust(board["size"], b"\xff"))
     require(n <= size, "Invalid firmware image")
-    if original[TABLE:TABLE+len(table)] == table and original[0] == 0xe9 and original[12:14] == boot[12:14]:
+    # The bootloader fits when it has the same magic number, flash settings and chip.
+    if original[TABLE:TABLE+len(table)] == table and all(
+            original[boot+a:boot+b] == head[boot+a:boot+b] for a, b in ((0, 1), (2, 4), (12, 14))):
         try:
             app_slot(original)
             return [(offset, app + original[offset+len(app):offset+n])]
@@ -63,6 +85,12 @@ def detector_chunks(board, original, name):
     for start, end in kept_settings(original, table):
         head[start:end] = original[start:end]
     return [(offset, app.ljust(n, b"\xff")), (0, bytes(head))]
+
+
+def keeps_settings(board, original):
+    """Whether the board has saved settings that stay when detector_chunks writes a new layout"""
+    kind, size = detector_build(board)
+    return bool(kept_settings(original, unpack(f"{board['chip']}-{size}mb", None)[TABLE:]))
 
 
 def firmware(board):
