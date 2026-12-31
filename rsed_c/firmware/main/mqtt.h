@@ -1,9 +1,19 @@
-// The MQTT server for the alerts of the detect app: its settings, and what the PC can read about it.
+// Send the alerts in flash to an MQTT server over TLS, and tell the server that the board is alive.
+//
+// An alert counts as sent only when the server confirms it. Until then it stays in flash, so a loss of the network, the
+// server or the power only delays it. The server can get an alert twice, with the same `id`.
+// All of this runs on core 1. The analysis on core 0 never waits for it.
 #pragma once
+#include <atomic>
 #include <string.h>
 
 #include "alerts.h"
+#include "esp_crt_bundle.h"
+#include "esp_tls_errors.h"
+#include "mqtt_client.h"
+#include "mqtt_message.h"
 #include "settings.h"
+#include "wifi.h"
 
 // Sent over USB and stored in NVS as it is. The board never sends the password back.
 struct MqttConfig {
@@ -17,6 +27,7 @@ struct MqttConfig {
 static_assert(sizeof(MqttConfig) == 2372, "The PC sends 2372 bytes");
 
 enum : uint8_t { kMqttOff, kMqttWaiting, kMqttConnecting, kMqttConnected, kMqttRetrying, kMqttFailed };
+enum : uint8_t { kNoProblem, kBadAddress, kBadCertificate, kBadLogin, kLost };
 
 // The reply to the PC
 struct MqttStatus {
@@ -33,9 +44,29 @@ struct MqttStatus {
 };
 static_assert(sizeof(MqttStatus) == 212, "The PC reads 212 bytes");
 
-static MqttConfig* g_mqtt;   // PSRAM. Changed only by app_main before the USB task starts, then by that task
+static constexpr uint32_t kMaxServerRetryS = 60;
+static constexpr uint32_t kAliveS = 60;       // between two status messages
+static constexpr int kKeepAliveS = 30;        // The server notices a dead board after 1.5 times this.
+static constexpr int kConfirmMs = 20000;      // the longest wait for the confirmation of the server
+static constexpr uint32_t kSendTogether = 16;
+
+static SemaphoreHandle_t g_mqtt_lock = xSemaphoreCreateMutex();
+static MqttConfig* g_mqtt;                    // PSRAM. Written by the USB task, copied by the MQTT task, both with the lock
+static bool g_mqtt_new;                       // with the lock: the MQTT task has not seen these settings
 static uint32_t g_device;
-static uint8_t g_mqtt_state;
+static std::atomic<uint8_t> g_mqtt_state, g_mqtt_problem;
+
+struct MqttLock {
+    MqttLock() { xSemaphoreTake(g_mqtt_lock, portMAX_DELAY); }
+    ~MqttLock() { xSemaphoreGive(g_mqtt_lock); }
+};
+
+// Written by the task of the MQTT client
+static std::atomic<bool> g_link_up, g_link_down;
+static std::atomic<uint32_t> g_confirmed;
+static std::atomic<uint8_t> g_link_problem;
+
+static const char* restart_cause(void);
 
 static bool mqtt_config_ok(const MqttConfig& c)
 {
@@ -45,10 +76,235 @@ static bool mqtt_config_ok(const MqttConfig& c)
     return host ? c.port && (user || !password) : !user && !password && !c.ca_bytes;
 }
 
-static void mqtt_use(const MqttConfig& config)
+static bool mqtt_ready(void)
 {
-    *g_mqtt = config;
-    g_mqtt_state = config.host[0] ? kMqttWaiting : kMqttOff;
+    return g_wifi_state == kWifiJoined && time(nullptr) > kClockSet;  // Certificates need the time.
+}
+
+// The state belongs to the newest settings. The MQTT task can still be busy with the old ones.
+static void mqtt_show(uint8_t state, int problem = -1)
+{
+    MqttLock lock;
+    if (g_mqtt_new) return;
+    g_mqtt_state = state;
+    if (problem >= 0) g_mqtt_problem = problem;
+}
+
+static uint8_t link_problem(const esp_mqtt_error_codes_t& e)
+{
+    if (e.error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED) {
+        return e.connect_return_code == MQTT_CONNECTION_REFUSE_BAD_USERNAME ||
+               e.connect_return_code == MQTT_CONNECTION_REFUSE_NOT_AUTHORIZED ? kBadLogin : kBadAddress;
+    }
+    return e.esp_tls_cert_verify_flags || e.esp_tls_last_esp_err == ESP_ERR_MBEDTLS_SSL_HANDSHAKE_FAILED ? kBadCertificate
+                                                                                                        : kBadAddress;
+}
+
+static void on_mqtt_event(void*, esp_event_base_t, int32_t id, void* data)
+{
+    if (id == MQTT_EVENT_CONNECTED) {
+        g_link_up = true;
+    } else if (id == MQTT_EVENT_PUBLISHED) {
+        g_confirmed++;
+    } else if (id == MQTT_EVENT_ERROR) {
+        if (!g_link_up) g_link_problem = link_problem(*((esp_mqtt_event_handle_t)data)->error_handle);
+    } else if (id == MQTT_EVENT_DISCONNECTED) {
+        g_link_down = true;
+    }
+}
+
+// Below the USB task (2) on the same core. The USB driver drops bytes when its 4 KB buffer is full, and TLS can keep the
+// core busy for longer than the PC needs to fill it.
+static constexpr int kMqttPriority = 1;
+
+static esp_mqtt_client_handle_t link_open(const MqttConfig& config)
+{
+    static char id[16], status[32], gone[48];  // The client only copies some of its settings.
+    snprintf(id, sizeof id, "rsed-%08x", (unsigned)g_device);
+    snprintf(gone, sizeof gone, "{\"online\":false,\"device\":\"%08x\"}", (unsigned)g_device);
+    topic(status, g_device, "status");
+    esp_mqtt_client_config_t c = {};
+    c.broker.address.transport = MQTT_TRANSPORT_OVER_SSL;
+    c.broker.address.hostname = config.host;
+    c.broker.address.port = config.port;
+    if (config.ca_bytes) {
+        c.broker.verification.certificate = (const char*)config.ca;
+        c.broker.verification.certificate_len = config.ca_bytes;
+    } else {
+        c.broker.verification.crt_bundle_attach = esp_crt_bundle_attach;
+    }
+    c.credentials.client_id = id;
+    if (config.user[0]) {
+        c.credentials.username = config.user;
+        c.credentials.authentication.password = config.password;
+    }
+    c.session.last_will.topic = status;  // The server sends this one when the board disappears.
+    c.session.last_will.msg = gone;
+    c.session.last_will.qos = 1;
+    c.session.last_will.retain = 1;
+    c.session.keepalive = kKeepAliveS;
+    c.session.message_retransmit_timeout = 2 * kConfirmMs;  // This file sends again, after a new connection.
+    c.network.disable_auto_reconnect = true;
+    c.network.timeout_ms = 10000;
+    c.task.priority = kMqttPriority;
+    g_link_up = g_link_down = false;
+    g_link_problem = kBadAddress;
+    esp_mqtt_client_handle_t link = esp_mqtt_client_init(&c);
+    if (!link) return nullptr;
+    if (esp_mqtt_client_register_event(link, MQTT_EVENT_ANY, on_mqtt_event, nullptr) != ESP_OK ||
+        esp_mqtt_client_start(link) != ESP_OK) {
+        esp_mqtt_client_destroy(link);
+        return nullptr;
+    }
+    return link;
+}
+
+static bool link_good(void)
+{
+    return g_link_up && !g_link_down && g_wifi_state == kWifiJoined;
+}
+
+static bool send_status(esp_mqtt_client_handle_t link)
+{
+    static Text text;
+    char where[32];
+    const time_t now = time(nullptr);
+    const WifiStatus wifi = wifi_status();
+    text.length = 0;
+    add(text, "{\"online\":true,\"device\":\"%08x\"", (unsigned)g_device);
+    add_time(text, now);
+    add(text, ",\"uptime_s\":%u,\"last_start\":\"%s\",\"detector\":\"%s\",\"profile\":\"%s\",\"microphone\":\"%s\"",
+        (unsigned)(esp_timer_get_time() / 1000000), restart_cause(), kCfg->name, kCfg->sites[g_mic.site].name, mic_state());
+    add(text, ",\"alert_log\":\"%s\",\"unsent\":%u,\"lost\":%u,\"wifi_dbm\":%d}", g_log.ok ? "ok" : "error",
+        (unsigned)(g_log.end - g_log.unread[kReaderServer].first), (unsigned)g_log.unread[kReaderServer].lost, wifi.rssi);
+    topic(where, g_device, "status");
+    return esp_mqtt_client_publish(link, where, text.data, text.length, 0, 1) >= 0;
+}
+
+// Send the oldest alerts and wait until the server has them. One record in flash then confirms all of them.
+static bool send_alerts(esp_mqtt_client_handle_t link)
+{
+    static LogAlert alerts[kSendTogether];
+    static uint32_t numbers[kSendTogether];
+    static Text text;
+    char where[32];
+    uint32_t next, count;
+    {
+        LogLock lock;
+        count = log_read(kReaderServer, alerts, kSendTogether, &next, numbers);
+    }
+    topic(where, g_device, "alerts");
+    g_confirmed = 0;
+    for (uint32_t i = 0; i < count; i++) {
+        LogAlert& alert = alerts[i];
+        // The alert can be newer than the record in flash that dates the alerts of this power-on.
+        if (!alert.time && alert.boot == g_log.boot) {
+            alert.time = time(nullptr) - (uint32_t)(esp_timer_get_time() / 1000000 - alert.seconds);
+        }
+        alert_message(text, *kCfg, g_device, numbers[i], alert);
+        if (esp_mqtt_client_publish(link, where, text.data, text.length, 1, 0) < 0) return false;
+    }
+    for (const int64_t end = esp_timer_get_time() + kConfirmMs * 1000LL; g_confirmed < count; vTaskDelay(1)) {
+        if (!link_good() || esp_timer_get_time() > end) return false;
+    }
+    LogLock lock;
+    log_done(kReaderServer, next);
+    return true;
+}
+
+static void mqtt_task(void*)
+{
+    MqttConfig& config = g_mqtt[1];  // The client uses the texts and the certificate in it.
+    esp_mqtt_client_handle_t link = nullptr;
+    bool greeted = false;
+    uint32_t retry_s = 1;
+    int64_t next_try = 0, next_status = 0;
+    const auto close = [&] {
+        if (link) esp_mqtt_client_destroy(link);
+        link = nullptr;
+        greeted = false;
+    };
+    for (;; vTaskDelay(pdMS_TO_TICKS(100))) {
+        const int64_t now = esp_timer_get_time();
+        bool fresh;
+        {
+            MqttLock lock;
+            fresh = g_mqtt_new;
+        }
+        if (fresh) {
+            // The user ends this connection, so the server gets the news from the board.
+            if (greeted && link_good()) {
+                char where[32], gone[48];
+                topic(where, g_device, "status");
+                snprintf(gone, sizeof gone, "{\"online\":false,\"device\":\"%08x\"}", (unsigned)g_device);
+                esp_mqtt_client_publish(link, where, gone, 0, 0, 1);
+            }
+            close();
+            MqttLock lock;
+            config = *g_mqtt;
+            g_mqtt_new = false;
+            retry_s = 1;
+            next_try = 0;
+        }
+        if (!config.host[0]) continue;
+        if (!mqtt_ready()) {
+            close();
+            mqtt_show(kMqttWaiting);
+            retry_s = 1;
+            next_try = 0;
+            continue;
+        }
+        if (!link) {
+            if (now < next_try) continue;
+            mqtt_show(kMqttConnecting);
+            link = link_open(config);
+            if (!link) {
+                mqtt_show(kMqttFailed);
+                next_try = now + kMaxServerRetryS * 1000000LL;
+            }
+            continue;
+        }
+        if (g_link_up && !greeted) {
+            mqtt_show(kMqttConnected, kNoProblem);
+            greeted = true;
+            next_status = 0;
+        }
+        bool good = !g_link_down;
+        if (good && greeted) {
+            if (g_log.unread[kReaderServer].first != g_log.end) {
+                good = send_alerts(link);
+                if (good) retry_s = 1;
+            }
+            if (good && now >= next_status) {
+                good = send_status(link);
+                next_status = now + kAliveS * 1000000LL;
+            }
+        }
+        if (!good) {
+            const uint8_t problem = greeted ? (uint8_t)kLost : g_link_problem.load();
+            close();
+            mqtt_show(kMqttRetrying, problem);
+            next_try = esp_timer_get_time() + retry_s * 1000000LL;
+            retry_s = retry_s * 2 > kMaxServerRetryS ? kMaxServerRetryS : retry_s * 2;
+        }
+    }
+}
+
+// Use these settings from now on. A board without a server never starts the task.
+static bool mqtt_use(const MqttConfig& config)
+{
+    static TaskHandle_t task;
+    {
+        MqttLock lock;
+        *g_mqtt = config;
+        g_mqtt_new = true;
+        g_mqtt_problem = kNoProblem;
+        g_mqtt_state = !config.host[0] ? kMqttOff : mqtt_ready() ? kMqttConnecting : kMqttWaiting;
+    }
+    if (task || !config.host[0]) return true;
+    if (xTaskCreatePinnedToCore(mqtt_task, "alerts_out", 4096, nullptr, kMqttPriority, &task, 1) == pdPASS) return true;
+    g_mqtt_state = kMqttFailed;
+    return false;
 }
 
 static void mqtt_start_saved(void)
@@ -89,6 +345,7 @@ static MqttStatus mqtt_status(void)
     s.device = g_device;
     if (!g_mqtt || !g_mqtt->host[0]) return s;
     s.state = g_mqtt_state;
+    s.problem = g_mqtt_problem;
     s.own_ca = g_mqtt->ca_bytes != 0;
     s.port = g_mqtt->port;
     s.unsent = g_log.end - g_log.unread[kReaderServer].first;

@@ -171,6 +171,11 @@ static esp_err_t mic_open(void)
     return err;
 }
 
+static const char* mic_state(void)
+{
+    return g_mic_failed ? "error" : !g_rx ? "none" : g_mic.source == kMicPdm ? "pdm" : "i2s";
+}
+
 static bool mic_start(const MicConfig& config)
 {
     mic_stop();

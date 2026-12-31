@@ -280,8 +280,7 @@ static void reply_info(void)
     len += snprintf(text + len, sizeof text - len, "inference_cores 1\n");
 #endif
     len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\nalerts_lost %u\n",
-                    g_mic_failed ? "error" : !g_rx ? "none" : g_mic.source == kMicPdm ? "pdm" : "i2s",
-                    (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_log.end - g_log.unread[kReaderPc].first),
+                    mic_state(), (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_log.end - g_log.unread[kReaderPc].first),
                     (unsigned)(g_log.unread[kReaderPc].lost + g_notes_lost + g_unwritten));
     len += snprintf(text + len, sizeof text - len, "alert_log %s\n", g_log.ok ? "ok" : "error");
     len += snprintf(text + len, sizeof text - len, "restart %s\nuptime_s %u\n", restart_cause(),
