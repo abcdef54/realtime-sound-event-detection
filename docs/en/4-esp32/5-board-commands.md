@@ -157,7 +157,42 @@ The board continues to listen while it has no network. The wait between two trie
 
 The board never sends the password back to the computer. A firmware backup of the board contains it.
 
-## Step 7. Back up, restore and erase
+## Step 7. Send the alerts to an MQTT server
+
+You need the Wi-Fi network of step 6 and an MQTT server with TLS. The board also needs the internet, because it reads the time from `pool.ntp.org`. Without the time it cannot check the certificate of the server, so it does not connect.
+
+```text
+rsed board mqtt --server mqtt.example.com --user ward-3
+rsed board mqtt
+rsed board mqtt --forget
+```
+
+The first command asks for the password, saves the server and waits for the result. Leave out `--user` if the server has no login. The usual port is 8883. For another one, write `--server mqtt.example.com:8884`. The second command shows the state. The last one removes the server.
+
+If your own authority signed the certificate of the server, add the certificate of that authority.
+
+```text
+rsed board mqtt --server 192.168.1.10 --user ward-3 --ca ca.crt
+```
+
+This is the state after the connection.
+
+```text
+Server            192.168.1.10:8883
+State             Connected
+User              ward-3
+Certificate       Own file
+Topic             rsed/0a1b2c3d/alerts
+Alerts to send    0
+```
+
+The board sends every alert that it hears from now on. Earlier alerts stay on the board for `rsed board alerts`. While the network or the server is away, new alerts wait in flash, also without power. The board sends them in order when the connection returns.
+
+The server can get an alert twice. [MQTT messages of the ESP32](../6-reference/10-mqtt-messages.md) describes the topics and the fields for the program on your server.
+
+The board stores the password without encryption and never sends it back to the computer. A firmware backup of the board contains it.
+
+## Step 8. Back up, restore and erase
 
 ```text
 rsed board backup
@@ -168,7 +203,7 @@ rsed board erase
 
 `rsed board backups` prints the name of each backup. Use the first part of the name in the `restore` command. If you changed the microphone settings after the backup, `restore` stops and tells you to add `--all`. This option also returns the old settings.
 
-Backups are in `RSED/firmware-backups` in your home folder. A backup can contain a Wi-Fi password, so do not put it in Git.
+Backups are in `RSED/firmware-backups` in your home folder. A backup can contain the passwords of the Wi-Fi network and the MQTT server, so do not put it in Git.
 
 To install your own INT8 detector with commands, read [Run your detector on an ESP32](../5-custom-detectors/6-run-on-esp32.md).
 

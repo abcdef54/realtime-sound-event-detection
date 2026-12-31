@@ -106,6 +106,23 @@ On 19 December 2026 the Strix 4.0 image passed for I2S and PDM on both channels.
 | Time | The board asks `pool.ntp.org` when it gets an address |
 | Password | Stored in the `nvs` partition without encryption. A new network or `--forget` removes it from the flash |
 
+### MQTT
+
+[mqtt.h](../../../rsed_c/firmware/main/mqtt.h) sends the alerts to the server that `rsed board mqtt` saved. [mqtt_message.h](../../../rsed_c/firmware/main/mqtt_message.h) creates the topics and the JSON. To follow the rules of another server, change that file and [the description of the messages](../6-reference/10-mqtt-messages.md).
+
+| Property | Behavior |
+|---|---|
+| New board | No server. The firmware does not start the MQTT task |
+| Client | The component `espressif/mqtt`, because ESP-IDF 6 no longer includes it. `dependencies.lock` fixes the version |
+| Reading the alerts | The PC and the server have separate read positions in `alert_log.h`. A new server starts with the next alert |
+| Confirmation | The task sends up to 16 alerts and waits at most 20 seconds for all confirmations. One record in flash then marks them as sent. Without the confirmations, it connects again and repeats them |
+| Lost connection | The board tries again after 1, 2, 4 seconds and so on, at most 60 seconds apart |
+| Certificates | `CONFIG_MBEDTLS_HAVE_TIME_DATE` must stay on. Without it, the board accepts expired certificates |
+| Memory | TLS and the MQTT buffers use PSRAM |
+| Login | Stored in the `nvs` partition without encryption. A new server or `--forget` removes it from the flash |
+
+**Keep the USB task above the alert task and the MQTT tasks on core 1.** The USB driver of ESP-IDF drops bytes without an error when its buffer is full. With equal priorities, TLS kept the core long enough to lose requests of the PC.
+
 ## Troubleshooting
 
 - If a port is busy, close the serial monitor (`Ctrl+]` in the ESP-IDF monitor) or other software using it.
@@ -135,7 +152,7 @@ The default detector uses one core for inference. Build with `-D RSED_DETECT_DUA
 
 `INFO` also reports memory in bytes. `arena` is the tensor memory used inside the `arena_reserved` allocation. For both `internal` and `psram`, the fields give the total 8-bit heap, current free space, minimum free space since boot and largest free block. Read them after streaming to include runtime allocations.
 
-`restart` in `INFO` names the cause of the last start: `power`, `usb`, `watchdog`, `crash`, `voltage`, `software` or `other`. `uptime_s` counts the seconds since then. `events` counts the alerts in flash that the PC has not read. `alert_log` is `ok` or `error`. `alerts_lost` counts the unread alerts since power-on that newer ones replaced, that belong to a detector with other names, or that the board could not write. It stays 0 in normal use. The `detect` app starts the task watchdog in `watchdog_start`. A new task that must not hang calls `esp_task_wdt_add` and then `esp_task_wdt_reset` after each piece of work. The `bench` and `waveform` apps do not use the task watchdog.
+`restart` in `INFO` names the cause of the last start: `power`, `usb`, `watchdog`, `crash`, `voltage`, `software` or `other`. `uptime_s` counts the seconds since then. `events` counts the alerts in flash that the PC has not read. `alert_log` is `ok` or `error`. `wifi` and `mqtt` give the state of each connection. `alerts_lost` counts the unread alerts since power-on that newer ones replaced, that belong to a detector with other names, or that the board could not write. It stays 0 in normal use. The `detect` app starts the task watchdog in `watchdog_start`. A new task that must not hang calls `esp_task_wdt_add` and then `esp_task_wdt_reset` after each piece of work. The `bench` and `waveform` apps do not use the task watchdog.
 
 [Strix 4.0 measurements and replay instructions](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 

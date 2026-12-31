@@ -37,6 +37,7 @@ flowchart TB
 3. A separate task records audio at 32 kHz into PSRAM. The buffer holds 41 seconds, so the analysis never interrupts the recording.
 4. Every second, the board analyzes the last 2 seconds with [the same steps as the computer](1-architecture.md). This takes about a third of a second.
 5. When one of the three rules is true, the board switches on the alert pin and then writes the alert to flash.
+6. If you [chose an MQTT server](../4-esp32/5-board-commands.md#step-7-send-the-alerts-to-an-mqtt-server), a separate task sends the alert from flash. The analysis does not wait for the network.
 
 ## What the alert pin does
 
@@ -51,6 +52,7 @@ A sound that you silenced does not move the pin. The board still writes it to th
 | The sound must reach the end of a window | Up to 1 second |
 | The calculation | About a third of a second |
 | The rule needs more windows, for example 2 of 3 | 0 to 3 seconds for most sounds |
+| The way from flash to an MQTT server on the local network | 0.3 to 0.8 seconds in 12 tests |
 
 On the 98 real recordings, the board found half of the detected events within 1.5 seconds in the Quiet profile and within 1.7 seconds in the Hospital profile. These times use the position in the audio and leave out the calculation.
 
@@ -58,11 +60,13 @@ On the 98 real recordings, the board found half of the detected events within 1.
 
 | Data | Where | After a power cut |
 |---|---|---|
-| Detector, microphone settings, profile, silenced sounds | Flash | Still there |
+| Detector, microphone settings, profile, silenced sounds, Wi-Fi network, MQTT server | Flash | Still there |
 | About 8,000 alerts: time, sound and profile | Flash | Still there |
 | Audio | PSRAM, 41 seconds | Lost. The board never stores audio |
 
-The board writes each alert as soon as it hears it, with a checksum. A power cut can only lose the alert that the board is writing at that moment. When the area is full, new alerts replace the oldest ones. The board deletes an alert from its list only after the computer has it.
+The board writes each alert as soon as it hears it, with a checksum. A power cut can only lose the alert that the board is writing at that moment. When the area is full, new alerts replace the oldest ones. The board deletes an alert from the list of the computer only after the computer has it.
+
+An MQTT server has its own list, so both get every alert. The board marks an alert as sent after the server confirms it. These marks use the same area, so it holds about 4,000 alerts when the board sends each one alone.
 
 The board has no clock of its own. With Wi-Fi, it gets the time from the internet. Without Wi-Fi, it counts the seconds since power-on, and the computer turns them into a date. A power cut stops this count, so the time of the earlier alerts is then unknown.
 
@@ -78,7 +82,7 @@ The alerts stay in flash. To see why the board started last, open the details on
 
 ## When a computer is connected
 
-The board sends data only when the computer asks for it, so an idle or missing computer never stops it. When the app sends a recording to the board, the board stops using its microphone. It listens again 10 seconds after the last request.
+The board sends data over USB only when the computer asks for it, so an idle or missing computer never stops it. When the app sends a recording to the board, the board stops using its microphone. It listens again 10 seconds after the last request.
 
 ## What was tested
 

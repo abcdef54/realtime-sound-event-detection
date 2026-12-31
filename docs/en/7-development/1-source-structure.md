@@ -142,6 +142,7 @@ The `detect` app has four tasks, so that slow work in one does not stop the othe
 | Analysis | Runs the detector. Only this task touches the model, the audio stream and the microphone settings | `detect.cc` |
 | Alerts | Writes the alerts to flash and switches the alert pin. The analysis sends it a note about each new sound and does not wait | `alerts.h`, `alert_log.h` |
 | USB | Answers the computer. It hands work on the model to the analysis with `on_analysis` and waits for the result | `usb_commands.h` |
+| MQTT | Sends the alerts in flash to the server and publishes the status. It exists only when the board has a server | `mqtt.h`, `mqtt_message.h` |
 
 ## Where your data is
 
@@ -174,6 +175,7 @@ The page [where RSED saves your files](../6-reference/4-saved-files.md) lists th
 | Change the Vietnamese text of the command help | [`cli/vietnamese.py`](../../../src/rsed/cli/vietnamese.py) | `tests/test_cli_language.py` |
 | Change the USB protocol or the microphone of the board | `usb_commands.h`, `mic_input.h` and `runtime/board.py` together | `tests/test_live.py` |
 | Change how the board stores alerts | `alert_log.h` and `alerts.h` | `tests/test_board_alert_log.py` |
+| Change the MQTT topics or messages | `mqtt_message.h` | `tests/test_board_mqtt_message.py` |
 | Change how firmware is written | [`deployment`](../../../src/rsed/deployment) | `tests/test_deployment.py` |
 
 If you change the C code in `core` or `firmware`, [rebuild the firmware images in the app](6-firmware.md#rebuild-the-images-in-desktop). Otherwise **F** still installs the old version.
@@ -197,4 +199,4 @@ The tests need no board and no microphone. The [detector test page](4-tests.md#r
 
 ---
 
-**Previous:** [Troubleshooting](../6-reference/9-troubleshooting.md) · **Next:** [Python SDK](2-python-sdk.md)
+**Previous:** [MQTT messages of the ESP32](../6-reference/10-mqtt-messages.md) · **Next:** [Python SDK](2-python-sdk.md)

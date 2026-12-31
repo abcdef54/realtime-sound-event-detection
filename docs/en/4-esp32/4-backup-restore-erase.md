@@ -9,7 +9,7 @@ On page **5**, select **Back up firmware**. The board restarts, and RSED copies 
 Backups are in `RSED/firmware-backups` in your home folder. If an identical copy exists, RSED reuses it.
 
 > **Warning**
-> A backup can contain private data from the old firmware, such as a Wi-Fi password. Do not put it in Git and do not share it.
+> A backup can contain private data from the old firmware, such as the passwords of the Wi-Fi network and the MQTT server. Do not put it in Git and do not share it.
 
 ## Restore old firmware
 

@@ -1,6 +1,6 @@
 # Detectors and scores
 
-[Documentation](../README.md) › Part 6. Reference › Page 7 of 9 · [Tiếng Việt](../../vi/6-reference/7-detectors-and-scores.md)
+[Documentation](../README.md) › Part 6. Reference › Page 7 of 10 · [Tiếng Việt](../../vi/6-reference/7-detectors-and-scores.md)
 
 The app and the commands use these detectors without any download.
 

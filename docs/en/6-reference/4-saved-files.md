@@ -1,6 +1,6 @@
 # Where RSED saves your files
 
-[Documentation](../README.md) › Part 6. Reference › Page 4 of 9 · [Tiếng Việt](../../vi/6-reference/4-saved-files.md)
+[Documentation](../README.md) › Part 6. Reference › Page 4 of 10 · [Tiếng Việt](../../vi/6-reference/4-saved-files.md)
 
 This page lists what each action saves and where. The app and the `rsed` commands use the same place, so a result from a command also shows in the app.
 

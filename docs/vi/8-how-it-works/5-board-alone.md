@@ -37,6 +37,7 @@ flowchart TB
 3. Một tác vụ riêng thu âm ở 32 kHz vào PSRAM. Bộ đệm chứa 41 giây, nên việc phân tích không bao giờ làm gián đoạn việc thu âm.
 4. Mỗi giây, bo phân tích 2 giây gần nhất với [cùng các bước như trên máy tính](1-architecture.md). Việc này mất khoảng một phần ba giây.
 5. Khi một trong ba luật đúng, bo bật chân báo động rồi ghi cảnh báo vào flash.
+6. Nếu bạn đã [chọn server MQTT](../4-esp32/5-board-commands.md#bước-7-gửi-cảnh-báo-tới-server-mqtt), một tác vụ riêng gửi cảnh báo từ flash. Phần phân tích không chờ mạng.
 
 ## Chân báo động làm gì
 
@@ -51,6 +52,7 @@ Chân này đổi mức điện khi có cảnh báo. Chân giữ mức đó tron
 | Âm thanh phải đến cuối một cửa sổ | Tối đa 1 giây |
 | Tính toán | Khoảng một phần ba giây |
 | Luật cần thêm cửa sổ, ví dụ 2 trên 3 | 0 đến 3 giây với hầu hết các âm |
+| Từ flash tới server MQTT trong mạng nội bộ | 0,3 đến 0,8 giây trong 12 lần thử |
 
 Trên 98 bản ghi thực tế, một nửa số sự kiện bo tìm được có cảnh báo trong vòng 1,5 giây ở Yên tĩnh và 1,7 giây ở Bệnh viện. Các số này tính theo vị trí trong âm thanh, chưa gồm thời gian tính toán.
 
@@ -58,11 +60,13 @@ Trên 98 bản ghi thực tế, một nửa số sự kiện bo tìm được c�
 
 | Dữ liệu | Nơi lưu | Sau khi mất điện |
 |---|---|---|
-| Mô hình, cài đặt mic, môi trường, các âm đã tắt | Flash | Vẫn còn |
+| Mô hình, cài đặt mic, môi trường, các âm đã tắt, mạng Wi-Fi, server MQTT | Flash | Vẫn còn |
 | Khoảng 8.000 cảnh báo: thời điểm, loại âm và môi trường | Flash | Vẫn còn |
 | Âm thanh | PSRAM, 41 giây | Mất. Bo không bao giờ lưu âm thanh |
 
-Bo ghi mỗi cảnh báo ngay khi nghe được, kèm mã kiểm tra. Khi mất điện, bo chỉ có thể mất cảnh báo đang ghi đúng lúc đó. Khi vùng này đầy, cảnh báo mới thay cảnh báo cũ nhất. Bo chỉ bỏ một cảnh báo khỏi danh sách sau khi máy tính đã nhận được.
+Bo ghi mỗi cảnh báo ngay khi nghe được, kèm mã kiểm tra. Khi mất điện, bo chỉ có thể mất cảnh báo đang ghi đúng lúc đó. Khi vùng này đầy, cảnh báo mới thay cảnh báo cũ nhất. Bo chỉ bỏ một cảnh báo khỏi danh sách của máy tính sau khi máy tính đã nhận được.
+
+Server MQTT có danh sách riêng, nên cả hai nơi đều nhận đủ cảnh báo. Bo đánh dấu một cảnh báo là đã gửi sau khi server xác nhận. Các dấu này dùng chung vùng nhớ, nên vùng này chứa khoảng 4.000 cảnh báo khi bo gửi từng cái một.
 
 Bo không có đồng hồ riêng. Khi có Wi-Fi, bo lấy giờ từ internet. Khi không có Wi-Fi, bo đếm số giây từ lúc có điện, và máy tính đổi thành ngày giờ. Mất điện làm mất số đếm này, nên giờ của các cảnh báo trước đó không còn biết được.
 
@@ -78,7 +82,7 @@ Các cảnh báo vẫn còn trong flash. Để biết vì sao bo khởi động 
 
 ## Khi có máy tính
 
-Bo chỉ gửi dữ liệu khi máy tính hỏi, nên bo không bao giờ bị dừng vì máy tính im lặng hoặc không có máy tính. Khi app gửi một bản ghi sang bo, bo ngừng dùng mic. Bo nghe lại sau yêu cầu cuối cùng 10 giây.
+Bo chỉ gửi dữ liệu qua USB khi máy tính hỏi, nên bo không bao giờ bị dừng vì máy tính im lặng hoặc không có máy tính. Khi app gửi một bản ghi sang bo, bo ngừng dùng mic. Bo nghe lại sau yêu cầu cuối cùng 10 giây.
 
 ## Phần đã thử
 

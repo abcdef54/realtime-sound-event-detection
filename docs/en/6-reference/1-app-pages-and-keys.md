@@ -1,6 +1,6 @@
 # App pages and keys
 
-[Documentation](../README.md) › Part 6. Reference › Page 1 of 9 · [Tiếng Việt](../../vi/6-reference/1-app-pages-and-keys.md)
+[Documentation](../README.md) › Part 6. Reference › Page 1 of 10 · [Tiếng Việt](../../vi/6-reference/1-app-pages-and-keys.md)
 
 This page describes the eight pages, the queue and their keys. For step-by-step guides, read [Part 2](../2-app/1-recordings.md).
 
@@ -130,6 +130,7 @@ The player opens when you listen to a recording.
 | **Use board model** | Select the detector that the board runs |
 | **Details** | Show the memory, the hashes and the counters |
 | **Ctrl+L** | Connect the board to a Wi-Fi network |
+| **Ctrl+O** | Choose the MQTT server that gets the alerts of the board |
 | **Back up firmware** | Copy the whole flash to the computer |
 | **Backups and restore** | Restore, rename, inspect or delete a backup |
 | **Erase board** | Clear the whole flash |

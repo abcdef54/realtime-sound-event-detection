@@ -5,6 +5,8 @@
 ### Added
 
 - The ESP32-S3 can join a 2.4 GHz Wi-Fi network. Set it up with **Ctrl+L** in the app or with `rsed board wifi`. The board comes back to the network after a loss.
+- The ESP32-S3 sends its alerts to an MQTT server over TLS. Choose the server with **Ctrl+O** in the app, with `rsed board mqtt` or with `use_mqtt` in Python. Alerts wait in flash while the network or the server is away.
+- The ESP32-S3 publishes its state every minute. The server marks the board as offline when it disappears.
 - The ESP32-S3 reads the time from the internet when it has a network.
 - The ESP32-S3 keeps about 8,000 alerts in flash. They stay there without power until the computer reads them.
 - `rsed board list` shows every connected ESP32, what it runs and its ID. In WSL, it also shows the boards that are still on Windows.

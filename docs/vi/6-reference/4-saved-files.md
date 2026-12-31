@@ -1,6 +1,6 @@
 # Nơi lưu kết quả
 
-[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 4 trên 9 · [English](../../en/6-reference/4-saved-files.md)
+[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 4 trên 10 · [English](../../en/6-reference/4-saved-files.md)
 
 Trang này cho biết mỗi thao tác của RSED lưu gì và lưu ở đâu. App và lệnh `rsed` dùng chung một nơi lưu, nên kết quả của lệnh cũng hiện trong app.
 

@@ -1,6 +1,6 @@
 # Mô hình và điểm số
 
-[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 7 trên 9 · [English](../../en/6-reference/7-detectors-and-scores.md)
+[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 7 trên 10 · [English](../../en/6-reference/7-detectors-and-scores.md)
 
 App và các lệnh dùng được các mô hình này mà không cần tải thêm gì.
 

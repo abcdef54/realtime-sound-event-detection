@@ -1,6 +1,6 @@
 # Commands and environment variables
 
-[Documentation](../README.md) › Part 6. Reference › Page 2 of 9 · [Tiếng Việt](../../vi/6-reference/2-commands.md)
+[Documentation](../README.md) › Part 6. Reference › Page 2 of 10 · [Tiếng Việt](../../vi/6-reference/2-commands.md)
 
 Run `rsed COMMAND --help` to see every option of a command with examples. This list comes from `rsed --help`.
 
@@ -43,6 +43,7 @@ Run `rsed COMMAND --help` to see every option of a command with examples. This l
 | `rsed board erase` | Erases the whole flash |
 | `rsed board mic` | Sets up the microphone and the alert pin |
 | `rsed board wifi` | Connects the board to a Wi-Fi network |
+| `rsed board mqtt` | Chooses the MQTT server that gets the alerts |
 | `rsed board alerts` | Reads the alerts that the board heard alone |
 
 ## Commands for detector development
@@ -70,6 +71,7 @@ Most of these commands need the profile `research`, `export` or `full` of the [i
 | Score a folder on the board | Page 4 | `rsed benchmark run FOLDER --board` | Use the command |
 | Set up the microphone | Page 6, **Ctrl+B** | `rsed board mic` | `esp32.apply(...)` |
 | Connect to Wi-Fi | Page 5, **Ctrl+L** | `rsed board wifi` | `esp32.join_wifi(...)` |
+| Send alerts to an MQTT server | Page 5, **Ctrl+O** | `rsed board mqtt` | `esp32.use_mqtt(...)` |
 | Listen live | Page 6, **R** | `rsed listen --mic board` | `esp32.live(...)` |
 | Read alerts that the board heard alone | Page 6, **Ctrl+E** | `rsed board alerts` | `board.read_alerts()` |
 | Convert a model to INT8 | Page 8, **Ctrl+K** | `rsed detectors convert ID` | `rsed.adapters.quantize.convert` |
