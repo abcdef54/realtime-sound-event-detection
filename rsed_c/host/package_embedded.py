@@ -9,12 +9,13 @@ NAME = "rsed-embedded-strix_4.0"
 FILES = (
     "core/rsed_detector.c", "core/rsed_detector.h", "core/rsed_mel.c", "core/rsed_mel.h",
     "core/rsed_mel_tables.h", "core/models/strix_4_0.h", "core/rsed_net.c", "core/rsed_net.h", "core/rsed_net_glue.h",
-    "core/rsed_net_kernels.h", "core/rsed_net_mac16.S", "core/rsed_net_mac16.h", "core/rsed_stream.c", "core/rsed_stream.h",
+    "core/rsed_net_kernels.h", "core/rsed_net_mac16.S", "core/rsed_net_mac16.h", "core/rsed_spectrum.c", "core/rsed_spectrum.h",
+    "core/rsed_spectrum_fpu.S", "core/rsed_spectrum_tables.h", "core/rsed_stream.c", "core/rsed_stream.h",
     "firmware/CMakeLists.txt", "firmware/dependencies.lock", "firmware/partitions.csv",
     "firmware/sdkconfig.defaults", "firmware/main/CMakeLists.txt", "firmware/main/detect.cc", "firmware/main/usb_frames.h",
     "firmware/main/alert_log.h", "firmware/main/alerts.h", "firmware/main/board_memory.h", "firmware/main/engine_stream.h",
     "firmware/main/engine_tflm.h", "firmware/main/mic_input.h", "firmware/main/mqtt.h", "firmware/main/mqtt_message.h",
-    "firmware/main/settings.h", "firmware/main/usb_audio_stream.h", "firmware/main/usb_audio_tflm.h",
+    "firmware/main/pc_port.h", "firmware/main/settings.h", "firmware/main/usb_audio_stream.h", "firmware/main/usb_audio_tflm.h",
     "firmware/main/usb_commands.h", "firmware/main/wifi.h",
     "firmware/main/esp32s3_conv.c", "firmware/main/conv_check.h", "firmware/main/idf_component.yml",
 )

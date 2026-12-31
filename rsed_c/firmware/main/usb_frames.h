@@ -1,6 +1,5 @@
 #pragma once
-#include "driver/usb_serial_jtag.h"
-#include "freertos/FreeRTOS.h"
+#include "pc_port.h"
 
 // A PC can disappear in the middle of a frame. After `g_usb_wait` without progress the rest of the frame is skipped.
 static TickType_t g_usb_wait = portMAX_DELAY;
@@ -10,7 +9,7 @@ static void read_exact(void* buf, size_t n)
 {
     uint8_t* p = (uint8_t*)buf;
     while (n && !g_usb_lost) {
-        int r = usb_serial_jtag_read_bytes(p, n > 4096 ? 4096 : n, g_usb_wait);
+        int r = pc_read(p, n > 4096 ? 4096 : n, g_usb_wait);
         if (r > 0) {
             p += r;
             n -= r;
@@ -24,7 +23,7 @@ static void write_exact(const void* buf, size_t n)
 {
     const uint8_t* p = (const uint8_t*)buf;
     while (n && !g_usb_lost) {
-        int w = usb_serial_jtag_write_bytes(p, n > 4096 ? 4096 : n, g_usb_wait);
+        int w = pc_write(p, n > 4096 ? 4096 : n, g_usb_wait);
         if (w > 0) {
             p += w;
             n -= w;
@@ -53,7 +52,7 @@ static bool wait_magic(TickType_t wait = portMAX_DELAY)
     static int got;
     while (got < 4) {
         uint8_t c;
-        if (usb_serial_jtag_read_bytes(&c, 1, wait) != 1) return false;
+        if (pc_read(&c, 1, wait) != 1) return false;
         got = (c == (uint8_t)m[got]) ? got + 1 : (c == (uint8_t)m[0] ? 1 : 0);
     }
     got = 0;

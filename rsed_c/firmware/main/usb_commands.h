@@ -192,7 +192,7 @@ static void reply_info(void)
 {
     static char text[kLowMemory ? 2048 : 4096];
     int len = snprintf(text, sizeof text,
-                       "detector %s\nbundle_sha256 %s\nfeature_model_sha256 %s\nmodel %s\nmodel_sha256 %s\nmodel_ok %d\n",
+                       "chip " CONFIG_IDF_TARGET "\ndetector %s\nbundle_sha256 %s\nfeature_model_sha256 %s\nmodel %s\nmodel_sha256 %s\nmodel_ok %d\n",
                        kCfg->name, kCfg->bundle_sha256, kCfg->feature_model_sha256, kModelName, g_model_sha,
                        (int)g_model_ok);
     for (int i = 0; i < kCfg->n_hazards; i++) {
@@ -218,6 +218,19 @@ static void reply_info(void)
 #ifdef RSED_ENGINE_STREAM
     len += snprintf(text + len, sizeof text - len, "audio_piece %u\n", (unsigned)(kPieceBlocks * kBlock));
 #endif
+    for (int input = 0; input < 2; input++) {
+        const auto add_range = [&](const uint8_t (&range)[2]) {
+            if (range[0] > range[1]) return;
+            len += snprintf(text + len, sizeof text - len, range[0] == range[1] ? " %d" : " %d-%d", range[0], range[1]);
+        };
+        len += snprintf(text + len, sizeof text - len, input ? "input_pins" : "pins");
+        if (input) {
+            for (const auto& range : kInputPins) add_range(range);
+        } else {
+            for (const auto& range : kPins) add_range(range);
+        }
+        len += snprintf(text + len, sizeof text - len, "\n");
+    }
     len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\nalerts_lost %u\n",
                     mic_state(), (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_log.end - g_log.unread[kReaderPc].first),
                     (unsigned)(g_log.unread[kReaderPc].lost + g_notes_lost + g_unwritten));

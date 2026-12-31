@@ -53,10 +53,24 @@ static SemaphoreHandle_t g_capture_done;
 static i2s_chan_handle_t g_rx, g_test_tx;
 static bool g_mic_failed;
 
-// Free on every ESP32-S3 module with octal PSRAM. The others serve flash, PSRAM, USB, UART0 or the boot mode.
-static bool pin_ok(int pin)
+// Free on every module of the chip. The others serve flash, PSRAM, USB, UART0 or the boot mode. INFO tells the PC.
+#ifdef CONFIG_IDF_TARGET_ESP32
+static constexpr uint8_t kPins[][2] = {{4, 5}, {13, 14}, {18, 19}, {21, 23}, {25, 27}, {32, 33}};
+static constexpr uint8_t kInputPins[][2] = {{34, 36}, {39, 39}};  // Only for data. They have no pull-down.
+#else
+static constexpr uint8_t kPins[][2] = {{1, 18}, {21, 21}, {38, 42}, {47, 48}};
+static constexpr uint8_t kInputPins[][2] = {{255, 0}};
+#endif
+
+static bool pin_ok(int pin, bool input = false)
 {
-    return (pin >= 1 && pin <= 18) || pin == 21 || (pin >= 38 && pin <= 42) || pin == 47 || pin == 48;
+    for (const auto& range : kPins) {
+        if (pin >= range[0] && pin <= range[1]) return true;
+    }
+    for (const auto& range : kInputPins) {
+        if (input && pin >= range[0] && pin <= range[1]) return true;
+    }
+    return false;
 }
 
 static bool config_ok(const MicConfig& c)
@@ -64,7 +78,7 @@ static bool config_ok(const MicConfig& c)
     const int pins[] = {c.source ? c.clk : -1, c.source == kMicI2s ? c.ws : -1, c.source ? c.din : -1, c.alert_pin};
     for (int i = 0; i < 4; i++) {
         const bool needed = i < 3 && c.source && !(i == 1 && c.source == kMicPdm);
-        if (pins[i] == -1 ? needed : !pin_ok(pins[i])) return false;
+        if (pins[i] == -1 ? needed : !pin_ok(pins[i], i == 2)) return false;
         for (int j = 0; j < i; j++) {
             if (pins[i] != -1 && pins[i] == pins[j]) return false;
         }
@@ -116,7 +130,7 @@ static bool IRAM_ATTR on_overflow(i2s_chan_handle_t, i2s_event_data_t*, void*)
 
 static void release_pin(int pin)
 {
-    if (pin_ok(pin)) gpio_reset_pin((gpio_num_t)pin);
+    if (pin_ok(pin, true)) gpio_reset_pin((gpio_num_t)pin);
 }
 
 static void mic_stop(void)

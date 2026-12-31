@@ -1,0 +1,6 @@
+# The original ESP32. Use this with internal_ram.defaults, because its PSRAM is not supported.
+# Every module can start in this flash mode.
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_40M=y
+# The PC sends its bytes also while the board writes to its flash.
+CONFIG_UART_ISR_IN_IRAM=y
