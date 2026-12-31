@@ -18,12 +18,52 @@ SOURCES = {"none": "No microphone", "i2s": "I2S, such as INMP441 or ICS-43434", 
 PIN_LABELS = {"clk": "Clock GPIO", "ws": "Word select GPIO", "din": "Data GPIO", "alert_pin": "Alert GPIO"}
 
 
-class BoardMicSettings(ModalScreen):
+class BoardDialog(ModalScreen):
+    """A dialog that sends requests to the board and shows their result in its note."""
     BINDINGS = [("escape", "cancel", "Cancel")]
 
-    def __init__(self, port: str, settings: MicSettings):
+    def __init__(self, port: str):
         super().__init__()
-        self.port, self.original, self.changed = port, settings, False
+        self.port = port
+
+    def show(self, text):
+        if self.is_mounted:
+            self.query_one(".board-note", Static).update(text)
+
+    def on_board(self, work, done):
+        """Talk to the board outside the interface, one action at a time."""
+        from .connection import connected
+        buttons = list(self.query(".dialog Button"))
+        states = [button.disabled for button in buttons]
+
+        def finish(result, error):
+            if not self.is_mounted:
+                return
+            for button, disabled in zip(buttons, states):
+                button.disabled = disabled
+            if error:
+                self.show(self.app.tr.error(error))
+            else:
+                done(result)
+
+        def run():
+            result = error = None
+            try:
+                with connected(self.port) as (_, board):
+                    result = work(board)
+            except (OSError, RuntimeError, ValueError) as exc:
+                error = str(exc)
+            self.app.call_from_thread(finish, result, error)
+
+        for button in buttons:
+            button.disabled = True
+        self.run_worker(run, thread=True, exit_on_error=False)
+
+
+class BoardMicSettings(BoardDialog):
+    def __init__(self, port: str, settings: MicSettings):
+        super().__init__(port)
+        self.original, self.changed = settings, False
 
     def compose(self):
         tr, now = self.app.tr, self.original
@@ -54,7 +94,7 @@ class BoardMicSettings(ModalScreen):
                 yield pin("alert_pin")
                 yield row("Alert level", choice("alert_low", {False: "High (3.3 V)", True: "Low (0 V)"}, now.alert_low))
                 yield row("Alert length", choice("hold_s", holds, now.hold_s))
-            yield Static("", classes="muted", id="board-mic-note")
+            yield Static("", classes="muted board-note", id="board-mic-note")
             with Horizontal(classes="dialog-actions"):
                 yield Button(tr("Save"), id="board-mic-save", flat=True, classes="primary")
                 yield Button(tr("Test microphone"), id="board-mic-test", flat=True)
@@ -64,10 +104,6 @@ class BoardMicSettings(ModalScreen):
     def on_mount(self):
         self.show_fields()
         self.query_one("#source").focus()
-
-    def show(self, text):
-        if self.is_mounted:
-            self.query_one("#board-mic-note", Static).update(text)
 
     @on(Select.Changed, "#source")
     def choose_source(self, event: Select.Changed):
@@ -113,33 +149,6 @@ class BoardMicSettings(ModalScreen):
             self.show(self.app.tr(problem))
             return None
         return wanted
-
-    def on_board(self, work, done):
-        """Talk to the board outside the interface, one action at a time."""
-        from .connection import connected
-        buttons = list(self.query("#board-mic-panel Button"))
-        states = [button.disabled for button in buttons]
-
-        def finish(result, error):
-            for button, disabled in zip(buttons, states):
-                button.disabled = disabled
-            if error:
-                self.show(self.app.tr.error(error))
-            else:
-                done(result)
-
-        def run():
-            result = error = None
-            try:
-                with connected(self.port) as (_, board):
-                    result = work(board)
-            except (OSError, RuntimeError, ValueError) as exc:
-                error = str(exc)
-            self.app.call_from_thread(finish, result, error)
-
-        for button in buttons:
-            button.disabled = True
-        self.run_worker(run, thread=True, exit_on_error=False)
 
     @on(Button.Pressed, "#board-mic-test")
     def test_microphone(self):

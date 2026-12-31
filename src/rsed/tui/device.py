@@ -51,6 +51,9 @@ def board_details(info, tr):
         lines.append(f"{tr('Alerts not read yet'):<24}{info.get('events', '0')}")
         if info.get("mic_dropped", "0") != "0" or info.get("mic_overflows", "0") != "0":
             lines.append(f"{tr('Lost audio'):<24}{info.get('mic_dropped')} s · {info.get('mic_overflows')}")
+    if "wifi" in info:
+        from ..reallife.board_wifi import STATES
+        lines.append(f"{'Wi-Fi':<24}{tr(STATES[info['wifi']])}")
     if "restart" in info:
         lines.append(f"{tr('Last start'):<24}{tr(RESTARTS.get(info['restart'], info['restart']))}")
         lines.append(f"{tr('Running for'):<24}{running(info)}")
