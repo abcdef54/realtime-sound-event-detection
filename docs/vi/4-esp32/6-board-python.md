@@ -115,6 +115,16 @@ connected  rsed/0a1b2c3d/alerts 0
 
 Nếu không kết nối được, `state` là `retrying` và `problem` là `address`, `certificate`, `login` hoặc `lost`. `unsent` đếm số cảnh báo server chưa có. Với chứng chỉ của CA riêng, thêm `ca="ca.crt"`. `esp32.forget_mqtt()` và `esp32.forget_wifi()` xóa các cài đặt này.
 
+Đoạn mã sau gửi một tin thử rồi chờ server. Kết quả là `confirmed`, `failed`, hoặc rỗng khi bo chưa kết nối.
+
+```python
+from rsed import board
+from rsed.reallife.board_mqtt import send_test
+
+with board.connect() as esp32:
+	print(send_test(esp32).test)
+```
+
 ## Bước 6. Sao lưu và khôi phục
 
 **Dòng cuối ghi vào bo.**

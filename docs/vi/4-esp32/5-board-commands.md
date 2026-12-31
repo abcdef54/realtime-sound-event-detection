@@ -186,6 +186,18 @@ Topic             rsed/0a1b2c3d/alerts
 Alerts to send    0
 ```
 
+Để kiểm tra đường đi tới chương trình của bạn mà không cần tạo tiếng động, gửi một tin thử.
+
+```text
+rsed board mqtt --test
+```
+
+```text
+The server confirmed the test message. Look for it in the program that gets the alerts.
+```
+
+Lệnh hiện trạng thái trước. Khi chưa có kết nối hoặc server không xác nhận tin, lệnh kết thúc với một lỗi.
+
 Từ lúc này, bo gửi mọi cảnh báo mới. Các cảnh báo trước đó vẫn nằm trên bo để bạn đọc bằng `rsed board alerts`. Khi mất mạng hoặc server tắt, cảnh báo mới chờ trong flash, kể cả khi mất điện. Khi có kết nối lại, bo gửi theo đúng thứ tự.
 
 Nếu bạn lưu một server khác, bo gửi các cảnh báo đang chờ tới server mới. Để bỏ các cảnh báo này, chạy `rsed board mqtt --forget` trước khi lưu server mới.

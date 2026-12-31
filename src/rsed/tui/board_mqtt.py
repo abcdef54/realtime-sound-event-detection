@@ -5,7 +5,7 @@ from textual import on
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Input, Select, Static
 
-from ..reallife.board_mqtt import NO_PASSWORD, PORT, advice, details, parse, use
+from ..reallife.board_mqtt import NO_PASSWORD, PORT, TESTS, advice, details, parse, send_test, use
 from ..runtime.board import MqttStatus, mqtt_settings
 from .board_mic import BoardDialog
 from .services import audio_path
@@ -36,7 +36,8 @@ class BoardMqtt(BoardDialog):
             with Horizontal(classes="dialog-actions"):
                 yield Button(tr("Connect"), id="mqtt-connect", flat=True, classes="primary")
                 yield Button(tr("Check again"), id="mqtt-check", flat=True)
-                yield Button(tr("Forget server"), id="mqtt-forget", flat=True, disabled=not now.host)
+                yield Button(tr("Send test"), id="mqtt-test", flat=True, disabled=not now.host)
+                yield Button(tr("Forget"), id="mqtt-forget", flat=True, disabled=not now.host)
                 yield Button(tr("Close"), action="screen.cancel", flat=True)
 
     def on_mount(self):
@@ -48,13 +49,13 @@ class BoardMqtt(BoardDialog):
     def choose_certificate(self, event: Select.Changed):
         self.query_one("#row-mqtt-ca").display = bool(event.value)
 
-    def show_status(self, now: MqttStatus):
+    def show_status(self, now: MqttStatus, last="A firmware backup of the board contains the password."):
         tr = self.app.tr
         # The fields above show the rest. On a small terminal, the buttons need the space.
         lines = [f"{tr(label):<18}{tr(value)}" for label, value in details(now) if label not in ("Server", "User", "Certificate")]
         lines += [tr(text) for text in advice(now)]
-        lines.append(tr("A firmware backup of the board contains the password."))
-        self.query_one("#mqtt-forget").disabled = not now.host
+        lines.append(tr(last))
+        self.query_one("#mqtt-test").disabled = self.query_one("#mqtt-forget").disabled = not now.host
         self.show("\n".join(lines))
 
     @on(Button.Pressed, "#mqtt-connect")
@@ -83,6 +84,11 @@ class BoardMqtt(BoardDialog):
     @on(Button.Pressed, "#mqtt-check")
     def check(self):
         self.on_board(lambda board: board.mqtt(), self.show_status)
+
+    @on(Button.Pressed, "#mqtt-test")
+    def test(self):
+        self.show(self.app.tr("Waiting for the server …"))
+        self.on_board(send_test, lambda now: self.show_status(now, TESTS[now.test]))
 
     @on(Button.Pressed, "#mqtt-forget")
     def forget(self):

@@ -33,6 +33,7 @@ The page [Label files](3-label-files.md#check-a-folder) explains the messages ab
 | `The server did not answer` | Check the name, the port and the firewall of the server. The port must use TLS |
 | `The board does not trust the certificate of the server` | The name that you typed must be in the certificate, and the certificate must not be expired. For your own authority, add its certificate with `--ca` |
 | `The server did not accept the user name or the password` | Run `rsed board mqtt --server` again with the right login |
+| `The server did not confirm the test message` | The server or the network stopped during the test. Check the state with `rsed board mqtt`, then send the test again |
 | The server confirms alerts but your program gets none | Allow the user of the board to publish to [both topics](10-mqtt-messages.md#topics) |
 
 ## Custom detectors

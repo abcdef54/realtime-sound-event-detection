@@ -27,7 +27,7 @@ This page describes what an ESP32-S3 with a built-in detector sends to an MQTT s
 
 The user of the board needs the right to publish to both topics.
 
-**Test this right once.** An MQTT 3.1.1 server can confirm a message that its access rules refuse. The board then counts the alert as sent. Subscribe to `rsed/<device>/alerts` with another program. Then play a sound that alerts near the microphone of the board, such as breaking glass. The alert must arrive in your program.
+**Test this right once.** An MQTT 3.1.1 server can confirm a message that its access rules refuse. The board then counts the alert as sent. Subscribe to `rsed/<device>/alerts` with another program. Then run `rsed board mqtt --test` or press **Send test** in the app. The [test message](#test-message) must arrive in your program.
 
 ## Alert
 
@@ -47,6 +47,14 @@ The user of the board needs the right to publish to both topics.
 | `uptime_s` | Seconds between power-on and the alert |
 
 An alert is complete in one message. The board sends no message when the sound ends.
+
+## Test message
+
+A test uses the topic of the alerts. It has the same fields, an empty `sounds`, and the field `test`. Real alerts do not have this field. The board does not keep a test in its alert log.
+
+```json
+{"id":"0a1b2c3d-5e6f7a8b-test1","device":"0a1b2c3d","time":"2026-12-31T03:38:51Z","sounds":[],"silenced":[],"profile":"home","detector":"Strix 4.0","uptime_s":18,"test":true}
+```
 
 ## Status
 
@@ -78,6 +86,7 @@ When the board disappears, the server publishes this shorter message about 45 se
 
 - **Ignore an `id` that you already have.** The board sends an alert again when the connection ends before the confirmation arrives.
 - **Accept `null` in `time`.** Use the arrival time as the latest possible time.
+- **Raise no alarm for a message with `test`.** Show it as a test.
 - **Treat a status as old after 3 minutes.** The server keeps the last status. `online` is `true` until the server notices the loss.
 - **Accept new fields.** A later version can add some.
 - **Use a persistent session with QoS 1.** The server keeps no alerts for a subscriber without one.

@@ -215,6 +215,7 @@ VI = {
         "Bo không bao giờ gửi lại mật khẩu, nhưng bản sao lưu firmware của bo có chứa mật khẩu.",
     "Name or IPv4 address of the server. The usual port is 8883": "Tên hoặc địa chỉ IPv4 của server. Cổng thường dùng là 8883",
     "Remove the saved server from the board": "Xóa server đã lưu khỏi bo",
+    "Send a test message to the server and wait for its confirmation": "Gửi một tin thử tới server rồi chờ server xác nhận",
     "User name on the server": "Tên tài khoản trên server",
     "Certificate of your own authority (PEM or DER). A public one needs no file":
         "Chứng chỉ của CA riêng (PEM hoặc DER). Chứng chỉ công khai không cần file",

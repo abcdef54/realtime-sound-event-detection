@@ -24,6 +24,8 @@ int main(void)
     show({0, 5, 0b11, 0b01, 0xFFFFFFFF}, UINT32_MAX);                   // no time, one sound is silenced
     show({UINT32_MAX, UINT32_MAX, 0x0FFF, 0, UINT32_MAX}, UINT32_MAX);  // the longest message
     show({1, 1, 0xF001, 1, 1}, 1);                                      // a profile that this detector does not have
+    alert_message(text, rsed_cfg_strix_4_0, 0xA1B2C3D, 3, {1798679742, 60, 1 << 12, 0, 0x1F}, true);
+    puts(text.data);
     for (int i = 0; i < 500; i++) add(text, "%s", "0123456789");        // Too much text stays inside the buffer.
     if (text.length != sizeof text.data - 1 || text.data[text.length]) return 1;
     (void)log_mount, (void)log_alert, (void)log_clock, (void)log_start_now, (void)log_read;

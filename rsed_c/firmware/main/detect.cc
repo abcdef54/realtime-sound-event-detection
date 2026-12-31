@@ -30,7 +30,8 @@
 //                  (flags = `next` of the last reply marks those as read, 0 only reads. Ask until n is 0.
 //                  The time of an alert is 0 when the board did not know it. Its `boot` tells whether uptime_s helps.)
 //     cmd 16 MQTT  reply "RSMQ" status MqttStatus   (n = 0 reads it, n = 2372 saves and uses an MqttConfig, an empty host
-//                  forgets the server; status: 0 done, 1 invalid, 3 not saved)
+//                  forgets the server, n = 0 with flag 1 sends a test message and MqttStatus.test gives its result;
+//                  status: 0 done, 1 invalid, 2 not connected, 3 not saved)
 // RESET, AUDIO, MEL and MODEL pause the microphone of the board until the PC is silent for 10 s.
 // The board never writes to USB without a request, so it also runs from a charger.
 //   window: mel_us invoke_us detector_us n_sites
