@@ -54,6 +54,9 @@ def board_details(info, tr):
     if "wifi" in info:
         from ..reallife.board_wifi import STATES
         lines.append(f"{'Wi-Fi':<24}{tr(STATES[info['wifi']])}")
+    if "mqtt" in info:
+        from ..reallife.board_mqtt import STATES as MQTT_STATES
+        lines.append(f"{'MQTT':<24}{tr(MQTT_STATES[info['mqtt']])}")
     if "restart" in info:
         lines.append(f"{tr('Last start'):<24}{tr(RESTARTS.get(info['restart'], info['restart']))}")
         lines.append(f"{tr('Running for'):<24}{running(info)}")
