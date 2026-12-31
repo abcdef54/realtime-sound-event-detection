@@ -49,7 +49,7 @@ static constexpr uint32_t kMaxServerRetryS = 60;
 static constexpr uint32_t kAliveS = 60;       // between two status messages
 static constexpr int kKeepAliveS = 30;        // The server notices a dead board after 1.5 times this.
 static constexpr int kConfirmMs = 20000;      // the longest wait for the confirmation of the server
-static constexpr uint32_t kSendTogether = 16;
+static constexpr uint32_t kSendTogether = kLowMemory ? 4 : 16;  // The client keeps each one until the server confirms it.
 
 static SemaphoreHandle_t g_mqtt_lock = xSemaphoreCreateMutex();
 static MqttConfig* g_mqtt;                    // Written by the USB task, copied by the MQTT task, both with the lock

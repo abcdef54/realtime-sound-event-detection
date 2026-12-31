@@ -35,9 +35,13 @@ static_assert(sizeof(MicConfig) == 16, "The PC sends 16 bytes");
 
 static constexpr int kMicRate = 32000;
 static constexpr int kBlock = 320;                // 10 ms
-// A power of two, because block numbers wrap at 2^32. The analysis stops for about 0.3 s at the end of a window. An erase
-// in the alert log can add 45 ms.
-static constexpr uint32_t kRingBlocks = !kLowMemory ? 4096 : CONFIG_IDF_TARGET_ESP32S3 ? 128 : 64;
+// A power of two, because block numbers wrap at 2^32. It must hold the audio of the longest pause of the analysis: about
+// 0.2 s at the end of a window, and 45 ms for an erase in the alert log. The rest is time for a PC that reads the audio.
+#ifdef CONFIG_IDF_TARGET_ESP32
+static constexpr uint32_t kRingBlocks = 64;
+#else
+static constexpr uint32_t kRingBlocks = kLowMemory ? 128 : 4096;
+#endif
 static constexpr uint32_t kSettleBlocks = 50;     // Microphones need time after their clock starts.
 
 static MicConfig g_mic = {kMicNone, 0, -1, -1, -1, 0, 0, -1, 0, 5, 0, {}};
