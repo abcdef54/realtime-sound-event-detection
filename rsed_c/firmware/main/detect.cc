@@ -1,10 +1,12 @@
 // rsed firmware, detect app (RSED_APP=detect): the complete detector on a continuous audio stream.
 //
-// Audio arrives in chunks over USB, or from a microphone on the board once the user has saved its pins. The board keeps the last 2 s; after
-// every full 1 s chunk (once 2 s are buffered) it runs one window:
-//   C mel front end (streaming: frames 2..98 reused from the previous window, 103 new frames) -> int8 feature
-//   model (TFLite Micro + ESP-NN) -> rsed_detector (heads, scores, k-of-n, fallback, alert onset, relabelling)
-//   at every site of the detector (one decision state per site).
+// Audio arrives in chunks over USB, or from a microphone on the board once the user has saved its pins. Every second
+// (once 2 s have arrived) gives one window, the last 2 s:
+//   C mel front end (streaming: 103 new frames) -> int8 feature model -> rsed_detector (heads, scores, k-of-n, fallback,
+//   alert onset, relabelling) at every site of the detector (one decision state per site).
+// Two engines compute the features, with the same bytes as result:
+//   engine_tflm.h    TFLite Micro + ESP-NN. It keeps the last 2 s in PSRAM and works after each second.
+//   engine_stream.h  rsed_stream.c in internal RAM. It works on every 10 ms of audio and keeps only 40 ms.
 // A shorter final chunk ends the clip with one window on its last 2 s (the benchmark's tile_starts rule).
 // The detector configuration is rsed_c/core/models/<RSED_DETECTOR>.h (rsed build c-header <bundle>); the staged model
 // must be the bundle's feature model: its sha256 is checked at start and reported by INFO.
@@ -18,6 +20,11 @@
 //                  (the C mel of the window, quantised; the stream's mel is then recomputed in full)
 //     cmd 7 MODEL  request carries n_samples = n int8 model inputs; reply "RSMO" n_features [int8 raw features]
 //                  (the feature model alone on a given input, for parity checks)
+//     These three differ when INFO has the line `audio_piece P`. The board then has no room for a second of audio:
+//     cmd 5 AUDIO  n_samples is a multiple of 320 and at most P. Flag 1 starts the audio again and keeps the decisions,
+//                  so the PC sends the last 2 s again after a chunk that is not a full second.
+//     cmd 6 MEL    n_samples <= 1280 are a clip, flags = t; reply "RSIN" 128 [int8 frame t of the clip]
+//     cmd 7 MODEL  n = 128 x frames, flags = the first frame; the features follow frame 199, else the reply is empty
 //     cmd 10 CONFIG reply "RSCF" status MicConfig   (n = 0 reads it, n = 16 applies it, flag 1 also saves it;
 //                  status: 0 done, 1 invalid, 2 the driver refused it, 3 not saved)
 //     cmd 11 LIVE  request carries next_window next_block; flag 1 starts a new stream, flag 2 asks for audio
@@ -37,7 +44,6 @@
 //   window: mel_us invoke_us detector_us n_sites
 //           [n_sites x (onset fired_bits primary_bits n_hazards x float score)]
 //           n_features [n_features x int8 raw features: main outputs then extra outputs]
-#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -46,113 +52,50 @@
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_task_wdt.h"
-#ifdef RSED_DETECT_DUAL_CORE
-#include "esp_nn_multicore.h"
-#endif
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
-#include "psa/crypto.h"
 #include "rsed_detector.h"
-#include "rsed_mel.h"
-#include "rsed_mel_tables.h"
-#include "tensorflow/lite/micro/micro_interpreter.h"
-#include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
-#include "tensorflow/lite/micro/schema/schema_generated.h"
 #include "mic_input.h"
 #include "wifi.h"
 #include RSED_DETECTOR_HEADER
 
-struct ModelEntry {
-    const char* name;
-    const uint8_t* model;
-    size_t model_len;
-    const uint8_t* golden_in;
-    size_t golden_in_len;
-    const uint8_t* golden_out;
-    size_t golden_out_len;
-};
-
-#include "model_table.inc"
-
-static constexpr int kWin = 2 * RSED_SAMPLE_RATE;  // 64000 samples
-static constexpr int kHop = RSED_SAMPLE_RATE;      // 32000 samples
-static constexpr int kFrames = 200;                // rsed_mel_frames(kWin)
-static constexpr int kShift = kHop / RSED_HOP;     // 100 frames per hop
-static constexpr size_t kArenaBytes = 1024 * 1024;
+static constexpr int kWin = 2 * kMicRate;  // 64000 samples
+static constexpr int kHop = kMicRate;      // 32000 samples
+static constexpr uint32_t kHopBlocks = kHop / kBlock;
 
 static const rsed_detector_cfg_t* const kCfg = &RSED_DETECTOR_CFG;
 
-static tflite::MicroInterpreter* g_it;
 static rsed_detector_t g_det;
-static int16_t* g_pcm;     // the last kWin samples (PSRAM)
-static int g_have;         // valid samples in g_pcm (right-aligned)
-static float* g_mel;       // mel of the last window, mel-major [128][200] (PSRAM)
-static bool g_mel_valid;   // g_mel belongs to the window that ended exactly one hop ago
 static char g_model_sha[65];
-static bool g_model_ok;    // the staged model is the detector's feature model
+static bool g_model_ok;    // the model of this firmware is the detector's feature model
 
 #include "usb_frames.h"
-
-static void reset_stream(void)
-{
-    g_have = 0;
-    g_mel_valid = false;
-    rsed_detector_reset(&g_det);
-}
-
-// Mel of the current 2 s window into g_mel. With reuse, only the frames that differ from the previous
-// window (one hop earlier) are computed: 0 and 1 (reflect padding at the start), 99 (was the previous
-// window's edge frame 199) and the new frames 100..199. Frames 2..98 equal the previous 102..198 exactly.
-static void window_mel(bool reuse)
-{
-    if (!reuse) {
-        rsed_mel_compute(g_pcm, kWin, g_mel);
-        return;
-    }
-    for (int b = 0; b < RSED_N_MELS; b++) {
-        float* row = g_mel + b * kFrames;
-        memmove(row + 2, row + 2 + kShift, (kFrames - kShift - 3) * sizeof(float));  // 102..198 -> 2..98
-    }
-    for (int t = 0; t < kFrames; t++) {
-        if (t < 2 || t >= kFrames - kShift - 1) {
-            rsed_mel_frame(g_pcm, kWin, t, g_mel + t, kFrames);
-        }
-    }
-}
-
-static void quantise_mel(int8_t* out)
-{
-    TfLiteTensor* in = g_it->input(0);
-    const float s = in->params.scale;
-    const int zp = in->params.zero_point;
-    for (int j = 0; j < RSED_N_MELS * kFrames; j++) {
-        long q = lrintf(g_mel[j] / s) + zp;
-        out[j] = (int8_t)(q < -128 ? -128 : q > 127 ? 127 : q);
-    }
-}
 
 static uint32_t g_times[3];                         // mel, invoke, detector of the last window in us
 static rsed_decision_t g_decisions[RSED_MAX_SITES];  // its decisions
 
-static void run_window(bool reuse)
+// `outputs`: the raw features of a window
+static void decide(const int8_t* const* outputs, uint32_t mel_us, uint32_t network_us)
 {
-    int64_t t0 = esp_timer_get_time();
-    window_mel(reuse);
-    int64_t t1 = esp_timer_get_time();
-    quantise_mel(g_it->input(0)->data.int8);
-    g_it->Invoke();
-    int64_t t2 = esp_timer_get_time();
-    const int8_t* outputs[RSED_MAX_SEGMENTS] = {0};
-    for (size_t k = 0; k < g_it->outputs_size() && k < RSED_MAX_SEGMENTS; k++) {
-        outputs[k] = g_it->output(k)->data.int8;
-    }
+    const int64_t start = esp_timer_get_time();
     rsed_detector_step(&g_det, outputs, g_decisions);
-    int64_t t3 = esp_timer_get_time();
-    g_times[0] = (uint32_t)(t1 - t0);
-    g_times[1] = (uint32_t)(t2 - t1);
-    g_times[2] = (uint32_t)(t3 - t2);
+    g_times[0] = mel_us;
+    g_times[1] = network_us;
+    g_times[2] = (uint32_t)(esp_timer_get_time() - start);
+}
+
+#ifdef RSED_ENGINE_STREAM
+#include "engine_stream.h"
+#else
+#include "engine_tflm.h"
+#endif
+
+static void reset_stream(void)
+{
+    engine_reset();
+    rsed_detector_reset(&g_det);
 }
 
 // The raw features of the last inference. Returns their number.
@@ -160,7 +103,7 @@ static size_t copy_features(uint8_t* out)
 {
     uint8_t* p = out;
     for (int sg = 0; sg < kCfg->n_segments; sg++) {
-        memcpy(p, g_it->output(kCfg->segments[sg].tflm_output)->data.int8, kCfg->segments[sg].length);
+        memcpy(p, engine_output(kCfg->segments[sg].tflm_output), kCfg->segments[sg].length);
         p += kCfg->segments[sg].length;
     }
     return p - out;
@@ -196,37 +139,10 @@ static size_t pack_window(uint8_t* out)
     return p + copy_features(p) - out;
 }
 
-// Move the stream on by at most one hop. Write the `n` new samples to the result, then call analyze_new.
-static int16_t* make_room(uint32_t n)
-{
-    memmove(g_pcm, g_pcm + n, (kWin - n) * sizeof(int16_t));  // keep the last kWin samples, right-aligned
-    return g_pcm + kWin - n;
-}
-
-// Returns true when the `n` new samples complete a window.
-static bool analyze_new(uint32_t n)
-{
-    const bool full_hop = n == (uint32_t)kHop;
-    const bool was_full = g_have >= kWin;
-    g_have = g_have + (int)n > kWin ? kWin : g_have + (int)n;
-    if (g_have < kWin) return false;
-    // A full hop after a window of the same clip -> reuse its frames; a short final chunk -> full window.
-    run_window(full_hop && was_full && g_mel_valid);
-    g_mel_valid = full_hop;
-    return true;
-}
-
-static bool feed(const int16_t* chunk, uint32_t n)
-{
-    memcpy(make_room(n), chunk, n * sizeof(int16_t));
-    return analyze_new(n);
-}
-
 // ---- listening to the board's own microphone ----
 
-static constexpr uint32_t kHopBlocks = kHop / kBlock;
 static constexpr uint32_t kRepeatBlocks = 10 * kHopBlocks;  // A pause under 10 s continues the same sound.
-static constexpr uint32_t kKept = 64;                       // windows that the PC can still ask for
+static constexpr uint32_t kKept = kLowMemory ? 8 : 64;      // windows that the PC can still ask for
 static constexpr int64_t kUsbHoldUs = 10 * 1000000;
 
 // Protects the kept windows and their counters. Hold it only to copy, never while waiting for USB.
@@ -239,7 +155,7 @@ struct KeptLock {
 
 #include "alerts.h"
 
-static uint8_t* g_packed;          // kKept x (length, window), PSRAM
+static uint8_t* g_packed;          // kKept x (length, window)
 static uint32_t g_next;            // the next block that the detector reads
 static uint32_t g_stream;          // counts streams, so that the PC notices a restart
 static uint32_t g_windows;         // windows of this stream
@@ -289,24 +205,21 @@ static void note_window(void)
     if (xQueueSend(g_notes, &note, 0) != pdTRUE) g_notes_lost++;  // Never wait: the next audio is coming.
 }
 
-static void listen_step(void)
+// Returns true when it used audio. More can be ready then.
+static bool listen_step(void)
 {
-    if (!g_rx || !g_packed || (g_usb_audio && esp_timer_get_time() < g_usb_until)) return;
+    if (!g_rx || !g_packed || (g_usb_audio && esp_timer_get_time() < g_usb_until)) return false;
     if (g_usb_audio) listen_again();
     const uint32_t ready = g_blocks - g_next;
-    if (ready > kRingBlocks - kHopBlocks) {  // The oldest audio is being overwritten.
-        g_dropped += ready / kHopBlocks;
+    if (ready > kRingBlocks - kTakeBlocks) {  // The oldest audio is being overwritten.
+        g_dropped += (ready + kHopBlocks - 1) / kHopBlocks;
         listen_again();
-        return;
+        return false;
     }
-    if (ready < kHopBlocks) return;
-    // The second can cross the end of the ring, so copy block by block.
-    int16_t* fresh = make_room(kHop);
-    for (uint32_t i = 0; i < kHopBlocks; i++) {
-        memcpy(fresh + i * kBlock, g_ring + (g_next + i) % kRingBlocks * kBlock, kBlock * sizeof(int16_t));
-    }
-    g_next += kHopBlocks;
-    if (!analyze_new(kHop)) return;
+    if (ready < kTakeBlocks) return false;
+    const bool window = engine_take(g_next);
+    g_next += kTakeBlocks;
+    if (!window) return true;
     {
         KeptLock lock;
         uint8_t* slot = g_packed + g_windows++ % kKept * (4 + kPacked);
@@ -314,6 +227,7 @@ static void listen_step(void)
         memcpy(slot, &len, 4);
     }
     note_window();
+    return true;
 }
 
 static bool apply_config(const MicConfig& config)
@@ -355,21 +269,6 @@ static void run_jobs(TickType_t wait)
 #include "mqtt.h"
 #include "usb_commands.h"
 
-static void model_sha256(void)
-{
-    unsigned char h[32];
-    size_t n = 0;
-    if (psa_crypto_init() != PSA_SUCCESS ||
-        psa_hash_compute(PSA_ALG_SHA_256, kModels[0].model, kModels[0].model_len, h, sizeof h, &n) != PSA_SUCCESS) {
-        g_model_ok = false;
-        return;
-    }
-    for (int i = 0; i < 32; i++) {
-        snprintf(g_model_sha + 2 * i, 3, "%02x", h[i]);
-    }
-    g_model_ok = strcmp(g_model_sha, kCfg->feature_model_sha256) == 0;
-}
-
 // Restart the board when a watched task makes no progress for this long. The slowest window takes 0.4 s.
 static constexpr uint32_t kWatchdogMs = 10000;
 
@@ -385,44 +284,27 @@ static void watchdog_start(void)
 extern "C" void app_main(void)
 {
     watchdog_start();
-    rsed_mel_init();
-    model_sha256();
-    static tflite::MicroMutableOpResolver<12> resolver;
-    resolver.AddAdd();
-    resolver.AddConv2D();
-    resolver.AddDepthwiseConv2D();
-    resolver.AddHardSwish();
-    resolver.AddLogistic();
-    resolver.AddMean();
-    resolver.AddMul();
-    resolver.AddPad();
-    resolver.AddReshape();
-    uint8_t* arena = (uint8_t*)heap_caps_aligned_alloc(16, kArenaBytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    g_it = new tflite::MicroInterpreter(tflite::GetModel(kModels[0].model), resolver, arena, kArenaBytes);
-    bool ok = g_it->AllocateTensors() == kTfLiteOk;
-    g_pcm = (int16_t*)heap_caps_calloc(kWin, sizeof(int16_t), MALLOC_CAP_SPIRAM);
-    g_usb_data = (uint8_t*)heap_caps_malloc(kUsbBytes, MALLOC_CAP_SPIRAM);
-    g_mel = (float*)heap_caps_malloc(RSED_N_MELS * kFrames * sizeof(float), MALLOC_CAP_SPIRAM);
+    g_usb_data = (uint8_t*)heap_caps_malloc(kUsbBytes, kBigMemory);
+    g_packed = (uint8_t*)heap_caps_malloc(kKept * (4 + kPacked), kBigMemory);
+    const bool ok = engine_open() && g_usb_data && g_packed;
     rsed_detector_init(&g_det, kCfg);
-    reset_stream();
+    if (ok) reset_stream();
     printf("rsed detect: %s with %s (%s), %s; switching the USB console to binary mode\n", kCfg->name,
-           kModels[0].name, g_model_ok ? "its feature model" : "NOT ITS FEATURE MODEL",
-           ok && g_pcm && g_mel && g_usb_data ? "ready" : "FAILED");
+           kModelName, g_model_ok ? "its feature model" : "NOT ITS FEATURE MODEL", ok ? "ready" : "FAILED");
     vTaskDelay(pdMS_TO_TICKS(100));
     esp_log_level_set("*", ESP_LOG_NONE);
     usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
-    cfg.rx_buffer_size = 16384;  // The driver drops bytes when this is full. The PC fills it in about 30 ms.
-    cfg.tx_buffer_size = 4096;
+    // The driver drops bytes when this is full. The PC fills 16 KB in about 30 ms. With little memory, it sends at most
+    // kUsbBytes before it waits for a reply.
+    cfg.rx_buffer_size = kLowMemory ? kUsbBytes + 1024 : 16384;
+    cfg.tx_buffer_size = kLowMemory ? 2048 : 4096;
     usb_serial_jtag_driver_install(&cfg);
     g_usb_wait = pdMS_TO_TICKS(2000);
-#ifdef RSED_DETECT_DUAL_CORE
-    if (ok && g_pcm && g_mel && g_usb_data) esp_nn_dual_core_enable();
-#endif
-    g_packed = (uint8_t*)heap_caps_malloc(kKept * (4 + kPacked), MALLOC_CAP_SPIRAM);
+    if (ok) engine_use_cores();
     alerts_mount();
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(alert_task, "alerts", 3072, nullptr, 3, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     MicConfig saved;
-    if (ok && g_pcm && g_mel && g_usb_data && config_load(&saved)) apply_config(saved);
+    if (ok && config_load(&saved)) apply_config(saved);
     mqtt_start_saved();
     wifi_start_saved();
     // The analysis stays on core 0. Without a request, the USB task sleeps. It runs before the alerts (3) and MQTT (1),
@@ -430,7 +312,7 @@ extern "C" void app_main(void)
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(usb_task, "usb", 4096, nullptr, 4, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     for (;;) {
         esp_task_wdt_reset();
-        if (ok && g_pcm && g_mel && g_usb_data) listen_step();
-        run_jobs(1);
+        // After a window, several blocks wait. Only sleep when the analysis has nothing to do.
+        run_jobs(ok && listen_step() ? 0 : 1);
     }
 }

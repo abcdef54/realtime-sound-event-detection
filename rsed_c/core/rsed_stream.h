@@ -18,6 +18,8 @@ typedef struct {
     rsed_net_t net;
     int blocks;                              // since the start of the stream. Later it repeats the numbers of one hop
     int16_t audio[4 * RSED_STREAM_BLOCK];    // the last 40 ms
+    uint32_t (*clock)(void);                 // optional: with a clock, mel_time adds up the time of the spectrum
+    uint32_t mel_time;
 } rsed_stream_t;
 
 // `rows` and `arena` as for rsed_net_open. Returns 0 when the network file does not fit this version.

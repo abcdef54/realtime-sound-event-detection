@@ -6,8 +6,8 @@ static constexpr uint32_t kCmdConfig = 10, kCmdLive = 11, kCmdTest = 13;
 static constexpr uint32_t kCmdWifi = 14, kCmdLog = 15, kCmdMqtt = 16;
 
 // What the PC sends and what it gets back. The analysis has its own buffers.
-static constexpr size_t kUsbBytes = kWin * sizeof(int16_t);
-static uint8_t* g_usb_data;        // kUsbBytes, PSRAM
+static constexpr size_t kUsbBytes = kLowMemory ? 4096 : kWin * sizeof(int16_t);
+static uint8_t* g_usb_data;        // kUsbBytes
 
 static void drain(uint32_t n)
 {
@@ -38,6 +38,8 @@ static void on_config(uint32_t n, uint32_t flags)
 
 static void on_live(uint32_t n, uint32_t flags)
 {
+    static constexpr uint32_t kMostWindows = 4, kReadable = kRingBlocks - (kLowMemory ? 4 : kHopBlocks);
+    static_assert(kMostWindows * (4 + kPacked) <= kUsbBytes, "Copies fit the USB buffer");
     uint32_t want[2] = {0, 0};
     if (n == sizeof want) {
         read_exact(want, sizeof want);
@@ -59,7 +61,7 @@ static void on_live(uint32_t n, uint32_t flags)
         const uint32_t oldest = windows > kKept ? windows - kKept : 0;
         window = want[0] < oldest ? oldest : want[0] > windows ? windows : want[0];
         count = g_packed ? windows - window : 0;
-        if (count > 4) count = 4;
+        if (count > kMostWindows) count = kMostWindows;
         for (uint32_t i = window; i != window + count; i++) {
             const uint8_t* slot = g_packed + i % kKept * (4 + kPacked);
             uint32_t len;
@@ -69,7 +71,7 @@ static void on_live(uint32_t n, uint32_t flags)
         }
     }
     const uint32_t blocks = g_blocks;
-    uint32_t block = blocks - want[1] > kRingBlocks - kHopBlocks ? blocks - (kRingBlocks - kHopBlocks) : want[1];
+    uint32_t block = blocks - want[1] > kReadable ? blocks - kReadable : want[1];
     uint32_t audio = (flags & 2) && g_rx ? blocks - block : 0;
     if (audio > kHopBlocks) audio = kHopBlocks;
     write_exact("RSLV", 4);
@@ -89,7 +91,7 @@ static void on_live(uint32_t n, uint32_t flags)
 static void on_log(uint32_t done)
 {
     static constexpr uint32_t kRows = 256;
-    static_assert(kRows * sizeof(LogAlert) <= kUsbBytes && 4 * (4 + kPacked) <= kUsbBytes, "Copies fit the USB buffer");
+    static_assert(kRows * sizeof(LogAlert) <= kUsbBytes, "Copies fit the USB buffer");
     uint32_t next, count;
     {
         LogLock lock;
@@ -109,7 +111,7 @@ static void on_test(uint32_t n)
     test_stop();
     bool ok = n == 0;
     if (n && n <= 4 * 1024 * 1024 && n % 8 == 0 && g_rx) {
-        g_test_frames = (int32_t*)heap_caps_malloc(n, MALLOC_CAP_SPIRAM);
+        g_test_frames = (int32_t*)heap_caps_malloc(n, kBigMemory);
     }
     if (g_test_frames) {
         read_exact(g_test_frames, n);
@@ -162,75 +164,11 @@ static void on_mqtt(uint32_t n, uint32_t flags)
     write_exact(&now, sizeof now);
 }
 
-static void on_mel(uint32_t n)
-{
-    int16_t* win = (int16_t*)g_usb_data;
-    if (n != (uint32_t)kWin) {
-        drain(n * sizeof(int16_t));
-        write_exact("RSIN", 4);
-        write_u32(0);
-        return;
-    }
-    read_exact(win, kWin * sizeof(int16_t));
-    if (g_usb_lost) return;
-    TfLiteTensor* in = g_it->input(0);
-    on_analysis([&] {
-        usb_takes_stream();
-        rsed_mel_compute(win, kWin, g_mel);
-        g_mel_valid = false;
-        quantise_mel(in->data.int8);
-        memcpy(g_usb_data, in->data.int8, in->bytes);
-    });
-    write_exact("RSIN", 4);
-    write_u32((uint32_t)in->bytes);
-    write_exact(g_usb_data, in->bytes);
-}
-
-static void on_model(uint32_t n)
-{
-    TfLiteTensor* in = g_it->input(0);
-    if (n != in->bytes) {  // protocol error
-        drain(n);
-        write_exact("RSMO", 4);
-        write_u32(0);
-        return;
-    }
-    read_exact(g_usb_data, n);
-    if (g_usb_lost) return;
-    size_t len = 0;
-    on_analysis([&] {
-        usb_takes_stream();
-        memcpy(in->data.int8, g_usb_data, n);
-        g_it->Invoke();
-        g_mel_valid = false;  // the input no longer belongs to the stream
-        len = copy_features(g_usb_data);
-    });
-    write_exact("RSMO", 4);
-    write_u32(len);
-    write_exact(g_usb_data, len);
-}
-
-static void on_audio(uint32_t n)
-{
-    if (n == 0 || n > (uint32_t)kHop) {  // protocol error: report no window
-        drain(n * sizeof(int16_t));
-        write_exact("RSDT", 4);
-        write_u32(0);
-        return;
-    }
-    read_exact(g_usb_data, n * sizeof(int16_t));
-    if (g_usb_lost) return;
-    bool window = false;
-    size_t len = 0;
-    on_analysis([&] {
-        usb_takes_stream();
-        window = feed((const int16_t*)g_usb_data, n);
-        len = window ? pack_window(g_usb_data) : 0;
-    });
-    write_exact("RSDT", 4);
-    write_u32(window);
-    write_exact(g_usb_data, len);
-}
+#ifdef RSED_ENGINE_STREAM
+#include "usb_audio_stream.h"
+#else
+#include "usb_audio_tflm.h"
+#endif
 
 static const char* restart_cause(void)
 {
@@ -252,10 +190,10 @@ static const char* restart_cause(void)
 
 static void reply_info(void)
 {
-    static char text[4096];
+    static char text[kLowMemory ? 2048 : 4096];
     int len = snprintf(text, sizeof text,
                        "detector %s\nbundle_sha256 %s\nfeature_model_sha256 %s\nmodel %s\nmodel_sha256 %s\nmodel_ok %d\n",
-                       kCfg->name, kCfg->bundle_sha256, kCfg->feature_model_sha256, kModels[0].name, g_model_sha,
+                       kCfg->name, kCfg->bundle_sha256, kCfg->feature_model_sha256, kModelName, g_model_sha,
                        (int)g_model_ok);
     for (int i = 0; i < kCfg->n_hazards; i++) {
         len += snprintf(text + len, sizeof text - len, "hazard %d %s\n", i, kCfg->hazards[i].key);
@@ -264,9 +202,9 @@ static void reply_info(void)
         len += snprintf(text + len, sizeof text - len, "site %d %s\n", s, kCfg->sites[s].name);
     }
     len += snprintf(text + len, sizeof text - len, "arena %u\narena_reserved %u\n",
-                    (unsigned)g_it->arena_used_bytes(), (unsigned)kArenaBytes);
+                    (unsigned)engine_used(), (unsigned)engine_reserved());
     // Sample heap statistics only on INFO, outside the timed audio path. All sizes are bytes.
-    for (int external = 0; external <= 1; ++external) {
+    for (int external = 0; external <= !kLowMemory; ++external) {
         const uint32_t caps = MALLOC_CAP_8BIT | (external ? MALLOC_CAP_SPIRAM : MALLOC_CAP_INTERNAL);
         const char* pool = external ? "psram" : "internal";
         multi_heap_info_t heap;
@@ -276,10 +214,9 @@ static void reply_info(void)
                         pool, (unsigned)heap_caps_get_total_size(caps), pool, (unsigned)heap.total_free_bytes,
                         pool, (unsigned)heap.minimum_free_bytes, pool, (unsigned)heap.largest_free_block);
     }
-#ifdef RSED_DETECT_DUAL_CORE
-    len += snprintf(text + len, sizeof text - len, "inference_cores %d\n", esp_nn_dual_core_active() ? 2 : 1);
-#else
-    len += snprintf(text + len, sizeof text - len, "inference_cores 1\n");
+    len += snprintf(text + len, sizeof text - len, "inference_cores %d\n", engine_cores());
+#ifdef RSED_ENGINE_STREAM
+    len += snprintf(text + len, sizeof text - len, "audio_piece %u\n", (unsigned)(kPieceBlocks * kBlock));
 #endif
     len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\nalerts_lost %u\n",
                     mic_state(), (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_log.end - g_log.unread[kReaderPc].first),
@@ -313,11 +250,11 @@ static void serve_command(void)
         });
         write_exact("RSOK", 4);
     } else if (cmd == kCmdAudio) {
-        on_audio(n);
+        on_audio(n, flags);
     } else if (cmd == kCmdMel) {
-        on_mel(n);
+        on_mel(n, flags);
     } else if (cmd == kCmdModel) {
-        on_model(n);
+        on_model(n, flags);
     } else if (cmd == kCmdConfig) {
         on_config(n, flags);
     } else if (cmd == kCmdLive) {

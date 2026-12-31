@@ -52,7 +52,7 @@ static constexpr int kConfirmMs = 20000;      // the longest wait for the confir
 static constexpr uint32_t kSendTogether = 16;
 
 static SemaphoreHandle_t g_mqtt_lock = xSemaphoreCreateMutex();
-static MqttConfig* g_mqtt;                    // PSRAM. Written by the USB task, copied by the MQTT task, both with the lock
+static MqttConfig* g_mqtt;                    // Written by the USB task, copied by the MQTT task, both with the lock
 static bool g_mqtt_new;                       // with the lock: the MQTT task has not seen these settings
 static uint32_t g_device;
 static std::atomic<uint8_t> g_mqtt_state, g_mqtt_problem, g_mqtt_test;
@@ -337,7 +337,7 @@ static bool mqtt_use(const MqttConfig& config)
 
 static void mqtt_start_saved(void)
 {
-    g_mqtt = (MqttConfig*)heap_caps_calloc(2, sizeof(MqttConfig), MALLOC_CAP_SPIRAM);
+    g_mqtt = (MqttConfig*)heap_caps_calloc(2, sizeof(MqttConfig), kBigMemory);
     if (!g_mqtt) return;
     MqttConfig& saved = g_mqtt[1];
     settings_read("device", &g_device, sizeof g_device);

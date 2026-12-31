@@ -7,7 +7,7 @@
 
 static bool settings_blank(const esp_partition_t* part)
 {
-    static uint32_t words[256];
+    static uint32_t words[64];
     for (size_t at = 0; at < part->size; at += sizeof words) {
         if (esp_partition_read(part, at, words, sizeof words) != ESP_OK) return true;
         for (uint32_t word : words) {

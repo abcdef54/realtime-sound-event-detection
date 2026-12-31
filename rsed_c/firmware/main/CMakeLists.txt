@@ -3,7 +3,11 @@
 #   detect  the complete detector on a continuous audio stream; the detector configuration is
 #           rsed_c/core/models/<RSED_DETECTOR>.h (rsed build c-header), the staged model must be its feature model
 # Models and golden files are staged into ../models by rsed_c/host/stage_models.py.
+# The detect app has two engines; pick one with  -D RSED_ENGINE=stream  (default: tflm).
+#   tflm    TensorFlow Lite Micro with the .tflite file, for boards with PSRAM
+#   stream  rsed_stream.c in internal RAM, with ../models/network.net from rsed_c/host/gen_net.py
 set(RSED_APP "bench" CACHE STRING "Firmware app: bench, waveform or detect")
+set(RSED_ENGINE "tflm" CACHE STRING "Engine of the detect app: tflm or stream")
 set(RSED_DETECTOR "strix_4_0" CACHE STRING "Detector configuration for the detect app (rsed_c/core/models/<name>.h)")
 file(GLOB RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/*.tflite"
                            "${CMAKE_CURRENT_LIST_DIR}/../models/*.bin")
@@ -11,6 +15,10 @@ set(RSED_CORE "${CMAKE_CURRENT_LIST_DIR}/../../core")
 if(RSED_APP STREQUAL "waveform")
     set(RSED_SRCS "waveform.cc")
     set(RSED_MODEL_FILES "")
+elseif(RSED_APP STREQUAL "detect" AND RSED_ENGINE STREQUAL "stream")
+    set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c" "${RSED_CORE}/rsed_stream.c"
+                  "${RSED_CORE}/rsed_net.c" "${RSED_CORE}/rsed_net_mac16.S")
+    set(RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/network.net")
 elseif(RSED_APP STREQUAL "detect")
     set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c")
 else()
@@ -19,7 +27,7 @@ endif()
 option(RSED_S3_STEM "Batch the ESP32-S3 single-channel input convolution" ON)
 option(RSED_DETECT_DUAL_CORE "Enable the ESP-NN worker in the detector app" OFF)
 option(RSED_S3_POINTWISE_SPLIT "Split the early ESP32-S3 pointwise convolution when the ESP-NN worker is active" ON)
-if(CONFIG_IDF_TARGET_ESP32S3 AND CONFIG_NN_OPTIMIZED AND
+if(CONFIG_IDF_TARGET_ESP32S3 AND CONFIG_NN_OPTIMIZED AND NOT RSED_ENGINE STREQUAL "stream" AND
    CONFIG_ESP_TFLITE_MICRO_USE_ESP_NN AND NOT CONFIG_NN_SKIP_NUDGE)
     if(RSED_S3_STEM)
         set(build_s3_stem TRUE)
@@ -44,7 +52,9 @@ if(RSED_MEL_FFT STREQUAL "esp_dsp")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_MEL_ESP_DSP=1)
 endif()
 if(RSED_APP STREQUAL "detect")
-    if(RSED_DETECT_DUAL_CORE)
+    if(RSED_ENGINE STREQUAL "stream")
+        target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_ENGINE_STREAM=1)
+    elseif(RSED_DETECT_DUAL_CORE)
         if(NOT CONFIG_IDF_TARGET_ESP32S3 OR NOT CONFIG_NN_OPTIMIZED OR
            NOT CONFIG_ESP_TFLITE_MICRO_USE_ESP_NN OR CONFIG_FREERTOS_UNICORE)
             message(FATAL_ERROR "RSED_DETECT_DUAL_CORE requires optimized ESP-NN and both ESP32-S3 cores")

@@ -22,6 +22,7 @@ CMD_WIFI = 14  # Only firmware with a `wifi` line in INFO answers this.
 CMD_LOG = 15  # Only firmware with an `alert_log` line in INFO answers this. It does not answer CMD_EVENTS.
 CMD_MQTT = 16  # Only firmware with an `mqtt` line in INFO answers this.
 BLOCK = 320  # samples in one block of the board's microphone
+HOP, WINDOW = 100 * BLOCK, 200 * BLOCK  # The board decides once a second, on the last two seconds.
 # The other pins of an ESP32-S3 with octal PSRAM serve flash, PSRAM, USB, UART0 or the boot mode.
 PINS = (*range(1, 19), 21, *range(38, 43), 47, 48)
 
@@ -193,6 +194,9 @@ class BoardEvent:
 
 
 class DetectBoard:
+    _piece = None  # samples in one AUDIO request. 0: a full second. None: ask the board
+    _recent, _aligned = np.empty(0, "<i2"), True  # for a board that takes pieces: the last two seconds of the stream
+
     def __init__(self, port: str = DEFAULT_PORT, timeout: float = 10.0):
         import serial
         self.s = serial.Serial()
@@ -212,6 +216,7 @@ class DetectBoard:
         """Connect again after the cable or the power came back. The port can have another name."""
         self.s.close()
         self.s.port = port
+        self._piece = None
         self._open()
 
     def close(self) -> None:
@@ -258,17 +263,43 @@ class DetectBoard:
                 out[key + "s"].append(value.split(" ", 1)[1])
             else:
                 out[key] = value
+        self._piece = int(out.get("audio_piece", 0))
         return out
 
+    def _small(self) -> int:
+        """A board without PSRAM takes audio in pieces of this many samples. 0: the board has room for a second."""
+        if self._piece is None:
+            self.info()
+        return self._piece
+
     def reset(self) -> None:
+        self._recent, self._aligned = self._recent[:0], True
         self._request(CMD_RESET)
         self._expect(b"RSOK")
 
     def audio(self, pcm: np.ndarray) -> BoardWindow | None:
         """Sends one chunk (at most 1 s of int16 audio); returns the window it completed, if any."""
+        if self._small():
+            return self._audio_in_pieces(np.asarray(pcm, "<i2"))
         self._request(CMD_AUDIO, len(pcm), np.asarray(pcm, "<i2").tobytes())
         self._expect(b"RSDT")
         return self._window() if self._u32() else None
+
+    def _audio_in_pieces(self, pcm: np.ndarray) -> BoardWindow | None:
+        self._recent = np.concatenate([self._recent, pcm])[-WINDOW:]
+        again = not self._aligned or len(pcm) != HOP
+        if again:  # The network of the board runs on whole seconds. Another window needs all of its audio again.
+            self._aligned = False
+            if len(self._recent) < WINDOW:
+                return None
+            pcm, self._aligned = self._recent, True
+        window = None
+        for at in range(0, len(pcm), self._piece):
+            piece = pcm[at:at + self._piece]
+            self._request(CMD_AUDIO, len(piece), piece.tobytes(), int(again and at == 0))
+            self._expect(b"RSDT")
+            window = self._window() if self._u32() else None
+        return window
 
     def _window(self) -> BoardWindow:
         mel_us, invoke_us, detector_us, n_sites = (self._u32() for _ in range(4))
@@ -286,6 +317,15 @@ class DetectBoard:
     def mel_input(self, window: np.ndarray) -> np.ndarray:
         """The board's int8 model input (quantised C mel) of one 2 s window of int16 audio."""
         w = np.asarray(window, "<i2")
+        if self._small():  # Each frame needs 40 ms around its place. The first two and the last contain reflected audio.
+            clips = [(w[:3 * BLOCK], 0), (w[:3 * BLOCK], 1), *((w[(t - 2) * BLOCK:(t + 2) * BLOCK], 2) for t in range(2, 199)),
+                     (w[-3 * BLOCK:], 2)]
+            frames = []
+            for clip, t in clips:
+                self._request(CMD_MEL, len(clip), clip.tobytes(), t)
+                self._expect(b"RSIN")
+                frames.append(np.frombuffer(self._read(self._u32()), np.int8))
+            return np.stack(frames, axis=1).ravel()
         self._request(CMD_MEL, len(w), w.tobytes())
         self._expect(b"RSIN")
         return np.frombuffer(self._read(self._u32()), np.int8).copy()
@@ -293,6 +333,13 @@ class DetectBoard:
     def model(self, x: np.ndarray) -> np.ndarray:
         """The feature model alone on an int8 input; raw int8 features (main then extra)."""
         x = np.ascontiguousarray(x, np.int8).ravel()
+        if self._small():
+            frames, features = x.reshape(128, 200).T, b""
+            for t in range(0, 200, 25):
+                self._request(CMD_MODEL, 25 * 128, frames[t:t + 25].tobytes(), t)
+                self._expect(b"RSMO")
+                features = self._read(self._u32())
+            return np.frombuffer(features, np.int8).copy()
         self._request(CMD_MODEL, len(x), x.tobytes())
         self._expect(b"RSMO")
         return np.frombuffer(self._read(self._u32()), np.int8).copy()

@@ -1,4 +1,4 @@
-// Microphone on the board: I2S or PDM at 32 kHz, kept as 10 ms blocks of int16 audio in PSRAM.
+// Microphone on the board: I2S or PDM at 32 kHz, kept as 10 ms blocks of int16 audio.
 // One task fills the ring. The main task and USB only read it, so no lock is needed.
 #pragma once
 #include <atomic>
@@ -13,6 +13,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "board_memory.h"
 #include "settings.h"
 
 enum { kMicNone = 0, kMicI2s = 1, kMicPdm = 2 };
@@ -34,7 +35,9 @@ static_assert(sizeof(MicConfig) == 16, "The PC sends 16 bytes");
 
 static constexpr int kMicRate = 32000;
 static constexpr int kBlock = 320;                // 10 ms
-static constexpr uint32_t kRingBlocks = 4096;     // 41 s. A power of two, because block numbers wrap at 2^32.
+// A power of two, because block numbers wrap at 2^32. The analysis stops for about 0.3 s at the end of a window. An erase
+// in the alert log can add 45 ms.
+static constexpr uint32_t kRingBlocks = !kLowMemory ? 4096 : CONFIG_IDF_TARGET_ESP32S3 ? 128 : 64;
 static constexpr uint32_t kSettleBlocks = 50;     // Microphones need time after their clock starts.
 
 static MicConfig g_mic = {kMicNone, 0, -1, -1, -1, 0, 0, -1, 0, 5, 0, {}};
@@ -185,7 +188,7 @@ static bool mic_start(const MicConfig& config)
         gpio_set_direction((gpio_num_t)g_mic.alert_pin, GPIO_MODE_INPUT_OUTPUT);  // INFO reads it back.
     }
     if (!g_mic.source) return true;
-    if (!g_ring) g_ring = (int16_t*)heap_caps_malloc(kRingBlocks * kBlock * sizeof(int16_t), MALLOC_CAP_SPIRAM);
+    if (!g_ring) g_ring = (int16_t*)heap_caps_malloc(kRingBlocks * kBlock * sizeof(int16_t), kBigMemory);
     if (!g_capture_done) g_capture_done = xSemaphoreCreateBinary();
     g_mic_failed = !g_ring || !g_capture_done || mic_open() != ESP_OK;
     if (g_mic_failed) return false;

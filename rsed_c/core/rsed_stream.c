@@ -30,6 +30,13 @@ void rsed_stream_frame(const rsed_net_t* net, const int16_t* pcm, int n_samples,
     }
 }
 
+static void timed_frame(rsed_stream_t* s, const int16_t* pcm, int n_samples, int t, uint8_t* out)
+{
+    const uint32_t start = s->clock ? s->clock() : 0;
+    rsed_stream_frame(&s->net, pcm, n_samples, t, out);
+    if (s->clock) s->mel_time += s->clock() - start;
+}
+
 // A frame covers 800 samples around its place, so frame t of the stream is ready after block t + 2. It lies inside the
 // last four blocks like frame 2 of a clip that has their length. The first two frames of a window and its last frame
 // contain reflected audio. The same frames of a clip of three blocks contain the same samples.
@@ -49,18 +56,18 @@ int rsed_stream_block(rsed_stream_t* s, const int16_t* block)
     if (n == 3) {
         memset(frame, s->net.file->zero, sizeof frame);
     } else {
-        rsed_stream_frame(&s->net, s->audio, 4 * BLOCK, 2, frame);
+        timed_frame(s, s->audio, 4 * BLOCK, 2, frame);
     }
     rsed_net_frame(&s->net, frame);
     if (n % HOP == 3) {  // three blocks after the start of a window
         rsed_net_start(&s->net);
         for (int t = 0; t < 2; t++) {
-            rsed_stream_frame(&s->net, last3, 3 * BLOCK, t, frame);
+            timed_frame(s, last3, 3 * BLOCK, t, frame);
             rsed_net_edge(&s->net, frame);
         }
     }
     if (n < WINDOW || n % HOP) return 0;
-    rsed_stream_frame(&s->net, last3, 3 * BLOCK, 2, frame);
+    timed_frame(s, last3, 3 * BLOCK, 2, frame);
     rsed_net_finish(&s->net, frame);
     if (n == WINDOW + HOP) s->blocks = WINDOW;
     return 1;
