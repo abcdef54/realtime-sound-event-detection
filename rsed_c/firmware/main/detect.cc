@@ -29,6 +29,8 @@
 //     cmd 15 LOG   reply "RSLG" uptime_s boot next n [n x LogAlert], the oldest unread alerts in flash
 //                  (flags = `next` of the last reply marks those as read, 0 only reads. Ask until n is 0.
 //                  The time of an alert is 0 when the board did not know it. Its `boot` tells whether uptime_s helps.)
+//     cmd 16 MQTT  reply "RSMQ" status MqttStatus   (n = 0 reads it, n = 2372 saves and uses an MqttConfig, an empty host
+//                  forgets the server; status: 0 done, 1 invalid, 3 not saved)
 // RESET, AUDIO, MEL and MODEL pause the microphone of the board until the PC is silent for 10 s.
 // The board never writes to USB without a request, so it also runs from a charger.
 //   window: mel_us invoke_us detector_us n_sites
@@ -349,6 +351,7 @@ static void run_jobs(TickType_t wait)
     xTaskNotifyGive(job.from);
 }
 
+#include "mqtt.h"
 #include "usb_commands.h"
 
 static void model_sha256(void)
@@ -419,6 +422,7 @@ extern "C" void app_main(void)
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(alert_task, "alerts", 3072, nullptr, 3, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     MicConfig saved;
     if (ok && g_pcm && g_mel && g_usb_data && config_load(&saved)) apply_config(saved);
+    mqtt_start_saved();
     wifi_start_saved();
     // The analysis stays on core 0. Without a request, the USB task sleeps.
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(usb_task, "usb", 4096, nullptr, 2, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
