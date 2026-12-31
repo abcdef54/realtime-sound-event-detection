@@ -93,8 +93,8 @@ static void on_log(uint32_t done)
     uint32_t next, count;
     {
         LogLock lock;
-        log_done(done);
-        count = log_read((LogAlert*)g_usb_data, kRows, &next);
+        log_done(kReaderPc, done);
+        count = log_read(kReaderPc, (LogAlert*)g_usb_data, kRows, &next);
     }
     write_exact("RSLG", 4);
     write_u32((uint32_t)(esp_timer_get_time() / 1000000));
@@ -262,8 +262,8 @@ static void reply_info(void)
 #endif
     len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\nalerts_lost %u\n",
                     g_mic_failed ? "error" : !g_rx ? "none" : g_mic.source == kMicPdm ? "pdm" : "i2s",
-                    (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_log.end - g_log.first),
-                    (unsigned)(g_log.lost + g_notes_lost + g_unwritten));
+                    (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_log.end - g_log.unread[kReaderPc].first),
+                    (unsigned)(g_log.unread[kReaderPc].lost + g_notes_lost + g_unwritten));
     len += snprintf(text + len, sizeof text - len, "alert_log %s\n", g_log.ok ? "ok" : "error");
     len += snprintf(text + len, sizeof text - len, "restart %s\nuptime_s %u\n", restart_cause(),
                     (unsigned)(esp_timer_get_time() / 1000000));

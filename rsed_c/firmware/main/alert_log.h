@@ -1,4 +1,6 @@
-// The alerts in flash. They stay there without power until a reader confirms them.
+// The alerts in flash. They stay there without power until their readers confirm them.
+//
+// The PC and the server read the log separately. An alert that one of them has can still be new to the other.
 //
 // The log is a ring of 32-byte records. A record is written once and never changed. The position of a record is its order
 // modulo the number of slots, and a checksum covers it, so a power cut can only spoil the record that is being written.
@@ -21,7 +23,11 @@ enum : uint8_t {
     kLogAlert = 1,
     kLogDone = 2,   // the PC has all alerts before `number`
     kLogClock = 3,  // `time` belongs to `seconds`. It dates the earlier alerts of the same power-on
+    kLogSent = 4,   // the server has all alerts before `number`
 };
+
+enum LogReader { kReaderPc, kReaderServer, kReaders };
+static constexpr uint8_t kLogConfirm[kReaders] = {kLogDone, kLogSent};
 
 struct LogRecord {
     uint32_t order;     // counts the records
@@ -47,14 +53,20 @@ static_assert(sizeof(LogAlert) == 16, "The PC reads 16 bytes");
 static constexpr uint32_t kLogSector = 4096, kLogPerSector = kLogSector / sizeof(LogRecord);
 static constexpr uint32_t kLogSlots = RSED_ALERT_LOG_BYTES / sizeof(LogRecord);
 
+// What one reader still has to read
+struct LogUnread {
+    uint32_t from;   // no unread alert is before this order
+    uint32_t first;  // unread alerts: first <= number < end of the log
+    uint32_t lost;   // unread alerts that new ones replaced since power-on
+};
+
 struct AlertLog {
     bool ok;
     uint16_t names;
     uint32_t boot;
     uint32_t next;         // order of the next record
-    uint32_t from;         // no unread alert is before this order
-    uint32_t first, end;   // unread alerts: first <= number < end
-    uint32_t lost;         // unread alerts that new ones replaced since power-on
+    uint32_t end;          // number of the next alert
+    LogUnread unread[kReaders];
 };
 static AlertLog g_log;
 
@@ -104,12 +116,17 @@ static bool log_clear_sector(void)
 {
     const uint32_t slot = g_log.next % kLogSlots;
     const bool ok = log_scan(slot, slot + kLogPerSector, [](uint32_t, const LogRecord* r, const LogRecord&) {
-        if (!r || r->kind != kLogAlert || r->number < g_log.first || r->number >= g_log.end) return;
-        g_log.lost += r->number + 1 - g_log.first;
-        g_log.first = r->number + 1;
+        if (!r || r->kind != kLogAlert || r->number >= g_log.end) return;
+        for (LogUnread& unread : g_log.unread) {
+            if (r->number < unread.first) continue;
+            unread.lost += r->number + 1 - unread.first;
+            unread.first = r->number + 1;
+        }
     });
     const uint32_t oldest = log_oldest();
-    if (g_log.from < oldest) g_log.from = oldest;
+    for (LogUnread& unread : g_log.unread) {
+        if (unread.from < oldest) unread.from = oldest;
+    }
     return ok && log_flash_erase(slot * sizeof(LogRecord));
 }
 
@@ -129,15 +146,23 @@ static bool log_append(LogRecord& r)
 }
 
 // The reader has all alerts before `number`.
-static void log_done(uint32_t number)
+static void log_done(LogReader reader, uint32_t number)
 {
-    if (number <= g_log.first || number > g_log.end) return;
+    LogUnread& unread = g_log.unread[reader];
+    if (number <= unread.first || number > g_log.end) return;
     LogRecord r = {};
-    r.kind = kLogDone;
+    r.kind = kLogConfirm[reader];
     r.number = number;
-    g_log.first = number;
-    if (number == g_log.end) g_log.from = g_log.next;
+    unread.first = number;
+    if (number == g_log.end) unread.from = g_log.next;
     log_append(r);
+}
+
+// A new reader does not get the alerts from before this moment.
+static void log_start_now(LogReader reader)
+{
+    log_done(reader, g_log.end);
+    g_log.unread[reader].lost = 0;
 }
 
 // Find the end of the log and the unread alerts. `boot` is a new random number, `names` identifies the lists.
@@ -156,12 +181,14 @@ static bool log_mount(uint32_t boot, uint16_t names)
                 if (r->number < oldest) oldest = r->number;
                 if (r->number >= g_log.end) g_log.end = r->number + 1;
                 if (r->names != names && r->number >= foreign) foreign = r->number + 1;
-            } else if (r->kind == kLogDone) {
-                if (r->number > g_log.first) g_log.first = r->number;
+            }
+            for (int i = 0; i < kReaders; i++) {
+                if (r->kind != kLogConfirm[i]) continue;
+                if (r->number > g_log.unread[i].first) g_log.unread[i].first = r->number;
                 if (r->number > g_log.end) g_log.end = r->number;
             }
         })) return false;
-    if (oldest != UINT32_MAX && oldest > g_log.first) g_log.first = oldest;
+    if (oldest > g_log.end) oldest = g_log.end;  // The log has no alerts.
     // A power cut can leave spoiled slots after the last good record.
     const uint32_t stop = (g_log.next + kLogPerSector - 1) / kLogPerSector * kLogPerSector;
     uint32_t free = stop;
@@ -170,13 +197,18 @@ static bool log_mount(uint32_t boot, uint16_t names)
             else if (free == stop) free = order;
         })) return false;
     g_log.next = free;
-    g_log.from = log_oldest();
+    for (LogUnread& unread : g_log.unread) {
+        if (oldest > unread.first) unread.first = oldest;
+        unread.from = log_oldest();
+    }
     // At the start of a sector, a power cut could have stopped its erase.
     g_log.ok = g_log.next % kLogPerSector != 0 || log_clear_sector();
     // Another detector with other sounds wrote these. Its bits have no meaning here.
-    if (foreign > g_log.first) {
-        g_log.lost += foreign - g_log.first;
-        log_done(foreign);
+    for (int i = 0; i < kReaders; i++) {
+        LogUnread& unread = g_log.unread[i];
+        if (foreign <= unread.first) continue;
+        unread.lost += foreign - unread.first;
+        log_done((LogReader)i, foreign);
     }
     return g_log.ok;
 }
@@ -205,16 +237,19 @@ static bool log_clock(uint32_t seconds, uint32_t time)
 }
 
 // Copy the oldest unread alerts. `*next` is the number to confirm with log_done when the reader has them.
-static uint32_t log_read(LogAlert* out, uint32_t max, uint32_t* next)
+// `numbers` gets the number of each alert. Together with `boot` of the alert, it identifies the alert.
+static uint32_t log_read(LogReader reader, LogAlert* out, uint32_t max, uint32_t* next, uint32_t* numbers = nullptr)
 {
+    LogUnread& unread = g_log.unread[reader];
     uint32_t count = 0;
     *next = g_log.end;
-    if (g_log.first == g_log.end) return 0;
-    log_scan(g_log.from, g_log.next, [&](uint32_t order, const LogRecord* r, const LogRecord&) {
+    if (unread.first == g_log.end) return 0;
+    log_scan(unread.from, g_log.next, [&](uint32_t order, const LogRecord* r, const LogRecord&) {
         if (!r) return;
-        if (r->kind == kLogAlert && r->number >= g_log.first && r->names == g_log.names) {
-            if (!count) g_log.from = order;
+        if (r->kind == kLogAlert && r->number >= unread.first && r->names == g_log.names) {
+            if (!count) unread.from = order;
             if (count < max) {
+                if (numbers) numbers[count] = r->number;
                 out[count++] = {r->time, r->seconds, r->sounds, r->loud, r->boot};
             } else if (r->number < *next) {
                 *next = r->number;

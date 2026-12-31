@@ -54,70 +54,124 @@ static bool log_flash_erase(uint32_t at)
     return true;
 }
 
-struct Alert { uint32_t number, seconds, time; uint16_t sounds; uint32_t boot; };
+struct Alert { uint32_t number, seconds, time; uint16_t sounds; uint32_t boot, order; };
 static constexpr uint32_t kRow = 7;
 
-// The log must return exactly these alerts, page by page, without a change of the flash.
-static void check_unread(const std::deque<Alert>& expected)
+typedef std::deque<Alert> Unread;
+
+static void drop_before(Unread& unread, uint32_t number)
 {
-    const uint32_t first = g_log.first;
-    LogAlert rows[kRow];
-    uint32_t next, count = log_read(rows, kRow, &next);
-    CHECK(count == (expected.size() < kRow ? expected.size() : kRow) && g_log.end - first == expected.size());
-    for (uint32_t i = 0; i < count; i++) {
-        const Alert& e = expected[i];
-        CHECK(rows[i].seconds == e.seconds && rows[i].time == e.time && rows[i].sounds == e.sounds && rows[i].boot == e.boot);
+    while (!unread.empty() && unread.front().number < number) unread.pop_front();
+}
+
+// Take the alerts that new ones replaced from the list. Only the oldest sector of the log can go.
+static uint32_t drop_lost(Unread& unread, uint32_t first)
+{
+    uint32_t gone = 0;
+    for (; !unread.empty() && unread.front().number < first; gone++) {
+        CHECK(unread.front().order + kLogSlots - kLogPerSector < g_log.next);
+        unread.pop_front();
     }
-    CHECK(next == (count < expected.size() ? expected[count].number : g_log.end) && g_log.first == first);
+    return gone;
+}
+
+// Each reader must get exactly its own alerts, page by page, without a change of the flash.
+static void check_unread(const Unread (&unread)[kReaders])
+{
+    for (int reader = 0; reader < kReaders; reader++) {
+        const Unread& expected = unread[reader];
+        const uint32_t first = g_log.unread[reader].first;
+        LogAlert rows[kRow];
+        uint32_t next, numbers[kRow], count = log_read((LogReader)reader, rows, kRow, &next, numbers);
+        CHECK(count == (expected.size() < kRow ? expected.size() : kRow) && g_log.end - first == expected.size());
+        for (uint32_t i = 0; i < count; i++) {
+            const Alert& e = expected[i];
+            CHECK(rows[i].seconds == e.seconds && rows[i].time == e.time && rows[i].sounds == e.sounds);
+            CHECK(rows[i].boot == e.boot && numbers[i] == e.number);
+        }
+        CHECK(next == (count < expected.size() ? expected[count].number : g_log.end) && g_log.unread[reader].first == first);
+    }
+}
+
+// The record of one reader can outlive all alerts. The other reader must not wait for alerts that are gone.
+static void check_log_without_alerts(LogReader reader)
+{
+    memset(g_flash.data(), 0xFF, g_flash.size());
+    CHECK(log_mount(1, 0x1234) && log_alert(1, 0, 1, 0) && log_alert(2, 0, 1, 0));
+    log_done(reader, 2);
+    memset(g_flash.data(), 0xFF, 2 * sizeof(LogRecord));
+    CHECK(log_mount(2, 0x1234) && g_log.end == 2);
+    for (const LogUnread& unread : g_log.unread) CHECK(unread.first == 2);
 }
 
 int main(int, char** argv)
 {
     const int cuts = atoi(argv[1]);
     g_random.seed(atoi(argv[2]));
+    check_log_without_alerts(kReaderPc);
+    check_log_without_alerts(kReaderServer);
     for (uint8_t& byte : g_flash) byte = g_random();  // The old firmware can leave anything here.
-    std::deque<Alert> unread;
-    uint32_t boot = 0, lost = 0;
+    Unread unread[kReaders];
+    uint32_t boot = 0, lost[kReaders] = {};
     for (int cut = 0; cut <= cuts; cut++) {
         g_left = -1;
         // One start in four loses its power too.
         if (g_random() % 4 == 0) g_left = 1 + g_random() % 20;
-        Alert pending = {};     // was being written when the power went off
-        uint32_t done = 0;      // was being confirmed
+        Alert pending = {};          // was being written when the power went off
+        uint32_t done[kReaders] = {};  // was being confirmed
         bool clock_pending = false, clock = false;
         try {
             CHECK(log_mount(++boot, 0x1234));
             g_left = cut == cuts ? -1 : 1 + g_random() % (g_random() % 4 ? 800 : 12000);
             const uint32_t start = 1700000000 + boot * 1000;
             check_unread(unread);
+            uint32_t counted[kReaders];
+            for (int i = 0; i < kReaders; i++) counted[i] = g_log.unread[i].lost;
+            // A reader loses only what it counts.
+            const auto check_lost = [&] {
+                for (int i = 0; i < kReaders; i++) {
+                    const uint32_t gone = g_log.unread[i].lost - counted[i];
+                    CHECK(drop_lost(unread[i], g_log.unread[i].first) == gone);
+                    counted[i] += gone;
+                    lost[i] += gone;
+                }
+            };
             for (uint32_t s = 1; s < 400; s++) {
                 const uint32_t what = g_random() % 16;
-                if (what < 12) {
-                    pending = {g_log.end, s, clock ? start + s : 0, (uint16_t)g_random(), boot};
-                    const uint32_t before = g_log.lost;
+                if (what < 11) {
+                    pending = {g_log.end, s, clock ? start + s : 0, (uint16_t)g_random(), boot, g_log.next};
                     CHECK(log_alert(s, pending.time, pending.sounds, 0));
-                    unread.push_back(pending);
+                    for (Unread& u : unread) u.push_back(pending);
                     pending = {};
-                    lost += g_log.lost - before;
-                } else if (what < 13 && !unread.empty() && cut % 3) {
-                    const bool all = cut % 6 == 1;  // the PC reads one page, or everything
-                    do {
+                } else if (what < 13) {
+                    // Each reader is away during some of the power-ons. It reads one page, or everything.
+                    const LogReader reader = what == 11 ? kReaderPc : kReaderServer;
+                    const int turn = cut / (reader == kReaderPc ? 1 : 4);
+                    while (!unread[reader].empty() && turn % 3) {
                         LogAlert rows[kRow];
                         uint32_t next;
-                        log_read(rows, kRow, &next);
-                        done = next;
-                        log_done(next);
-                        done = 0;
-                        while (!unread.empty() && unread.front().number < next) unread.pop_front();
-                    } while (all && !unread.empty());
+                        log_read(reader, rows, 1 + g_random() % kRow, &next);
+                        done[reader] = next;
+                        log_done(reader, next);
+                        done[reader] = 0;
+                        drop_before(unread[reader], next);
+                        check_lost();
+                        if (turn % 6 != 1) break;
+                    }
                 } else if (what == 13 && !clock) {
                     clock_pending = true;
                     CHECK(log_clock(s, start + s));
                     clock_pending = false;
                     clock = true;
-                    for (Alert& a : unread) if (a.boot == boot) a.time = start + a.seconds;
+                    for (Unread& u : unread) for (Alert& a : u) if (a.boot == boot) a.time = start + a.seconds;
+                } else if (what == 14 && g_random() % 64 == 0) {
+                    done[kReaderServer] = g_log.end;
+                    log_start_now(kReaderServer);
+                    CHECK(g_log.unread[kReaderServer].lost == 0);
+                    done[kReaderServer] = counted[kReaderServer] = 0;
+                    unread[kReaderServer].clear();
                 }
-                while (!unread.empty() && unread.front().number < g_log.first) unread.pop_front();
+                check_lost();
                 if (s % 8 == 0) check_unread(unread);
             }
         } catch (PowerCut&) {
@@ -125,28 +179,35 @@ int main(int, char** argv)
             // may or may not have reached the flash.
             g_left = -1;
             const std::vector<uint8_t> image = g_flash;
-            const AlertLog before = g_log;
             CHECK(log_mount(0, 0x1234));
-            if (pending.boot && g_log.end == pending.number + 1) unread.push_back(pending);
-            if (done && g_log.first >= done) while (!unread.empty() && unread.front().number < done) unread.pop_front();
-            // The next sector is erased when it is needed. That may remove at most one sector of the oldest alerts.
-            uint32_t gone = 0;
-            while (!unread.empty() && unread.front().number < g_log.first) unread.pop_front(), gone++;
-            CHECK(gone <= kLogPerSector);
-            if (gone) CHECK(before.end - before.first > kLogSlots / 4);
+            for (int i = 0; i < kReaders; i++) {
+                Unread& u = unread[i];
+                const uint32_t first = g_log.unread[i].first;
+                if (pending.boot && g_log.end == pending.number + 1) u.push_back(pending);
+                if (done[i] && first >= done[i]) drop_before(u, done[i]);
+                // The next sector is erased when it is needed. That may remove at most one sector of the oldest alerts.
+                CHECK(drop_lost(u, first) <= kLogPerSector);
+            }
             if (clock_pending) {  // All alerts of this power-on have a time, or none has.
-                std::vector<LogAlert> rows(unread.size() + 1);
-                uint32_t next;
-                log_read(rows.data(), rows.size(), &next);
-                const bool dated = !unread.empty() && unread.back().boot == boot && rows[unread.size() - 1].time;
-                for (Alert& a : unread) if (dated && a.boot == boot) a.time = 1700000000 + boot * 1000 + a.seconds;
+                for (int i = 0; i < kReaders; i++) {
+                    Unread& u = unread[i];
+                    std::vector<LogAlert> rows(u.size() + 1);
+                    uint32_t next;
+                    log_read((LogReader)i, rows.data(), rows.size(), &next);
+                    const bool dated = !u.empty() && u.back().boot == boot && rows[u.size() - 1].time;
+                    for (Alert& a : u) if (dated && a.boot == boot) a.time = 1700000000 + boot * 1000 + a.seconds;
+                }
             }
             check_unread(unread);
             g_flash = image;  // The real start may lose its power again.
         }
     }
     // Another detector must not read these alerts with its own list of sounds.
-    const uint32_t left = g_log.end - g_log.first;
-    CHECK(log_mount(++boot, 0x4321) && g_log.first == g_log.end && g_log.lost == left);
-    printf("%d power cuts, %u alerts, %u replaced by newer ones, %ld checks\n", cuts, g_log.end, lost, g_checks);
+    const AlertLog last = g_log;
+    CHECK(log_mount(++boot, 0x4321));
+    for (int i = 0; i < kReaders; i++) {
+        CHECK(g_log.unread[i].first == g_log.end && g_log.unread[i].lost == last.end - last.unread[i].first);
+    }
+    printf("%d power cuts, %u alerts, replaced by newer ones: %u for the PC and %u for the server, %ld checks\n", cuts,
+           g_log.end, lost[kReaderPc], lost[kReaderServer], g_checks);
 }
