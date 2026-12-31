@@ -29,8 +29,7 @@ def detector_build(board):
     chip, size = board["chip"], min(board["size"] >> 20, 16)
     if chip not in ("esp32", "esp32s3") or size < 4 or board.get("cores", 2) < 2 or board.get("octal_flash"):
         return None
-    # The octal PSRAM of a smaller module stays unused, because only the layout of 16 MB has room for this firmware.
-    return ("esp32s3-psram" if chip == "esp32s3" and board["octal"] and size == 16 else chip), size
+    return ("esp32s3-psram" if chip == "esp32s3" and board["octal"] else chip), size
 
 
 def unpack(name, expected):
@@ -47,13 +46,12 @@ def detector_parts(board, name):
     manifest = detector_manifest()
     layout = f"{board['chip']}-{size}mb"
     head = unpack(layout, manifest["boot"][layout])
-    # The apps are stored without their feature models, which the PC detectors already ship.
-    entry, model = manifest["builds"][kind][name], (bundle_path(name) / "features_int8.tflite").read_bytes()
-    if kind != "esp32s3-psram":
-        from .network import convert, layout_of
-        model = convert(model, layout_of(kind))[0]
+    # The apps are stored without their networks, because the PC detectors already ship the models.
+    from .network import convert, layout_of
+    entry = manifest["builds"][kind][name]
+    network = convert((bundle_path(name) / "features_int8.tflite").read_bytes(), layout_of(kind))[0]
     rest = unpack(kind, None)[entry["start"]:entry["start"] + entry["size"]]
-    app = rest[:entry["model_at"]] + model + rest[entry["model_at"]:]
+    app = rest[:entry["model_at"]] + network + rest[entry["model_at"]:]
     require(digest(app) == entry["sha256"], "Invalid firmware image")
     minimum, maximum = struct.unpack_from("<HH", head, boot_offset(board) + 15)
     require(minimum <= board["revision"] <= maximum, "Unsupported chip revision")

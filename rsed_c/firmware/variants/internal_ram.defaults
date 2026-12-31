@@ -1,4 +1,4 @@
-# No PSRAM. Build with -D RSED_ENGINE=stream, which needs about 60 KB for the network.
+# No PSRAM. The network needs about 60 KB of internal RAM.
 CONFIG_SPIRAM=n
 CONFIG_ESP32S3_DATA_CACHE_32KB=y
 # The network reads its weights from flash in order.

@@ -1,14 +1,4 @@
 dependencies:
-  espressif/esp-dsp:
-    component_hash: ed9ac175b14e0414399a2b33c525579414b5bad19a2a67b12ea212def96f9a98
-    dependencies:
-    - name: idf
-      require: private
-      version: '>=4.2'
-    source:
-      registry_url: https://components.espressif.com/
-      type: service
-    version: 1.8.2
   espressif/esp-nn:
     component_hash: 55d167047662a4dc5cc67981581d5e5a98bdca5be80253921dbc526130ff5317
     dependencies:
@@ -48,10 +38,9 @@ dependencies:
       type: idf
     version: 6.1.1
 direct_dependencies:
-- espressif/esp-dsp
 - espressif/esp-tflite-micro
 - espressif/mqtt
 - idf
-manifest_hash: 69b4bef4b15b0f304c4e15075e2171b081166d1fefdf55afa4656df5677101df
+manifest_hash: 0535993f0bc5dc210595df171b639fbb9930128f36a7537af24786bbda0d93f5
 target: esp32s3
 version: 3.0.0

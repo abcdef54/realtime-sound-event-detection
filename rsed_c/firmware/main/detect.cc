@@ -2,29 +2,24 @@
 //
 // Audio arrives in chunks over USB, or from a microphone on the board once the user has saved its pins. Every second
 // (once 2 s have arrived) gives one window, the last 2 s:
-//   C mel front end (streaming: 103 new frames) -> int8 feature model -> rsed_detector (heads, scores, k-of-n, fallback,
-//   alert onset, relabelling) at every site of the detector (one decision state per site).
-// Two engines compute the features, with the same bytes as result:
-//   engine_tflm.h    TFLite Micro + ESP-NN. It keeps the last 2 s in PSRAM and works after each second.
-//   engine_stream.h  rsed_stream.c in internal RAM. It works on every 10 ms of audio and keeps only 40 ms.
-// A shorter final chunk ends the clip with one window on its last 2 s (the benchmark's tile_starts rule).
-// The detector configuration is rsed_c/core/models/<RSED_DETECTOR>.h (rsed build c-header <bundle>); the staged model
-// must be the bundle's feature model: its sha256 is checked at start and reported by INFO.
+//   spectrum -> INT8 feature network (both in rsed_stream.c, on every 10 ms of audio, in internal RAM) -> rsed_detector
+//   (heads, scores, k-of-n, fallback, alert onset, relabelling) at every site of the detector (one decision state per site).
+// The features have the same bytes as those of TensorFlow Lite Micro with the .tflite file of the detector.
+// The detector configuration is rsed_c/core/models/<RSED_DETECTOR>.h (rsed build c-header <bundle>); the network file
+// must come from the bundle's feature model: its sha256 is checked at start and reported by INFO.
 //
 // Binary protocol (little endian, uint32), USB-Serial-JTAG driver:
-//   request "RSRQ" cmd n_samples flags [n_samples x int16 if cmd == AUDIO]
+//   request "RSRQ" cmd n flags [data]
 //     cmd 1 INFO   reply "RSIF" len text            (detector, bundle and model sha256, hazards, sites, arena)
 //     cmd 4 RESET  reply "RSOK"                     (new clip: clears the audio buffer and the detector state)
-//     cmd 5 AUDIO  reply "RSDT" n_windows [window]  (n_windows = 0 or 1)
-//     cmd 6 MEL    request carries one window of int16 audio; reply "RSIN" n [n x int8 model input]
-//                  (the C mel of the window, quantised; the stream's mel is then recomputed in full)
-//     cmd 7 MODEL  request carries n_samples = n int8 model inputs; reply "RSMO" n_features [int8 raw features]
-//                  (the feature model alone on a given input, for parity checks)
-//     These three differ when INFO has the line `audio_piece P`. The board then has no room for a second of audio:
-//     cmd 5 AUDIO  n_samples is a multiple of 320 and at most P. Flag 1 starts the audio again and keeps the decisions,
-//                  so the PC sends the last 2 s again after a chunk that is not a full second.
-//     cmd 6 MEL    n_samples <= 1280 are a clip, flags = t; reply "RSIN" 128 [int8 frame t of the clip]
-//     cmd 7 MODEL  n = 128 x frames, flags = the first frame; the features follow frame 199, else the reply is empty
+//     cmd 5 AUDIO  request carries n x int16; reply "RSDT" n_windows [window]  (n_windows = 0 or 1)
+//                  n is a multiple of 320 and at most P of the line `audio_piece P` in INFO. Flag 1 starts the audio
+//                  again and keeps the decisions, so the PC sends the last 2 s again after a chunk that is not a full
+//                  second. The last window of a clip covers its last 2 s (the benchmark's tile_starts rule).
+//     cmd 6 MEL    request carries a clip of n <= 1280 x int16, flags = t; reply "RSIN" 128 [int8 frame t of the clip]
+//     cmd 7 MODEL  request carries n = 128 x frames int8 model inputs, flags = the first frame; reply "RSMO" n_features
+//                  [int8 raw features] after frame 199, else empty (the network alone on a given input, for parity checks)
+//     Firmware up to 0.26.0 has no line `audio_piece`: it takes a second of audio, a whole window or a whole input at once.
 //     cmd 10 CONFIG reply "RSCF" status MicConfig   (n = 0 reads it, n = 16 applies it, flag 1 also saves it;
 //                  status: 0 done, 1 invalid, 2 the driver refused it, 3 not saved)
 //     cmd 11 LIVE  request carries next_window next_block; flag 1 starts a new stream, flag 2 asks for audio
@@ -85,11 +80,7 @@ static void decide(const int8_t* const* outputs, uint32_t mel_us, uint32_t netwo
     g_times[2] = (uint32_t)(esp_timer_get_time() - start);
 }
 
-#ifdef RSED_ENGINE_STREAM
-#include "engine_stream.h"
-#else
-#include "engine_tflm.h"
-#endif
+#include "engine.h"
 
 static void reset_stream(void)
 {
@@ -210,15 +201,13 @@ static bool listen_step(void)
     if (!g_rx || !g_packed || (g_usb_audio && esp_timer_get_time() < g_usb_until)) return false;
     if (g_usb_audio) listen_again();
     const uint32_t ready = g_blocks - g_next;
-    if (ready > kRingBlocks - kTakeBlocks) {  // The oldest audio is being overwritten.
+    if (ready > kRingBlocks - 1) {  // The oldest audio is being overwritten.
         g_dropped += (ready + kHopBlocks - 1) / kHopBlocks;
         listen_again();
         return false;
     }
-    if (ready < kTakeBlocks) return false;
-    const bool window = engine_take(g_next);
-    g_next += kTakeBlocks;
-    if (!window) return true;
+    if (!ready) return false;
+    if (!engine_block(g_ring + g_next++ % kRingBlocks * kBlock)) return true;
     {
         KeptLock lock;
         uint8_t* slot = g_packed + g_windows++ % kKept * (4 + kPacked);
@@ -296,7 +285,6 @@ extern "C" void app_main(void)
     // most kUsbBytes before it waits for a reply.
     pc_open(kLowMemory ? kUsbBytes + 1024 : 16384, kSendBuffer);
     g_usb_wait = pdMS_TO_TICKS(2000);
-    if (ok) engine_use_cores();
     alerts_mount();
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(alert_task, "alerts", 3072, nullptr, 3, nullptr, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     MicConfig saved;

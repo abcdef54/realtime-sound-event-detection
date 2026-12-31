@@ -22,13 +22,9 @@ build() {
 	shift 2
 	target=${kind%-psram}
 	defaults="sdkconfig.defaults;variants/release.defaults"
-	engine=tflm
-	sizes=16
 	if [ "$kind" = "$target" ]
 	then
 		defaults+=";variants/internal_ram.defaults"
-		engine=stream
-		sizes="4 8 16"
 	fi
 	if [ "$target" = esp32 ]
 	then
@@ -48,25 +44,19 @@ build() {
 	cd "$out/$kind/source/rsed_c/firmware"
 	configure() {
 		idf.py -B "$1" -D IDF_TARGET="$target" -D SDKCONFIG="$1/sdkconfig" -D "SDKCONFIG_DEFAULTS=$2" \
-			-D PROJECT_VER="$3" -D RSED_APP=detect -D RSED_ENGINE=$engine -D RSED_DETECTOR="${3//./_}" reconfigure
+			-D PROJECT_VER="$3" -D RSED_APP=detect -D RSED_DETECTOR="${3//./_}" reconfigure
 	}
 
 	for name in "$@"
 	do
-		model=$root/src/rsed/resources/detectors/$name/features_int8.tflite
-		if [ $engine = stream ]
-		then
-			"$python" ../host/gen_net.py "$target" "$model" models/network.net
-		else
-			"$python" ../host/stage_models.py "$model"
-		fi
+		"$python" ../host/gen_net.py "$target" "$root/src/rsed/resources/detectors/$name/features_int8.tflite" models/network.net
 		configure build "$defaults" "$name"
 		ninja -C build -j 8 all
 		cp build/rsed_fw.bin "$out/$kind/$name.bin"
 		echo "built $kind $name" >&3
 	done
 	cp build/config/sdkconfig.json "$out/$kind/"
-	for size in $sizes
+	for size in 4 8 16
 	do
 		flash=
 		if [ "$size" != 16 ]

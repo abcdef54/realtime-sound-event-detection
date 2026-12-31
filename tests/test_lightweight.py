@@ -1,4 +1,5 @@
 """Smoke checks for installations without research dependencies."""
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -66,12 +67,11 @@ def test_standalone_embedded_project(tmp_path):
         assert archive.testzip() is None
         assert not any(p.endswith((".py", ".wav", ".mp3", ".json")) for p in archive.namelist())
         prefix = "rsed-embedded-strix_4.0/"
-        assert archive.read(prefix + "firmware/models/features_int8.tflite") == (
-            ROOT / "src/rsed/resources/detectors/strix_4.0/features_int8.tflite").read_bytes()
-        assert archive.read(prefix + "firmware/main/model_table.inc")
+        model = (ROOT / "src/rsed/resources/detectors/strix_4.0/features_int8.tflite").read_bytes()
+        assert hashlib.sha256(model).digest() in archive.read(prefix + "firmware/models/network.net")
         # A header that is not in the list of the package would only fail in the build of the user.
         ours = {p.name for folder in ("core", "firmware/main") for p in (ROOT / "rsed_c" / folder).glob("*.h")}
-        packed = {Path(p).name: archive.read(p).decode() for p in archive.namelist() if p.endswith((".h", ".c", ".cc"))}
+        packed = {Path(p).name: archive.read(p).decode() for p in archive.namelist() if p.endswith((".h", ".c", ".cc", ".S"))}
         used = {name for text in packed.values() for name in re.findall(r'#include "([^"/]+)"', text)}
         assert used & ours <= set(packed)
 

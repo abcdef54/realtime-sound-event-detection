@@ -1,5 +1,4 @@
-// The commands that carry audio, for the analysis in internal RAM. The PC sends small pieces, and it keeps the last two
-// seconds itself. INFO tells it the size of a piece.
+// The commands that carry audio. The PC sends small pieces, and it keeps the last two seconds itself. INFO tells it the size of a piece.
 #pragma once
 
 static constexpr uint32_t kPieceBlocks = 5;

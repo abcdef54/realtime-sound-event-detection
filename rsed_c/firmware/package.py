@@ -2,7 +2,7 @@
 
     python rsed_c/firmware/package.py build/firmware
 
-Desktop already holds each feature model, so an app is stored without it and completed before it is flashed. The apps of
+Desktop already holds each feature model, so an app is stored without its network and completed before it is flashed. The apps of
 one kind of board are almost equal, so they share one file.
 """
 from pathlib import Path
@@ -54,7 +54,7 @@ for folder in sorted(path.parent for path in Path(sys.argv[1]).glob("*/sdkconfig
             print("no build of", name, "for", kind)
             continue
         bundles[name] = sha256((model.parent / "spec.json").read_bytes())
-        part = model.read_bytes() if psram else convert(model.read_bytes(), layout_of(kind))[0]
+        part = convert(model.read_bytes(), layout_of(kind))[0]
         app = (folder / (name + ".bin")).read_bytes()
         if app.count(bundles[name].encode()) != 1 or app.count(part) != 1 or b"/home/" in app:
             raise SystemExit(f"Not a release build of {name} for {kind}")
@@ -64,7 +64,7 @@ for folder in sorted(path.parent for path in Path(sys.argv[1]).glob("*/sdkconfig
         packed += rest
     store(kind + ".xz", packed)
     builds[kind] = apps
-    for size in (16,) if psram else (4, 8, 16):
+    for size in (4, 8, 16):
         area, name = boot_area(folder, kind, size), f"{kind.removesuffix('-psram')}-{size}mb"
         if sha256(area) != boots.setdefault(name, sha256(area)):
             raise SystemExit("Two builds need different boot areas for " + name)

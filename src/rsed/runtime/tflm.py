@@ -1,6 +1,6 @@
-"""The int8 feature model under TensorFlow Lite Micro, the interpreter the ESP32 firmware runs, or under TensorFlow
-Lite's reference kernels (LiteRT), which give the same bytes about 1.7x faster on the PC. Template Method: the two
-share the front end, the input quantisation and the output split; only `_invoke` differs.
+"""The int8 feature model under TensorFlow Lite Micro, whose results the engine of the ESP32 firmware repeats, or under
+TensorFlow Lite's reference kernels (LiteRT), which give the same bytes about 1.7x faster on the PC. Template Method: the
+two share the front end, the input quantisation and the output split; only `_invoke` differs.
 
   TFLMFeatureModel        `tflite-micro` Python package: bit-exact with the board (the reference for every check)
   TFLiteRefFeatureModel   LiteRT (`ai-edge-litert`), OpResolverType.BUILTIN_REF, one thread: byte-identical to TFLM

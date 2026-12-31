@@ -436,7 +436,7 @@ def test_switch_models_from_the_detector_page(tmp_path, monkeypatch):
 def test_choose_the_firmware_and_the_layout_of_a_board():
     from rsed.deployment.image import detector_build
     for changes, build in (
-            ({}, ("esp32s3-psram", 16)), (dict(size=1 << 25), ("esp32s3-psram", 16)), (dict(size=1 << 23), ("esp32s3", 8)),
+            ({}, ("esp32s3-psram", 16)), (dict(size=1 << 25), ("esp32s3-psram", 16)), (dict(size=1 << 23), ("esp32s3-psram", 8)),
             (dict(octal=False), ("esp32s3", 16)), (dict(octal=False, size=1 << 22), ("esp32s3", 4)),
             (dict(chip="esp32", octal=False, cores=2), ("esp32", 16)), (dict(chip="esp32", octal=False, size=1 << 22), ("esp32", 4)),
             (dict(chip="esp32", octal=False, cores=1), None), (dict(size=1 << 21), None), (dict(octal_flash=True), None),

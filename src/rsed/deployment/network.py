@@ -1,6 +1,6 @@
 """Turn the INT8 feature model of a detector into the network file that rsed_c/core/rsed_net.c runs.
 
-The installer puts this file into the firmware for boards without PSRAM, so the package does not hold every model twice.
+The installer puts this file into the detector firmware, so the package does not hold every model twice.
 rsed_c/host/gen_net.py writes it for a firmware build.
 
 A network file has one of two layouts. The words layout is for the 16-bit multiply-accumulate unit of the ESP32, and the
@@ -268,9 +268,9 @@ class Vector:
 LAYOUTS = {"words": Words(), "vector": Vector()}
 
 
-def layout_of(chip):
-    """The engine uses the vector unit of the ESP32-S3, which the original ESP32 does not have."""
-    return "vector" if chip == "esp32s3" else "words"
+def layout_of(kind):
+    """The layout for a chip or a kind of firmware. Only the ESP32-S3 has a vector unit."""
+    return "vector" if kind.startswith("esp32s3") else "words"
 
 
 class Blob:

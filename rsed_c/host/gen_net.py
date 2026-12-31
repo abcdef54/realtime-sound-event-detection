@@ -1,4 +1,4 @@
-"""Write the network file of a detector for a firmware build with the engine for internal RAM.
+"""Write the network file of a detector for a build of the detector firmware.
 
     python rsed_c/host/gen_net.py esp32s3 src/rsed/resources/detectors/strix_4.0/features_int8.tflite rsed_c/firmware/models/network.net
 

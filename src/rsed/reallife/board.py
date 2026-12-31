@@ -1,10 +1,10 @@
-"""A prepared recording streamed through the detect firmware on the ESP32-S3, as the board would hear it.
+"""A prepared recording streamed through the detector firmware on the board, as the board would hear it.
 
 The int16 audio the PC model heard (pcm.npy) goes to the board in 1 s chunks, one stream per recording. The board's
 decisions at every site are written as model_<bundle>_board.json (a source of the review app and of the evaluation),
 with a comparison against the PC at each stage:
-  features   the board's int8 feature-model outputs vs the PC's (TFLite Micro on the PC mel; the board computes the
-             mel in C with the esp-dsp FFT, which can move an int8 model input by one step)
+  features   the board's int8 feature-model outputs vs the PC's (the board computes its spectrum with other code, which
+             can move an int8 model input by one step)
   detector   the board's decisions vs rsed.detector on the board's own features (the C detector on the board)
   decisions  the board's decisions vs the PC run of the recording
 """
@@ -129,15 +129,17 @@ def board_document(got, samples, det, slug, info, replay_ms):
     t = {k: np.array([getattr(w, k) for w in got]) / 1000 for k in ("mel_us", "invoke_us", "detector_us")}
     doc["board"] = {"ms_median": {k[:-3]: float(np.median(v)) for k, v in t.items()},
                     "ms_max": {k[:-3]: float(v.max()) for k, v in t.items()}}
+    info = info or {}
     with closing(BuiltinDetector(det)) as adapter:
-        version_native(doc, adapter.info, slug, duration, runtime="TFLite Micro", hardware="ESP32-S3")
+        version_native(doc, adapter.info, slug, duration, runtime="RSED engine" if "audio_piece" in info else "TFLite Micro",
+                       hardware="ESP32" if info.get("chip") == "esp32" else "ESP32-S3")
     total = sum(t.values())
     doc["performance"].update(usb_replay_ms=replay_ms, elapsed_ms=replay_ms,
                               max_step_ms=float(total.max()), hop_ms=1000 * hop / SR,
                               real_time_factor=replay_ms / (1000 * duration))
     for key, field in (("arena", "tensor_arena_bytes"), ("internal_free", "internal_free_bytes"),
                        ("psram_free", "psram_free_bytes")):
-        if str((info or {}).get(key, "")).isdecimal():
+        if str(info.get(key, "")).isdecimal():
             doc["performance"][field] = int(info[key])
     return doc, feats, by_site
 

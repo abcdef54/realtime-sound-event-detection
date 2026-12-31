@@ -164,11 +164,7 @@ static void on_mqtt(uint32_t n, uint32_t flags)
     write_exact(&now, sizeof now);
 }
 
-#ifdef RSED_ENGINE_STREAM
-#include "usb_audio_stream.h"
-#else
-#include "usb_audio_tflm.h"
-#endif
+#include "usb_audio.h"
 
 static const char* restart_cause(void)
 {
@@ -201,8 +197,7 @@ static void reply_info(void)
     for (int s = 0; s < kCfg->n_sites; s++) {
         len += snprintf(text + len, sizeof text - len, "site %d %s\n", s, kCfg->sites[s].name);
     }
-    len += snprintf(text + len, sizeof text - len, "arena %u\narena_reserved %u\n",
-                    (unsigned)engine_used(), (unsigned)engine_reserved());
+    len += snprintf(text + len, sizeof text - len, "arena %u\narena_reserved %u\n", (unsigned)engine_used(), (unsigned)engine_used());
     // Sample heap statistics only on INFO, outside the timed audio path. All sizes are bytes.
     for (int external = 0; external <= !kLowMemory; ++external) {
         const uint32_t caps = MALLOC_CAP_8BIT | (external ? MALLOC_CAP_SPIRAM : MALLOC_CAP_INTERNAL);
@@ -214,10 +209,7 @@ static void reply_info(void)
                         pool, (unsigned)heap_caps_get_total_size(caps), pool, (unsigned)heap.total_free_bytes,
                         pool, (unsigned)heap.minimum_free_bytes, pool, (unsigned)heap.largest_free_block);
     }
-    len += snprintf(text + len, sizeof text - len, "inference_cores %d\n", engine_cores());
-#ifdef RSED_ENGINE_STREAM
-    len += snprintf(text + len, sizeof text - len, "audio_piece %u\n", (unsigned)(kPieceBlocks * kBlock));
-#endif
+    len += snprintf(text + len, sizeof text - len, "inference_cores 1\naudio_piece %u\n", (unsigned)(kPieceBlocks * kBlock));
     for (int input = 0; input < 2; input++) {
         const auto add_range = [&](const uint8_t (&range)[2]) {
             if (range[0] > range[1]) return;

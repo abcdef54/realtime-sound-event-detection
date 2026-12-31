@@ -5,19 +5,13 @@
 
 #include "rsed_mel_tables.h"
 
-#ifdef RSED_MEL_ESP_DSP
-#include "dsps_fft2r.h"
-#endif
-
 #define HALF (RSED_N_FFT / 2)  // 512-point complex FFT for the 1024-point real FFT
 #define PAD (RSED_N_FFT / 2)   // center=True reflect padding
 #define WIN_OFF ((RSED_N_FFT - RSED_WIN_LENGTH) / 2)
 
 static float rf_re[HALF], rf_im[HALF];  // exp(-2 pi i k / N_FFT), k < HALF (real-FFT split)
-#ifndef RSED_MEL_ESP_DSP
 static float tw_re[HALF / 2], tw_im[HALF / 2];  // exp(-2 pi i k / HALF), k < HALF/2
 static uint16_t bitrev[HALF];
-#endif
 static int ready = 0;
 static int n_power_bins = HALF;  // highest FFT bin any mel filter uses + 1
 static float log_c[128], inv_c[128];  // log(1 + j/128), 1 / (1 + j/128) for fast_logf
@@ -54,9 +48,6 @@ void rsed_mel_init(void)
         rf_re[k] = (float)cos(-2.0 * pi * k / RSED_N_FFT);
         rf_im[k] = (float)sin(-2.0 * pi * k / RSED_N_FFT);
     }
-#ifdef RSED_MEL_ESP_DSP
-    dsps_fft2r_init_fc32(NULL, HALF);
-#else
     for (int k = 0; k < HALF / 2; k++) {
         tw_re[k] = (float)cos(-2.0 * pi * k / HALF);
         tw_im[k] = (float)sin(-2.0 * pi * k / HALF);
@@ -72,7 +63,6 @@ void rsed_mel_init(void)
         }
         bitrev[i] = (uint16_t)r;
     }
-#endif
     n_power_bins = 0;
     for (int b = 0; b < RSED_N_MELS; b++) {
         const int hi = rsed_mel_start[b] + rsed_mel_count[b];
@@ -86,7 +76,6 @@ int rsed_mel_frames(int n_samples)
     return 1 + (n_samples - 1) / RSED_HOP;
 }
 
-#ifndef RSED_MEL_ESP_DSP
 // In-place complex FFT of size HALF on interleaved (re, im) data in natural order.
 static void fft_half(float* z)
 {
@@ -119,7 +108,6 @@ static void fft_half(float* z)
         }
     }
 }
-#endif
 
 // Natural log for x > 0 (normal floats) without divisions (the ESP32-S3 FPU has no fast divide):
 // x = 2^e * m, m in [1, 2); c = 1 + j/128 from the top 7 mantissa bits, log m = log c + log1p((m - c) / c)
@@ -171,12 +159,7 @@ void rsed_mel_frame(const int16_t* pcm, int n_samples, int t, float* out, int st
         }
     }
     PROF_MARK(0);
-#ifdef RSED_MEL_ESP_DSP
-    dsps_fft2r_fc32(z, HALF);
-    dsps_bit_rev2r_fc32(z, HALF);
-#else
     fft_half(z);
-#endif
     PROF_MARK(1);
     // Split the 512-point complex result Z into the 1024-point real FFT X, bins 0..511:
     // X[k] = E[k] + e^{-2 pi i k/N} O[k], E = (Z[k] + conj Z[N/2-k]) / 2, O = (Z[k] - conj Z[N/2-k]) / 2i

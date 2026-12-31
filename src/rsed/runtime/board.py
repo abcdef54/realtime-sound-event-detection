@@ -311,7 +311,7 @@ class DetectBoard:
         return out
 
     def _small(self) -> int:
-        """A board without PSRAM takes audio in pieces of this many samples. 0: the board has room for a second."""
+        """The board takes audio in pieces of this many samples. 0: firmware up to 0.26.0, which takes a second at once."""
         if self._piece is None:
             self.info()
         return self._piece
