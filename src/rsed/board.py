@@ -18,10 +18,10 @@ from pathlib import Path
 from threading import Event, Thread, current_thread, main_thread
 from typing import Callable, Iterator
 
-from .runtime.board import BoardEvent, BoardWindow, DetectBoard, LiveReply, MicSettings
+from .runtime.board import BoardEvent, BoardWindow, DetectBoard, LiveReply, MicSettings, MqttStatus, WifiStatus
 
-__all__ = ["BoardEvent", "BoardWindow", "Cancelled", "DetectBoard", "LiveReply", "MicSettings", "backup", "backups",
-           "connect", "erase", "info", "install", "read_alerts", "restore"]
+__all__ = ["BoardEvent", "BoardWindow", "Cancelled", "DetectBoard", "LiveReply", "MicSettings", "MqttStatus", "WifiStatus",
+           "backup", "backups", "connect", "erase", "info", "install", "read_alerts", "restore"]
 
 
 class Cancelled(RuntimeError):

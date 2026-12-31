@@ -12,7 +12,7 @@ from .base import Command, command, group, install_command
 from ..detector import DEFAULT_BUNDLE
 
 group("board", "Install, back up and set up an ESP32",
-      "board list", "board info", f"board install {DEFAULT_BUNDLE}", "board backup", "board mic --type i2s --test", "board wifi",
+      "board list", "board info", f"board install {DEFAULT_BUNDLE}", "board backup", "board mic --type i2s --test", "board wifi", "board mqtt",
       "board alerts")
 
 
@@ -54,6 +54,7 @@ def board_errors(args=None):
     With `args`, first settle which board `args.port` means, so that every later step uses the same one."""
     from ..deployment.flash import OUTSIDE
     from ..reallife.board_mic import BAD_PINS, NO_MIC, NO_SUPPORT
+    from ..reallife.board_mqtt import NO_MQTT
     from ..reallife.board_wifi import NO_WIFI
     from ..tui.connection import AWAY, MULTIPLE, NO_BOARD, NO_USBIPD, WRONG_FIRMWARE, boards
     install = f"rsed board install {DEFAULT_BUNDLE}"
@@ -74,6 +75,7 @@ def board_errors(args=None):
             WRONG_FIRMWARE: f"No RSED reply. Close other serial programs. To install RSED on an ESP32-S3 N16R8, run '{install}'.",
             NO_SUPPORT: f"This ESP32 firmware cannot use a microphone. Update it with '{install}'.",
             NO_WIFI: f"This ESP32 firmware cannot use Wi-Fi. Update it with '{install}'.",
+            NO_MQTT: f"This ESP32 firmware cannot use an MQTT server. Update it with '{install}'.",
             NO_MIC: "The ESP32 has no microphone set up. Run 'rsed board mic --type i2s' first.",
             BAD_PINS: "The ESP32 cannot start its microphone. Check its pins with 'rsed board mic'.",
             OUTSIDE: "The boot area or the saved settings also changed since this backup. Nothing was written. "
@@ -111,6 +113,7 @@ def _confirm(args, action: str):
 
 
 def _show(info: dict) -> None:
+    from ..reallife.board_mqtt import STATES as MQTT_STATES
     from ..reallife.board_wifi import STATES
     from ..tui.device import RESTARTS, chip_name, running
     rows = [("Runs", info.get("model_id") or info.get("detector", "?")), ("Port", info.get("serial_port", "?"))]
@@ -127,6 +130,8 @@ def _show(info: dict) -> None:
             rows.append(("New alerts", info.get("events", "0")))
         if "wifi" in info:
             rows.append(("Wi-Fi", STATES[info["wifi"]].lower()))
+        if "mqtt" in info:
+            rows.append(("MQTT", MQTT_STATES[info["mqtt"]].lower()))
         if "restart" in info:
             rows += [("Last start", RESTARTS.get(info["restart"], info["restart"])), ("Running for", running(info))]
     for name, value in rows:
@@ -415,6 +420,59 @@ class BoardWifi(Command):
         if now.problem and now.state != "joined":
             print(PROBLEMS[now.problem])
             print("The board tries again on its own.")
+
+
+@command
+class BoardMqtt(Command):
+    path = ("board", "mqtt")
+    working = "Reading the ESP32"
+    help = "Choose the MQTT server that gets the alerts of the ESP32"
+    description = ("Without options, show the server and its state. With --server, save a server on the board. The connection always\n"
+                   "uses TLS. With --user, the command asks for the password. A script can send it on the standard input.\n"
+                   "The board never sends the password back, but a firmware backup of the board contains it.")
+    examples = ("board mqtt", "board mqtt --server mqtt.example.com --user ward-3",
+                "board mqtt --server 192.168.1.10:8883 --ca ca.crt", "board mqtt --forget")
+
+    def add_arguments(self, p):
+        choice = p.add_mutually_exclusive_group()
+        choice.add_argument("--server", metavar="HOST[:PORT]", help="Name or IPv4 address of the server. The usual port is 8883")
+        choice.add_argument("--forget", action="store_true", help="Remove the saved server from the board")
+        p.add_argument("--user", metavar="NAME", help="User name on the server")
+        p.add_argument("--ca", metavar="FILE", help="Certificate of your own authority (PEM or DER). A public one needs no file")
+        port_arg(p)
+
+    def run(self, args):
+        from getpass import getpass
+        from .. import board
+        from ..reallife.board_mqtt import NO_PASSWORD, advice, details, parse, read, use
+        from ..runtime.board import mqtt_settings
+        if args.server is None and (args.user is not None or args.ca is not None):
+            raise SystemExit("Name the server with --server.")
+        with board_errors(args):
+            if args.server is not None:
+                host, number = parse(args.server)
+                mqtt_settings(host, number, args.user or "", "", args.ca)  # Refuse a mistake before the question.
+                password = ""
+                if args.user:
+                    password = (WORK.ask(f"Password of {args.user}: ", getpass) if sys.stdin.isatty() else
+                                sys.stdin.readline().rstrip("\r\n"))
+                    if not password:
+                        raise ValueError(NO_PASSWORD)
+                mqtt_settings(host, number, args.user or "", password, args.ca)
+            with board.connect(args.port) as device:
+                now = read(device)
+                if args.forget:
+                    device.forget_mqtt()
+                    print("The board forgot its server.")
+                    return
+                if args.server is not None:
+                    WORK(f"Connect to {host}")
+                    now = use(device, host, number, args.user or "", password, args.ca)
+                    print("Saved on the board.")
+        for name, value in details(now):
+            print(f"{name:<18}{value}")
+        for text in advice(now):
+            print(text)
 
 
 @command
