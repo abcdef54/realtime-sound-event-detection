@@ -83,6 +83,11 @@ class Board:
         self.applied.append("forget")
         self.server = MqttStatus("off", "", "", 0, "", False, "0a1b2c3d", 0, 0)
 
+    def test_mqtt(self):
+        self.applied.append("test")
+        self.server = replace(self.server, test="waiting")
+        return self.server
+
     def events(self, keep=0):
         found = [BoardEvent(5, 0, 0b10, 0b10)] * self.alerts
         if keep:
@@ -277,12 +282,24 @@ def test_mqtt(device, capsys, monkeypatch, tmp_path):
     assert "MQTT        connected" in capsys.readouterr().out
     device.answers = [device.server, replace(connecting, state="waiting")]
     assert "when it has Wi-Fi" in run("--server", "mqtt.example.com")
+    count = len(device.applied)
+    for state, problem, message in (("waiting", "", "did not send"), ("retrying", "login", "did not send")):
+        device.server, device.answers = replace(connecting, state=state, problem=problem, test="confirmed"), []
+        with pytest.raises(SystemExit, match=message):  # The result of an earlier test does not count.
+            run("--test")
+    assert len(device.applied) == count
+    online = replace(connecting, state="connected")
+    device.answers = [connecting, online, replace(online, test="waiting"), replace(online, test="confirmed")]
+    assert "confirmed the test message" in run("--test") and device.applied[-1] == "test"
+    device.answers = [online, online, replace(connecting, state="retrying", problem="lost", test="failed")]
+    with pytest.raises(SystemExit, match="did not confirm"):
+        run("--test")
     assert "forgot" in run("--forget") and device.applied[-1] == "forget"
     count = len(device.applied)
     for wrong, typed in ((["--server", ""], ""), (["--server", "mqtts://example.com"], ""), (["--server", "a:b"], ""),
                          (["--server", "a:70000"], ""), (["--server", "a", "--user", "x"], "\n"), (["--user", "x"], ""),
                          (["--ca", str(ca)], ""), (["--server", "a", "--ca", str(tmp_path / "none")], ""),
-                         (["--server", "a", "--forget"], "")):
+                         (["--server", "a", "--forget"], ""), (["--test", "--forget"], "")):
         with pytest.raises(SystemExit):
             run(*wrong, typed=typed)
     assert len(device.applied) == count
@@ -316,10 +333,10 @@ def test_mqtt_bytes_fit_the_firmware(tmp_path):
 
     # The class that programs use, with a board that answers in bytes
     board, sent = object.__new__(DetectBoard), []
-    now = MqttStatus.LAYOUT.pack(4, 3, 1, 1234, 0xA1B2C3D, 7, 1, b"mqtt.example.com", "trạm 3".encode())
+    now = MqttStatus.LAYOUT.pack(4, 3, 1, 2, 1234, 0xA1B2C3D, 7, 1, b"mqtt.example.com", "trạm 3".encode())
     answer = b"".join
-    replies = [answer([b"RSMQ", bytes([status, 0, 0, 0]), now]) for status in (0, 0, 0, 1, 3)]
-    board._request = lambda cmd, n=0, payload=b"", flags=0: (sent.append((cmd, n, payload)), stream.append(replies.pop(0)))
+    replies = [answer([b"RSMQ", bytes([status, 0, 0, 0]), now]) for status in (0, 0, 0, 1, 3, 0, 2)]
+    board._request = lambda cmd, n=0, payload=b"", flags=0: (sent.append((cmd, n, payload, flags)), stream.append(replies.pop(0)))
     stream = []
 
     def read(count):
@@ -329,14 +346,17 @@ def test_mqtt_bytes_fit_the_firmware(tmp_path):
         return taken
 
     board._read, board._expect = read, lambda magic: read(4) == magic or pytest.fail("wrong reply")
-    assert board.mqtt() == MqttStatus("retrying", "login", "mqtt.example.com", 1234, "trạm 3", True, "0a1b2c3d", 7, 1)
+    assert board.mqtt() == MqttStatus("retrying", "login", "mqtt.example.com", 1234, "trạm 3", True, "0a1b2c3d", 7, 1, "confirmed")
     pem.write_text(CA)
     board.use_mqtt("mqtt.example.com", 1234, "trạm 3", "p" * 127, pem)
     board.forget_mqtt()
-    assert sent == [(CMD_MQTT, 0, b""), (CMD_MQTT, len(data), data), (CMD_MQTT, len(data), bytes(len(data)))]
+    assert sent == [(CMD_MQTT, 0, b"", 0), (CMD_MQTT, len(data), data, 0), (CMD_MQTT, len(data), bytes(len(data)), 0)]
     for message in ("refused", "could not save"):
         with pytest.raises(ValueError, match=message):
             board.use_mqtt("a")
+    assert board.test_mqtt().test == "confirmed" and sent[-1] == (CMD_MQTT, 0, b"", 1)
+    with pytest.raises(ValueError, match="not connected"):
+        board.test_mqtt()
     assert not stream and not replies
 
 

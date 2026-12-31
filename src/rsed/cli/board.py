@@ -431,11 +431,12 @@ class BoardMqtt(Command):
                    "uses TLS. With --user, the command asks for the password. A script can send it on the standard input.\n"
                    "The board never sends the password back, but a firmware backup of the board contains it.")
     examples = ("board mqtt", "board mqtt --server mqtt.example.com --user ward-3",
-                "board mqtt --server 192.168.1.10:8883 --ca ca.crt", "board mqtt --forget")
+                "board mqtt --server 192.168.1.10:8883 --ca ca.crt", "board mqtt --test", "board mqtt --forget")
 
     def add_arguments(self, p):
         choice = p.add_mutually_exclusive_group()
         choice.add_argument("--server", metavar="HOST[:PORT]", help="Name or IPv4 address of the server. The usual port is 8883")
+        choice.add_argument("--test", action="store_true", help="Send a test message to the server and wait for its confirmation")
         choice.add_argument("--forget", action="store_true", help="Remove the saved server from the board")
         p.add_argument("--user", metavar="NAME", help="User name on the server")
         p.add_argument("--ca", metavar="FILE", help="Certificate of your own authority (PEM or DER). A public one needs no file")
@@ -444,7 +445,7 @@ class BoardMqtt(Command):
     def run(self, args):
         from getpass import getpass
         from .. import board
-        from ..reallife.board_mqtt import NO_PASSWORD, advice, details, parse, read, use
+        from ..reallife.board_mqtt import NO_PASSWORD, TESTS, advice, details, parse, read, send_test, use
         from ..runtime.board import mqtt_settings
         if args.server is None and (args.user is not None or args.ca is not None):
             raise SystemExit("Name the server with --server.")
@@ -465,6 +466,9 @@ class BoardMqtt(Command):
                     device.forget_mqtt()
                     print("The board forgot its server.")
                     return
+                if args.test:
+                    WORK("Send a test message")
+                    now = send_test(device)
                 if args.server is not None:
                     WORK(f"Connect to {host}")
                     now = use(device, host, number, args.user or "", password, args.ca)
@@ -473,6 +477,10 @@ class BoardMqtt(Command):
             print(f"{name:<18}{value}")
         for text in advice(now):
             print(text)
+        if args.test:
+            if now.test != "confirmed":
+                raise SystemExit(TESTS[now.test])
+            print(TESTS[now.test])
 
 
 @command
