@@ -38,19 +38,6 @@ static inline int slot16(int channel)  // place of a channel in a 16-bit pixel, 
     return (channel & ~3) * 2 + order[channel & 3];
 }
 
-// The same, and each channel is multiplied by its factor from a squeeze block.
-static void widen_scaled(const uint8_t* in, int pixels, int ic, int zero, const uint8_t* factors, int factor_zero, const rsed_round_t* q, uint8_t* out)
-{
-    const int wide = ((ic + 3) & ~3) * 2;
-    memset(out, 0, pixels * wide);
-    for (int c = 0; c < ic; c++) {
-        const int32_t factor = (factors[c] - factor_zero) * 256;
-        const uint8_t* from = in + c;
-        uint8_t* to = out + slot16(c);
-        for (int p = 0; p < pixels; p++, from += ic, to += wide) *to = round_to_byte((*from - zero) * factor, q);
-    }
-}
-
 // A finished row with one channel after the other -> 16-bit pixels.
 static void gather(const uint8_t* in, int pixels, int channels, uint8_t* out)
 {
@@ -72,6 +59,19 @@ static void widen(const uint8_t* in, int pixels, int ic, uint8_t* out)
     }
 }
 
+// The same, and each channel is multiplied by its factor from a squeeze block.
+static void widen_scaled(const uint8_t* in, int pixels, int ic, int zero, const uint8_t* factors, int factor_zero, const rsed_round_t* q, uint8_t* out)
+{
+    const int wide = ((ic + 3) & ~3) * 2;
+    memset(out, 0, pixels * wide);
+    for (int c = 0; c < ic; c++) {
+        const int32_t factor = (factors[c] - factor_zero) * 256;
+        const uint8_t* from = in + c;
+        uint8_t* to = out + slot16(c);
+        for (int p = 0; p < pixels; p++, from += ic, to += wide) *to = round_to_byte((*from - zero) * factor, q);
+    }
+}
+
 // A 1x1 convolution. params: for each output channel its bias and shift in one number, then its multiplier.
 static void pointwise(const uint8_t* x16, int pixels, int ic, const int8_t* w, const int32_t* params, int oc, int zero, const uint8_t* lut,
                       uint8_t* out, int pixel_step, int channel_step, uint8_t* weights)
@@ -90,41 +90,48 @@ static void pointwise(const uint8_t* x16, int pixels, int ic, const int8_t* w, c
     }
 }
 
-// One row of results for one channel. A missing row is border. `w` holds the filter in the order of the columns.
-static void deep_row(const uint8_t* const* rows, int k, int offset, int width, int pad, int zero, const int16_t* w, const int32_t* params, int zout,
-                     const uint8_t* lut, int stride, uint8_t* out, int out_step, int n, uint8_t* scratch)
+// One row of results. Channel c reads its rows at c * offset_step. A missing row is border. `w` holds the filters in the
+// order of the columns. The results are 16-bit pixels when channel_step is 0.
+static void deep_rows(const uint8_t* const* rows, int k, int channels, int offset_step, int width, int pad, int zero, const int16_t* w,
+                      const int32_t* params, int zout, const uint8_t* lut, int stride, uint8_t* out, int out_step, int channel_step, int n, uint8_t* scratch)
 {
     (void)scratch;
-    const rsed_round_t q = round_of(params[1], params[0] & 31, zout);
-    for (int at = -pad; n > 0; n--, at += stride, out += out_step) {
-        int32_t sum = params[0] & ~255;
-        for (int r = 0; r < k; r++) {
-            for (int x = 0; x < k; x++) {
-                const int inside = rows[r] && at + x >= 0 && at + x < width;
-                sum += (inside ? rows[r][offset + at + x] : zero) * w[x * column_places(k) + r];
+    for (int c = 0; c < channels; c++, w += 2 * filter_words(k), params += 2) {
+        const rsed_round_t q = round_of(params[1], params[0] & 31, zout);
+        uint8_t* to = out + (channel_step ? c * channel_step : slot16(c));
+        for (int i = 0, at = -pad; i < n; i++, at += stride, to += out_step) {
+            int32_t sum = params[0] & ~255;
+            for (int r = 0; r < k; r++) {
+                for (int x = 0; x < k; x++) {
+                    const int inside = rows[r] && at + x >= 0 && at + x < width;
+                    sum += (inside ? rows[r][c * offset_step + at + x] : zero) * w[x * column_places(k) + r];
+                }
             }
+            const uint8_t v = round_to_byte(sum, &q);
+            *to = lut ? lut[v] : v;
         }
-        const uint8_t v = round_to_byte(sum, &q);
-        *out = lut ? lut[v] : v;
     }
 }
 
-// Channel c of a whole tensor. The result can be at the place of the input.
+// A whole tensor. The result can be at the place of the input.
 static void deep_whole(const uint8_t* in, int height, int width, int channels, int k, int pad, int stride, int zero, const int8_t* w,
                        const int32_t* params, int zout, const uint8_t* lut, uint8_t* out, int out_height, int out_width, uint8_t* scratch)
 {
-    const rsed_round_t q = round_of(params[1], params[0] & 31, zout);
     const int wide = width + 2 * pad;
     memset(scratch, zero, (height + 2 * pad) * wide);
-    for (int y = 0; y < height; y++) {
-        for (int x = 0; x < width; x++) scratch[(y + pad) * wide + pad + x] = in[(y * width + x) * channels];
-    }
-    for (int y = 0; y < out_height; y++) {
-        for (int x = 0; x < out_width; x++, out += channels) {
-            int32_t sum = params[0] & ~255;
-            for (int i = 0; i < k * k; i++) sum += scratch[(y * stride + i / k) * wide + x * stride + i % k] * (w[i] * 256);
-            const uint8_t v = round_to_byte(sum, &q);
-            *out = lut ? lut[v] : v;
+    for (int c = 0; c < channels; c++, w += k * k, params += 2) {
+        const rsed_round_t q = round_of(params[1], params[0] & 31, zout);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) scratch[(y + pad) * wide + pad + x] = in[(y * width + x) * channels + c];
+        }
+        uint8_t* to = out + c;
+        for (int y = 0; y < out_height; y++) {
+            for (int x = 0; x < out_width; x++, to += channels) {
+                int32_t sum = params[0] & ~255;
+                for (int i = 0; i < k * k; i++) sum += scratch[(y * stride + i / k) * wide + x * stride + i % k] * (w[i] * 256);
+                const uint8_t v = round_to_byte(sum, &q);
+                *to = lut ? lut[v] : v;
+            }
         }
     }
 }
@@ -156,7 +163,25 @@ static void add_bytes(const uint8_t* a, const uint8_t* b, const int32_t* tables,
 static void add_up(const uint8_t* in, int pixels, int channels, int32_t* sums)
 {
     memset(sums, 0, channels * sizeof(int32_t));
-    for (; pixels > 0; pixels--) {
-        for (int c = 0; c < channels; c++) sums[c] += *in++;
+    int c = 0;
+    for (; c + 4 <= channels; c += 4, sums += 4) {  // two sums in each word. 256 pixels fit in 16 bits
+        const uint8_t* at = in + c;
+        for (int left = pixels; left > 0; left -= 256) {
+            uint32_t even = 0, odd = 0;
+            for (int p = left < 256 ? left : 256; p > 0; p--, at += channels) {
+                const uint32_t v = *(const uint32_t*)at;
+                even += v & 0x00FF00FF;
+                odd += v >> 8 & 0x00FF00FF;
+            }
+            sums[0] += even & 0xFFFF;
+            sums[1] += odd & 0xFFFF;
+            sums[2] += even >> 16;
+            sums[3] += odd >> 16;
+        }
+    }
+    for (; c < channels; c++) {
+        const uint8_t* at = in + c;
+        for (int p = 0; p < pixels; p++, at += channels) *sums += *at;
+        sums++;
     }
 }

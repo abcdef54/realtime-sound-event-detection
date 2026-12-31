@@ -61,10 +61,10 @@ static void pass_forward(const rsed_net_t* net, rsed_net_pass_t* p, int i);
 static inline const uint8_t* table_of(const rsed_net_t* net, const op_t* o) { return o->lut < 0 ? 0 : net->constants + o->lut; }
 static inline const int32_t* params_of(const rsed_net_t* net, const op_t* o) { return (const int32_t*)(net->constants + o->params); }
 
-static void filter_row(const rsed_net_t* net, const op_t* o, const uint8_t* const* rows, int offset, int c, uint8_t* out, int step)
+static void filter_rows(const rsed_net_t* net, const op_t* o, const uint8_t* const* rows, uint8_t* out, int step, int channel_step)
 {
-    deep_row(rows, o->k, offset, o->iw, o->pad, o->zin, (const int16_t*)(net->constants + o->w) + 2 * filter_words(o->k) * c, params_of(net, o) + 2 * c,
-             o->zout, table_of(net, o), o->stride, out, step, o->ow, net->columns);
+    CLOCK(8, deep_rows(rows, o->k, o->oc, o->kind == STEM ? 0 : o->iw, o->iw, o->pad, o->zin, (const int16_t*)(net->constants + o->w), params_of(net, o),
+                       o->zout, table_of(net, o), o->stride, out, step, channel_step, o->ow, net->columns));
 }
 
 // The next row of layer i is in its ring.
@@ -76,14 +76,13 @@ static void pass_row(const rsed_net_t* net, rsed_net_pass_t* p, int i)
     p->due[i] = o->stride;
     const uint8_t* rows[5];
     for (int r = 0, at = p->pos[i]; r < o->k; r++, at = at + 1 == o->k ? 0 : at + 1) rows[r] = p->rings + o->in + at * ring_bytes(o);
-    if (o->kind == STEM) {  // every filter reads the same channel
+    if (o->kind == STEM) {
         uint8_t* out = next_row(p, i + 1);
-        CLOCK(8, for (int c = 0; c < o->oc; c++) filter_row(net, o, rows, 0, c, out + c * o->ow, 1));
+        filter_rows(net, o, rows, out, 1, o->ow);
         pass_row(net, p, i + 1);
         return;
     }
-    const int wide = ((o->oc + 3) & ~3) * 2;
-    CLOCK(8, for (int c = 0; c < o->oc; c++) filter_row(net, o, rows, c * o->iw, c, net->x16 + slot16(c), wide));
+    filter_rows(net, o, rows, net->x16, ((o->oc + 3) & ~3) * 2, 0);
     pass_forward(net, p, i + 1);
 }
 
@@ -151,7 +150,7 @@ static void pass_close(const rsed_net_t* net, rsed_net_pass_t* p)  // the border
 static void window_column(const rsed_net_t* net, const uint8_t* const* rows, uint8_t* out)
 {
     const op_t* o = &net->ops[net->file->roll_ops - 1];
-    CLOCK(8, for (int c = 0; c < o->oc; c++) filter_row(net, o, rows, c * o->iw, c, out + c, o->oc));
+    filter_rows(net, o, rows, out, o->oc, 1);
 }
 
 // ---- whole tensors ----
@@ -179,10 +178,8 @@ static void whole_pointwise(const rsed_net_t* net, const op_t* o)
 
 static void whole_depthwise(const rsed_net_t* net, const op_t* o)
 {
-    for (int c = 0; c < o->ic; c++) {
-        deep_whole(net->arena + o->in + c, o->ih, o->iw, o->ic, o->k, o->pad, o->stride, o->zin, (const int8_t*)net->constants + o->w + o->k * o->k * c,
-                   params_of(net, o) + 2 * c, o->zout, table_of(net, o), net->arena + o->out + c, o->oh, o->ow, net->arena + o->tmp);
-    }
+    deep_whole(net->arena + o->in, o->ih, o->iw, o->ic, o->k, o->pad, o->stride, o->zin, (const int8_t*)net->constants + o->w, params_of(net, o), o->zout,
+               table_of(net, o), net->arena + o->out, o->oh, o->ow, net->arena + o->tmp);
 }
 
 static void whole_mean(const rsed_net_t* net, const op_t* o)
