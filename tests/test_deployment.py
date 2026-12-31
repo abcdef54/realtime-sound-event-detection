@@ -445,9 +445,9 @@ def test_choose_the_firmware_and_the_layout_of_a_board():
 
 
 @pytest.mark.parametrize("board", [
-    N16R8, dict(N16R8, octal=False, size=1 << 23), dict(N16R8, octal=False, size=1 << 22),
+    N16R8, dict(N16R8, size=1 << 23), dict(N16R8, octal=False, size=1 << 23), dict(N16R8, octal=False, size=1 << 22),
     dict(chip="esp32", mac="aa", size=1 << 22, revision=300, octal=False, cores=2)],
-    ids=lambda board: f"{board['chip']}-{board['size'] >> 20}")
+    ids=lambda board: f"{board['chip']}-{board['size'] >> 20}{'-psram' * board['octal']}")
 def test_install_on_blank_and_foreign_boards(tmp_path, monkeypatch, board):
     """Start from nothing, from another layout and from RSED, then bring the old flash back."""
     esptool = pytest.importorskip("esptool")

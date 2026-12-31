@@ -1,0 +1,172 @@
+{
+  "bundles": {
+    "bubo_3.5": "c308ada34045d39f2b1158ad1aee55e67d632db97da94d3351a3c2115a04a532",
+    "strix_3.5": "6d2a136dadbf2506ca508f72ece71d995e14b7beaacacf477ddcae7002fd6a6f",
+    "strix_3.6": "7e9ac89f64eac6aed4e281c142eceb1ca57db8ffa1c95b2bd843006d7827842f",
+    "strix_3.7_quiet": "824b2a83b60db3a7913750003b10cef9413937ee0ef36d43501062ce0d4bea6d",
+    "strix_3.8": "85935c650646cb17b811959c2222065e61d90797eb4c7c1b80a711e8f4fbc91f",
+    "strix_4.0": "0e9aebeb66e17ce6e6735262e5b58de5b234d8692c2807f10c7267af81906267",
+    "tyto_3.5": "c403daecd8993259aa2b5892533ccb30999663c78bb6899658c9f37c09cd1a95",
+    "tyto_3.6": "7f94ede02e4b95b0d9ada83e159ff243f18232f0f2024206f2cf883a49d6abb3"
+  },
+  "boot": {
+    "esp32-4mb": "64bf8372d291cb19cc3d7928523d4f12eb843c98f0710af7847abe57e0b97873",
+    "esp32-8mb": "1a4e0ee872749e5cf13ba1123ece0c5eae70509c392d796e26bbf796915d798b",
+    "esp32-16mb": "6162b1760acf64ed5b1fc2de717b1c0d0ae6c1aab0e4f4c3f1bf3df86e2876c2",
+    "esp32s3-4mb": "af5acb055d7aaf21c2ed77aa3c10b4f2ebd934bfded9d1f9b9e5676f236c1d7f",
+    "esp32s3-8mb": "8419b53bf8342c14fa8dd663d7a37697e551dc5d77f066b3f47e018dc813ec52",
+    "esp32s3-16mb": "2a870d54a713542728cadb8c6fac81e9b28107e1d67e4abcc9932fde8aee2038"
+  },
+  "builds": {
+    "esp32": {
+      "bubo_3.5": {
+        "sha256": "e7bcafacec2a64a0b963c43b280ac0c13ffb33573bb520cd51856797c8ed2f77",
+        "start": 0,
+        "size": 1010800,
+        "model_at": 127408
+      },
+      "strix_3.5": {
+        "sha256": "0299afbce5b543e80a6247aa05fe038e4dac99edebc00de0b2b9ac3652e7615e",
+        "start": 1010800,
+        "size": 1007344,
+        "model_at": 123952
+      },
+      "strix_3.6": {
+        "sha256": "6f4bed6daac3cd786f6e4bdabbee429bd65c3a7ea3489aa6cbc6aacbbac57e88",
+        "start": 2018144,
+        "size": 1011024,
+        "model_at": 127632
+      },
+      "strix_3.7_quiet": {
+        "sha256": "33eadd3e2e9ba8d3fe22752c3e2af459e48f75b20ab4bec88a8b4ef826fde475",
+        "start": 3029168,
+        "size": 1006672,
+        "model_at": 123408
+      },
+      "strix_3.8": {
+        "sha256": "6f60d969078b66dff8096f31fd3bc9f813783cb221940943ac1bd07b85c5e9d2",
+        "start": 4035840,
+        "size": 1011024,
+        "model_at": 127632
+      },
+      "strix_4.0": {
+        "sha256": "6b7db9a50b1ff31fbf450c96776987c4d3bb9767d067c11b7710389b08da71f8",
+        "start": 5046864,
+        "size": 1011024,
+        "model_at": 127632
+      },
+      "tyto_3.5": {
+        "sha256": "0ab352c00e819d8cc08d50f87603dcc0dc0ef79c560c0f44b83003f962cdc57a",
+        "start": 6057888,
+        "size": 1000352,
+        "model_at": 116960
+      },
+      "tyto_3.6": {
+        "sha256": "e2bea8bc1614b3d707dd5e4d391d071461d00ac40f4e6318f014cb02740ace0f",
+        "start": 7058240,
+        "size": 995744,
+        "model_at": 112352
+      }
+    },
+    "esp32s3": {
+      "bubo_3.5": {
+        "sha256": "f33c44d63e141e96f40eca19d9377661ec80a8b78d3e4bc21fc98efa3cf72d9c",
+        "start": 0,
+        "size": 1002496,
+        "model_at": 118128
+      },
+      "strix_3.5": {
+        "sha256": "6d8985422e08508f7582d5835d5ed9385eb57af2e7c27fc4993d2f55ceb1354b",
+        "start": 1002496,
+        "size": 999040,
+        "model_at": 114672
+      },
+      "strix_3.6": {
+        "sha256": "b6b0f6148f343ef794bc8f10c69e92c359ae4a8a8fe33461beaa2b8d988e5da3",
+        "start": 2001536,
+        "size": 1002720,
+        "model_at": 118352
+      },
+      "strix_3.7_quiet": {
+        "sha256": "756bbdca1e0753729489bab2e5e6c2dc28755eb77740663d266d5a2cef5d9fd6",
+        "start": 3004256,
+        "size": 998288,
+        "model_at": 114128
+      },
+      "strix_3.8": {
+        "sha256": "d2bea336539b932508f161bb33bb6cfeff11d88cc6f052ded0e731533e83fa18",
+        "start": 4002544,
+        "size": 1002720,
+        "model_at": 118352
+      },
+      "strix_4.0": {
+        "sha256": "fbd3c09788d41e1b6e6701896bfa3c98c21814688a331c89c137f183bba431e0",
+        "start": 5005264,
+        "size": 1002720,
+        "model_at": 118352
+      },
+      "tyto_3.5": {
+        "sha256": "fc037c47293073a2d29d43c17ef3b8c2686dbcf95977319ef41e4e6ac8504a1d",
+        "start": 6007984,
+        "size": 992048,
+        "model_at": 107680
+      },
+      "tyto_3.6": {
+        "sha256": "aa5db7eddf6eced62516b7f2ab03514343a97e5fa8bdda1813e9bc1ed4d7d145",
+        "start": 7000032,
+        "size": 987440,
+        "model_at": 103072
+      }
+    },
+    "esp32s3-psram": {
+      "bubo_3.5": {
+        "sha256": "fbceca3bf929d29b098975835ec86836f58a459bcabfd603176c539735d871c5",
+        "start": 0,
+        "size": 1038432,
+        "model_at": 120176
+      },
+      "strix_3.5": {
+        "sha256": "6d7184f3d3f294b8ea61ea4719d397d288922b8dcc1ac957e6a3b0d4f1a7978c",
+        "start": 1038432,
+        "size": 1034976,
+        "model_at": 116720
+      },
+      "strix_3.6": {
+        "sha256": "2f8124ae4ba2eea2fe5978b4526e1dff18bf81dada496bf92bd74f1b6208167b",
+        "start": 2073408,
+        "size": 1038656,
+        "model_at": 120400
+      },
+      "strix_3.7_quiet": {
+        "sha256": "f92f06cfc90962fe42137c6e3df899605a24ce9086ed4eddb667f8e8b0bc8000",
+        "start": 3112064,
+        "size": 1034288,
+        "model_at": 116176
+      },
+      "strix_3.8": {
+        "sha256": "52d12ea3eb6c72cfa97b99b35edff10e26d2e3d0e0bcdd563956df9f7b0f941a",
+        "start": 4146352,
+        "size": 1038656,
+        "model_at": 120400
+      },
+      "strix_4.0": {
+        "sha256": "e2d560c8066ea293db913acb5cf5a59063ee50e2a79fae95a9052bff94de49de",
+        "start": 5185008,
+        "size": 1038656,
+        "model_at": 120400
+      },
+      "tyto_3.5": {
+        "sha256": "3dc0406826990f39dd22e1a377c1eb2e0604550350b0a78a3cd61427957c609c",
+        "start": 6223664,
+        "size": 1027984,
+        "model_at": 109728
+      },
+      "tyto_3.6": {
+        "sha256": "5d9efaeb85928f57b281339935709a2ba694e35ebe19f382cedc330be193e304",
+        "start": 7251648,
+        "size": 1023360,
+        "model_at": 105120
+      }
+    }
+  }
+}
