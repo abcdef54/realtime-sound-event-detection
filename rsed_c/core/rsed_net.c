@@ -20,10 +20,10 @@ extern uint32_t rsed_net_clock[128];  // from 16: each layer of the second part
 enum { PW, DW, ADD, MEAN, STEM, CHAIN };
 enum { SKIP_IS_RING = 1, HAS_FACTORS = 2 };
 
-// The rows of a window that depend on its start and its end, for a window of 50 rows. gen_net.py checks these numbers.
+// The rows of a window that depend on its start and its end, for a window of 50 rows. network.py checks these numbers.
 enum { START_ROWS = 3, END_ROWS = 2, WINDOW_ROWS = 50, HALF_COLUMNS = 11 };
 
-struct rsed_net_op {  // OP_FORMAT in gen_net.py
+struct rsed_net_op {  // OP_FORMAT in network.py
     uint8_t kind, k, stride, pad;
     uint16_t ih, iw, ic, oh, ow, oc, px;  // h: time, w: frequency. px: pixels that a convolution widens at once
     uint8_t zin, zscale, zfactor, flags;

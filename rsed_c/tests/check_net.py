@@ -14,7 +14,6 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "rsed_c/host"))
 CORE = ROOT / "rsed_c/core"
 FRAMES, HOP = 200, 100
 
@@ -84,7 +83,7 @@ def windows_of(spectra):
 
 
 def check(name, recordings, limit, library):
-    import gen_net
+    from rsed.deployment import network
     from rsed.detector.features import FeatureLayout
     from rsed.runtime.mel import log_mel
     from tflite_micro.python.tflite_micro import runtime
@@ -93,8 +92,8 @@ def check(name, recordings, limit, library):
     raw = (bundle / "features_int8.tflite").read_bytes()
     layout = FeatureLayout.load(bundle / "features.json")
     reference = runtime.Interpreter.from_bytes(raw, arena_size=2 << 20)
-    count = len(gen_net.Model(raw).graph_outputs)
-    data, info = gen_net.convert(raw)
+    count = len(network.Model(raw).graph_outputs)
+    data, info = network.convert(raw)
     net, done, bad = Net(library, data), 0, 0
     for pcm in recordings:
         starts = range(0, len(pcm) - 64000 + 1, 32000)

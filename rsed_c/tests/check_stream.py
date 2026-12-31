@@ -43,8 +43,8 @@ class Stream(Net):
 
 
 def input_scale(raw):
-    import gen_net
-    header = gen_net.convert(raw)[0]
+    from rsed.deployment import network
+    header = network.convert(raw)[0]
     return np.frombuffer(header, "<f4", 1, 19 * 4 + 4)[0], np.frombuffer(header, "<i4", 1, 14 * 4)[0]
 
 
@@ -63,15 +63,15 @@ class Spectrum:
 
 
 def check(name, recordings, limit, library):
-    import gen_net
+    from rsed.deployment import network
     from tflite_micro.python.tflite_micro import runtime
 
     bundle = ROOT / "src/rsed/resources/detectors" / name
     raw = (bundle / "features_int8.tflite").read_bytes()
     reference = runtime.Interpreter.from_bytes(raw, arena_size=2 << 20)
-    model = gen_net.Model(raw)
+    model = network.Model(raw)
     count = len(model.graph_outputs)
-    stream, rng = Stream(library, gen_net.convert(raw)[0]), np.random.default_rng(0)
+    stream, rng = Stream(library, network.convert(raw)[0]), np.random.default_rng(0)
     spectrum, done, bad, streams = Spectrum(library, *input_scale(raw)), 0, 0, 0
     for pcm in recordings:
         at = 0

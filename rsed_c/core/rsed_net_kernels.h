@@ -24,7 +24,7 @@ static inline rsed_round_t round_of(int32_t mult, int right, int zero)
     return (rsed_round_t){mult, plus, plus - 128, right};
 }
 
-// rsed_c/host/gen_net.py explains why this equals the two roundings of TensorFlow Lite.
+// src/rsed/deployment/network.py explains why this equals the two roundings of TensorFlow Lite.
 static inline uint8_t round_to_byte(int32_t sum, const rsed_round_t* q)
 {
     const int32_t y = (int32_t)(((int64_t)sum * q->mult) >> 32);

@@ -110,3 +110,29 @@ def test_the_c_engine_equals_tensorflow_lite_micro(engine):
     pytest.importorskip("ai_edge_litert")
     script, library = engine
     assert script.check("tyto_3.6", list(script.samples()), 6, library)
+
+
+def test_the_converter_needs_no_kernels_for_its_tables():
+    """The desktop app has no TensorFlow Lite Micro, so the converter computes the activation functions itself."""
+    runtime = pytest.importorskip("tflite_micro.python.tflite_micro.runtime")
+    network = pytest.importorskip("rsed.deployment.network")
+    flatbuffers, schema = pytest.importorskip("flatbuffers"), network.schema
+    raw = (ROOT / "src/rsed/resources/detectors/tyto_3.6/features_int8.tflite").read_bytes()
+    model = network.Model(raw)
+    wanted = [i for i, op in enumerate(model.operators) if model.code(op) in (network.OP.HARD_SWISH, network.OP.LOGISTIC)]
+    assert len(wanted) == 29
+    for index in wanted:
+        part = schema.ModelT.InitFromPackedBuf(raw, 0)
+        graph = part.subgraphs[0]
+        op = graph.operators[index]
+        ends = [graph.tensors[int(op.inputs[0])], graph.tensors[int(op.outputs[0])]]
+        for tensor in ends:
+            tensor.shape, tensor.shapeSignature = [1, 1, 1, 256], None
+        op.inputs, op.outputs = [0], [1]
+        graph.tensors, graph.operators, graph.inputs, graph.outputs, part.signatureDefs = ends, [op], [0], [1], None
+        builder = flatbuffers.Builder(1 << 20)
+        builder.Finish(part.Pack(builder), b"TFL3")
+        kernel = runtime.Interpreter.from_bytes(bytes(builder.Output()), arena_size=1 << 18)
+        kernel.set_input(np.arange(-128, 128, dtype=np.int8).reshape(1, 1, 1, 256), 0)
+        kernel.invoke()
+        assert np.array_equal(kernel.get_output(0).ravel().astype(np.int16) + 128, model.lookup(index))

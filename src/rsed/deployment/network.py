@@ -1,17 +1,18 @@
 """Turn the INT8 feature model of a detector into the network file that rsed_c/core/rsed_net.c runs.
 
-    python rsed_c/host/gen_net.py src/rsed/resources/detectors/strix_4.0/features_int8.tflite build/strix_4.0.net
+The installer puts this file into the firmware for boards without PSRAM, so the package does not hold every model twice.
+rsed_c/host/gen_net.py writes it for a firmware build.
 
 The results equal those of TensorFlow Lite Micro for every input. The script proves the rounding of each channel for all
 sums that the channel can reach, and stops when it finds a layer or a number that the engine cannot represent.
 """
-import argparse
+from __future__ import annotations
+
 import hashlib
 import itertools
 import math
 import struct
 import zlib
-from pathlib import Path
 
 import numpy as np
 from ai_edge_litert import schema_py_generated as schema
@@ -41,6 +42,38 @@ def scaled(x, mult, shift):
     high = ((x << left) * mult + (1 << 30)) >> 31
     half = np.where(right > 0, 1 << np.maximum(right - 1, 0), 0)
     return np.where(right > 0, (high + half + (high >> 63)) >> right, high)
+
+
+def hard_swish(x, scale_in, scale_out):
+    """The kernel works with 16-bit numbers. This function repeats each of its roundings."""
+    def multiplier(ratio):
+        mult, shift = quantized_multiplier(ratio)
+        return min((mult + (1 << 15)) >> 16, 32767), shift
+
+    def high(a, b):  # SaturatingRoundingDoublingHighMul: halves up
+        return (a * b + (1 << 14)) >> 15
+
+    def right(a, bits):  # RoundingDivideByPOT: halves away from zero
+        return np.sign(a) * ((abs(a) + ((1 << bits) >> 1)) >> bits)
+
+    def left(a, bits):
+        return np.clip(a << bits, -32768, 32767)
+
+    fine = float(np.float32(1 / 128) * np.float32(scale_in))
+    mult, shift = multiplier(fine / scale_out)
+    slope, exponent = multiplier(fine / float(np.float32(3 / 32768)))
+    assert shift <= 0
+    x = x << 7
+    gate = high(left(x, exponent - 1) if exponent > 0 else x, slope)
+    gate = left(gate, 1) if exponent > 0 else right(gate, -exponent)
+    product = ((gate + 32768) >> 1) * high(x, mult)
+    return right(np.sign(product) * (abs(product) >> 15), -shift)
+
+
+def logistic(x, scale_in, scale_out):
+    """The kernel has 31 bits for a result of 8 bits, so it rounds like the exact function."""
+    assert scale_out == 1 / 256
+    return np.floor(256 / (1 + np.exp(-x * scale_in)) + 0.5).astype(np.int64)
 
 
 def fits(mult, right, zero_out, low, high):
@@ -123,24 +156,12 @@ class Model:
         return int(self.tensors[t].quantization.zeroPoint[0])
 
     def lookup(self, index):
-        """The 256 results of an activation function, from the reference kernel itself."""
-        import flatbuffers
-        from tflite_micro.python.tflite_micro import runtime
-
-        part = schema.ModelT.InitFromPackedBuf(self.raw, 0)
-        graph = part.subgraphs[0]
-        op = graph.operators[index]
-        ends = [graph.tensors[int(op.inputs[0])], graph.tensors[int(op.outputs[0])]]
-        for t in ends:
-            t.shape, t.shapeSignature = [1, 1, 1, 256], None
-        op.inputs, op.outputs = [0], [1]
-        graph.tensors, graph.operators, graph.inputs, graph.outputs, part.signatureDefs = ends, [op], [0], [1], None
-        builder = flatbuffers.Builder(1 << 21)
-        builder.Finish(part.Pack(builder), b"TFL3")
-        run = runtime.Interpreter.from_bytes(bytes(builder.Output()), arena_size=1 << 18)
-        run.set_input(np.arange(-128, 128, dtype=np.int8).reshape(1, 1, 1, 256), 0)
-        run.invoke()
-        return run.get_output(0).ravel().astype(np.int16) + 128
+        """The 256 results of an activation function, as in the reference kernels of TensorFlow Lite Micro"""
+        op = self.operators[index]
+        a, b = int(op.inputs[0]), int(op.outputs[0])
+        x = np.arange(-128, 128, dtype=np.int64) - self.zero(a)
+        table = logistic if self.code(op) == OP.LOGISTIC else hard_swish
+        return np.clip(table(x, self.scale(a), self.scale(b)) + self.zero(b), -128, 127).astype(np.int16) + 128
 
 
 class Blob:
@@ -517,17 +538,3 @@ def convert(raw, budget=0, wanted=8):
     layers, outputs = read_layers(model, blob)
     roll, rest, info = plan(layers, outputs, budget, wanted)
     return pack(roll, rest, info, blob, model, hashlib.sha256(raw).digest()), dict(info, roll=roll, rest=rest)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("model", type=Path)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--arena", type=int, default=0, help="smallest arena in bytes; more room means fewer passes")
-    parser.add_argument("--pixels", type=int, default=8, help="pixels that a 1x1 convolution widens at once, at least")
-    options = parser.parse_args()
-    data, info = convert(options.model.read_bytes(), options.arena, options.pixels)
-    options.output.parent.mkdir(parents=True, exist_ok=True)
-    options.output.write_bytes(data)
-    print(f"{options.output}: {len(data):,} bytes, arena {info['arena']:,}, tensors {info['tensors']:,}, rows {info['rows']:,}, "
-          f"largest steps {info['live']}")
