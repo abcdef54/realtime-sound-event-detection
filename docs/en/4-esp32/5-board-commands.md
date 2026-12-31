@@ -188,6 +188,8 @@ Alerts to send    0
 
 The board sends every alert that it hears from now on. Earlier alerts stay on the board for `rsed board alerts`. While the network or the server is away, new alerts wait in flash, also without power. The board sends them in order when the connection returns.
 
+If you save another server, the board sends the waiting alerts to the new one. To drop them, run `rsed board mqtt --forget` before you save the new server.
+
 The server can get an alert twice. [MQTT messages of the ESP32](../6-reference/10-mqtt-messages.md) describes the topics and the fields for the program on your server.
 
 The board stores the password without encryption and never sends it back to the computer. A firmware backup of the board contains it.

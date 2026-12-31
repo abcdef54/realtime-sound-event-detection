@@ -188,6 +188,8 @@ Alerts to send    0
 
 Từ lúc này, bo gửi mọi cảnh báo mới. Các cảnh báo trước đó vẫn nằm trên bo để bạn đọc bằng `rsed board alerts`. Khi mất mạng hoặc server tắt, cảnh báo mới chờ trong flash, kể cả khi mất điện. Khi có kết nối lại, bo gửi theo đúng thứ tự.
 
+Nếu bạn lưu một server khác, bo gửi các cảnh báo đang chờ tới server mới. Để bỏ các cảnh báo này, chạy `rsed board mqtt --forget` trước khi lưu server mới.
+
 Server có thể nhận một cảnh báo hai lần. Trang [Tin nhắn MQTT của ESP32](../6-reference/10-mqtt-messages.md) mô tả các topic và các trường cho chương trình trên server của bạn.
 
 Bo lưu mật khẩu không mã hóa và không bao giờ gửi mật khẩu ngược lại máy tính. Bản sao lưu firmware của bo có chứa mật khẩu.

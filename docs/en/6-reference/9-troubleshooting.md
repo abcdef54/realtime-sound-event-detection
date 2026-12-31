@@ -29,7 +29,7 @@ The page [Label files](3-label-files.md#check-a-folder) explains the messages ab
 | `No signal` in the microphone test | Check 3V3, GND, the GPIO numbers and the left or right channel |
 | `Use GPIO 1-18, 21, 38-42, 47 or 48` | Flash, PSRAM, USB or the boot process uses the pin that you chose. Choose another pin |
 | The write was interrupted | Hold **BOOT** while you connect the board and install again, or restore a backup |
-| `The board connects when it has Wi-Fi and knows the time` | Check the network with `rsed board wifi`. If the line `Clock` has no time, the network blocks `pool.ntp.org` |
+| `The board connects when it has Wi-Fi and knows the time` | Check the network with `rsed board wifi`. If the state is `Connected` but there is no line `Clock`, the board cannot reach `pool.ntp.org` |
 | `The server did not answer` | Check the name, the port and the firewall of the server. The port must use TLS |
 | `The board does not trust the certificate of the server` | The name that you typed must be in the certificate, and the certificate must not be expired. For your own authority, add its certificate with `--ca` |
 | `The server did not accept the user name or the password` | Run `rsed board mqtt --server` again with the right login |

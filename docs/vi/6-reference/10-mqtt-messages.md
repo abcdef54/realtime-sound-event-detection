@@ -27,7 +27,7 @@ Trang này mô tả những gì ESP32-S3 chạy mô hình có sẵn gửi tới 
 
 Tài khoản của bo cần quyền gửi vào cả hai topic.
 
-**Hãy kiểm tra quyền này bằng một cảnh báo thử.** Server MQTT 3.1.1 có thể xác nhận cả tin mà quy tắc truy cập của nó từ chối. Khi đó bo coi cảnh báo là đã gửi.
+**Hãy thử quyền này một lần.** Server MQTT 3.1.1 có thể xác nhận cả tin mà quy tắc truy cập của nó từ chối. Khi đó bo coi cảnh báo là đã gửi. Dùng một chương trình khác để nhận tin từ `rsed/<device>/alerts`. Sau đó phát một âm có cảnh báo gần mic của bo, ví dụ tiếng kính vỡ. Cảnh báo phải tới chương trình của bạn.
 
 ## Cảnh báo
 

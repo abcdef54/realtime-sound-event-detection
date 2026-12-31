@@ -29,7 +29,7 @@ Trang [Tệp nhãn](3-label-files.md#kiểm-tra-thư-mục) giải thích các t
 | `No signal` khi thử mic | Kiểm tra nguồn 3V3, GND, số GPIO và kênh trái hoặc phải |
 | `Use GPIO 1-18, 21, 38-42, 47 or 48` | Chân bạn chọn đã dùng cho flash, PSRAM, USB hoặc khởi động. Chọn chân khác |
 | Ghi bị ngắt giữa chừng | Giữ **BOOT** khi cắm lại rồi cài lại, hoặc khôi phục bản sao |
-| `The board connects when it has Wi-Fi and knows the time` | Kiểm tra mạng bằng `rsed board wifi`. Nếu dòng `Clock` không có giờ, mạng đang chặn `pool.ntp.org` |
+| `The board connects when it has Wi-Fi and knows the time` | Kiểm tra mạng bằng `rsed board wifi`. Nếu trạng thái là `Connected` nhưng không có dòng `Clock`, bo không truy cập được `pool.ntp.org` |
 | `The server did not answer` | Kiểm tra tên, cổng và tường lửa của server. Cổng này phải dùng TLS |
 | `The board does not trust the certificate of the server` | Tên bạn nhập phải có trong chứng chỉ, và chứng chỉ phải còn hạn. Với CA riêng, thêm chứng chỉ của CA bằng `--ca` |
 | `The server did not accept the user name or the password` | Chạy lại `rsed board mqtt --server` với đúng tài khoản |

@@ -27,7 +27,7 @@ This page describes what an ESP32-S3 with a built-in detector sends to an MQTT s
 
 The user of the board needs the right to publish to both topics.
 
-**Check this right with a test alert.** An MQTT 3.1.1 server can confirm a message that its access rules refuse. The board then counts the alert as sent.
+**Test this right once.** An MQTT 3.1.1 server can confirm a message that its access rules refuse. The board then counts the alert as sent. Subscribe to `rsed/<device>/alerts` with another program. Then play a sound that alerts near the microphone of the board, such as breaking glass. The alert must arrive in your program.
 
 ## Alert
 

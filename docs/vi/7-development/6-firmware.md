@@ -114,7 +114,7 @@ Ngày 19 tháng 12 năm 2026, bản Strix 4.0 đã đạt với I2S và PDM trê
 |---|---|
 | Bo mới | Không có server. Firmware không chạy task MQTT |
 | Client MQTT | Thành phần `espressif/mqtt`, vì ESP-IDF 6 không còn kèm sẵn. `dependencies.lock` khóa phiên bản |
-| Đọc cảnh báo | PC và server có vị trí đọc riêng trong `alert_log.h`. Server mới bắt đầu từ cảnh báo tiếp theo |
+| Đọc cảnh báo | PC và server có vị trí đọc riêng trong `alert_log.h`. Server đầu tiên bắt đầu từ cảnh báo tiếp theo. Server thay thế nhận cả các cảnh báo đang chờ, trừ khi bạn đã dùng `--forget` trước đó |
 | Xác nhận | Task gửi tối đa 16 cảnh báo rồi chờ đủ xác nhận trong tối đa 20 giây. Sau đó một bản ghi trong flash đánh dấu tất cả là đã gửi. Nếu thiếu xác nhận, task kết nối lại và gửi lại |
 | Mất kết nối | Bo thử lại sau 1, 2, 4 giây và tăng dần, hai lần thử cách nhau tối đa 60 giây |
 | Chứng chỉ | Phải luôn bật `CONFIG_MBEDTLS_HAVE_TIME_DATE`. Nếu tắt, bo chấp nhận cả chứng chỉ hết hạn |
