@@ -113,8 +113,7 @@ static void on_mqtt_event(void*, esp_event_base_t, int32_t id, void* data)
     }
 }
 
-// Below the USB task (2) on the same core. The USB driver drops bytes when its 4 KB buffer is full, and TLS can keep the
-// core busy for longer than the PC needs to fill it.
+// The lowest on core 1. TLS keeps the core busy for longer than the USB buffer lasts.
 static constexpr int kMqttPriority = 1;
 
 static esp_mqtt_client_handle_t link_open(const MqttConfig& config)
@@ -277,6 +276,7 @@ static void mqtt_task(void*)
             }
             if (good && now >= next_status) {
                 good = send_status(link);
+                if (good && next_status) retry_s = 1;  // This connection lived for a full period.
                 next_status = now + kAliveS * 1000000LL;
             }
         }
