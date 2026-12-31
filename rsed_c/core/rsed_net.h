@@ -22,12 +22,14 @@ extern "C" {
 typedef struct rsed_net_op rsed_net_op_t;
 
 typedef struct {
-    int32_t magic, version, bytes, constants;
+    int32_t magic, version, bytes, constants;     // bytes: length of the file
     int32_t roll_ops, chain_ops_end, rest_ops, outputs;
     int32_t arena_bytes, rows_bytes, pass_bytes;  // rows_bytes: all kept rows, pass_bytes: those of an extra pass
     int32_t window, window_end, hop_rows;         // place of the tensor between the two parts, rows of one hop
-    int32_t zero, scratch_bytes, free, reserved[3];
-    float scale, unused;
+    int32_t zero, scratch_bytes, free, reserved[2];
+    uint32_t crc;             // CRC-32 of the bytes after this header
+    float scale, unused;      // the input: value = (byte - zero) x scale
+    uint8_t model_sha256[32]; // of the .tflite file that this file comes from
 } rsed_net_file_t;
 
 typedef struct {

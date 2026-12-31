@@ -6,9 +6,11 @@ The results equal those of TensorFlow Lite Micro for every input. The script pro
 sums that the channel can reach, and stops when it finds a layer or a number that the engine cannot represent.
 """
 import argparse
+import hashlib
 import itertools
 import math
 import struct
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -17,9 +19,9 @@ from ai_edge_litert import schema_py_generated as schema
 OP = schema.BuiltinOperator
 PW, DW, ADD, MEAN, STEM, CHAIN = range(6)
 NAMES = ("PW", "DW", "ADD", "MEAN", "STEM", "CHAIN")
-MAGIC, VERSION = 0x314E5352, 1  # "RSN1"
+MAGIC, VERSION = 0x314E5352, 2  # "RSN1"
 OP_FORMAT = "<4B7H4B2h2x12i"
-HEADER_FORMAT = "<20i2f"
+HEADER_FORMAT = "<19iI2f32s"
 
 
 def quantized_multiplier(x):
@@ -476,7 +478,7 @@ def edges(roll):
     return low, roll[-1]["ih"] - 1 - high
 
 
-def pack(roll, rest, info, blob, model):
+def pack(roll, rest, info, blob, model, sha256):
     front, end = edges(roll)
     last = roll[-1]
     hop_rows = last["ih"] // 2
@@ -503,17 +505,18 @@ def pack(roll, rest, info, blob, model):
     tables = ops + struct.pack(f"<{2 * len(info['out'])}i", *info["out"], *info["out_len"])
     head = struct.calcsize(HEADER_FORMAT)
     start = (head + len(tables) + 15) & ~15
+    body = tables + b"\0" * (start - head - len(tables)) + constants
     header = struct.pack(HEADER_FORMAT, MAGIC, VERSION, start + len(constants), start, len(roll), len(rows), len(rest), len(info["out"]),
-                         info["arena"], info["rows"], info["one_pass"], info["window"], info["window_end"], hop_rows, zero, row_scratch(roll), info["free"], 0, 0, 0,
-                         model.scale(model.inputs[0]), 0.0)
-    return header + tables + b"\0" * (start - head - len(tables)) + constants
+                         info["arena"], info["rows"], info["one_pass"], info["window"], info["window_end"], hop_rows, zero, row_scratch(roll), info["free"], 0, 0, zlib.crc32(body),
+                         model.scale(model.inputs[0]), 0.0, sha256)
+    return header + body
 
 
 def convert(raw, budget=0, wanted=8):
     model, blob = Model(raw), Blob()
     layers, outputs = read_layers(model, blob)
     roll, rest, info = plan(layers, outputs, budget, wanted)
-    return pack(roll, rest, info, blob, model), dict(info, roll=roll, rest=rest)
+    return pack(roll, rest, info, blob, model, hashlib.sha256(raw).digest()), dict(info, roll=roll, rest=rest)
 
 
 if __name__ == "__main__":

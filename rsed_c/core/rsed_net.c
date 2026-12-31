@@ -250,7 +250,7 @@ int rsed_net_arena_bytes(const void* file) { return ((const rsed_net_file_t*)fil
 int rsed_net_open(rsed_net_t* net, const void* file, uint8_t* rows, uint8_t* arena)
 {
     const rsed_net_file_t* f = file;
-    if (f->magic != 0x314E5352 || f->version != 1 || f->roll_ops > RSED_NET_ROWS || f->outputs > RSED_NET_OUTPUTS) return 0;
+    if (f->magic != 0x314E5352 || f->version != 2 || f->roll_ops > RSED_NET_ROWS || f->outputs > RSED_NET_OUTPUTS) return 0;
     memset(net, 0, sizeof *net);
     net->file = f;
     net->ops = (const op_t*)(f + 1);
