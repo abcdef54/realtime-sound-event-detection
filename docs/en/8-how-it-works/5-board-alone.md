@@ -28,7 +28,7 @@ flowchart TB
 	E --> F["Every second: analyze<br/>the last 2 seconds"]
 	F --> G{"Alert?"}
 	G -- No --> F
-	G -- Yes --> H["Add to the alert list<br/>Switch on the alert pin"]
+	G -- Yes --> H["Switch on the alert pin<br/>Write the alert to flash"]
 	H --> F
 ```
 
@@ -36,13 +36,13 @@ flowchart TB
 2. It reads the microphone settings from flash. Without saved settings, it waits for a computer.
 3. A separate task records audio at 32 kHz into PSRAM. The buffer holds 41 seconds, so the analysis never interrupts the recording.
 4. Every second, the board analyzes the last 2 seconds with [the same steps as the computer](1-architecture.md). This takes about a third of a second.
-5. When one of the three rules is true, the board records an alert and switches on the alert pin.
+5. When one of the three rules is true, the board switches on the alert pin and then writes the alert to flash.
 
 ## What the alert pin does
 
 The pin changes its level when a sound alerts. It stays on for the time that you set, from 1 to 60 seconds, after the last window with an alert. The default is 5 seconds. You also choose whether the pin is high or low during an alert.
 
-A sound that you silenced does not move the pin. The board still adds it to the alert list.
+A sound that you silenced does not move the pin. The board still writes it to the alert log.
 
 ## How long an alert takes
 
@@ -59,18 +59,22 @@ On the 98 real recordings, the board found half of the detected events within 1.
 | Data | Where | After a power cut |
 |---|---|---|
 | Detector, microphone settings, profile, silenced sounds | Flash | Still there |
-| The last 256 alerts: time, sound and profile | RAM | Lost |
+| About 8,000 alerts: time, sound and profile | Flash | Still there |
 | Audio | PSRAM, 41 seconds | Lost. The board never stores audio |
 
-The board has no clock. It counts the seconds since power-on, and the computer turns them into a date when it reads the list. If the same sound comes back within 10 seconds, the board counts it as the same alert.
+The board writes each alert as soon as it hears it, with a checksum. A power cut can only lose the alert that the board is writing at that moment. When the area is full, new alerts replace the oldest ones. The board deletes an alert from its list only after the computer has it.
 
-To read the alerts, connect the board to the computer without cutting its power. [The microphone guide](../4-esp32/3-board-microphone.md#step-4-let-the-board-listen-without-a-computer) shows how.
+The board has no clock of its own. With Wi-Fi, it gets the time from the internet. Without Wi-Fi, it counts the seconds since power-on, and the computer turns them into a date. A power cut stops this count, so the time of the earlier alerts is then unknown.
+
+If the same sound comes back within 10 seconds, the board counts it as the same alert.
+
+To read the alerts, connect the board to the computer. [The microphone guide](../4-esp32/3-board-microphone.md#step-4-let-the-board-listen-without-a-computer) shows how.
 
 ## What happens when the firmware hangs
 
 A watchdog in the chip checks the firmware. If the analysis, the alerts or the microphone makes no progress for 10 seconds, the watchdog restarts the board. The board then reads its settings from flash and listens again. You do not have to unplug it.
 
-The restart clears the list of alerts, like a power cut. To see why the board started last, open the details on page **5** or run `rsed board info`.
+The alerts stay in flash. To see why the board started last, open the details on page **5** or run `rsed board info`.
 
 ## When a computer is connected
 

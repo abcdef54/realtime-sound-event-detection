@@ -116,7 +116,7 @@ def _free() -> None:
 
 
 def _prepare(port, progress) -> None:
-    """Every firmware job restarts the board, which clears the alerts in its memory."""
+    """A firmware job can clear the alerts that the board keeps."""
     from importlib.util import find_spec
     from .reallife.board_mic import keep_alerts
     if not find_spec("esptool"):

@@ -14,7 +14,7 @@ from ..recordings import SR
 from ..runtime.board import BLOCK, DetectBoard
 from .board import board_document, check_board, save_board
 from .microphone import InputStopped, Microphone
-from .monitor import AlertLog
+from .monitor import NO_TIME, AlertLog
 
 NAME = "ESP32 microphone"
 ESP32 = Microphone(NAME, "", ())  # The entry in the list of inputs
@@ -143,32 +143,47 @@ def follow_rule(board: DetectBoard, sites: list[str], sounds: list[str], profile
         board.apply(wanted, save=True)
 
 
+def _take_alerts(board: DetectBoard, info: dict):
+    """Each alert that the board kept, with its time or None. The board forgets them only after the caller used them."""
+    if "alert_log" not in info:  # Older firmware keeps them in RAM.
+        uptime, first, events = board.events()
+        for event in events:
+            yield event, datetime.now() - timedelta(seconds=uptime - event.seconds)
+        board.events(keep=first + len(events))
+        return
+    uptime, boot, done, events = board.alert_log()
+    while events:
+        for event in events:
+            if event.time:
+                yield event, datetime.fromtimestamp(event.time)
+            else:
+                yield event, datetime.now() - timedelta(seconds=uptime - event.seconds) if event.boot == boot else None
+        uptime, boot, done, events = board.alert_log(done)
+
+
 def collect_alerts(board: DetectBoard, path) -> int:
-    """Move the alerts that the board heard on its own into the alert log. Their time comes from its uptime."""
-    info = board.info()
+    """Move the alerts that the board heard on its own into the alert log."""
+    info, count = board.info(), 0
     if "mic" not in info:
         return 0
-    uptime, first, events = board.events()
-    now, log = datetime.now(), AlertLog(path, info["detector"])
-    for event in events:
+    log = AlertLog(path, info["detector"])
+    for event, when in _take_alerts(board, info):
+        count += 1
         for i, sound in enumerate(info["hazards"]):
             if event.sounds >> i & 1:
-                log.write("alert", when=now - timedelta(seconds=uptime - event.seconds), sound=sound,
-                          profile=info["sites"][event.site], device="ESP32", silenced="" if event.loud >> i & 1 else "yes",
-                          note="Heard without the PC")
-    if events:
-        board.events(keep=first + len(events))
-    return len(events)
+                log.write("alert", when=when, sound=sound, profile=info["sites"][event.site], device="ESP32",
+                          silenced="" if event.loud >> i & 1 else "yes", note="Heard without the PC" if when else NO_TIME)
+    return count
 
 
 def forget_alerts(board: DetectBoard) -> None:
     """This computer heard them too."""
-    _, first, events = board.events()
-    board.events(keep=first + len(events))
+    for _ in _take_alerts(board, board.info()):
+        pass
 
 
 def keep_alerts(port: str, path) -> int:
-    """Every flash operation restarts the board. That clears the alerts it heard on its own, so save them first."""
+    """A flash operation can clear the alerts that the board heard on its own, so save them first."""
     from ..tui.connection import connected
     with suppress(OSError, RuntimeError, ValueError, IndexError), connected(port, timeout=3) as (_, board):
         return collect_alerts(board, path)

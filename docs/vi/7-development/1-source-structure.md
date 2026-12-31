@@ -140,7 +140,7 @@ Bản `detect` có bốn task, để một việc chậm không làm dừng các
 |---|---|---|
 | Mic | Thu âm vào bộ đệm 41 giây | `mic_input.h` |
 | Phân tích | Chạy bộ phát hiện. Chỉ task này dùng mô hình, luồng âm thanh và cài đặt mic | `detect.cc` |
-| Cảnh báo | Giữ danh sách cảnh báo, bật và tắt chân cảnh báo. Task phân tích gửi tin về mỗi âm mới và không chờ | `alerts.h` |
+| Cảnh báo | Ghi cảnh báo vào flash, bật và tắt chân cảnh báo. Task phân tích gửi tin về mỗi âm mới và không chờ | `alerts.h`, `alert_log.h` |
 | USB | Trả lời máy tính. Task này giao việc cần mô hình cho task phân tích bằng `on_analysis` rồi chờ kết quả | `usb_commands.h` |
 
 ## Dữ liệu của bạn nằm ở đâu
@@ -173,6 +173,7 @@ App không ghi vào thư mục mã nguồn. Thư mục mặc định là `RSED` 
 | Sửa chữ tiếng Việt trong app | [`tui/i18n.py`](../../../src/rsed/tui/i18n.py) | `tests/test_tui.py` |
 | Sửa chữ tiếng Việt trong phần trợ giúp của lệnh | [`cli/vietnamese.py`](../../../src/rsed/cli/vietnamese.py) | `tests/test_cli_language.py` |
 | Sửa giao thức USB hoặc mic của bo | `usb_commands.h`, `mic_input.h` và `runtime/board.py` cùng lúc | `tests/test_live.py` |
+| Sửa cách bo lưu cảnh báo | `alert_log.h` và `alerts.h` | `tests/test_board_alert_log.py` |
 | Sửa cách ghi firmware | [`deployment`](../../../src/rsed/deployment) | `tests/test_deployment.py` |
 
 Nếu bạn sửa mã C trong `core` hoặc `firmware`, hãy [tạo lại ảnh firmware có sẵn trong app](6-firmware.md#tạo-lại-ảnh-firmware-trong-desktop). Nếu không, nút **F** vẫn cài bản cũ.

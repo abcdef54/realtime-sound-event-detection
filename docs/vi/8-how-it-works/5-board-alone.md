@@ -28,7 +28,7 @@ flowchart TB
 	E --> F["Mỗi giây: phân tích<br/>2 giây gần nhất"]
 	F --> G{"Có cảnh báo?"}
 	G -- Không --> F
-	G -- Có --> H["Ghi vào danh sách cảnh báo<br/>Bật chân báo động"]
+	G -- Có --> H["Bật chân báo động<br/>Ghi cảnh báo vào flash"]
 	H --> F
 ```
 
@@ -36,13 +36,13 @@ flowchart TB
 2. Bo đọc cài đặt mic từ flash. Nếu chưa lưu cài đặt, bo chờ máy tính.
 3. Một tác vụ riêng thu âm ở 32 kHz vào PSRAM. Bộ đệm chứa 41 giây, nên việc phân tích không bao giờ làm gián đoạn việc thu âm.
 4. Mỗi giây, bo phân tích 2 giây gần nhất với [cùng các bước như trên máy tính](1-architecture.md). Việc này mất khoảng một phần ba giây.
-5. Khi một trong ba luật đúng, bo ghi một cảnh báo và bật chân báo động.
+5. Khi một trong ba luật đúng, bo bật chân báo động rồi ghi cảnh báo vào flash.
 
 ## Chân báo động làm gì
 
 Chân này đổi mức điện khi có cảnh báo. Chân giữ mức đó trong thời gian bạn đặt, từ 1 đến 60 giây, tính từ cửa sổ cuối cùng có cảnh báo. Mặc định là 5 giây. Bạn cũng chọn chân ở mức cao hay thấp khi có cảnh báo.
 
-Âm bạn đã tắt không làm chân thay đổi. Bo vẫn ghi âm đó vào danh sách cảnh báo.
+Âm bạn đã tắt không làm chân thay đổi. Bo vẫn ghi âm đó vào log cảnh báo.
 
 ## Cảnh báo mất bao lâu
 
@@ -59,18 +59,22 @@ Trên 98 bản ghi thực tế, một nửa số sự kiện bo tìm được c�
 | Dữ liệu | Nơi lưu | Sau khi mất điện |
 |---|---|---|
 | Mô hình, cài đặt mic, môi trường, các âm đã tắt | Flash | Vẫn còn |
-| 256 cảnh báo gần nhất: thời điểm, loại âm và môi trường | RAM | Mất |
+| Khoảng 8.000 cảnh báo: thời điểm, loại âm và môi trường | Flash | Vẫn còn |
 | Âm thanh | PSRAM, 41 giây | Mất. Bo không bao giờ lưu âm thanh |
 
-Bo không có đồng hồ. Bo đếm số giây từ lúc có điện, và máy tính đổi thành ngày giờ khi đọc danh sách. Nếu cùng một âm xuất hiện lại trong vòng 10 giây, bo tính là cùng một cảnh báo.
+Bo ghi mỗi cảnh báo ngay khi nghe được, kèm mã kiểm tra. Khi mất điện, bo chỉ có thể mất cảnh báo đang ghi đúng lúc đó. Khi vùng này đầy, cảnh báo mới thay cảnh báo cũ nhất. Bo chỉ bỏ một cảnh báo khỏi danh sách sau khi máy tính đã nhận được.
 
-Để đọc cảnh báo, nối bo với máy tính mà không ngắt điện của bo. [Trang gắn mic](../4-esp32/3-board-microphone.md#bước-4-để-bo-tự-chạy-không-cần-máy-tính) chỉ cách làm.
+Bo không có đồng hồ riêng. Khi có Wi-Fi, bo lấy giờ từ internet. Khi không có Wi-Fi, bo đếm số giây từ lúc có điện, và máy tính đổi thành ngày giờ. Mất điện làm mất số đếm này, nên giờ của các cảnh báo trước đó không còn biết được.
+
+Nếu cùng một âm xuất hiện lại trong vòng 10 giây, bo tính là cùng một cảnh báo.
+
+Để đọc cảnh báo, nối bo với máy tính. [Trang gắn mic](../4-esp32/3-board-microphone.md#bước-4-để-bo-tự-chạy-không-cần-máy-tính) chỉ cách làm.
 
 ## Khi firmware bị treo
 
 Watchdog trong chip theo dõi firmware. Nếu phần phân tích, phần cảnh báo hoặc mic không có tiến triển trong 10 giây, watchdog khởi động lại bo. Sau đó bo đọc cài đặt từ flash và nghe tiếp. Bạn không cần rút điện.
 
-Lần khởi động lại này xóa danh sách cảnh báo, giống như khi mất điện. Để biết vì sao bo khởi động lần gần nhất, mở phần chi tiết ở tab **5** hoặc chạy `rsed board info`.
+Các cảnh báo vẫn còn trong flash. Để biết vì sao bo khởi động lần gần nhất, mở phần chi tiết ở tab **5** hoặc chạy `rsed board info`.
 
 ## Khi có máy tính
 

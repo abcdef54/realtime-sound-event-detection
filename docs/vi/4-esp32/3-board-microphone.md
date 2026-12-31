@@ -58,13 +58,15 @@ Cắm lại bo. Nhấn **6**.
 
 1. Làm xong bước 2 và nghe thử một lần ở bước 3. Bo nhớ môi trường và các loại âm thanh bạn đã chọn.
 2. Cắm bo vào củ sạc USB. Bo bắt đầu nghe ngay khi có điện. Chân báo động bật khi có cảnh báo.
-3. Để đọc cảnh báo, nối bo với máy tính mà **không ngắt điện của bo**. Sau đó mở tab 6, nhấn **Ctrl+E** và bấm **Đọc từ ESP32**.
+3. Để đọc cảnh báo, nối bo với máy tính. Sau đó mở tab 6, nhấn **Ctrl+E** và bấm **Đọc từ ESP32**.
 
 ![Log cảnh báo với nút Đọc từ ESP32](../../images/vi/esp32-mic-log.png)
 
 1. **Đọc từ ESP32** chuyển cảnh báo từ bo về log trên máy.
 
-Bo giữ 256 cảnh báo gần nhất trong RAM và không giữ âm thanh. Khi mất điện, các cảnh báo này mất. Nếu bạn cần giữ chúng, cấp cho bo một nguồn thứ hai trước khi đổi cáp USB. Xem tài liệu của bo để biết bo có cho phép dùng hai nguồn cùng lúc không.
+Bo giữ khoảng 8.000 cảnh báo trong flash, kể cả khi mất điện. Bo không giữ âm thanh.
+
+Bo không có đồng hồ riêng. Để biết giờ của từng cảnh báo, [kết nối bo với Wi-Fi](5-board-commands.md#bước-6-kết-nối-bo-với-wi-fi). Nếu không có Wi-Fi, khi mất điện bo không còn biết giờ của các cảnh báo trước đó. Log khi đó ghi giờ máy tính đọc cảnh báo, kèm ghi chú "nghe từ trước, không rõ giờ".
 
 Trang [Bo hoạt động một mình như thế nào](../8-how-it-works/5-board-alone.md) giải thích bo làm gì sau khi bạn rút cáp.
 

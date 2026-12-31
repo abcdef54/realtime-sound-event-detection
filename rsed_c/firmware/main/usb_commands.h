@@ -2,8 +2,8 @@
 #pragma once
 
 static constexpr uint32_t kCmdInfo = 1, kCmdReset = 4, kCmdAudio = 5, kCmdMel = 6, kCmdModel = 7;
-static constexpr uint32_t kCmdConfig = 10, kCmdLive = 11, kCmdEvents = 12, kCmdTest = 13;
-static constexpr uint32_t kCmdWifi = 14;
+static constexpr uint32_t kCmdConfig = 10, kCmdLive = 11, kCmdTest = 13;
+static constexpr uint32_t kCmdWifi = 14, kCmdLog = 15;
 
 // What the PC sends and what it gets back. The analysis has its own buffers.
 static constexpr size_t kUsbBytes = kWin * sizeof(int16_t);
@@ -86,22 +86,22 @@ static void on_live(uint32_t n, uint32_t flags)
     }
 }
 
-static void on_events(uint32_t keep)
+static void on_log(uint32_t done)
 {
-    static_assert(kEvents * sizeof(Event) <= kUsbBytes && 4 * (4 + kPacked) <= kUsbBytes, "Copies fit the USB buffer");
-    uint32_t first, count;
+    static constexpr uint32_t kRows = 256;
+    static_assert(kRows * sizeof(LogAlert) <= kUsbBytes && 4 * (4 + kPacked) <= kUsbBytes, "Copies fit the USB buffer");
+    uint32_t next, count;
     {
-        KeptLock lock;
-        if (keep - g_event_first <= g_event_next - g_event_first) g_event_first = keep;
-        first = g_event_first;
-        count = g_event_next - first;
-        for (uint32_t i = 0; i < count; i++) ((Event*)g_usb_data)[i] = g_events[(first + i) % kEvents];
+        LogLock lock;
+        log_done(done);
+        count = log_read((LogAlert*)g_usb_data, kRows, &next);
     }
-    write_exact("RSEV", 4);
+    write_exact("RSLG", 4);
     write_u32((uint32_t)(esp_timer_get_time() / 1000000));
-    write_u32(first);
+    write_u32(g_log.boot);
+    write_u32(next);
     write_u32(count);
-    write_exact(g_usb_data, count * sizeof(Event));
+    write_exact(g_usb_data, count * sizeof(LogAlert));
 }
 
 static void on_test(uint32_t n)
@@ -262,8 +262,9 @@ static void reply_info(void)
 #endif
     len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\nalerts_lost %u\n",
                     g_mic_failed ? "error" : !g_rx ? "none" : g_mic.source == kMicPdm ? "pdm" : "i2s",
-                    (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_event_next - g_event_first),
-                    (unsigned)g_notes_lost);
+                    (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_log.end - g_log.first),
+                    (unsigned)(g_log.lost + g_notes_lost + g_unwritten));
+    len += snprintf(text + len, sizeof text - len, "alert_log %s\n", g_log.ok ? "ok" : "error");
     len += snprintf(text + len, sizeof text - len, "restart %s\nuptime_s %u\n", restart_cause(),
                     (unsigned)(esp_timer_get_time() / 1000000));
     if (g_mic.alert_pin >= 0) {
@@ -299,8 +300,8 @@ static void serve_command(void)
         on_config(n, flags);
     } else if (cmd == kCmdLive) {
         on_live(n, flags);
-    } else if (cmd == kCmdEvents) {
-        on_events(flags);
+    } else if (cmd == kCmdLog) {
+        on_log(flags);
     } else if (cmd == kCmdTest) {
         on_test(n);
     } else if (cmd == kCmdWifi) {

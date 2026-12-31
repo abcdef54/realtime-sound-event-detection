@@ -431,7 +431,7 @@ class BoardAlerts(Command):
 
     def run(self, args):
         from .. import board
-        from ..reallife.monitor import read_log
+        from ..reallife.monitor import NO_TIME, read_log
         from ..recordings import RecordingStore
         log = RecordingStore.named(args.store).alert_log
         with board_errors(args):
@@ -440,5 +440,6 @@ class BoardAlerts(Command):
         for row in read_log(log, 20):
             if row["event"] == "alert":
                 print(f"  {row['time']}  {row['sound']:<14}{row['profile']:<10}{row['device']}"
-                      + ("  silenced" if row["silenced"] else ""))
+                      + ("  silenced" if row["silenced"] else "")
+                      + ("  heard earlier, time unknown" if row["note"] == NO_TIME else ""))
         print(f"Log: {log}")

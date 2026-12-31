@@ -58,13 +58,15 @@ Connect the board again. Press **6**.
 
 1. Finish step 2 and listen once in step 3. The board remembers the profile and the sounds that you chose.
 2. Connect the board to a USB charger. It starts to listen when it has power. The alert pin goes high when the board alerts.
-3. To read the alerts, connect the board to the computer **without cutting its power**. Then open page 6, press **Ctrl+E** and select **Read from ESP32**.
+3. To read the alerts, connect the board to the computer. Then open page 6, press **Ctrl+E** and select **Read from ESP32**.
 
 ![Alert log with the button Read from ESP32](../../images/en/esp32-mic-log.png)
 
 1. **Read from ESP32** moves the alerts from the board to the log on the computer.
 
-The board keeps the last 256 alerts in RAM and keeps no audio. The alerts are lost when the power goes off. To keep them, connect a second power source before you move the USB cable. Check the documentation of your board to see whether it accepts two power sources at the same time.
+The board keeps about 8,000 alerts in flash, also without power. It keeps no audio.
+
+The board has no clock of its own. To know when each alert happened, [connect it to Wi-Fi](5-board-commands.md#step-6-connect-the-board-to-wi-fi). Without Wi-Fi, a power cut makes the times of the earlier alerts unknown. The log then shows when the computer read them, with the note "heard earlier, time unknown".
 
 [How the board works alone](../8-how-it-works/5-board-alone.md) explains what the board does after you unplug it.
 

@@ -15,6 +15,8 @@ import numpy as np
 from ..recordings import SR, RecordingStore
 from .drafts import Draft
 
+# The note of an alert that the ESP32 heard before it knew the time. The row then has the time of the reading.
+NO_TIME = "Heard without the PC at an unknown time before this"
 COLUMNS = ("time", "event", "sound", "profile", "detector", "device", "silenced", "recording", "note")
 
 
