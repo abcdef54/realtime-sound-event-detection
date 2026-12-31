@@ -120,12 +120,21 @@ The CochlScene audio stands for a busy hospital. None of it was recorded in a ho
 
 The **ESP32-S3 N16R8** runs Strix 4.0 in real time at 240 MHz, with a 2-second window and a 1-second hop. Your own model can differ, so [measure it on the board](../8-how-it-works/4-speed.md#measure-your-own-model). The `detect` firmware receives audio over USB and evaluates both profiles on the board. The following measurements cover 247 streaming windows from 31 clips and exclude USB transfer time.
 
-| Inference cores | Median per 1 s of audio | 95th percentile | Lowest free internal heap |
-|---|---:|---:|---:|
-| 1 (default) | 347.3 ms | 347.4 ms | 242.3 KiB |
-| 2 | 322.2 ms | 322.3 ms | 188.9 KiB |
+| Inference cores | Median per 1 s of audio | 95th percentile |
+|---|---:|---:|
+| 1 (default) | 347.3 ms | 347.4 ms |
+| 2 | 322.2 ms | 322.3 ms |
 
-The application takes **1.41 MiB** of 16 MiB flash and leaves **6.62 MiB** of 8 MiB PSRAM free. The default build leaves the second core available for other tasks. [How RSED became fast enough for the ESP32](../8-how-it-works/4-speed.md) shows each optimization before and after.
+The application of version 0.26.0 takes **2.10 MiB** of 16 MiB flash. The next table shows what the network functions and the microphone cost with one core.
+
+| Active on the board | Median per 1 s of audio | Lowest free internal heap | Free PSRAM |
+|---|---:|---:|---:|
+| Audio over USB only | 347.6 ms | 189 KiB | 6.61 MiB |
+| Also the microphone, Wi-Fi and MQTT | 350.0 ms | 81 KiB | 4.02 MiB |
+
+The first row covers 50 windows from 12 recordings. The second row covers 5,918 windows from 99 recordings. All these windows give the same result as the firmware without network functions, byte for byte.
+
+The default build leaves the second core available for other tasks. [How RSED became fast enough for the ESP32](../8-how-it-works/4-speed.md) shows each optimization before and after.
 
 [Strix 4.0 board measurements and raw data of 16 December 2026](https://github.com/abcdef54/realtime-sound-event-detection/blob/research/research/benchmark_results/esp32s3_detector/strix_4.0/README.md)
 

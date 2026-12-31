@@ -72,6 +72,8 @@ Nhấn **5**.
 4. **Bản sao và khôi phục** mở danh sách bản sao. Xem [Khôi phục firmware cũ](4-backup-restore-erase.md#khôi-phục-firmware-cũ).
 5. **Xóa trắng bo** xóa toàn bộ flash. Xem [Xóa trắng bo](4-backup-restore-erase.md#xóa-trắng-bo).
 
+**Ctrl+L** kết nối bo với [Wi-Fi](5-board-commands.md#bước-6-kết-nối-bo-với-wi-fi). **Ctrl+O** chọn [server MQTT](5-board-commands.md#bước-7-gửi-cảnh-báo-tới-server-mqtt) nhận cảnh báo của bo.
+
 ## Bước 6. So bo với máy tính
 
 Nhấn **3**, chọn một bản ghi rồi nhấn **B**. Nếu chưa có bản ghi, chọn một mẫu có sẵn.

@@ -72,6 +72,8 @@ Press **5**.
 4. **Backups and restore** opens the list of backups. See [Restore old firmware](4-backup-restore-erase.md#restore-old-firmware).
 5. **Erase board** erases the whole flash. See [Erase the board](4-backup-restore-erase.md#erase-the-board).
 
+**Ctrl+L** connects the board to [Wi-Fi](5-board-commands.md#step-6-connect-the-board-to-wi-fi). **Ctrl+O** chooses the [MQTT server](5-board-commands.md#step-7-send-the-alerts-to-an-mqtt-server) that gets its alerts.
+
 ## Step 6. Compare the board with the computer
 
 Press **3**, select a recording and press **B**. If you have no recording, choose a bundled sample.
