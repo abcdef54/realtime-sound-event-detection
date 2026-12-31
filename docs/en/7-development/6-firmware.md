@@ -113,7 +113,7 @@ On 19 December 2026 the Strix 4.0 image passed for I2S and PDM on both channels.
 | Property | Behavior |
 |---|---|
 | New board | No server. The firmware does not start the MQTT task |
-| Client | The component `espressif/mqtt`, because ESP-IDF 6 no longer includes it. `dependencies.lock` fixes the version |
+| Client | The component `espressif/mqtt`, because ESP-IDF 6 no longer includes it. `dependencies.lock.esp32s3` fixes the version |
 | Reading the alerts | The PC and the server have separate read positions in `alert_log.h`. The first server starts with the next alert. Another server in its place gets the waiting alerts, unless `--forget` came first |
 | Confirmation | The task sends up to 16 alerts and waits at most 20 seconds for all confirmations. One record in flash then marks them as sent. Without the confirmations, it connects again and repeats them |
 | Lost connection | The board tries again after 1, 2, 4 seconds and so on, at most 60 seconds apart |

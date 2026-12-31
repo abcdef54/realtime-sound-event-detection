@@ -11,7 +11,7 @@ FILES = (
     "core/rsed_mel_tables.h", "core/models/strix_4_0.h", "core/rsed_net.c", "core/rsed_net.h", "core/rsed_net_glue.h",
     "core/rsed_net_kernels.h", "core/rsed_net_mac16.S", "core/rsed_net_mac16.h", "core/rsed_spectrum.c", "core/rsed_spectrum.h",
     "core/rsed_spectrum_fpu.S", "core/rsed_spectrum_tables.h", "core/rsed_stream.c", "core/rsed_stream.h",
-    "firmware/CMakeLists.txt", "firmware/dependencies.lock", "firmware/partitions.csv",
+    "firmware/CMakeLists.txt", "firmware/dependencies.lock.esp32s3", "firmware/partitions.csv",
     "firmware/sdkconfig.defaults", "firmware/main/CMakeLists.txt", "firmware/main/detect.cc", "firmware/main/usb_frames.h",
     "firmware/main/alert_log.h", "firmware/main/alerts.h", "firmware/main/board_memory.h", "firmware/main/engine_stream.h",
     "firmware/main/engine_tflm.h", "firmware/main/mic_input.h", "firmware/main/mqtt.h", "firmware/main/mqtt_message.h",
