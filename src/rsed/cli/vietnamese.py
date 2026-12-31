@@ -206,6 +206,18 @@ VI = {
     "Name of the network (SSID)": "Tên mạng (SSID)",
     "Remove the saved network from the board": "Xóa mạng đã lưu khỏi bo",
     "The network has no password": "Mạng không có mật khẩu",
+    "Choose the MQTT server that gets the alerts of the ESP32": "Chọn server MQTT nhận cảnh báo của ESP32",
+    "Without options, show the server and its state. With --server, save a server on the board. The connection always\n"
+    "uses TLS. With --user, the command asks for the password. A script can send it on the standard input.\n"
+    "The board never sends the password back, but a firmware backup of the board contains it.":
+        "Nếu không có tùy chọn, lệnh hiện server và trạng thái của nó. Với --server, lệnh lưu một server vào bo. Kết nối\n"
+        "luôn dùng TLS. Với --user, lệnh hỏi mật khẩu. Script có thể gửi mật khẩu qua đầu vào chuẩn.\n"
+        "Bo không bao giờ gửi lại mật khẩu, nhưng bản sao lưu firmware của bo có chứa mật khẩu.",
+    "Name or IPv4 address of the server. The usual port is 8883": "Tên hoặc địa chỉ IPv4 của server. Cổng thường dùng là 8883",
+    "Remove the saved server from the board": "Xóa server đã lưu khỏi bo",
+    "User name on the server": "Tên tài khoản trên server",
+    "Certificate of your own authority (PEM or DER). A public one needs no file":
+        "Chứng chỉ của CA riêng (PEM hoặc DER). Chứng chỉ công khai không cần file",
     "Read the alerts that the ESP32 heard without the computer":
         "Đọc các cảnh báo mà ESP32 tự nghe được khi không có máy tính",
     "Move the alerts from the board into the alert log of the active workspace, then show the newest rows.":

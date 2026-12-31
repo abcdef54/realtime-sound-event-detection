@@ -1,6 +1,7 @@
 """Smoke checks for installations without research dependencies."""
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from zipfile import ZipFile
@@ -68,6 +69,11 @@ def test_standalone_embedded_project(tmp_path):
         assert archive.read(prefix + "firmware/models/features_int8.tflite") == (
             ROOT / "src/rsed/resources/detectors/strix_4.0/features_int8.tflite").read_bytes()
         assert archive.read(prefix + "firmware/main/model_table.inc")
+        # A header that is not in the list of the package would only fail in the build of the user.
+        ours = {p.name for folder in ("core", "firmware/main") for p in (ROOT / "rsed_c" / folder).glob("*.h")}
+        packed = {Path(p).name: archive.read(p).decode() for p in archive.namelist() if p.endswith((".h", ".c", ".cc"))}
+        used = {name for text in packed.values() for name in re.findall(r'#include "([^"/]+)"', text)}
+        assert used & ours <= set(packed)
 
 
 @pytest.mark.parametrize("name", ["glass_break", "dog_bark", "alarm"])

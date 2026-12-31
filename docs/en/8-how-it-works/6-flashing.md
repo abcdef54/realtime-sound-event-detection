@@ -22,10 +22,10 @@ The model is not a separate file on the board. It is a part of the app, next to 
 |---|---|---:|---|
 | `0x0` | Bootloader | 22,144 bytes | Starts the app after power-on |
 | `0x8000` | Partition table | 3,072 bytes | Lists the addresses in this table |
-| `0x9000` | Settings (`nvs`) | 24 KiB | Pins of the microphone and the alert pin, profile, silenced sounds and the Wi-Fi network |
+| `0x9000` | Settings (`nvs`) | 24 KiB | Pins of the microphone and the alert pin, profile, silenced sounds, the Wi-Fi network and the MQTT server |
 | `0xF000` | Radio data (`phy_init`) | 4 KiB | Reserved by ESP-IDF |
 | `0x10000` | Active app (`otadata`) | 8 KiB | Which of the two apps starts |
-| `0x12000` | Network settings (`site_cfg`) | 56 KiB | Reserved for the alert server |
+| `0x12000` | Settings of the place (`site_cfg`) | 56 KiB | Reserved. The firmware does not use it |
 | `0x20000` | App 1 (`ota_0`) | up to 6 MiB | Firmware and model |
 | `0x620000` | App 2 (`ota_1`) | up to 6 MiB | Reserved for updates over the network |
 | `0xC20000` | Alerts (`alerts`) | 256 KiB | The alerts that the board heard. RSED does not write here when it installs a detector |

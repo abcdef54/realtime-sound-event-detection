@@ -157,7 +157,44 @@ Bo vẫn nghe khi chưa có mạng. Thời gian chờ giữa hai lần thử tă
 
 Bo không bao giờ gửi mật khẩu ngược lại máy tính. Bản sao lưu firmware của bo có chứa mật khẩu.
 
-## Bước 7. Sao lưu, khôi phục và xóa
+## Bước 7. Gửi cảnh báo tới server MQTT
+
+Bạn cần mạng Wi-Fi ở bước 6 và một server MQTT có TLS. Bo cũng cần internet, vì bo lấy giờ từ `pool.ntp.org`. Khi chưa biết giờ, bo không kiểm tra được chứng chỉ của server nên không kết nối.
+
+```text
+rsed board mqtt --server mqtt.example.com --user ward-3
+rsed board mqtt
+rsed board mqtt --forget
+```
+
+Lệnh đầu hỏi mật khẩu, lưu server rồi chờ kết quả. Nếu server không cần đăng nhập, bỏ `--user`. Cổng thường dùng là 8883. Với cổng khác, viết `--server mqtt.example.com:8884`. Lệnh thứ hai hiện trạng thái. Lệnh cuối xóa server.
+
+Nếu chứng chỉ của server do CA riêng của bạn cấp, thêm chứng chỉ của CA đó.
+
+```text
+rsed board mqtt --server 192.168.1.10 --user ward-3 --ca ca.crt
+```
+
+Đây là trạng thái sau khi kết nối.
+
+```text
+Server            192.168.1.10:8883
+State             Connected
+User              ward-3
+Certificate       Own file
+Topic             rsed/0a1b2c3d/alerts
+Alerts to send    0
+```
+
+Từ lúc này, bo gửi mọi cảnh báo mới. Các cảnh báo trước đó vẫn nằm trên bo để bạn đọc bằng `rsed board alerts`. Khi mất mạng hoặc server tắt, cảnh báo mới chờ trong flash, kể cả khi mất điện. Khi có kết nối lại, bo gửi theo đúng thứ tự.
+
+Nếu bạn lưu một server khác, bo gửi các cảnh báo đang chờ tới server mới. Để bỏ các cảnh báo này, chạy `rsed board mqtt --forget` trước khi lưu server mới.
+
+Server có thể nhận một cảnh báo hai lần. Trang [Tin nhắn MQTT của ESP32](../6-reference/10-mqtt-messages.md) mô tả các topic và các trường cho chương trình trên server của bạn.
+
+Bo lưu mật khẩu không mã hóa và không bao giờ gửi mật khẩu ngược lại máy tính. Bản sao lưu firmware của bo có chứa mật khẩu.
+
+## Bước 8. Sao lưu, khôi phục và xóa
 
 ```text
 rsed board backup
@@ -168,7 +205,7 @@ rsed board erase
 
 `rsed board backups` in tên từng bản sao. Dùng phần đầu của tên trong lệnh `restore`. Nếu bạn đã đổi cài đặt mic sau khi sao lưu, lệnh `restore` dừng lại và nhắc thêm `--all`. Tùy chọn này trả lại cả cài đặt cũ.
 
-Bản sao nằm trong `RSED/firmware-backups` ở thư mục người dùng. Bản sao có thể chứa mật khẩu Wi-Fi, nên đừng đưa lên Git.
+Bản sao nằm trong `RSED/firmware-backups` ở thư mục người dùng. Bản sao có thể chứa mật khẩu Wi-Fi và mật khẩu của server MQTT, nên đừng đưa lên Git.
 
 Để cài mô hình INT8 của bạn bằng lệnh, đọc [Chạy mô hình riêng trên ESP32](../5-custom-detectors/6-run-on-esp32.md).
 

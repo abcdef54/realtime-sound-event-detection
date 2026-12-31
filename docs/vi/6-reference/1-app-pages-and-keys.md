@@ -1,6 +1,6 @@
 # Các tab và phím của app
 
-[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 1 trên 9 · [English](../../en/6-reference/1-app-pages-and-keys.md)
+[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 1 trên 10 · [English](../../en/6-reference/1-app-pages-and-keys.md)
 
 Trang này mô tả tám tab, hàng đợi và các phím. Để làm theo từng bước, đọc [Phần 2](../2-app/1-recordings.md).
 
@@ -130,6 +130,7 @@ Trình phát mở ra khi bạn nghe một bản ghi.
 | **Chọn mô hình trên bo** | Chọn mô hình mà bo đang chạy |
 | **Chi tiết** | Xem bộ nhớ, mã băm và các bộ đếm |
 | **Ctrl+L** | Kết nối bo với mạng Wi-Fi |
+| **Ctrl+O** | Chọn server MQTT nhận cảnh báo của bo |
 | **Sao lưu firmware** | Chép toàn bộ flash về máy tính |
 | **Bản sao và khôi phục** | Khôi phục, đổi tên, xem hoặc xóa bản sao |
 | **Xóa trắng bo** | Xóa toàn bộ flash |

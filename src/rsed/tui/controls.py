@@ -55,6 +55,7 @@ COMMANDS = {
     "alert_log": Command("ctrl+e", "Alert log", "See every alert heard while listening, and open its recording"),
     "board_mic": Command("ctrl+b", "ESP32 microphone", "Choose the microphone, the alert output and their pins on the ESP32"),
     "board_wifi": Command("ctrl+l", "ESP32 Wi-Fi", "Connect the ESP32 to a 2.4 GHz network"),
+    "board_mqtt": Command("ctrl+o", "ESP32 MQTT", "Choose the server that gets the alerts of the ESP32"),
     "sample": Command("s", "Run sample", "Try the included glass-break clip on PC"),
     "listen": Command("space", "Listen", "Play the recording or listen around the selected alert"),
     "timeline": Command("n", "Timeline", "Explore events, profiles, scores and trigger rules"),

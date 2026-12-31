@@ -1,6 +1,6 @@
 # Troubleshooting
 
-[Documentation](../README.md) › Part 6. Reference › Page 9 of 9 · [Tiếng Việt](../../vi/6-reference/9-troubleshooting.md)
+[Documentation](../README.md) › Part 6. Reference › Page 9 of 10 · [Tiếng Việt](../../vi/6-reference/9-troubleshooting.md)
 
 ## Computer and app
 
@@ -29,6 +29,11 @@ The page [Label files](3-label-files.md#check-a-folder) explains the messages ab
 | `No signal` in the microphone test | Check 3V3, GND, the GPIO numbers and the left or right channel |
 | `Use GPIO 1-18, 21, 38-42, 47 or 48` | Flash, PSRAM, USB or the boot process uses the pin that you chose. Choose another pin |
 | The write was interrupted | Hold **BOOT** while you connect the board and install again, or restore a backup |
+| `The board connects when it has Wi-Fi and knows the time` | Check the network with `rsed board wifi`. If the state is `Connected` but there is no line `Clock`, the board cannot reach `pool.ntp.org` |
+| `The server did not answer` | Check the name, the port and the firewall of the server. The port must use TLS |
+| `The board does not trust the certificate of the server` | The name that you typed must be in the certificate, and the certificate must not be expired. For your own authority, add its certificate with `--ca` |
+| `The server did not accept the user name or the password` | Run `rsed board mqtt --server` again with the right login |
+| The server confirms alerts but your program gets none | Allow the user of the board to publish to [both topics](10-mqtt-messages.md#topics) |
 
 ## Custom detectors
 
@@ -44,4 +49,4 @@ The page [Label files](3-label-files.md#check-a-folder) explains the messages ab
 
 ---
 
-**Previous:** [Supported microphones and boards](8-hardware.md) · **Next:** [Source code structure](../7-development/1-source-structure.md)
+**Previous:** [Supported microphones and boards](8-hardware.md) · **Next:** [MQTT messages of the ESP32](10-mqtt-messages.md)

@@ -1,8 +1,6 @@
 """Connect the ESP32 to a Wi-Fi network. The board keeps the password and never sends it back."""
 from __future__ import annotations
 
-from time import monotonic
-
 from textual import on
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Input, Select, Static
@@ -65,17 +63,7 @@ class BoardWifi(BoardDialog):
         except ValueError as exc:
             self.show(self.app.tr(str(exc)))
             return
-        start = monotonic()
-
-        def tick():
-            if self.query_one("#wifi-connect").disabled:  # until the board has an answer
-                self.show(self.app.tr("Connecting to {name} … {seconds} s", name=name, seconds=int(monotonic() - start)))
-            else:
-                timer.stop()
-
-        self.on_board(lambda board: join(board, name, password), self.show_status)
-        timer = self.set_interval(0.5, tick)
-        tick()
+        self.connect_to(name, lambda board: join(board, name, password))
 
     @on(Button.Pressed, "#wifi-check")
     def check(self):

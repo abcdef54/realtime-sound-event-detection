@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import replace
 from math import log10
 from struct import error as struct_error
-from time import sleep
+from time import monotonic, sleep
 
 from textual import on
 from textual.containers import Horizontal, Vertical, VerticalScroll
@@ -58,6 +58,20 @@ class BoardDialog(ModalScreen):
         for button in buttons:
             button.disabled = True
         self.run_worker(run, thread=True, exit_on_error=False)
+
+    def connect_to(self, name, work):
+        """Count the seconds until the board has an answer."""
+        start, button = monotonic(), self.query_one(".dialog Button.primary", Button)
+
+        def tick():
+            if button.disabled:
+                self.show(self.app.tr("Connecting to {name} … {seconds} s", name=name, seconds=int(monotonic() - start)))
+            else:
+                timer.stop()
+
+        self.on_board(work, self.show_status)
+        timer = self.set_interval(0.5, tick)
+        tick()
 
 
 class BoardMicSettings(BoardDialog):

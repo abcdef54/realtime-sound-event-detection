@@ -89,7 +89,33 @@ with board.connect() as esp32:
 
 This example listens for 20 seconds. Index `0` is the first profile in `info["sites"]`, which is `home`.
 
-## Step 5. Back up and restore
+## Step 5. Connect the board to Wi-Fi and an MQTT server
+
+**This code saves the settings on the board.** `getpass` asks for each password, so it does not appear in the code.
+
+```python
+import time
+from getpass import getpass
+
+from rsed import board
+
+with board.connect() as esp32:
+	esp32.join_wifi("My network", getpass("Wi-Fi password: "))
+	esp32.use_mqtt("mqtt.example.com", 8883, "ward-3", getpass("MQTT password: "))
+	end = time.monotonic() + 60
+	while (now := esp32.mqtt()).state in ("waiting", "connecting") and time.monotonic() < end:
+		time.sleep(0.5)
+
+print(now.state, now.problem, f"rsed/{now.device}/alerts", now.unsent)
+```
+
+```text
+connected  rsed/0a1b2c3d/alerts 0
+```
+
+If the connection fails, `state` is `retrying` and `problem` is `address`, `certificate`, `login` or `lost`. `unsent` counts the alerts that the server does not have. For a certificate of your own authority, add `ca="ca.crt"`. `esp32.forget_mqtt()` and `esp32.forget_wifi()` remove the settings.
+
+## Step 6. Back up and restore
 
 **The last line writes to the board.**
 

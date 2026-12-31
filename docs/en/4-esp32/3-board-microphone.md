@@ -66,6 +66,8 @@ Connect the board again. Press **6**.
 
 The board keeps about 8,000 alerts in flash, also without power. It keeps no audio.
 
+To get the alerts without a computer next to the board, [send them to an MQTT server](5-board-commands.md#step-7-send-the-alerts-to-an-mqtt-server).
+
 The board has no clock of its own. To know when each alert happened, [connect it to Wi-Fi](5-board-commands.md#step-6-connect-the-board-to-wi-fi). Without Wi-Fi, a power cut makes the times of the earlier alerts unknown. The log then shows when the computer read them, with the note "heard earlier, time unknown".
 
 [How the board works alone](../8-how-it-works/5-board-alone.md) explains what the board does after you unplug it.

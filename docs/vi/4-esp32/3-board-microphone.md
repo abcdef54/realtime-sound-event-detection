@@ -66,6 +66,8 @@ Cắm lại bo. Nhấn **6**.
 
 Bo giữ khoảng 8.000 cảnh báo trong flash, kể cả khi mất điện. Bo không giữ âm thanh.
 
+Để nhận cảnh báo mà không cần máy tính cạnh bo, [gửi cảnh báo tới server MQTT](5-board-commands.md#bước-7-gửi-cảnh-báo-tới-server-mqtt).
+
 Bo không có đồng hồ riêng. Để biết giờ của từng cảnh báo, [kết nối bo với Wi-Fi](5-board-commands.md#bước-6-kết-nối-bo-với-wi-fi). Nếu không có Wi-Fi, khi mất điện bo không còn biết giờ của các cảnh báo trước đó. Log khi đó ghi giờ máy tính đọc cảnh báo, kèm ghi chú "nghe từ trước, không rõ giờ".
 
 Trang [Bo hoạt động một mình như thế nào](../8-how-it-works/5-board-alone.md) giải thích bo làm gì sau khi bạn rút cáp.

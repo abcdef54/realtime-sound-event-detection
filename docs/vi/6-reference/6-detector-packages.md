@@ -1,6 +1,6 @@
 # Gói mô hình
 
-[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 6 trên 9 · [English](../../en/6-reference/6-detector-packages.md)
+[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 6 trên 10 · [English](../../en/6-reference/6-detector-packages.md)
 
 Một gói mô tả âm thanh đầu vào, các tệp mô hình và các nhãn âm thanh trong tệp `manifest.json`. RSED chạy [mô hình ONNX và TFLite](#chạy-mô-hình-nhận-dạng-sóng) phù hợp trên CPU. Nếu cần bước xử lý riêng, đọc [trang adapter Python](../7-development/3-python-adapters.md). Nếu bạn đã có kết quả dự đoán, hãy [nhập tệp JSON](5-result-files.md).
 

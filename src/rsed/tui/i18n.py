@@ -1271,6 +1271,43 @@ VI.update({
 })
 
 VI.update({
+    "ESP32 MQTT": "MQTT của ESP32",
+    "Choose the server that gets the alerts of the ESP32": "Chọn server nhận cảnh báo của ESP32",
+    "This ESP32 firmware cannot use an MQTT server. On page 2 select a built-in detector and press F.":
+        "Firmware này của ESP32 chưa dùng được server MQTT. Ở tab 2, chọn một mô hình tích hợp rồi nhấn F.",
+    "Server": "Server",
+    "User": "Tài khoản",
+    "Certificate": "Chứng chỉ",
+    "Public": "Công khai",
+    "Own file": "File riêng",
+    "File": "File",
+    "Topic": "Topic",
+    "Alerts to send": "Chờ gửi",
+    "Lost alerts": "Cảnh báo bị mất",
+    "Forget server": "Xóa server",
+    "Not connected yet": "Chưa kết nối",
+    "The board connects when it has Wi-Fi and knows the time.": "Bo sẽ kết nối khi có Wi-Fi và biết giờ.",
+    "Type the name of the server.": "Hãy nhập tên server.",
+    "Type the password of this user.": "Hãy nhập mật khẩu của tài khoản này.",
+    "Type the server as name:port, such as mqtt.example.com:8883.": "Hãy nhập server theo dạng tên:cổng, ví dụ mqtt.example.com:8883.",
+    "Type only the name or the IPv4 address of the server, such as mqtt.example.com.":
+        "Chỉ nhập tên hoặc địa chỉ IPv4 của server, ví dụ mqtt.example.com.",
+    "A port is a number from 1 to 65535.": "Cổng là một số từ 1 đến 65535.",
+    "A user name has at most 63 bytes and a password at most 127 bytes.": "Tên tài khoản dài tối đa 63 byte và mật khẩu tối đa 127 byte.",
+    "A password needs a user name.": "Mật khẩu cần đi kèm tên tài khoản.",
+    "Choose the certificate file of the server.": "Hãy chọn file chứng chỉ của server.",
+    "RSED cannot read the certificate file.": "RSED không đọc được file chứng chỉ.",
+    "The certificate file must contain exactly one certificate.": "File phải chứa đúng một chứng chỉ.",
+    "This file is not a PEM or DER certificate.": "File này không phải chứng chỉ PEM hoặc DER.",
+    "The certificate is too large for the ESP32. It can have 2048 bytes.": "Chứng chỉ quá lớn với ESP32. Tối đa 2048 byte.",
+    "The server did not answer. Check its name and port.": "Server không trả lời. Hãy kiểm tra tên và cổng.",
+    "The board does not trust the certificate of the server. Check the name of the server and the certificate file.":
+        "Bo không tin chứng chỉ của server. Hãy kiểm tra tên server và file chứng chỉ.",
+    "The server did not accept the user name or the password.": "Server không chấp nhận tên tài khoản hoặc mật khẩu.",
+    "A firmware backup of the board contains the password.": "Bản sao lưu firmware của bo có chứa mật khẩu.",
+})
+
+VI.update({
     "ESP32 microphone": "Mic của ESP32",
     "Choose the microphone, the alert output and their pins on the ESP32":
         "Chọn mic, ngõ ra báo động và chân cắm của chúng trên ESP32",

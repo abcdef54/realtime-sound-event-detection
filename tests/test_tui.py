@@ -1183,6 +1183,108 @@ def test_connect_the_board_to_wifi(app, wired_board, monkeypatch, size):
     asyncio.run(exercise())
 
 
+@pytest.mark.parametrize("size", [(64, 24), (110, 30)])
+def test_choose_the_mqtt_server_of_the_board(app, wired_board, monkeypatch, tmp_path, size):
+    from dataclasses import replace
+    from textual.widgets import Input, Select
+    from rsed.reallife import board_mqtt
+    from rsed.tui.i18n import Translator
+    from rsed.runtime import board as runtime
+    from rsed.runtime.board import MqttStatus
+    board, sent = wired_board, []
+    board.server = MqttStatus("off", "", "", 0, "", False, "", 0, 0)
+    info = board.info
+    monkeypatch.setattr(board_mqtt, "sleep", lambda seconds: None)
+    monkeypatch.setattr(runtime, "read_ca", lambda path: path.read_bytes())
+
+    def use(host, port=8883, user="", password="", ca=None):
+        sent.append((host, port, user, password, ca))
+        good = password != "wrong"
+        board.server = MqttStatus("connected" if good else "retrying", "" if good else "login", host, port, user, bool(ca),
+                                  "0a1b2c3d", 12, 0)
+        return board.server
+
+    def forget():
+        sent.append("forget")
+        board.server = MqttStatus("off", "", "", 0, "", False, "0a1b2c3d", 0, 0)
+
+    board.mqtt, board.use_mqtt, board.forget_mqtt = lambda: board.server, use, forget
+
+    async def exercise():
+        async with app.run_test(size=size) as pilot:
+            async def settle():
+                await pilot.pause()
+                await wait_for_jobs(app)
+                await pilot.pause()
+
+            def note():
+                return str(app.screen.query_one("#board-mqtt-note").content)
+
+            await pilot.press("5")
+            app.device_result(info())
+            await pilot.pause()
+            assert not app.query_one("#board-mqtt").display  # Older firmware
+            await pilot.press("ctrl+o")
+            await settle()
+            assert len(app.screen_stack) == 1
+            board.info = lambda: dict(info(), wifi="joined", mqtt=board.server.state)
+            app.device_result(board.info())
+            await pilot.pause()
+            assert app.query_one("#board-mqtt").display and app.query_one("#board-mqtt").region.right <= size[0]
+            await pilot.press("ctrl+o")
+            await settle()
+            screen = app.screen
+            connect, forget = screen.query_one("#mqtt-connect"), screen.query_one("#mqtt-forget")
+            server, user, secret, ca = (screen.query_one("#mqtt-" + name, Input) for name in ("server", "user", "password", "ca"))
+            assert "Not set up" in note() and forget.disabled and secret.password and not ca.parent.display
+
+            async def press(expected):
+                connect.press()
+                await settle()
+                assert expected in note() and not (secret.value and secret.value in note())
+                assert connect.region.bottom <= size[1] - 1 and forget.region.right <= size[0]
+
+            await press("Type the name of the server")
+            server.value = "mqtts://example.com"
+            await press("name:port")
+            server.value, user.value = "mqtt.example.com:1234", "ward-3"
+            await press("Type the password")
+            assert not sent
+            secret.value = "wrong"
+            await press("did not accept")
+            secret.value = "right"
+            await press("rsed/0a1b2c3d/alerts")
+            assert "12" in note() and [row[:4] for row in sent] == [("mqtt.example.com", 1234, "ward-3", "wrong"),
+                                                                     ("mqtt.example.com", 1234, "ward-3", "right")]
+            screen.query_one("#mqtt-own-ca", Select).value = True
+            await pilot.pause()
+            assert ca.parent.display
+            await press("Choose the certificate file")
+            ca.value = str(tmp_path / "ca.crt")
+            (tmp_path / "ca.crt").write_bytes(b"certificate")
+            await press("rsed/0a1b2c3d/alerts")
+            assert sent[-1][4] == tmp_path / "ca.crt" and board.server.own_ca
+            for app.tr in (Translator("vi"), Translator("en")):  # The longest note
+                screen.show_status(replace(board.server, state="retrying", problem="certificate", lost=3))
+                await pilot.pause()
+                assert "3" in note() and connect.region.bottom <= size[1] - 1
+            await pilot.press("escape")
+            await settle()
+            await pilot.press("ctrl+o")  # The saved server fills the fields. The password stays empty.
+            await settle()
+            screen = app.screen
+            assert screen.query_one("#mqtt-server", Input).value == "mqtt.example.com:1234"
+            assert screen.query_one("#row-mqtt-ca").display and not screen.query_one("#mqtt-password", Input).value
+            screen.query_one("#mqtt-forget").press()
+            await settle()
+            assert sent[-1] == "forget" and "Not set up" in note() and screen.query_one("#mqtt-forget").disabled
+            await pilot.press("escape")
+            await settle()
+            assert len(app.screen_stack) == 1
+
+    asyncio.run(exercise())
+
+
 def test_a_restart_keeps_the_alerts_of_the_board(app, wired_board):
     from dataclasses import replace
     from rsed.reallife.monitor import read_log

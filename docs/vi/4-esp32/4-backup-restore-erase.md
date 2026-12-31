@@ -9,7 +9,7 @@
 Các bản sao nằm trong `RSED/firmware-backups` ở thư mục người dùng. Nếu đã có bản sao giống hệt, RSED dùng lại bản đó.
 
 > **Cảnh báo**
-> Bản sao có thể chứa dữ liệu riêng tư của firmware cũ, ví dụ mật khẩu Wi-Fi. Đừng đưa bản sao vào Git và đừng chia sẻ.
+> Bản sao có thể chứa dữ liệu riêng tư của firmware cũ, ví dụ mật khẩu Wi-Fi và mật khẩu của server MQTT. Đừng đưa bản sao vào Git và đừng chia sẻ.
 
 ## Khôi phục firmware cũ
 

@@ -89,7 +89,33 @@ with board.connect() as esp32:
 
 Ví dụ này nghe 20 giây. Chỉ số `0` là môi trường đầu tiên trong `info["sites"]`, tức là `home`.
 
-## Bước 5. Sao lưu và khôi phục
+## Bước 5. Kết nối bo với Wi-Fi và server MQTT
+
+**Đoạn mã này lưu cài đặt vào bo.** `getpass` hỏi từng mật khẩu, nên mật khẩu không nằm trong mã.
+
+```python
+import time
+from getpass import getpass
+
+from rsed import board
+
+with board.connect() as esp32:
+	esp32.join_wifi("My network", getpass("Wi-Fi password: "))
+	esp32.use_mqtt("mqtt.example.com", 8883, "ward-3", getpass("MQTT password: "))
+	end = time.monotonic() + 60
+	while (now := esp32.mqtt()).state in ("waiting", "connecting") and time.monotonic() < end:
+		time.sleep(0.5)
+
+print(now.state, now.problem, f"rsed/{now.device}/alerts", now.unsent)
+```
+
+```text
+connected  rsed/0a1b2c3d/alerts 0
+```
+
+Nếu không kết nối được, `state` là `retrying` và `problem` là `address`, `certificate`, `login` hoặc `lost`. `unsent` đếm số cảnh báo server chưa có. Với chứng chỉ của CA riêng, thêm `ca="ca.crt"`. `esp32.forget_mqtt()` và `esp32.forget_wifi()` xóa các cài đặt này.
+
+## Bước 6. Sao lưu và khôi phục
 
 **Dòng cuối ghi vào bo.**
 

@@ -145,7 +145,7 @@ Button:disabled { color: $quiet; text-style: dim; background: $surface; }
 .setting { height: 1; }
 .setting > Static { width: 18; }
 #board-mic-fields .setting > Static { width: 22; }
-#board-wifi-panel .setting > Static { width: 14; }
+#board-wifi-panel .setting > Static, #board-mqtt-panel .setting > Static { width: 14; }
 .setting Input, .setting Input:focus { width: 1fr; height: 1; margin: 0; border: none; }
 .setting Input:focus { background: $panel; }
 .setting Select { width: 1fr; max-width: 100%; }

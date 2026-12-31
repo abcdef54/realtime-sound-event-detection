@@ -1017,6 +1017,14 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
     def action_board_wifi(self) -> None:
         from ..reallife.board_wifi import read
         from .board_wifi import BoardWifi
+        self.open_board_dialog("ESP32 Wi-Fi", read, BoardWifi)
+
+    def action_board_mqtt(self) -> None:
+        from ..reallife.board_mqtt import read
+        from .board_mqtt import BoardMqtt
+        self.open_board_dialog("ESP32 MQTT", read, BoardMqtt)
+
+    def open_board_dialog(self, title, read, dialog) -> None:
         from .connection import connected
         if self.busy:
             self.notify(self.tr("A task is already running."))
@@ -1031,7 +1039,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
             self.start_job(self.tr("Reading {port}", port=self.port_label), lambda: svc.probe(port),
                            self.device_result, on_error=self.handle_probe_error)
 
-        self.start_job(self.tr("ESP32 Wi-Fi"), ask, lambda now: self.push_screen(BoardWifi(port, now), closed))
+        self.start_job(self.tr(title), ask, lambda now: self.push_screen(dialog(port, now), closed))
 
     def action_alert_log(self) -> None:
         def show(slug):
@@ -1599,6 +1607,7 @@ class RsedApp(FirmwareActions, ConversionActions, WorkspaceActions, LibraryActio
         info = self.board_info
         self.query_one("#board-actions").display = bool(info)
         self.query_one("#board-wifi").display = "wifi" in (info or {})
+        self.query_one("#board-mqtt").display = "mqtt" in (info or {})
         key = self.board_model()
         self.query_one("#use-board").display = bool(key and key != self.model)
         if info:

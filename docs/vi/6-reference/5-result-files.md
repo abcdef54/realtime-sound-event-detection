@@ -1,6 +1,6 @@
 # Định dạng tệp kết quả
 
-[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 5 trên 9 · [English](../../en/6-reference/5-result-files.md)
+[Tài liệu](../README.md) › Phần 6. Tra cứu › Trang 5 trên 10 · [English](../../en/6-reference/5-result-files.md)
 
 Một lần chạy chứa dự đoán của một mô hình cho một bản ghi. Để xem dự đoán từ công cụ khác, nhập danh sách sự kiện cùng với âm thanh. Bạn có thể [thử cặp tệp WAV và JSON có sẵn](../7-development/8-detector-examples.md#xem-sự-kiện-mà-không-cài-mô-hình) mà không cần cài mô hình.
 

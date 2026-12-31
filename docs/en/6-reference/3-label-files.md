@@ -1,6 +1,6 @@
 # Label files and dataset folders
 
-[Documentation](../README.md) › Part 6. Reference › Page 3 of 9 · [Tiếng Việt](../../vi/6-reference/3-label-files.md)
+[Documentation](../README.md) › Part 6. Reference › Page 3 of 10 · [Tiếng Việt](../../vi/6-reference/3-label-files.md)
 
 This page describes the audio folder and the JSON label files that RSED uses to calculate scores. Page **4 Benchmark**, the command `rsed benchmark run` and the Python function `scan` use the same format.
 

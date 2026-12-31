@@ -3,7 +3,7 @@
 
 static constexpr uint32_t kCmdInfo = 1, kCmdReset = 4, kCmdAudio = 5, kCmdMel = 6, kCmdModel = 7;
 static constexpr uint32_t kCmdConfig = 10, kCmdLive = 11, kCmdTest = 13;
-static constexpr uint32_t kCmdWifi = 14, kCmdLog = 15;
+static constexpr uint32_t kCmdWifi = 14, kCmdLog = 15, kCmdMqtt = 16;
 
 // What the PC sends and what it gets back. The analysis has its own buffers.
 static constexpr size_t kUsbBytes = kWin * sizeof(int16_t);
@@ -93,8 +93,8 @@ static void on_log(uint32_t done)
     uint32_t next, count;
     {
         LogLock lock;
-        log_done(done);
-        count = log_read((LogAlert*)g_usb_data, kRows, &next);
+        log_done(kReaderPc, done);
+        count = log_read(kReaderPc, (LogAlert*)g_usb_data, kRows, &next);
     }
     write_exact("RSLG", 4);
     write_u32((uint32_t)(esp_timer_get_time() / 1000000));
@@ -137,6 +137,25 @@ static void on_wifi(uint32_t n)
     }
     const WifiStatus now = wifi_status();
     write_exact("RSWF", 4);
+    write_u32(status);
+    write_exact(&now, sizeof now);
+}
+
+static void on_mqtt(uint32_t n)
+{
+    static_assert(sizeof(MqttConfig) <= kUsbBytes, "The settings fit the USB buffer");
+    uint32_t status = 0;
+    if (n == sizeof(MqttConfig)) {
+        read_exact(g_usb_data, n);
+        if (g_usb_lost) return;
+        const MqttConfig& config = *(const MqttConfig*)g_usb_data;
+        status = !mqtt_config_ok(config) ? 1 : !mqtt_save(config) ? 3 : 0;
+    } else if (n) {
+        drain(n);
+        status = 1;
+    }
+    const MqttStatus now = mqtt_status();
+    write_exact("RSMQ", 4);
     write_u32(status);
     write_exact(&now, sizeof now);
 }
@@ -261,9 +280,8 @@ static void reply_info(void)
     len += snprintf(text + len, sizeof text - len, "inference_cores 1\n");
 #endif
     len += snprintf(text + len, sizeof text - len, "mic %s\nmic_dropped %u\nmic_overflows %u\nevents %u\nalerts_lost %u\n",
-                    g_mic_failed ? "error" : !g_rx ? "none" : g_mic.source == kMicPdm ? "pdm" : "i2s",
-                    (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_log.end - g_log.first),
-                    (unsigned)(g_log.lost + g_notes_lost + g_unwritten));
+                    mic_state(), (unsigned)g_dropped, (unsigned)g_overflows, (unsigned)(g_log.end - g_log.unread[kReaderPc].first),
+                    (unsigned)(g_log.unread[kReaderPc].lost + g_notes_lost + g_unwritten));
     len += snprintf(text + len, sizeof text - len, "alert_log %s\n", g_log.ok ? "ok" : "error");
     len += snprintf(text + len, sizeof text - len, "restart %s\nuptime_s %u\n", restart_cause(),
                     (unsigned)(esp_timer_get_time() / 1000000));
@@ -272,6 +290,8 @@ static void reply_info(void)
     }
     static const char* const kWifi[] = {"off", "joining", "joined", "waiting", "error"};
     len += snprintf(text + len, sizeof text - len, "wifi %s\n", kWifi[g_wifi_state]);
+    static const char* const kMqtt[] = {"off", "waiting", "connecting", "connected", "retrying", "error"};
+    len += snprintf(text + len, sizeof text - len, "mqtt %s\n", kMqtt[g_mqtt_state]);
     write_exact("RSIF", 4);
     write_u32(len);
     write_exact(text, len);
@@ -306,6 +326,8 @@ static void serve_command(void)
         on_test(n);
     } else if (cmd == kCmdWifi) {
         on_wifi(n);
+    } else if (cmd == kCmdMqtt) {
+        on_mqtt(n);
     }
 }
 

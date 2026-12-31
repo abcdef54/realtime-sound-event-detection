@@ -6,10 +6,12 @@ gives one window, a shorter final chunk ends the clip with one window on its las
 """
 from __future__ import annotations
 
+import re
 import struct
 import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -18,6 +20,7 @@ CMD_INFO, CMD_RESET, CMD_AUDIO, CMD_MEL, CMD_MODEL = 1, 4, 5, 6, 7
 CMD_CONFIG, CMD_LIVE, CMD_EVENTS, CMD_TEST = 10, 11, 12, 13  # Only firmware with a `mic` line in INFO answers these.
 CMD_WIFI = 14  # Only firmware with a `wifi` line in INFO answers this.
 CMD_LOG = 15  # Only firmware with an `alert_log` line in INFO answers this. It does not answer CMD_EVENTS.
+CMD_MQTT = 16  # Only firmware with an `mqtt` line in INFO answers this.
 BLOCK = 320  # samples in one block of the board's microphone
 # The other pins of an ESP32-S3 with octal PSRAM serve flash, PSRAM, USB, UART0 or the boot mode.
 PINS = (*range(1, 19), 21, *range(38, 43), 47, 48)
@@ -105,6 +108,66 @@ def wifi_settings(name: str, password: str) -> bytes:
     if secret and not 8 <= len(secret) <= 63:
         raise ValueError("A Wi-Fi password has 8 to 63 characters.")
     return struct.pack("<33s64s3x", ssid, secret)
+
+
+@dataclass(frozen=True)
+class MqttStatus:
+    """The server that gets the alerts of the board (MqttStatus in mqtt.h). The board never sends its password."""
+    state: str     # off, waiting, connecting, connected, retrying or error
+    problem: str   # why the last connection failed or ended: "", address, certificate, login or lost
+    host: str
+    port: int
+    user: str
+    own_ca: bool   # the board checks the server with a certificate that the user gave
+    device: str    # the code of the board in the topics, "" before the first server
+    unsent: int    # alerts that the server does not have
+    lost: int      # unsent alerts that new ones replaced since power-on
+
+    LAYOUT = struct.Struct("<BBBxIIII128s64s")
+    STATES = ("off", "waiting", "connecting", "connected", "retrying", "error")
+    PROBLEMS = ("", "address", "certificate", "login", "lost")
+
+    @classmethod
+    def unpack(cls, data: bytes) -> MqttStatus:
+        state, problem, own_ca, port, device, unsent, lost, host, user = cls.LAYOUT.unpack(data)
+        host, user = (text.partition(b"\0")[0].decode("utf-8", "replace") for text in (host, user))
+        return cls(cls.STATES[state], cls.PROBLEMS[problem], host, port, user, bool(own_ca), f"{device:08x}" if device else "",
+                   unsent, lost)
+
+
+def read_ca(path: str | Path) -> bytes:
+    """The one certificate in a PEM or DER file, as DER."""
+    import ssl
+    try:
+        data = Path(path).expanduser().read_bytes()
+    except OSError as exc:
+        raise ValueError("RSED cannot read the certificate file.") from exc
+    found = re.findall(rb"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----", data, re.DOTALL)
+    if len(found) > 1:
+        raise ValueError("The certificate file must contain exactly one certificate.")
+    try:
+        der = ssl.PEM_cert_to_DER_cert(found[0].decode("ascii")) if found else data
+        ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(cadata=der)
+    except (ValueError, ssl.SSLError) as exc:
+        raise ValueError("This file is not a PEM or DER certificate.") from exc
+    if len(der) > 2048:
+        raise ValueError("The certificate is too large for the ESP32. It can have 2048 bytes.")
+    return der
+
+
+def mqtt_settings(host: str, port: int = 8883, user: str = "", password: str = "", ca: str | Path | None = None) -> bytes:
+    """What the board saves for a server. An empty host forgets the server."""
+    if host and not re.fullmatch(r"[A-Za-z0-9]([A-Za-z0-9.-]{0,126})", host):
+        raise ValueError("Type only the name or the IPv4 address of the server, such as mqtt.example.com.")
+    if not 1 <= port <= 65535:
+        raise ValueError("A port is a number from 1 to 65535.")
+    name, secret = user.encode(), password.encode()
+    if len(name) > 63 or len(secret) > 127 or b"\0" in name + secret:
+        raise ValueError("A user name has at most 63 bytes and a password at most 127 bytes.")
+    if secret and not name:
+        raise ValueError("A password needs a user name.")
+    der = read_ca(ca) if ca else b""
+    return struct.pack("<128s64s128sHH2048s", host.encode(), name, secret, port, len(der), der)
 
 
 @dataclass
@@ -270,6 +333,32 @@ class DetectBoard:
         self._expect(b"RSWF")
         status = self._u32()
         return status, WifiStatus.unpack(self._read(WifiStatus.LAYOUT.size))
+
+    def mqtt(self) -> MqttStatus:
+        self._request(CMD_MQTT)
+        return self._mqtt()[1]
+
+    def use_mqtt(self, host: str, port: int = 8883, user: str = "", password: str = "",
+                 ca: str | Path | None = None) -> MqttStatus:
+        """Save the server that gets the alerts, and use it from now on. The connection follows in the background.
+
+        `ca` is the certificate file of a private authority. Without it, the server needs a public certificate."""
+        return self._save_mqtt(mqtt_settings(host, port, user, password, ca))
+
+    def forget_mqtt(self) -> None:
+        self._save_mqtt(bytes(len(mqtt_settings(""))))
+
+    def _save_mqtt(self, settings: bytes) -> MqttStatus:
+        self._request(CMD_MQTT, len(settings), settings)
+        status, now = self._mqtt()
+        if status:
+            raise ValueError("The ESP32 refused these settings." if status == 1 else "The ESP32 could not save its settings.")
+        return now
+
+    def _mqtt(self):
+        self._expect(b"RSMQ")
+        status = self._u32()
+        return status, MqttStatus.unpack(self._read(MqttStatus.LAYOUT.size))
 
     def live(self, window: int = 0, block: int = 0, *, restart: bool = False, audio: bool = False) -> LiveReply:
         """The windows and the audio of the board's microphone that follow `window` and `block`."""

@@ -1,6 +1,6 @@
 # Supported microphones and boards
 
-[Documentation](../README.md) › Part 6. Reference › Page 8 of 9 · [Tiếng Việt](../../vi/6-reference/8-hardware.md)
+[Documentation](../README.md) › Part 6. Reference › Page 8 of 10 · [Tiếng Việt](../../vi/6-reference/8-hardware.md)
 
 This page lists what RSED works with, how each part was tested, and what it does not support. The steps are in [Use a microphone on the ESP32](../4-esp32/3-board-microphone.md#step-1-connect-a-microphone-to-the-board) and [Listen for hours](../2-app/5-live-listening.md#listen-for-hours). The commands `rsed listen` and `rsed board mic` have the same limits.
 
@@ -82,7 +82,8 @@ Use GPIO 1 to 18, 21, 38 to 42, 47 or 48. The other pins of this board serve the
 | Banner in the app and alert log | Tested |
 | GPIO of the ESP32, high or low during an alert | The level of the pin is tested. No lamp or buzzer was connected |
 | Passive buzzer, or an RGB LED such as the one on GPIO 48 of many boards | Not supported. Both need a signal, not a level |
-| Alerts over Wi-Fi, Bluetooth, email and phone messages | Not supported. The ESP32 can [join a network](../4-esp32/5-board-commands.md#step-6-connect-the-board-to-wi-fi), but it does not send alerts yet |
+| Alerts of the ESP32 to an [MQTT server](../4-esp32/5-board-commands.md#step-7-send-the-alerts-to-an-mqtt-server) over Wi-Fi | Tested with Mosquitto 2.1 on a local network. The alerts survived a stopped server, a lost network and a restart of the board. No test has run for a full day yet |
+| Bluetooth, email and phone messages | Not supported |
 
 A GPIO can drive an LED through a resistor. Use a transistor or a module for an active buzzer or a relay.
 
@@ -94,7 +95,7 @@ A GPIO can drive an LED through a resistor. Use a transistor or a module for an 
 |---|---|
 | When does it listen? | Whenever it has power, after you save its microphone once |
 | Which rule does it use? | The profile and the silenced sounds of the last session with the ESP32 microphone |
-| What does it keep? | About 8,000 alerts, also without power. It keeps no audio |
+| What does it keep? | About 8,000 alerts, or about 4,000 with an MQTT server, also without power. It keeps no audio |
 | When are the alerts lost? | When the flash area is full, new alerts replace the oldest ones. Another detector with other sounds or profiles drops them. The command `rsed board erase` clears them |
 | What happens when the firmware hangs? | [The watchdog restarts the board](../8-how-it-works/5-board-alone.md#what-happens-when-the-firmware-hangs) after 10 seconds, and the board listens again |
 | Does the app restart it? | Only to install, back up, restore or erase firmware. It saves the alerts to the alert log first |
