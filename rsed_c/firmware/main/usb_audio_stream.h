@@ -43,7 +43,7 @@ static void on_mel(uint32_t n, uint32_t t)
     uint8_t frame[128];
     on_analysis([&] {
         usb_takes_stream();
-        rsed_stream_frame(&g_analysis.net, (const int16_t*)g_usb_data, n, t, frame);
+        rsed_spectrum_frame(&g_analysis.spectrum, (const int16_t*)g_usb_data, n, t, frame);
     });
     for (uint8_t& v : frame) v ^= 128;
     write_exact("RSIN", 4);

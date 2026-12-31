@@ -1,17 +1,15 @@
 #include "rsed_stream.h"
 
-#include <math.h>
 #include <string.h>
-
-#include "rsed_mel.h"
 
 enum { BLOCK = RSED_STREAM_BLOCK, WINDOW = RSED_STREAM_WINDOW, HOP = RSED_STREAM_HOP, BINS = 128 };
 
 int rsed_stream_open(rsed_stream_t* s, const void* file, uint8_t* rows, uint8_t* arena)
 {
     memset(s, 0, sizeof *s);
-    rsed_mel_init();
-    return rsed_net_open(&s->net, file, rows, arena);
+    if (!rsed_net_open(&s->net, file, rows, arena)) return 0;
+    rsed_spectrum_open(&s->spectrum, s->net.file->scale, s->net.file->zero);
+    return 1;
 }
 
 void rsed_stream_reset(rsed_stream_t* s)
@@ -20,20 +18,10 @@ void rsed_stream_reset(rsed_stream_t* s)
     s->blocks = 0;
 }
 
-void rsed_stream_frame(const rsed_net_t* net, const int16_t* pcm, int n_samples, int t, uint8_t* out)
-{
-    float mel[BINS];
-    rsed_mel_frame(pcm, n_samples, t, mel, 1);
-    for (int b = 0; b < BINS; b++) {
-        const long v = lrintf(mel[b] / net->file->scale) + net->file->zero;
-        out[b] = (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v);
-    }
-}
-
 static void timed_frame(rsed_stream_t* s, const int16_t* pcm, int n_samples, int t, uint8_t* out)
 {
     const uint32_t start = s->clock ? s->clock() : 0;
-    rsed_stream_frame(&s->net, pcm, n_samples, t, out);
+    rsed_spectrum_frame(&s->spectrum, pcm, n_samples, t, out);
     if (s->clock) s->mel_time += s->clock() - start;
 }
 

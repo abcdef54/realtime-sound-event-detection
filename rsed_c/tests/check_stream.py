@@ -2,7 +2,7 @@
 
     python rsed_c/tests/check_stream.py strix_4.0 [recording.npy ...] [--windows 40]
 
-The full computation is rsed_mel_compute on two seconds of audio, then TensorFlow Lite Micro. The stream gets the same
+The full computation is rsed_spectrum_frame on two seconds of audio, then TensorFlow Lite Micro. The stream gets the same
 audio in blocks of 10 ms. The script starts a new stream after a random number of blocks, as after a pause.
 """
 import argparse
@@ -22,8 +22,8 @@ BLOCK, HOP, WINDOW = 320, 32000, 64000
 
 def build(folder, *flags):
     library = Path(folder) / "rsed_stream.so"
-    subprocess.run(["gcc", "-std=c99", "-O2", "-Wall", "-Wextra", "-shared", "-fPIC", *flags, "-o", library,
-                    *(CORE / f"rsed_{n}.c" for n in ("stream", "net", "mel")), "-lm"], check=True)
+    subprocess.run(["gcc", "-std=c99", "-O2", "-Wall", "-Wextra", "-shared", "-fPIC", "-ffp-contract=off", *flags,
+                    "-o", library, *(CORE / f"rsed_{n}.c" for n in ("stream", "net", "spectrum")), "-lm"], check=True)
     c = ctypes.CDLL(str(library))
     c.rsed_net_output.restype = ctypes.POINTER(ctypes.c_int8)
     return c
@@ -42,18 +42,37 @@ class Stream(Net):
         return done
 
 
+def input_scale(raw):
+    import gen_net
+    header = gen_net.convert(raw)[0]
+    return np.frombuffer(header, "<f4", 1, 19 * 4 + 4)[0], np.frombuffer(header, "<i4", 1, 14 * 4)[0]
+
+
+class Spectrum:
+    """The input of the network for a whole clip, one frame at a time"""
+
+    def __init__(self, library, scale, zero):
+        self.c, self.tables = library, ctypes.create_string_buffer(2048)
+        library.rsed_spectrum_open(self.tables, ctypes.c_float(scale), int(zero))
+
+    def __call__(self, pcm):
+        pcm, out = np.ascontiguousarray(pcm), np.empty((-(-len(pcm) // BLOCK), 128), np.uint8)
+        for t, frame in enumerate(out):
+            self.c.rsed_spectrum_frame(self.tables, Net._p(pcm), len(pcm), t, Net._p(frame))
+        return (out ^ 128).astype(np.int8).T
+
+
 def check(name, recordings, limit, library):
     import gen_net
-    from rsed.detector.features import FeatureLayout
     from tflite_micro.python.tflite_micro import runtime
 
     bundle = ROOT / "src/rsed/resources/detectors" / name
     raw = (bundle / "features_int8.tflite").read_bytes()
-    layout = FeatureLayout.load(bundle / "features.json")
     reference = runtime.Interpreter.from_bytes(raw, arena_size=2 << 20)
-    count = len(gen_net.Model(raw).graph_outputs)
+    model = gen_net.Model(raw)
+    count = len(model.graph_outputs)
     stream, rng = Stream(library, gen_net.convert(raw)[0]), np.random.default_rng(0)
-    mel, done, bad, streams = np.zeros((128, 200), np.float32), 0, 0, 0
+    spectrum, done, bad, streams = Spectrum(library, *input_scale(raw)), 0, 0, 0
     for pcm in recordings:
         at = 0
         while done < limit and at + WINDOW <= len(pcm):
@@ -65,8 +84,7 @@ def check(name, recordings, limit, library):
                 assert bool(finished) == (n >= 200 and n % 100 == 0)
                 if not finished or done >= limit:
                     continue
-                library.rsed_mel_compute(Net._p(np.ascontiguousarray(pcm[a + BLOCK - WINDOW:a + BLOCK])), WINDOW, Net._p(mel))
-                reference.set_input(layout.quantise_input(mel).reshape(1, 128, 200, 1).astype(np.int8), 0)
+                reference.set_input(spectrum(pcm[a + BLOCK - WINDOW:a + BLOCK]).reshape(1, 128, 200, 1), 0)
                 reference.invoke()
                 differ = [k for k, x in enumerate(stream.outputs(count)) if not np.array_equal(x, reference.get_output(k).ravel())]
                 bad += bool(differ)

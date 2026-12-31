@@ -1,4 +1,5 @@
 """Boards without PSRAM: the network engine in C, and the audio in small pieces."""
+import hashlib
 import importlib.util
 import shutil
 import struct
@@ -69,15 +70,43 @@ def test_a_small_board_gives_the_windows_of_the_last_two_seconds(chunks):
             assert window.features.tolist() == [pcm[end - 64000] % 100, pcm[end - 1] % 100, windows]
 
 
-@pytest.mark.skipif(shutil.which("gcc") is None, reason="needs gcc")
-def test_the_c_engine_equals_tensorflow_lite_micro(tmp_path):
-    pytest.importorskip("tflite_micro")
-    pytest.importorskip("ai_edge_litert")
+# The spectra of the bundled sounds, two seconds at a time, computed by an ESP32-S3 with firmware 0.26.0
+SPECTRA = {
+    "glass_break": "3f02575ecc3b3b402f5959741bd792ceadf8af97e63dffbd487fd360dc45293a",
+    "dog_bark": "02c172d7be05c7acfadeeaececfe2653e14f33bacf2513f8c56d61fdbcd3d7cd",
+    "alarm": "5d88487178f553a134b8a9f13d633921b20eff97dfaa9ff7e3a9fd714d4e1acf",
+}
+
+
+@pytest.fixture(scope="module")
+def engine(tmp_path_factory):
+    """rsed_c/tests/check_stream.py and its library"""
+    if shutil.which("gcc") is None:
+        pytest.skip("needs gcc")
     sys.path.insert(0, str(ROOT / "rsed_c/tests"))
     try:
         spec = importlib.util.spec_from_file_location("check_stream", ROOT / "rsed_c/tests/check_stream.py")
         script = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(script)
-        assert script.check("tyto_3.6", list(script.samples()), 6, script.build(tmp_path, "-Werror"))
+        yield script, script.build(tmp_path_factory.mktemp("engine"), "-Werror")
     finally:
         sys.path.remove(str(ROOT / "rsed_c/tests"))
+
+
+def test_the_spectrum_equals_that_of_an_esp32_s3(engine):
+    from rsed.audio import load_audio, to_int16
+    from rsed.samples import SAMPLES
+    script, library = engine
+    spectrum = script.Spectrum(library, 0.01795027032494545, 78)
+    for name, expected in SPECTRA.items():
+        pcm, found = to_int16(load_audio(SAMPLES[name], 32000)), hashlib.sha256()
+        for start in range(0, len(pcm) - 64000 + 1, 32000):
+            found.update(spectrum(pcm[start:start + 64000]).tobytes())
+        assert found.hexdigest() == expected, name
+
+
+def test_the_c_engine_equals_tensorflow_lite_micro(engine):
+    pytest.importorskip("tflite_micro")
+    pytest.importorskip("ai_edge_litert")
+    script, library = engine
+    assert script.check("tyto_3.6", list(script.samples()), 6, library)

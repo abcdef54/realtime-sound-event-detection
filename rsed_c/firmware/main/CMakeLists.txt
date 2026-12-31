@@ -16,8 +16,8 @@ if(RSED_APP STREQUAL "waveform")
     set(RSED_SRCS "waveform.cc")
     set(RSED_MODEL_FILES "")
 elseif(RSED_APP STREQUAL "detect" AND RSED_ENGINE STREQUAL "stream")
-    set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c" "${RSED_CORE}/rsed_stream.c"
-                  "${RSED_CORE}/rsed_net.c" "${RSED_CORE}/rsed_net_mac16.S")
+    set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_detector.c" "${RSED_CORE}/rsed_stream.c" "${RSED_CORE}/rsed_net.c"
+                  "${RSED_CORE}/rsed_net_mac16.S" "${RSED_CORE}/rsed_spectrum.c" "${RSED_CORE}/rsed_spectrum_fpu.S")
     set(RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/network.net")
 elseif(RSED_APP STREQUAL "detect")
     set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c")
@@ -41,7 +41,7 @@ if(CONFIG_IDF_TARGET_ESP32S3 AND CONFIG_NN_OPTIMIZED AND NOT RSED_ENGINE STREQUA
 endif()
 idf_component_register(SRCS ${RSED_SRCS}
                        INCLUDE_DIRS "." "${RSED_CORE}"
-                       REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag mbedtls
+                       REQUIRES esp_psram spi_flash esp_timer esp_hw_support heap esp_driver_usb_serial_jtag esp_driver_uart mbedtls
                                 esp_driver_gpio esp_driver_i2s esp_partition nvs_flash esp_wifi esp_netif esp_event
                                 espressif__esp-tflite-micro espressif__esp-nn espressif__esp-dsp espressif__mqtt esp-tls
                        EMBED_FILES ${RSED_MODEL_FILES})
@@ -64,7 +64,8 @@ if(RSED_APP STREQUAL "detect")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE "RSED_DETECTOR_HEADER=\"models/${RSED_DETECTOR}.h\""
                                                         RSED_DETECTOR_CFG=rsed_cfg_${RSED_DETECTOR})
     # the detector's sums must round like Python (no fused multiply-add)
-    set_source_files_properties("${RSED_CORE}/rsed_detector.c" PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+    set_source_files_properties("${RSED_CORE}/rsed_detector.c" "${RSED_CORE}/rsed_spectrum.c"
+                                PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 endif()
 
 if(build_s3_stem OR build_s3_pointwise_split)
