@@ -50,8 +50,8 @@ def detector_parts(board, name):
     # The apps are stored without their feature models, which the PC detectors already ship.
     entry, model = manifest["builds"][kind][name], (bundle_path(name) / "features_int8.tflite").read_bytes()
     if kind != "esp32s3-psram":
-        from .network import convert
-        model = convert(model)[0]
+        from .network import convert, layout_of
+        model = convert(model, layout_of(kind))[0]
     rest = unpack(kind, None)[entry["start"]:entry["start"] + entry["size"]]
     app = rest[:entry["model_at"]] + model + rest[entry["model_at"]:]
     require(digest(app) == entry["sha256"], "Invalid firmware image")

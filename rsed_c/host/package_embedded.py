@@ -9,7 +9,8 @@ NAME = "rsed-embedded-strix_4.0"
 FILES = (
     "core/rsed_detector.c", "core/rsed_detector.h", "core/rsed_mel.c", "core/rsed_mel.h",
     "core/rsed_mel_tables.h", "core/models/strix_4_0.h", "core/rsed_net.c", "core/rsed_net.h", "core/rsed_net_glue.h",
-    "core/rsed_net_kernels.h", "core/rsed_net_mac16.S", "core/rsed_net_mac16.h", "core/rsed_spectrum.c", "core/rsed_spectrum.h",
+    "core/rsed_net_kernels.h", "core/rsed_net_mac16.S", "core/rsed_net_mac16.h", "core/rsed_net_pie.S", "core/rsed_net_pie.h",
+    "core/rsed_net_vector.h", "core/rsed_spectrum.c", "core/rsed_spectrum.h",
     "core/rsed_spectrum_fpu.S", "core/rsed_spectrum_tables.h", "core/rsed_stream.c", "core/rsed_stream.h",
     "firmware/CMakeLists.txt", "firmware/dependencies.lock.esp32s3", "firmware/partitions.csv",
     "firmware/sdkconfig.defaults", "firmware/main/CMakeLists.txt", "firmware/main/detect.cc", "firmware/main/usb_frames.h",

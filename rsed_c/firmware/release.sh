@@ -56,7 +56,7 @@ build() {
 		model=$root/src/rsed/resources/detectors/$name/features_int8.tflite
 		if [ $engine = stream ]
 		then
-			"$python" ../host/gen_net.py "$model" models/network.net
+			"$python" ../host/gen_net.py "$target" "$model" models/network.net
 		else
 			"$python" ../host/stage_models.py "$model"
 		fi

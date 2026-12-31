@@ -15,13 +15,14 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_net import CORE, ROOT, Net, samples
+from check_net import CORE, FLAGS, ROOT, Net, samples
 
 BLOCK, HOP, WINDOW = 320, 32000, 64000
 
 
-def build(folder, *flags):
-    library = Path(folder) / "rsed_stream.so"
+def build(folder, layout, *flags):
+    library = Path(folder) / f"rsed_stream_{layout}.so"
+    flags = *FLAGS[layout], *flags
     subprocess.run(["gcc", "-std=c99", "-O2", "-Wall", "-Wextra", "-shared", "-fPIC", "-ffp-contract=off", *flags,
                     "-o", library, *(CORE / f"rsed_{n}.c" for n in ("stream", "net", "spectrum")), "-lm"], check=True)
     c = ctypes.CDLL(str(library))
@@ -62,7 +63,7 @@ class Spectrum:
         return (out ^ 128).astype(np.int8).T
 
 
-def check(name, recordings, limit, library):
+def check(name, recordings, limit, library, layout):
     from rsed.deployment import network
     from tflite_micro.python.tflite_micro import runtime
 
@@ -71,7 +72,7 @@ def check(name, recordings, limit, library):
     reference = runtime.Interpreter.from_bytes(raw, arena_size=2 << 20)
     model = network.Model(raw)
     count = len(model.graph_outputs)
-    stream, rng = Stream(library, network.convert(raw)[0]), np.random.default_rng(0)
+    stream, rng = Stream(library, network.convert(raw, layout)[0]), np.random.default_rng(0)
     spectrum, done, bad, streams = Spectrum(library, *input_scale(raw)), 0, 0, 0
     for pcm in recordings:
         at = 0
@@ -92,7 +93,7 @@ def check(name, recordings, limit, library):
                     print(f"{name}: window {done}, block {n}, outputs {differ} differ")
                 done += 1
             at = stop + int(rng.integers(0, 2000))
-    print(f"{name}: {done} windows in {streams} streams, {bad} different")
+    print(f"{name}, {layout}: {done} windows in {streams} streams, {bad} different")
     return bad == 0 and done > 0
 
 
@@ -101,8 +102,10 @@ if __name__ == "__main__":
     parser.add_argument("detector")
     parser.add_argument("recordings", nargs="*", type=Path)
     parser.add_argument("--windows", type=int, default=40)
+    parser.add_argument("--layout", nargs="*", default=list(FLAGS), choices=list(FLAGS))
     parser.add_argument("--flags", nargs="*", default=[], help="more options for gcc, without the dash: g fsanitize=undefined")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
         found = [np.load(p) for p in options.recordings] or list(samples())
-        sys.exit(not check(options.detector, found, options.windows, build(folder, *["-" + f for f in options.flags])))
+        flags = ["-" + f for f in options.flags]
+        sys.exit(not all([check(options.detector, found, options.windows, build(folder, layout, *flags), layout) for layout in options.layout]))

@@ -1,6 +1,6 @@
 // Runs the INT8 feature network of a detector on a stream of spectrum frames, in about 60 KB of memory.
 //
-// The input is one network file, made by rsed_c/host/gen_net.py. The results equal those of TensorFlow Lite Micro.
+// The input is one network file, made by rsed_c/host/gen_net.py in the layout for the chip. The results equal those of TensorFlow Lite Micro.
 //
 //   first part   the layers up to the first squeeze block run row by row while the audio arrives. A row is one moment in
 //                time. Only the last few rows of each layer are kept. A window starts every second and lasts two seconds,
@@ -8,7 +8,7 @@
 //                because the audio is reflected there. Short extra passes compute those rows.
 //   second part  the smaller layers run at the end of a window, on whole tensors that share one arena.
 //
-// Values are bytes: the INT8 value plus 128. Plain C99, no allocation, no platform code.
+// Input frames are bytes: the INT8 value plus 128. Plain C99, no allocation, no platform code.
 #pragma once
 #include <stdint.h>
 
@@ -26,7 +26,7 @@ typedef struct {
     int32_t roll_ops, chain_ops_end, rest_ops, outputs;
     int32_t arena_bytes, rows_bytes, pass_bytes;  // rows_bytes: all kept rows, pass_bytes: those of an extra pass
     int32_t window, window_end, hop_rows;         // place of the tensor between the two parts, rows of one hop
-    int32_t zero, scratch_bytes, free, reserved[2];
+    int32_t zero, scratch_bytes, free, extra, reserved;
     uint32_t crc;             // CRC-32 of the bytes after this header
     float scale, unused;      // the input: value = (byte - zero) x scale
     uint8_t model_sha256[32]; // of the .tflite file that this file comes from
@@ -46,7 +46,7 @@ typedef struct {
     const uint8_t* constants;
     const int32_t* out_at;
     uint8_t *arena, *half;
-    uint8_t *x16, *row, *columns, *weights;  // scratch of one row
+    uint8_t *pixels, *row, *columns, *weights;  // scratch of one row
     rsed_net_pass_t main, edge;
     int rows;       // rows of the first part since the start of the current window
     int edge_open;  // the pass over the start of a window is running

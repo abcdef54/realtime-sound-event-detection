@@ -3,6 +3,7 @@
 // A 16-bit pixel holds its channels in the order 0, 2, 1, 3, 4, 6, 5, 7, ... Two masks then turn four bytes into four
 // 16-bit values. Weights are multiplied by 256 on the way, which leaves 8 more bits below each sum.
 #pragma once
+#include <assert.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -32,6 +33,11 @@ static inline uint8_t round_to_byte(int32_t sum, const rsed_round_t* q)
     return (uint8_t)((v < -128 ? -128 : v > 127 ? 127 : v) + 128);
 }
 
+static inline int wide_pixel(int channels) { return ((channels + 3) & ~3) * 2; }  // bytes of a 16-bit pixel
+
+// Scratch of a layer that filters each channel alone
+static inline int columns_bytes(int width, int pad, int k) { return ((width + 2 * pad + 1) * column_places(k) * 2 + 4 + 15) & ~15; }
+
 static inline int slot16(int channel)  // place of a channel in a 16-bit pixel, in bytes
 {
     static const uint8_t order[4] = {0, 4, 2, 6};
@@ -41,7 +47,7 @@ static inline int slot16(int channel)  // place of a channel in a 16-bit pixel, 
 // A finished row with one channel after the other -> 16-bit pixels.
 static void gather(const uint8_t* in, int pixels, int channels, uint8_t* out)
 {
-    const int wide = ((channels + 3) & ~3) * 2;
+    const int wide = wide_pixel(channels);
     for (int c = 0; c < channels; c++) {
         uint8_t* to = out + slot16(c);
         for (int p = 0; p < pixels; p++, to += wide) *to = *in++;
@@ -52,7 +58,7 @@ static void gather(const uint8_t* in, int pixels, int channels, uint8_t* out)
 // Pixels of `ic` bytes -> 16-bit pixels.
 static void widen(const uint8_t* in, int pixels, int ic, uint8_t* out)
 {
-    const int wide = ((ic + 3) & ~3) * 2;
+    const int wide = wide_pixel(ic);
     memset(out, 0, pixels * wide);
     for (; pixels > 0; pixels--, in += ic, out += wide) {
         for (int c = 0; c < ic; c++) out[slot16(c)] = in[c];
@@ -62,7 +68,7 @@ static void widen(const uint8_t* in, int pixels, int ic, uint8_t* out)
 // The same, and each channel is multiplied by its factor from a squeeze block.
 static void widen_scaled(const uint8_t* in, int pixels, int ic, int zero, const uint8_t* factors, int factor_zero, const rsed_round_t* q, uint8_t* out)
 {
-    const int wide = ((ic + 3) & ~3) * 2;
+    const int wide = wide_pixel(ic);
     memset(out, 0, pixels * wide);
     for (int c = 0; c < ic; c++) {
         const int32_t factor = (factors[c] - factor_zero) * 256;
@@ -83,7 +89,10 @@ static void pointwise(const uint8_t* x16, int pixels, int ic, const int8_t* w, c
         for (int p = 0; p < pixels; p++) {
             const uint8_t* x = x16 + p * wide * 2;
             int32_t sum = params[0] & ~255;
-            for (int i = 0; i < wide; i++) sum += x[slot16(i)] * (w[i] * 256);
+            for (int i = 0; i < wide; i++) {
+                assert(!x[slot16(i) + 1]);
+                sum += x[slot16(i)] * (w[i] * 256);
+            }
             const uint8_t v = round_to_byte(sum, &q);
             out[c * channel_step + p * pixel_step] = lut ? lut[v] : v;
         }
@@ -95,7 +104,7 @@ static void pointwise(const uint8_t* x16, int pixels, int ic, const int8_t* w, c
 static void deep_rows(const uint8_t* const* rows, int k, int channels, int offset_step, int width, int pad, int zero, const int16_t* w,
                       const int32_t* params, int zout, const uint8_t* lut, int stride, uint8_t* out, int out_step, int channel_step, int n, uint8_t* scratch)
 {
-    (void)scratch;
+    for (int i = 1; i < columns_bytes(width, pad, k); i += 2) assert(!scratch[i]);  // The loops for the MAC16 unit need these zeros.
     for (int c = 0; c < channels; c++, w += 2 * filter_words(k), params += 2) {
         const rsed_round_t q = round_of(params[1], params[0] & 31, zout);
         uint8_t* to = out + (channel_step ? c * channel_step : slot16(c));
@@ -140,9 +149,9 @@ static void deep_whole(const uint8_t* in, int height, int width, int channels, i
 #endif
 
 // The sum of two finished rows -> 16-bit pixels
-static void add_rows(const uint8_t* a, const uint8_t* b, const int32_t* tables, int pixels, int channels, uint8_t* x16)
+static void add_to_pixels(const uint8_t* a, const uint8_t* b, const int32_t* tables, int pixels, int channels, uint8_t* x16)
 {
-    const int wide = ((channels + 3) & ~3) * 2;
+    const int wide = wide_pixel(channels);
     for (int c = 0; c < channels; c++) {
         uint8_t* to = x16 + slot16(c);
         for (int p = 0; p < pixels; p++, to += wide) {

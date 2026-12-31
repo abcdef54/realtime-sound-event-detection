@@ -18,8 +18,12 @@ CORE = ROOT / "rsed_c/core"
 FRAMES, HOP = 200, 100
 
 
-def build(folder, *flags):
-    library = Path(folder) / "rsed_net.so"
+FLAGS = {"words": (), "vector": ("-DRSED_NET_VECTOR=1",)}  # the two layouts of rsed.deployment.network
+
+
+def build(folder, layout, *flags):
+    library = Path(folder) / f"rsed_net_{layout}.so"
+    flags = *FLAGS[layout], *flags
     subprocess.run(["gcc", "-std=c99", "-O2", "-Wall", "-Wextra", "-shared", "-fPIC", *flags, "-o", library, CORE / "rsed_net.c"], check=True)
     c = ctypes.CDLL(str(library))
     c.rsed_net_output.restype = ctypes.POINTER(ctypes.c_int8)
@@ -82,7 +86,7 @@ def windows_of(spectra):
         yield "finish", (x[:, FRAMES - 1],)
 
 
-def check(name, recordings, limit, library):
+def check(name, recordings, limit, library, layout):
     from rsed.deployment import network
     from rsed.detector.features import FeatureLayout
     from rsed.runtime.mel import log_mel
@@ -90,16 +94,16 @@ def check(name, recordings, limit, library):
 
     bundle = ROOT / "src/rsed/resources/detectors" / name
     raw = (bundle / "features_int8.tflite").read_bytes()
-    layout = FeatureLayout.load(bundle / "features.json")
+    features = FeatureLayout.load(bundle / "features.json")
     reference = runtime.Interpreter.from_bytes(raw, arena_size=2 << 20)
     count = len(network.Model(raw).graph_outputs)
-    data, info = network.convert(raw)
+    data, info = network.convert(raw, layout)
     net, done, bad = Net(library, data), 0, 0
     for pcm in recordings:
         starts = range(0, len(pcm) - 64000 + 1, 32000)
         if not starts or done >= limit:
             continue
-        spectra = [layout.quantise_input(np.asarray(log_mel(pcm[a:a + 64000]))).reshape(128, FRAMES).astype(np.int16) + 128 for a in starts][:limit - done]
+        spectra = [features.quantise_input(np.asarray(log_mel(pcm[a:a + 64000]))).reshape(128, FRAMES).astype(np.int16) + 128 for a in starts][:limit - done]
         spectra = [x.astype(np.uint8) for x in spectra]
         library.rsed_net_reset(net.struct)
         n = 0
@@ -115,7 +119,7 @@ def check(name, recordings, limit, library):
                 print(f"{name}: window {n}, outputs {differ} differ")
             n += 1
             done += 1
-    print(f"{name}: {done} windows, {bad} different, arena {info['arena']:,}, rows {library.rsed_net_rows_bytes(net._p(net.file)):,}")
+    print(f"{name}, {layout}: {done} windows, {bad} different, arena {info['arena']:,}, rows {library.rsed_net_rows_bytes(net._p(net.file)):,}")
     return bad == 0 and done > 0
 
 
@@ -131,8 +135,10 @@ if __name__ == "__main__":
     parser.add_argument("detector")
     parser.add_argument("recordings", nargs="*", type=Path)
     parser.add_argument("--windows", type=int, default=40)
+    parser.add_argument("--layout", nargs="*", default=list(FLAGS), choices=list(FLAGS))
     parser.add_argument("--flags", nargs="*", default=[], help="more options for gcc, without the dash: g fsanitize=address")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
         found = [np.load(p) for p in options.recordings] or list(samples())
-        sys.exit(not check(options.detector, found, options.windows, build(folder, *["-" + f for f in options.flags])))
+        flags = ["-" + f for f in options.flags]
+        sys.exit(not all([check(options.detector, found, options.windows, build(folder, layout, *flags), layout) for layout in options.layout]))

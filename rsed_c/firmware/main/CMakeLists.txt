@@ -17,8 +17,9 @@ if(RSED_APP STREQUAL "waveform")
     set(RSED_MODEL_FILES "")
 elseif(RSED_APP STREQUAL "detect" AND RSED_ENGINE STREQUAL "stream")
     set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_detector.c" "${RSED_CORE}/rsed_stream.c" "${RSED_CORE}/rsed_net.c"
-                  "${RSED_CORE}/rsed_net_mac16.S" "${RSED_CORE}/rsed_spectrum.c" "${RSED_CORE}/rsed_spectrum_fpu.S")
-    set(RSED_MODEL_FILES "${CMAKE_CURRENT_LIST_DIR}/../models/network.net")
+                  "${RSED_CORE}/rsed_net_mac16.S" "${RSED_CORE}/rsed_net_pie.S" "${RSED_CORE}/rsed_spectrum.c"
+                  "${RSED_CORE}/rsed_spectrum_fpu.S")
+    set(RSED_MODEL_FILES "")
 elseif(RSED_APP STREQUAL "detect")
     set(RSED_SRCS "detect.cc" "${RSED_CORE}/rsed_mel.c" "${RSED_CORE}/rsed_detector.c")
 else()
@@ -53,6 +54,8 @@ if(RSED_MEL_FFT STREQUAL "esp_dsp")
 endif()
 if(RSED_APP STREQUAL "detect")
     if(RSED_ENGINE STREQUAL "stream")
+        # The vector unit of the ESP32-S3 reads 16 bytes at a multiple of 16.
+        target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_LIST_DIR}/../models/network.net" BINARY ALIGN 16)
         target_compile_definitions(${COMPONENT_LIB} PRIVATE RSED_ENGINE_STREAM=1)
     elseif(RSED_DETECT_DUAL_CORE)
         if(NOT CONFIG_IDF_TARGET_ESP32S3 OR NOT CONFIG_NN_OPTIMIZED OR

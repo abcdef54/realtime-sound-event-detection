@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DETECTORS = ROOT / "src/rsed/resources/detectors"
 DEST = ROOT / "src/rsed/resources/esp32"
 sys.path.insert(0, str(ROOT / "src"))
-from rsed.deployment.network import convert  # noqa: E402
+from rsed.deployment.network import convert, layout_of  # noqa: E402
 
 
 def sha256(data):
@@ -54,7 +54,7 @@ for folder in sorted(path.parent for path in Path(sys.argv[1]).glob("*/sdkconfig
             print("no build of", name, "for", kind)
             continue
         bundles[name] = sha256((model.parent / "spec.json").read_bytes())
-        part = model.read_bytes() if psram else convert(model.read_bytes())[0]
+        part = model.read_bytes() if psram else convert(model.read_bytes(), layout_of(kind))[0]
         app = (folder / (name + ".bin")).read_bytes()
         if app.count(bundles[name].encode()) != 1 or app.count(part) != 1 or b"/home/" in app:
             raise SystemExit(f"Not a release build of {name} for {kind}")

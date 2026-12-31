@@ -103,7 +103,7 @@ def engine(tmp_path_factory):
         spec = importlib.util.spec_from_file_location("check_stream", ROOT / "rsed_c/tests/check_stream.py")
         script = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(script)
-        yield script, script.build(tmp_path_factory.mktemp("engine"), "-Werror")
+        yield script, {layout: script.build(tmp_path_factory.mktemp(layout), layout, "-Werror") for layout in ("words", "vector")}
     finally:
         sys.path.remove(str(ROOT / "rsed_c/tests"))
 
@@ -111,8 +111,8 @@ def engine(tmp_path_factory):
 def test_the_spectrum_equals_that_of_an_esp32_s3(engine):
     from rsed.audio import load_audio, to_int16
     from rsed.samples import SAMPLES
-    script, library = engine
-    spectrum = script.Spectrum(library, 0.01795027032494545, 78)
+    script, libraries = engine
+    spectrum = script.Spectrum(libraries["words"], 0.01795027032494545, 78)
     for name, expected in SPECTRA.items():
         pcm, found = to_int16(load_audio(SAMPLES[name], 32000)), hashlib.sha256()
         for start in range(0, len(pcm) - 64000 + 1, 32000):
@@ -120,11 +120,12 @@ def test_the_spectrum_equals_that_of_an_esp32_s3(engine):
         assert found.hexdigest() == expected, name
 
 
-def test_the_c_engine_equals_tensorflow_lite_micro(engine):
+@pytest.mark.parametrize("layout", ["words", "vector"])
+def test_the_c_engine_equals_tensorflow_lite_micro(engine, layout):
     pytest.importorskip("tflite_micro")
     pytest.importorskip("ai_edge_litert")
-    script, library = engine
-    assert script.check("tyto_3.6", list(script.samples()), 6, library)
+    script, libraries = engine
+    assert script.check("tyto_3.6", list(script.samples()), 6, libraries[layout], layout)
 
 
 def test_the_converter_needs_no_kernels_for_its_tables():

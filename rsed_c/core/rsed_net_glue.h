@@ -12,7 +12,7 @@ static void widen(const uint8_t* in, int pixels, int ic, uint8_t* out)
         rsed_mac16_widen(in, pixels * (ic / 4), out);
         return;
     }
-    const int wide = ((ic + 3) & ~3) * 2;
+    const int wide = wide_pixel(ic);
     memset(out, 0, pixels * wide);
     for (; pixels > 0; pixels--, in += ic, out += wide) {
         for (int c = 0; c < ic; c++) out[slot16(c)] = in[c];
@@ -21,7 +21,7 @@ static void widen(const uint8_t* in, int pixels, int ic, uint8_t* out)
 
 static void widen_scaled(const uint8_t* in, int pixels, int ic, int zero, const uint8_t* factors, int factor_zero, const rsed_round_t* q, uint8_t* out)
 {
-    const int wide = ((ic + 3) & ~3) * 2;
+    const int wide = wide_pixel(ic);
     memset(out, 0, pixels * wide);
     int32_t round[6] = {0, zero, q->mult, q->plus, q->minus, q->right};
     for (int c = 0; c < ic; c++) {

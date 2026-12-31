@@ -3,8 +3,12 @@
 The installer puts this file into the firmware for boards without PSRAM, so the package does not hold every model twice.
 rsed_c/host/gen_net.py writes it for a firmware build.
 
+A network file has one of two layouts. The words layout is for the 16-bit multiply-accumulate unit of the ESP32, and the
+vector layout is for the vector unit of the ESP32-S3. They have different version numbers.
+
 The results equal those of TensorFlow Lite Micro for every input. The script proves the rounding of each channel for all
-sums that the channel can reach, and stops when it finds a layer or a number that the engine cannot represent.
+sums that the channel can reach, and stops when it finds a layer or a number that the engine cannot represent. It also
+checks the 16-bit coefficients of the vector layout with every pair of input bytes.
 """
 from __future__ import annotations
 
@@ -20,7 +24,7 @@ from ai_edge_litert import schema_py_generated as schema
 OP = schema.BuiltinOperator
 PW, DW, ADD, MEAN, STEM, CHAIN = range(6)
 NAMES = ("PW", "DW", "ADD", "MEAN", "STEM", "CHAIN")
-MAGIC, VERSION = 0x314E5352, 2  # "RSN1"
+MAGIC = 0x314E5352  # "RSN1"
 OP_FORMAT = "<4B7H4B2h2x12i"
 HEADER_FORMAT = "<19iI2f32s"
 
@@ -164,6 +168,111 @@ class Model:
         return np.clip(table(x, self.scale(a), self.scale(b)) + self.zero(b), -128, 127).astype(np.int16) + 128
 
 
+def up16(n):
+    return (n + 15) & ~15
+
+
+class Words:
+    """A value is one byte, the INT8 value plus 128. A tensor has no gaps. Kept rows hold one channel after the other.
+
+    A convolution reads 16-bit pixels, so a layer first widens some of its input."""
+    version, offset = 2, 128
+
+    @staticmethod
+    def pitch(channels):
+        """Bytes from one pixel to the next"""
+        return channels
+
+    @staticmethod
+    def _wide(channels):
+        return ((channels + 3) & ~3) * 2
+
+    @staticmethod
+    def _columns(d):
+        """One channel of a depthwise layer as 16-bit columns, with the border and one more column"""
+        return up16((d["iw"] + 2 * d["pad"] + 1) * (8 if d["k"] == 3 else 12) + 4)
+
+    def convolution(self, d, pixels):
+        """Scratch of a 1x1 convolution that reads this many pixels at once"""
+        return self._wide(d["ic"]) * (pixels + 1) + 32
+
+    def depthwise(self, d, pixels):
+        return self._columns(d) + (4 * 24 if d["k"] == 3 else 6 * 64) + 16
+
+    def rows(self, ops):
+        """Scratch for one row: 16-bit pixels, a finished row, one channel as 16-bit values and the weights of one channel"""
+        pixels = max(d["ow"] * self._wide(d["oc"]) if d["kind"] in (DW, ADD) else d["iw"] * self._wide(d["ic"]) for d in ops)
+        columns = max((self._columns(d) for d in ops if d["kind"] in (DW, STEM)), default=0)
+        return sum(map(up16, (pixels, max(d["ow"] * d["oc"] for d in ops), columns, max(self._wide(d["ic"]) for d in ops))))
+
+    @staticmethod
+    def channels(start, mult, right, zero_out, w):
+        """The rounding of each channel: the bias and the shift in one number, then the multiplier"""
+        return np.stack([start << 8 | right + 7, mult], 1)
+
+    @staticmethod
+    def filters(d, by_rows):
+        k, w = d["k"], d["filters"]
+        if not by_rows or d["kind"] == PW:
+            return (np.pad(w, ((0, 0), (0, -w.shape[1] % 4))) if d["kind"] == PW else w).astype(np.int8)
+        places = 4 if k == 3 else 6  # 16-bit weights in the order of the columns
+        wide = np.zeros((d["oc"], 12 if k == 3 else 32), np.int16)
+        for row in range(k):
+            for x in range(k):
+                wide[:, x * places + row] = w[:, row * k + x] * 256
+        return wide
+
+
+class Vector:
+    """A value is the INT8 value. Each pixel takes a multiple of 16 bytes, also in kept rows. Only the input is packed."""
+    version, offset = 3, 0
+
+    @staticmethod
+    def pitch(channels):
+        return channels if channels == 1 else up16(channels)
+
+    def convolution(self, d, pixels):
+        """The engine copies pixels when it multiplies them with factors, and when the output is written over the input.
+        It also needs the coefficients of all channels then, with 4 bytes each."""
+        return self.pitch(d["ic"]) * (pixels + 4 * (d["factors"] is not None)) + 16
+
+    @staticmethod
+    def depthwise(d, pixels):
+        """16 channels with their border, where each column keeps its rows twice, and the sums of some pixels"""
+        return (d["iw"] + 2 * d["pad"]) * 2 * d["k"] * 16 + 64 * max(d["ow"], pixels) + 16
+
+    def rows(self, ops):
+        """Scratch for one row: pixels, a finished row, and the columns and sums of a depthwise layer"""
+        pixels = max((d["ow"] * self.pitch(d["oc"]) for d in ops if d["kind"] in (DW, ADD)), default=0)
+        columns = [d["ow"] * 16 + 32 if d["kind"] == STEM else (d["iw"] + 2 * d["pad"]) * d["k"] * 16 + 64 * min(d["ow"], 16) for d in ops if d["kind"] in (DW, STEM)]
+        return pixels + max(d["ow"] * self.pitch(d["oc"]) for d in ops) + max(columns, default=0)
+
+    @staticmethod
+    def channels(start, mult, right, zero_out, w):
+        """Four numbers for each channel: bias x 8, multiplier, the number that rounds, shift. See `rounding`: the product
+        has 2 bits below h here."""
+        start = start + 128 * w.sum(1)  # the pixels are 128 smaller than in the other layout
+        return np.stack([start << 3, mult, 2 + ((2 * zero_out + 1) << right + 1), right + 2], 1)
+
+    @staticmethod
+    def filters(d, by_rows):
+        k, w = d["k"], d["filters"]
+        if d["kind"] == PW:
+            return np.pad(w, ((0, 0), (0, -w.shape[1] % 16))).astype(np.int8)
+        turned = w.reshape(d["oc"], k, k).transpose(0, 2, 1)  # channel, place, row
+        if d["kind"] == STEM:  # Each 3x3 window is a pixel with 16 channels.
+            return np.pad(turned, ((0, 0), (0, 1), (0, 1))).reshape(d["oc"], 16).astype(np.int8)
+        return np.pad(turned.reshape(d["oc"], -1), ((0, -d["oc"] % 16), (0, 0))).reshape(-1, 16, k * k).transpose(0, 2, 1).astype(np.int8)
+
+
+LAYOUTS = {"words": Words(), "vector": Vector()}
+
+
+def layout_of(chip):
+    """The engine uses the vector unit of the ESP32-S3, which the original ESP32 does not have."""
+    return "vector" if chip == "esp32s3" else "words"
+
+
 class Blob:
     def __init__(self):
         self.bytes, self.seen = bytearray(), {}
@@ -205,7 +314,89 @@ def sum_tables(model, a, e, b):
     raise AssertionError("no tables equal the reference sum")
 
 
-def read_layers(model, blob):
+def lanes(*values):
+    """A vector of eight 16-bit numbers. One number fills the whole vector."""
+    values = values * 8 if len(values) == 1 else values + (0,) * (8 - len(values))
+    assert all(-32768 <= v < 32768 for v in values)
+    return np.array(values, np.int16)
+
+
+# Bits below the point in the two functions below. The vector unit multiplies 16-bit numbers and has sums of 40 bits, so
+# the engine adds the products with the low 14 bits of a coefficient first, and then those with the other bits.
+BITS = 26
+BYTES = np.arange(-128, 128, dtype=np.int64)
+
+
+def sum_vectors(model, a, e, b, tables):
+    """The sum of two tensors with products instead of tables: output = (A x + B y + C) >> BITS, clamped to 8 bits.
+
+    Returns None when no numbers give the results of the tables for all 65,536 pairs of x and y."""
+    x = BYTES
+    exact = np.clip((tables[0].astype(np.int64)[:, None] + tables[1][None]) >> 20, -128, 127) << BITS
+    pair = [round(model.scale(t) / model.scale(b) * 2**BITS) for t in (a, e)]
+    lowest, highest = exact > -128 << BITS, exact < 127 << BITS
+
+    def limits(pair):  # of C
+        rest = exact - pair[0] * x[:, None] - pair[1] * x[None]
+        return int(rest[lowest].max()), int(rest[highest].min()) + (1 << BITS) - 1
+
+    def width(pair):
+        low, high = limits(pair)
+        return high - low
+
+    # The width is a concave function of A and B, so walk uphill. The engine needs a multiple of 64 for C.
+    best, step = width(pair), 1 << 12
+    while best < 64 and step:
+        moved = max(([pair[0] + i * step, pair[1] + k * step] for i in (-1, 0, 1) for k in (-1, 0, 1) if i or k), key=width)
+        if width(moved) > best:
+            pair, best = moved, width(moved)
+        else:
+            step >>= 1
+    least, most = limits(pair)
+    c = max((least + most) // 2 // 64, -(-least // 64))
+    high, low = divmod(c, 1 << 14)
+    if c * 64 > most or max(pair) >= 1 << BITS + 1 or not -32768 <= high < 32768:
+        return None
+    (a1, a0), (b1, b0) = (divmod(v, 1 << 14) for v in pair)
+    vectors = np.stack([lanes(a0, b0, low, a1, b1, high), lanes(1 << 14)])
+    # The same steps as add_vectors in rsed_net_vector.h
+    a0, b0, low, a1, b1, high, _, _, one = vectors.reshape(-1)[:9].astype(np.int64)
+    first = 256 * (a0 * x[:, None] + b0 * x[None]) + one * low
+    result = ((first >> 14) + 256 * (a1 * x[:, None] + b1 * x[None]) + one * high) >> 20
+    assert (np.clip(result, -128, 127) << BITS == exact).all(), "the vector sum differs from its tables"
+    return vectors
+
+
+def factor_vectors(model, a, e, b, mult, shift):
+    """A tensor times one factor for each channel: output = (C[factor] d + K - (d < 0 ? k : 0)) >> BITS, clamped.
+
+    d is the value without its zero point. `rounding` explains the k that a negative number loses. The table has C for
+    each of the 256 factors, and each C gives the exact results for all 256 values."""
+    right, zero = -int(shift), model.zero(b)
+    assert model.zero(e) == -128 and 1 <= right <= 7, "the engine expects factors from 0 to 1"
+    d, factors = BYTES[:, None] - model.zero(a), np.arange(256)
+    exact = np.clip(scaled(d * factors, np.int64(mult), np.int64(shift)) + zero, -128, 127)
+    k = 1 << BITS - right
+    rest = (exact << BITS) - ((2 * zero + 1) << BITS - 1) - k // 2 + k * (d < 0)
+    low, high = np.where(exact > -128, rest, -1 << 50), np.where(exact < 127, rest + (1 << BITS) - 1, 1 << 50)
+    up, down, same = (d > 0)[:, 0], (d < 0)[:, 0], (d == 0)[:, 0]
+    least = np.maximum((-(-low[up] // d[up])).max(0, initial=-1 << 50), (-(-high[down] // d[down])).max(0, initial=-1 << 50))
+    most = np.minimum((high[up] // d[up]).min(0, initial=1 << 50), (low[down] // d[down]).min(0, initial=1 << 50))
+    assert (least <= most).all() and (low[same] <= 0).all() and (high[same] >= 0).all(), "no number gives the exact products"
+    ideal = np.floor(factors * (mult / 2**31 / 2**right * 2**BITS) + 0.5).astype(np.int64)
+    table = np.clip(ideal, least, most)[(np.arange(256) + 128) % 256]  # by the byte that holds the factor
+    assert table.max() < 1 << 29, "the factors are too large for the engine"
+    head = np.stack([lanes((2 * zero + 1) * 128 + (1 << 7 - right), k >> 14), lanes(16), lanes(model.zero(a))])
+    vectors = np.concatenate([head, np.stack([table & 16383, table >> 14], 1).reshape(-1, 8).astype(np.int16)])
+    # The same steps as scale_pixels in rsed_net_vector.h
+    numbers = vectors.reshape(-1).astype(np.int64)
+    low, high = numbers[24:].reshape(256, 2)[(factors - 128) % 256].T
+    result = ((low * d >> 14) + high * d + numbers[8] * numbers[0] - numbers[1] * (d < 0)) >> 12
+    assert (np.clip(result, -128, 127) == exact).all(), "the coefficients differ from the exact products"
+    return vectors
+
+
+def read_layers(model, blob, layout):
     """The operators as fused layers. Time is the first axis, because audio arrives in that order."""
     alias, pads, layers = {}, {}, []
     users = {}
@@ -228,7 +419,7 @@ def read_layers(model, blob):
         if code in (OP.HARD_SWISH, OP.LOGISTIC):
             maker = made[a]
             assert users[a] == 1 and maker["kind"] in (PW, DW, STEM) and maker["lut"] < 0
-            maker["lut"], maker["dst"] = blob.put(model.lookup(index).astype(np.uint8)), b
+            maker["lut"], maker["dst"] = blob.put((model.lookup(index) + layout.offset - 128).astype(np.int16).astype(np.uint8)), b
             made[b] = maker
             continue
         i, u = model.shape(a), model.shape(b)
@@ -260,7 +451,7 @@ def read_layers(model, blob):
             w = np.where(constant[:, None], 0, w)
             start = np.where(constant, fixed, total)
             assert (np.abs(start) < 2**23).all()
-            d["par"] = blob.put(np.stack([start << 8 | right + 7, m], 1).astype(np.int32))
+            d["par"] = blob.put(layout.channels(start, m, right, zero_out, w).astype(np.int32))
             if deep:
                 d["kind"] = DW
             elif d["k"] == 3:
@@ -269,12 +460,14 @@ def read_layers(model, blob):
             else:
                 assert d["k"] == 1
                 d["kind"] = PW
-                w = np.pad(w, ((0, 0), (0, -w.shape[1] % 4)))
             d["filters"] = w
         elif code == OP.ADD:
             assert op.builtinOptions.fusedActivationFunction == 0
             e = real(op.inputs[1])
-            d.update(kind=ADD, src=[a, e], w=blob.put(sum_tables(model, a, e, b)))
+            tables = sum_tables(model, a, e, b)
+            vectors = None if layout.offset else sum_vectors(model, a, e, b, tables)
+            d.update(kind=ADD, src=[a, e], vectors=vectors is not None,
+                     w=blob.put(tables[:, np.arange(256) ^ (128 - layout.offset)] if vectors is None else vectors))
         elif code == OP.MUL:
             assert op.builtinOptions.fusedActivationFunction == 0 and users[b] == 1
             e = real(op.inputs[1])
@@ -286,6 +479,8 @@ def read_layers(model, blob):
             _, _, right, constant = rounding([m], [s], zero_out, [min(corners)], [max(corners)])
             assert not constant.any()
             pending = dict(a=a, factors=e, mul=(m, int(right[0]) + 7, ze), zin=za, mul_zero=zero_out)
+            if not layout.offset:
+                pending["table"] = blob.put(factor_vectors(model, a, e, b, m, s))
             made[b] = pending
             continue
         elif code == OP.MEAN:
@@ -302,18 +497,18 @@ def read_layers(model, blob):
         before = made.get(d["src"][0])
         if before and "kind" not in before:  # the product with the factors of a squeeze block, done while the input is read
             assert d["kind"] == PW
-            d.update(factors=before["factors"], mul=before["mul"], zscale=before["zin"], mul_zero=before["mul_zero"])
+            d.update(factors=before["factors"], mul=before["mul"], zscale=before["zin"], mul_zero=before["mul_zero"], table=before.get("table", 0))
             d["src"] = [before["a"], before["factors"]]
         layers.append(d)
         made[b] = d
     return layers, [real(t) for t in model.graph_outputs]
 
 
-def roll_layout(roll):
+def roll_layout(roll, layout):
     """Places of the rows that the first layers keep. Every pass over the edge of a window has its own rows, except those
     of the last layer. Returns the size of all rows and the size of one pass."""
     at = 0
-    aligned = lambda d, c: (d * c + 15) & ~15
+    aligned = lambda d, c: up16(d * layout.pitch(c))
     for d in roll:
         d["save"] = d["ring"] = d["skip"] = -1
     for d in roll[:-1]:
@@ -348,52 +543,22 @@ def order_layers(rest, start, outputs):
     return order
 
 
-def wide_row(d):
-    """Bytes of one pixel of a 1x1 convolution as 16-bit values."""
-    return ((d["ic"] + 3) & ~3) * 2
-
-
-def columns_bytes(d):
-    """One channel of a depthwise layer as 16-bit columns, with the border and one more column."""
-    return ((d["iw"] + 2 * d["pad"] + 1) * (8 if d["k"] == 3 else 12) + 4 + 15) & ~15
-
-
-def wide_filters(blob, d):
-    """The filters of a layer that runs row by row, as 16-bit weights in the order of the columns."""
-    k, places = d["k"], 4 if d["k"] == 3 else 6
-    w = np.zeros((d["oc"], 12 if k == 3 else 32), np.int16)
-    for row in range(k):
-        for x in range(k):
-            w[:, x * places + row] = d["filters"][:, row * k + x] * 256
-    d["w"] = blob.put(w)
-
-
-def chain_bytes(chain):
+def chain_bytes(chain, layout):
     """Rows and scratch of an expansion, a depthwise layer and a projection that run row by row."""
-    first, deep, last = chain
-    d = deep
-    d["ring"], d["save"], d["skip"] = 0, -1, -1
-    for x in (first, last):
-        x["ring"] = x["save"] = x["skip"] = -1
-    return d["k"] * ((d["iw"] * d["ic"] + 15) & ~15) + row_scratch(chain)
+    for d in chain:
+        d["ring"] = 0 if d["kind"] == DW else -1
+        d["save"] = d["skip"] = -1
+    deep = chain[1]
+    return deep["k"] * up16(deep["iw"] * layout.pitch(deep["ic"])) + layout.rows(chain)
 
 
-def row_scratch(ops):
-    """Scratch for one row: 16-bit pixels, a finished row, one channel as 16-bit values and the weights of one channel."""
-    wide = max((d["ow"] * ((d["oc"] + 3) & ~3) if d["kind"] in (DW, ADD) else d["iw"] * ((d["ic"] + 3) & ~3)) * 2 for d in ops)
-    plane = max((columns_bytes(d) for d in ops if d["kind"] in (DW, STEM)), default=0)
-    row = max(d["ow"] * d["oc"] for d in ops)
-    weights = max(wide_row(d) for d in ops)
-    return sum((v + 15) & ~15 for v in (wide, row, plane, weights))
-
-
-def place_tensors(roll, rest, outputs, apart=()):
+def place_tensors(roll, rest, outputs, layout, apart=()):
     """Addresses of all tensors of the second part. Returns the segments and the end of the last one.
 
     The convolutions in `apart` do not write over their input."""
     last = {t: k for k, d in enumerate(rest, 1) for t in d["src"]}
     last.update({t: len(rest) + 1 for t in outputs})
-    size = {d["dst"]: (d["oh"] * d["ow"] * d["oc"] + 15) & ~15 for d in roll + rest}
+    size = {d["dst"]: up16(d["oh"] * d["ow"] * layout.pitch(d["oc"])) for d in roll + rest}
     group, segments = {}, []  # tensors that share an address, and what they occupy over time
 
     def add(t, first, shared=None):
@@ -420,7 +585,7 @@ def place_tensors(roll, rest, outputs, apart=()):
     return segments, max(x["place"][0] + x["size"] for x in segments), size
 
 
-def plan(layers, outputs, budget, wanted):
+def plan(layers, outputs, layout, budget, wanted):
     """Put the tensors of the second part into one arena."""
     roll_end = next(k for k, d in enumerate(layers) if d["kind"] == MEAN)
     roll, rest = layers[:roll_end], order_layers(layers[roll_end:], layers[roll_end - 1]["dst"], outputs)
@@ -428,11 +593,11 @@ def plan(layers, outputs, budget, wanted):
 
     def minimum(d):
         if d["kind"] == PW:
-            return wide_row(d) * (min(d["ih"] * d["iw"], wanted) + 1) + 32
+            return layout.convolution(d, min(d["ih"] * d["iw"], wanted))
         if d["kind"] == DW:
-            return columns_bytes(d) + (4 * 24 if d["k"] == 3 else 6 * 64) + 16
+            return layout.depthwise(d, 0)
         if d["kind"] == CHAIN:
-            return chain_bytes(d["chain"]) + 16
+            return chain_bytes(d["chain"], layout) + 16
         return d["ic"] * 4 + 16 if d["kind"] == MEAN else 0
 
     def gap(segments, k, arena):
@@ -442,7 +607,7 @@ def plan(layers, outputs, budget, wanted):
         return best
 
     while True:
-        segments, tensors, size = place_tensors(roll, rest, outputs)
+        segments, tensors, size = place_tensors(roll, rest, outputs, layout)
         need = []
         for k, d in enumerate(rest, 1):
             alive = {}
@@ -464,14 +629,23 @@ def plan(layers, outputs, budget, wanted):
         rest[at:at + 3] = [joined]
     # A small result inside of a large old tensor can block the next large tensor. Try which layers should move their result.
     shrinking = [d["n"] for d in rest if d["kind"] == PW and d["oc"] <= d["ic"] and d["ih"] * d["iw"] > 1]
-    best = min(((place_tensors(roll, rest, outputs, apart)[1], len(apart), apart)
+    best = min(((place_tensors(roll, rest, outputs, layout, apart)[1], len(apart), apart)
                 for count in range(3) for apart in itertools.combinations(shrinking, count)))
-    segments, tensors, size = place_tensors(roll, rest, outputs, best[2])
+    segments, tensors, size = place_tensors(roll, rest, outputs, layout, best[2])
     arena = max(tensors, budget)
-    # Between two windows, the arena also holds an extra pass, its three finished rows and the scratch of a row.
-    rows, one_pass = roll_layout(roll)
-    between = row_scratch(roll) + one_pass + 3 * ((roll[-1]["iw"] * roll[-1]["ic"] + 15) & ~15)
-    while gap(segments, 0, arena)[0] < between or any(gap(segments, k, arena)[0] < minimum(d) for k, d in enumerate(rest, 1)):
+    # Between two windows, the arena also holds the scratch of a row, and an extra pass with its three finished rows.
+    rows, one_pass = roll_layout(roll, layout)
+    window = roll[-1]["dst"]
+
+    def between(arena):
+        """Places of the scratch and of the extra pass, before or after the tensor of the window"""
+        need = layout.rows(roll), one_pass + 3 * up16(roll[-1]["iw"] * layout.pitch(roll[-1]["ic"]))
+        low = next(x["place"][0] for x in segments if x["tensor"] == window)
+        high = low + size[window]
+        return next((places for places in ((0, need[0]), (0, high), (high, 0), (high, high + need[0]))
+                     if all(at + n <= low or high <= at <= arena - n for at, n in zip(places, need))), None)
+
+    while between(arena) is None or any(gap(segments, k, arena)[0] < minimum(d) for k, d in enumerate(rest, 1)):
         arena += 16
     place = {x["tensor"]: x["place"][0] for x in segments}
     for k, d in enumerate(rest, 1):
@@ -479,13 +653,14 @@ def plan(layers, outputs, budget, wanted):
         d["in"], d["out"] = place[d["src"][0]], place[d["dst"]]
         d["in2"] = place[d["src"][1]] if len(d["src"]) > 1 else -1
         if d["kind"] == PW:
-            d["px"] = min(d["ih"] * d["iw"], (room - 32) // wide_row(d) - 1)
+            d["px"] = next(n for n in range(d["ih"] * d["iw"], 0, -1) if layout.convolution(d, n) <= room)
+        if d["kind"] == DW and layout.offset == 0:
+            d["px"] = next(n for n in range(d["oh"] * d["ow"], -1, -1) if not n or layout.depthwise(d, n) <= room)
         if d["kind"] == CHAIN:
-            chain_bytes(d["chain"])
-    window = roll[-1]["dst"]
-    free = gap(segments, 0, arena)[1]
+            chain_bytes(d["chain"], layout)
+    free, extra = between(arena)
     live = sorted(((v, f"{NAMES[rest[k - 1]['kind']]} {rest[k - 1]['n']}") for v, k in need), reverse=True)
-    return roll, rest, dict(arena=arena, rows=rows, one_pass=one_pass, free=free, tensors=tensors, window=place[window], window_end=place[window] + size[window],
+    return roll, rest, dict(arena=arena, rows=rows, one_pass=one_pass, free=free, extra=extra, tensors=tensors, window=place[window], window_end=place[window] + size[window],
                             out=[place[t] for t in outputs], live=live[:5],
                             out_len=[next(d["oh"] * d["ow"] * d["oc"] for d in roll + rest if d["dst"] == t) for t in outputs])
 
@@ -499,42 +674,43 @@ def edges(roll):
     return low, roll[-1]["ih"] - 1 - high
 
 
-def pack(roll, rest, info, blob, model, sha256):
+def pack(roll, rest, info, blob, model, layout, sha256):
     front, end = edges(roll)
     last = roll[-1]
     hop_rows = last["ih"] // 2
     assert (front, end, last["k"], last["stride"], last["pad"], last["ih"]) == (3, 2, 5, 2, 2, 50), "the edges differ from those in rsed_net.c"
     rows = roll + [d for x in rest if x["kind"] == CHAIN for d in x["chain"]]
     for d in rows + rest:
-        if d["kind"] in (STEM, DW) and any(d is x for x in rows):
-            wide_filters(blob, d)
-        elif "filters" in d:
-            d["w"] = blob.put(d["filters"].astype(np.int8))
+        if "filters" in d:
+            d["w"] = blob.put(layout.filters(d, any(d is x for x in rows)))
     ops = b""
     for d in rows + rest:
         if d["kind"] == ADD and d.get("swap"):
-            table = np.frombuffer(bytes(blob.bytes[d["w"]:d["w"] + 2048]), np.int32).reshape(2, 256)
-            d["w"] = blob.put(table[::-1])
+            if d["vectors"]:
+                table = np.frombuffer(bytes(blob.bytes[d["w"]:d["w"] + 32]), np.int16)[[1, 0, 2, 4, 3, *range(5, 16)]]
+            else:
+                table = np.frombuffer(bytes(blob.bytes[d["w"]:d["w"] + 2048]), np.int32).reshape(2, 256)[::-1]
+            d["w"] = blob.put(table)
         chain = next(i for i, x in enumerate(rows) if x is d["chain"][0]) if d["kind"] == CHAIN else 0
         places = [d["ring"], d["skip"], d["save"], -1] if any(d is x for x in rows) else [d["in"], d["in2"], d["out"], (d["tmp"] + 15) & ~15]
-        mul = d.get("mul", (0, 0, 0))
+        mul, moved = d.get("mul", (0, 0, 0)), 128 - layout.offset  # zero points as bytes of this layout
         ops += struct.pack(OP_FORMAT, d["kind"], d.get("k", 1), d.get("stride", 1), d.get("pad", 0), d["ih"], d["iw"], d["ic"], d["oh"], d["ow"], d["oc"],
-                           d.get("px", 0), d.get("zin", 0), d.get("zscale", 0), mul[2], d.get("skip_ring", False) | (d["factors"] is not None) << 1,
-                           d.get("zout", 0), d.get("mul_zero", 0), *places, d.get("w", 0), d.get("par", 0), d.get("lut", -1), mul[0], mul[1], chain, 0, 0)
+                           d.get("px", 0), d.get("zin", 0) ^ moved, d.get("zscale", 0) ^ moved, mul[2] ^ moved, d.get("skip_ring", False) | (d["factors"] is not None) << 1,
+                           d.get("zout", 0), d.get("mul_zero", 0), *places, d.get("w", 0), d.get("par", 0), d.get("lut", -1), mul[0], mul[1], chain, d.get("table", 0), d.get("vectors", 0))
     zero = model.zero(model.inputs[0]) + 128
     constants = bytes(blob.bytes) + b"\0" * (-len(blob.bytes) % 16)
     tables = ops + struct.pack(f"<{2 * len(info['out'])}i", *info["out"], *info["out_len"])
     head = struct.calcsize(HEADER_FORMAT)
     start = (head + len(tables) + 15) & ~15
     body = tables + b"\0" * (start - head - len(tables)) + constants
-    header = struct.pack(HEADER_FORMAT, MAGIC, VERSION, start + len(constants), start, len(roll), len(rows), len(rest), len(info["out"]),
-                         info["arena"], info["rows"], info["one_pass"], info["window"], info["window_end"], hop_rows, zero, row_scratch(roll), info["free"], 0, 0, zlib.crc32(body),
+    header = struct.pack(HEADER_FORMAT, MAGIC, layout.version, start + len(constants), start, len(roll), len(rows), len(rest), len(info["out"]),
+                         info["arena"], info["rows"], info["one_pass"], info["window"], info["window_end"], hop_rows, zero, layout.rows(roll), info["free"], info["extra"], 0, zlib.crc32(body),
                          model.scale(model.inputs[0]), 0.0, sha256)
     return header + body
 
 
-def convert(raw, budget=0, wanted=8):
-    model, blob = Model(raw), Blob()
-    layers, outputs = read_layers(model, blob)
-    roll, rest, info = plan(layers, outputs, budget, wanted)
-    return pack(roll, rest, info, blob, model, hashlib.sha256(raw).digest()), dict(info, roll=roll, rest=rest)
+def convert(raw, layout="words", budget=0, wanted=8):
+    model, blob, layout = Model(raw), Blob(), LAYOUTS[layout]
+    layers, outputs = read_layers(model, blob, layout)
+    roll, rest, info = plan(layers, outputs, layout, budget, wanted)
+    return pack(roll, rest, info, blob, model, layout, hashlib.sha256(raw).digest()), dict(info, roll=roll, rest=rest)
