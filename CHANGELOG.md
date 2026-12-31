@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.26.0 (31 December 2026)
+
+Install the detector on each ESP32-S3 again over USB after you update the app. The board then gets the firmware with Wi-Fi and MQTT. The settings of the microphone and the alert pin stay.
 
 ### Added
 
