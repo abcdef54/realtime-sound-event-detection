@@ -294,7 +294,7 @@ extern "C" void app_main(void)
     esp_log_level_set("*", ESP_LOG_NONE);
     // The driver drops bytes when its buffer is full. The PC fills 16 KB in about 30 ms. With little memory, it sends at
     // most kUsbBytes before it waits for a reply.
-    pc_open(kLowMemory ? kUsbBytes + 1024 : 16384, kLowMemory ? 2048 : 4096);
+    pc_open(kLowMemory ? kUsbBytes + 1024 : 16384, kSendBuffer);
     g_usb_wait = pdMS_TO_TICKS(2000);
     if (ok) engine_use_cores();
     alerts_mount();

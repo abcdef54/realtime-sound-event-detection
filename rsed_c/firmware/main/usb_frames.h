@@ -19,11 +19,14 @@ static void read_exact(void* buf, size_t n)
     }
 }
 
+// The USB driver refuses a piece that is larger than its whole buffer.
+static constexpr size_t kSendBuffer = kLowMemory ? 2048 : 4096;
+
 static void write_exact(const void* buf, size_t n)
 {
     const uint8_t* p = (const uint8_t*)buf;
     while (n && !g_usb_lost) {
-        int w = pc_write(p, n > 4096 ? 4096 : n, g_usb_wait);
+        int w = pc_write(p, n > kSendBuffer / 2 ? kSendBuffer / 2 : n, g_usb_wait);
         if (w > 0) {
             p += w;
             n -= w;
